@@ -1,0 +1,31 @@
+<ContentDialog
+    x:Class="AgentX.App.Views.Dialogs.AnnotationEditDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    x:Uid="Annot_EditDialog"
+    Title="Edit Annotation"
+    PrimaryButtonText="Save"
+    CloseButtonText="Cancel"
+    DefaultButton="Primary"
+    Style="{StaticResource PlateDialogStyle}">
+
+    <StackPanel Spacing="20" MinWidth="480">
+        <Border x:Name="ProblemBar"
+                Style="{StaticResource InlineErrorBarStyle}"
+                Visibility="Collapsed">
+            <TextBlock x:Name="Problem"
+                       Style="{StaticResource BodySmallStyle}"
+                       Foreground="{ThemeResource ErrorBrush}"
+                       TextWrapping="Wrap" />
+        </Border>
+
+        <TextBox x:Name="NoteBox"
+                 x:Uid="Annot_EditNote" Header="Note" PlaceholderText="Add a note to this highlight"
+                 Style="{StaticResource InputTextAreaStyle}"
+                 Height="144" />
+
+        <ComboBox x:Name="ColorBox"
+                  x:Uid="Annot_EditColor" Header="Color"
+                  HorizontalAlignment="Stretch" />
+    </StackPanel>
+</ContentDialog>

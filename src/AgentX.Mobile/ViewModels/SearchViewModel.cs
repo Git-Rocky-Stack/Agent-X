@@ -1,113 +1,58 @@
 using System.Collections.ObjectModel;
-using CommunityToolkit.Mvvm.ComponentModel;
-using CommunityToolkit.Mvvm.Input;
 using AgentX.Mobile.Models;
 using AgentX.Mobile.Services;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 
 namespace AgentX.Mobile.ViewModels;
 
-/// <summary>
-/// Backing view-model for <c>SearchPage</c>.
-/// Manages the query entry, result list, and loading state for semantic search.
-/// </summary>
-public sealed partial class SearchViewModel : ObservableObject
+/// <summary>Finds passages of the indexed documents that mean the same as a question.</summary>
+public sealed partial class SearchViewModel(AgentXApiClient api) : ObservableObject
 {
-    private readonly AgentXApiClient _api;
-    private CancellationTokenSource? _searchCts;
+    private const int MostResults = 20;
 
-    public SearchViewModel(AgentXApiClient api)
-    {
-        _api = api;
-    }
-
-    // -- Observable state ------------------------------------------------------
+    public ObservableCollection<SearchResultDto> Results { get; } = [];
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(SearchCommand))]
     private string _query = string.Empty;
 
     [ObservableProperty]
-    private ObservableCollection<SearchResultDto> _results = [];
+    private Notice? _notice;
 
+    /// <summary>What the page is for, until the first search.</summary>
     [ObservableProperty]
-    private bool _isSearching;
+    private bool _isIntroduced = true;
 
-    [ObservableProperty]
-    private bool _hasError;
+    private bool CanSearch => !string.IsNullOrWhiteSpace(Query);
 
-    [ObservableProperty]
-    private string _errorMessage = string.Empty;
-
-    [ObservableProperty]
-    private bool _isEmpty;
-
-    [ObservableProperty]
-    private bool _hasSearched;
-
-    // -- Commands --------------------------------------------------------------
-
-    private bool CanSearch => !string.IsNullOrWhiteSpace(Query) && !IsSearching;
-
-    /// <summary>
-    /// Executes a semantic search using the current <see cref="Query"/>.
-    /// Cancels any in-flight search before starting a new one.
-    /// </summary>
+    /// <summary>Runs one search at a time: the command is off while it does.</summary>
     [RelayCommand(CanExecute = nameof(CanSearch))]
-    private async Task SearchAsync()
+    private async Task SearchAsync(CancellationToken ct)
     {
-        // Cancel previous request if still running
-        _searchCts?.Cancel();
-        _searchCts?.Dispose();
-        _searchCts = new CancellationTokenSource();
-        var ct = _searchCts.Token;
-
-        IsSearching = true;
-        HasError = false;
-        ErrorMessage = string.Empty;
+        IsIntroduced = false;
         Results.Clear();
-        HasSearched = false;
+        Notice = Notice.Working("Searching");
 
         try
         {
-            var result = await _api.SearchAsync(Query, topK: 20, ct: ct).ConfigureAwait(true);
+            var result = await api.SearchAsync(Query.Trim(), MostResults, ct: ct);
             if (!result.IsSuccess)
             {
-                // Say why (not paired, unreachable, server error) instead of "No results found".
-                HasError = true;
-                ErrorMessage = result.ErrorMessage ?? "Search failed.";
+                Notice = Notice.Of(result.Status, result.ErrorMessage);
                 return;
             }
 
-            foreach (var r in result.Data!)
-                Results.Add(r);
+            foreach (var passage in result.Data!)
+                Results.Add(passage);
 
-            HasSearched = true;
-            IsEmpty = Results.Count == 0;
+            Notice = Results.Count > 0
+                ? Notice.Done($"Passages: {Results.Count}")
+                : new Notice(Tone.Off, "No passage fits this question. Try different words.");
         }
         catch (OperationCanceledException)
         {
-            // User navigated away or started a new search - ignore
+            Notice = null;
         }
-        catch (Exception ex)
-        {
-            HasError = true;
-            ErrorMessage = $"Search failed: {ex.Message}";
-        }
-        finally
-        {
-            IsSearching = false;
-        }
-    }
-
-    /// <summary>Clears the current query and results.</summary>
-    [RelayCommand]
-    private void Clear()
-    {
-        _searchCts?.Cancel();
-        Query = string.Empty;
-        Results.Clear();
-        HasSearched = false;
-        HasError = false;
-        IsEmpty = false;
     }
 }

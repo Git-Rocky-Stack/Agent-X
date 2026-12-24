@@ -73,9 +73,7 @@ public sealed class DocxFormatterTests
         };
     }
 
-    // ====================================================================
-    //  Properties
-    // ====================================================================
+    // -- Properties --
 
     [Fact]
     public void Format_ShouldBeDocx()
@@ -95,9 +93,7 @@ public sealed class DocxFormatterTests
         _sut.MimeType.Should().Be("application/vnd.openxmlformats-officedocument.wordprocessingml.document");
     }
 
-    // ====================================================================
-    //  ExportConversationAsync (single)
-    // ====================================================================
+    // -- ExportConversationAsync (single) --
 
     [Fact]
     public async Task ExportConversationAsync_ReturnsValidBase64()
@@ -186,8 +182,8 @@ public sealed class DocxFormatterTests
 
         var xml = DocumentXml(result);
         var second = xml.IndexOf(ResearchConversation.SecondAnswer, StringComparison.Ordinal);
-        xml[..second].Should().Contain(">1. Release notes - https://example.org/notes<");
-        xml[second..].Should().Contain(">1. Blog - https://blog.example.org/v2<")
+        xml[..second].Should().Contain(">1. Release notes: https://example.org/notes<");
+        xml[second..].Should().Contain(">1. Blog: https://blog.example.org/v2<")
             .And.NotContain("Release notes");
         xml.Should().Contain("Model: claude-sonnet-5");
     }
@@ -211,9 +207,7 @@ public sealed class DocxFormatterTests
         archive.GetEntry("word/document.xml").Should().NotBeNull();
     }
 
-    // ====================================================================
-    //  ExportConversationsAsync (batch)
-    // ====================================================================
+    // -- ExportConversationsAsync (batch) --
 
     [Fact]
     public async Task ExportConversationsAsync_ReturnsValidBase64()
@@ -239,9 +233,7 @@ public sealed class DocxFormatterTests
         archive.GetEntry("word/document.xml").Should().NotBeNull();
     }
 
-    // ====================================================================
-    //  Empty conversation
-    // ====================================================================
+    // -- Empty conversation --
 
     [Fact]
     public async Task ExportConversationAsync_HandlesEmptyConversation()
@@ -263,9 +255,7 @@ public sealed class DocxFormatterTests
         archive.GetEntry("word/document.xml").Should().NotBeNull();
     }
 
-    // ====================================================================
-    //  Cancellation
-    // ====================================================================
+    // -- Cancellation --
 
     [Fact]
     public async Task ExportConversationAsync_CancelledToken_ThrowsOperationCanceledException()

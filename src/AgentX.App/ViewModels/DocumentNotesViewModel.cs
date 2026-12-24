@@ -24,8 +24,8 @@ public partial class DocumentNotesViewModel : ObservableObject
     /// <summary>The ink a new annotation gets. The Annotations page can change it.</summary>
     public const string DefaultColor = "yellow";
 
-    private readonly IAnnotationService? _annotations;
-    private readonly ILocalizationService? _localization;
+    private readonly IAnnotationService _annotations;
+    private readonly ILocalizationService _localization;
 
     // A document switch claims the next document generation and every passage load the next
     // passage generation. A load that is no longer the newest when its data arrives belongs to
@@ -33,14 +33,21 @@ public partial class DocumentNotesViewModel : ObservableObject
     private int _documentGeneration;
     private int _passageGeneration;
     private long? _documentId;
+    private string? _documentName;
     private AnnotationPassage? _passage;
     private AnnotationRange? _draftRange;
 
-    public DocumentNotesViewModel(IAnnotationService? annotations, ILocalizationService? localization = null)
+    public DocumentNotesViewModel(IAnnotationService annotations, ILocalizationService localization)
     {
         _annotations = annotations;
         _localization = localization;
     }
+
+    /// <summary>
+    /// Asks the user before an annotation is deleted. The page attaches it; without a handler
+    /// nothing is deleted.
+    /// </summary>
+    public Func<ConfirmationRequest, Task<bool>>? ConfirmDestructiveActionAsync { get; set; }
 
     // Passage
 
@@ -94,9 +101,6 @@ public partial class DocumentNotesViewModel : ObservableObject
     /// <summary>The previewed document's annotations, newest first.</summary>
     public ObservableCollection<AnnotationDisplayItem> Annotations { get; } = new();
 
-    /// <summary>False when the app runs without the annotation service.</summary>
-    public bool IsAvailable => _annotations is not null;
-
     public bool HasStatusMessage => !string.IsNullOrEmpty(StatusMessage);
 
     /// <summary>
@@ -111,8 +115,9 @@ public partial class DocumentNotesViewModel : ObservableObject
     /// <summary>
     /// Shows <paramref name="documentId"/>: its first passage and its annotations. Null clears
     /// the panel. Showing the document already shown keeps the passage and the draft.
+    /// <paramref name="documentName"/> is the name used when the user is asked about it.
     /// </summary>
-    public async Task ShowDocumentAsync(long? documentId)
+    public async Task ShowDocumentAsync(long? documentId, string? documentName = null)
     {
         if (documentId == _documentId)
         {
@@ -122,13 +127,14 @@ public partial class DocumentNotesViewModel : ObservableObject
         var documentGeneration = ++_documentGeneration;
         var passageGeneration = ++_passageGeneration;
         _documentId = documentId;
+        _documentName = documentName;
         ApplyPassage(null);
         ClearDraft();
         StatusMessage = string.Empty;
         Annotations.Clear();
         HasAnnotations = false;
 
-        if (documentId is not { } id || _annotations is null)
+        if (documentId is not { } id)
         {
             IsLoading = false;
             return;
@@ -166,10 +172,7 @@ public partial class DocumentNotesViewModel : ObservableObject
             Log.Warning(ex, "Failed to load the text and annotations of document {DocumentId}", id);
             if (documentGeneration == _documentGeneration)
             {
-                StatusMessage = Text(
-                    _localization?.GetString("Vault_AnnotationsLoadFailed"),
-                    "Vault_AnnotationsLoadFailed",
-                    "The text and annotations of this document could not be loaded.");
+                StatusMessage = _localization.GetString("Vault_AnnotationsLoadFailed");
             }
         }
         finally
@@ -225,7 +228,7 @@ public partial class DocumentNotesViewModel : ObservableObject
     /// </summary>
     private async Task ShowPassageAsync(int position)
     {
-        if (_annotations is null || _documentId is not { } id || position < 0)
+        if (_documentId is not { } id || position < 0)
         {
             return;
         }
@@ -248,10 +251,7 @@ public partial class DocumentNotesViewModel : ObservableObject
             Log.Warning(ex, "Failed to load passage {Position} of document {DocumentId}", position, id);
             if (documentGeneration == _documentGeneration && passageGeneration == _passageGeneration)
             {
-                StatusMessage = Text(
-                    _localization?.GetString("Vault_AnnotationsLoadFailed"),
-                    "Vault_AnnotationsLoadFailed",
-                    "The text and annotations of this document could not be loaded.");
+                StatusMessage = _localization.GetString("Vault_AnnotationsLoadFailed");
             }
         }
     }
@@ -265,8 +265,7 @@ public partial class DocumentNotesViewModel : ObservableObject
     [RelayCommand(CanExecute = nameof(CanSaveAnnotation))]
     private async Task SaveAnnotationAsync()
     {
-        if (_annotations is null
-            || _documentId is not { } id
+        if (_documentId is not { } id
             || _passage is not { } passage
             || _draftRange is not { } range)
         {
@@ -302,10 +301,7 @@ public partial class DocumentNotesViewModel : ObservableObject
             Log.Warning(ex, "Failed to save an annotation on document {DocumentId}", id);
             if (documentGeneration == _documentGeneration)
             {
-                StatusMessage = Text(
-                    _localization?.GetString("Vault_AnnotationSaveFailed"),
-                    "Vault_AnnotationSaveFailed",
-                    "The annotation could not be saved.");
+                StatusMessage = _localization.GetString("Vault_AnnotationSaveFailed");
             }
         }
     }
@@ -317,11 +313,23 @@ public partial class DocumentNotesViewModel : ObservableObject
         StatusMessage = string.Empty;
     }
 
+    /// <summary>
+    /// Deletes an annotation, its highlight and note, once the user confirms. The document it
+    /// belongs to is not changed.
+    /// </summary>
     [RelayCommand]
     private async Task DeleteAnnotationAsync(long annotationId)
     {
-        if (_annotations is null)
+        var question = new ConfirmationRequest(
+            _localization.GetString("Annot_DeleteConfirmTitle"),
+            _localization.GetString(
+                "Annot_DeleteConfirmMessage",
+                _documentName ?? _localization.GetString("Annot_UnknownDocument")),
+            _localization.GetString("Annot_DeleteConfirmButton"),
+            _localization.GetString("Annot_ConfirmCancelButton"));
+        if (!await question.IsConfirmedByAsync(ConfirmDestructiveActionAsync))
         {
+            Log.Information("Delete of annotation {AnnotationId} was not confirmed", annotationId);
             return;
         }
 
@@ -341,10 +349,7 @@ public partial class DocumentNotesViewModel : ObservableObject
         catch (Exception ex)
         {
             Log.Warning(ex, "Failed to delete annotation {AnnotationId}", annotationId);
-            StatusMessage = Text(
-                _localization?.GetString("Vault_AnnotationDeleteFailed"),
-                "Vault_AnnotationDeleteFailed",
-                "The annotation could not be deleted.");
+            StatusMessage = _localization.GetString("Vault_AnnotationDeleteFailed");
         }
     }
 
@@ -374,15 +379,5 @@ public partial class DocumentNotesViewModel : ObservableObject
         NoteText = annotation.NoteText ?? string.Empty,
         Color = annotation.Color,
         CreatedAt = annotation.CreatedAt,
-        UpdatedAt = annotation.UpdatedAt,
     };
-
-    /// <summary>
-    /// The localized text, or <paramref name="english"/> when there is no localization service
-    /// or it has no resource (it then answers with the key itself).
-    /// </summary>
-    private static string Text(string? localized, string key, string english) =>
-        !string.IsNullOrEmpty(localized) && !string.Equals(localized, key, StringComparison.Ordinal)
-            ? localized
-            : english;
 }

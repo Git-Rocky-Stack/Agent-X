@@ -37,9 +37,13 @@ public sealed class FileWatcherService : IFileWatcherService
     /// </summary>
     private readonly ConcurrentDictionary<string, Timer> _debounceTimers = new();
 
-    // Startup and the Settings page can both start the catch-up scan. Overlapping scans each saw
-    // the same new file as not yet imported, so one caller at a time runs InitializeAsync.
+    // Startup and the Settings page can both start the watchers and the catch-up scan. One caller
+    // at a time, so that each folder has one watcher and is not scanned twice in parallel.
     private readonly SemaphoreSlim _initializeLock = new(1, 1);
+
+    // A file is saved again, or found by the catch-up scan, while its import still reads it. The
+    // second import would not find the document of the first one yet and add another.
+    private readonly SemaphoreSlim _importLock = new(1, 1);
 
     /// <summary>
     /// Debounce delay in milliseconds. FileSystemWatcher often fires multiple events
@@ -517,8 +521,19 @@ public sealed class FileWatcherService : IFileWatcherService
     /// </summary>
     private async Task<bool> ImportOrRefreshAsync(string filePath, WatchFolderContext context, CancellationToken ct)
     {
-        var fullPath = Path.GetFullPath(filePath);
+        await _importLock.WaitAsync(ct).ConfigureAwait(false);
+        try
+        {
+            return await ImportOrRefreshCoreAsync(Path.GetFullPath(filePath), context, ct).ConfigureAwait(false);
+        }
+        finally
+        {
+            _importLock.Release();
+        }
+    }
 
+    private async Task<bool> ImportOrRefreshCoreAsync(string fullPath, WatchFolderContext context, CancellationToken ct)
+    {
         var existing = await _db.Documents
             .AsNoTracking()
             .Where(d => d.FilePath == fullPath)
@@ -558,7 +573,7 @@ public sealed class FileWatcherService : IFileWatcherService
         catch (DuplicateDocumentException)
         {
             // Duplicate file - this is expected and not an error
-            _logger.Debug("Skipped duplicate file in watch folder: {FilePath}", filePath);
+            _logger.Debug("Skipped duplicate file in watch folder: {FilePath}", fullPath);
             return false;
         }
     }

@@ -94,6 +94,48 @@ public sealed class SummaryServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task SummarizeDocumentAsync_passes_on_all_of_a_long_document_and_does_not_keep_it_in_the_shared_context()
+    {
+        using var db = _dbFactory.CreateContext();
+        var document = await SeedDocumentAsync(db, chunkContents: Enumerable.Range(0, 20).Select(i => $"{i}: {new string('x', 1_000)}"));
+        db.ChangeTracker.Clear();
+
+        IReadOnlyList<string>? sections = null;
+        _hierarchicalSummaryService
+            .Setup(service => service.BuildSummaryAsync(It.IsAny<string>(), It.IsAny<IReadOnlyList<string>>(), It.IsAny<CancellationToken>()))
+            .Callback<string, IReadOnlyList<string>, CancellationToken>((_, passed, _) => sections = passed)
+            .ReturnsAsync(new HierarchicalSummaryResult { DocumentSummary = "In brief." });
+        var sut = new SummaryService(_aiService.Object, db, _logger, _hierarchicalSummaryService.Object);
+
+        await sut.SummarizeDocumentAsync(document.Id);
+
+        sections.Should().HaveCount(20);
+        sections![^1].Should().StartWith("19: ");
+        db.ChangeTracker.Entries<DocumentChunkEntity>().Should().BeEmpty("the context lives as long as the app");
+    }
+
+    [Fact]
+    public async Task SummarizeDocumentAsync_does_not_save_the_summary_of_a_text_that_changed_meanwhile()
+    {
+        using var db = _dbFactory.CreateContext();
+        var document = await SeedDocumentAsync(db);
+        _hierarchicalSummaryService
+            .Setup(service => service.BuildSummaryAsync(It.IsAny<string>(), It.IsAny<IReadOnlyList<string>>(), It.IsAny<CancellationToken>()))
+            .Returns(async () =>
+            {
+                document.ContentHash = "the hash of the next version";
+                await db.SaveChangesAsync();
+                return new HierarchicalSummaryResult { DocumentSummary = "About the old version." };
+            });
+        var sut = new SummaryService(_aiService.Object, db, _logger, _hierarchicalSummaryService.Object);
+
+        (await sut.SummarizeDocumentAsync(document.Id)).Should().Be("About the old version.");
+
+        using var verify = _dbFactory.CreateContext();
+        (await verify.Documents.FindAsync(document.Id))!.Summary.Should().BeNull();
+    }
+
+    [Fact]
     public async Task ExtractKeyPointsAsync_returns_key_points_from_layered_summary_result()
     {
         using var db = _dbFactory.CreateContext();
@@ -266,7 +308,8 @@ public sealed class SummaryServiceTests : IDisposable
         yield return text;
     }
 
-    private static async Task<DocumentEntity> SeedDocumentAsync(AgentX.Core.Data.AgentXDbContext db)
+    private static async Task<DocumentEntity> SeedDocumentAsync(
+        AgentX.Core.Data.AgentXDbContext db, IEnumerable<string>? chunkContents = null)
     {
         var document = new DocumentEntity
         {
@@ -283,34 +326,15 @@ public sealed class SummaryServiceTests : IDisposable
         db.Documents.Add(document);
         await db.SaveChangesAsync();
 
-        db.DocumentChunks.AddRange(
-            new DocumentChunkEntity
+        // Stored last to first, so the order of the rows is not the order of the text
+        db.DocumentChunks.AddRange((chunkContents ?? ["First chunk", "Second chunk", "Third chunk"])
+            .Select((content, index) => new DocumentChunkEntity
             {
                 DocumentId = document.Id,
-                ChunkIndex = 2,
-                Content = "Third chunk",
-                StartCharOffset = 20,
-                EndCharOffset = 30,
-                TokenCount = 3
-            },
-            new DocumentChunkEntity
-            {
-                DocumentId = document.Id,
-                ChunkIndex = 0,
-                Content = "First chunk",
-                StartCharOffset = 0,
-                EndCharOffset = 10,
-                TokenCount = 3
-            },
-            new DocumentChunkEntity
-            {
-                DocumentId = document.Id,
-                ChunkIndex = 1,
-                Content = "Second chunk",
-                StartCharOffset = 10,
-                EndCharOffset = 20,
-                TokenCount = 3
-            });
+                ChunkIndex = index,
+                Content = content
+            })
+            .Reverse());
 
         await db.SaveChangesAsync();
         return document;

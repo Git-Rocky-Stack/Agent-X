@@ -1,3 +1,5 @@
+using AgentX.Core.Documents;
+
 namespace AgentX.Core.Search.Models;
 
 /// <summary>
@@ -32,7 +34,9 @@ public class SearchQuery
     /// <summary>Optional collection ID to scope the search.</summary>
     public long? CollectionId { get; init; }
 
-    /// <summary>Optional file type filter (e.g., "pdf", "docx").</summary>
+    /// <summary>
+    /// Optional file type (e.g., "pdf"), or a family such as "code" (see <see cref="DocumentFileTypeFilter"/>).
+    /// </summary>
     public string? FileTypeFilter { get; init; }
 
     /// <summary>Optional date range: only include documents created after this date.</summary>

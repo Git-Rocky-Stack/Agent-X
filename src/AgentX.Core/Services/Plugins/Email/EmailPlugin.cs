@@ -84,16 +84,7 @@ public sealed class EmailPlugin : IPlugin
         ObjectDisposedException.ThrowIf(_isDisposed, this);
         if (!_isInitialized) throw new InvalidOperationException("EmailPlugin not initialized.");
 
-        await RegisterProvidersAsync().ConfigureAwait(false);
-
-        // Create the triage processor and sync service.
-        _processor = new EmailTriageProcessor(_log);
-
-        if (_inboxService is not null && _providers.Count > 0)
-        {
-            _syncService = new EmailSyncService(
-                _inboxService, _processor, _log, _dataPath);
-        }
+        await PrepareSyncAsync().ConfigureAwait(false);
 
         // Start periodic sync timer.
         // FU-2: fire-and-forget through a wrapper that catches exceptions -
@@ -213,6 +204,20 @@ public sealed class EmailPlugin : IPlugin
 
     // -- Internal: provider registration ----------------------------------------
 
+    /// <summary>
+    /// Connects what a sync works with: a provider for each account connected now, and the service
+    /// that turns their mail into inbox items.
+    /// </summary>
+    private async Task PrepareSyncAsync()
+    {
+        await RegisterProvidersAsync().ConfigureAwait(false);
+
+        _processor = new EmailTriageProcessor(_log);
+        _syncService = _inboxService is not null && _providers.Count > 0
+            ? new EmailSyncService(_inboxService, _processor, _log, _dataPath)
+            : null;
+    }
+
     private async Task RegisterProvidersAsync()
     {
         _providers.Clear();
@@ -313,6 +318,10 @@ public sealed class EmailPlugin : IPlugin
 
         try
         {
+            // Without a schedule the plugin was never activated, which is what prepares a sync.
+            if (!_isActivated)
+                await PrepareSyncAsync().ConfigureAwait(false);
+
             // Deactivation cancels a manual sync too.
             using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _lifetimeCts.Token);
             var result = await ExecuteSyncCycleAsync(linked.Token).ConfigureAwait(false);
@@ -328,29 +337,23 @@ public sealed class EmailPlugin : IPlugin
 
     private async Task<SyncResult> ExecuteSyncCycleAsync(CancellationToken cancellationToken = default)
     {
-        if (_isDisposed || _providers.Count == 0)
+        // No sync service means no connected account, or no inbox to put mail into.
+        if (_isDisposed || _syncService is null)
             return CreateEmptyResult();
 
         try
         {
-            if (_syncService is not null)
-            {
-                var result = await _syncService.SyncAsync(
-                    _providers, _settings, cancellationToken).ConfigureAwait(false);
+            var result = await _syncService.SyncAsync(
+                _providers, _settings, cancellationToken).ConfigureAwait(false);
 
-                _log.Information(
-                    "Email sync complete. Added={Added} Skipped={Skipped} Failed={Failed}",
-                    result.ItemsAdded, result.ItemsSkipped, result.ItemsFailed);
+            _log.Information(
+                "Email sync complete. Added={Added} Skipped={Skipped} Failed={Failed}",
+                result.ItemsAdded, result.ItemsSkipped, result.ItemsFailed);
 
-                return result;
-            }
-
-            // Fetch-only fallback when InboxService is not available.
-            return await FetchOnlySyncCycleAsync(cancellationToken).ConfigureAwait(false);
+            return result;
         }
-        catch (Exception ex) when (ex is not OperationCanceledException)
+        catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
         {
-
             _log.Error(ex, "Email sync cycle failed");
             return new SyncResult
             {
@@ -359,44 +362,6 @@ public sealed class EmailPlugin : IPlugin
                 CompletedAt = DateTime.UtcNow,
             };
         }
-    }
-
-    /// <summary>
-    /// Fallback: fetches messages without pushing to the Inbox pipeline.
-    /// Used when IInboxService is not available in the plugin context.
-    /// </summary>
-    private async Task<SyncResult> FetchOnlySyncCycleAsync(CancellationToken cancellationToken)
-    {
-        var startedAt = DateTime.UtcNow;
-        var skipped = 0;
-        var failed = 0;
-
-        foreach (var provider in _providers)
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-
-            try
-            {
-                var folders = await provider.ListFoldersAsync(cancellationToken).ConfigureAwait(false);
-                skipped += folders.Count;
-                _log.Debug(
-                    "FetchOnly: {ProviderId} has {FolderCount} folders",
-                    provider.ProviderId, folders.Count);
-            }
-            catch (Exception ex)
-            {
-                failed++;
-                _log.Error(ex, "FetchOnly: failed to list folders for {ProviderId}", provider.ProviderId);
-            }
-        }
-
-        return new SyncResult
-        {
-            ItemsSkipped = skipped,
-            ItemsFailed = failed,
-            StartedAt = startedAt,
-            CompletedAt = DateTime.UtcNow,
-        };
     }
 
     private static SyncResult CreateEmptyResult()

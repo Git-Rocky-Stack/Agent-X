@@ -10,19 +10,25 @@ using Serilog;
 
 namespace AgentX.App.ViewModels;
 
-public partial class PluginManagerViewModel : ObservableObject, IDisposable
+public partial class PluginManagerViewModel : ObservableObject
 {
     // -- Services ---------------------------------------------------------
     private readonly IPluginService _pluginService;
     private readonly ILocalizationService _localization;
-    private readonly IOperationsDrillInService? _operationsDrillInService;
+    private readonly IOperationsDrillInService _operationsDrillInService;
 
     // -- Page Properties --------------------------------------------------
     [ObservableProperty] private bool _isLoading;
-    [ObservableProperty] private string _statusMessage = string.Empty;
     [ObservableProperty] private int _pluginCount;
-    [ObservableProperty] private string _errorMessage = string.Empty;
-    [ObservableProperty] private bool _hasError;
+
+    /// <summary>How the last install ended.</summary>
+    [ObservableProperty] private Outcome? _installOutcome;
+
+    /// <summary>Why the list could not be read, or how the last uninstall or change to the selected plugins ended.</summary>
+    [ObservableProperty] private Outcome? _listOutcome;
+
+    /// <summary>Why the open plugin could not be switched on or off. Its switch shows a change that worked.</summary>
+    [ObservableProperty] private Outcome? _switchOutcome;
 
     // -- Multi-Select State -----------------------------------------------
     [ObservableProperty] private bool _isMultiSelectMode;
@@ -30,9 +36,10 @@ public partial class PluginManagerViewModel : ObservableObject, IDisposable
     [ObservableProperty] private long _focusedPluginId;
     [ObservableProperty] private string _focusedPluginSourceLabel = string.Empty;
 
-    public ObservableCollection<long> SelectedPluginIds { get; } = new();
-
     public ObservableCollection<PluginDisplayItem> Plugins { get; } = new();
+
+    /// <summary>The plugin the page shows in full; null while none is open. Its row is lit.</summary>
+    [ObservableProperty] private PluginDisplayItem? _openPlugin;
 
     /// <summary>
     /// Raised when the ViewModel needs the View to show a file picker.
@@ -53,12 +60,11 @@ public partial class PluginManagerViewModel : ObservableObject, IDisposable
     public PluginManagerViewModel(
         IPluginService pluginService,
         ILocalizationService localization,
-        IOperationsDrillInService? operationsDrillInService = null)
+        IOperationsDrillInService operationsDrillInService)
     {
         _pluginService = pluginService;
         _localization = localization;
         _operationsDrillInService = operationsDrillInService;
-        StatusMessage = localization.GetString("Plugin_StatusReady");
         Log.Debug("PluginManagerViewModel created with services");
     }
 
@@ -66,6 +72,9 @@ public partial class PluginManagerViewModel : ObservableObject, IDisposable
     public async Task InitializeAsync()
     {
         Log.Information("PluginManager initializing...");
+        InstallOutcome = null;
+        ListOutcome = null;
+        SwitchOutcome = null;
         await LoadPluginsAsync();
     }
 
@@ -73,30 +82,36 @@ public partial class PluginManagerViewModel : ObservableObject, IDisposable
     private async Task LoadPluginsAsync()
     {
         IsLoading = true;
-        ClearError();
 
         try
         {
             var plugins = await _pluginService.GetInstalledPluginsAsync();
 
+            // The rows are new objects: what was ticked and what was open is found again by id.
+            var ticked = Ticked().Select(plugin => plugin.Id).ToHashSet();
+            var openId = OpenPlugin?.Id;
+
             Plugins.Clear();
 
             foreach (var plugin in plugins)
             {
-                Plugins.Add(CreateDisplayItem(plugin));
+                var item = CreateDisplayItem(plugin);
+                item.IsSelected = ticked.Contains(item.Id);
+                Plugins.Add(item);
             }
 
             PluginCount = Plugins.Count;
-            StatusMessage = BuildInstalledPluginsStatusMessage();
+            CountTicked();
 
             ApplyPendingOperationsRequest();
+            OpenPlugin = Plugins.FirstOrDefault(plugin => plugin.Id == (FocusedPluginId > 0 ? FocusedPluginId : openId));
 
             Log.Information("Loaded {Count} plugins", PluginCount);
         }
         catch (Exception ex)
         {
             Log.Error(ex, "Failed to load plugins");
-            SetError(_localization.GetString("Plugin_LoadFailed"));
+            ListOutcome = Outcome.Failed(_localization.GetString("Plugin_LoadFailed"));
         }
         finally
         {
@@ -109,6 +124,7 @@ public partial class PluginManagerViewModel : ObservableObject, IDisposable
     private async Task RefreshPluginsAsync()
     {
         Log.Debug("Refresh plugins requested");
+        ListOutcome = null;
         await LoadPluginsAsync();
     }
 
@@ -117,7 +133,7 @@ public partial class PluginManagerViewModel : ObservableObject, IDisposable
     private async Task InstallPluginAsync()
     {
         Log.Debug("Install plugin requested");
-        ClearError();
+        InstallOutcome = null;
 
         try
         {
@@ -132,8 +148,7 @@ public partial class PluginManagerViewModel : ObservableObject, IDisposable
                 return;
             }
 
-            IsLoading = true;
-            StatusMessage = _localization.GetString("Plugin_Installing");
+            InstallOutcome = Outcome.Working(_localization.GetString("Plugin_Installing"));
 
             var installed = await _pluginService.InstallPluginAsync(packagePath);
 
@@ -141,19 +156,16 @@ public partial class PluginManagerViewModel : ObservableObject, IDisposable
             Plugins.Add(CreateDisplayItem(installed));
             PluginCount = Plugins.Count;
 
-            StatusMessage = _localization.GetString("Plugin_InstallSucceeded", installed.Name);
+            InstallOutcome = Outcome.Done(
+                _localization.GetString("Plugin_InstallSucceeded", installed.Name),
+                _localization.GetString("Plugin_InstallSucceededDetail"));
             Log.Information("Plugin installed: {PluginName} v{Version} (ID: {Id})",
                 installed.Name, installed.Version, installed.Id);
         }
         catch (Exception ex)
         {
             Log.Error(ex, "Failed to install plugin");
-            SetError(_localization.GetString("Plugin_InstallFailedDetail", ex.Message));
-            StatusMessage = _localization.GetString("Plugin_InstallFailed");
-        }
-        finally
-        {
-            IsLoading = false;
+            InstallOutcome = Outcome.Failed(DescribeProblem(ex) ?? _localization.GetString("Plugin_InstallFailed"));
         }
     }
 
@@ -166,13 +178,13 @@ public partial class PluginManagerViewModel : ObservableObject, IDisposable
     private async Task UninstallPluginAsync(long id)
     {
         var target = Plugins.FirstOrDefault(p => p.Id == id);
-        var pluginName = target?.Name ?? $"#{id}";
+        var pluginName = NameOf(id);
 
-        var confirmed = await IsConfirmedAsync(new ConfirmationRequest(
+        var confirmed = await new ConfirmationRequest(
             _localization.GetString("Plugin_UninstallConfirmTitle"),
             _localization.GetString("Plugin_UninstallConfirmMessage", pluginName),
             _localization.GetString("Plugin_UninstallConfirmButton"),
-            _localization.GetString("Plugin_ConfirmCancelButton")));
+            _localization.GetString("Plugin_ConfirmCancelButton")).IsConfirmedByAsync(ConfirmDestructiveActionAsync);
         if (!confirmed)
         {
             Log.Information("Uninstall of plugin ID {PluginId} was not confirmed", id);
@@ -180,40 +192,36 @@ public partial class PluginManagerViewModel : ObservableObject, IDisposable
         }
 
         Log.Information("Uninstalling plugin ID: {PluginId}", id);
-        ClearError();
+        ListOutcome = Outcome.Working(_localization.GetString("Plugin_Uninstalling", pluginName));
 
         try
         {
-            StatusMessage = _localization.GetString("Plugin_Uninstalling", pluginName);
-
             var result = await _pluginService.UninstallPluginAsync(id);
 
             // Remove from local collection
             if (target is not null)
             {
                 Plugins.Remove(target);
+                CountTicked();
+            }
+
+            if (OpenPlugin?.Id == id)
+            {
+                OpenPlugin = null;
             }
 
             PluginCount = Plugins.Count;
-            if (result.LeftoverDirectory is not null)
-            {
-                // The plugin is gone but Windows still held some of its files; say so rather
-                // than report a clean uninstall.
-                SetError(_localization.GetString("Plugin_UninstalledLeftoverError", pluginName, result.LeftoverDirectory));
-                StatusMessage = _localization.GetString("Plugin_UninstalledLeftoverStatus", pluginName);
-            }
-            else
-            {
-                StatusMessage = _localization.GetString("Plugin_UninstallSucceeded", pluginName);
-            }
+            // Windows can still hold some of the files of a plugin that is gone.
+            ListOutcome = DescribeUninstall(
+                _localization.GetString("Plugin_UninstallSucceeded", pluginName),
+                result.LeftoverDirectory);
 
             Log.Information("Plugin uninstalled: {PluginName} (ID: {PluginId})", pluginName, id);
         }
         catch (Exception ex)
         {
             Log.Error(ex, "Failed to uninstall plugin ID: {PluginId}", id);
-            SetError(_localization.GetString("Plugin_UninstallFailedDetail", ex.Message));
-            StatusMessage = _localization.GetString("Plugin_UninstallFailed");
+            ListOutcome = Outcome.Failed(_localization.GetString("Plugin_UninstallFailed", pluginName));
         }
     }
 
@@ -222,7 +230,7 @@ public partial class PluginManagerViewModel : ObservableObject, IDisposable
     private async Task EnablePluginAsync(long id)
     {
         Log.Information("Enabling plugin ID: {PluginId}", id);
-        ClearError();
+        SwitchOutcome = null;
 
         try
         {
@@ -239,21 +247,17 @@ public partial class PluginManagerViewModel : ObservableObject, IDisposable
                 target.LastActivatedAtFormatted = FormatHelper.TimeAgoWithMonths(activatedAt);
             }
 
-            if (TryResolveFocusedPluginAction(id, target?.Name, out var resolutionMessage))
+            if (id == FocusedPluginId)
             {
-                StatusMessage = resolutionMessage;
+                ClearPluginFocus();
             }
-            else
-            {
-                var pluginName = target?.Name ?? _localization.GetString("Plugin_FallbackName", id);
-                StatusMessage = _localization.GetString("Plugin_Enabled", pluginName);
-            }
+
             Log.Information("Plugin enabled: {PluginId}", id);
         }
         catch (Exception ex)
         {
             Log.Error(ex, "Failed to enable plugin ID: {PluginId}", id);
-            SetError(_localization.GetString("Plugin_EnableFailed", ex.Message));
+            SwitchOutcome = Outcome.Failed(DescribeProblem(ex) ?? _localization.GetString("Plugin_EnableFailed", NameOf(id)));
         }
     }
 
@@ -262,7 +266,7 @@ public partial class PluginManagerViewModel : ObservableObject, IDisposable
     private async Task DisablePluginAsync(long id)
     {
         Log.Information("Disabling plugin ID: {PluginId}", id);
-        ClearError();
+        SwitchOutcome = null;
 
         try
         {
@@ -275,18 +279,46 @@ public partial class PluginManagerViewModel : ObservableObject, IDisposable
                 target.IsEnabled = false;
             }
 
-            var pluginName = target?.Name ?? _localization.GetString("Plugin_FallbackName", id);
-            StatusMessage = _localization.GetString("Plugin_Disabled", pluginName);
             Log.Information("Plugin disabled: {PluginId}", id);
         }
         catch (Exception ex)
         {
             Log.Error(ex, "Failed to disable plugin ID: {PluginId}", id);
-            SetError(_localization.GetString("Plugin_DisableFailed", ex.Message));
+            SwitchOutcome = Outcome.Failed(_localization.GetString("Plugin_DisableFailed", NameOf(id)));
+        }
+    }
+
+    // -- The open plugin --------------------------------------------------
+
+    [RelayCommand]
+    private void ShowPlugin(PluginDisplayItem? plugin) => OpenPlugin = plugin;
+
+    partial void OnOpenPluginChanged(PluginDisplayItem? oldValue, PluginDisplayItem? newValue)
+    {
+        if (oldValue?.Id != newValue?.Id)
+        {
+            // It was about the plugin that is left
+            SwitchOutcome = null;
+        }
+
+        if (FocusedPluginId > 0 && newValue?.Id != FocusedPluginId)
+        {
+            // Leaving the plugin that Operations pointed at ends that landing
+            ClearPluginFocus();
+        }
+
+        foreach (var item in Plugins)
+        {
+            item.IsCurrent = ReferenceEquals(item, newValue);
         }
     }
 
     // -- Multi-Select Commands --------------------------------------------
+
+    /// <summary>The ticked rows are the selection, so a command never acts on a row without a tick.</summary>
+    private List<PluginDisplayItem> Ticked() => Plugins.Where(plugin => plugin.IsSelected).ToList();
+
+    private void CountTicked() => SelectedCount = Ticked().Count;
 
     /// <summary>
     /// Toggles multi-select mode on or off. When toggled off, all selections are cleared.
@@ -297,232 +329,163 @@ public partial class PluginManagerViewModel : ObservableObject, IDisposable
         IsMultiSelectMode = !IsMultiSelectMode;
         if (!IsMultiSelectMode)
         {
-            SelectedPluginIds.Clear();
-            SetSelectionFlags(isSelected: false);
-            SelectedCount = 0;
+            TickAll(false);
         }
         Log.Debug("Multi-select mode toggled: {IsActive}", IsMultiSelectMode);
     }
 
-    /// <summary>
-    /// Toggles the selection state of a single plugin by its database ID.
-    /// If already selected, it is deselected; otherwise it is added to the selection.
-    /// </summary>
+    /// <summary>Ticks a plugin, or takes its tick away.</summary>
     [RelayCommand]
     private void TogglePluginSelection(long pluginId)
     {
-        if (SelectedPluginIds.Contains(pluginId))
-            SelectedPluginIds.Remove(pluginId);
-        else
-            SelectedPluginIds.Add(pluginId);
-
-        var plugin = Plugins.FirstOrDefault(item => item.Id == pluginId);
-        if (plugin is not null)
+        if (Plugins.FirstOrDefault(item => item.Id == pluginId) is { } plugin)
         {
-            plugin.IsSelected = SelectedPluginIds.Contains(pluginId);
+            plugin.IsSelected = !plugin.IsSelected;
+            CountTicked();
         }
-
-        SelectedCount = SelectedPluginIds.Count;
     }
 
-    /// <summary>
-    /// Selects all currently displayed plugins.
-    /// </summary>
+    /// <summary>Selects all listed plugins.</summary>
     [RelayCommand]
-    private void SelectAllPlugins()
-    {
-        SelectedPluginIds.Clear();
-        foreach (var plugin in Plugins)
-            SelectedPluginIds.Add(plugin.Id);
+    private void SelectAllPlugins() => TickAll(true);
 
-        SetSelectionFlags(isSelected: true);
-        SelectedCount = SelectedPluginIds.Count;
-        Log.Debug("Selected all {Count} plugins", SelectedCount);
-    }
-
-    /// <summary>
-    /// Applies a selection flag to every listed plugin so each row's checkbox matches the
-    /// view model's selection.
-    /// </summary>
-    private void SetSelectionFlags(bool isSelected)
+    private void TickAll(bool isSelected)
     {
         foreach (var plugin in Plugins)
         {
             plugin.IsSelected = isSelected;
         }
+
+        CountTicked();
     }
 
-    /// <summary>
-    /// Enables all currently selected plugins in bulk.
-    /// After completion, the selection is cleared and the plugin list is refreshed.
-    /// </summary>
+    /// <summary>Enables the selected plugins.</summary>
     [RelayCommand]
     private async Task BulkEnableAsync()
     {
-        if (SelectedPluginIds.Count == 0) return;
+        if (SelectedCount == 0) return;
 
-        var count = SelectedPluginIds.Count;
-        var resolvedPluginName = Plugins.FirstOrDefault(plugin => plugin.Id == FocusedPluginId)?.Name;
-        var shouldResolveFocusedPlugin = FocusedPluginId > 0
-            && !string.IsNullOrWhiteSpace(FocusedPluginSourceLabel)
-            && SelectedPluginIds.Contains(FocusedPluginId);
-        Log.Information("Bulk enabling {Count} plugins", count);
-        ClearError();
-        IsLoading = true;
-        StatusMessage = count == 1
-            ? _localization.GetString("Plugin_BulkEnablingOne")
-            : _localization.GetString("Plugin_BulkEnablingMany", count);
+        var includesFocused = Ticked().Any(plugin => plugin.IsFocused);
+        ListOutcome = Outcome.Working(_localization.GetString("Plugin_BulkEnabling", SelectedCount));
 
-        try
+        var (changed, failed) = await ForEachSelectedAsync(_pluginService.EnablePluginAsync);
+        if (includesFocused)
         {
-            foreach (var id in SelectedPluginIds.ToList())
-            {
-                await _pluginService.EnablePluginAsync(id);
-            }
+            ClearPluginFocus();
+        }
 
-            await LoadPluginsAsync();
-            Log.Information("Bulk enabled {Count} plugins", count);
-            if (shouldResolveFocusedPlugin)
-            {
-                ClearPluginFocus(clearStatus: false);
-                StatusMessage = BuildFocusedPluginResolutionMessage(resolvedPluginName);
-            }
-            else
-            {
-                StatusMessage = count == 1
-                    ? _localization.GetString("Plugin_BulkEnabledOne")
-                    : _localization.GetString("Plugin_BulkEnabledMany", count);
-            }
-        }
-        catch (Exception ex)
-        {
-            Log.Error(ex, "Bulk enable failed");
-            SetError(_localization.GetString("Plugin_BulkEnableFailedDetail", ex.Message));
-            StatusMessage = _localization.GetString("Plugin_BulkEnableFailed");
-        }
-        finally
-        {
-            SelectedPluginIds.Clear();
-            SetSelectionFlags(isSelected: false);
-            SelectedCount = 0;
-            IsLoading = false;
-        }
+        ListOutcome = DescribeSelection(_localization.GetString("Plugin_BulkEnabled", changed), changed, failed);
     }
 
-    /// <summary>
-    /// Disables all currently selected plugins in bulk.
-    /// After completion, the selection is cleared and the plugin list is refreshed.
-    /// </summary>
+    /// <summary>Disables the selected plugins.</summary>
     [RelayCommand]
     private async Task BulkDisableAsync()
     {
-        if (SelectedPluginIds.Count == 0) return;
+        if (SelectedCount == 0) return;
 
-        var count = SelectedPluginIds.Count;
-        Log.Information("Bulk disabling {Count} plugins", count);
-        ClearError();
-        IsLoading = true;
-        StatusMessage = count == 1
-            ? _localization.GetString("Plugin_BulkDisablingOne")
-            : _localization.GetString("Plugin_BulkDisablingMany", count);
+        ListOutcome = Outcome.Working(_localization.GetString("Plugin_BulkDisabling", SelectedCount));
 
-        try
-        {
-            foreach (var id in SelectedPluginIds.ToList())
-            {
-                await _pluginService.DisablePluginAsync(id);
-            }
-
-            await LoadPluginsAsync();
-            Log.Information("Bulk disabled {Count} plugins", count);
-            StatusMessage = count == 1
-                ? _localization.GetString("Plugin_BulkDisabledOne")
-                : _localization.GetString("Plugin_BulkDisabledMany", count);
-        }
-        catch (Exception ex)
-        {
-            Log.Error(ex, "Bulk disable failed");
-            SetError(_localization.GetString("Plugin_BulkDisableFailedDetail", ex.Message));
-            StatusMessage = _localization.GetString("Plugin_BulkDisableFailed");
-        }
-        finally
-        {
-            SelectedPluginIds.Clear();
-            SetSelectionFlags(isSelected: false);
-            SelectedCount = 0;
-            IsLoading = false;
-        }
+        var (changed, failed) = await ForEachSelectedAsync(_pluginService.DisablePluginAsync);
+        ListOutcome = DescribeSelection(_localization.GetString("Plugin_BulkDisabled", changed), changed, failed);
     }
 
     /// <summary>
-    /// Uninstalls all currently selected plugins in bulk, once the user confirms.
-    /// After completion, the selection is cleared, multi-select mode is exited,
-    /// and the plugin list is refreshed. Without confirmation the selection is kept.
+    /// Uninstalls the selected plugins once the user confirms, and ends the selecting.
+    /// Without confirmation the selection is kept.
     /// </summary>
     [RelayCommand]
     private async Task BulkUninstallAsync()
     {
-        if (SelectedPluginIds.Count == 0) return;
+        if (SelectedCount == 0) return;
 
-        var count = SelectedPluginIds.Count;
-        var confirmed = await IsConfirmedAsync(new ConfirmationRequest(
+        var count = SelectedCount;
+        var confirmed = await new ConfirmationRequest(
             _localization.GetString("Plugin_BulkUninstallConfirmTitle"),
             _localization.GetString("Plugin_BulkUninstallConfirmMessage", count),
             _localization.GetString("Plugin_UninstallConfirmButton"),
-            _localization.GetString("Plugin_ConfirmCancelButton")));
+            _localization.GetString("Plugin_ConfirmCancelButton")).IsConfirmedByAsync(ConfirmDestructiveActionAsync);
         if (!confirmed)
         {
             Log.Information("Bulk uninstall of {Count} plugins was not confirmed", count);
             return;
         }
 
-        Log.Information("Bulk uninstalling {Count} plugins", count);
-        ClearError();
-        IsLoading = true;
-        StatusMessage = count == 1
-            ? _localization.GetString("Plugin_BulkUninstallingOne")
-            : _localization.GetString("Plugin_BulkUninstallingMany", count);
+        ListOutcome = Outcome.Working(_localization.GetString("Plugin_BulkUninstalling", count));
 
-        try
+        var leftovers = new List<string>();
+        var (changed, failed) = await ForEachSelectedAsync(async id =>
         {
-            var leftovers = new List<string>();
-            foreach (var id in SelectedPluginIds.ToList())
+            var result = await _pluginService.UninstallPluginAsync(id);
+            if (result.LeftoverDirectory is not null)
             {
-                var result = await _pluginService.UninstallPluginAsync(id);
-                if (result.LeftoverDirectory is not null)
-                {
-                    leftovers.Add(result.LeftoverDirectory);
-                }
+                leftovers.Add(result.LeftoverDirectory);
             }
+        });
 
-            await LoadPluginsAsync();
-            Log.Information("Bulk uninstalled {Count} plugins", count);
-            StatusMessage = count == 1
-                ? _localization.GetString("Plugin_BulkUninstalledOne")
-                : _localization.GetString("Plugin_BulkUninstalledMany", count);
-            if (leftovers.Count > 0)
-            {
-                SetError(_localization.GetString("Plugin_BulkLeftoverError", string.Join("; ", leftovers)));
-                StatusMessage = count == 1
-                    ? _localization.GetString("Plugin_BulkUninstalledLeftoverOne")
-                    : _localization.GetString("Plugin_BulkUninstalledLeftoverMany", count);
-            }
-        }
-        catch (Exception ex)
-        {
-            Log.Error(ex, "Bulk uninstall failed");
-            SetError(_localization.GetString("Plugin_BulkUninstallFailedDetail", ex.Message));
-            StatusMessage = _localization.GetString("Plugin_BulkUninstallFailed");
-        }
-        finally
-        {
-            SelectedPluginIds.Clear();
-            SetSelectionFlags(isSelected: false);
-            SelectedCount = 0;
-            IsMultiSelectMode = false;
-            IsLoading = false;
-        }
+        IsMultiSelectMode = false;
+        var uninstalled = _localization.GetString("Plugin_BulkUninstalled", changed);
+        ListOutcome = failed.Count > 0
+            ? DescribeSelection(uninstalled, changed, failed)
+            : DescribeUninstall(uninstalled, leftovers.Count > 0 ? string.Join("; ", leftovers) : null);
     }
+
+    /// <summary>
+    /// Carries out <paramref name="change"/> for every selected plugin, clears the selection and
+    /// reads the list again. One plugin that fails does not hold up the others.
+    /// </summary>
+    private async Task<(int Changed, IReadOnlyList<string> Failed)> ForEachSelectedAsync(Func<long, Task> change)
+    {
+        var changed = 0;
+        var failed = new List<string>();
+        foreach (var plugin in Ticked())
+        {
+            try
+            {
+                await change(plugin.Id);
+                changed++;
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "The change to the selected plugin {PluginId} failed", plugin.Id);
+                failed.Add(plugin.Name);
+            }
+        }
+
+        TickAll(false);
+        await LoadPluginsAsync();
+        return (changed, failed);
+    }
+
+    private Outcome DescribeSelection(string done, int changed, IReadOnlyList<string> failed)
+    {
+        if (failed.Count == 0)
+        {
+            return Outcome.Done(done);
+        }
+
+        var notDone = _localization.GetString("Plugin_BulkFailed", string.Join(", ", failed));
+        return changed == 0 ? Outcome.Failed(notDone) : Outcome.Partly(done, notDone);
+    }
+
+    private Outcome DescribeUninstall(string done, string? leftover) =>
+        leftover is null
+            ? Outcome.Done(done)
+            : Outcome.Partly(done, _localization.GetString("Plugin_FilesLeft", leftover));
+
+    /// <summary>What the user can do about it, or null when only the log can tell.</summary>
+    private string? DescribeProblem(Exception ex) => ex is PluginException problem
+        ? problem.Problem switch
+        {
+            PluginProblem.InvalidPackage => _localization.GetString("Plugin_ProblemInvalidPackage"),
+            PluginProblem.AlreadyInstalled => _localization.GetString("Plugin_ProblemAlreadyInstalled", problem.Subject),
+            PluginProblem.NeedsNewerApp => _localization.GetString("Plugin_ProblemNeedsNewerApp", problem.Subject),
+            PluginProblem.NeedsOtherPlugins => _localization.GetString("Plugin_ProblemNeedsOtherPlugins", problem.Subject),
+            _ => null,
+        }
+        : null;
+
+    private string NameOf(long id) =>
+        Plugins.FirstOrDefault(plugin => plugin.Id == id)?.Name ?? _localization.GetString("Plugin_FallbackName", id);
 
     // -- Helpers ----------------------------------------------------------
 
@@ -538,9 +501,7 @@ public partial class PluginManagerViewModel : ObservableObject, IDisposable
         Author = entity.Author,
         Description = entity.Description,
         PluginType = entity.PluginType,
-        TypeLabel = string.IsNullOrWhiteSpace(entity.PluginType)
-            ? _localization.GetString("Plugin_TypeExtension")
-            : char.ToUpperInvariant(entity.PluginType[0]) + entity.PluginType[1..].ToLowerInvariant(),
+        TypeLabel = DescribeType(entity.PluginType),
         InstallPath = entity.InstallPath,
         IsEnabled = entity.IsEnabled,
         InstalledAt = entity.InstalledAt,
@@ -553,9 +514,24 @@ public partial class PluginManagerViewModel : ObservableObject, IDisposable
         ReadmeContent = entity.ReadmeContent
     };
 
+    /// <summary>What the plugin adds, in the user's language. A type this build does not know is an extension.</summary>
+    private string DescribeType(string? pluginType) =>
+        Enum.TryParse<PluginType>(pluginType, ignoreCase: true, out var type)
+            ? type switch
+            {
+                PluginType.DocumentProcessor => _localization.GetString("Plugin_TypeDocumentProcessor"),
+                PluginType.AiProvider => _localization.GetString("Plugin_TypeAiProvider"),
+                PluginType.QuickAction => _localization.GetString("Plugin_TypeQuickAction"),
+                PluginType.WorkflowStep => _localization.GetString("Plugin_TypeWorkflowStep"),
+                PluginType.DataConnector => _localization.GetString("Plugin_TypeDataConnector"),
+                PluginType.Theme => _localization.GetString("Plugin_TypeTheme"),
+                _ => _localization.GetString("Plugin_TypeExtension")
+            }
+            : _localization.GetString("Plugin_TypeExtension");
+
     private void ApplyPendingOperationsRequest()
     {
-        var request = _operationsDrillInService?.ConsumePendingPluginRequest();
+        var request = _operationsDrillInService.ConsumePendingPluginRequest();
         if (request is not null && request.PluginId > 0)
         {
             FocusedPluginId = request.PluginId;
@@ -564,14 +540,14 @@ public partial class PluginManagerViewModel : ObservableObject, IDisposable
 
         if (FocusedPluginId <= 0 || string.IsNullOrWhiteSpace(FocusedPluginSourceLabel))
         {
-            ClearPluginFocus(clearStatus: false);
+            ClearPluginFocus();
             return;
         }
 
         var target = Plugins.FirstOrDefault(plugin => plugin.Id == FocusedPluginId);
         if (target is null)
         {
-            ClearPluginFocus(clearStatus: false);
+            ClearPluginFocus();
             return;
         }
 
@@ -579,10 +555,6 @@ public partial class PluginManagerViewModel : ObservableObject, IDisposable
         {
             plugin.IsFocused = plugin.Id == FocusedPluginId;
         }
-
-        target.IsFocused = true;
-        FocusedPluginId = target.Id;
-        StatusMessage = FocusedPluginSourceLabel;
 
         if (Plugins.Remove(target))
         {
@@ -593,13 +565,11 @@ public partial class PluginManagerViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private void DismissFocusedPluginLanding()
     {
-        ClearPluginFocus(clearStatus: true);
+        ClearPluginFocus();
     }
 
-    private void ClearPluginFocus(bool clearStatus)
+    private void ClearPluginFocus()
     {
-        var sourceLabel = FocusedPluginSourceLabel;
-
         foreach (var plugin in Plugins)
         {
             plugin.IsFocused = false;
@@ -607,76 +577,6 @@ public partial class PluginManagerViewModel : ObservableObject, IDisposable
 
         FocusedPluginId = 0;
         FocusedPluginSourceLabel = string.Empty;
-
-        if (clearStatus && string.Equals(StatusMessage, sourceLabel, StringComparison.Ordinal))
-        {
-            StatusMessage = BuildInstalledPluginsStatusMessage();
-        }
-    }
-
-    private bool TryResolveFocusedPluginAction(long pluginId, string? pluginName, out string resolutionMessage)
-    {
-        resolutionMessage = string.Empty;
-        if (FocusedPluginId != pluginId || string.IsNullOrWhiteSpace(FocusedPluginSourceLabel))
-        {
-            return false;
-        }
-
-        ClearPluginFocus(clearStatus: false);
-        resolutionMessage = BuildFocusedPluginResolutionMessage(pluginName);
-        return true;
-    }
-
-    private string BuildFocusedPluginResolutionMessage(string? pluginName) =>
-        !string.IsNullOrWhiteSpace(pluginName)
-            ? _localization.GetString("Plugin_ResolvedFocused", pluginName)
-            : _localization.GetString("Plugin_ResolvedFocusedUnnamed");
-
-    private string BuildInstalledPluginsStatusMessage() => PluginCount switch
-    {
-        <= 0 => _localization.GetString("Plugin_NoneInstalled"),
-        1 => _localization.GetString("Plugin_InstalledOne"),
-        _ => _localization.GetString("Plugin_InstalledMany", PluginCount)
-    };
-
-    /// <summary>
-    /// Asks <see cref="ConfirmDestructiveActionAsync"/>. No handler, or a dialog that fails to
-    /// open, counts as "not confirmed": nothing is uninstalled without an answer.
-    /// </summary>
-    private async Task<bool> IsConfirmedAsync(ConfirmationRequest request)
-    {
-        if (ConfirmDestructiveActionAsync is not { } confirm)
-        {
-            Log.Warning("No confirmation handler is attached; '{Title}' was not carried out", request.Title);
-            return false;
-        }
-
-        try
-        {
-            return await confirm(request);
-        }
-        catch (Exception ex)
-        {
-            Log.Error(ex, "The confirmation '{Title}' could not be shown", request.Title);
-            return false;
-        }
-    }
-
-    private void SetError(string message)
-    {
-        ErrorMessage = message;
-        HasError = true;
-    }
-
-    private void ClearError()
-    {
-        ErrorMessage = string.Empty;
-        HasError = false;
-    }
-
-    public void Dispose()
-    {
-        Log.Debug("PluginManagerViewModel disposed");
     }
 }
 
@@ -708,37 +608,15 @@ public partial class PluginDisplayItem : ObservableObject
     [ObservableProperty] private string? _readmeContent;
     [ObservableProperty] private bool _isFocused;
 
-    /// <summary>
-    /// Whether this plugin is ticked in multi-select mode. Lives on the item so the row's
-    /// checkbox has something to bind to; the view model's id list alone cannot drive a
-    /// per-row control.
-    /// </summary>
+    /// <summary>Whether this is the plugin open in the detail panel. Lights its row in the list.</summary>
+    [ObservableProperty] private bool _isCurrent;
+
+    /// <summary>Whether this plugin is ticked in multi-select mode.</summary>
     [ObservableProperty] private bool _isSelected;
 
-    /// <summary>
-    /// Returns a Segoe Fluent Icons glyph string based on the plugin type.
-    /// </summary>
-    public string TypeGlyph => PluginType?.ToLowerInvariant() switch
-    {
-        "ai" or "model" => "\uE945",        // Brain / neural
-        "tool" or "utility" => "\uE90F",     // Repair / wrench
-        "connector" or "integration" => "\uE71B", // Link
-        "theme" or "visual" => "\uE771",     // Color
-        "data" or "storage" => "\uEDA2",     // Database
-        "search" => "\uE721",               // Search
-        "chat" or "conversation" => "\uE8BD", // Chat
-        "workflow" or "automation" => "\uE9D5", // Flow
-        _ => "\uE74C"                         // Puzzle piece / extension
-    };
-
-    /// <summary>
-    /// Human-readable label for the plugin type (title-cased), set by the view model, which
-    /// words a plugin that declares no type in the user's language.
-    /// </summary>
+    /// <summary>What the plugin adds, in the user's language.</summary>
     [ObservableProperty] private string _typeLabel = string.Empty;
 
-    /// <summary>
-    /// Status label reflecting the enabled state.
-    /// </summary>
-    public string StatusLabel => IsEnabled ? "ACTIVE" : "DISABLED";
+    /// <summary>Whether the plugin stored any settings. An empty JSON object is none.</summary>
+    public bool HasSettings => SettingsJson?.Trim() is { Length: > 2 };
 }

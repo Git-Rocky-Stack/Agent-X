@@ -3,7 +3,7 @@
 **Application:** Agent-X
 **Platform:** Windows Desktop (.NET 8 / WinUI 3)
 **Core Library:** `AgentX.Core`
-**Last Updated:** 2026-09-27
+**Last Updated:** 2026-12-23
 
 This reference describes the public service interfaces and models of `AgentX.Core` that the app
 and plugins build on, with the signatures as they are in the code. Every service is registered as
@@ -141,6 +141,7 @@ they record token usage.
 | `IsConnected` | `bool` | Whether the active provider answered its last connection check. |
 | `ActiveModelId` | `string` | The model used for requests that do not name one. Set to the active provider's default model at initialization and when the provider changes; `SetActiveModelAsync` changes it. |
 | `RegisteredProviderIds` | `IReadOnlyCollection<string>` | The ids of the registered providers (`local`, `ollama`, `openai`, `anthropic`). |
+| `FirstInitialization` | `Task` | Completes when the first `InitializeAsync` has finished, with or without a usable provider. Until then `ActiveProvider` throws because the app is still starting. |
 
 #### Methods
 
@@ -367,7 +368,7 @@ Low-level abstraction over one inference backend.
 
 | Class | `ProviderId` | `DisplayName` | Backend |
 |-------|--------------|---------------|---------|
-| `LocalLlmProvider` | `local` | `Built-in LLM` | LLamaSharp, GGUF files in `{StoragePath}\Models` |
+| `LocalLlmProvider` | `local` | `Built-in model` | LLamaSharp, GGUF files in `{StoragePath}\Models` |
 | `OllamaProvider` | `ollama` | `Ollama` | Ollama server through OllamaSharp |
 | `OpenAiProvider` | `openai` | `OpenAI` | OpenAI Chat Completions or a compatible server |
 | `AnthropicProvider` | `anthropic` | `Anthropic Claude` | Anthropic Messages API |
@@ -408,6 +409,7 @@ namespace AgentX.Core.AI;
 public interface IHardwareDetector
 {
     Task<HardwareCapability> DetectAsync(CancellationToken ct = default);
+    Task<HardwareCapability> RescanAsync(CancellationToken ct = default);
 }
 ```
 
@@ -415,12 +417,14 @@ Detects the hardware relevant to local inference.
 
 **Implementation:** `HardwareDetector`
 
-**Behavior:** Queries WMI (`Win32_VideoController` through `GpuMemoryReader`, `Win32_Processor`,
-`Win32_OperatingSystem` for free memory, and `Win32_PnPEntity` for an NPU); total memory comes from
-`GC.GetGCMemoryInfo`. GPU memory is read from the driver's 64-bit `qwMemorySize` registry value,
-with WMI `AdapterRAM` (which stops at 4 GB) as the fallback, and the GPU with the most memory is
-chosen. The result is cached for the rest of the session. When GPU detection fails, `GpuName` is
-`"Detection failed"`.
+**Behavior:** Queries WMI for the graphics adapters (`Win32_VideoController`, through
+`GpuMemoryReader`), the processor (`Win32_Processor`) and an NPU (`Win32_PnPEntity`). The memory of
+an adapter comes from DXGI, which tells a card's own memory from borrowed RAM. For an adapter DXGI
+does not list, the driver's 64-bit `qwMemorySize` registry value stands in, then WMI `AdapterRAM`
+(which stops at 4 GB). The adapter with the most memory of its own is chosen; graphics built into
+the processor, and adapters with less than 1,000,000,000 bytes, count as having none. The devices
+are read once and kept for the session; `RescanAsync` reads them again. Total and free RAM are read
+from Windows on every call. A device that cannot be read is logged and leaves its name empty.
 
 ---
 
@@ -602,7 +606,15 @@ A model a provider offers.
 | `ContextLength` | `int` | `0` | Context length, when the provider reports it. |
 | `ModifiedAt` | `DateTime` | `default` | Last modification time. |
 | `Digest` | `string` | `""` | Content digest, when the provider reports it. |
-| `SizeFormatted` | `string` | *(computed)* | `"{MB:F1} MB"` below 1,000,000,000 bytes, otherwise `"{GB:F1} GB"`. |
+| `SizeFormatted` | `string` | *(computed)* | `"{MB:F0} MB"` below 1,000,000,000 bytes, otherwise `"{GB:F1} GB"`. |
+| `IsForEmbeddings` | `bool` | *(computed)* | Whether the name marks an embedding model, which cannot answer messages. |
+
+| Method | Returns | Description |
+|--------|---------|-------------|
+| `IsNamed(string? name)` | `bool` | Whether `name` names this model, with or without the `:latest` tag. |
+| `static IsSameName(string id, string? name)` | `bool` | The same comparison for a model id. |
+| `static IsEmbeddingName(string name)` | `bool` | Whether `name` contains `embed`, `minilm`, `nomic` or `bge`. |
+| `static FormatSize(long bytes)` | `string` | The text of `SizeFormatted` for any size. |
 
 ---
 
@@ -611,30 +623,33 @@ A model a provider offers.
 ```csharp
 namespace AgentX.Core.AI.Models;
 
-public class HardwareCapability
+public sealed record HardwareCapability
 ```
 
-Hardware detected by `IHardwareDetector`.
+Hardware detected by `IHardwareDetector`. Memory is worded in the binary gigabytes Windows shows.
 
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
-| `GpuName` | `string` | `"Unknown"` | GPU with the most memory (`"Detection failed"` when detection failed). |
-| `GpuVramBytes` | `long` | `0` | Dedicated GPU memory in bytes. |
-| `HasNpu` | `bool` | `false` | Whether an NPU was found. |
-| `NpuName` | `string` | `"None"` | NPU name. |
+| `GpuName` | `string` | `""` | Graphics adapter with the most memory of its own; empty when none was reported. |
+| `GpuVramBytes` | `long` | `0` | The graphics card's own memory in bytes; 0 for graphics that borrow the computer's RAM. |
+| `HasNpu` | `bool` | `false` | Whether a neural processor was found. |
+| `NpuName` | `string` | `""` | Its name. |
 | `CpuCores` | `int` | `0` | Physical cores of the first processor (`Win32_Processor.NumberOfCores`). |
-| `CpuName` | `string` | `"Unknown"` | Processor name. |
+| `CpuName` | `string` | `""` | Processor name. |
 | `TotalRamBytes` | `long` | `0` | Total RAM in bytes. |
 | `AvailableRamBytes` | `long` | `0` | Free RAM in bytes. |
 
-**Computed properties:**
+**Computed members:**
 
-| Property | Type | Description |
-|----------|------|-------------|
-| `GpuVramFormatted` | `string` | `"No dedicated GPU"` for 0, `"{MB:F0} MB"` below 1,000,000,000 bytes, otherwise `"{GB:F1} GB"`. |
+| Member | Type | Description |
+|--------|------|-------------|
+| `GpuVramFormatted` | `string` | `"{GB:F1} GB"`. |
 | `TotalRamFormatted` | `string` | `"{GB:F0} GB"`. |
 | `AvailableRamFormatted` | `string` | `"{GB:F1} GB"`. |
-| `RecommendedMaxModelParameters` | `string` | Largest model size the free RAM holds: `"3B"` below 4 GB, `"7B"` below 8 GB, `"13B"` below 16 GB, `"34B"` below 32 GB, otherwise `"70B+"`. The Hardware Advisor shows it inside a localized sentence. |
+| `ModelMemoryBytes`, `ModelMemoryFormatted` | `long`, `string` | What a model has to fit into: the graphics card's memory, or without a card the free RAM up to 7.5 billion bytes, because a processor works through larger models too slowly. |
+| `Holds(long modelBytes)` | `bool` | Whether a model file of this size fits, with 15% and 500 million bytes to spare for the conversation and the runtime. |
+| `RecommendedMaxModelParameters` | `string` | The largest usual model that fits: `"3B"`, `"8B"`, `"14B"`, `"32B"` or `"70B"`. Shown inside a localized sentence. |
+| `IsGpuKnown` | `bool` | False when no adapter was reported or only Windows' stand-in driver answered. |
 | `IsNvidiaGpu` | `bool` | Whether `GpuName` contains `NVIDIA`. |
 | `RecommendedGpuLayers` | `int` | 0 for other GPUs; for NVIDIA: 0 below 2 GB, 16 below 4 GB, 28 below 6 GB, otherwise 33. |
 
@@ -856,8 +871,8 @@ Returns documents with optional filters. The documents are not tracked by the da
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
-| `fileTypeFilter` | `string?` | `null` | One file type (for example `"pdf"`), or the category `"code"` or `"image"`, which matches every extension of the code or image processor ([`DocumentFileTypeFilter`](#documentfiletypefilter)). |
-| `statusFilter` | `string?` | `null` | Indexing status (`"pending"`, `"processing"`, `"completed"`, `"failed"`), matched without regard to case. |
+| `fileTypeFilter` | `string?` | `null` | One file type (for example `"pdf"`), or a family (`"word"`, `"text"`, `"code"`, `"image"`, `"audio"`), which matches every type in it ([`DocumentFileTypeFilter`](#documentfiletypefilter)). |
+| `statusFilter` | `string?` | `null` | Indexing status (`"pending"`, `"processing"`, `"completed"`, `"failed"`), or `"not-indexed"` (`DocumentStatusFilter.NotIndexed`) for every document that is not `"completed"`. Letter case is ignored. |
 | `tagFilter` | `string?` | `null` | Tag name; documents with this tag, ignoring case. |
 | `collectionId` | `long?` | `null` | Documents in this collection. |
 | `importedAfter` | `DateTime?` | `null` | Inclusive lower bound for `ImportedAt` (UTC). |
@@ -873,7 +888,8 @@ Returns documents with optional filters. The documents are not tracked by the da
 |--------|-------------|
 | `Task<IReadOnlyList<DocumentEntity>> GetRecentDocumentsAsync(int limit = 5, CancellationToken ct = default)` | The most recently imported documents, newest first (at least 1). |
 | `Task DeleteDocumentAsync(long documentId)` | Deletes the document with its chunks, vectors and keyword index rows, and lowers the document count of every collection it belonged to. A missing id is logged and ignored. |
-| `Task ReindexDocumentAsync(long documentId, CancellationToken ct = default)` | Extracts the text again first. On success it removes the old chunks, vectors and keyword rows, resets the status to `"pending"` and raises `DocumentPendingIndexing`. When the source file is missing or extraction fails, the document is marked `"failed"` and its current index data is kept. |
+| `Task<bool> SetExtractedTitleAsync(long documentId, string title, CancellationToken ct = default)` | Sets the title of a document. Returns `false` when the document does not exist. `ArgumentException` for a blank title. |
+| `Task ReindexDocumentAsync(long documentId, CancellationToken ct = default)` | Extracts the text again first. On success it removes the old chunks, vectors and keyword rows, resets the status to `"pending"` and raises `DocumentPendingIndexing`. A title the document has, and metadata that records its source address, are kept; a summary is dropped when the file changed. When the source file is missing or extraction fails, the document is marked `"failed"` and its current index data is kept. |
 | `Task<DocumentEntity?> GetDocumentByHashAsync(string contentHash)` | Finds a document by its SHA-256 content hash. |
 | `Task<long> GetTotalDocumentCountAsync()` | Number of documents. |
 | `Task<long> GetTotalStorageBytesAsync()` | Sum of `FileSizeBytes`. |
@@ -881,8 +897,8 @@ Returns documents with optional filters. The documents are not tracked by the da
 | `bool CanProcess(string filePath)` | Whether a built-in processor, or a processor of an active plugin, claims the file. |
 | `IReadOnlySet<string> GetSupportedExtensions()` | Extensions of the built-in processors, plus those of active plugin processors (computed on each call, because plugins activate and deactivate at run time). |
 | `Task<DuplicateCheckResult> CheckForDuplicateAsync(string filePath, CancellationToken ct = default)` | Compares the file's SHA-256 hash with the vault. |
-| `Task BulkDeleteAsync(IReadOnlyList<long> documentIds, CancellationToken ct = default)` | Deletes several documents; a failure is logged and the batch continues. |
-| `Task BulkReindexAsync(IReadOnlyList<long> documentIds, CancellationToken ct = default)` | Calls `ReindexDocumentAsync` for each document; a failure is logged and the batch continues. |
+| `Task<IReadOnlyList<long>> BulkDeleteAsync(IReadOnlyList<long> documentIds, CancellationToken ct = default)` | Deletes several documents and returns the IDs of those that were not deleted. |
+| `Task<IReadOnlyList<long>> BulkReindexAsync(IReadOnlyList<long> documentIds, CancellationToken ct = default)` | Calls `ReindexDocumentAsync` for each document and returns the IDs of those that were not queued. |
 | `Task BulkAssignToCollectionAsync(IReadOnlyList<long> documentIds, long collectionId, CancellationToken ct = default)` | Adds several documents to a collection; a failure is logged and the batch continues. |
 | `Task<int> RequeueAudioAwaitingSpeechModelAsync(CancellationToken ct = default)` | Queues again the audio documents that have no transcript because the speech-to-text model was missing when they were read. Call it once the model is installed. Returns the number of documents queued. |
 
@@ -915,9 +931,9 @@ Processors of active plugins are asked only for files that no built-in processor
 | Processor | Extensions | Notes |
 |-----------|-----------|-------|
 | `PdfProcessor` | `.pdf` | Pages are separated with a form feed, so chunks carry page numbers. A PDF without a text layer, or whose text cannot be decoded, is reported as a failure. |
-| `DocxProcessor` | `.docx` | Word documents. Legacy `.doc` files are not read. |
+| `DocxProcessor` | `.docx` | Word documents: the text Word shows, without deleted text of tracked changes and without field codes. Legacy `.doc` files are not read. |
 | `TextProcessor` | `.txt`, `.csv`, `.log`, `.json`, `.xml`, `.yaml`, `.yml`, `.toml`, `.ini`, `.cfg` | Plain and structured text. |
-| `MarkdownProcessor` | `.md`, `.mdx`, `.markdown` | Converted to plain text with Markdig. YAML front matter is stripped, and the first level-1 heading becomes the title. |
+| `MarkdownProcessor` | `.md`, `.mdx`, `.markdown` | Converted to plain text with Markdig. YAML front matter is stripped (text between two `---` lines that is not YAML is kept), and the first level-1 heading becomes the title. |
 | `CodeFileProcessor` | `.cs`, `.js`, `.ts`, `.py`, `.java`, `.cpp`, `.c`, `.h`, `.go`, `.rs`, `.swift`, `.kt`, `.rb`, `.php`, `.html`, `.htm`, `.css`, `.scss`, `.sql`, `.sh`, `.yaml`, `.yml`, `.toml`, `.ini`, `.cfg`, `.xaml` | `SupportedFileTypes.Code` (26 extensions). The configuration formats it lists are read by `TextProcessor`, which is registered first. |
 | `ImageProcessor` | `.png`, `.jpg`, `.jpeg`, `.bmp`, `.tiff` | Windows OCR (`OcrEngine`). An image without recognizable text yields empty text; a missing OCR language is reported as a failure. |
 | `AudioProcessor` | `.mp3`, `.wav`, `.m4a`, `.flac`, `.ogg`, `.webm` | Transcription with the Whisper speech-to-text model. |
@@ -957,7 +973,7 @@ IReadOnlyList<DocumentChunk> ChunkText(
 |-----------|------|---------|-------------|
 | `text` | `string` | -- | Text to split. Empty or whitespace text returns an empty list. |
 | `chunkSize` | `int` | `512` | Maximum tokens per chunk, counted with `ITokenCounter`. |
-| `chunkOverlap` | `int` | `50` | Tokens carried from the end of one chunk to the start of the next. Whole trailing segments are carried while they fit, and the segment that does not fit contributes only its last words, so the overlap never exceeds this size. |
+| `chunkOverlap` | `int` | `50` | Tokens carried from the end of one chunk to the start of the next: its last whole words, never more than this and never more than the next chunk has room for. |
 | `sectionTitle` | `string?` | `null` | Section title stored on every chunk. |
 | `pageNumber` | `int?` | `null` | Page number stored on every chunk. |
 
@@ -1050,19 +1066,18 @@ namespace AgentX.Core.Documents.Models;
 public static class SupportedFileTypes
 ```
 
-Extension sets used for file categories (`FileTypeHelper`) and by the vault's Code and Images
-filters. Which files can be imported is decided by the registered processors (see
+Extension sets used for file categories (`FileTypeHelper`) and for the families of
+[`DocumentFileTypeFilter`](#documentfiletypefilter). Which files can be imported is decided by the registered processors (see
 [IDocumentProcessor](#idocumentprocessor)).
 
 | Field | Extensions |
 |-------|-----------|
 | `Pdf` | `.pdf` |
-| `Office` | `.docx`, `.doc` (no processor reads `.doc`) |
+| `Office` | `.docx` |
 | `Text` | `.txt`, `.csv`, `.log`, `.xml`, `.json` |
-| `Markdown` | `.md`, `.markdown` |
+| `Markdown` | `.md`, `.markdown`, `.mdx` |
 | `Image` | `.png`, `.jpg`, `.jpeg`, `.bmp`, `.tiff` |
 | `Code` | The 26 extensions of `CodeFileProcessor` (see above). |
-| `All` | Union of the sets above, compared without regard to case. |
 
 #### DocumentFileTypeFilter
 
@@ -1073,9 +1088,16 @@ public static class DocumentFileTypeFilter
 ```
 
 Turns a file type filter into the `DocumentEntity.FileType` values it matches.
-`Resolve(string filter)` ignores a leading dot and case; the constants `Code` (`"code"`) and
-`Image` (`"image"`) expand to every extension of `SupportedFileTypes.Code` and
-`SupportedFileTypes.Image`, and any other value matches that single type.
+`Resolve(string filter)` ignores a leading dot and case. Five constants name families and expand to
+every type in them; any other value matches that single type.
+
+| Constant | Value | Types |
+|----------|-------|-------|
+| `Word` | `"word"` | `SupportedFileTypes.Office` |
+| `Text` | `"text"` | `SupportedFileTypes.Text` and `SupportedFileTypes.Markdown` |
+| `Code` | `"code"` | `SupportedFileTypes.Code` |
+| `Image` | `"image"` | `SupportedFileTypes.Image` |
+| `Audio` | `"audio"` | The extensions of `AudioProcessor` |
 
 #### DocumentImportReport
 
@@ -1089,7 +1111,7 @@ public sealed class DocumentImportReport
 |--------|------|-------------|
 | `Imported` | `List<DocumentEntity>` | Documents created, including those recorded as `"failed"` because no text could be extracted. |
 | `Duplicates` | `List<DocumentImportDuplicate>` | Files skipped because a document with the same content exists: `DocumentImportDuplicate(string FilePath, long ExistingDocumentId, string ExistingFileName)`. |
-| `Failed` | `List<DocumentImportFailure>` | Files that could not be imported: `DocumentImportFailure(string FilePath, string Reason)`. |
+| `Failed` | `List<DocumentImportFailure>` | Files that could not be imported: `DocumentImportFailure(string FilePath, DocumentImportProblem Problem)`, where the problem is `FileMissing`, `UnsupportedType`, `Unreadable` or `Other`. The log has the exact reason. |
 | `ExtractionFailedCount` | `int` | Imported documents in `"failed"` status. |
 
 #### DuplicateCheckResult
@@ -1163,30 +1185,26 @@ metadata, highest score first, at most `TopK`.
 - The collection, file type and date filters (`CreatedAfter` and `CreatedBefore` compare with
   `ImportedAt`) are applied to the candidates. For a filtered search the candidate pool is widened
   step by step, up to a bounded ceiling, until `TopK` results are found or no candidates are left.
-- An empty query, a failed embedding or a failed vector search returns an empty list (logged)
-  instead of throwing. Cancellation propagates.
+- An empty query returns an empty list. A failed embedding or vector search throws, so that it is
+  not taken for a search without matches. Cancellation propagates.
 
 #### Search history
 
 ```csharp
-Task SaveSearchHistoryAsync(string queryText, int resultCount,
-    double? minScore = null, int? maxResults = null,
-    DateTime? dateAfter = null, DateTime? dateBefore = null,
-    string? sortOrder = null, string? searchType = null);
+Task SaveSearchHistoryAsync(SearchHistoryEntry entry);
 Task<IReadOnlyList<SearchHistoryEntry>> GetSearchHistoryAsync(int limit = 20);
 Task ClearSearchHistoryAsync();
-Task SaveSearchFilterAsync(long historyId);
-Task UnsaveSearchFilterAsync(long historyId);
 Task<IReadOnlyList<SearchHistoryEntry>> GetSavedFiltersAsync();
+Task DeleteSavedFilterAsync(long id);
 ```
 
 | Method | Description |
 |--------|-------------|
-| `SaveSearchHistoryAsync` | Saves a search with its optional filter settings. `searchType` is the mode it ran in (`"semantic"`, `"keyword"` or `"hybrid"`); `"semantic"` when not given. |
-| `GetSearchHistoryAsync` | Most recent entries first; an empty list when `limit` is 0 or less. |
-| `ClearSearchHistoryAsync` | Deletes every history entry, saved filters included. |
-| `SaveSearchFilterAsync` / `UnsaveSearchFilterAsync` | Sets or clears `IsSaved` on an entry. |
-| `GetSavedFiltersAsync` | Entries saved as filters. |
+| `SaveSearchHistoryAsync` | Stores a search with its settings: in the history, or among the saved searches when `IsSaved` is set. The id and the time are assigned here; an entry without a query is ignored. Throws when it cannot be stored. |
+| `GetSearchHistoryAsync` | The most recent searches first, without the saved ones; an empty list when `limit` is 0 or less. |
+| `ClearSearchHistoryAsync` | Deletes the history. Saved searches stay. |
+| `GetSavedFiltersAsync` | The saved searches, newest first. |
+| `DeleteSavedFilterAsync` | Deletes a saved search. |
 
 #### SearchHistoryEntry
 
@@ -1198,7 +1216,7 @@ public class SearchHistoryEntry
 
 All properties are init-only: `Id` (`long`), `QueryText` (`string`), `ResultCount` (`int`),
 `SearchedAt` (`DateTime`), `IsSaved` (`bool`), `SearchType` (`string`, default `"semantic"`),
-`CollectionFilter` (`string?`), and the saved filter settings `MinScore` (`double?`),
+`CollectionId` (`long?`), `FileType` (`string?`), and the finer settings `MinScore` (`double?`),
 `MaxResults` (`int?`), `DateAfter` (`DateTime?`), `DateBefore` (`DateTime?`) and `SortOrder`
 (`string?`).
 
@@ -1238,7 +1256,8 @@ public interface IHybridSearchOrchestrator
 
 Runs a search in the mode `SearchQuery.Mode` names: `Semantic` uses `ISemanticSearchService`,
 `Keyword` uses `IKeywordSearchService`, and `Hybrid` runs both and merges them with Reciprocal Rank
-Fusion.
+Fusion. When one of the two fails, `Hybrid` returns the results of the other and does not cache
+them; it throws when both fail.
 
 **Implementation:** `HybridSearchOrchestrator`
 
@@ -1281,7 +1300,7 @@ Task<RagResponse> AskAsync(
 1. Optional query expansion and HyDE produce more query variants.
 2. Every variant is searched through `IHybridSearchOrchestrator` in the configured mode
    (`Rag:DefaultSearchMode` in `appsettings.json`, `Hybrid` by default). The number of chunks
-   retrieved and kept is the Top-K Results setting, capped at `Rag:MaxTopK`; `Rag:DefaultTopK`
+   retrieved and kept is the Passages per Answer setting, capped at `Rag:MaxTopK`; `Rag:DefaultTopK`
    applies when settings are unavailable.
 3. When nothing is found, the answer says so and the answering model is not called.
 4. When `Rag:EnablePiiRedaction` is on (the default), chunks are redacted as soon as they are built
@@ -1364,7 +1383,7 @@ All properties use `init` accessors.
 | `TopK` | `int` | `10` | No | Maximum number of results. |
 | `MinScore` | `float` | `0.3f` | No | Minimum score (0.0 to 1.0). |
 | `CollectionId` | `long?` | `null` | No | Collection scope. |
-| `FileTypeFilter` | `string?` | `null` | No | File type (for example `"pdf"`). |
+| `FileTypeFilter` | `string?` | `null` | No | One file type (for example `"pdf"`) or a family (`"word"`, `"text"`, `"code"`, `"image"`, `"audio"`). |
 | `CreatedAfter` | `DateTime?` | `null` | No | Only documents imported at or after this time. |
 | `CreatedBefore` | `DateTime?` | `null` | No | Only documents imported at or before this time. |
 | `Mode` | `SearchMode` | `Semantic` | No | Search mode used by `IHybridSearchOrchestrator`. |
@@ -1390,7 +1409,7 @@ One matching chunk. All properties are init-only except the computed one.
 | `ChunkIndex` | `int` | -- | Chunk position in the document. |
 | `MatchedText` | `string` | `""` | Full chunk text. |
 | `Excerpt` | `string` | `""` | Shorter excerpt for display. |
-| `Score` | `float` | -- | 0.0 to 1.0, higher is more relevant (cosine similarity for semantic results). |
+| `Score` | `float` | -- | 0.0 to 1.0, higher is more relevant: cosine similarity for semantic results, the strength relative to the best match for keyword results, and the normalized fusion score for hybrid results. |
 | `RelevancePercent` | `int` | *(computed)* | `(int)(Score * 100)`. |
 | `CollectionNames` | `List<string>` | `new()` | Collections the document belongs to. |
 
@@ -1462,8 +1481,9 @@ Stores embedding vectors and finds the nearest ones.
 vectors in `agentx.db` under `AppSettings.StoragePath` and open it through
 `IEncryptedConnectionFactory`, so an encrypted database works. The HNSW index follows the vector
 size of the current embedding model (vectors of other sizes are searched by linear scan). Its
-index files are saved next to the database only while the database is not encrypted; with an
-encrypted database the index is kept in memory and rebuilt at start.
+index files are saved next to the database at shutdown, only while the database is not encrypted;
+with an encrypted database, or after a crash, the index is rebuilt at start. Members are safe to
+call from several threads: each store runs one operation at a time.
 
 #### Methods
 
@@ -1475,7 +1495,6 @@ encrypted database the index is kept in memory and rebuilt at start.
 | `Task DeleteEmbeddingAsync(long chunkId, CancellationToken ct = default)` | Deletes one chunk's vector. |
 | `Task DeleteEmbeddingsForDocumentAsync(long documentId, IReadOnlyList<long> chunkIds, CancellationToken ct = default)` | Deletes the vectors of the given chunks (`documentId` is for logging). |
 | `Task<long> GetEmbeddingCountAsync(CancellationToken ct = default)` | Number of stored vectors. |
-| `Task OptimizeAsync(CancellationToken ct = default)` | Optimizes the index; may do nothing. |
 | `Task SuspendAsync(CancellationToken ct = default)` | Waits for running operations, then closes the store's connection to the database file so it can be replaced (restore) or re-encrypted; on Windows an open handle makes that fail. Operations called while suspended wait. Suspensions nest. If `ct` is cancelled while waiting, the store stays in service and the suspension does not count. |
 | `Task ResumeAsync(bool reloadFromDatabase, CancellationToken ct = default)` | Ends one suspension; the last one reopens the connection with the current database key and releases waiting operations (they fail if reopening fails). With `reloadFromDatabase`, the store drops what it derived from the previous file (the in-memory index and index files) and loads again, as after a restore. Does nothing when the store is not suspended. |
 
@@ -1540,7 +1559,7 @@ overload, `supplementalContext`), streams the reply, and saves the complete repl
 
 **Behavior:**
 - An empty or whitespace message yields nothing and saves nothing.
-- Temperature, maximum tokens and context window come from Settings > Inference.
+- Temperature, maximum tokens and context window come from Settings > Answers.
 - With **Multi-Model Routing** on (`AppSettings.EnableModelRouting`), `IModelRouterService` picks a
   provider and model for this reply only; the active provider, the active model and the saved
   settings are not changed. When routing is off, fails, or picks a provider that is not registered
@@ -1576,7 +1595,6 @@ not a user message of the conversation, or anything other than its own answer fo
 
 | Member | Description |
 |--------|-------------|
-| `Task<string> SendMessageAndWaitAsync(long conversationId, string userMessage, CancellationToken ct = default)` | Runs `SendMessageAsync` and returns the whole reply. |
 | `ChatContextInspectionSnapshot? GetLatestContextInspection(long conversationId)` | The last context assembly captured for the conversation in this session (what went into the prompt and why), or `null`. |
 | `Task<ConversationSummaryRefreshResult> RefreshConversationSummaryInspectionAsync(long conversationId, CancellationToken ct = default)` | Refreshes the conversation's durable summary and the cached snapshot. The result has `Succeeded`, `Snapshot` and `ErrorMessage`; a failure keeps the previous summary. |
 | `Task StopGenerationAsync()` | Cancels the reply being generated. `IsGenerating` turns `false` when that reply's stream ends. |
@@ -1605,6 +1623,7 @@ Stores conversations and messages with EF Core.
 | `Task<IReadOnlyList<ConversationEntity>> GetRecentConversationsAsync(int limit = 5, bool includeArchived = false, CancellationToken ct = default)` | The most recently updated conversations. |
 | `Task<IReadOnlyList<ConversationEntity>> SearchConversationsAsync(string query)` | Conversations that are not archived whose title or any message contains the text (SQL `LIKE`), most recently updated first. A blank query returns all conversations that are not archived. |
 | `Task UpdateConversationTitleAsync(long conversationId, string title)` | Renames a conversation. |
+| `Task SetSystemPromptAsync(long conversationId, string? systemPrompt)` | Sets the instructions the model follows from the next answer on. Null or blank removes them. |
 | `Task TogglePinAsync(long conversationId)` | Toggles `IsPinned`. |
 | `Task ArchiveConversationAsync(long conversationId)` | Archives a conversation (hidden from the default list). |
 | `Task DeleteConversationAsync(long conversationId)` | Deletes a conversation and its messages. Branches made from it are kept and promoted in the same save. |
@@ -1618,7 +1637,6 @@ Stores conversations and messages with EF Core.
 | `Task<IReadOnlyList<MessageEntity>> GetMessagesAsync(long conversationId)` | Messages in `SortOrder`. |
 | `Task AddMessageAsync(long conversationId, string role, string content, int? tokenCount = null, double? generationTimeMs = null, string? modelId = null, string? citationsJson = null)` | Appends a message and updates `MessageCount`, `TokensUsed` (when `tokenCount` is given) and `UpdatedAt`. A blank `modelId` or `citationsJson` is stored as `null`. |
 | `Task DeleteMessageAsync(long messageId)` | Deletes one message and updates the conversation. |
-| `Task UpdateMessageContentAsync(long messageId, string newContent)` | Changes a message's text (message editing). |
 | `Task<int> DeleteMessageAndFollowingAsync(long conversationId, long messageId)` | Deletes a message and every message after it in one save (used when an edited prompt is resent). Returns the number deleted, 0 when the message is not in the conversation. |
 
 #### Folders and tags
@@ -1629,7 +1647,6 @@ Stores conversations and messages with EF Core.
 | `Task<IReadOnlyList<string>> GetAllFolderNamesAsync()` | Folder names in use. |
 | `Task AddTagToConversationAsync(long conversationId, long tagId)` | Tags a conversation. |
 | `Task RemoveTagFromConversationAsync(long conversationId, long tagId)` | Removes a tag from a conversation. |
-| `Task<IReadOnlyList<ConversationEntity>> GetConversationsByFolderAsync(string folderName)` | Conversations in a folder. |
 
 ---
 
@@ -1641,18 +1658,13 @@ namespace AgentX.Core.Services.Chat;
 public interface ISystemPromptService
 ```
 
-Manages reusable system prompts.
+The system prompts the user can choose from in the chat.
 
 **Implementation:** `SystemPromptService`
 
 | Member | Description |
 |--------|-------------|
-| `Task<IReadOnlyList<SystemPromptEntity>> GetAllPromptsAsync(string? category = null)` | All prompts, or one category; favorites first, then by `UsageCount` descending. |
-| `Task<SystemPromptEntity?> GetPromptAsync(long id)` | One prompt. |
-| `Task<SystemPromptEntity> CreatePromptAsync(string name, string content, string category)` | Creates a user prompt. `ArgumentException` when any argument is blank. |
-| `Task UpdatePromptAsync(long id, string name, string content, string category)` | Updates a prompt. `ArgumentException` when any argument is blank. |
-| `Task DeletePromptAsync(long id)` | Deletes a prompt. Built-in prompts cannot be deleted (`InvalidOperationException`). |
-| `Task ToggleFavoriteAsync(long id)` | Toggles `IsFavorite`. |
+| `Task<IReadOnlyList<SystemPromptEntity>> GetAllPromptsAsync()` | All prompts; favorites first, then by `UsageCount` descending. |
 | `Task IncrementUsageAsync(long id)` | Adds one to `UsageCount`. |
 | `Task SeedBuiltInPromptsAsync()` | Adds the built-in prompts when they do not exist yet (categories `General`, `Writing`, `Code`, `Analysis` and `Creative`). |
 
@@ -1764,10 +1776,8 @@ chunks, stores the vectors and writes the keyword (FTS5) rows.
 | Method | Description |
 |--------|-------------|
 | `Task InitializeAsync(CancellationToken ct = default)` | Initializes the vector store, recovers interrupted work and starts the background loop. |
-| `Task IndexDocumentAsync(long documentId, CancellationToken ct = default)` | Queues one document for the background loop. `InvalidOperationException` when the document does not exist. |
-| `Task ReindexAllAsync(IProgress<(int Processed, int Total)>? progress = null, CancellationToken ct = default)` | Removes the chunks, vectors and keyword rows of every completed or failed document, resets it to `"pending"` and queues it. |
 | `Task<int> GetQueueLengthAsync()` | Documents waiting in the in-memory queue plus the one being processed. |
-| `Task<int> GetProcessedCountAsync()` | Number of completed jobs in the indexing job history (`IndexingJobEntity`). |
+| `Task<int> GetIndexedDocumentCountAsync()` | Number of documents that are indexed and can be searched. |
 
 ---
 
@@ -1908,7 +1918,7 @@ The contents of `settings.json`.
 | `MaxSearchResults` | `int` | `10` | Web results per search, used up to 20. |
 | `SearchCacheTtlMinutes` | `int` | `60` | Web result cache duration, used up to 1440. |
 | `EnableScreenAwareness` | `bool` | `false` | Lets Quick Chat add OCR text from the window in front (Settings, Screen awareness in Quick Chat). |
-| `LocalApiEnabled` | `bool` | `true` | Enable Local API. |
+| `LocalApiEnabled` | `bool` | `true` | Local API (Settings > Connections). |
 | `LocalApiToken` | `string?` | `null` | Local REST API bearer token (encrypted on disk); created the first time the API starts. |
 | `EnableHnswIndex` | `bool` | `true` | Use the HNSW vector store. |
 | `HnswM` | `int` | `16` | HNSW graph degree. |
@@ -1916,7 +1926,7 @@ The contents of `settings.json`.
 | `HnswEfSearch` | `int` | `50` | Minimum HNSW search breadth (ef). A query already searches at least max(`HnswEfConstruction`, 2 x candidates), so only a larger value widens the search (better recall, slower queries). |
 | `HnswFallbackThreshold` | `int` | `10000` | Below this many vectors the HNSW store scans linearly. |
 | `OAuth` | `OAuthSettings` | `new()` | `Google` (`ClientId`, `ClientSecret`, `RedirectUri` default `http://localhost:8400/oauth/callback`), `Microsoft` (`ClientId`, `ClientSecret`, `TenantId` default `common`, `RedirectUri` default `http://localhost:8401/oauth/callback`), `TokenRefreshBufferMinutes` (5) and `AuthTimeoutSeconds` (300). |
-| `CalendarConnector` | `CalendarSettings` | `new()` | `EnableCalendarSync` (false), `SyncIntervalMinutes` (15), `DaysPastToSync` (90), `DaysFutureToSync` (30), `ConflictResolution` (`"RemoteWins"`), `IncludeAttendeeDetails` (true), `IncludeDescriptions` (true). |
+| `CalendarConnector` | `CalendarSettings` | `new()` | `EnableCalendarSync` (false), `SyncIntervalMinutes` (15), `DaysPastToSync` (90), `DaysFutureToSync` (30), `ConflictResolution` (`"RemoteWins"`, not applied: calendar sync only imports), `IncludeAttendeeDetails` (true), `IncludeDescriptions` (true). |
 | `EmailConnector` | `EmailSettings` | `new()` | `EnableEmailSync` (false), `SyncIntervalMinutes` (10), `MessagesPerSync` (50), `DaysBackToSync` (30), `EnableAiCategorization` (true, not applied: messages are categorized by rules), `IncludeBodyContent` (true, not applied: the connector's own `EmailSyncSettings.IncludeHtmlBody` decides whether bodies are kept), `IncludeAttachmentMetadata` (false). |
 | `BackupSchedule` | `BackupScheduleConfig` | `new()` | `Enabled` (false), `IntervalHours` (168, at most 720), `MaxBackupsToKeep` (5, 0 keeps all), `DestinationPath`, `EncryptionPassword` (encrypted on disk). |
 | `StoragePath` | `string` | `%LOCALAPPDATA%\AgentX` | Folder for the built-in models, the vector store, web imports and exports. Shown read-only in Settings > Storage. |
@@ -1939,7 +1949,7 @@ Document summaries, key points and translation.
 
 | Member | Description |
 |--------|-------------|
-| `Task<string> SummarizeDocumentAsync(long documentId, CancellationToken ct = default)` | Reads the document's chunks in order, up to 8,000 characters, and builds the summary with `IHierarchicalSummaryService` (section summaries combined into one). `InvalidOperationException` when the document does not exist or has no indexed chunks. |
+| `Task<string> SummarizeDocumentAsync(long documentId, CancellationToken ct = default)` | Reads the document's chunks in order and builds the summary with `IHierarchicalSummaryService` (section summaries combined into one). At most 40 sections are read; from a longer document (more than about 300 pages with the default context window) they are taken evenly over the whole text. The summary is kept on the document until its text changes. `InvalidOperationException` when the document does not exist or has no indexed chunks. |
 | `Task<IReadOnlyList<string>> ExtractKeyPointsAsync(long documentId, CancellationToken ct = default)` | Key points from the same hierarchical summary. Same exceptions. |
 | `Task<string> TranslateTextAsync(string text, string targetLanguage, CancellationToken ct = default)` | Translates `text` into `targetLanguage` (for example `"Spanish"`). Text longer than 4,000 characters is translated in parts split at paragraph, line or sentence breaks, and the parts are joined in order, so nothing is cut off. Each request uses temperature 0.3 and at most 2,048 output tokens. `ArgumentException` when either argument is blank. |
 
@@ -1958,7 +1968,7 @@ public interface IDuplicateDetectionService
 | Member | Description |
 |--------|-------------|
 | `Task<IReadOnlyList<DuplicateGroup>> FindDuplicatesAsync(CancellationToken ct = default)` | Groups documents with the same SHA-256 content hash (no AI). Each group has at least two documents; an empty list when there are none. |
-| `Task<IReadOnlyList<DuplicateGroup>> FindNearDuplicatesAsync(float similarityThreshold = 0.9f, CancellationToken ct = default)` | Groups documents whose chunk embeddings reach `similarityThreshold` (cosine similarity), with the evidence per match. The scan covers at most 500 documents. |
+| `Task<IReadOnlyList<DuplicateGroup>> FindNearDuplicatesAsync(float similarityThreshold = 0.9f, CancellationToken ct = default)` | Groups documents of which at least half of the longer one is similar to the other, chunk by chunk (`similarityThreshold`, cosine similarity), with the evidence per match. The scan covers every indexed document. `ArgumentOutOfRangeException` when the threshold is not between 0 and 1. |
 
 ---
 
@@ -2112,7 +2122,7 @@ A document in the Knowledge Vault.
 | `Summary` | `string?` | `null` | Stored summary. |
 | `ExtractedTitle` | `string?` | `null` | Title from the document metadata. |
 | `Language` | `string?` | `null` | Detected language. |
-| `ThumbnailPath` | `string?` | `null` | Thumbnail image path. |
+| `ThumbnailPath` | `string?` | `null` | Reserved for a thumbnail path; the app does not write it. |
 | `MetadataJson` | `string?` | `null` | Extra metadata as JSON. |
 
 **Navigation Properties:** `Chunks` (`ICollection<DocumentChunkEntity>`), `DocumentCollections`
@@ -2154,7 +2164,7 @@ A collection of documents; collections can be nested.
 | `Id` | `long` | *(auto)* | Primary key. |
 | `Name` | `string` | `""` | Name. |
 | `Description` | `string?` | `null` | Description. |
-| `IconGlyph` | `string?` | `null` | Segoe Fluent Icons glyph. |
+| `IconGlyph` | `string?` | `null` | Reserved. Kept so existing databases need no migration; the app shows no icons. |
 | `ColorHex` | `string?` | `null` | Color, for example `"#3B82F6"`. |
 | `ParentCollectionId` | `long?` | `null` | Parent collection; `null` at the top level. |
 | `CreatedAt` | `DateTime` | *(set on create)* | Creation time. |
@@ -2216,7 +2226,7 @@ Link between a document and a tag. The primary key is (`DocumentId`, `TagId`).
 
 ### SearchHistoryEntity
 
-A search from the Search page, and saved filters.
+A search from the Search page: an entry of the history, or a saved search.
 
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
@@ -2225,8 +2235,9 @@ A search from the Search page, and saved filters.
 | `SearchType` | `string` | `"semantic"` | Mode the search ran in: `"semantic"`, `"keyword"` or `"hybrid"`. |
 | `ResultCount` | `int` | `0` | Number of results. |
 | `SearchedAt` | `DateTime` | *(set on create)* | Search time. |
-| `IsSaved` | `bool` | `false` | Saved as a filter. |
-| `CollectionFilter` | `string?` | `null` | Comma-separated collection ids. |
+| `IsSaved` | `bool` | `false` | A saved search, which stays when the history is cleared. |
+| `CollectionFilter` | `string?` | `null` | Id of the collection the search was narrowed to. |
+| `FileTypeFilter` | `string?` | `null` | File type or family the search was narrowed to. |
 | `MinScore` | `double?` | `null` | Saved minimum score. |
 | `MaxResults` | `int?` | `null` | Saved result limit. |
 | `DateAfter` | `DateTime?` | `null` | Saved lower date bound. |
@@ -2354,12 +2365,12 @@ The service is not offered to installed plugins (see [IPluginContext](#ipluginco
 
 | Method | Return Type | Description |
 |--------|------------|-------------|
-| `AuthorizeAsync(string provider, string? scopes = null, string? redirectUri = null, CancellationToken cancellationToken = default)` | `Task<OAuthCredential>` | Opens the consent page in the system browser, waits for the redirect on the loopback URI, exchanges the code for tokens and stores them. `scopes` are added to the provider's default scopes (space- or comma-separated; duplicates are dropped). The flow uses PKCE (`S256`) and a one-time `state` value. Throws `ArgumentException` for a blank provider or a redirect URI that does not start with `http://localhost:` or `http://127.0.0.1:`, `OAuthProviderNotConfiguredException` when the provider has no registered configuration, `InvalidOperationException` when consent is denied or the exchange fails, and `OperationCanceledException` on cancellation or when the sign-in times out (`OAuthSettings.AuthTimeoutSeconds`, 300 by default). |
+| `AuthorizeAsync(string provider, string? scopes = null, string? redirectUri = null, CancellationToken cancellationToken = default)` | `Task<OAuthCredential>` | Opens the consent page in the system browser, waits for the redirect on the loopback URI that carries its `state` (other requests are answered and ignored), exchanges the code for tokens and stores them. `scopes` are added to the provider's default scopes (space- or comma-separated; duplicates are dropped). The flow uses PKCE (`S256`) and a one-time `state` value. Throws `ArgumentException` for a blank provider or a redirect URI that does not start with `http://localhost:` or `http://127.0.0.1:`, `OAuthProviderNotConfiguredException` when the provider has no registered configuration, `InvalidOperationException` when consent is denied or the exchange fails, and `OperationCanceledException` on cancellation or when the sign-in times out (`OAuthSettings.AuthTimeoutSeconds`, 300 by default). |
 | `GetAccessTokenAsync(string provider)` | `Task<string>` | A valid access token. A token that expires within the refresh buffer (`OAuthSettings.TokenRefreshBufferMinutes`, 5 by default) is refreshed first. Throws `InvalidOperationException` when no credential is stored, when there is no refresh token (the account has to be reconnected), or when the refresh fails. |
 | `RefreshTokenAsync(string provider)` | `Task<bool>` | Refreshes the access token with the stored refresh token. `false` when there is no credential or the refresh failed. Refreshes are serialized per provider. |
 | `RevokeAsync(string provider)` | `Task` | When the provider has a revocation endpoint (Google), revokes the refresh token (which ends the whole grant) or, without one, the access token; this is best effort. Then deletes the stored credential. Microsoft has no revocation endpoint, so only the local tokens are deleted. |
 | `GetCredentialAsync(string provider)` | `Task<OAuthCredential?>` | The stored credential, decrypted, or `null`. Does not refresh. |
-| `ApplyProviderSettings(OAuthSettings settings)` | `void` | Registers Google and Microsoft from the client credentials in the settings (OAuth App Credentials on the connector pages): a provider with a client ID is registered, replacing its old configuration; a provider whose client ID is empty is removed. Stored credentials are kept. Blank tenant or redirect URI values fall back to the defaults. Called at startup and when the credentials are saved, so changes apply without a restart. |
+| `ApplyProviderSettings(OAuthSettings settings)` | `void` | Registers Google and Microsoft from the client credentials in the settings (Credentials beside the account on the connector pages): a provider with a client ID is registered, replacing its old configuration; a provider whose client ID is empty is removed. Stored credentials are kept. Blank tenant or redirect URI values fall back to the defaults. Called at startup and when the credentials are saved, so changes apply without a restart. |
 
 `OAuthProviderNotConfiguredException` derives from `InvalidOperationException` and has a
 `Provider` property. The connector pages catch it to explain how to set up the OAuth client.
@@ -2478,11 +2489,9 @@ Calendar operations over the connected providers, backed by `CalendarPlugin`.
 
 | Method | Return Type | Description |
 |--------|------------|-------------|
-| `GetUpcomingEventsAsync(int daysAhead = 7, CancellationToken cancellationToken = default)` | `Task<IReadOnlyList<CalEvent>>` | Upcoming events of the enabled calendars of all connected providers, sorted by start time. |
 | `SyncEventsAsync(CancellationToken cancellationToken = default)` | `Task<SyncResult>` | Runs a sync of all enabled calendars and pushes new and changed events into the Smart Inbox. |
-| `GetEventDetailsAsync(string eventId, string sourceProvider, string calendarId, CancellationToken cancellationToken = default)` | `Task<CalEvent?>` | One event with full details, or `null`. |
+| `LastSyncResult { get; }` | `SyncResult?` | The last sync since the app started, scheduled or manual; `null` when there was none. |
 | `ListAvailableCalendarsAsync(CancellationToken cancellationToken = default)` | `Task<IReadOnlyList<CalendarInfo>>` | Calendars of the connected providers, for the calendar selection list. |
-| `IsConnectedAsync()` | `Task<bool>` | Whether at least one provider has stored OAuth credentials. |
 | `GetSyncSettingsAsync()` | `Task<CalendarSyncSettings>` | The connector's sync settings. |
 | `UpdateSyncSettingsAsync(CalendarSyncSettings settings)` | `Task` | Saves the sync settings to the plugin data folder. |
 
@@ -2504,7 +2513,7 @@ are expanded into occurrences, with times in UTC).
 |--------|-------------|
 | `string ProviderId { get; }` | `"google"` or `"microsoft"`. |
 | `Task<IReadOnlyList<CalendarInfo>> ListCalendarsAsync(CancellationToken cancellationToken = default)` | Calendars the user can read. |
-| `Task<(IReadOnlyList<CalEvent> Events, string? DeltaToken)> GetEventsAsync(string calendarId, DateTime start, DateTime end, string? deltaToken = null, CancellationToken cancellationToken = default)` | Events in a UTC range, or the changes since `deltaToken`, plus the token for the next sync. The built-in providers return a `CalendarEventBatch`, whose `IsCompleteWindow` says whether the read listed the whole range (so an event missing from it is gone) or only changes; a deletion in an incremental read is a `CalEvent` with `IsDeleted` set. A stored token the provider no longer accepts is discarded in favor of a full read. |
+| `Task<(IReadOnlyList<CalEvent> Events, string? DeltaToken)> GetEventsAsync(string calendarId, DateTime start, DateTime end, string? deltaToken = null, CancellationToken cancellationToken = default)` | Events in a UTC range, or the changes since `deltaToken`, plus the token for the next sync. The built-in providers return a `CalendarEventBatch`, whose `IsCompleteWindow` says whether the read listed the whole range (so an event missing from it is gone) or only changes; a deletion in an incremental read is a `CalEvent` with `IsDeleted` set. A stored token the provider no longer accepts is discarded in favor of a full read. `CalendarSyncService` passes a token only for the range of days it was given for, so the first sync of a (UTC) day, and the first one after the range was changed, is a full read. |
 
 ---
 
@@ -2534,7 +2543,7 @@ from where they reach the Knowledge Vault. `BuiltinConnectorLifecycleService` st
 | `event EventHandler<SyncResult>? SyncCompleted` | Raised after each sync cycle. |
 | `SyncResult? LastSyncResult` | The last sync result, or `null`. |
 | `InitializeAsync(IPluginContext context)` | Resolves `IOAuthService` and `IInboxService`, loads the sync settings from the plugin data folder, and creates a provider for each account with stored credentials. Starts no background work. |
-| `ActivateAsync()` | Starts the sync timer (`CalendarSyncSettings.SyncIntervalMinutes`). |
+| `ActivateAsync()` | Starts the sync timer (first run after one minute, then every `CalendarSyncSettings.SyncIntervalMinutes`). |
 | `DeactivateAsync()` | Stops the timer, cancels a running sync, waits up to 10 seconds for it, and saves the sync settings. |
 | `Dispose()` | Releases the timer and resources. |
 
@@ -2616,7 +2625,7 @@ Saved as JSON in the plugin data folder.
 | `SyncIntervalMinutes` | `int` | `15` | Sync interval. |
 | `DaysFutureToSync` | `int` | `30` | Days ahead to sync. |
 | `DaysPastToSync` | `int` | `90` | Days back to sync. |
-| `ConflictResolution` | `string` | `"RemoteWins"` | `"LocalWins"`, `"RemoteWins"` or `"Merge"`. |
+| `ConflictResolution` | `string` | `"RemoteWins"` | Not applied: calendar sync only imports. Kept so existing settings files load. |
 | `IncludeAttendeeDetails` | `bool` | `true` | Include attendee names, emails and responses. |
 | `IncludeDescriptions` | `bool` | `true` | Include event descriptions. |
 
@@ -2646,12 +2655,11 @@ Email operations over the connected providers, backed by `EmailPlugin`.
 
 | Method | Return Type | Description |
 |--------|------------|-------------|
-| `GetRecentMessagesAsync(int count = 20, CancellationToken cancellationToken = default)` | `Task<IReadOnlyList<EmailMessage>>` | Recent messages of the enabled folders of all providers. |
 | `SyncMessagesAsync(CancellationToken cancellationToken = default)` | `Task<SyncResult>` | Runs a sync of all providers and enabled folders and pushes new and changed messages into the Smart Inbox. |
+| `LastSyncResult { get; }` | `SyncResult?` | The last sync since the app started, scheduled or manual; `null` when there was none. |
 | `ListAvailableFoldersAsync(CancellationToken cancellationToken = default)` | `Task<IReadOnlyList<EmailFolderInfo>>` | The folders of every connected account, whether or not sync is on (used to choose which folders to sync). A provider that cannot be reached is left out and logged. |
 | `GetSyncSettingsAsync()` | `Task<EmailSyncSettings>` | The sync settings. |
 | `UpdateSyncSettingsAsync(EmailSyncSettings settings)` | `Task` | Saves the sync settings. |
-| `IsConnectedAsync()` | `Task<bool>` | Whether the plugin has at least one provider; it creates one for each account with stored credentials when it is activated. |
 
 ---
 
@@ -2841,7 +2849,7 @@ public enum PluginType
 ```
 
 Only `DocumentProcessor` and `DataConnector` have a host integration today; the other values are
-labels the Plugin Manager shows. Every plugin receives the same `IPluginContext` services, whatever
+labels the Plugins page shows. Every plugin receives the same `IPluginContext` services, whatever
 its type.
 
 | Value | Name | Description |
@@ -3040,4 +3048,4 @@ when `ct` is cancelled.
 
 ---
 
-*This reference was checked against the `AgentX.Core` source on 2026-09-27.*
+*This reference was checked against the `AgentX.Core` source on 2026-12-23.*

@@ -4,11 +4,11 @@ using CommunityToolkit.Mvvm.ComponentModel;
 namespace AgentX.App.ViewModels;
 
 /// <summary>
-/// The Built-in LLM block of the AI Providers section in Settings: how many layers of the built-in
+/// The Built-in model block of the AI Providers section in Settings: how many layers of the built-in
 /// model run on the GPU, saved as AppSettings.LocalGpuLayers together with the rest of the page.
 /// <para>
 /// Automatic is the saved value 0: when the model loads, LocalLlmProvider looks for an NVIDIA GPU
-/// and puts 16, 28 or 33 layers on it by its video memory. Otherwise the switch is off and
+/// and puts 16, 28 or 33 layers on it by its video memory. Otherwise the key is off and
 /// <see cref="GpuLayers"/> is the count, where 0 keeps the model on the CPU (saved as -1, because 0
 /// already means Automatic). The layers reach the GPU only when the NVIDIA CUDA 12 Toolkit is
 /// installed, since LLamaSharp's CUDA backend needs its runtime; otherwise the model runs on the CPU.

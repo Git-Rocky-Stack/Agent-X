@@ -28,9 +28,7 @@ public sealed class WorkflowEngineTests
 {
     private const string DefaultModel = "active-model";
 
-    // ---------------------------------------------------------------------
-    // Test harness
-    // ---------------------------------------------------------------------
+    // -- Test harness --
 
     private sealed class WorkflowEngineHarness : IDisposable
     {
@@ -163,9 +161,7 @@ public sealed class WorkflowEngineTests
         public void Report(WorkflowStepResult value) => Reports.Add(value);
     }
 
-    // ---------------------------------------------------------------------
-    // Constructor guards
-    // ---------------------------------------------------------------------
+    // -- Constructor guards --
 
     [Fact]
     public void Constructor_rejects_null_dependencies()
@@ -189,9 +185,7 @@ public sealed class WorkflowEngineTests
             .Should().Throw<ArgumentNullException>().WithParameterName("logger");
     }
 
-    // ---------------------------------------------------------------------
-    // Pre-execution guards
-    // ---------------------------------------------------------------------
+    // -- Pre-execution guards --
 
     [Theory]
     [InlineData("")]
@@ -267,9 +261,7 @@ public sealed class WorkflowEngineTests
         harness.Engine.IsRunning.Should().BeFalse();
     }
 
-    // ---------------------------------------------------------------------
-    // Happy path + persistence
-    // ---------------------------------------------------------------------
+    // -- Happy path + persistence --
 
     [Fact]
     public async Task ExecuteWorkflowAsync_completes_single_step_and_persists_run()
@@ -358,9 +350,7 @@ public sealed class WorkflowEngineTests
             .Should().ContainInOrder("First", "Second", "Third");
     }
 
-    // ---------------------------------------------------------------------
-    // AiPrompt step
-    // ---------------------------------------------------------------------
+    // -- AiPrompt step --
 
     [Fact]
     public async Task AiPrompt_applies_model_temperature_and_token_overrides()
@@ -437,9 +427,7 @@ public sealed class WorkflowEngineTests
             It.IsAny<ChatOptions?>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
-    // ---------------------------------------------------------------------
-    // DocumentLookup step
-    // ---------------------------------------------------------------------
+    // -- DocumentLookup step --
 
     [Fact]
     public async Task DocumentLookup_queries_rag_with_collection_from_config()
@@ -550,9 +538,7 @@ public sealed class WorkflowEngineTests
             It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
-    // ---------------------------------------------------------------------
-    // TextTransform step
-    // ---------------------------------------------------------------------
+    // -- TextTransform step --
 
     [Theory]
     [InlineData("uppercase", "abc", "ABC")]
@@ -660,9 +646,7 @@ public sealed class WorkflowEngineTests
         result.Steps[0].Output.Should().Be("ABC");
     }
 
-    // ---------------------------------------------------------------------
-    // ConditionalBranch step
-    // ---------------------------------------------------------------------
+    // -- ConditionalBranch step --
 
     [Theory]
     [InlineData("contains", "world", "hello world", true)]
@@ -783,9 +767,7 @@ public sealed class WorkflowEngineTests
         result.Steps[0].ErrorMessage.Should().Contain("Failed to parse ConditionalBranch ConfigJson");
     }
 
-    // ---------------------------------------------------------------------
-    // OutputFormat step
-    // ---------------------------------------------------------------------
+    // -- OutputFormat step --
 
     [Fact]
     public async Task OutputFormat_wraps_as_json()
@@ -923,9 +905,7 @@ public sealed class WorkflowEngineTests
         result.Steps[0].Output.Should().Be("raw");
     }
 
-    // ---------------------------------------------------------------------
-    // Unknown step type + error handling
-    // ---------------------------------------------------------------------
+    // -- Unknown step type + error handling --
 
     [Fact]
     public async Task UnknownStepType_fails_step_and_run()
@@ -989,9 +969,7 @@ public sealed class WorkflowEngineTests
         run.ErrorMessage.Should().Be("update-boom");
     }
 
-    // ---------------------------------------------------------------------
-    // Cancellation
-    // ---------------------------------------------------------------------
+    // -- Cancellation --
 
     [Fact]
     public async Task ExecuteWorkflowAsync_with_precancelled_token_cancels_before_first_step()

@@ -10,9 +10,7 @@ namespace AgentX.Tests.Services.OAuth;
 /// </summary>
 public sealed class OAuthProviderConfigTests
 {
-    // ======================================================================
-    //  Default values
-    // ======================================================================
+    // -- Default values --
 
     [Fact]
     public void Default_ProviderId_IsEmptyString()
@@ -114,9 +112,7 @@ public sealed class OAuthProviderConfigTests
         config.ExtraAuthParameters.Should().BeNull();
     }
 
-    // ======================================================================
-    //  Construction with all fields
-    // ======================================================================
+    // -- Construction with all fields --
 
     [Fact]
     public void CanCreate_WithAllFieldsPopulated()

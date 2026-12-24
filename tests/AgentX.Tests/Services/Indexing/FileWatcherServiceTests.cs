@@ -118,6 +118,51 @@ public sealed class FileWatcherServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task FileSavedAgainWhileItIsImported_IsReindexedAndNotImportedTwice()
+    {
+        SeedWatchFolder();
+        var importStarted = new TaskCompletionSource();
+        var finishImport = new TaskCompletionSource();
+        var reindexed = new TaskCompletionSource<long>();
+        long importedId = 0;
+        _documents.Setup(d => d.ImportFileAsync(It.IsAny<string>(), It.IsAny<long?>(), It.IsAny<CancellationToken>()))
+            .Returns(async (string path, long? _, CancellationToken _) =>
+            {
+                var size = new FileInfo(path).Length;
+                importStarted.TrySetResult();
+                await finishImport.Task;
+                importedId = SeedDocument(path, size);
+                return new DocumentEntity { Id = importedId, FileName = Path.GetFileName(path) };
+            });
+        _documents.Setup(d => d.ReindexDocumentAsync(It.IsAny<long>(), It.IsAny<CancellationToken>()))
+            .Callback((long id, CancellationToken _) => reindexed.TrySetResult(id))
+            .Returns(Task.CompletedTask);
+
+        var detections = 0;
+        var detectedAgain = new TaskCompletionSource();
+        var service = NewService();
+        service.FileDetected += (_, _) =>
+        {
+            if (Interlocked.Increment(ref detections) == 2)
+            {
+                detectedAgain.TrySetResult();
+            }
+        };
+        await service.StartWatchingAsync();
+
+        WriteFile("report.txt", "first version");
+        await importStarted.Task.WaitAsync(TimeSpan.FromSeconds(20));
+        WriteFile("report.txt", "second version, which is longer");
+        await detectedAgain.Task.WaitAsync(TimeSpan.FromSeconds(20));
+        await Task.Delay(200); // time for a second import to start, if it does not wait
+        finishImport.SetResult();
+
+        (await reindexed.Task.WaitAsync(TimeSpan.FromSeconds(20))).Should().Be(importedId);
+        _documents.Verify(
+            d => d.ImportFileAsync(It.IsAny<string>(), It.IsAny<long?>(), It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
     public async Task AddWatchFolderAsync_TheSameFolderInAnotherCase_IsAlreadyRegistered()
     {
         // Windows paths are case-insensitive; SQLite's comparison is not.

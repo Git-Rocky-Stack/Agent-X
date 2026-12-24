@@ -160,9 +160,7 @@ public sealed class ComparisonServiceTests : IDisposable
         MatchedText = text,
     };
 
-    // ==========================================================================
-    //  Constructor validation
-    // ==========================================================================
+    // -- Constructor validation --
 
     [Fact]
     public void Constructor_NullAiService_Throws()
@@ -207,9 +205,7 @@ public sealed class ComparisonServiceTests : IDisposable
         act.Should().NotThrow();
     }
 
-    // ==========================================================================
-    //  CompareDocumentsAsync - input validation
-    // ==========================================================================
+    // -- CompareDocumentsAsync: input validation --
 
     [Fact]
     public async Task CompareDocumentsAsync_NullIds_ThrowsArgumentException()
@@ -235,9 +231,7 @@ public sealed class ComparisonServiceTests : IDisposable
         await act.Should().ThrowAsync<ArgumentException>().WithParameterName("documentIds");
     }
 
-    // ==========================================================================
-    //  CompareDocumentsAsync - document resolution
-    // ==========================================================================
+    // -- CompareDocumentsAsync: document resolution --
 
     [Fact]
     public async Task CompareDocumentsAsync_FewerThanTwoResolvable_ThrowsInvalidOperation()
@@ -268,9 +262,7 @@ public sealed class ComparisonServiceTests : IDisposable
         h.Docs.Verify(d => d.GetDocumentAsync(2L), Times.Once);
     }
 
-    // ==========================================================================
-    //  CompareDocumentsAsync - chunk retrieval, filtering, query selection
-    // ==========================================================================
+    // -- CompareDocumentsAsync: chunk retrieval, filtering, query selection --
 
     [Fact]
     public async Task CompareDocumentsAsync_ScopesChunksToOwningDocument_AndOrdersByChunkIndex()
@@ -432,6 +424,36 @@ public sealed class ComparisonServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task CompareDocumentsAsync_reads_the_chunks_of_the_documents_when_the_search_fails()
+    {
+        // The comparison needs the chat model only: it works without the embedding model.
+        using var factory = new AgentX.Tests.Helpers.TestDbContextFactory();
+        using var db = factory.CreateContext();
+        foreach (var id in new long[] { 1, 2 })
+        {
+            db.Documents.Add(new DocumentEntity
+            {
+                Id = id,
+                FileName = $"{id}.txt",
+                FilePath = $"/docs/{id}.txt",
+                FileType = "txt",
+                ContentHash = $"hash-{id}",
+                Chunks = { new DocumentChunkEntity { Content = $"text {id}" } }
+            });
+        }
+
+        await db.SaveChangesAsync();
+
+        var h = NewHarness().WithDocument(1, "a.txt").WithDocument(2, "b.txt");
+        h.Search.Setup(s => s.SearchAsync(It.IsAny<SearchQuery>(), It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new InvalidOperationException("no embedding model"));
+
+        await h.BuildWithDb(db).CompareDocumentsAsync(new long[] { 1, 2 });
+
+        h.LastSynthesisRequest!.ContentByDocument.Values.Should().Equal("text 1", "text 2");
+    }
+
+    [Fact]
     public async Task CompareDocumentsAsync_keeps_documents_with_the_same_file_name_apart()
     {
         var h = NewHarness()
@@ -486,9 +508,7 @@ public sealed class ComparisonServiceTests : IDisposable
         await act.Should().ThrowAsync<ArgumentException>().WithMessage("*two different documents*");
     }
 
-    // ==========================================================================
-    //  CompareDocumentsAsync - synthesis failure handling
-    // ==========================================================================
+    // -- CompareDocumentsAsync: synthesis failure handling --
 
     [Fact]
     public async Task CompareDocumentsAsync_SynthesisCancelled_RethrowsOperationCanceled()
@@ -524,9 +544,7 @@ public sealed class ComparisonServiceTests : IDisposable
         assertion.Which.InnerException.Should().BeSameAs(inner);
     }
 
-    // ==========================================================================
-    //  CompareDocumentsAsync - JSON parsing (happy path)
-    // ==========================================================================
+    // -- CompareDocumentsAsync: JSON parsing (happy path) --
 
     [Fact]
     public async Task CompareDocumentsAsync_ValidJson_MapsEveryField()
@@ -664,9 +682,7 @@ public sealed class ComparisonServiceTests : IDisposable
         report.UniquePoints.Should().ContainKeys("a.txt", "b.txt");
     }
 
-    // ==========================================================================
-    //  CompareDocumentsAsync - plain-text fallback
-    // ==========================================================================
+    // -- CompareDocumentsAsync: plain-text fallback --
 
     [Fact]
     public async Task CompareDocumentsAsync_NoJsonDelimiters_UsesPlainTextFallbackAndExtractsSections()
@@ -761,9 +777,7 @@ public sealed class ComparisonServiceTests : IDisposable
         report.Summary.Should().EndWith("...");
     }
 
-    // ==========================================================================
-    //  CompareDocumentsAsync - cancellation
-    // ==========================================================================
+    // -- CompareDocumentsAsync: cancellation --
 
     [Fact]
     public async Task CompareDocumentsAsync_TokenCancelledBeforeResolution_ThrowsOperationCanceled()
@@ -799,15 +813,13 @@ public sealed class ComparisonServiceTests : IDisposable
         h.Search.Verify(s => s.SearchAsync(It.IsAny<SearchQuery>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
-    // ==========================================================================
-    //  CompareDocumentsAsync - progress reporting & default synthesis integration
-    // ==========================================================================
+    // -- CompareDocumentsAsync: progress reporting & default synthesis integration --
 
     [Fact]
-    public async Task CompareDocumentsAsync_ReportsProgress_ThroughEveryStage()
+    public async Task CompareDocumentsAsync_ReportsEachDocumentItReads_ThenTheModel()
     {
         // A synchronous IProgress avoids Progress<T>'s SynchronizationContext dispatch, making the
-        // captured message list deterministic the moment the call returns.
+        // captured list deterministic the moment the call returns.
         var progress = new CollectingProgress();
         var h = NewHarness()
             .WithDocument(1, "a.txt")
@@ -817,15 +829,13 @@ public sealed class ComparisonServiceTests : IDisposable
 
         await sut.CompareDocumentsAsync(new long[] { 1, 2 }, progress: progress);
 
-        progress.Messages.Should().Contain("Loading document metadata...");
-        progress.Messages.Should().Contain("Comparison complete.");
-        progress.Messages.Should().Contain(m => m.Contains("a.txt")); // "Reading chunks for 'a.txt'..."
+        progress.Steps.Select(step => step.ReadingDocument).Should().Equal("a.txt", "b.txt", null);
     }
 
-    private sealed class CollectingProgress : IProgress<string>
+    private sealed class CollectingProgress : IProgress<ComparisonProgress>
     {
-        public List<string> Messages { get; } = new();
-        public void Report(string value) => Messages.Add(value);
+        public List<ComparisonProgress> Steps { get; } = new();
+        public void Report(ComparisonProgress value) => Steps.Add(value);
     }
 
     [Fact]
@@ -867,9 +877,7 @@ public sealed class ComparisonServiceTests : IDisposable
         h.LastSynthesisRequest!.Options.DetailLevel.Should().Be("summary");
     }
 
-    // ==========================================================================
-    //  ExportComparisonAsMarkdownAsync
-    // ==========================================================================
+    // -- ExportComparisonAsMarkdownAsync --
 
     [Fact]
     public async Task ExportComparisonAsMarkdownAsync_NullReport_Throws()

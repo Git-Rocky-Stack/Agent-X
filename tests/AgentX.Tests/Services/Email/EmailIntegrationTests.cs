@@ -21,7 +21,6 @@ namespace AgentX.Tests.Services.Email;
 public sealed class EmailIntegrationTests : IDisposable
 {
     private readonly Mock<IInboxService> _inboxService;
-    private readonly Mock<IOAuthService> _oauthService;
     private readonly Mock<IEmailProvider> _gmailProvider;
     private readonly Mock<IEmailProvider> _outlookProvider;
     private readonly EmailTriageProcessor _processor;
@@ -32,7 +31,6 @@ public sealed class EmailIntegrationTests : IDisposable
     public EmailIntegrationTests()
     {
         _inboxService = new Mock<IInboxService>(MockBehavior.Strict);
-        _oauthService = new Mock<IOAuthService>(MockBehavior.Loose);
         _gmailProvider = new Mock<IEmailProvider>(MockBehavior.Strict);
         _outlookProvider = new Mock<IEmailProvider>(MockBehavior.Strict);
         _logger = new LoggerConfiguration().CreateLogger();
@@ -321,6 +319,77 @@ public sealed class EmailIntegrationTests : IDisposable
             Times.Exactly(2));
     }
 
+    // -- The stored position never passes a mail that was not kept --------------------
+
+    private string DeltaTokenPath => Path.Combine(_tempDir, "email-delta-tokens.json");
+
+    private void InboxAnswers(Func<ExternalTriageResult> answer) =>
+        _inboxService
+            .Setup(i => i.UpsertExternalAsync(
+                It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(),
+                It.IsAny<string?>(), It.IsAny<string>(), It.IsAny<string?>(),
+                It.IsAny<string>(), It.IsAny<string?>(), It.IsAny<string>()))
+            .ReturnsAsync(answer);
+
+    [Fact]
+    public async Task A_mail_that_failed_keeps_the_previous_position()
+    {
+        await File.WriteAllTextAsync(DeltaTokenPath, """{ "google:INBOX": "before" }""");
+        SetupGmailProvider(CreateMessage("msg-1"), CreateMessage("msg-2"));
+        var calls = 0;
+        InboxAnswers(() => ++calls == 1
+            ? throw new InvalidOperationException("DB error")
+            : Created(CreateInboxItem(2)));
+
+        var result = await _syncService.SyncAsync([_gmailProvider.Object], DefaultSettings("INBOX"));
+
+        result.ItemsFailed.Should().Be(1);
+        (await File.ReadAllTextAsync(DeltaTokenPath)).Should().Contain("before",
+            "moving on would leave the failed mail unread for good");
+    }
+
+    [Fact]
+    public async Task A_position_the_provider_dropped_is_forgotten()
+    {
+        await File.WriteAllTextAsync(DeltaTokenPath, """{ "google:INBOX": "stale" }""");
+        SetupGmailProvider();
+        _gmailProvider
+            .Setup(p => p.GetMessagesAsync("INBOX", It.IsAny<int>(),
+                It.IsAny<string?>(), It.IsAny<DateTime?>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(((IReadOnlyList<EmailMessage>)[], (string?)null));
+
+        await _syncService.SyncAsync([_gmailProvider.Object], DefaultSettings("INBOX"));
+
+        (await File.ReadAllTextAsync(DeltaTokenPath)).Should().NotContain("stale");
+    }
+
+    [Fact]
+    public async Task A_folder_that_times_out_is_a_failure_and_the_next_folder_is_still_read()
+    {
+        _gmailProvider.SetupGet(p => p.ProviderId).Returns("google");
+        _gmailProvider
+            .Setup(p => p.ListFoldersAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new List<EmailFolderInfo>
+            {
+                new() { Id = "SLOW", Name = "Slow", SourceProvider = "google" },
+                new() { Id = "INBOX", Name = "Inbox", SourceProvider = "google" },
+            });
+        _gmailProvider
+            .Setup(p => p.GetMessagesAsync("SLOW", It.IsAny<int>(),
+                It.IsAny<string?>(), It.IsAny<DateTime?>(), It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new TaskCanceledException("The request timed out."));
+        _gmailProvider
+            .Setup(p => p.GetMessagesAsync("INBOX", It.IsAny<int>(),
+                It.IsAny<string?>(), It.IsAny<DateTime?>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(((IReadOnlyList<EmailMessage>)[CreateMessage()], (string?)"after"));
+        InboxAnswers(() => Created(CreateInboxItem()));
+
+        var result = await _syncService.SyncAsync([_gmailProvider.Object], DefaultSettings("SLOW", "INBOX"));
+
+        result.ItemsFailed.Should().Be(1);
+        result.ItemsAdded.Should().Be(1);
+    }
+
     // -- EmailTriageProcessor pipeline tests ------------------------------------
 
     [Fact]
@@ -370,36 +439,11 @@ public sealed class EmailIntegrationTests : IDisposable
     // -- EmailPlugin integration tests ------------------------------------------
 
     [Fact]
-    public async Task EmailPlugin_WithInboxService_ActivatesWithoutError()
-    {
-        var plugin = new EmailPlugin();
-        var mockInbox = new Mock<IInboxService>(MockBehavior.Loose);
-
-        var services = new ServiceCollection();
-        services.AddSingleton(_oauthService.Object);
-        services.AddSingleton(mockInbox.Object);
-
-        var context = new Mock<IPluginContext>();
-        context.SetupGet(c => c.Services).Returns(services.BuildServiceProvider());
-        context.SetupGet(c => c.PluginDataPath).Returns(_tempDir);
-        context.SetupGet(c => c.Logger).Returns(_logger);
-
-        _oauthService.Setup(o => o.GetCredentialAsync("google")).ReturnsAsync((OAuthCredential?)null);
-        _oauthService.Setup(o => o.GetCredentialAsync("microsoft")).ReturnsAsync((OAuthCredential?)null);
-
-        await plugin.InitializeAsync(context.Object);
-        await plugin.ActivateAsync();
-
-        await plugin.DeactivateAsync();
-        plugin.Dispose();
-    }
-
-    [Fact]
-    public async Task EmailPlugin_FetchOnlyFallback_NoInboxService()
+    public async Task EmailPlugin_WithoutAnInbox_StartsAndSyncsNothing()
     {
         var plugin = new EmailPlugin();
         var services = new ServiceCollection();
-        services.AddSingleton(_oauthService.Object);
+        services.AddSingleton(Mock.Of<IOAuthService>());
         // No IInboxService
 
         var context = new Mock<IPluginContext>();
@@ -407,11 +451,9 @@ public sealed class EmailIntegrationTests : IDisposable
         context.SetupGet(c => c.PluginDataPath).Returns(_tempDir);
         context.SetupGet(c => c.Logger).Returns(_logger);
 
-        _oauthService.Setup(o => o.GetCredentialAsync("google")).ReturnsAsync((OAuthCredential?)null);
-        _oauthService.Setup(o => o.GetCredentialAsync("microsoft")).ReturnsAsync((OAuthCredential?)null);
-
         await plugin.InitializeAsync(context.Object);
         await plugin.ActivateAsync();
+        (await plugin.TriggerSyncAsync()).ItemsFailed.Should().Be(0);
 
         await plugin.DeactivateAsync();
         plugin.Dispose();

@@ -315,30 +315,73 @@ public sealed class HybridSearchOrchestratorTests
     }
 
     [Fact]
-    public async Task SearchAsync_HybridMode_BothFail_ReturnsEmpty()
+    public async Task SearchAsync_HybridMode_BothFail_Throws()
     {
-        // Arrange
-        var query = new SearchQuery
-        {
-            Mode = SearchMode.Hybrid,
-            QueryText = "test",
-            TopK = 5
-        };
+        // "Nothing found" would be a wrong answer: nothing was searched.
+        SetUpSemantic().ThrowsAsync(new InvalidOperationException("Semantic failed"));
+        SetUpKeyword().ThrowsAsync(new InvalidOperationException("Keyword failed"));
 
-        _semanticSearch
-            .Setup(s => s.SearchAsync(It.IsAny<SearchQuery>(), It.IsAny<CancellationToken>()))
-            .ThrowsAsync(new InvalidOperationException("Semantic failed"));
+        var act = () => _orchestrator.SearchAsync(new SearchQuery { Mode = SearchMode.Hybrid, QueryText = "test" });
 
-        _keywordSearch
-            .Setup(s => s.SearchAsync(It.IsAny<SearchQuery>(), It.IsAny<CancellationToken>()))
-            .ThrowsAsync(new InvalidOperationException("Keyword failed"));
-
-        // Act
-        var result = await _orchestrator.SearchAsync(query);
-
-        // Assert
-        result.Should().BeEmpty();
+        await act.Should().ThrowAsync<InvalidOperationException>();
     }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task SearchAsync_HybridMode_ResultsOfOneBackendAlone_AreNotCached(bool semanticFails)
+    {
+        // They would be served for minutes after the other backend works again.
+        IReadOnlyList<SearchResult> found = [new SearchResult { ChunkId = 1, Score = 0.9f }];
+        if (semanticFails)
+        {
+            SetUpSemantic().ThrowsAsync(new InvalidOperationException("the model is still loading"));
+            SetUpKeyword().ReturnsAsync(found);
+        }
+        else
+        {
+            SetUpSemantic().ReturnsAsync(found);
+            SetUpKeyword().ThrowsAsync(new InvalidOperationException("no such table"));
+        }
+
+        var results = await _orchestrator.SearchAsync(new SearchQuery { Mode = SearchMode.Hybrid, QueryText = "test" });
+
+        results.Should().ContainSingle();
+        _cacheService.Verify(
+            c => c.Cache(It.IsAny<SearchQuery>(), It.IsAny<IReadOnlyList<SearchResult>>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task SearchAsync_HybridMode_EmbeddingTimesOut_FallsBackToKeyword()
+    {
+        // HttpClient reports its own timeout as a cancellation that nobody asked for.
+        SetUpSemantic().ThrowsAsync(new TaskCanceledException("The request timed out."));
+        SetUpKeyword().ReturnsAsync([new SearchResult { ChunkId = 1, Score = 0.9f }]);
+
+        var results = await _orchestrator.SearchAsync(new SearchQuery { Mode = SearchMode.Hybrid, QueryText = "test" });
+
+        results.Should().ContainSingle();
+    }
+
+    [Fact]
+    public async Task SearchAsync_HybridMode_Cancelled_Throws()
+    {
+        using var cts = new CancellationTokenSource();
+        await cts.CancelAsync();
+        SetUpSemantic().ThrowsAsync(new OperationCanceledException(cts.Token));
+        SetUpKeyword().ReturnsAsync([new SearchResult { ChunkId = 1, Score = 0.9f }]);
+
+        var act = () => _orchestrator.SearchAsync(
+            new SearchQuery { Mode = SearchMode.Hybrid, QueryText = "test" }, cts.Token);
+
+        await act.Should().ThrowAsync<OperationCanceledException>();
+    }
+
+    private Moq.Language.Flow.ISetup<ISemanticSearchService, Task<IReadOnlyList<SearchResult>>> SetUpSemantic() =>
+        _semanticSearch.Setup(s => s.SearchAsync(It.IsAny<SearchQuery>(), It.IsAny<CancellationToken>()));
+
+    private Moq.Language.Flow.ISetup<IKeywordSearchService, Task<IReadOnlyList<SearchResult>>> SetUpKeyword() =>
+        _keywordSearch.Setup(s => s.SearchAsync(It.IsAny<SearchQuery>(), It.IsAny<CancellationToken>()));
 
     [Fact]
     public async Task SearchAsync_HybridMode_RRFScores_NormalizedToZeroToOne()

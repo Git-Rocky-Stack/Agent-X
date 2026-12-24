@@ -10,7 +10,7 @@
 **Description:** Local-first AI document intelligence for Windows: import your documents,
 search them by meaning, and ask questions answered from them with citations. The AI runs on
 your computer by default; cloud providers and web search are opt-in.
-**Version:** 2.2.0 ("Command Console")
+**Version:** 2.3.0 ("Solid State"), December 23, 2026
 **Repository:** https://github.com/Git-Rocky-Stack/Agent-X
 **License:** MIT
 **Main documentation:** docs/README.md
@@ -22,9 +22,10 @@ your computer by default; cloud providers and web search are opt-in.
 **Getting Started:**
 - Quick Start: docs/user-guide/getting-started/quick-start.md
 - Installation: SLIM installer (built-in model downloaded on first run) or OFFLINE installer
-  (model bundled), from the GitHub Releases page
-- First run: a five-step setup wizard (Ollama connection, model choice, built-in model
-  download, optional OpenAI and Anthropic keys, summary). No passphrase.
+  (model bundled), from the GitHub Releases page. The latest published installers are v2.1.1;
+  2.2.0 and 2.3.0 are source only and are built from the source tree.
+- First run: a five-step setup wizard (overview, built-in model download, Ollama connection and
+  models, optional OpenAI and Anthropic keys, summary). No passphrase.
 
 **User Documentation:**
 - User Guide: docs/USER-GUIDE.md
@@ -46,8 +47,8 @@ your computer by default; cloud providers and web search are opt-in.
 - Database Schema: DATABASE_SCHEMA.md
 - Plugin Development: docs/PLUGIN-DEVELOPMENT-GUIDE.md
 - Mobile transport: docs/MOBILE-TRANSPORT.md
-- Design System: DESIGN.md (Command Console: tokens, typography, hardware recipes, lamp
-  semantics)
+- Design System: DESIGN.md (Solid State: materials, colors, type, spacing, controls, motion and
+  wording)
 - Release signing: docs/RELEASE-SIGNING.md
 - Security policy: SECURITY.md
 
@@ -64,7 +65,7 @@ README.md                      Project overview and download links
 CHANGELOG.md                   Release history (Keep a Changelog)
 CONTRIBUTING.md                Build, tests, CI gates, conventions
 SECURITY.md                    Supported versions, private reporting
-DESIGN.md                      Command Console design system
+DESIGN.md                      Solid State design system
 ARCHITECTURE.md                Architecture overview
 API_ENDPOINTS.md               Local REST API endpoints
 DATABASE_SCHEMA.md             Database tables
@@ -93,7 +94,7 @@ docs/
   CI.md                        CI workflows and local checks
   KNOWN-ISSUES.md              Known issues
   RELEASE-SIGNING.md           Release provenance and verification
-  v*-RELEASE-NOTES.md          Release notes of earlier versions
+  v*-RELEASE-NOTES.md          Release notes, one file per version
 ```
 
 ---
@@ -129,22 +130,22 @@ Windows account. Off by default.
 1. **Local by default:** the built-in model runs on your computer; nothing is sent to a cloud
    service unless you add a cloud provider, turn on Research Mode, connect a calendar or email
    account, or import from the web.
-2. **Four AI providers:** Built-in LLM (Local), Ollama (Local), OpenAI and Anthropic Claude,
-   one active at a time. Embeddings are chosen separately (built-in model or Ollama by
+2. **Four AI providers:** Built-in model, Ollama, OpenAI and Anthropic Claude, one active at a
+   time. Embeddings are chosen separately (built-in model or Ollama by
    default; OpenAI embedding models if set).
 3. **Knowledge Vault import:** Import Files, Import Folder, drag and drop on an empty vault,
    watch folders; exact-duplicate check; automatic tags from the AI model.
 4. **Ask Your Files:** multi-query rephrasing, HyDE for long questions, hybrid retrieval,
    reranking, and streamed answers with citations.
 5. **Semantic Search:** Semantic, Keyword and Hybrid modes with collection, file type, relevance
-   and date filters, saved filters and history.
+   and import date filters, saved searches and history.
 6. **Document tools:** Compare Documents, Quick Actions (layered summary, key points,
    translation, duplicate scans, collection suggestions), annotations.
 7. **Web and inbox:** Web Import (URLs, YouTube videos, RSS or Atom feeds, sitemaps), the
    browser extension and the Smart Inbox for triage, Google and Microsoft calendar and email
    connectors.
-8. **Workflows:** five step types (AiPrompt, DocumentLookup, TextTransform, ConditionalBranch,
-   OutputFormat), JSON import and export.
+8. **Workflows:** five step types (AI prompt, Document lookup, Text transform, Condition, Output
+   format), JSON import and export.
 9. **Speech to text:** local Whisper transcription of imported audio files and AI Chat voice
    input, once the speech-to-text model is installed from Model Manager.
 10. **Operations:** Backup & Restore (AES-256-GCM encrypted backups, optional schedule),
@@ -188,9 +189,9 @@ Windows account. Off by default.
 
 ### AI Providers
 
-- **Built-in LLM (Local):** Llama 3.2 3B Instruct via LLamaSharp; CPU, or NVIDIA GPU layers
+- **Built-in model:** Llama 3.2 3B Instruct via LLamaSharp; CPU, or NVIDIA GPU layers
   when the CUDA 12 Toolkit is installed
-- **Ollama (Local):** any model you pull; defaults `llama3.2` (chat) and `all-minilm`
+- **Ollama:** any model you download; defaults `llama3.2` (chat) and `all-minilm`
   (embeddings)
 - **OpenAI:** API key; default model `gpt-4o-mini`
 - **Anthropic Claude:** API key; default model `claude-sonnet-5`; no embeddings
@@ -240,5 +241,5 @@ Windows account. Off by default.
 
 ## Version
 
-**Documentation Version:** 2.2.0
-**Last Updated:** 2026-09-27
+**Documentation Version:** 2.3.0
+**Last Updated:** 2026-12-23

@@ -8,8 +8,9 @@ public interface ISummaryService
 {
     /// <summary>
     /// Generates a concise summary of a document by its ID.
-    /// Loads the document and its chunks from the database, concatenates chunk text
-    /// (up to 8000 characters), and uses the AI service to produce a summary.
+    /// The whole text is summarized section by section and then as a whole (see
+    /// <see cref="IHierarchicalSummaryService"/>), and the summary is kept on the document until
+    /// its text changes.
     /// </summary>
     /// <param name="documentId">The primary key of the document to summarize.</param>
     /// <param name="ct">Cancellation token.</param>

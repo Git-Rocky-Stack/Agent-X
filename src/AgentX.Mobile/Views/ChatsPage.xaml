@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<controls:PlatePage
+    x:Class="AgentX.Mobile.Views.ChatsPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:controls="clr-namespace:AgentX.Mobile.Controls"
+    xmlns:models="clr-namespace:AgentX.Mobile.Models"
+    xmlns:vm="clr-namespace:AgentX.Mobile.ViewModels"
+    x:DataType="vm:ChatsViewModel"
+    Title="Chats"
+    KeyText="Refresh"
+    KeyCommand="{Binding LoadCommand}">
+
+    <Grid RowDefinitions="Auto,*">
+
+        <VerticalStackLayout Spacing="16" Margin="0,0,0,16" IsVisible="{Binding Notice, Converter={StaticResource HasValue}}">
+            <controls:NoticeLine Notice="{Binding Notice}" />
+            <controls:Key Text="Open Settings" IsLit="True" HorizontalOptions="Start"
+                          Command="{x:Static controls:TabKeys.OpenSettings}"
+                          IsVisible="{Binding NeedsConnection}" />
+        </VerticalStackLayout>
+
+        <VerticalStackLayout Grid.Row="1" Spacing="8" IsVisible="{Binding IsEmpty}">
+            <Label Text="No conversations yet" FontAttributes="Bold" />
+            <Label Text="Start one in Agent-X on the computer, then refresh." Style="{StaticResource Note}" />
+        </VerticalStackLayout>
+
+        <CollectionView Grid.Row="1" Margin="-24,0" ItemsSource="{Binding Items}" ItemSizingStrategy="MeasureAllItems">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:ConversationDto">
+                    <VerticalStackLayout Spacing="4" Padding="24,12">
+                        <Label Text="{Binding Title}" Style="{StaticResource ItemTitle}" />
+                        <Label Text="{Binding Facts}" Style="{StaticResource Note}" />
+                    </VerticalStackLayout>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+    </Grid>
+
+</controls:PlatePage>

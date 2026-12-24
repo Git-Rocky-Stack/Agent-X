@@ -18,7 +18,6 @@ public sealed class CachedEmbeddingServiceTests
     {
         // Setup default configuration
         _configuration.Setup(c => c.EmbeddingCacheExpirationMinutes).Returns(60);
-        _configuration.Setup(c => c.DefaultEmbeddingModel).Returns("test-model");
 
         // Setup inner service
         _innerService.Setup(s => s.Dimensions).Returns(384);
@@ -108,28 +107,6 @@ public sealed class CachedEmbeddingServiceTests
         stats.Hits.Should().Be(1);
         stats.Misses.Should().Be(1);
         stats.HitRate.Should().BeApproximately(0.5, 0.01);
-    }
-
-    [Fact]
-    public async Task ClearCache_RemovesAllEntries()
-    {
-        // Arrange
-        _innerService
-            .Setup(s => s.EmbedAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new float[] { 0.1f, 0.2f, 0.3f });
-
-        var service = new CachedEmbeddingService(_innerService.Object, _configuration.Object, _logger);
-
-        await service.EmbedAsync("text1");
-        await service.EmbedAsync("text2");
-
-        // Act
-        service.ClearCache();
-        var stats = service.GetStatistics();
-
-        // Assert
-        stats.Total.Should().Be(2); // Stats not cleared
-        service.GetStatistics().Hits.Should().Be(0); // But cache is empty
     }
 
     [Fact]
@@ -246,25 +223,5 @@ public sealed class CachedEmbeddingServiceTests
         stats.Hits.Should().Be(2);
         stats.Misses.Should().Be(3);
         stats.HitRate.Should().BeApproximately(0.4, 0.001);
-    }
-
-    [Fact]
-    public async Task ClearCacheForModel_removes_only_that_models_entries()
-    {
-        var version = "ollama:all-minilm:384";
-        _innerService.Setup(s => s.ModelVersion).Returns(() => version);
-        _innerService
-            .Setup(s => s.EmbedAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new[] { 1f });
-
-        var service = new CachedEmbeddingService(_innerService.Object, _configuration.Object, _logger);
-        await service.EmbedAsync("x");
-        await service.EmbedAsync("y");
-
-        service.ClearCacheForModel("some-other:model:1");
-        service.GetStatistics().CacheSize.Should().Be(2);
-
-        service.ClearCacheForModel(version);
-        service.GetStatistics().CacheSize.Should().Be(0);
     }
 }

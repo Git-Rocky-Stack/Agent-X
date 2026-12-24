@@ -48,9 +48,9 @@ public sealed class MessageCitationsTests
             """;
 
         MessageCitations.Describe(json).Should().Equal(
-            "Release notes - https://example.org/notes",
+            "Release notes: https://example.org/notes",
             "https://example.org/untitled",
-            "report.pdf, page 7 - \"Quarterly revenue grew.\"",
+            "report.pdf, page 7: \"Quarterly revenue grew.\"",
             "notes.md");
     }
 
@@ -60,7 +60,7 @@ public sealed class MessageCitationsTests
         var excerpt = new string('a', 100);
         var json = $$"""[{"fileName":"long.txt","excerpt":"{{excerpt}}"}]""";
 
-        MessageCitations.Describe(json).Should().Equal($"long.txt - \"{new string('a', 80)}...\"");
+        MessageCitations.Describe(json).Should().Equal($"long.txt: \"{new string('a', 80)}...\"");
     }
 
     [Fact]

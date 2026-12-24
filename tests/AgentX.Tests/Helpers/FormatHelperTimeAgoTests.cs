@@ -1,11 +1,7 @@
 using System.Globalization;
-using System.Xml.Linq;
-using AgentX.App.Services;
 using AgentX.Core.Helpers;
 using AgentX.Core.Services.Localization;
-using AgentX.Core.Services.Settings;
 using FluentAssertions;
-using Moq;
 using Xunit;
 
 namespace AgentX.Tests.Helpers;
@@ -40,7 +36,7 @@ public sealed class FormatHelperTimeAgoTests
         var date = Now.AddMinutes(-minutesAgo);
 
         FormatHelper.TimeAgo(date, Now, localizedText: null).Should().Be(PreviousTimeAgo(date, Now));
-        FormatHelper.TimeAgo(date, Now, EnglishResources.Create().GetString).Should().Be(PreviousTimeAgo(date, Now));
+        FormatHelper.TimeAgo(date, Now, ReswLocalization.For().GetString).Should().Be(PreviousTimeAgo(date, Now));
     }
 
     [Theory]
@@ -51,14 +47,14 @@ public sealed class FormatHelperTimeAgoTests
 
         FormatHelper.TimeAgoWithMonths(date, Now, localizedText: null)
             .Should().Be(PreviousTimeAgoWithMonths(date, Now));
-        FormatHelper.TimeAgoWithMonths(date, Now, EnglishResources.Create().GetString)
+        FormatHelper.TimeAgoWithMonths(date, Now, ReswLocalization.For().GetString)
             .Should().Be(PreviousTimeAgoWithMonths(date, Now));
     }
 
     [Fact]
     public void TimeAgo_InEnglish_ReadsAsBefore()
     {
-        var english = EnglishResources.Create();
+        var english = ReswLocalization.For();
 
         Ago(minutes: 0.2, english).Should().Be("just now");
         Ago(minutes: 1, english).Should().Be("1m ago");
@@ -75,7 +71,7 @@ public sealed class FormatHelperTimeAgoTests
     [Fact]
     public void TimeAgo_InGerman_ReadsInGerman()
     {
-        var german = Resources("de");
+        var german = ReswLocalization.For("de");
 
         Ago(minutes: 0.2, german).Should().Be("gerade eben");
         Ago(minutes: 1, german).Should().Be("vor 1 Min.");
@@ -89,7 +85,7 @@ public sealed class FormatHelperTimeAgoTests
     [Fact]
     public void TimeAgoWithMonths_InGerman_CountsWeeksAndMonthsInGerman()
     {
-        var german = Resources("de");
+        var german = ReswLocalization.For("de");
 
         WithMonths(days: 7, german).Should().Be("vor 1 Woche");
         WithMonths(days: 15, german).Should().Be("vor 2 Wochen");
@@ -102,11 +98,11 @@ public sealed class FormatHelperTimeAgoTests
     {
         var date = new DateTime(2026, 7, 5, 9, 0, 0, DateTimeKind.Utc);
 
-        FormatHelper.TimeAgo(date, Now, Resources("de").GetString)
+        FormatHelper.TimeAgo(date, Now, ReswLocalization.For("de").GetString)
             .Should().Be(date.ToString("d. MMM yyyy", CultureInfo.CurrentCulture));
-        FormatHelper.TimeAgo(date, Now, Resources("ja").GetString)
+        FormatHelper.TimeAgo(date, Now, ReswLocalization.For("ja").GetString)
             .Should().Be("2026\u5E747\u67085\u65E5"); // 2026 nen 7 gatsu 5 nichi
-        FormatHelper.TimeAgo(date, Now, EnglishResources.Create().GetString)
+        FormatHelper.TimeAgo(date, Now, ReswLocalization.For().GetString)
             .Should().Be(date.ToString("MMM d, yyyy", CultureInfo.CurrentCulture));
     }
 
@@ -153,7 +149,7 @@ public sealed class FormatHelperTimeAgoTests
 
         foreach (var locale in Locales)
         {
-            var values = ReswValues(locale);
+            var values = ReswLocalization.Values(locale);
             values.Should().ContainKey("TimeAgo_JustNow", locale).And.ContainKey("TimeAgo_DateFormat", locale);
             date.ToString(values["TimeAgo_DateFormat"], CultureInfo.CurrentCulture).Should().Contain("2026", locale);
 
@@ -203,54 +199,6 @@ public sealed class FormatHelperTimeAgoTests
             _ => dateTime.ToString("MMM d, yyyy")
         };
     }
-
-    /// <summary>
-    /// The app's localization service over one language's shipped resources, answering a missing
-    /// resource with its key as the app does.
-    /// </summary>
-    internal static ILocalizationService Resources(string locale) => new LocalizationService(
-        Mock.Of<ISettingsService>(),
-        Mock.Of<IPluralRuleProvider>(),
-        new DictionaryResourceLoader(ReswValues(locale)));
-
-    private static Dictionary<string, string> ReswValues(string locale)
-    {
-        var resw = Path.Combine(SourceRoot(), "AgentX.App", "Strings", locale, "Resources.resw");
-        return XDocument.Load(resw).Root!.Elements("data").ToDictionary(
-            data => (string)data.Attribute("name")!,
-            data => (string?)data.Element("value") ?? string.Empty,
-            StringComparer.Ordinal);
-    }
-
-    private static string SourceRoot()
-    {
-        for (var directory = new DirectoryInfo(AppContext.BaseDirectory); directory is not null; directory = directory.Parent)
-        {
-            var candidate = Path.Combine(directory.FullName, "src");
-            if (Directory.Exists(Path.Combine(candidate, "AgentX.App")) &&
-                Directory.Exists(Path.Combine(candidate, "AgentX.Core")))
-            {
-                return candidate;
-            }
-        }
-
-        throw new DirectoryNotFoundException("Could not locate the Agent-X source root from the test output directory.");
-    }
-
-    private sealed class DictionaryResourceLoader(IReadOnlyDictionary<string, string> values) : IResourceLoaderAdapter
-    {
-        public void SetLanguageOverride(string? languageCode)
-        {
-        }
-
-        public string GetActiveLanguage() => "de";
-
-        public void Initialize()
-        {
-        }
-
-        public string? GetString(string key) => values.TryGetValue(key, out var value) ? value : null;
-    }
 }
 
 [CollectionDefinition(nameof(FormatHelperLocalizedTextCollection), DisableParallelization = true)]
@@ -266,10 +214,32 @@ public sealed class FormatHelperLocalizedTextCollection
 public sealed class FormatHelperLocalizedTextTests
 {
     [Fact]
+    public void Date_WritesAStoredTimeInTheUsersOrder()
+    {
+        // Midday, so that the day is the same in nearly every time zone the tests run in.
+        var stored = new DateTime(2026, 9, 27, 12, 0, 0, DateTimeKind.Unspecified);
+        var previous = FormatHelper.LocalizedText;
+        try
+        {
+            FormatHelper.LocalizedText = null;
+            FormatHelper.Date(stored).Should().Be(stored.ToString("MMM d, yyyy", CultureInfo.CurrentCulture));
+
+            FormatHelper.LocalizedText = ReswLocalization.For("ja").GetString;
+            FormatHelper.Date(stored).Should().Be("2026年9月27日");
+            FormatHelper.DateAndTime(stored).Should().Be(
+                "2026年9月27日 " + DateTime.SpecifyKind(stored, DateTimeKind.Utc).ToLocalTime().ToString("t", CultureInfo.CurrentCulture));
+        }
+        finally
+        {
+            FormatHelper.LocalizedText = previous;
+        }
+    }
+
+    [Fact]
     public void TimeAgo_AndTimeAgoWithMonths_UseTheWordingTheAppSetsAtStartup()
     {
         var previous = FormatHelper.LocalizedText;
-        FormatHelper.LocalizedText = FormatHelperTimeAgoTests.Resources("de").GetString;
+        FormatHelper.LocalizedText = ReswLocalization.For("de").GetString;
         try
         {
             FormatHelper.TimeAgo(DateTime.UtcNow.AddMinutes(-5.5)).Should().Be("vor 5 Min.");

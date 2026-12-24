@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
+using AgentX.Tests.Helpers;
 using FluentAssertions;
 using Xunit;
 
@@ -9,7 +10,7 @@ namespace AgentX.Tests.CodeQuality;
 /// Guards against interactive controls that a screen reader cannot identify.
 /// <para>
 /// WinUI derives a control's automation name from its <c>Content</c> only when that content
-/// is a string. A button holding a panel, the common icon-plus-label and icon-only shapes,
+/// is a string. A button holding a panel, such as a row that opens an item,
 /// therefore reaches assistive technology as an unlabelled button, and a user navigating by
 /// screen reader hears nothing that distinguishes it from any other. Nothing in the build or
 /// the visual design surfaces this, which is why it needs a structural check.
@@ -34,6 +35,7 @@ public sealed class InteractiveControlsHaveAccessibleNamesTests
     private static readonly string[] InteractiveControls =
     {
         "Button",
+        "CopyButton",
         "HyperlinkButton",
         "AppBarButton",
         "ToggleButton",
@@ -42,6 +44,25 @@ public sealed class InteractiveControlsHaveAccessibleNamesTests
         "CheckBox",
         "ToggleSwitch",
     };
+
+    /// <summary>Controls that hold a value the user enters or picks.</summary>
+    private static readonly string[] Fields =
+    {
+        "TextBox",
+        "PasswordBox",
+        "AutoSuggestBox",
+        "ComboBox",
+        "NumberBox",
+        "CalendarDatePicker",
+        "Slider",
+    };
+
+    /// <summary>
+    /// Fields that announce their prompt when they have no other name. Only a prompt from the
+    /// resource files counts: a literal one is an example value, such as an address, and says
+    /// nothing about what the field is for.
+    /// </summary>
+    private static readonly string[] NamedByTheirPrompt = { "TextBox", "PasswordBox", "AutoSuggestBox" };
 
     /// <summary>
     /// Attributes that give the control a name directly, or by reference to a label it renders.
@@ -68,7 +89,7 @@ public sealed class InteractiveControlsHaveAccessibleNamesTests
     [Fact]
     public void EveryInteractiveControl_HasAnAccessibleName()
     {
-        var sourceRoot = ResolveSourceRoot();
+        var sourceRoot = RepositoryFiles.Source;
         var appRoot = Path.Combine(sourceRoot, "AgentX.App");
         var resourceKeys = LoadResourceKeys(appRoot);
 
@@ -89,14 +110,20 @@ public sealed class InteractiveControlsHaveAccessibleNamesTests
         var text = File.ReadAllText(path);
         var fileName = Path.GetFileName(path);
 
-        foreach (var tag in InteractiveControls)
+        foreach (var tag in InteractiveControls.Concat(Fields))
         {
             foreach (Match match in Regex.Matches(
-                text, $@"<{tag}(?<attrs>\s[^<]*?)?>", RegexOptions.Singleline))
+                text, $@"<(?:\w+:)?{tag}(?<attrs>\s[^<]*?)?>", RegexOptions.Singleline))
             {
                 var attributes = match.Groups["attrs"].Value;
 
                 if (NamingAttributes.Any(a => attributes.Contains(a, StringComparison.Ordinal)))
+                {
+                    continue;
+                }
+
+                // The field inside a control's own template is named by that control.
+                if (Fields.Contains(tag) && IsInsideControlTemplate(text, match.Index))
                 {
                     continue;
                 }
@@ -114,7 +141,7 @@ public sealed class InteractiveControlsHaveAccessibleNamesTests
                 }
 
                 var uid = Regex.Match(attributes, @"\bx:Uid\s*=\s*""(?<uid>[^""]+)""");
-                if (uid.Success && SuppliesName(uid.Groups["uid"].Value, resourceKeys))
+                if (uid.Success && SuppliesName(tag, uid.Groups["uid"].Value, resourceKeys))
                 {
                     continue;
                 }
@@ -129,8 +156,17 @@ public sealed class InteractiveControlsHaveAccessibleNamesTests
         }
     }
 
-    private static bool SuppliesName(string uid, ISet<string> resourceKeys) =>
-        NameBearingResourceSuffixes.Any(suffix => resourceKeys.Contains(uid + suffix));
+    private static bool IsInsideControlTemplate(string text, int index)
+    {
+        var opened = text.LastIndexOf("<ControlTemplate", index, StringComparison.Ordinal);
+        var closed = text.LastIndexOf("</ControlTemplate>", index, StringComparison.Ordinal);
+        return opened > closed;
+    }
+
+    private static bool SuppliesName(string tag, string uid, ISet<string> resourceKeys) =>
+        NameBearingResourceSuffixes
+            .Any(suffix => (suffix != ".Text" || !NamedByTheirPrompt.Contains(tag)) && resourceKeys.Contains(uid + suffix))
+        || (NamedByTheirPrompt.Contains(tag) && resourceKeys.Contains(uid + ".PlaceholderText"));
 
     private static ISet<string> LoadResourceKeys(string appRoot)
     {
@@ -152,22 +188,4 @@ public sealed class InteractiveControlsHaveAccessibleNamesTests
             .Where(path =>
                 !path.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}") &&
                 !path.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}"));
-
-    private static string ResolveSourceRoot()
-    {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        while (directory is not null)
-        {
-            var candidate = Path.Combine(directory.FullName, "src");
-            if (Directory.Exists(Path.Combine(candidate, "AgentX.App")) &&
-                Directory.Exists(Path.Combine(candidate, "AgentX.Core")))
-            {
-                return candidate;
-            }
-
-            directory = directory.Parent;
-        }
-
-        throw new DirectoryNotFoundException("Could not locate Agent-X source root from test output directory.");
-    }
 }

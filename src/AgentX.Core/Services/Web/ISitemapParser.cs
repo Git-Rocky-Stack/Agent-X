@@ -15,13 +15,4 @@ public interface ISitemapParser
     /// <param name="ct">Cancellation token.</param>
     /// <returns>A flat list of all URLs discovered from the sitemap and any child sitemaps.</returns>
     Task<IReadOnlyList<string>> ParseSitemapAsync(string sitemapUrl, CancellationToken ct = default);
-
-    /// <summary>
-    /// Fetches and parses a sitemap index file, returning only the URLs of the child sitemaps
-    /// (not the URLs within those child sitemaps).
-    /// </summary>
-    /// <param name="sitemapIndexUrl">The absolute URL of the sitemap index XML file.</param>
-    /// <param name="ct">Cancellation token.</param>
-    /// <returns>A list of child sitemap URLs found in the sitemap index.</returns>
-    Task<IReadOnlyList<string>> ParseSitemapIndexAsync(string sitemapIndexUrl, CancellationToken ct = default);
 }

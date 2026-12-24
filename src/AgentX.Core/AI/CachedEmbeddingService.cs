@@ -1,7 +1,6 @@
 using System.Text;
 using AgentX.Core.AI.Models;
 using AgentX.Core.Configuration;
-using AgentX.Core.Mathematics;
 using Serilog;
 
 namespace AgentX.Core.AI;
@@ -170,38 +169,6 @@ public sealed class CachedEmbeddingService : IEmbeddingService
     }
 
     /// <summary>
-    /// Clears all cached embeddings.
-    /// Useful after model changes or when memory pressure is high.
-    /// </summary>
-    public void ClearCache()
-    {
-        lock (_lock)
-        {
-            var count = _cache.Count;
-            _cache.Clear();
-            _lru.Clear();
-            _logger.Information("Cleared {Count} entries from embedding cache", count);
-        }
-    }
-
-    /// <summary>
-    /// Removes all cached embeddings for a specific model version.
-    /// Use this when upgrading to a new embedding model.
-    /// </summary>
-    public void ClearCacheForModel(string modelVersion)
-    {
-        if (string.IsNullOrWhiteSpace(modelVersion))
-            return;
-
-        lock (_lock)
-        {
-            var removed = RemoveWhere(entry => string.Equals(entry.ModelVersion, modelVersion, StringComparison.Ordinal));
-            _logger.Information("Cleared {Count} entries from embedding cache for model {Model}",
-                removed, modelVersion);
-        }
-    }
-
-    /// <summary>
     /// Gets cache statistics for monitoring and diagnostics.
     /// </summary>
     public (long Hits, long Misses, long Total, int CacheSize, double HitRate) GetStatistics()
@@ -216,9 +183,7 @@ public sealed class CachedEmbeddingService : IEmbeddingService
         }
     }
 
-    // ===================================================================
-    //  Private helpers
-    // ===================================================================
+    // -- Private helpers --
 
     /// <summary>
     /// Returns the current model version and, when it differs from the last one seen, drops the

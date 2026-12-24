@@ -209,16 +209,15 @@ public class CSharpGetStringExtractorTests
     }
 
     [Fact]
-    public void Extract_handles_url_literals_on_separate_line_from_GetString()
+    public void Extract_does_not_take_the_slashes_of_an_address_for_a_comment()
     {
-        // Documents the known limitation: URL-in-string and GetString on SEPARATE lines are safe.
-        // Same-line `var url = "https://..."; _l.GetString("K")` would drop the K - see LIMITATION
-        // comment in CSharpGetStringExtractor.SingleLineCommentRegex.
+        // An address as an argument cut the call off, and the call after it was lost as well.
         var cs = """
             public class Foo
             {
-                private const string ApiUrl = "https://api.example.com";
-                public string Bar() => _l.GetString("Nav_Bar");
+                private const string Share = @"\\server\"; // _l.GetString("Commented")
+                public string Bar() => _l.GetString("Nav_Address", "https://api.example.com");
+                public string Baz(char c) => c == '"' ? "//" : _l.GetString("Nav_Baz");
             }
             """;
         var tmp = WriteTempCs(cs);
@@ -226,7 +225,7 @@ public class CSharpGetStringExtractorTests
         {
             var result = CSharpGetStringExtractor.ExtractFromFile(tmp);
 
-            result.Select(r => r.Key).Should().BeEquivalentTo("Nav_Bar");
+            result.Select(r => r.Key).Should().Equal("Nav_Address", "Nav_Baz");
         }
         finally
         {

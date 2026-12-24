@@ -1,5 +1,6 @@
 using System.IO;
 using System.Text.Json;
+using AgentX.Tests.Helpers;
 using FluentAssertions;
 using LocaleAudit;
 using Xunit;
@@ -20,7 +21,7 @@ public class LegacyTranslationMirrorTests
     [Fact]
     public void Every_mirror_key_still_exists_in_the_resw_files()
     {
-        var repo = FindRepoRoot();
+        var repo = RepositoryFiles.Root;
         var locales = ReswReader.ReadAllLocales(Path.Combine(repo, "src", "AgentX.App", "Strings"));
         var live = locales["en-US"].Keys.ToHashSet(StringComparer.Ordinal);
 
@@ -40,21 +41,5 @@ public class LegacyTranslationMirrorTests
                 $"scripts/translations/{locale}.json must not keep keys the resw files no longer " +
                 "define; remove them together with the resw entries");
         }
-    }
-
-    /// <summary>
-    /// Walks up from the test's working directory until <c>AgentX.sln</c> is found.
-    /// </summary>
-    private static string FindRepoRoot()
-    {
-        var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir != null && !File.Exists(Path.Combine(dir.FullName, "AgentX.sln")))
-        {
-            dir = dir.Parent;
-        }
-        if (dir == null)
-            throw new DirectoryNotFoundException(
-                $"Could not locate AgentX.sln above '{AppContext.BaseDirectory}'");
-        return dir.FullName;
     }
 }

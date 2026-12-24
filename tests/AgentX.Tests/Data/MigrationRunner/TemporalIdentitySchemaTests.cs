@@ -110,7 +110,7 @@ public sealed class TemporalIdentitySchemaTests
     {
         var dbPath = Path.Combine(Path.GetTempPath(), $"agentx-temporal-{Guid.NewGuid():N}.db");
         var options = new DbContextOptionsBuilder<AgentXDbContext>()
-            .UseSqlite($"Data Source={dbPath}")
+            .UseSqlite($"Data Source={dbPath};Pooling=False")
             .Options;
         var db = new AgentXDbContext(options);
         try

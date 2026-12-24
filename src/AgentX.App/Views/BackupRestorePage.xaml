@@ -1,6 +1,8 @@
 <Page
     x:Class="AgentX.App.Views.BackupRestorePage"
+    x:Name="Root"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:helpers="using:AgentX.App.Helpers"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:controls="using:AgentX.App.Controls"
     xmlns:vm="using:AgentX.App.ViewModels"
@@ -11,119 +13,60 @@
     <Page.Resources>
         <converters:BoolToVisibilityConverter x:Key="BoolToVis" />
         <converters:BoolToVisibilityConverter x:Key="InverseBoolToVis" IsInverted="True" />
-        <converters:InverseBoolConverter x:Key="InverseBool" />
-        <converters:StatusToColorConverter x:Key="StatusToColor" />
+        <converters:StringToVisibilityConverter x:Key="StringToVis" />
+        <converters:CountToVisibilityConverter x:Key="CountToVis" />
     </Page.Resources>
 
-    <ScrollViewer VerticalScrollBarVisibility="Auto"
-                  HorizontalScrollBarVisibility="Disabled">
+    <controls:Faceplate>
+        <ScrollViewer x:Name="PageScroller" VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Disabled">
 
-        <Grid Padding="{StaticResource PaddingPage}" RowSpacing="24" MaxWidth="900" HorizontalAlignment="Center">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-            </Grid.RowDefinitions>
+            <StackPanel Padding="{StaticResource PaddingPage}" Spacing="36" MaxWidth="880" HorizontalAlignment="Left"
+                        MinWidth="{x:Bind helpers:ContentColumn.Fill(PageScroller.ViewportWidth, 880), Mode=OneWay}">
+                <StackPanel>
+                    <controls:EngravedLabel x:Uid="Backup_BackupRestore" Text="Backup &amp; Restore"
+                               Style="{StaticResource PageTitleStyle}" />
+                    <TextBlock x:Uid="Backup_Purpose" Text=""
+                               Style="{StaticResource BodySecondaryStyle}"
+                               TextWrapping="Wrap" />
+                </StackPanel>
 
-            <!-- === PAGE HEADER === -->
-            <StackPanel Grid.Row="0" Spacing="4">
-                <TextBlock x:Uid="Backup_BackupRestore" Text="Backup &amp; Restore"
-                           Style="{StaticResource DisplaySmallStyle}" />
-                <TextBlock x:Uid="Backup_ProtectYourKnowledgeBase" Text="Protect your knowledge base with encrypted backups and one-click restore."
-                           Style="{StaticResource BodySecondaryStyle}" />
-            </StackPanel>
+                <!-- What a backup would hold right now -->
+                <controls:Display Padding="20,16"
+                                  Visibility="{x:Bind ViewModel.HasEstimate, Mode=OneWay, Converter={StaticResource BoolToVis}}">
+                    <Grid ColumnSpacing="24">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <controls:Readout Grid.Column="0" x:Uid="Backup_Documents2" Label="Documents"
+                                          Value="{x:Bind ViewModel.DocumentCount, Mode=OneWay}" />
+                        <controls:Readout Grid.Column="1" x:Uid="Backup_Database" Label="Database"
+                                          Value="{x:Bind ViewModel.DatabaseSize, Mode=OneWay}" />
+                        <controls:Readout Grid.Column="2" x:Uid="Backup_WebPages" Label=""
+                                          Value="{x:Bind ViewModel.WebPagesSize, Mode=OneWay}" />
+                        <controls:Readout Grid.Column="3" x:Uid="Backup_TotalSize" Label=""
+                                          Value="{x:Bind ViewModel.TotalSize, Mode=OneWay}" />
+                    </Grid>
+                </controls:Display>
 
-            <!-- === SIZE ESTIMATE CARD === -->
-            <controls:Faceplate Grid.Row="1" Padding="24" Visibility="{x:Bind ViewModel.HasEstimate, Mode=OneWay, Converter={StaticResource BoolToVis}}" Kicker="MOD - BAK - 01">
-                <Grid ColumnSpacing="32">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-
-                    <!-- Database Size -->
-                    <StackPanel Grid.Column="0" Spacing="4">
-                        <TextBlock x:Uid="Backup_Database" Text="Database" Style="{StaticResource CaptionStyle}" />
-                        <StackPanel Orientation="Horizontal" Spacing="4">
-                            <TextBlock Style="{StaticResource HeadingSmallStyle}" FontWeight="Bold">
-                                <Run Text="{x:Bind ViewModel.DatabaseSizeMB, Mode=OneWay}" />
-                            </TextBlock>
-                            <TextBlock Text="MB" Style="{StaticResource CaptionStyle}"
-                                       VerticalAlignment="Bottom" Margin="0,0,0,2" />
-                        </StackPanel>
-                    </StackPanel>
-
-                    <!-- Documents Size -->
-                    <StackPanel Grid.Column="1" Spacing="4">
-                        <TextBlock x:Uid="Backup_Documents" Text="Documents" Style="{StaticResource CaptionStyle}" />
-                        <StackPanel Orientation="Horizontal" Spacing="4">
-                            <TextBlock Style="{StaticResource HeadingSmallStyle}" FontWeight="Bold">
-                                <Run Text="{x:Bind ViewModel.DocumentsSizeMB, Mode=OneWay}" />
-                            </TextBlock>
-                            <TextBlock Text="MB" Style="{StaticResource CaptionStyle}"
-                                       VerticalAlignment="Bottom" Margin="0,0,0,2" />
-                        </StackPanel>
-                    </StackPanel>
-
-                    <!-- Total Estimate -->
-                    <StackPanel Grid.Column="2" Spacing="4">
-                        <TextBlock x:Uid="Backup_TotalEstimated" Text="Total Estimated" Style="{StaticResource CaptionStyle}" />
-                        <StackPanel Orientation="Horizontal" Spacing="4">
-                            <TextBlock Style="{StaticResource HeadingSmallStyle}" FontWeight="Bold"
-                                       Foreground="{ThemeResource AccentPrimaryBrush}">
-                                <Run Text="{x:Bind ViewModel.EstimatedSizeMB, Mode=OneWay}" />
-                            </TextBlock>
-                            <TextBlock Text="MB" Style="{StaticResource CaptionStyle}"
-                                       VerticalAlignment="Bottom" Margin="0,0,0,2" />
-                        </StackPanel>
-                    </StackPanel>
-
-                    <!-- Document Count -->
-                    <StackPanel Grid.Column="3" Spacing="4">
-                        <TextBlock x:Uid="Backup_Documents2" Text="Documents" Style="{StaticResource CaptionStyle}" />
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <TextBlock Style="{StaticResource HeadingSmallStyle}" FontWeight="Bold">
-                                <Run Text="{x:Bind ViewModel.EstimatedDocCount, Mode=OneWay}" />
-                            </TextBlock>
-
-                            <!-- The estimate is taken once on load and goes stale as
-                                 documents are added, so it needs a way to be refreshed. -->
-                            <Button Content="&#xE72C;"
-                                    Command="{x:Bind ViewModel.EstimateBackupSizeCommand}"
-                                    FontFamily="{ThemeResource SymbolThemeFontFamily}"
-                                    FontSize="12"
-                                    Style="{StaticResource GhostButtonStyle}"
-                                    Padding="4" MinWidth="0" MinHeight="0"
-                                    VerticalAlignment="Center"
-                                    x:Uid="Backup_RecalculateTip" ToolTipService.ToolTip="Recalculate estimate"
-                                    AutomationProperties.Name="Recalculate estimate" />
-                        </StackPanel>
-                    </StackPanel>
-                </Grid>
-            </controls:Faceplate>
-
-            <!-- === CREATE BACKUP CARD === -->
-            <controls:Faceplate Grid.Row="2" Padding="24" Kicker="MOD - BAK - 02">
+                <!-- === CREATE A BACKUP === -->
                 <StackPanel Spacing="20">
-                    <TextBlock x:Uid="Backup_CreateBackup" Text="Create Backup"
-                               Style="{StaticResource HeadingSmallStyle}" />
+                    <controls:EngravedLabel x:Uid="Backup_CreateBackup" Text="Create Backup"
+                               Style="{StaticResource SectionTitleStyle}" />
 
                     <!-- Destination -->
-                    <StackPanel Spacing="4">
-                        <TextBlock x:Uid="Backup_DestinationFolder" Text="Destination Folder" Style="{StaticResource LabelStyle}" />
+                    <StackPanel Spacing="8">
+                        <controls:EngravedLabel x:Name="DestinationFolderLabel" x:Uid="Backup_DestinationFolder" Text="Destination Folder" Style="{StaticResource PlateLabelStyle}" />
                         <Grid ColumnSpacing="8">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <TextBox Text="{x:Bind ViewModel.BackupDestination, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                     x:Uid="Backup_SelectBackupDestinationPh" PlaceholderText="Select backup destination..."
+                            <TextBox AutomationProperties.LabeledBy="{x:Bind DestinationFolderLabel}" Text="{x:Bind ViewModel.BackupDestination, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                     x:Uid="Backup_SelectBackupDestinationPh" PlaceholderText="Select backup destination"
                                      Style="{StaticResource InputTextBoxStyle}" />
                             <Button Grid.Column="1" x:Uid="Backup_Browse" Content="Browse"
                                     Click="BrowseBackupDestination"
@@ -132,7 +75,7 @@
                     </StackPanel>
 
                     <!-- Options Row -->
-                    <Grid ColumnSpacing="24">
+                    <Grid ColumnSpacing="36">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="*" />
@@ -142,99 +85,98 @@
                         <StackPanel Grid.Column="0" Spacing="8">
                             <CheckBox x:Uid="Backup_EncryptBackupAes256" Content="Encrypt backup (AES-256)"
                                       IsChecked="{x:Bind ViewModel.UseEncryption, Mode=TwoWay}" />
-                            <PasswordBox Password="{x:Bind ViewModel.EncryptionPassword, Mode=TwoWay}"
-                                         x:Uid="Backup_EncryptionPasswordPh" PlaceholderText="Encryption password"
-                                         Visibility="{x:Bind ViewModel.UseEncryption, Mode=OneWay, Converter={StaticResource BoolToVis}}" />
+                            <StackPanel Spacing="8"
+                                        Visibility="{x:Bind ViewModel.UseEncryption, Mode=OneWay, Converter={StaticResource BoolToVis}}">
+                                <controls:EngravedLabel x:Name="EncryptionPasswordLabel" x:Uid="Backup_EncryptionPassword" Text="Encryption password"
+                                                        Style="{StaticResource PlateLabelStyle}" />
+                                <PasswordBox AutomationProperties.LabeledBy="{x:Bind EncryptionPasswordLabel}"
+                                             Password="{x:Bind ViewModel.EncryptionPassword, Mode=TwoWay}" />
+                            </StackPanel>
                         </StackPanel>
 
-                        <!-- Include Documents -->
-                        <StackPanel Grid.Column="1" Spacing="8">
-                            <CheckBox x:Uid="Backup_IncludeIndexedDocuments" Content="Include indexed documents"
-                                      IsChecked="{x:Bind ViewModel.IncludeDocuments, Mode=TwoWay}" />
-                        </StackPanel>
+                        <CheckBox Grid.Column="1" x:Uid="Backup_IncludeWebPages" Content=""
+                                  VerticalAlignment="Top"
+                                  IsChecked="{x:Bind ViewModel.IncludeWebPages, Mode=TwoWay}" />
                     </Grid>
 
                     <!-- Notes -->
-                    <StackPanel Spacing="4">
-                        <TextBlock x:Uid="Backup_NotesOptional" Text="Notes (optional)" Style="{StaticResource LabelStyle}" />
-                        <TextBox Text="{x:Bind ViewModel.BackupNotes, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                 x:Uid="Backup_AddANoteAboutPh" PlaceholderText="Add a note about this backup..."
+                    <StackPanel Spacing="8">
+                        <controls:EngravedLabel x:Name="NotesOptionalLabel" x:Uid="Backup_NotesOptional" Text="Notes (optional)" Style="{StaticResource PlateLabelStyle}" />
+                        <TextBox AutomationProperties.LabeledBy="{x:Bind NotesOptionalLabel}" Text="{x:Bind ViewModel.BackupNotes, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                 x:Uid="Backup_AddANoteAboutPh" PlaceholderText="Add a note about this backup"
                                  Style="{StaticResource InputTextBoxStyle}" />
                     </StackPanel>
 
-                    <!-- Progress -->
-                    <StackPanel Spacing="4"
-                                Visibility="{x:Bind ViewModel.IsBackingUp, Mode=OneWay, Converter={StaticResource BoolToVis}}">
-                        <ProgressBar Value="{x:Bind ViewModel.ProgressPercent, Mode=OneWay}"
-                                     Maximum="100" />
-                        <TextBlock Style="{StaticResource CaptionStyle}">
-                            <Run Text="{x:Bind ViewModel.ProgressPhase, Mode=OneWay}" />
-                            <Run Text=" - " />
-                            <Run Text="{x:Bind ViewModel.ProgressItem, Mode=OneWay}" />
-                        </TextBlock>
+                    <StackPanel Spacing="12">
+                        <Button x:Uid="Backup_CreateBackup2" Content="Create Backup"
+                                Command="{x:Bind ViewModel.CreateBackupCommand}"
+                                Style="{StaticResource AccentButtonStyle}" />
+                        <StackPanel Spacing="8"
+                                    Visibility="{x:Bind ViewModel.CreateBackupCommand.IsRunning, Mode=OneWay, Converter={StaticResource BoolToVis}}">
+                            <ProgressBar Value="{x:Bind ViewModel.ProgressPercent, Mode=OneWay}"
+                                         AutomationProperties.Name="{x:Bind ViewModel.ProgressText, Mode=OneWay}" />
+                            <TextBlock Text="{x:Bind ViewModel.ProgressText, Mode=OneWay}"
+                                       Style="{StaticResource CaptionStyle}" />
+                        </StackPanel>
+                        <controls:OutcomeNote Outcome="{x:Bind ViewModel.CreateOutcome, Mode=OneWay}" />
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- === SCHEDULED BACKUPS ===
+                     AppSettings.BackupSchedule. Saving applies it at once: BackupService starts or
+                     stops the scheduled-backup loop. -->
+                <StackPanel Spacing="20">
+                    <StackPanel Spacing="8">
+                        <controls:EngravedLabel x:Uid="Backup_ScheduledBackups" Text="Scheduled Backups"
+                                   Style="{StaticResource SectionTitleStyle}" />
+                        <TextBlock x:Uid="Backup_ScheduleDescription"
+                                   Text="While Agent-X is running, it can back up on its own. The next backup is due one interval after the last scheduled one, and one that is due runs about five minutes after the schedule starts."
+                                   Style="{StaticResource BodySecondaryStyle}"
+                                   TextWrapping="Wrap" />
                     </StackPanel>
 
-                    <!-- Backup Button -->
-                    <Button x:Uid="Backup_CreateBackup2" Content="Create Backup"
-                            Command="{x:Bind ViewModel.CreateBackupCommand}"
-                            IsEnabled="{x:Bind ViewModel.IsBackingUp, Mode=OneWay, Converter={StaticResource InverseBool}}"
-                            Style="{StaticResource AccentButtonStyle}" />
-                </StackPanel>
-            </controls:Faceplate>
-
-            <!-- === SCHEDULED BACKUPS CARD ===
-                 AppSettings.BackupSchedule. Saving applies it at once (BackupService starts or
-                 stops the scheduled-backup loop); there is no restart and no settings.json edit. -->
-            <controls:Faceplate Grid.Row="3" Padding="24" Kicker="MOD - BAK - 03">
-                <StackPanel Spacing="20">
-                    <TextBlock x:Uid="Backup_ScheduledBackups" Text="Scheduled Backups"
-                               Style="{StaticResource HeadingSmallStyle}" />
-                    <TextBlock x:Uid="Backup_ScheduleDescription"
-                               Text="While Agent-X is running, it can back up on its own. The next backup is due one interval after the last scheduled one, and one that is due runs about five minutes after the schedule starts."
-                               Style="{StaticResource BodySecondaryStyle}"
-                               TextWrapping="Wrap" />
-
-                    <ToggleSwitch x:Uid="Backup_ScheduleEnabled" Header="Back up automatically"
-                                  IsOn="{x:Bind ViewModel.ScheduledBackupEnabled, Mode=TwoWay}" />
+                    <CheckBox x:Uid="Backup_ScheduleEnabled" Content="Back up automatically"
+                              Visibility="{x:Bind ViewModel.HasSchedule, Mode=OneWay, Converter={StaticResource BoolToVis}}"
+                              IsChecked="{x:Bind ViewModel.ScheduledBackupEnabled, Mode=TwoWay}" />
 
                     <StackPanel Spacing="20"
                                 Visibility="{x:Bind ViewModel.ScheduledBackupEnabled, Mode=OneWay, Converter={StaticResource BoolToVis}}">
-                        <Grid ColumnSpacing="24">
+                        <Grid ColumnSpacing="36">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
 
                             <!-- Interval -->
-                            <StackPanel Spacing="4">
-                                <TextBlock x:Name="ScheduleIntervalLabel"
+                            <StackPanel Spacing="8">
+                                <controls:EngravedLabel x:Name="ScheduleIntervalLabel"
                                            x:Uid="Backup_ScheduleInterval" Text="Interval (hours)"
-                                           Style="{StaticResource LabelStyle}" />
+                                           Style="{StaticResource PlateLabelStyle}" />
                                 <NumberBox Value="{x:Bind ViewModel.ScheduledIntervalHours, Mode=TwoWay}"
                                            Minimum="1" Maximum="720" SpinButtonPlacementMode="Compact"
                                            AutomationProperties.LabeledBy="{x:Bind ScheduleIntervalLabel}" />
                                 <TextBlock x:Uid="Backup_ScheduleIntervalHint" Text="24 is daily, 168 weekly, 720 every 30 days."
-                                           Style="{StaticResource CaptionStyle}" />
+                                           Style="{StaticResource CaptionStyle}" TextWrapping="Wrap" />
                             </StackPanel>
 
                             <!-- Retention -->
-                            <StackPanel Grid.Column="1" Spacing="4">
-                                <TextBlock x:Name="ScheduleKeepLabel"
+                            <StackPanel Grid.Column="1" Spacing="8">
+                                <controls:EngravedLabel x:Name="ScheduleKeepLabel"
                                            x:Uid="Backup_ScheduleKeep" Text="Scheduled backups to keep"
-                                           Style="{StaticResource LabelStyle}" />
+                                           Style="{StaticResource PlateLabelStyle}" />
                                 <NumberBox Value="{x:Bind ViewModel.MaxBackupsToKeep, Mode=TwoWay}"
                                            Minimum="0" Maximum="1000" SpinButtonPlacementMode="Compact"
                                            AutomationProperties.LabeledBy="{x:Bind ScheduleKeepLabel}" />
                                 <TextBlock x:Uid="Backup_ScheduleKeepHint" Text="Older scheduled backups are deleted; 0 keeps all. Manual backups are never deleted."
-                                           Style="{StaticResource CaptionStyle}" />
+                                           Style="{StaticResource CaptionStyle}" TextWrapping="Wrap" />
                             </StackPanel>
                         </Grid>
 
                         <!-- Destination -->
-                        <StackPanel Spacing="4">
-                            <TextBlock x:Name="ScheduleDestinationLabel"
+                        <StackPanel Spacing="8">
+                            <controls:EngravedLabel x:Name="ScheduleDestinationLabel"
                                        x:Uid="Backup_ScheduleDestination" Text="Destination Folder"
-                                       Style="{StaticResource LabelStyle}" />
+                                       Style="{StaticResource PlateLabelStyle}" />
                             <Grid ColumnSpacing="8">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />
@@ -254,45 +196,116 @@
                         <StackPanel Spacing="8">
                             <CheckBox x:Uid="Backup_ScheduleEncrypt" Content="Encrypt scheduled backups (AES-256)"
                                       IsChecked="{x:Bind ViewModel.ScheduledBackupUseEncryption, Mode=TwoWay}" />
-                            <PasswordBox Password="{x:Bind ViewModel.ScheduledBackupPassword, Mode=TwoWay}"
-                                         x:Uid="Backup_SchedulePasswordPh" PlaceholderText="Password for scheduled backups"
-                                         Visibility="{x:Bind ViewModel.ScheduledBackupUseEncryption, Mode=OneWay, Converter={StaticResource BoolToVis}}" />
+                            <StackPanel Spacing="8"
+                                        Visibility="{x:Bind ViewModel.ScheduledBackupUseEncryption, Mode=OneWay, Converter={StaticResource BoolToVis}}">
+                                <controls:EngravedLabel x:Name="SchedulePasswordLabel" x:Uid="Backup_SchedulePassword" Text="Password for scheduled backups"
+                                                        Style="{StaticResource PlateLabelStyle}" />
+                                <PasswordBox AutomationProperties.LabeledBy="{x:Bind SchedulePasswordLabel}"
+                                             Password="{x:Bind ViewModel.ScheduledBackupPassword, Mode=TwoWay}" />
+                            </StackPanel>
                         </StackPanel>
                     </StackPanel>
 
-                    <Grid ColumnSpacing="12">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
+                    <StackPanel Spacing="12">
                         <Button x:Uid="Backup_SaveSchedule" Content="Save Schedule"
+                                Visibility="{x:Bind ViewModel.HasSchedule, Mode=OneWay, Converter={StaticResource BoolToVis}}"
                                 Command="{x:Bind ViewModel.SaveScheduleCommand}"
-                                IsEnabled="{x:Bind ViewModel.IsSavingSchedule, Mode=OneWay, Converter={StaticResource InverseBool}}"
                                 Style="{StaticResource SecondaryButtonStyle}" />
-                        <TextBlock Grid.Column="1"
-                                   Text="{x:Bind ViewModel.ScheduleStatusMessage, Mode=OneWay}"
-                                   Style="{StaticResource CaptionStyle}"
-                                   VerticalAlignment="Center"
-                                   TextWrapping="Wrap" />
-                    </Grid>
+                        <controls:OutcomeNote Outcome="{x:Bind ViewModel.ScheduleOutcome, Mode=OneWay}" />
+                    </StackPanel>
                 </StackPanel>
-            </controls:Faceplate>
 
-            <!-- === RESTORE CARD === -->
-            <controls:Faceplate Grid.Row="4" Padding="24" Kicker="MOD - BAK - 04">
+                <!-- === RESTORE === -->
                 <StackPanel Spacing="20">
-                    <TextBlock x:Uid="Backup_RestoreFromBackup" Text="Restore from Backup"
-                               Style="{StaticResource HeadingSmallStyle}" />
+                    <controls:EngravedLabel x:Uid="Backup_RestoreFromBackup" Text="Restore from Backup"
+                               Style="{StaticResource SectionTitleStyle}" />
 
-                    <StackPanel Spacing="4">
-                        <TextBlock x:Uid="Backup_BackupFile" Text="Backup File" Style="{StaticResource LabelStyle}" />
+                    <!-- Above the list, because both the list and the file below it lead here -->
+                    <StackPanel Spacing="8"
+                                Visibility="{x:Bind ViewModel.IsRestoring, Mode=OneWay, Converter={StaticResource BoolToVis}}">
+                        <ProgressBar Value="{x:Bind ViewModel.ProgressPercent, Mode=OneWay}"
+                                     AutomationProperties.Name="{x:Bind ViewModel.ProgressText, Mode=OneWay}" />
+                        <TextBlock Text="{x:Bind ViewModel.ProgressText, Mode=OneWay}"
+                                   Style="{StaticResource CaptionStyle}" />
+                    </StackPanel>
+                    <controls:OutcomeNote Outcome="{x:Bind ViewModel.RestoreOutcome, Mode=OneWay}" />
+                    <Button x:Uid="RestartAppBtn" Content="Restart Agent-X"
+                            Command="{x:Bind ViewModel.RestartCommand}"
+                            Visibility="{x:Bind ViewModel.IsRestartNeeded, Mode=OneWay, Converter={StaticResource BoolToVis}}"
+                            Style="{StaticResource SecondaryButtonStyle}" />
+
+                    <!-- The backups made here, newest first -->
+                    <ItemsRepeater ItemsSource="{x:Bind ViewModel.Backups}"
+                                   Visibility="{x:Bind ViewModel.Backups.Count, Mode=OneWay, Converter={StaticResource CountToVis}}">
+                        <ItemsRepeater.Layout>
+                            <StackLayout Spacing="8" />
+                        </ItemsRepeater.Layout>
+                        <ItemsRepeater.ItemTemplate>
+                            <DataTemplate x:DataType="vm:BackupHistoryItem">
+                                <Border Style="{StaticResource CardInsetStyle}">
+                                    <Grid ColumnSpacing="16">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+
+                                        <StackPanel Spacing="4" VerticalAlignment="Center">
+                                            <TextBlock Text="{x:Bind When}"
+                                                       Style="{StaticResource BodyStrongStyle}"
+                                                       TextTrimming="CharacterEllipsis" />
+                                            <Grid ColumnSpacing="12">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="{x:Bind Kind}"
+                                                           Style="{StaticResource CaptionStyle}" />
+                                                <TextBlock Grid.Column="1" Text="{x:Bind Size}"
+                                                           Style="{StaticResource CaptionStyle}" />
+                                                <TextBlock Grid.Column="2" Text="{x:Bind FileName}"
+                                                           Style="{StaticResource CaptionStyle}"
+                                                           TextTrimming="CharacterEllipsis" />
+                                            </Grid>
+                                            <TextBlock Text="{x:Bind Notes}"
+                                                       Style="{StaticResource BodySmallStyle}"
+                                                       TextWrapping="Wrap"
+                                                       Visibility="{x:Bind Notes, Converter={StaticResource StringToVis}}" />
+                                        </StackPanel>
+
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8"
+                                                    VerticalAlignment="Center">
+                                            <controls:StatusLamp x:Uid="Backup_FileMissing" Text=""
+                                                                 Status="failed" Margin="0,0,8,0"
+                                                                 Visibility="{x:Bind IsMissing, Converter={StaticResource BoolToVis}}" />
+                                            <Button x:Uid="Backup_RestoreThisBackupTip" Content="Restore"
+                                                    AutomationProperties.Name="Restore this backup"
+                                                    Style="{StaticResource ToolbarButtonStyle}"
+                                                    Command="{Binding ElementName=Root, Path=ViewModel.RestoreBackupCommand}"
+                                                    CommandParameter="{x:Bind}"
+                                                    Visibility="{x:Bind IsMissing, Converter={StaticResource InverseBoolToVis}}" />
+                                            <Button x:Uid="Backup_DeleteBackupTip" Content="Delete"
+                                                    AutomationProperties.Name="Delete backup"
+                                                    Style="{StaticResource ToolbarButtonStyle}"
+                                                    Command="{Binding ElementName=Root, Path=ViewModel.DeleteBackupCommand}"
+                                                    CommandParameter="{x:Bind}" />
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsRepeater.ItemTemplate>
+                    </ItemsRepeater>
+
+                    <!-- Any other backup file -->
+                    <StackPanel Spacing="8">
+                        <controls:EngravedLabel x:Name="BackupFileLabel" x:Uid="Backup_BackupFile" Text="Backup File" Style="{StaticResource PlateLabelStyle}" />
                         <Grid ColumnSpacing="8">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <TextBox Text="{x:Bind ViewModel.RestoreFilePath, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                     x:Uid="Backup_SelectAgentxbakFilePh" PlaceholderText="Select .agentxbak file..."
+                            <TextBox AutomationProperties.LabeledBy="{x:Bind BackupFileLabel}" Text="{x:Bind ViewModel.RestoreFilePath, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                     x:Uid="Backup_SelectAgentxbakFilePh" PlaceholderText="Select .agentxbak file"
                                      Style="{StaticResource InputTextBoxStyle}" />
                             <Button Grid.Column="1" x:Uid="Backup_Browse2" Content="Browse"
                                     Click="BrowseRestoreFile"
@@ -300,129 +313,11 @@
                         </Grid>
                     </StackPanel>
 
-                    <!-- Restore Progress -->
-                    <StackPanel Spacing="4"
-                                Visibility="{x:Bind ViewModel.IsRestoring, Mode=OneWay, Converter={StaticResource BoolToVis}}">
-                        <ProgressBar Value="{x:Bind ViewModel.ProgressPercent, Mode=OneWay}"
-                                     Maximum="100" />
-                        <TextBlock Style="{StaticResource CaptionStyle}">
-                            <Run Text="{x:Bind ViewModel.ProgressPhase, Mode=OneWay}" />
-                        </TextBlock>
-                    </StackPanel>
-
-                    <!-- Restore Result -->
-                    <Border Visibility="{x:Bind ViewModel.RestoreCompleted, Mode=OneWay, Converter={StaticResource BoolToVis}}"
-                            Background="{ThemeResource AccentSubtleBrush}"
-                            CornerRadius="{StaticResource RControl}"
-                            Padding="16">
-                        <StackPanel Spacing="4">
-                            <TextBlock x:Uid="Backup_RestoreComplete" Text="Restore Complete"
-                                       Style="{StaticResource BodyStyle}"
-                                       FontWeight="SemiBold"
-                                       Foreground="{ThemeResource SuccessBrush}" />
-                            <TextBlock Text="{x:Bind ViewModel.RestoreSummary, Mode=OneWay}"
-                                       Style="{StaticResource CaptionStyle}"
-                                       TextWrapping="Wrap" />
-                        </StackPanel>
-                    </Border>
-
                     <Button x:Uid="Backup_Restore" Content="Restore"
-                            Click="OnRestoreClick"
-                            IsEnabled="{x:Bind ViewModel.IsRestoring, Mode=OneWay, Converter={StaticResource InverseBool}}"
+                            Command="{x:Bind ViewModel.RestoreFileCommand}"
                             Style="{StaticResource SecondaryButtonStyle}" />
                 </StackPanel>
-            </controls:Faceplate>
-
-            <!-- === BACKUP HISTORY === -->
-            <controls:Faceplate Grid.Row="5" Padding="24" Visibility="{x:Bind ViewModel.HasHistory, Mode=OneWay, Converter={StaticResource BoolToVis}}" Kicker="MOD - BAK - 05">
-                <StackPanel Spacing="16">
-                    <TextBlock x:Uid="Backup_BackupHistory" Text="Backup History"
-                               Style="{StaticResource HeadingSmallStyle}" />
-
-                    <ItemsRepeater ItemsSource="{x:Bind ViewModel.BackupHistory}">
-                        <ItemsRepeater.Layout>
-                            <StackLayout Spacing="8" />
-                        </ItemsRepeater.Layout>
-                        <ItemsRepeater.ItemTemplate>
-                            <DataTemplate x:DataType="vm:BackupHistoryItem">
-                                <Border Background="{ThemeResource CardGradientSubtleBrush}"
-                                        CornerRadius="{StaticResource RControl}"
-                                        Padding="16">
-                                    <Grid ColumnSpacing="16">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto" />
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="Auto" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
-
-                                        <!-- Icon -->
-                                        <FontIcon Grid.Column="0"
-                                                  Glyph="&#xE8F1;"
-                                                  FontSize="20"
-                                                  Foreground="{ThemeResource AccentPrimaryBrush}"
-                                                  VerticalAlignment="Center" />
-
-                                        <!-- Details -->
-                                        <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
-                                            <TextBlock Text="{x:Bind FileName}"
-                                                       Style="{StaticResource BodyStyle}"
-                                                       FontWeight="SemiBold"
-                                                       TextTrimming="CharacterEllipsis" />
-                                            <StackPanel Orientation="Horizontal" Spacing="12">
-                                                <TextBlock Style="{StaticResource CaptionStyle}">
-                                                    <Run Text="{x:Bind SizeMB}" /><Run Text=" MB" />
-                                                </TextBlock>
-                                                <TextBlock Text="{x:Bind BackupTypeLabel}"
-                                                           Style="{StaticResource CaptionStyle}" />
-                                            </StackPanel>
-                                        </StackPanel>
-
-                                        <!-- Integrity Badge - label + color bound to real IsValid
-                                             state instead of a constant green "Valid". -->
-                                        <Border Grid.Column="2"
-                                                CornerRadius="{StaticResource RControl}"
-                                                Background="{ThemeResource AccentSubtleBrush}"
-                                                Padding="8,2"
-                                                VerticalAlignment="Center">
-                                            <TextBlock Text="{x:Bind IntegrityLabel, Mode=OneWay}"
-                                                       Style="{StaticResource CaptionStyle}"
-                                                       Foreground="{x:Bind IntegrityStatus, Mode=OneWay, Converter={StaticResource StatusToColor}}" />
-                                        </Border>
-
-                                        <!-- Actions -->
-                                        <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="4"
-                                                    VerticalAlignment="Center">
-                                            <Button Content="&#xE72C;"
-                                                    FontFamily="{ThemeResource SymbolThemeFontFamily}"
-                                                    x:Uid="Backup_RestoreThisBackupTip" ToolTipService.ToolTip="Restore this backup"
-                                                    AutomationProperties.Name="Restore this backup"
-                                                    Style="{StaticResource GhostButtonStyle}"
-                                                    Tag="{x:Bind FilePath}"
-                                                    Click="OnRestoreFromHistoryClick"
-                                                    Padding="8" MinWidth="0" MinHeight="0" />
-                                            <Button Content="&#xE74D;"
-                                                    FontFamily="{ThemeResource SymbolThemeFontFamily}"
-                                                    x:Uid="Backup_DeleteBackupTip" ToolTipService.ToolTip="Delete backup"
-                                                    AutomationProperties.Name="Delete backup"
-                                                    Foreground="{ThemeResource ErrorBrush}"
-                                                    Style="{StaticResource GhostButtonStyle}"
-                                                    Tag="{x:Bind Id}"
-                                                    Click="OnDeleteBackupClick"
-                                                    Padding="8" MinWidth="0" MinHeight="0" />
-                                        </StackPanel>
-                                    </Grid>
-                                </Border>
-                            </DataTemplate>
-                        </ItemsRepeater.ItemTemplate>
-                    </ItemsRepeater>
-                </StackPanel>
-            </controls:Faceplate>
-
-            <!-- === STATUS === -->
-            <TextBlock Grid.Row="6"
-                       Text="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"
-                       Style="{StaticResource CaptionStyle}" />
-        </Grid>
-    </ScrollViewer>
+            </StackPanel>
+        </ScrollViewer>
+    </controls:Faceplate>
 </Page>

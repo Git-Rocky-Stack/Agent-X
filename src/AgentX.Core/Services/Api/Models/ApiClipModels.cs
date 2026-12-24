@@ -63,7 +63,7 @@ public sealed class ApiClipResponse
     [JsonPropertyName("inboxItemId")]
     public long InboxItemId { get; init; }
 
-    /// <summary>Status of the operation (e.g., "clipped", "duplicate").</summary>
+    /// <summary>Status of the operation ("clipped").</summary>
     [JsonPropertyName("status")]
     public string Status { get; init; } = string.Empty;
 

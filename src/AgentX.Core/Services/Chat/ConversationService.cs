@@ -1,5 +1,6 @@
 using AgentX.Core.Data;
 using AgentX.Core.Data.Entities;
+using AgentX.Core.Helpers;
 using Microsoft.EntityFrameworkCore;
 using Serilog;
 
@@ -166,20 +167,14 @@ public class ConversationService : IConversationService
                 return await GetAllConversationsAsync();
             }
 
-            var searchPattern = $"%{query.Trim()}%";
+            var pattern = LikePattern.Containing(query.Trim());
 
-            // Search by conversation title or message content
-            var conversationIds = await _db.Messages
-                .Where(m => EF.Functions.Like(m.Content, searchPattern))
-                .Select(m => m.ConversationId)
-                .Distinct()
-                .ToListAsync();
-
-            var conversations = await _db.Conversations
-                .Where(c => EF.Functions.Like(c.Title, searchPattern)
-                             || conversationIds.Contains(c.Id))
+            var conversations = await _db.Conversations.AsNoTracking()
                 .Where(c => !c.IsArchived)
-                .OrderByDescending(c => c.UpdatedAt)
+                .Where(c => EF.Functions.Like(c.Title, pattern, LikePattern.Escape)
+                            || _db.Messages.Any(m => m.ConversationId == c.Id && EF.Functions.Like(m.Content, pattern, LikePattern.Escape)))
+                .OrderByDescending(c => c.IsPinned)
+                .ThenByDescending(c => c.UpdatedAt)
                 .ToListAsync();
 
             _log.Debug(
@@ -402,7 +397,7 @@ public class ConversationService : IConversationService
             conversation.UpdatedAt = DateTime.UtcNow;
 
             await _db.SaveChangesAsync();
-            await TryRefreshMessageEmbeddingAsync(message.Id).ConfigureAwait(false);
+            _conversationRecallService?.EmbedInBackground(message.Id);
             await TryMarkSummaryStaleAsync(conversationId);
 
             _log.Debug(
@@ -456,36 +451,6 @@ public class ConversationService : IConversationService
         catch (Exception ex)
         {
             _log.Error(ex, "Failed to delete message {MessageId}", messageId);
-            throw;
-        }
-    }
-
-    /// <inheritdoc />
-    public async Task UpdateMessageContentAsync(long messageId, string newContent)
-    {
-        try
-        {
-            var message = await _db.Messages.FindAsync(messageId);
-            if (message is null)
-            {
-                _log.Warning("Cannot update: message {MessageId} not found", messageId);
-                return;
-            }
-
-            message.Content = newContent;
-            message.Timestamp = DateTime.UtcNow;
-            message.Embedding = null;
-            message.EmbeddingModel = null;
-            message.EmbeddedAt = null;
-            await _db.SaveChangesAsync();
-            await TryRefreshMessageEmbeddingAsync(message.Id, forceRefresh: true).ConfigureAwait(false);
-            await TryMarkSummaryStaleAsync(message.ConversationId, forceFullRefresh: true);
-
-            _log.Information("Updated content of message {MessageId}", messageId);
-        }
-        catch (Exception ex)
-        {
-            _log.Error(ex, "Failed to update message {MessageId}", messageId);
             throw;
         }
     }
@@ -567,6 +532,24 @@ public class ConversationService : IConversationService
         catch (Exception ex)
         {
             _log.Error(ex, "Failed to get total tokens used");
+            throw;
+        }
+    }
+
+    /// <inheritdoc />
+    public async Task SetSystemPromptAsync(long conversationId, string? systemPrompt)
+    {
+        try
+        {
+            var conversation = await _db.Conversations.FindAsync(conversationId)
+                ?? throw new InvalidOperationException($"Conversation {conversationId} not found.");
+
+            conversation.SystemPrompt = string.IsNullOrWhiteSpace(systemPrompt) ? null : systemPrompt;
+            await _db.SaveChangesAsync();
+        }
+        catch (Exception ex)
+        {
+            _log.Error(ex, "Failed to set the system prompt of conversation {ConversationId}", conversationId);
             throw;
         }
     }
@@ -693,30 +676,6 @@ public class ConversationService : IConversationService
         }
     }
 
-    /// <inheritdoc />
-    public async Task<IReadOnlyList<ConversationEntity>> GetConversationsByFolderAsync(string folderName)
-    {
-        try
-        {
-            var conversations = await _db.Conversations
-                .Where(c => c.FolderName == folderName && !c.IsArchived)
-                .OrderByDescending(c => c.IsPinned)
-                .ThenByDescending(c => c.UpdatedAt)
-                .ToListAsync();
-
-            _log.Debug(
-                "Retrieved {Count} conversations in folder '{FolderName}'",
-                conversations.Count, folderName);
-
-            return conversations;
-        }
-        catch (Exception ex)
-        {
-            _log.Error(ex, "Failed to get conversations for folder '{FolderName}'", folderName);
-            throw;
-        }
-    }
-
     /// <summary>
     /// Applies <paramref name="stage"/> to the tracker and saves it. The context is shared by the
     /// whole app, so a failed save must not leave its deletes and edits queued: the next save
@@ -782,28 +741,6 @@ public class ConversationService : IConversationService
                 ex,
                 "Failed to update conversation summary state for conversation {ConversationId}",
                 conversationId);
-        }
-    }
-
-    private async Task TryRefreshMessageEmbeddingAsync(long messageId, bool forceRefresh = false)
-    {
-        if (_conversationRecallService is null)
-        {
-            return;
-        }
-
-        try
-        {
-            await _conversationRecallService
-                .RefreshMessageEmbeddingAsync(messageId, forceRefresh)
-                .ConfigureAwait(false);
-        }
-        catch (Exception ex)
-        {
-            _log.Warning(
-                ex,
-                "Failed to refresh message embedding for message {MessageId}",
-                messageId);
         }
     }
 }

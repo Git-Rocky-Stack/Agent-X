@@ -1,4 +1,5 @@
 using System.IO;
+using AgentX.Tests.Helpers;
 using FluentAssertions;
 using LocaleAudit;
 using Xunit;
@@ -24,7 +25,7 @@ public class PerPageLocaleSnapshotTests
     [Fact]
     public void Every_referenced_key_resolves_to_non_empty_value_in_every_required_locale()
     {
-        var repo = FindRepoRoot();
+        var repo = RepositoryFiles.Root;
         var xamlRoot = Path.Combine(repo, "src", "AgentX.App");
         var csharpRoot = Path.Combine(repo, "src");
         var stringsRoot = Path.Combine(repo, "src", "AgentX.App", "Strings");
@@ -70,7 +71,7 @@ public class PerPageLocaleSnapshotTests
     [Fact]
     public void All_required_locales_share_identical_key_sets()
     {
-        var repo = FindRepoRoot();
+        var repo = RepositoryFiles.Root;
         var stringsRoot = Path.Combine(repo, "src", "AgentX.App", "Strings");
         var locales = ReswReader.ReadAllLocales(stringsRoot);
 
@@ -80,26 +81,13 @@ public class PerPageLocaleSnapshotTests
         {
             if (locale == "en-US") continue;
             var keys = locales[locale].Keys.ToHashSet(StringComparer.Ordinal);
-            keys.Should().BeEquivalentTo(canonical,
-                $"'{locale}' must carry the same key set as canonical en-US; " +
-                $"drift indicates a missing translation or leftover entry");
-        }
-    }
 
-    /// <summary>
-    /// Walks up from the test's working directory until <c>AgentX.sln</c> is found.
-    /// Robust against bin/Debug/net8.0 layers that vary with platform + config.
-    /// </summary>
-    private static string FindRepoRoot()
-    {
-        var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir != null && !File.Exists(Path.Combine(dir.FullName, "AgentX.sln")))
-        {
-            dir = dir.Parent;
+            // Set differences, not BeEquivalentTo: that compares every pair, and the
+            // key set passed 3,800 entries, so this one check took over a minute.
+            canonical.Except(keys).Should().BeEmpty(
+                $"'{locale}' must carry every key canonical en-US has; these translations are missing");
+            keys.Except(canonical).Should().BeEmpty(
+                $"'{locale}' must not carry keys en-US lacks; these entries are leftovers");
         }
-        if (dir == null)
-            throw new DirectoryNotFoundException(
-                $"Could not locate AgentX.sln above '{AppContext.BaseDirectory}'");
-        return dir.FullName;
     }
 }

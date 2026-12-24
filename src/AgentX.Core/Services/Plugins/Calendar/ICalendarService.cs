@@ -4,25 +4,10 @@ namespace AgentX.Core.Services.Plugins.Calendar;
 
 /// <summary>
 /// High-level calendar service exposed by the <see cref="CalendarPlugin"/>.
-/// Provides upcoming event queries, full sync operations, and event detail retrieval.
+/// Runs a sync, lists the calendars to choose from and keeps the sync settings.
 /// </summary>
-/// <remarks>
-/// This is the public API that other AgentX services (search, RAG, Quick Chat) consume
-/// to access calendar data. It abstracts over the individual provider implementations.
-/// </remarks>
 public interface ICalendarService
 {
-    /// <summary>
-    /// Returns upcoming calendar events within the specified number of days ahead.
-    /// Queries all enabled calendars across all connected providers.
-    /// </summary>
-    /// <param name="daysAhead">Number of days in the future to look. Default: 7.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
-    /// <returns>Read-only list of upcoming events, sorted by start time.</returns>
-    Task<IReadOnlyList<CalEvent>> GetUpcomingEventsAsync(
-        int daysAhead = 7,
-        CancellationToken cancellationToken = default);
-
     /// <summary>
     /// Triggers a full sync cycle: fetches events from all enabled calendars across
     /// all connected providers and pushes new/updated items into the Smart Inbox pipeline.
@@ -32,19 +17,9 @@ public interface ICalendarService
     Task<SyncResult> SyncEventsAsync(CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Retrieves the full details of a specific calendar event by its provider-specific
-    /// event ID and source provider.
+    /// The last sync since the app started, scheduled or asked for; null when there was none.
     /// </summary>
-    /// <param name="eventId">Provider-specific event identifier.</param>
-    /// <param name="sourceProvider">Provider that owns the event (<c>"google"</c> or <c>"microsoft"</c>).</param>
-    /// <param name="calendarId">Calendar that the event belongs to.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
-    /// <returns>The event with full details, or <c>null</c> if not found.</returns>
-    Task<CalEvent?> GetEventDetailsAsync(
-        string eventId,
-        string sourceProvider,
-        string calendarId,
-        CancellationToken cancellationToken = default);
+    SyncResult? LastSyncResult { get; }
 
     /// <summary>
     /// Lists all calendars available from connected providers.
@@ -53,11 +28,6 @@ public interface ICalendarService
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>Read-only list of calendar metadata.</returns>
     Task<IReadOnlyList<CalendarInfo>> ListAvailableCalendarsAsync(CancellationToken cancellationToken = default);
-
-    /// <summary>
-    /// Returns whether at least one calendar provider is connected (has valid OAuth credentials).
-    /// </summary>
-    Task<bool> IsConnectedAsync();
 
     /// <summary>
     /// Returns the current sync settings for the calendar connector.

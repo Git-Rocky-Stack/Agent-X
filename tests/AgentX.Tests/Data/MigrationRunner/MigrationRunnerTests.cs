@@ -6,6 +6,9 @@ using AgentX.Core.Data.MigrationRunner;
 using FluentAssertions;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Metadata;
+using Microsoft.EntityFrameworkCore.Migrations;
 using Xunit;
 
 namespace AgentX.Tests.Data.MigrationRunner;
@@ -16,7 +19,7 @@ public class MigrationRunnerTests
     {
         var dbPath = Path.Combine(Path.GetTempPath(), $"agentx-migtest-{System.Guid.NewGuid():N}.db");
         var options = new DbContextOptionsBuilder<AgentXDbContext>()
-            .UseSqlite($"Data Source={dbPath}")
+            .UseSqlite($"Data Source={dbPath};Pooling=False")
             .Options;
         return (new AgentXDbContext(options), dbPath);
     }
@@ -52,6 +55,90 @@ public class MigrationRunnerTests
         finally
         {
             await ctx.DisposeAsync();
+            SqliteConnection.ClearAllPools();
+            if (File.Exists(dbPath)) File.Delete(dbPath);
+        }
+    }
+
+    [Fact]
+    public async Task RunAsync_creates_every_table_and_column_the_entities_use()
+    {
+        // The migrations are written by hand. A property without its column fails only when the
+        // table is read, on the user's machine.
+        var (ctx, dbPath) = CreateContextAtTempPath();
+        try
+        {
+            await new Core.Data.MigrationRunner.MigrationRunner(ctx).RunAsync();
+
+            var missing = new System.Collections.Generic.List<string>();
+            foreach (var table in ctx.Model.GetRelationalModel().Tables)
+            {
+                var stored = await GetTableColumnsAsync(ctx, table.Name);
+                missing.AddRange(table.Columns
+                    .Select(column => column.Name)
+                    .Except(stored)
+                    .Select(column => $"{table.Name}.{column}"));
+            }
+
+            missing.Should().BeEmpty();
+        }
+        finally
+        {
+            await ctx.DisposeAsync();
+            SqliteConnection.ClearAllPools();
+            if (File.Exists(dbPath)) File.Delete(dbPath);
+        }
+    }
+
+    [Fact]
+    public async Task The_model_snapshot_matches_the_entities()
+    {
+        // "dotnet ef migrations add" compares with the snapshot, so a forgotten line in it lands in
+        // the next migration and adds a column twice.
+        var (ctx, _) = CreateContextAtTempPath();
+        await using (ctx)
+        {
+            var snapshot = ctx.GetService<IMigrationsAssembly>().ModelSnapshot!.Model;
+            if (snapshot is IMutableModel mutable)
+            {
+                snapshot = mutable.FinalizeModel();
+            }
+
+            var stored = ctx.GetService<IModelRuntimeInitializer>().Initialize(snapshot);
+            var used = ctx.GetService<IDesignTimeModel>().Model;
+
+            ctx.GetService<IMigrationsModelDiffer>()
+                .GetDifferences(stored.GetRelationalModel(), used.GetRelationalModel())
+                .Should().BeEmpty();
+        }
+    }
+
+    [Fact]
+    public async Task RunAsync_on_a_database_of_version_2_2_adds_the_file_type_and_keeps_the_saved_searches()
+    {
+        var (seedCtx, dbPath) = CreateContextAtTempPath();
+        try
+        {
+            await new Core.Data.MigrationRunner.MigrationRunner(seedCtx).RunAsync();
+            await seedCtx.Database.ExecuteSqlRawAsync("ALTER TABLE search_history DROP COLUMN FileTypeFilter;");
+            await seedCtx.Database.ExecuteSqlRawAsync(
+                "DELETE FROM \"__EFMigrationsHistory\" WHERE \"MigrationId\" = '20261223120000_AddSearchFileTypeFilter';");
+            await seedCtx.Database.ExecuteSqlRawAsync(
+                "INSERT INTO search_history (Query, SearchType, ResultCount, SearchedAt, IsSaved) VALUES ('kept', 'hybrid', 3, '2026-09-13 10:00:00', 1);");
+            await seedCtx.DisposeAsync();
+            SqliteConnection.ClearAllPools();
+            await using var ctx = new AgentXDbContext(
+                new DbContextOptionsBuilder<AgentXDbContext>().UseSqlite($"Data Source={dbPath};Pooling=False").Options);
+
+            var result = await new Core.Data.MigrationRunner.MigrationRunner(ctx).RunAsync();
+
+            result.AppliedMigrations.Should().Equal("20261223120000_AddSearchFileTypeFilter");
+            var saved = await ctx.SearchHistory.SingleAsync();
+            saved.Query.Should().Be("kept");
+            saved.FileTypeFilter.Should().BeNull();
+        }
+        finally
+        {
             SqliteConnection.ClearAllPools();
             if (File.Exists(dbPath)) File.Delete(dbPath);
         }
@@ -455,7 +542,7 @@ public class MigrationRunnerTests
 
             // Reopen against the same file as a brand-new context (no in-memory carry-over) and run.
             var options = new DbContextOptionsBuilder<AgentXDbContext>()
-                .UseSqlite($"Data Source={dbPath}")
+                .UseSqlite($"Data Source={dbPath};Pooling=False")
                 .Options;
             await using var ctx = new AgentXDbContext(options);
             IMigrationRunner runner = new Core.Data.MigrationRunner.MigrationRunner(ctx);
@@ -502,7 +589,7 @@ public class MigrationRunnerTests
             SqliteConnection.ClearAllPools();
 
             var options = new DbContextOptionsBuilder<AgentXDbContext>()
-                .UseSqlite($"Data Source={dbPath}")
+                .UseSqlite($"Data Source={dbPath};Pooling=False")
                 .Options;
             await using var ctx = new AgentXDbContext(options);
             IMigrationRunner runner = new Core.Data.MigrationRunner.MigrationRunner(ctx);

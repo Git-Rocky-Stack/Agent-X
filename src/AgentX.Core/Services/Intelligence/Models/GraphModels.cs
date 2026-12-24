@@ -2,7 +2,7 @@ namespace AgentX.Core.Services.Intelligence.Models;
 
 /// <summary>
 /// Classifies the type of node in the knowledge graph.
-/// Each type is rendered with a distinct color and size.
+/// The app draws each type in a tone of its own.
 /// </summary>
 public enum GraphNodeType
 {
@@ -39,13 +39,6 @@ public class GraphNode
     public GraphNodeType NodeType { get; set; }
 
     /// <summary>
-    /// Reference color (hex, Night Ops palette) for this node's type. The app paints nodes
-    /// with the theme brush for their <see cref="NodeType"/>, so Day Shift and HighContrast
-    /// render correctly; this value is for consumers without a theme.
-    /// </summary>
-    public string ColorHex { get; set; } = "#6B7280";
-
-    /// <summary>
     /// Diameter of the node circle in logical pixels. Scaled by connection count or importance.
     /// </summary>
     public double Size { get; set; } = 20;
@@ -76,9 +69,9 @@ public class GraphNode
     public long EntityId { get; set; }
 
     /// <summary>
-    /// Optional secondary label (e.g., file type for documents, document count for collections).
+    /// The file type of a document in capitals ("PDF"); null for collections and tags.
     /// </summary>
-    public string? Subtitle { get; set; }
+    public string? FileType { get; set; }
 
     /// <summary>
     /// Number of edges connected to this node. Used for sizing and detail display.
@@ -102,19 +95,9 @@ public class GraphEdge
     public string TargetId { get; set; } = string.Empty;
 
     /// <summary>
-    /// Optional label describing the relationship (e.g., "in collection", "tagged").
-    /// </summary>
-    public string? Label { get; set; }
-
-    /// <summary>
     /// Edge weight influencing attraction strength. Higher values bring connected nodes closer.
     /// </summary>
     public double Weight { get; set; } = 1.0;
-
-    /// <summary>
-    /// Reference color (hex, Night Ops palette) for this edge; the app paints theme brushes.
-    /// </summary>
-    public string ColorHex { get; set; } = "#374151";
 }
 
 /// <summary>

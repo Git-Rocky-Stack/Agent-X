@@ -68,7 +68,7 @@ public sealed partial class MainWindow : Window
 
         // Footer version label - single source (assembly version via AppVersionInfo) so it
         // never drifts from the shipped build (AX-QA-014).
-        AppVersionText.Text = $"Agent-X v{AgentX.Core.AppVersionInfo.Display}";
+        AppVersionText.Text = $"v{AgentX.Core.AppVersionInfo.Display}";
 
         // A1 - Bind root FlowDirection to the current UI culture
         RootGrid.FlowDirection = FlowDirectionHelper.Current();
@@ -79,6 +79,7 @@ public sealed partial class MainWindow : Window
         _annunciatorService = App.GetService<IAnnunciatorService>();
         _privacyStatusService = App.GetService<AgentX.Core.Services.Privacy.IPrivacyStatusService>();
         _onboardingService = App.GetService<IOnboardingService>();
+        _onboardingService.OnboardingCompleted += () => _navigationService.NavigateToPage("Dashboard");
         _chromeService = App.GetService<IChromeService>();
         _systemTrayService = App.GetService<SystemTrayService>();
         _shortcutRegistry = App.GetService<IShortcutRegistry>();
@@ -88,7 +89,7 @@ public sealed partial class MainWindow : Window
         // A failed navigation leaves the previous page on screen and the app running, so
         // it is an error, not a shutdown: never CloseAndFlush here. That call disposes the
         // logger DI captured at startup and silences logging for the rest of the session.
-        // The logger is flushed once, at real shutdown (App.ShutdownCoreServicesAsync).
+        // The logger is flushed once, at real shutdown (App.OnProcessExit).
         ContentFrame.NavigationFailed += (_, args) =>
         {
             Log.Error(args.Exception, "Navigation failed for source page {SourcePageType}", args.SourcePageType);
@@ -106,11 +107,7 @@ public sealed partial class MainWindow : Window
         // Configure keyboard shortcuts
         ConfigureShortcuts();
 
-        // The palette lists what the rail lists: register its pages from the rail.
-        ConfigureCommandPalette();
-
         // Attach keyboard handler
-        RootGrid.PreviewKeyDown += RootGrid_PreviewKeyDown;
         _shortcutInputRouter.Attach(RootGrid);
 
         // Configure window chrome and status bar. Tray/window lifecycle hooks are
@@ -127,13 +124,12 @@ public sealed partial class MainWindow : Window
         SetTitleBar(AppTitleBar);
 
         ConfigureStatusBar();
+        ConfigureRail();
 
         QueueInitialNavigation();
     }
 
-    // ===================================================================
-    //  KEYBOARD SHORTCUTS
-    // ===================================================================
+    // -- Keyboard shortcuts --
 
     /// <summary>
     /// Clips the content host to its own bounds. WinUI panels do not clip
@@ -148,18 +144,6 @@ public sealed partial class MainWindow : Window
         {
             Rect = new Windows.Foundation.Rect(0, 0, e.NewSize.Width, e.NewSize.Height)
         };
-    }
-
-    private void RootGrid_PreviewKeyDown(object sender, KeyRoutedEventArgs e)
-    {
-        if (e.Key == VirtualKey.Escape && CommandPalette.IsOpen)
-        {
-            if (FocusManager.GetFocusedElement(Content.XamlRoot) is not TextBox)
-            {
-                CommandPalette.Hide();
-                e.Handled = true;
-            }
-        }
     }
 
     private void ConfigureShortcuts()
@@ -177,73 +161,6 @@ public sealed partial class MainWindow : Window
             ShowCommandPaletteAsync,
             ShowJumpToDialogAsync,
             ShowCheatsheetDialogAsync);
-    }
-
-    private Task ShowCommandPaletteAsync() { CommandPalette.Show(); return Task.CompletedTask; }
-
-    /// <summary>
-    /// Registers the palette's pages from the navigation rail itself: the same tags,
-    /// localized labels, icon glyphs and group placards, in rail order. The palette
-    /// used to carry its own hardcoded English list of nine pages; the rail has
-    /// twenty-nine. Deriving one from the other is what keeps them in parity.
-    /// </summary>
-    private void ConfigureCommandPalette()
-    {
-        var catalog = App.GetService<ShortcutCatalog>();
-        var pages = new List<CommandPalettePage>();
-        var group = string.Empty;
-        var groupOrder = 0;
-        var systemGroup = string.Empty;
-        var systemGroupOrder = 0;
-
-        void Register(NavigationViewItem item, string groupLabel, int order)
-        {
-            if (item.Tag is not string tag || string.IsNullOrEmpty(tag)) return;
-            pages.Add(new CommandPalettePage(
-                tag,
-                item.Content?.ToString() ?? tag,
-                groupLabel,
-                order,
-                (item.Icon as FontIcon)?.Glyph ?? string.Empty,
-                catalog.PageChordDisplay(tag)));
-        }
-
-        foreach (var entry in NavView.MenuItems)
-        {
-            switch (entry)
-            {
-                case NavigationViewItemHeader header:
-                    group = header.Content?.ToString() ?? string.Empty;
-                    groupOrder++;
-                    if (ReferenceEquals(header, NavSystemHeader))
-                    {
-                        systemGroup = group;
-                        systemGroupOrder = groupOrder;
-                    }
-                    break;
-
-                case NavigationViewItem item:
-                    Register(item, group, groupOrder);
-                    break;
-            }
-        }
-
-        // Footer items (Settings) sit at the bottom of the rail for reach, not because
-        // they form a group of their own: in the palette they belong to SYSTEM.
-        foreach (var entry in NavView.FooterMenuItems)
-        {
-            if (entry is NavigationViewItem item)
-            {
-                Register(item, systemGroup, systemGroupOrder);
-            }
-        }
-
-        CommandPalette.Configure(
-            pages,
-            catalog.ActionChordDisplay,
-            () => ContentFrame.CurrentSourcePageType?.Name);
-        CommandPalette.NavigateToPageRequested = pageKey => _navigationService.NavigateToPage(pageKey);
-        CommandPalette.ExecuteActionRequested = _navigationService.ExecuteAction;
     }
 
     private void QueueInitialNavigation()
@@ -281,12 +198,8 @@ public sealed partial class MainWindow : Window
 
     private async Task ShowJumpToDialogAsync()
     {
-        var dialog = new JumpToDialog(new JumpToViewModel(LoadJumpToCandidatesAsync))
-        {
-            XamlRoot = Content.XamlRoot,
-            RequestedTheme = GetDialogTheme()
-        };
-        await dialog.ShowAsync();
+        var dialog = new JumpToDialog(new JumpToViewModel(LoadJumpToCandidatesAsync));
+        await dialog.ShowOverAsync(Content.XamlRoot);
     }
 
     private async Task ShowCheatsheetDialogAsync()
@@ -294,12 +207,8 @@ public sealed partial class MainWindow : Window
         var dialog = new CheatsheetDialog(new CheatsheetViewModel(
             _shortcutRegistry,
             ContentFrame.CurrentSourcePageType?.Name,
-            App.GetService<AgentX.Core.Services.Localization.ILocalizationService>()))
-        {
-            XamlRoot = Content.XamlRoot,
-            RequestedTheme = GetDialogTheme()
-        };
-        await dialog.ShowAsync();
+            App.GetService<AgentX.Core.Services.Localization.ILocalizationService>()));
+        await dialog.ShowOverAsync(Content.XamlRoot);
     }
 
     private Dictionary<string, NavigationViewItem> BuildNavItemMap() => new()

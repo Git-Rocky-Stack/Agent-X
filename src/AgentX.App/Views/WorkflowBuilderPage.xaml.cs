@@ -1,7 +1,9 @@
+using System.ComponentModel;
 using AgentX.App.Helpers;
 using AgentX.App.ViewModels;
 using AgentX.Core.Services.Export.Models;
 using AgentX.Core.Services.Localization;
+using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Serilog;
@@ -27,6 +29,9 @@ public sealed partial class WorkflowBuilderPage : Page
         ViewModel.NavigateRequested = NavigateToPage;
         InitializeComponent();
 
+        ViewModel.ConfirmDestructiveActionAsync = request => ConfirmationDialog.ShowAsync(XamlRoot, request);
+        ViewModel.PropertyChanged += OnViewModelPropertyChanged;
+        CopyJsonKey.FetchText = () => ViewModel.GetWorkflowExportJsonAsync(ViewModel.SelectedWorkflowId);
         Loaded += OnPageLoaded;
     }
 
@@ -34,6 +39,26 @@ public sealed partial class WorkflowBuilderPage : Page
     {
         Log.Debug("WorkflowBuilderPage loaded");
         await ViewModel.InitializeAsync();
+    }
+
+    private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        switch (e.PropertyName)
+        {
+            // What was opened starts at its top, wherever the page stood before
+            case nameof(ViewModel.SelectedWorkflow) or nameof(ViewModel.IsEditing):
+                PageScroller.ChangeView(null, 0, null, disableAnimation: true);
+                break;
+
+            // A stored run is opened from the list under the results, so the page moves up to it
+            case nameof(ViewModel.RunResultContextText) when ViewModel.IsShowingStoredRun:
+                DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, () =>
+                {
+                    RunResults.UpdateLayout();
+                    RunResults.StartBringIntoView(new BringIntoViewOptions { VerticalAlignmentRatio = 0 });
+                });
+                break;
+        }
     }
 
     private void NavigateToPage(string pageTag, object? parameter = null)
@@ -44,51 +69,19 @@ public sealed partial class WorkflowBuilderPage : Page
         }
     }
 
-    private void CopyOutputToClipboard(object sender, RoutedEventArgs e)
-    {
-        if (!string.IsNullOrEmpty(ViewModel.RunOutput))
-        {
-            var dataPackage = new DataPackage();
-            dataPackage.SetText(ViewModel.RunOutput);
-            Clipboard.SetContent(dataPackage);
-            ViewModel.StatusMessage = App.GetService<ILocalizationService>().GetString("WfBuilder_OutputCopied");
-        }
-    }
-
-    private async void ExportWorkflowToClipboard_Click(object sender, RoutedEventArgs e)
-    {
-        if (sender is not FrameworkElement { Tag: long workflowId } || workflowId <= 0)
-        {
-            return;
-        }
-
-        var json = await ViewModel.GetWorkflowExportJsonAsync(workflowId);
-        if (string.IsNullOrWhiteSpace(json))
-        {
-            return;
-        }
-
-        var dataPackage = new DataPackage();
-        dataPackage.SetText(json);
-        Clipboard.SetContent(dataPackage);
-        ViewModel.StatusMessage = App.GetService<ILocalizationService>()
-            .GetString("WfBuilder_WorkflowCopied", ViewModel.SelectedWorkflowName);
-    }
-
     private async void ImportWorkflow_Click(object sender, RoutedEventArgs e)
     {
         var localization = App.GetService<ILocalizationService>();
         var importBox = new TextBox
         {
-            AcceptsReturn = true,
-            TextWrapping = TextWrapping.Wrap,
+            Style = (Style)Application.Current.Resources["InputTextAreaStyle"],
             MinHeight = 220,
             MaxHeight = 420,
             PlaceholderText = localization.GetString("WfBuilder_ImportDialogPlaceholder")
         };
 
         var clipboardText = await TryGetClipboardTextAsync();
-        if (!string.IsNullOrWhiteSpace(clipboardText))
+        if (LooksLikeWorkflowJson(clipboardText))
         {
             importBox.Text = clipboardText;
         }
@@ -100,11 +93,10 @@ public sealed partial class WorkflowBuilderPage : Page
             CloseButtonText = localization.GetString("WfBuilder_DialogCancel"),
             DefaultButton = ContentDialogButton.Primary,
             IsPrimaryButtonEnabled = !string.IsNullOrWhiteSpace(importBox.Text),
-            XamlRoot = this.XamlRoot,
             Content = new StackPanel
             {
-                Spacing = 10,
-                MinWidth = 520,
+                Spacing = 16,
+                MinWidth = 480,
                 Children =
                 {
                     new TextBlock
@@ -122,7 +114,7 @@ public sealed partial class WorkflowBuilderPage : Page
             dialog.IsPrimaryButtonEnabled = !string.IsNullOrWhiteSpace(importBox.Text);
         };
 
-        if (await dialog.ShowAsync() == ContentDialogResult.Primary)
+        if (await dialog.ShowOverAsync(XamlRoot) == ContentDialogResult.Primary)
         {
             await ViewModel.ImportWorkflowCommand.ExecuteAsync(importBox.Text);
         }
@@ -149,17 +141,17 @@ public sealed partial class WorkflowBuilderPage : Page
 
     private async Task ShowWorkflowResultExportDialogAsync(
         string title,
-        Func<ExportOptions, Task<ExportResult>> exportAction)
+        Func<ExportOptions, Task> exportAction)
     {
         var localization = App.GetService<ILocalizationService>();
 
-        // The combo showed the enum member names ("PlainText"); each choice now carries the
-        // localized name the conversation export dialog shows for that format.
+        // Each format has the name the conversation export dialog shows for it.
         var formatChoices = WorkflowResultExportFormats
             .Select(format => new FormatChoice(format, FormatLabel(localization, format)))
             .ToList();
         var formatCombo = new ComboBox
         {
+            Header = localization.GetString("WfBuilder_ExportDialogFormat"),
             ItemsSource = formatChoices,
             SelectedItem = formatChoices.First(candidate => candidate.Value == ExportFormat.Markdown),
             HorizontalAlignment = HorizontalAlignment.Stretch
@@ -177,11 +169,10 @@ public sealed partial class WorkflowBuilderPage : Page
             PrimaryButtonText = localization.GetString("WfBuilder_ExportDialogExport"),
             CloseButtonText = localization.GetString("WfBuilder_DialogCancel"),
             DefaultButton = ContentDialogButton.Primary,
-            XamlRoot = this.XamlRoot,
             Content = new StackPanel
             {
-                Spacing = 12,
-                MinWidth = 420,
+                Spacing = 20,
+                MinWidth = 400,
                 Children =
                 {
                     new TextBlock
@@ -189,21 +180,13 @@ public sealed partial class WorkflowBuilderPage : Page
                         Text = localization.GetString("WfBuilder_ExportDialogInstructions"),
                         TextWrapping = TextWrapping.Wrap
                     },
-                    new StackPanel
-                    {
-                        Spacing = 6,
-                        Children =
-                        {
-                            new TextBlock { Text = localization.GetString("WfBuilder_ExportDialogFormat") },
-                            formatCombo
-                        }
-                    },
+                    formatCombo,
                     includeMetadataToggle
                 }
             }
         };
 
-        if (await dialog.ShowAsync() == ContentDialogResult.Primary)
+        if (await dialog.ShowOverAsync(XamlRoot) == ContentDialogResult.Primary)
         {
             var options = new ExportOptions
             {
@@ -230,6 +213,10 @@ public sealed partial class WorkflowBuilderPage : Page
     {
         public override string ToString() => Label;
     }
+
+    /// <summary>Only a JSON object is offered; anything else on the clipboard is none of the dialog's business.</summary>
+    private static bool LooksLikeWorkflowJson(string? text) =>
+        text is not null && text.TrimStart().StartsWith('{');
 
     private static async Task<string?> TryGetClipboardTextAsync()
     {

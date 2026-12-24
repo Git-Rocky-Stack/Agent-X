@@ -61,7 +61,6 @@ public sealed class BackupRestoreRoundTripTests : IDisposable
 
         result.Success.Should().BeTrue(result.ErrorMessage);
         result.RestoredConversationCount.Should().Be(1);
-        result.RequiresRestart.Should().BeTrue();
         (await h.Db.Conversations.Select(c => c.Title).ToListAsync()).Should().Equal("in the backup");
 
         // The live connection was reopened on the restored file and accepts writes.
@@ -101,6 +100,7 @@ public sealed class BackupRestoreRoundTripTests : IDisposable
 
         result.Success.Should().BeFalse();
         result.ErrorMessage.Should().Contain(expected);
+        result.Problem.Should().Be(RestoreProblem.WrongPassword);
         (await h.Db.Conversations.CountAsync()).Should().Be(2);
         h.LeftoverRestoreFiles().Should().BeEmpty();
     }
@@ -135,6 +135,7 @@ public sealed class BackupRestoreRoundTripTests : IDisposable
 
         result.Success.Should().BeFalse();
         result.ErrorMessage.Should().Contain("encrypted");
+        result.Problem.Should().Be(RestoreProblem.MadeElsewhere);
         (await target.Db.Conversations.Select(c => c.Title).ToListAsync()).Should().Equal("keep me");
         target.LeftoverRestoreFiles().Should().BeEmpty();
     }
@@ -152,6 +153,7 @@ public sealed class BackupRestoreRoundTripTests : IDisposable
 
         result.Success.Should().BeFalse();
         result.ErrorMessage.Should().Contain("database key");
+        result.Problem.Should().Be(RestoreProblem.MadeElsewhere);
         (await target.Db.Conversations.Select(c => c.Title).ToListAsync()).Should().Equal("keep me");
     }
 
@@ -169,6 +171,7 @@ public sealed class BackupRestoreRoundTripTests : IDisposable
 
         result.Success.Should().BeFalse();
         result.ErrorMessage.Should().Contain("damaged");
+        result.Problem.Should().Be(RestoreProblem.NotABackup);
         (await h.Db.Conversations.CountAsync()).Should().Be(1);
         h.LeftoverRestoreFiles().Should().BeEmpty();
     }
@@ -473,7 +476,7 @@ public sealed class BackupRestoreRoundTripTests : IDisposable
             keys.Set(key);
             Factory = new RecordingFactory(keys);
 
-            var options = new DbContextOptionsBuilder<AgentXDbContext>().UseSqlite($"Data Source={DbPath}").Options;
+            var options = new DbContextOptionsBuilder<AgentXDbContext>().UseSqlite($"Data Source={DbPath};Pooling=False").Options;
             Db = new AgentXDbContext(options, Factory);
             Db.EnsureKeyApplied();
             Db.Database.EnsureCreated();

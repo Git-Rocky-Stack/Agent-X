@@ -5,7 +5,7 @@ public class CollectionEntity
     public long Id { get; set; }
     public string Name { get; set; } = string.Empty;
     public string? Description { get; set; }
-    public string? IconGlyph { get; set; } // Segoe Fluent Icons glyph
+    public string? IconGlyph { get; set; } // Not shown; kept for collections synced from older versions
     public string? ColorHex { get; set; }
     public long? ParentCollectionId { get; set; }
     public DateTime CreatedAt { get; set; }
@@ -17,4 +17,7 @@ public class CollectionEntity
     public CollectionEntity? ParentCollection { get; set; }
     public ICollection<CollectionEntity> ChildCollections { get; set; } = new List<CollectionEntity>();
     public ICollection<DocumentCollectionEntity> DocumentCollections { get; set; } = new List<DocumentCollectionEntity>();
+
+    /// <summary>What a list shows and a screen reader says for this collection.</summary>
+    public override string ToString() => Name;
 }

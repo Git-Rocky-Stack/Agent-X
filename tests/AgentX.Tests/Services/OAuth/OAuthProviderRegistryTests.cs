@@ -12,9 +12,7 @@ namespace AgentX.Tests.Services.OAuth;
 /// </summary>
 public sealed class OAuthProviderRegistryTests
 {
-    // ======================================================================
-    //  Provider ID constants
-    // ======================================================================
+    // -- Provider ID constants --
 
     [Fact]
     public void ProviderIdGoogle_IsGoogle()
@@ -28,9 +26,7 @@ public sealed class OAuthProviderRegistryTests
         OAuthProviderRegistry.ProviderIdMicrosoft.Should().Be("microsoft");
     }
 
-    // ======================================================================
-    //  Google provider configuration
-    // ======================================================================
+    // -- Google provider configuration --
 
     [Fact]
     public void Google_SetsProviderIdToGoogle()
@@ -131,9 +127,7 @@ public sealed class OAuthProviderRegistryTests
         config.ExtraAuthParameters["prompt"].Should().Be("consent");
     }
 
-    // ======================================================================
-    //  Microsoft provider configuration
-    // ======================================================================
+    // -- Microsoft provider configuration --
 
     [Fact]
     public void Microsoft_SetsProviderIdToMicrosoft()

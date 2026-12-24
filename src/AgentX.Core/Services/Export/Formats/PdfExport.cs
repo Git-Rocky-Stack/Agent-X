@@ -377,7 +377,11 @@ public sealed class PdfExport : IExportFormat
                 {
                     var title = options.Title ?? $"Search Results: {results.FirstOrDefault()?.Query ?? "Search"}";
                     contentCol.Item().Text(title).Bold().FontSize(14).FontColor("#212529");
-                    contentCol.Item().PaddingTop(4).Text($"Query: {results.FirstOrDefault()?.Query ?? "N/A"}").FontSize(10).FontColor("#6c757d");
+                    if (results.FirstOrDefault()?.Query is { Length: > 0 } query)
+                    {
+                        contentCol.Item().PaddingTop(4).Text($"Query: {query}").FontSize(10).FontColor("#6c757d");
+                    }
+
                     contentCol.Item().Text($"Results: {results.Count}").FontSize(9).FontColor("#adb5bd");
                     contentCol.Item().PaddingBottom(12);
 

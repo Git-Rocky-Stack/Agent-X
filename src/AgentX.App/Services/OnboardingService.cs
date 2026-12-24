@@ -21,9 +21,7 @@ public sealed partial class OnboardingService : IOnboardingService
     private readonly INavigationGate _navigationGate;
     private bool _isActive;
 
-    /// <summary>
-    /// Raised when onboarding completes. MainWindow subscribes to navigate to Dashboard.
-    /// </summary>
+    /// <inheritdoc />
     public event Action? OnboardingCompleted;
 
     internal OnboardingService(ISettingsService settingsService, INavigationGate navigationGate)

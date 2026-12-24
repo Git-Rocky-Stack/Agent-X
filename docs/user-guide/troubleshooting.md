@@ -2,7 +2,7 @@
 
 **Solutions to common issues**
 
-Two places help with almost every problem below: the **log files** in `%LocalAppData%\AgentX\Logs` (see [Log files](#log-files)), and the **Operations** page (`Ctrl+Shift+O`), which lists recently imported documents with their indexing errors and a **Retry Index** button, the Smart Inbox backlog, and the state of sync, workflows and connectors.
+Two places help with almost every problem below: the **log files** in `%LocalAppData%\AgentX\Logs` (see [Log files](#log-files)), and the **Operations** page (`Ctrl+Shift+O`), which lists recently imported documents with their state and a **Retry Index** key, the items waiting in the Smart Inbox, and the state of sync, workflows and connectors.
 
 ---
 
@@ -43,7 +43,7 @@ Two places help with almost every problem below: the **log files** in `%LocalApp
 
 4. **Verify the download**
    - Re-download the installer
-   - The v2.1.1 files are 228 MiB (SLIM, `AgentX-Setup-2.1.1-x64.exe`) and 2.07 GiB (OFFLINE, `AgentX-Setup-2.1.1-x64-offline.exe`)
+   - The latest published installers are those of v2.1.1: 228 MiB (SLIM, `AgentX-Setup-2.1.1-x64.exe`) and 2.07 GiB (OFFLINE, `AgentX-Setup-2.1.1-x64-offline.exe`)
    - Compare `Get-FileHash <file> -Algorithm SHA256` with the checksum published with the release, when there is one
 
 ### Installation Fails Mid-Process
@@ -57,7 +57,7 @@ Two places help with almost every problem below: the **log files** in `%LocalApp
    - Clear temporary files or choose another installation drive for the program files
 
 2. **Let the installer close Agent-X**
-   - A running Agent-X (also one hidden in the notification area) is closed by the installer
+   - Setup lists a running Agent-X (also one hidden in the notification area) and asks before it closes it
    - If a file stays locked, use **Exit** in Agent-X's tray menu and run the installer again
 
 3. **Check antivirus**
@@ -93,9 +93,10 @@ Two places help with almost every problem below: the **log files** in `%LocalApp
 1. **Look in the notification area**
    - Closing the Agent-X window hides it in the notification area instead of quitting
    - Double-click the tray icon, or right-click it and choose **Open Agent-X**
+   - Starting Agent-X again also brings its window back; only one copy runs
 
-2. **Check for a second copy**
-   - Nothing stops a second copy from starting; if Task Manager shows more than one `AgentX.App.exe`, end the extra one and use the first
+2. **End a copy that does not answer**
+   - If no window appears within half a minute, end `AgentX.App.exe` in Task Manager and start Agent-X again
    - To quit Agent-X for real, use **Exit** in the tray menu
 
 ### Application Crashes on Launch
@@ -149,9 +150,9 @@ This prompt appears only for a database that an earlier version encrypted with a
    3. Start Agent-X (it creates a new, empty database)
    ```
 
-### The Status Strip Stays on "Initializing..."
+### The Status Strip Stays on "Starting"
 
-**Symptom:** The model readout in the status strip keeps showing "Initializing..." after launch
+**Symptom:** The model display in the status strip keeps showing "Starting" after launch
 
 **Solutions:**
 
@@ -165,15 +166,15 @@ This prompt appears only for a database that an earlier version encrypted with a
 
 ## AI & Model Issues
 
-### "Built-in LLM not available"
+### "Built-in model not available"
 
-**Symptom:** Chat answers "Unable to generate a response: Built-in LLM is not available" or the status strip says the built-in model is not available
+**Symptom:** Chat answers "Unable to generate a response: Built-in model is not available." or the status strip shows "Built-in model not available"
 
 **Solutions:**
 
 1. **Check that the model is installed**
    - The file is `%LocalAppData%\AgentX\Models\llama-3.2-3b-instruct-q4_k_m.gguf` (about 2 GB)
-   - To download it, open the Model Manager with **Built-in LLM (Local)** active, type `llama-3.2-3b-instruct-q4_k_m.gguf` under Pull New Model and click Pull Model; or reopen the wizard with `Ctrl+P` > Onboarding and use **Download built-in model**
+   - To download it, reopen the setup wizard (`Ctrl+P`, then **Onboarding**), choose **Next** and then **Download Model**. Or, with **Built-in model** as the active provider, open the Model Manager, type `llama-3.2-3b-instruct-q4_k_m.gguf` under **Model name** and choose **Download**
 
 2. **Free memory**
    - The model has to be loaded into memory; close memory-heavy programs and try again
@@ -190,12 +191,13 @@ This prompt appears only for a database that an earlier version encrypted with a
 1. **Check that Ollama is running**
    - In a terminal, `ollama list` answers when the server is up; `ollama serve` starts it
 
-2. **Check the endpoint**
-   - Settings > AI Providers > Ollama (Local) > **Endpoint** (`http://localhost:11434` by default), then **Test Connection**
-   - "Invalid endpoint (use http://host:port)" means the address is not a full `http://` or `https://` URL
+2. **Check the address**
+   - Settings > AI Providers > Ollama > **Ollama address** (`http://localhost:11434` by default), then **Test Connection**
+   - "Enter the address as a URL, for example http://localhost:11434." means the address is not a full `http://` or `https://` URL
+   - "Ollama does not answer at this address. Start Ollama, or check the address." means nothing answered there
 
 3. **Check the model**
-   - `ollama list` must show the **Default Chat Model**; pull it with `ollama pull llama3.2` or on the Model Manager page
+   - `ollama list` must show the **Default Chat Model**; install it with `ollama pull llama3.2` or on the Model Manager page
    - For Ollama on another computer, set `OLLAMA_HOST` there and allow its port through the firewall
 
 ### AI Responses Are Garbled or Incoherent
@@ -205,7 +207,7 @@ This prompt appears only for a database that an earlier version encrypted with a
 **Solutions:**
 
 1. **Lower temperature**
-   - Settings > Inference > **Temperature** (0.7 by default); try 0.2 to 0.4 and click **Save Settings**
+   - Settings > Answers > **Temperature** (0.7 by default); try 0.2 to 0.4 and click **Save Settings**
    - Some models do not take a temperature: Anthropic receives at most 1, and newer models such as Claude Sonnet 5 and OpenAI's reasoning models get none
 
 2. **Switch models**
@@ -215,24 +217,27 @@ This prompt appears only for a database that an earlier version encrypted with a
    - `Ctrl+N`; long conversations are summarized to fit the context window
 
 4. **Download the model again**
-   - Delete it on the Model Manager page and pull it again (Delete does not ask for confirmation)
+   - Delete it on the Model Manager page (it asks first) and download it again
 
 ### AI Not Responding / Times Out
 
-**Symptom:** A reply never finishes
+**Symptom:** A reply does not begin, or never finishes
 
 **Solutions:**
 
-1. **Stop and retry**
-   - **Stop generation** ends the reply and keeps what was written; there is no timeout setting
+1. **Give a large model time**
+   - A large Ollama model is first read from disk, and without a graphics card a long prompt takes minutes. Agent-X waits up to 15 minutes for the first words from Ollama and up to 5 minutes from OpenAI and Anthropic; there is no setting for it. Once the reply has begun, it may take as long as it needs
 
-2. **Check system resources**
+2. **Stop and retry**
+   - **Stop** ends the reply and keeps what was written
+
+3. **Check system resources**
    - Open Task Manager and make sure CPU and memory are not maxed out
 
-3. **Reduce the context**
-   - Lower **Context Window** or **Max Tokens** under Settings > Inference
+4. **Reduce the context**
+   - Lower **Context Window** or **Max Tokens** under Settings > Answers
 
-4. **For GPU: check video memory**
+5. **For GPU: check video memory**
    - See [Out of Memory Errors (GPU)](#out-of-memory-errors-gpu)
 
 ### Cloud Provider API Errors
@@ -243,7 +248,7 @@ This prompt appears only for a database that an earlier version encrypted with a
 
 1. **Verify the API key**
    - Settings > AI Providers > OpenAI or Anthropic Claude > **API Key**, then **Test Connection**
-   - "Authentication failed" means the provider rejected the key; "API key required" means the field is empty
+   - "Enter an API key first." means the field is empty; "OpenAI could not be reached with this key. Check the key, the address and the internet connection." (or the same with Anthropic) means the test failed for one of these reasons
 
 2. **Check the model name**
    - **Default Model** must be a model your key can use (`gpt-4o-mini` and `claude-sonnet-5` by default)
@@ -252,7 +257,7 @@ This prompt appears only for a database that an earlier version encrypted with a
    - Make sure the provider account has credit and has not hit a rate limit; the day's log records the provider's error message
 
 4. **Check network**
-   - Make sure the computer can reach the provider's **Endpoint** (for example through a proxy or firewall)
+   - Make sure the computer can reach the provider's **API address** (for example through a proxy or firewall)
 
 ### Research Mode Adds No Web Sources
 
@@ -260,9 +265,9 @@ This prompt appears only for a database that an earlier version encrypted with a
 
 **Solutions:**
 
-1. **Check both switches**
-   - **Enable Research Mode** under Settings > Research Mode, and the globe button beside the chat's message box, must both be on
-   - The chat says once why it did not search
+1. **Check that both are on**
+   - **Web search in chat** under Settings > Research Mode, and the **Research** key below the chat's message box, must both be on
+   - The chat says why it did not search: web search is off in Settings, no search provider is configured, or the search timed out, failed or returned no results
 
 2. **Check the provider**
    - Choose the **Search Provider** and fill **API Key or Instance URL**: the API key for Brave or Serper, the instance address (for example `http://localhost:8080`) for SearXNG. Only the selected provider is used
@@ -276,24 +281,24 @@ This prompt appears only for a database that an earlier version encrypted with a
 
 ### A File Is Marked Failed
 
-**Symptom:** A document shows **Failed**; the row and the Document Preview (WHY INDEXING FAILED) show the reason
+**Symptom:** A document shows **Failed**; its row in the Knowledge Vault and the Document Preview show the reason
 
 **Common reasons:**
 
 | Reason | Solution |
 |--------|----------|
 | No extractable text layer (scanned PDF) | Run the PDF through OCR software first; Agent-X has no OCR for PDFs |
-| Fonts whose encoding cannot be decoded (PDF) | Print or export the PDF again from its source application |
+| Font encodings the PDF reader cannot decode | If the PDF was imported before version 2.3.0, open it and select **Re-index**. Otherwise print or export it again from its source application |
 | Encrypted or damaged file | Open it in its own application and save an unprotected copy |
-| No OCR language installed (image) | Add a Windows language that includes optical character recognition |
+| No Windows OCR language is installed (image) | Add a Windows language that includes optical character recognition |
 | The speech-to-text model is not installed (audio) | Install it on the Model Manager page; the file is transcribed afterwards |
 | Source file no longer exists | The original file was moved or deleted; import it again from its new place |
 
-Fix the cause, then click **Re-index** on the row, or **Retry Index** on the Operations page.
+Fix the cause, then open the document and choose **Re-index**, or **Retry Index** on the Operations page.
 
-### "No Processor Found" / File Not Offered
+### A File Type Is Rejected or Not Offered
 
-**Symptom:** A file type is rejected, or does not appear in the Import Files picker
+**Symptom:** The import says "Agent-X cannot read this type of file.", or the file does not appear in the Import Files picker
 
 **Solutions:**
 
@@ -301,7 +306,7 @@ Fix the cause, then click **Re-index** on the row, or **Retry Index** on the Ope
    - See the supported formats in the [FAQ](faq.md#what-file-formats-does-agent-x-support); legacy `.doc`, `.rtf`, Excel, PowerPoint and EPUB files are not supported
 
 2. **Check the plugin for plugin formats**
-   - The Import Files picker lists every format Agent-X can read at that moment; a format added by a plugin is listed, and imported, only while that plugin is active in the Plugin Manager
+   - The Import Files picker lists every format Agent-X can read at that moment; a format added by a plugin is listed, and imported, only while that plugin is switched on on the Plugins page
 
 ### Documents Stay Pending or Processing
 
@@ -314,7 +319,7 @@ Fix the cause, then click **Re-index** on the row, or **Retry Index** on the Ope
    - Anthropic has no embeddings, so an Anthropic-only setup still needs the built-in model or Ollama
 
 2. **Check the Operations page**
-   - Recent imported documents shows errors; **Retry Index** queues a document again
+   - **Recently imported documents** shows which ones cannot be searched; **Retry Index** queues a document again
 
 3. **Check the log**
    - Search the day's log for "Indexing pipeline" and "Failed to index"
@@ -327,7 +332,7 @@ Fix the cause, then click **Re-index** on the row, or **Retry Index** on the Ope
 
 1. **Large files and audio take time**
    - Audio is transcribed while it is imported, so a long recording takes a while
-   - Very large documents produce many chunks to embed
+   - Very large documents produce many passages to embed
 
 2. **Import fewer files at once**
    - Indexing runs in the background after the import; the vault's **In Queue** figure shows what is left
@@ -339,14 +344,17 @@ Fix the cause, then click **Re-index** on the row, or **Retry Index** on the Ope
 **Solutions:**
 
 1. **Refresh the view**
-   - Press `F5` on the Knowledge Vault page, or click the refresh button
+   - Press `F5` on the Knowledge Vault page, or choose **Refresh**
 
 2. **Clear filters**
    - Click **Clear All**; check the file type, status, tag, Collection and date filters
-   - The search box filters by file name and tag only, not by content
+   - The filter box matches file names and tags only, not content
 
-3. **Check the import summary**
-   - The banner says how many files were imported, skipped as duplicates or not imported, with the first reason
+3. **Check the import message**
+   - It says how many files were imported, were already in the vault or were not imported, and names the files that were not, with the reason
+
+4. **Answer the open question**
+   - When some of the files are already in the vault, nothing is imported until you choose **Skip Duplicates**, **Import All** or **Cancel Import**
 
 ### Watch Folder Files Are Not Imported
 
@@ -354,7 +362,7 @@ Fix the cause, then click **Re-index** on the row, or **Retry Index** on the Ope
 
 **Solutions:**
 
-1. **Check the switch**
+1. **Check that it is on**
    - Settings > Knowledge Vault > **Auto-index watch folders** must be on, and saved with **Save Settings**
 
 2. **Check the folder**
@@ -371,7 +379,7 @@ Fix the cause, then click **Re-index** on the row, or **Retry Index** on the Ope
 
 1. **Understand where titles come from**
    - At import the title is taken from the document itself (its properties, first heading or first declaration)
-   - **AI Title** on a row, or **Generate Title** in the Document Preview, asks the model for a better one; the file is not renamed
+   - **Generate Title** in the Document Preview asks the model for a better one; the file is not renamed. Re-index keeps the title
 
 2. **Check content quality**
    - A document without extractable text gets no useful title
@@ -382,7 +390,7 @@ Fix the cause, then click **Re-index** on the row, or **Retry Index** on the Ope
 
 ### Search Returns No Results
 
-**Symptom:** Search shows "No Results Found"
+**Symptom:** Search shows "Results: 0" and "Try different words or another mode."
 
 **Solutions:**
 
@@ -390,13 +398,15 @@ Fix the cause, then click **Re-index** on the row, or **Retry Index** on the Ope
    - The Knowledge Vault shows **Indexed** for searchable documents
 
 2. **Try a different search mode**
-   - Switch between Semantic, Keyword and Hybrid under SEARCH MODE
+   - Switch between Semantic, Keyword and Hybrid under **Search mode**
 
 3. **Relax the filters**
-   - Lower **MIN RELEVANCE** under Advanced (30% by default), clear the Collection and file type filters, or click **Clear Filters**
+   - Lower **Min relevance** under **Advanced** (30% by default), clear the Collection and file type filters, or click **Clear Filters**
 
 4. **Re-index after changing the embedding model**
-   - Chunks embedded with another model are left out of semantic search; select the documents in the Knowledge Vault and click **Re-index**
+   - Passages embedded with another model are left out of semantic search; select the documents in the Knowledge Vault and click **Re-index**
+
+If the page says "The search failed. This mode needs an embedding model: check it in Model Manager, or use Keyword.", the search did not run. Check that the built-in model is installed, or that Ollama is running with the embedding model.
 
 ### Search Results Are Irrelevant
 
@@ -416,6 +426,9 @@ Fix the cause, then click **Re-index** on the row, or **Retry Index** on the Ope
 4. **Scope the search**
    - Pick a Collection or a file type
 
+5. **Re-index documents imported by an older version**
+   - Documents keep the passages they were indexed with. Version 2.3.0 divides long paragraphs, Chinese and Japanese text and Word documents with tracked changes better, so re-index such documents once after the update
+
 ### Search Is Slow
 
 **Symptom:** Search takes several seconds or more
@@ -423,7 +436,7 @@ Fix the cause, then click **Re-index** on the row, or **Retry Index** on the Ope
 **Solutions:**
 
 1. **Large vaults**
-   - Up to about 10,000 chunks are scanned exactly; above that an HNSW index is built in memory. With database encryption on, that index is rebuilt at every start
+   - Up to about 10,000 passages are scanned exactly; above that an HNSW index is built in memory. With database encryption on, that index is rebuilt at every start
 
 2. **Use Keyword mode**
    - Keyword search does not compute embeddings for the query
@@ -442,8 +455,8 @@ Fix the cause, then click **Re-index** on the row, or **Retry Index** on the Ope
 **Solutions:**
 
 1. **Check what runs in the background**
-   - Indexing new documents (embedding every chunk), a model download, a web import or a sync pass all use CPU, disk or network
-   - The status strip shows the indexing queue
+   - Indexing new documents (embedding every passage), a model download, a web import or a sync all use CPU, disk or network
+   - **Queue** in the status strip shows how many documents wait to be indexed
 
 2. **Check system resources**
    - Open Task Manager and check CPU, memory and disk use
@@ -461,7 +474,7 @@ Fix the cause, then click **Re-index** on the row, or **Retry Index** on the Ope
    - The built-in model's file is about 2 GB and is kept in memory while it is active; a smaller Ollama model or the Llama 3.2 1B file needs less
 
 2. **Reduce the context**
-   - Lower **Context Window** under Settings > Inference
+   - Lower **Context Window** under Settings > Answers
 
 3. **Web Import**
    - Rendering a script-built page starts a headless browser for a moment, which uses extra memory
@@ -476,13 +489,13 @@ Fix the cause, then click **Re-index** on the row, or **Retry Index** on the Ope
 **Solutions:**
 
 1. **Offload the built-in model to an NVIDIA GPU**
-   - Install the NVIDIA CUDA 12 Toolkit and keep **Automatic GPU layers** on (Settings > AI Providers > Built-in LLM (Local)); see [GPU Acceleration Issues](#gpu-acceleration-issues)
+   - Install the NVIDIA CUDA 12 Toolkit and keep **Automatic GPU layers** on (Settings > AI Providers > Built-in model); see [GPU Acceleration Issues](#gpu-acceleration-issues)
 
 2. **Use a smaller model**
    - Larger models use more resources
 
 3. **Wait for one response to complete**
-   - Regenerate and Save & Resend are refused while a response is generating
+   - **Regenerate** and **Save and resend** are refused while a response is generating
 
 ---
 
@@ -490,7 +503,7 @@ Fix the cause, then click **Re-index** on the row, or **Retry Index** on the Ope
 
 ### "Database Locked" or "Database in Use"
 
-**Symptom:** Operations fail with a locked database, or a restore reports that the database is in use
+**Symptom:** Operations fail with a locked database, or a restore says "Another program has the database open."
 
 **Solutions:**
 
@@ -511,14 +524,14 @@ Fix the cause, then click **Re-index** on the row, or **Retry Index** on the Ope
 
 1. **Restore from backup**
    - Agent-X makes backups on its own only when scheduled backups are on (Backup & Restore > Scheduled Backups > **Back up automatically**); they go to the folder set there, by default `%LocalAppData%\AgentX`
-   - Restore the `.agentxbak` file on the Backup & Restore page (**Restore from Backup**). Restore checks the backup first and puts the previous database back if anything fails; restart Agent-X when it says so
+   - Restore the `.agentxbak` file on the Backup & Restore page (**Restore from Backup**). Restore checks the backup first and puts the previous database back if anything fails; choose **Restart Agent-X** when it is done
    - If Agent-X cannot start at all, see ["Agent-X could not start"](#agent-x-could-not-start)
 
 2. **Keep a copy first**
    - Copy the whole `%LocalAppData%\AgentX` folder before trying anything else
 
 3. **Start over**
-   - Export what you can (conversations with Export conversation, annotations with Export as Markdown), then move `agentx.db` away and let Agent-X create a new one; import your documents again
+   - Export what you can (conversations with **Export**, annotations with **Export as Markdown**), then move `agentx.db` away and let Agent-X create a new one; import your documents again
 
 ### Database File Is Very Large
 
@@ -527,7 +540,7 @@ Fix the cause, then click **Re-index** on the row, or **Retry Index** on the Ope
 **Solutions:**
 
 1. **Know what takes the space**
-   - The database holds every document's extracted text and chunks and one embedding per chunk: 1,536 bytes with `all-minilm`, 12,288 bytes with the built-in model
+   - The database holds every document's extracted text, its passages and one embedding per passage: 1,536 bytes with `all-minilm`, 12,288 bytes with the built-in model
 
 2. **Choose a smaller embedding model**
    - With the default **Embedding Model** (`all-minilm`) and the built-in model installed, embeddings come from the built-in model (3,072 dimensions). To use Ollama's `all-minilm` (384 dimensions) instead, enter `all-minilm:latest`, pull it in Ollama, click **Save Settings**, and re-index the documents
@@ -535,13 +548,25 @@ Fix the cause, then click **Re-index** on the row, or **Retry Index** on the Ope
 3. **Delete what you do not need**
    - Delete documents in the Knowledge Vault and old conversations in AI Chat. Agent-X has no command to compact the database, so the file does not shrink, but the space is reused
 
+### The Backup Lamp Is Red
+
+**Symptom:** The **Backup** lamp in the status strip is red and its tooltip says "The last scheduled backup failed"
+
+**Solutions:**
+
+1. **Check the destination**
+   - The folder under Backup & Restore > Scheduled Backups must exist and be writable. A drive that is not connected is the usual cause
+
+2. **Wait for the next attempt**
+   - A scheduled backup that failed is tried again within the hour while Agent-X runs. The log has the reason of each failure
+
 ---
 
 ## GPU Acceleration Issues
 
 ### GPU Not Detected
 
-**Symptom:** The onboarding wizard or the log says the model runs on the CPU
+**Symptom:** The setup wizard shows **Processor** under **Runs on**, or the log says the model runs on the CPU
 
 **Solutions:**
 
@@ -565,7 +590,7 @@ Fix the cause, then click **Re-index** on the row, or **Retry Index** on the Ope
 **Solutions:**
 
 1. **Lower the layer count**
-   - Settings > AI Providers > Built-in LLM (Local): turn **Automatic GPU layers** off and enter a lower **GPU Layers** value, then **Save Settings** (the model reloads without a restart)
+   - Settings > AI Providers > Built-in model: turn **Automatic GPU layers** off and enter a lower **GPU Layers** value, then **Save Settings** (the model reloads without a restart)
 
 2. **Close other GPU applications**
    - Games, video editing and other AI tools use video memory too
@@ -598,22 +623,30 @@ Fix the cause, then click **Re-index** on the row, or **Retry Index** on the Ope
 
 ### Collaborative Sync Does Not Bring Changes Over
 
-**Symptom:** Sync Now reports problems, or changes from another computer do not arrive
+**Symptom:** **Sync Now** reports "Sync finished with problems", or changes from another computer do not arrive
 
 **Solutions:**
 
 1. **Check the configuration**
    - Every installation must use the same **Sync Folder** (reachable from each computer) and the same **Encryption Key**; save with **Save Configuration**
 
-2. **Read the result**
-   - **Sync Now** exports this computer's changes and imports the other computers' files, then reports what was exported, imported, retried or unreadable; Sync History lists every pass. A file that cannot be decrypted usually means a different Encryption Key
+2. **Update every computer**
+   - All computers need the same version. A version before 2.3.0 renames the packages it reads, so the other computers miss them
 
-3. **Know what sync carries**
-   - Documents arrive as records: one whose file is not at the same path on this computer arrives as failed. Chat messages and settings are not synced (see [KNOWN-ISSUES](../KNOWN-ISSUES.md))
+3. **Read the result**
+   - **Sync Now** writes this computer's changes to the folder and reads the packages of the other computers. It then shows the changes sent and received, those skipped because the copy here is newer, and any problem. **Sync History** lists every sync
+   - "Files from other computers that could not be read" usually means a different Encryption Key
+
+4. **Send everything once more**
+   - After a change of the folder, the key or the scope, the next sync sends all records again. The other computers must use the new folder and key too
+
+5. **Know what sync carries**
+   - Documents arrive as records: one whose file is not at the same path on this computer arrives as failed. When two computers changed the same record, the newer change wins
+   - Document files, chat messages, settings and deletions are not synced, and neither is which documents a Collection holds. A record deleted on one computer stays on the others (see [KNOWN-ISSUES](../KNOWN-ISSUES.md))
 
 ### Browser Extension Not Working
 
-**Symptom:** The AgentX Web Clipper popup shows **Offline** or **Not paired**
+**Symptom:** The Agent-X Web Clipper popup reads **Not running** or **Not paired**
 
 **Solutions:**
 
@@ -622,15 +655,14 @@ Fix the cause, then click **Re-index** on the row, or **Retry Index** on the Ope
 
 2. **Check the local API**
    - Agent-X runs its local API on `http://localhost:9846` (this computer only)
-   - **Enable Local API** must be on under Settings > Connections; turning it on or off takes effect when you click **Save Settings**
+   - **Local API** must be on under Settings > Connections; turning it on or off takes effect when you click **Save Settings**
 
 3. **Check the API token**
-   - Copy the token from Settings > Connections (**Copy**), paste it into the popup and click Save; the popup says "Paired with AgentX."
-   - **Not paired** means Agent-X answered but rejected the token; after **Regenerate**, every client must be given the new token
-   - When paired, the popup header shows the Agent-X version
+   - Copy the token from Settings > Connections (**Copy**), paste it into the popup and choose **Pair**; the popup then reads **Connected**
+   - **Not paired** means Agent-X answered but did not accept the token; after **Regenerate**, every client must be given the new token
 
 4. **Reload the extension**
-   - Remove and load the extension again in the browser's extensions page, then restart the browser
+   - Reload the extension on the browser's extensions page, then restart the browser
 
 ### Calendar/Email Connector Not Syncing
 
@@ -639,21 +671,22 @@ Fix the cause, then click **Re-index** on the row, or **Retry Index** on the Ope
 **Solutions:**
 
 1. **Enter your OAuth app credentials**
-   - "Google sign-in is not set up" or "Microsoft sign-in is not set up" means no client is saved. Agent-X ships no OAuth credentials: fill in **OAuth App Credentials** on the Calendar or Email page and click **Save Credentials** (it applies at once, without a restart)
+   - The account's lamp reads "Credentials missing" when no client is saved. Agent-X ships no OAuth credentials: open **Credentials** beside the account on the Calendar or Email page, fill them in and click **Save Credentials** (it applies at once, without a restart)
    - Google: create an OAuth client ID of type Desktop app in the Google Cloud Console (APIs & Services > Credentials), enable the Gmail and Google Calendar APIs, add your account as a test user, then enter the **Client ID** (ending in `.apps.googleusercontent.com`) and **Client secret**
    - Microsoft: register an app in the Microsoft Entra admin center for accounts in any organizational directory and personal Microsoft accounts, add the "Mobile and desktop applications" platform with the **Redirect URI** the page shows (`http://localhost:8401/oauth/callback` by default), and enter the **Application (client) ID**. No secret is needed
-   - To change a client ID while an account is connected, click **Disconnect** under Connected Accounts first
+   - To change a client ID while an account is connected, click **Disconnect** beside the account first
 
 2. **Finish the sign-in**
-   - Connect opens your browser; complete the consent there within five minutes
-   - "Reconnect required" on a Microsoft account: click **Disconnect**, then **Connect** again
+   - **Connect** opens your browser; complete the consent there within five minutes. The browser then shows "Signed in"
+   - "Reconnect required" on an account: click **Disconnect**, then **Connect** again
 
 3. **Turn sync on**
-   - **Calendar sync** or **Email sync** must be **On**; click **Save Settings**. **Sync Now** turns the switch on, saves and syncs at once
+   - **Sync on a schedule** must be on, and saved with **Save Settings**. **Sync Now** syncs once, whether the schedule is on or not
    - Email: under **Folders to sync**, check at least one folder (**Refresh folders** lists them); with none checked, no mail is synced
 
 4. **Look in the right place**
-   - Synced events and messages are added to the Knowledge Vault as documents, and listed in the Smart Inbox under the accepted status
+   - Synced events and messages are added to the Knowledge Vault as documents, and listed in the Smart Inbox under **Accepted**
+   - Calendar: the first sync of a day, and the first after you change the range of days, reads the whole range; later ones fetch only what changed
 
 ---
 
@@ -666,13 +699,13 @@ Agent-X always writes detailed logs; there is nothing to switch on.
 1. Open `%LocalAppData%\AgentX\Logs`
 2. The current file is `agentx-YYYYMMDD.log` (one per day, kept for seven days)
 3. Search for `[ERR]`, `[FTL]` or `[WRN]`
-4. Include the relevant log when you report a bug, after checking it for anything you do not want to share (file paths, document names)
+4. Include the relevant log when you report a bug. Search texts, questions and titles are replaced by their length, but the log still names files, folders and Collections. Check it for anything you do not want to share
 
 ### Reset Application Settings
 
 **Reset to defaults:**
 
-- **Reset to Defaults** at the bottom of the Settings page asks first, then resets the page's provider, model, inference, Knowledge Vault, routing, Research Mode and local API switches and saves them at once. It also clears the OpenAI, Anthropic and web search keys; it keeps the local API token, the watch folders, the theme and the language.
+- **Reset to Defaults** at the bottom of the Settings page asks first, then resets the page's providers, models, answers, Knowledge Vault, routing, Research Mode, screen awareness and Local API settings and saves them at once. It also clears the OpenAI, Anthropic and web search keys; it keeps the API token, the watch folders, the theme, the language and database encryption.
 - To reset everything in `settings.json`:
 
 ```
@@ -691,17 +724,17 @@ backup schedule are lost; your data is kept
 There is no single "rebuild all indexes" command:
 
 1. Open the Knowledge Vault
-2. Turn on multi-select, click **Select All**, and click **Re-index**
-3. Each document's chunks, embeddings and keyword entries are rebuilt from its original file (files that were moved or deleted are marked Failed)
+2. Choose **Select**, then **Select All**, and click **Re-index**
+3. Each document's passages, embeddings and keyword entries are rebuilt from its original file (files that were moved or deleted are marked Failed)
 
 Documents embedded before embedding models were recorded are re-embedded automatically in the background.
 
 ### Back Up and Export Your Data
 
-- **Everything in the database**: Backup & Restore > **Create Backup** (optionally with a password and **Include indexed documents**)
-- **Conversations**: **Export conversation** at the top of AI Chat (Markdown, HTML, PDF, JSON, plain text, CSV, Word or PowerPoint), or Export all conversations at the bottom of the conversation list
+- **Everything in the database**: Backup & Restore > **Create Backup** (optionally with a password and **Include pages saved by Web Import**)
+- **Conversations**: **Export** above the conversation in AI Chat (Markdown, HTML, PDF, JSON, plain text, CSV, Word or PowerPoint), or **Export all** at the bottom of the conversation list
 - **Annotations**: **Export as Markdown** on the Annotations page
-- **Collections**: Export on a Collection saves a ZIP with a list of its documents (their details, not the files) to `%LocalAppData%\AgentX\Exports`
+- **Collections**: More > **Export** on a Collection saves a ZIP with a list of its documents (their details, not the files) to `%LocalAppData%\AgentX\Exports`
 
 ---
 
@@ -725,4 +758,4 @@ If none of these solutions resolve your issue:
 
 ---
 
-*Last updated: 2026-09-27*
+*Last updated: 2026-12-23*

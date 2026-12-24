@@ -50,19 +50,6 @@ public interface IChatService
         CancellationToken ct = default);
 
     /// <summary>
-    /// Sends a user message and waits for the complete assistant response.
-    /// The user message and assistant response are persisted automatically.
-    /// </summary>
-    /// <param name="conversationId">The conversation to send the message in.</param>
-    /// <param name="userMessage">The user's message content.</param>
-    /// <param name="ct">Cancellation token.</param>
-    /// <returns>The complete assistant response.</returns>
-    Task<string> SendMessageAndWaitAsync(
-        long conversationId,
-        string userMessage,
-        CancellationToken ct = default);
-
-    /// <summary>
     /// Returns the latest in-memory context inspection snapshot captured for the
     /// specified conversation, or null when none exists.
     /// </summary>

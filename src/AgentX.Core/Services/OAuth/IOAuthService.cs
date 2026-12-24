@@ -127,7 +127,7 @@ public interface IOAuthService
 /// <summary>
 /// Thrown when an OAuth flow is started for a provider that has no client configuration.
 /// Agent-X ships no OAuth client credentials: a provider is registered only once its client ID
-/// has been saved (OAuth App Credentials on the Calendar and Email connector pages), which a
+/// has been saved (Credentials beside the account on the Calendar and Email pages), which a
 /// default install has not. The connector pages catch it to explain that setup instead of
 /// showing the developer-facing message.
 /// </summary>

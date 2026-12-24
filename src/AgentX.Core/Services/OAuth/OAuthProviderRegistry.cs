@@ -10,7 +10,7 @@ namespace AgentX.Core.Services.OAuth;
 /// <para>Usage: the providers are registered at startup, and
 /// <see cref="OAuthService.ApplyProviderSettings"/> registers them again from the client
 /// credentials in <see cref="Settings.AppSettings.OAuth"/> whenever those are saved under
-/// OAuth App Credentials on the Calendar and Email connector pages.</para>
+/// Credentials beside the account on the Calendar and Email pages.</para>
 ///
 /// <para>The scopes are defined as space-separated strings to match the
 /// <see cref="OAuthProviderConfig.Scopes"/> property format used throughout the OAuth pipeline.</para>

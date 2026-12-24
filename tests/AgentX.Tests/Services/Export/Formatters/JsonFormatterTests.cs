@@ -62,9 +62,7 @@ public sealed class JsonFormatterTests
         };
     }
 
-    // ====================================================================
-    //  Properties
-    // ====================================================================
+    // -- Properties --
 
     [Fact]
     public void Format_ShouldBeJson()
@@ -84,9 +82,7 @@ public sealed class JsonFormatterTests
         _sut.MimeType.Should().Be("application/json");
     }
 
-    // ====================================================================
-    //  ExportConversationAsync (single)
-    // ====================================================================
+    // -- ExportConversationAsync (single) --
 
     [Fact]
     public async Task ExportConversationAsync_ProducesValidJson()
@@ -269,9 +265,7 @@ public sealed class JsonFormatterTests
         result.Should().Contain("  ");
     }
 
-    // ====================================================================
-    //  ExportConversationsAsync (batch)
-    // ====================================================================
+    // -- ExportConversationsAsync (batch) --
 
     [Fact]
     public async Task ExportConversationsAsync_ProducesValidJson()
@@ -350,9 +344,7 @@ public sealed class JsonFormatterTests
         convArray.Should().HaveCount(2);
     }
 
-    // ====================================================================
-    //  Cancellation
-    // ====================================================================
+    // -- Cancellation --
 
     [Fact]
     public async Task ExportConversationAsync_CancelledToken_ThrowsOperationCanceledException()

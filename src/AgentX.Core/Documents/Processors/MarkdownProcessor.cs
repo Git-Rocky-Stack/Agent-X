@@ -1,6 +1,8 @@
+using System.Text.RegularExpressions;
 using AgentX.Core.Documents.Models;
 using AgentX.Core.Helpers;
 using Markdig;
+using Markdig.Renderers;
 using Markdig.Syntax;
 using Serilog;
 
@@ -15,14 +17,11 @@ namespace AgentX.Core.Documents.Processors;
 /// (if found) is used as the document title.
 /// </para>
 /// </summary>
-public class MarkdownProcessor : IDocumentProcessor
+public partial class MarkdownProcessor : IDocumentProcessor
 {
     private static readonly ILogger Log = Serilog.Log.ForContext<MarkdownProcessor>();
 
-    private static readonly HashSet<string> Extensions = new(StringComparer.OrdinalIgnoreCase)
-    {
-        ".md", ".mdx", ".markdown"
-    };
+    private static readonly HashSet<string> Extensions = SupportedFileTypes.Markdown;
 
     /// <summary>
     /// Markdig pipeline configuration used for parsing. Includes common extensions for
@@ -66,11 +65,11 @@ public class MarkdownProcessor : IDocumentProcessor
         {
             var hashTask = HashHelper.ComputeFileHashAsync(filePath, ct);
 
-            var rawMarkdown = await File.ReadAllTextAsync(filePath, ct);
+            var (rawMarkdown, _) = await TextFileReader.ReadAsync(filePath, ct);
 
             // Strip frontmatter (YAML between --- delimiters) if present, to avoid
             // polluting the extracted text with metadata keys
-            var markdownContent = StripFrontmatter(rawMarkdown);
+            var markdownContent = FrontMatter().Replace(rawMarkdown, string.Empty);
 
             // Convert Markdown to plain text (strips all formatting)
             var plainText = Markdown.ToPlainText(markdownContent, Pipeline);
@@ -115,30 +114,14 @@ public class MarkdownProcessor : IDocumentProcessor
     }
 
     /// <summary>
-    /// Strips YAML frontmatter (content between leading "---" markers) from the Markdown string.
-    /// This is common in static site generators (Jekyll, Hugo, Astro, etc.).
+    /// YAML front matter as static site generators write it: a first line of three dashes, lines
+    /// of YAML (a key, a list item, an indented continuation, a comment or a blank line), and a
+    /// line of three dashes or dots. Three dashes are also a horizontal rule, so text between
+    /// two of them that is not YAML is part of the document.
     /// </summary>
-    private static string StripFrontmatter(string markdown)
-    {
-        if (!markdown.StartsWith("---"))
-            return markdown;
-
-        // Find the closing "---" delimiter (must be on its own line)
-        var closingIndex = markdown.IndexOf("\n---", 3, StringComparison.Ordinal);
-        if (closingIndex < 0)
-            return markdown;
-
-        // Skip past the closing delimiter and its newline
-        var contentStart = closingIndex + 4; // "\n---".Length
-        if (contentStart < markdown.Length && markdown[contentStart] == '\n')
-            contentStart++;
-        if (contentStart < markdown.Length && markdown[contentStart] == '\r')
-            contentStart++;
-
-        return contentStart < markdown.Length
-            ? markdown[contentStart..]
-            : string.Empty;
-    }
+    [GeneratedRegex(
+        @"\A---[ \t]*\r?\n(?>(?:[ \t#].*|- .*|[^\s:#-][^:\r\n]*:(?:[ \t].*)?|)\r?\n)*(?:---|\.\.\.)[ \t]*(?:\r?\n|\z)")]
+    private static partial Regex FrontMatter();
 
     /// <summary>
     /// Walks the Markdig AST and extracts all <see cref="HeadingBlock"/> nodes,
@@ -150,11 +133,7 @@ public class MarkdownProcessor : IDocumentProcessor
 
         foreach (var block in ast.Descendants<HeadingBlock>())
         {
-            // Extract the inline text content of the heading
-            var headingText = block.Inline is not null
-                ? string.Join("", block.Inline.Select(inline => inline.ToString()))
-                : string.Empty;
-
+            var headingText = ToPlainText(block);
             if (!string.IsNullOrWhiteSpace(headingText))
             {
                 headings.Add((block.Level, headingText.Trim()));
@@ -162,6 +141,21 @@ public class MarkdownProcessor : IDocumentProcessor
         }
 
         return headings;
+    }
+
+    /// <summary>The text of one block without its formatting, as in the extracted text.</summary>
+    private static string ToPlainText(Block block)
+    {
+        using var writer = new StringWriter();
+        var renderer = new HtmlRenderer(writer)
+        {
+            EnableHtmlForBlock = false,
+            EnableHtmlForInline = false,
+            EnableHtmlEscape = false
+        };
+        Pipeline.Setup(renderer);
+        renderer.Render(block);
+        return writer.ToString();
     }
 
     /// <summary>

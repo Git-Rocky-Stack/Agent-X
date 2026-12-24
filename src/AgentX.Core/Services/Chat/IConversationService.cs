@@ -37,7 +37,8 @@ public interface IConversationService
         CancellationToken ct = default);
 
     /// <summary>
-    /// Searches conversations by title or message content matching the query.
+    /// Finds the conversations with these words in the title or a message, pinned ones first and
+    /// then the latest.
     /// </summary>
     Task<IReadOnlyList<ConversationEntity>> SearchConversationsAsync(string query);
 
@@ -45,6 +46,13 @@ public interface IConversationService
     /// Updates the title of an existing conversation.
     /// </summary>
     Task UpdateConversationTitleAsync(long conversationId, string title);
+
+    /// <summary>
+    /// Sets the instructions the model follows in a conversation from its next answer on.
+    /// Null or blank text removes them.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">The conversation does not exist.</exception>
+    Task SetSystemPromptAsync(long conversationId, string? systemPrompt);
 
     /// <summary>
     /// Toggles the pinned state of a conversation.
@@ -93,11 +101,6 @@ public interface IConversationService
     Task DeleteMessageAsync(long messageId);
 
     /// <summary>
-    /// Updates the content of an existing message. Used for message editing.
-    /// </summary>
-    Task UpdateMessageContentAsync(long messageId, string newContent);
-
-    /// <summary>
     /// Deletes a message and every message after it in the same conversation, updating the
     /// conversation metadata in one save. Used when an edited prompt is resent: the edited row
     /// goes too, because sending persists the new text as a fresh message.
@@ -137,9 +140,4 @@ public interface IConversationService
     /// Removes a tag assignment from a conversation.
     /// </summary>
     Task RemoveTagFromConversationAsync(long conversationId, long tagId);
-
-    /// <summary>
-    /// Returns all conversations that belong to the specified folder.
-    /// </summary>
-    Task<IReadOnlyList<ConversationEntity>> GetConversationsByFolderAsync(string folderName);
 }

@@ -14,14 +14,11 @@ public static class ProviderChoices
     /// <summary>Provider ids and display names, in picker order.</summary>
     public static IReadOnlyList<(string Id, string DisplayName)> All { get; } =
     [
-        ("local", "Built-in LLM (Local)"),
-        ("ollama", "Ollama (Local)"),
+        ("local", "Built-in model"),
+        ("ollama", "Ollama"),
         ("openai", "OpenAI"),
         ("anthropic", "Anthropic Claude"),
     ];
-
-    /// <summary>Display names, in picker order.</summary>
-    public static IReadOnlyList<string> DisplayNames { get; } = All.Select(choice => choice.DisplayName).ToList();
 
     /// <summary>Index of <paramref name="providerId"/> in <see cref="All"/>, or -1 when it is not listed.</summary>
     public static int IndexOf(string? providerId)

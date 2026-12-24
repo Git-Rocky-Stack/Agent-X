@@ -42,8 +42,8 @@ public interface IPluginService
     /// <returns>The newly created <see cref="PluginEntity"/> record.</returns>
     /// <exception cref="ArgumentException">Thrown when <paramref name="packagePath"/> is null or whitespace.</exception>
     /// <exception cref="FileNotFoundException">Thrown when the package file does not exist.</exception>
-    /// <exception cref="InvalidOperationException">
-    /// Thrown when the manifest is invalid, required fields are missing, the plugin needs a newer
+    /// <exception cref="PluginException">
+    /// Thrown when the file is no plugin package, its manifest is invalid, the plugin needs a newer
     /// Agent-X or a dependency that is not installed, or a plugin with the same ID is already installed.
     /// </exception>
     Task<PluginEntity> InstallPluginAsync(string packagePath);

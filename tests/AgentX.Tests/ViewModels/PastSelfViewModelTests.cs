@@ -44,319 +44,161 @@ public sealed class PastSelfViewModelTests
         new VoiceDraftService(_temporalIdentity.Object, _ai.Object, Logger.None),
         localization ?? _localization.Object);
 
-    // -- Voice profile --------------------------------------------------------
-    // With no captured samples the panel used to show an invented 15-word average and a
-    // "Balanced" style, which reads as a measurement of the user's writing rather than
-    // the absence of one.
+    // --- Topics ---
+    // A view is found only under the wording it was recorded in, which the page used to ask for
+    // in a search field. It lists the topics now.
 
     [Fact]
-    public async Task LoadVoiceProfileAsync_WithNoSamples_ReportsNoMeasurementRatherThanInventedOnes()
+    public async Task Load_ListsEveryRecordedTopic_AndOpensNone()
     {
-        _temporalIdentity
-            .Setup(service => service.GetVoiceProfileAsync(It.IsAny<CancellationToken>()))
-            .ReturnsAsync((AgentX.Core.Services.TemporalIdentity.Models.VoiceProfileEntity?)null);
+        SetUpTopics(Recorded(RemoteWork, daysAgo: 3), Recorded("Monoliths are fine", daysAgo: 400));
+        var viewModel = CreateViewModel(ReswLocalization.For());
 
-        var viewModel = CreateViewModel(EnglishResources.Create());
+        await viewModel.LoadAsync();
 
-        await viewModel.LoadVoiceProfileCommand.ExecuteAsync(null);
-
-        viewModel.VoiceProfile.Should().NotBeNull();
-        viewModel.VoiceProfile!.SampleCount.Should().Be(0);
-        viewModel.VoiceProfile.AvgSentenceLength.Should().Be(0);
-        viewModel.VoiceProfile.FormalityLabel.Should().Be("Not enough data");
+        viewModel.Topics.Select(topic => topic.Topic).Should().Equal(RemoteWork, "Monoliths are fine");
+        viewModel.Topics[0].Recorded.Should().Be("Recorded 3d ago");
+        viewModel.TopicCount.Should().Be(2);
+        viewModel.AsksForATopic.Should().BeTrue();
+        viewModel.HasNoTopics.Should().BeFalse();
+        viewModel.Answer.Should().BeNull();
     }
 
-    // --- Relevant insights ---
-    // PastSelfResult raises no change notifications, and the insights were written onto the
-    // result after it had been published, so the insights section never appeared.
-
     [Fact]
-    public async Task GetRelevantInsightsAsync_AfterASearch_PublishesAResultThatCarriesTheInsights()
+    public async Task Load_WithNothingRecorded_SaysSo_ButNotBeforeItKnows()
     {
-        _temporalIdentity
-            .Setup(service => service.GetPastSelfAsync("remote work", It.IsAny<DateTime?>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new AgentX.Core.Services.TemporalIdentity.Models.PastSelfResponse
-            {
-                Topic = "remote work",
-                Stance = "in favour",
-                EvidenceExcerpts = [],
-                RelatedConversations = [],
-                RelatedDocuments = []
-            });
-        SetupInsights("Async standups beat meetings");
+        SetUpTopics();
         var viewModel = CreateViewModel();
-        viewModel.SearchQuery = "remote work";
-        await viewModel.SearchPastSelfCommand.ExecuteAsync(null);
-        var searchResult = viewModel.CurrentResult;
+        viewModel.HasNoTopics.Should().BeFalse("nothing has been read yet");
 
-        PastSelfResult? published = null;
-        viewModel.PropertyChanged += (_, e) =>
-        {
-            if (e.PropertyName == nameof(PastSelfViewModel.CurrentResult))
-            {
-                published = viewModel.CurrentResult;
-            }
-        };
+        await viewModel.LoadAsync();
 
-        await viewModel.GetRelevantInsightsCommand.ExecuteAsync(null);
-
-        published.Should().NotBeNull().And.NotBeSameAs(searchResult);
-        published!.RelevantInsights.Should().ContainSingle(insight => insight.Insight == "Async standups beat meetings");
-        published.Stance.Should().Be("in favour", "the search result is kept and extended");
+        viewModel.HasNoTopics.Should().BeTrue();
+        viewModel.AsksForATopic.Should().BeFalse("there is none to pick");
     }
 
     [Fact]
-    public async Task GetRelevantInsightsAsync_WithoutAResult_PublishesTheInsights()
+    public async Task Load_WhenTheTopicsCannotBeRead_SaysWhatToDo_AndDoesNotClaimThereAreNone()
     {
-        SetupInsights("Async standups beat meetings");
-        var viewModel = CreateViewModel();
-        viewModel.SearchQuery = "remote work";
-
-        await viewModel.GetRelevantInsightsCommand.ExecuteAsync(null);
-
-        viewModel.CurrentResult!.RelevantInsights.Should().ContainSingle();
-    }
-
-    // --- Time ranges ---
-
-    [Theory]
-    [InlineData(0.5, "today")]
-    [InlineData(7, "about a week ago")]
-    [InlineData(21, "about 3 weeks ago")]
-    [InlineData(30, "about a month ago")]
-    [InlineData(120, "about 4 months ago")]
-    [InlineData(365, "about a year ago")]
-    [InlineData(1100, "about 3 years ago")]
-    public void FormatTimeAgo_DescribesTheRangeInWords(double daysAgo, string expected)
-    {
-        var now = new DateTime(2026, 9, 26, 12, 0, 0, DateTimeKind.Utc);
-
-        PastSelfViewModel.FormatTimeAgo(EnglishResources.Create(), now.AddDays(-daysAgo), now).Should().Be(expected);
-    }
-
-    [Fact]
-    public async Task SearchPastSelfAsync_ForAllTime_ReadsAsASentence()
-    {
-        _temporalIdentity
-            .Setup(service => service.GetPastSelfAsync("remote work", null, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new AgentX.Core.Services.TemporalIdentity.Models.PastSelfResponse
-            {
-                Topic = "remote work",
-                EvidenceExcerpts = [],
-                RelatedConversations = [],
-                RelatedDocuments = []
-            });
-        var viewModel = CreateViewModel(EnglishResources.Create());
-        viewModel.SearchQuery = "remote work";
-        viewModel.SelectedTimeRange = 0;
-
-        await viewModel.SearchPastSelfCommand.ExecuteAsync(null);
-
-        viewModel.CurrentResult!.Message.Should().Be("Here's what you thought about remote work.");
-    }
-
-    [Fact]
-    public void SelectedTimeRange_StartsOnThePastMonth_TheChoiceThePageShows()
-    {
-        // The page used to force this back to the past month on every visit while its radio
-        // buttons kept showing the operator's last choice.
-        CreateViewModel().SelectedTimeRange.Should().Be(2);
-    }
-
-    private void SetUpLookup(PastSelfResponse? response) =>
-        _temporalIdentity
-            .Setup(service => service.GetPastSelfAsync(It.IsAny<string>(), It.IsAny<DateTime?>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(response);
-
-    private void SetUpActiveTopics(params ActiveTopic[] topics) =>
-        _temporalIdentity
-            .Setup(service => service.GetActiveTopicDetailsAsync(30, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(topics.ToList());
-
-    private void SetupInsights(string insight) =>
-        _temporalIdentity
-            .Setup(service => service.GetRelevantInsightsAsync(It.IsAny<string[]>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(
-            [
-                new AgentX.Core.Services.TemporalIdentity.Models.ResurfacedInsight
-                {
-                    Insight = insight,
-                    RelatedTopics = ["remote work", "team rituals", "third topic"]
-                }
-            ]);
-
-    [Theory]
-    [InlineData(0.1, "Casual")]
-    [InlineData(0.5, "Balanced")]
-    [InlineData(0.9, "Formal")]
-    public async Task LoadVoiceProfileAsync_WithSamples_DescribesTheMeasuredStyle(double formality, string expected)
-    {
-        _temporalIdentity
-            .Setup(service => service.GetVoiceProfileAsync(It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new VoiceProfileEntity { SampleCount = 40, FormalityScore = formality });
-        var viewModel = CreateViewModel(EnglishResources.Create());
-
-        await viewModel.LoadVoiceProfileCommand.ExecuteAsync(null);
-
-        viewModel.VoiceProfile!.FormalityLabel.Should().Be(expected);
-    }
-
-    [Fact]
-    public async Task LoadVoiceProfileAsync_ShowsTheSentenceLengthToOneDecimal()
-    {
-        // The bound double printed in full, such as 14.100000000000001.
-        _temporalIdentity
-            .Setup(service => service.GetVoiceProfileAsync(It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new VoiceProfileEntity { SampleCount = 3, AvgSentenceLength = (15 * 0.9) + (6 * 0.1) });
-        var viewModel = CreateViewModel(EnglishResources.Create());
-
-        await viewModel.LoadVoiceProfileCommand.ExecuteAsync(null);
-
-        viewModel.VoiceProfile!.AvgSentenceLengthText.Should().Be(14.1.ToString("0.#", System.Globalization.CultureInfo.CurrentCulture));
-    }
-
-    // --- Messages in the user's language ---
-    // The page's messages, the style labels and the insight reasons were English literals in the
-    // view model and in Core; they are resources now.
-
-    [Fact]
-    public async Task PageMessages_AreReadFromTheResources()
-    {
-        _temporalIdentity
-            .Setup(service => service.GetPastSelfAsync(It.IsAny<string>(), It.IsAny<DateTime?>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync((PastSelfResponse?)null);
-        _temporalIdentity
-            .Setup(service => service.GetBeliefEvolutionAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new TemporalBeliefEntity
-            {
-                Topic = "Remote work",
-                HasEvolved = true,
-                FirstDetectedAt = new DateTime(2026, 1, 5, 0, 0, 0, DateTimeKind.Utc),
-            });
-        SetUpActiveTopics(
-            new ActiveTopic("Remote work", DateTime.UtcNow.AddDays(-9), DateTime.UtcNow.AddDays(-2)),
-            new ActiveTopic("Async standups", DateTime.UtcNow.AddDays(-1), DateTime.UtcNow.AddDays(-1)));
-        _temporalIdentity
-            .Setup(service => service.GetVoiceProfileAsync(It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new VoiceProfileEntity { SampleCount = 40, FormalityScore = 0.9 });
-        SetupInsights("Async standups beat meetings");
-        var viewModel = CreateViewModel();
-        viewModel.SearchQuery = "remote work";
-
-        await viewModel.SearchPastSelfCommand.ExecuteAsync(null);
-        viewModel.CurrentResult!.Message.Should().Be("PastSelf_NoRecords: remote work");
-
-        await viewModel.ShowBeliefEvolutionCommand.ExecuteAsync(null);
-        viewModel.CurrentResult!.Message.Should().StartWith("PastSelf_BeliefEvolved: Remote work | ");
-
-        await viewModel.GetRelevantInsightsCommand.ExecuteAsync(null);
-        viewModel.CurrentResult!.RelevantInsights!.Single().RelevanceReason
-            .Should().Be("PastSelf_InsightRelatedTo: remote work, team rituals", "the first two topics are named");
-
-        await viewModel.GetActiveTopicsCommand.ExecuteAsync(null);
-        viewModel.ActiveTopicsStatus.Should().Be("PastSelf_ActiveTopicsFound: 2");
-        viewModel.ActiveTopics[1].Recorded.Should().StartWith("PastSelf_TopicRecorded: ");
-
-        await viewModel.LoadVoiceProfileCommand.ExecuteAsync(null);
-        viewModel.VoiceProfile!.FormalityLabel.Should().Be("PastSelf_StyleFormal");
-    }
-
-    [Fact]
-    public async Task SearchPastSelfAsync_ForAPastPeriod_SaysWhenInEnglishToo()
-    {
-        _temporalIdentity
-            .Setup(service => service.GetPastSelfAsync("remote work", It.IsAny<DateTime?>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new PastSelfResponse
-            {
-                Topic = "Remote work",
-                EvidenceExcerpts = [],
-                RelatedConversations = [],
-                RelatedDocuments = []
-            });
-        var viewModel = CreateViewModel(EnglishResources.Create());
-        viewModel.SearchQuery = "remote work";
-        viewModel.SelectedTimeRange = 1;
-
-        await viewModel.SearchPastSelfCommand.ExecuteAsync(null);
-
-        viewModel.CurrentResult!.Message.Should().Be("Here's what you thought about Remote work about a week ago.");
-    }
-
-    [Fact]
-    public async Task SearchPastSelfAsync_Failing_ReportsTheErrorFromTheResources()
-    {
-        _temporalIdentity
-            .Setup(service => service.GetPastSelfAsync(It.IsAny<string>(), It.IsAny<DateTime?>(), It.IsAny<CancellationToken>()))
+        _temporalIdentity.Setup(service => service.GetRecordedTopicsAsync(It.IsAny<CancellationToken>()))
             .ThrowsAsync(new InvalidOperationException("database is locked"));
-        var viewModel = CreateViewModel(EnglishResources.Create());
-        viewModel.SearchQuery = "remote work";
+        var viewModel = CreateViewModel(ReswLocalization.For());
 
-        await viewModel.SearchPastSelfCommand.ExecuteAsync(null);
+        await viewModel.LoadAsync();
 
-        viewModel.ErrorMessage.Should().Be("Could not search Past Self: database is locked");
+        viewModel.TopicsError.Should().Be("The recorded topics could not be read. Open the page again to retry.");
+        viewModel.HasNoTopics.Should().BeFalse();
     }
 
-    // --- Belief evolution ---
-
     [Fact]
-    public async Task ShowBeliefEvolutionAsync_ShowsTheRecordedConfidence()
+    public async Task TopicFilter_ListsTheTopicsThatContainTheWords_AndKeepsTheOpenTopic()
     {
-        // The result carried no confidence, so the page's Confidence bar read 0 for every belief.
-        _temporalIdentity
-            .Setup(service => service.GetBeliefEvolutionAsync("remote work", It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new TemporalBeliefEntity
-            {
-                Topic = "remote work",
-                CurrentStance = "in favour",
-                ConfidenceLevel = 0.8,
-                FirstDetectedAt = new DateTime(2026, 1, 5, 0, 0, 0, DateTimeKind.Utc),
-            });
+        SetUpTopics(Recorded(RemoteWork), Recorded("Monoliths are fine"));
+        SetUpLookup(Stance(RemoteWork, "I think that remote work is better for focus"));
         var viewModel = CreateViewModel();
-        viewModel.SearchQuery = "remote work";
+        await viewModel.LoadAsync();
+        viewModel.SelectedTopic = viewModel.Topics[0];
 
-        await viewModel.ShowBeliefEvolutionCommand.ExecuteAsync(null);
+        viewModel.TopicFilter = " mono ";
 
-        viewModel.CurrentResult!.Confidence.Should().Be(0.8);
+        viewModel.Topics.Should().ContainSingle(topic => topic.Topic == "Monoliths are fine");
+        viewModel.SelectedTopic.Should().BeNull("its row is not listed");
+        viewModel.OpenTopic!.Topic.Should().Be(RemoteWork, "narrowing the list does not close what is being read");
+        viewModel.Answer.Should().NotBeNull();
+
+        viewModel.TopicFilter = "zebra";
+        viewModel.HasNoMatch.Should().BeTrue();
+
+        viewModel.TopicFilter = string.Empty;
+        viewModel.SelectedTopic!.Topic.Should().Be(RemoteWork);
+        viewModel.HasNoMatch.Should().BeFalse();
     }
 
     [Fact]
-    public async Task ShowBeliefEvolutionAsync_ForAChangedView_ShowsTheEarlierViewAndTodaysSinceWhen()
+    public async Task Load_Again_KeepsTheOpenTopic()
     {
-        // The result carried only today's stance, so the earlier view never appeared.
-        var changedAt = new DateTime(2026, 8, 3, 10, 0, 0, DateTimeKind.Utc);
-        _temporalIdentity
-            .Setup(service => service.GetBeliefEvolutionAsync("monoliths", It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new TemporalBeliefEntity
-            {
-                Topic = "Monoliths",
-                PreviousStance = "I think that monoliths never scale",
-                CurrentStance = "Monoliths are fine at small scale",
-                HasEvolved = true,
-                StanceChangedAt = changedAt,
-                ConfidenceLevel = 0.7,
-                FirstDetectedAt = new DateTime(2026, 1, 5, 0, 0, 0, DateTimeKind.Utc),
-            });
-        var viewModel = CreateViewModel(EnglishResources.Create());
-        viewModel.SearchQuery = "monoliths";
+        SetUpTopics(Recorded(RemoteWork), Recorded("Monoliths are fine"));
+        SetUpLookup(Stance(RemoteWork, "I think that remote work is better for focus"));
+        var viewModel = CreateViewModel();
+        await viewModel.LoadAsync();
+        viewModel.SelectedTopic = viewModel.Topics[0];
 
-        await viewModel.ShowBeliefEvolutionCommand.ExecuteAsync(null);
+        await viewModel.LoadAsync();
 
-        var result = viewModel.CurrentResult!;
-        result.Stance.Should().Be("I think that monoliths never scale", "the earlier view leads");
-        result.ShowsEvolution.Should().BeTrue();
-        result.CurrentStance.Should().Be("Monoliths are fine at small scale");
-        result.CurrentStanceLabel.Should().Be(
-            "Your view since " + changedAt.ToLocalTime().ToString("d", CultureInfo.CurrentCulture));
+        viewModel.SelectedTopic!.Topic.Should().Be(RemoteWork);
+        viewModel.OpenTopic!.Topic.Should().Be(RemoteWork);
     }
 
-    // --- A view that changed after the chosen time ---
-    // The page's "Your view has evolved" badge was hard-coded Collapsed, and today's stance and
-    // when it changed, which the lookup returns, were never shown.
+    // --- The view held at a chosen time ---
 
     [Fact]
-    public async Task SearchPastSelfAsync_WhenTheViewChangedAfterTheChosenTime_ShowsTodaysViewAndSinceWhen()
+    public async Task PickingATopic_ShowsTheFirstViewRecorded()
+    {
+        SetUpTopics(Recorded(RemoteWork, daysAgo: 3));
+        SetUpLookup(new PastSelfResponse
+        {
+            Topic = RemoteWork,
+            Stance = "I think that remote work is better for focus",
+            Confidence = 0.8,
+            EvidenceExcerpts = ["I think that remote work is better for focus, mostly."],
+            RelatedConversations = ["Office days"],
+            RelatedDocuments = [],
+        });
+        var viewModel = CreateViewModel();
+        await viewModel.LoadAsync();
+
+        viewModel.SelectedTopic = viewModel.Topics[0];
+
+        viewModel.AsksForATopic.Should().BeFalse();
+        var answer = viewModel.Answer!;
+        answer.Stance.Should().Be("I think that remote work is better for focus");
+        answer.Confidence.Should().Be(0.8.ToString("P0", CultureInfo.CurrentCulture));
+        answer.HasEvidence.Should().BeTrue();
+        answer.HasConversations.Should().BeTrue();
+        answer.HasDocuments.Should().BeFalse();
+        answer.HasChanged.Should().BeFalse("the view has not changed since");
+        _temporalIdentity.Verify(service => service.GetPastSelfAsync(RemoteWork, null, It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Theory]
+    [InlineData(PastMoment.WeekAgo, 7)]
+    [InlineData(PastMoment.MonthAgo, 30)]
+    [InlineData(PastMoment.YearAgo, 365)]
+    public async Task ChoosingAnotherTime_LooksTheOpenTopicUpAgain(PastMoment moment, int days)
+    {
+        SetUpTopics(Recorded(RemoteWork));
+        var asked = SetUpLookup(Stance(RemoteWork, "in favour"));
+        var viewModel = CreateViewModel();
+        await viewModel.LoadAsync();
+        viewModel.SelectedTopic = viewModel.Topics[0];
+
+        viewModel.Moment = moment;
+
+        asked.Should().HaveCount(2);
+        asked[1].Should().BeCloseTo(DateTime.UtcNow.AddDays(-days), TimeSpan.FromDays(2));
+    }
+
+    [Fact]
+    public async Task ADate_CountsToTheEndOfThatDay()
+    {
+        SetUpTopics(Recorded(RemoteWork));
+        var asked = SetUpLookup(Stance(RemoteWork, "in favour"));
+        var viewModel = CreateViewModel();
+        await viewModel.LoadAsync();
+        viewModel.SelectedTopic = viewModel.Topics[0];
+
+        viewModel.MomentDate = new DateTimeOffset(new DateTime(2026, 3, 1, 9, 0, 0, DateTimeKind.Local));
+        asked.Should().HaveCount(1, "the date counts only once it is asked for");
+        viewModel.Moment = PastMoment.OnDate;
+
+        asked[1]!.Value.ToLocalTime().Should().BeCloseTo(new DateTime(2026, 3, 1, 23, 59, 59), TimeSpan.FromSeconds(1));
+    }
+
+    [Fact]
+    public async Task AViewThatChangedLater_ShowsTodaysViewAndSinceWhen()
     {
         var changedAt = new DateTime(2026, 9, 12, 15, 30, 0, DateTimeKind.Utc);
+        SetUpTopics(Recorded("Monoliths"));
         SetUpLookup(new PastSelfResponse
         {
             Topic = "Monoliths",
@@ -366,137 +208,165 @@ public sealed class PastSelfViewModelTests
             StanceChangedAt = changedAt,
             EvidenceExcerpts = [],
             RelatedConversations = [],
-            RelatedDocuments = []
+            RelatedDocuments = [],
         });
-        var viewModel = CreateViewModel(EnglishResources.Create());
-        viewModel.SearchQuery = "monoliths";
+        var viewModel = CreateViewModel(ReswLocalization.For());
+        await viewModel.LoadAsync();
 
-        await viewModel.SearchPastSelfCommand.ExecuteAsync(null);
+        viewModel.SelectedTopic = viewModel.Topics[0];
 
-        var result = viewModel.CurrentResult!;
-        result.HasStance.Should().BeTrue();
-        result.Stance.Should().Be("I think that monoliths never scale", "the stance held then leads");
-        result.ShowsEvolution.Should().BeTrue();
-        result.CurrentStance.Should().Be("Monoliths are fine at small scale");
-        result.CurrentStanceLabel.Should().Be(
+        var answer = viewModel.Answer!;
+        answer.Stance.Should().Be("I think that monoliths never scale", "the view held then leads");
+        answer.HasChanged.Should().BeTrue();
+        answer.CurrentStance.Should().Be("Monoliths are fine at small scale");
+        answer.CurrentStanceLabel.Should().Be(
             "Your view since " + changedAt.ToLocalTime().ToString("d", CultureInfo.CurrentCulture));
     }
 
     [Fact]
-    public async Task SearchPastSelfAsync_WhenTheViewHasNotChangedSince_ShowsNoEvolution()
+    public async Task ATimeBeforeTheFirstView_SaysSinceWhenThereIsOne()
     {
-        SetUpLookup(new PastSelfResponse
-        {
-            Topic = "Monoliths",
-            Stance = "Monoliths are fine at small scale",
-            EvidenceExcerpts = [],
-            RelatedConversations = [],
-            RelatedDocuments = []
-        });
-        var viewModel = CreateViewModel(EnglishResources.Create());
-        viewModel.SearchQuery = "monoliths";
-
-        await viewModel.SearchPastSelfCommand.ExecuteAsync(null);
-
-        viewModel.CurrentResult!.ShowsEvolution.Should().BeFalse();
-        viewModel.CurrentResult.CurrentStanceLabel.Should().BeEmpty();
-        viewModel.CurrentResult.HasStance.Should().BeTrue();
-    }
-
-    [Fact]
-    public async Task SearchPastSelfAsync_WithNothingRecorded_ShowsTheMessageWithoutAStanceOrConfidence()
-    {
-        // The page showed an empty stance, a Confidence bar at 0 and empty related lists under
-        // "No records found".
+        var topic = Recorded(RemoteWork, daysAgo: 3);
+        SetUpTopics(topic);
         SetUpLookup(null);
-        var viewModel = CreateViewModel(EnglishResources.Create());
-        viewModel.SearchQuery = "monoliths";
+        var viewModel = CreateViewModel(ReswLocalization.For());
+        await viewModel.LoadAsync();
+        viewModel.Moment = PastMoment.YearAgo;
 
-        await viewModel.SearchPastSelfCommand.ExecuteAsync(null);
+        viewModel.SelectedTopic = viewModel.Topics[0];
 
-        var result = viewModel.CurrentResult!;
-        result.Message.Should().Be("No records found about \"monoliths\" from the selected time period.");
-        result.HasStance.Should().BeFalse();
-        result.ShowsEvolution.Should().BeFalse();
-        result.HasRelatedItems.Should().BeFalse();
+        viewModel.Answer.Should().BeNull();
+        viewModel.NothingThen.Should().Be(
+            "Nothing was recorded on this topic by then. Your first view is from "
+            + topic.FirstRecordedAt.ToLocalTime().ToString("d", CultureInfo.CurrentCulture) + ".");
     }
 
     [Fact]
-    public async Task SearchPastSelfAsync_WithRelatedItems_ListsThem()
+    public async Task ALookupThatFails_SaysWhatToDo_AndShowsNoView()
     {
-        SetUpLookup(new PastSelfResponse
-        {
-            Topic = "Monoliths",
-            Stance = "Monoliths are fine at small scale",
-            EvidenceExcerpts = [],
-            RelatedConversations = [],
-            RelatedDocuments = ["monoliths.pdf"]
-        });
+        SetUpTopics(Recorded(RemoteWork));
+        _temporalIdentity
+            .Setup(service => service.GetPastSelfAsync(It.IsAny<string>(), It.IsAny<DateTime?>(), It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new InvalidOperationException("database is locked"));
+        var viewModel = CreateViewModel(ReswLocalization.For());
+        await viewModel.LoadAsync();
+
+        viewModel.SelectedTopic = viewModel.Topics[0];
+
+        viewModel.LookUpError.Should().Be("This view could not be read. Pick the topic again to retry.");
+        viewModel.Answer.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task ASlowEarlierLookup_NeverReplacesALaterOne()
+    {
+        SetUpTopics(Recorded(RemoteWork), Recorded("Monoliths"));
+        var slow = new TaskCompletionSource<PastSelfResponse?>();
+        _temporalIdentity
+            .Setup(service => service.GetPastSelfAsync(RemoteWork, It.IsAny<DateTime?>(), It.IsAny<CancellationToken>()))
+            .Returns(slow.Task);
+        _temporalIdentity
+            .Setup(service => service.GetPastSelfAsync("Monoliths", It.IsAny<DateTime?>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Stance("Monoliths", "the later answer"));
         var viewModel = CreateViewModel();
-        viewModel.SearchQuery = "monoliths";
+        await viewModel.LoadAsync();
 
-        await viewModel.SearchPastSelfCommand.ExecuteAsync(null);
+        viewModel.SelectedTopic = viewModel.Topics[0];
+        viewModel.SelectedTopic = viewModel.Topics[1];
+        slow.SetResult(Stance(RemoteWork, "the earlier answer"));
 
-        viewModel.CurrentResult!.HasRelatedItems.Should().BeTrue();
-    }
-
-    // --- Active topics ---
-    // Get Active Topics published its topics as a belief result called "Active Topics", so the
-    // page showed an empty stance and a Confidence bar at 0 for something that is not a belief.
-
-    [Fact]
-    public async Task GetActiveTopicsAsync_ListsTheTopicsAsRecordedWithWhen_AndPublishesNoBeliefResult()
-    {
-        var now = DateTime.UtcNow;
-        SetUpActiveTopics(
-            new ActiveTopic("Remote work is better for focus", now.AddDays(-20).AddMinutes(-1), now.AddDays(-3).AddMinutes(-1)),
-            new ActiveTopic("Ai safety matters", now.AddHours(-5).AddMinutes(-1), now.AddHours(-5).AddMinutes(-1)));
-        var viewModel = CreateViewModel(EnglishResources.Create());
-
-        await viewModel.GetActiveTopicsCommand.ExecuteAsync(null);
-
-        viewModel.CurrentResult.Should().BeNull("a topic list has no stance and no confidence");
-        viewModel.ActiveTopicsStatus.Should().Be("Topics explored recently: 2");
-        viewModel.ActiveTopics.Select(topic => topic.Topic)
-            .Should().Equal(["Remote work is better for focus", "Ai safety matters"], "the recorded wording is what a search finds");
-        viewModel.ActiveTopics[0].Recorded.Should().Be("First recorded 20d ago; last recorded 3d ago");
-        viewModel.ActiveTopics[1].Recorded.Should().Be("Recorded 5h ago", "one time when both read the same");
+        viewModel.Answer!.Stance.Should().Be("the later answer");
     }
 
     [Fact]
-    public async Task GetActiveTopicsAsync_AfterASearch_LeavesTheSearchResultAsItWas()
+    public async Task PickingATopic_ShowsTheInsightsSavedOnIt()
     {
-        SetUpLookup(new PastSelfResponse
-        {
-            Topic = "Monoliths",
-            Stance = "Monoliths are fine at small scale",
-            EvidenceExcerpts = [],
-            RelatedConversations = [],
-            RelatedDocuments = []
-        });
-        SetUpActiveTopics(new ActiveTopic("Monoliths", DateTime.UtcNow.AddDays(-2), DateTime.UtcNow.AddDays(-1)));
+        SetUpTopics(Recorded(RemoteWork));
+        SetUpLookup(Stance(RemoteWork, "in favour"));
+        _temporalIdentity
+            .Setup(service => service.GetInsightsOnTopicAsync(RemoteWork, It.IsAny<CancellationToken>()))
+            .ReturnsAsync([new ResurfacedInsight { Insight = "Remote days protect focus", OriginalDate = DateTime.UtcNow.AddDays(-2).AddMinutes(-1) }]);
         var viewModel = CreateViewModel();
-        viewModel.SearchQuery = "monoliths";
-        await viewModel.SearchPastSelfCommand.ExecuteAsync(null);
-        var searchResult = viewModel.CurrentResult;
+        await viewModel.LoadAsync();
 
-        await viewModel.GetActiveTopicsCommand.ExecuteAsync(null);
+        viewModel.SelectedTopic = viewModel.Topics[0];
 
-        viewModel.CurrentResult.Should().BeSameAs(searchResult);
-        viewModel.ActiveTopics.Should().ContainSingle(topic => topic.Topic == "Monoliths");
+        viewModel.Insights.Should().Equal(new InsightItem("Remote days protect focus", "2d ago"));
+    }
+
+    // --- The writing style ---
+    // With no captured samples the panel used to show an invented 15-word average and a
+    // "Balanced" style, which reads as a measurement of the user's writing.
+
+    [Fact]
+    public async Task Load_WithoutAMeasuredStyle_SaysSoAndShowsNoFigures()
+    {
+        SetUpTopics();
+        var viewModel = CreateViewModel();
+
+        await viewModel.LoadAsync();
+
+        viewModel.VoiceProfile.Should().BeNull();
+        viewModel.VoiceNote.Should().Be("PastSelf_NoStyleYet");
+    }
+
+    [Theory]
+    [InlineData(0.1, "Casual")]
+    [InlineData(0.5, "Balanced")]
+    [InlineData(0.9, "Formal")]
+    public async Task Load_ShowsTheMeasuredStyle(double formality, string expected)
+    {
+        SetUpTopics();
+        _temporalIdentity
+            .Setup(service => service.GetVoiceProfileAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new VoiceProfileEntity { SampleCount = 40, AvgSentenceLength = (15 * 0.9) + (6 * 0.1), FormalityScore = formality });
+        var viewModel = CreateViewModel(ReswLocalization.For());
+
+        await viewModel.LoadAsync();
+
+        // The bound double printed in full, such as 14.100000000000001.
+        viewModel.VoiceProfile.Should().Be(
+            new VoiceProfileDisplay("40", 14.1.ToString("0.#", CultureInfo.CurrentCulture), expected));
+        viewModel.VoiceNote.Should().BeEmpty();
     }
 
     [Fact]
-    public async Task GetActiveTopicsAsync_WithNone_SaysSoInTheTopicsPanel()
+    public async Task Load_WhenTheStyleCannotBeRead_SaysSo_AndDoesNotClaimThereIsNone()
     {
-        SetUpActiveTopics();
-        var viewModel = CreateViewModel(EnglishResources.Create());
+        SetUpTopics();
+        _temporalIdentity
+            .Setup(service => service.GetVoiceProfileAsync(It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new InvalidOperationException("database is locked"));
+        var viewModel = CreateViewModel();
 
-        await viewModel.GetActiveTopicsCommand.ExecuteAsync(null);
+        await viewModel.LoadAsync();
 
-        viewModel.ActiveTopics.Should().BeEmpty();
-        viewModel.ActiveTopicsStatus.Should().Be("No active topics detected in the past 30 days.");
-        viewModel.CurrentResult.Should().BeNull();
+        viewModel.VoiceNote.Should().Be("PastSelf_VoiceProfileFailed");
+    }
+
+    private static RecordedTopic Recorded(string topic, int daysAgo = 1) =>
+        new(topic, DateTime.UtcNow.AddDays(-daysAgo - 5), DateTime.UtcNow.AddDays(-daysAgo).AddMinutes(-1));
+
+    private void SetUpTopics(params RecordedTopic[] topics)
+    {
+        _temporalIdentity.Setup(service => service.GetRecordedTopicsAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync(topics.ToList());
+        _temporalIdentity.Setup(service => service.GetInsightsOnTopicAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync([]);
+    }
+
+    /// <summary>Answers every look-up with <paramref name="response"/> and collects the times asked for.</summary>
+    private List<DateTime?> SetUpLookup(PastSelfResponse? response)
+    {
+        var asked = new List<DateTime?>();
+        _temporalIdentity
+            .Setup(service => service.GetPastSelfAsync(It.IsAny<string>(), It.IsAny<DateTime?>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((string _, DateTime? at, CancellationToken _) =>
+            {
+                asked.Add(at);
+                return response;
+            });
+        return asked;
     }
 
     // --- Draft as Me ---
@@ -515,35 +385,36 @@ public sealed class PastSelfViewModelTests
         await viewModel.GenerateDraftAsMeCommand.ExecuteAsync(null);
 
         viewModel.DraftContent.Should().Be("Hi Dana, two remote days would help me focus.");
-        viewModel.DraftErrorMessage.Should().BeNull();
+        viewModel.DraftErrorMessage.Should().BeEmpty();
         viewModel.DraftStatus.Should().BeEmpty();
         viewModel.IsGeneratingDraft.Should().BeFalse();
         viewModel.DraftBasis.Should().Contain("PastSelf_DraftBasisModel: llama3.2 (Ollama)")
             .And.Contain("PastSelf_DraftBasisVoice")
             .And.Contain("PastSelf_DraftBasisViews: ")
             .And.Contain(RemoteWork);
-        viewModel.VoiceProfile!.SampleCount.Should().Be(24);
+        viewModel.VoiceProfile!.Messages.Should().Be("24");
     }
 
     [Fact]
-    public async Task GenerateDraftAsMe_FollowsTheViewsHeldAtTheTimePeriodChosenAbove()
+    public async Task GenerateDraftAsMe_FollowsTheViewsHeldAtTheTimeChosenForTheDraft()
     {
-        var chosen = new DateTime(2026, 3, 1, 12, 0, 0, DateTimeKind.Utc);
+        // The draft used to follow the time chosen for the search above it.
         SetUpRecords(Profile(samples: 24), topics: [RemoteWork]);
+        var monthAgo = DateTime.UtcNow.AddMonths(-1);
         _temporalIdentity
             .Setup(service => service.GetPastSelfAsync(RemoteWork, It.IsAny<DateTime?>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((string topic, DateTime? at, CancellationToken _) =>
-                Stance(topic, at == chosen ? "I think that remote work is lonely" : "a view from another time"));
+                Stance(topic, at < monthAgo.AddDays(1) ? "I think that remote work is lonely" : "a view from another time"));
         SetUpProvider(_ => Pieces("Draft."));
         var viewModel = CreateViewModel();
-        viewModel.SelectedTimeRange = 4;
-        viewModel.SelectedDate = chosen;
+        viewModel.Moment = PastMoment.YearAgo;
+        viewModel.DraftMoment = 2;
         viewModel.DraftContext = "Reply to the remote work survey";
 
         await viewModel.GenerateDraftAsMeCommand.ExecuteAsync(null);
 
         _instructions.Should().Contain("\"I think that remote work is lonely\"")
-            .And.Contain("BY 2026-03-01")
+            .And.Contain("BY " + monthAgo.ToLocalTime().ToString("yyyy-MM-dd", CultureInfo.InvariantCulture))
             .And.NotContain("a view from another time");
     }
 
@@ -560,8 +431,8 @@ public sealed class PastSelfViewModelTests
         viewModel.DraftContent.Should().Be("Thanks, everyone.");
         _instructions.Should().Contain("No writing samples from them have been measured yet");
         viewModel.DraftBasis.Should().Contain("PastSelf_DraftBasisNoVoice").And.Contain("PastSelf_DraftBasisNoViews");
-        viewModel.VoiceProfile!.SampleCount.Should().Be(0);
-        viewModel.VoiceProfile.FormalityLabel.Should().Be("PastSelf_StyleNotEnoughData");
+        viewModel.VoiceProfile.Should().BeNull("nothing was measured");
+        viewModel.VoiceNote.Should().Be("PastSelf_NoStyleYet");
     }
 
     [Theory]
@@ -604,7 +475,7 @@ public sealed class PastSelfViewModelTests
         await viewModel.GenerateDraftAsMeCommand.ExecuteAsync(null);
 
         viewModel.DraftContent.Should().BeEmpty("a half-written draft is not kept");
-        viewModel.DraftErrorMessage.Should().Be("PastSelf_DraftFailed: Connection refused");
+        viewModel.DraftErrorMessage.Should().Be("PastSelf_DraftFailed", "the reason goes to the log");
         viewModel.DraftBasis.Should().BeEmpty();
         viewModel.IsGeneratingDraft.Should().BeFalse();
     }
@@ -623,35 +494,19 @@ public sealed class PastSelfViewModelTests
         viewModel.DraftErrorMessage.Should().Be("PastSelf_DraftEmpty");
     }
 
-    [Fact]
-    public async Task GenerateDraftAsMe_WithoutContext_AsksForItAndWritesNoDraft()
+    [Theory]
+    [InlineData("", false)]
+    [InlineData("   ", false)]
+    [InlineData("A greeting", true)]
+    public void GenerateDraft_WaitsForSomethingToWrite(string context, bool enabled)
     {
+        // The key was live with an empty field and answered with an error; before that, the
+        // request for a text was shown, and copied, as the draft.
         var viewModel = CreateViewModel();
-        viewModel.DraftContext = "   ";
 
-        await viewModel.GenerateDraftAsMeCommand.ExecuteAsync(null);
+        viewModel.DraftContext = context;
 
-        viewModel.DraftErrorMessage.Should().Be("PastSelf_DraftNeedsContext");
-        viewModel.DraftContent.Should().BeEmpty("the request for context used to be shown, and copied, as the draft");
-        _ai.Invocations.Should().BeEmpty();
-    }
-
-    [Fact]
-    public async Task GenerateDraftAsMe_WithoutContext_LeavesThePreviousDraftAsItWas()
-    {
-        SetUpRecords(Profile(samples: 24), topics: []);
-        SetUpProvider(_ => Pieces("First draft."));
-        var viewModel = CreateViewModel();
-        viewModel.DraftContext = "A greeting";
-        await viewModel.GenerateDraftAsMeCommand.ExecuteAsync(null);
-        var basis = viewModel.DraftBasis;
-
-        viewModel.DraftContext = string.Empty;
-        await viewModel.GenerateDraftAsMeCommand.ExecuteAsync(null);
-
-        viewModel.DraftErrorMessage.Should().Be("PastSelf_DraftNeedsContext");
-        viewModel.DraftContent.Should().Be("First draft.");
-        viewModel.DraftBasis.Should().Be(basis).And.NotBeEmpty();
+        viewModel.GenerateDraftAsMeCommand.CanExecute(null).Should().Be(enabled);
     }
 
     [Fact]
@@ -673,7 +528,7 @@ public sealed class PastSelfViewModelTests
 
         viewModel.DraftContent.Should().BeEmpty();
         viewModel.DraftStatus.Should().Be("PastSelf_DraftCancelled");
-        viewModel.DraftErrorMessage.Should().BeNull();
+        viewModel.DraftErrorMessage.Should().BeEmpty();
         viewModel.IsGeneratingDraft.Should().BeFalse();
     }
 
@@ -702,8 +557,8 @@ public sealed class PastSelfViewModelTests
     private void SetUpRecords(VoiceProfileEntity? profile, IEnumerable<string> topics, string? stance = null)
     {
         _temporalIdentity.Setup(service => service.GetVoiceProfileAsync(It.IsAny<CancellationToken>())).ReturnsAsync(profile);
-        _temporalIdentity.Setup(service => service.GetActiveTopicsAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(topics.ToList());
+        _temporalIdentity.Setup(service => service.GetRecordedTopicsAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync(topics.Select(topic => Recorded(topic)).ToList());
         _temporalIdentity
             .Setup(service => service.GetPastSelfAsync(It.IsAny<string>(), It.IsAny<DateTime?>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((string topic, DateTime? _, CancellationToken _) => stance is null ? null : Stance(topic, stance));

@@ -65,9 +65,10 @@ than running features. They catch defects the compiler and the unit tests cannot
 button with no Click handler or Command, a `[RelayCommand]` nothing binds, a XAML resource
 key nothing defines, a keyed style nothing uses, a document processor missing from the
 composition root, an import picker offering a format no processor reads, an interactive
-control a screen reader cannot name, spacing off the 4-pixel grid, radius values outside
-the machined stops, banned palette hues, and release scripts that no longer match the app
-and the installer. They run in the full suite; to run only them:
+control a screen reader cannot name, a text that is not localized, an icon, spacing off the
+4-pixel grid, radius values outside the machined stops, banned palette hues, and release
+scripts that no longer match the app and the installer. They run in the full suite; to run
+only them:
 
 ```bash
 dotnet test tests/AgentX.Tests/AgentX.Tests.csproj -c Release -p:Platform=x64 --filter "FullyQualifiedName~AgentX.Tests.CodeQuality"
@@ -88,7 +89,7 @@ request.
 | | Locale snapshot tests | Runs `tests/LocaleAudit.Tests`: identical key sets in all six locales, no blank values, no orphan entries, the 98% floor, and the translation-mirror guard (no key in `scripts/translations/*.json` that the resw files no longer define) |
 | [`dependency-audit.yml`](.github/workflows/dependency-audit.yml) | NuGet vulnerable packages | Fails on any High or Critical advisory in `AgentX.sln` or the sample plugin (`plugins/sample-plugin/SamplePlugin.csproj`); the accepted-advisory list is empty |
 | | NuGet vulnerable packages (AgentX.Mobile) | The same scan for the Android companion, on Linux with the `maui-android` workload |
-| [`extension-ci.yml`](.github/workflows/extension-ci.yml) | Lint, typecheck, build, audit | `npm ci`, `npm run lint`, `npm run typecheck`, `npm run build` (production) and `npm audit --audit-level=high` over the whole dependency tree |
+| [`extension-ci.yml`](.github/workflows/extension-ci.yml) | Lint, typecheck, test, build, audit | `npm ci`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` (production) and `npm audit --audit-level=high` over the whole dependency tree |
 | [`android-build.yml`](.github/workflows/android-build.yml) | Build AgentX.Mobile (net8.0-android) | `dotnet build src/AgentX.Mobile/AgentX.Mobile.csproj -c Release` on Linux with the `maui-android` workload |
 
 A seventh workflow, [`release-provenance.yml`](.github/workflows/release-provenance.yml), is
@@ -151,19 +152,19 @@ cd browser-extension
 npm ci
 npm run lint
 npm run typecheck
+npm test
 npm run build
 npm audit --audit-level=high
 ```
 
 The Android companion builds with `dotnet build src/AgentX.Mobile/AgentX.Mobile.csproj -c Release`
-after `dotnet workload install maui-android`. CI builds it on Linux, where the project
-targets `net8.0-android` only; on Windows and macOS it also targets `net8.0-ios`, which needs
-the iOS workload.
+after `dotnet workload install maui-android`. It targets Android only.
 
 ## Conventions
 
 - **Read [`DESIGN.md`](DESIGN.md) before any visual change.** It is the source of truth for
-  the Command Console design system: color, type, spacing, depth, and lamp semantics.
+  the Solid State design system: materials, color, type, spacing, controls, lamps, motion and
+  wording.
   HighContrast is deliberately exempt from the hardware skin and stays bound to
   `SystemColor*` tokens.
 - **Plain ASCII in documentation and code comments.** No em dashes, no decorative glyphs.
@@ -186,10 +187,11 @@ the iOS workload.
 ## Reporting bugs
 
 Open an issue with the version shown at the bottom of the **Settings** page (for example
-`Agent-X v2.2.0`), your Windows build, and reproduction steps. The log files in
+`Agent-X v2.3.0`), your Windows build, and reproduction steps. The log files in
 `%LOCALAPPDATA%\AgentX\Logs` (one file per day, the last seven kept) usually show what
-went wrong. For anything security-related, follow [`SECURITY.md`](SECURITY.md) instead and
-do not open a public issue.
+went wrong. They name files, folders and collections, so read a log before you attach it.
+For anything security-related, follow [`SECURITY.md`](SECURITY.md) instead and do not open a
+public issue.
 
 ## License
 

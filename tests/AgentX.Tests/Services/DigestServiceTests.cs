@@ -1,4 +1,5 @@
 using System.Text.Json;
+using AgentX.Core.Data;
 using AgentX.Core.Data.Entities;
 using AgentX.Core.Services.Intelligence;
 using AgentX.Core.Services.Intelligence.Models;
@@ -60,6 +61,52 @@ public sealed class DigestServiceTests : IDisposable
         fileTypes!.Single(item => item.Type == "pdf")
             .PreviousCount.Should().BeGreaterThan(0);
     }
+
+    [Fact]
+    public async Task The_most_active_conversations_count_the_messages_and_tokens_of_the_period()
+    {
+        var start = new DateTime(2026, 4, 10, 0, 0, 0, DateTimeKind.Utc);
+        var end = start.AddDays(7);
+        using var db = _factory.CreateContext();
+        AddConversation(db, "Long before, little now", start.AddDays(-20), before: 40, within: 1);
+        AddConversation(db, "Renamed only", start.AddDays(-20), before: 30, within: 0);
+        AddConversation(db, "Busy now", start.AddDays(1), before: 0, within: 3);
+        await db.SaveChangesAsync();
+        var sut = new DigestService(db, _loggerMock.Object, new DigestInsightService(db, _loggerMock.Object));
+
+        var report = await sut.GenerateDigestAsync(start, end);
+
+        report.TotalTokensUsed.Should().Be(40);
+        JsonSerializer.Deserialize<List<Highlight>>(report.HighlightsJson!, JsonOptions).Should().Equal(
+            new Highlight("Busy now", 3, 30), new Highlight("Long before, little now", 1, 10));
+
+        void AddConversation(AgentXDbContext context, string title, DateTime createdAt, int before, int within)
+        {
+            var conversation = new ConversationEntity
+            {
+                Title = title,
+                CreatedAt = createdAt,
+                UpdatedAt = start.AddDays(2),
+                MessageCount = before + within,
+                TokensUsed = (before + within) * 10
+            };
+            for (var i = 0; i < before + within; i++)
+            {
+                conversation.Messages.Add(new MessageEntity
+                {
+                    Role = "user",
+                    Content = "A question",
+                    SortOrder = i,
+                    TokenCount = 10,
+                    Timestamp = i < before ? start.AddDays(-15) : start.AddDays(2)
+                });
+            }
+
+            context.Conversations.Add(conversation);
+        }
+    }
+
+    private sealed record Highlight(string Title, int MessageCount, int TokensUsed);
 
     private async Task SeedDigestDataAsync(DateTime start, DateTime end)
     {
@@ -159,6 +206,14 @@ public sealed class DigestServiceTests : IDisposable
                 Query = "new feature",
                 ResultCount = 3,
                 SearchedAt = currentMid
+            },
+            new SearchHistoryEntity
+            {
+                // Kept by the user, not another search
+                Query = "new feature",
+                ResultCount = 3,
+                SearchedAt = currentMid,
+                IsSaved = true
             });
 
         var conversation = new ConversationEntity

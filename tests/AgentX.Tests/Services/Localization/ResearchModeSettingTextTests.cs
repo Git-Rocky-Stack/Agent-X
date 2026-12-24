@@ -13,8 +13,7 @@ namespace AgentX.Tests.Services.Localization;
 public sealed class ResearchModeSettingTextTests
 {
     [Theory]
-    [InlineData("Settings_EnableResearchMode.OnContent")]
-    [InlineData("Settings_EnableResearchMode.OffContent")]
+    [InlineData("Settings_EnableResearchMode.Content")]
     [InlineData("Settings_AugmentAiAnswersWith.Text")]
     public void The_research_mode_setting_does_not_claim_chat_searches_the_vault(string key)
     {
@@ -22,12 +21,5 @@ public sealed class ResearchModeSettingTextTests
 
         text.Should().NotBe(key, "the resource must exist");
         text.Should().NotContainEquivalentOf("vault");
-    }
-
-    [Fact]
-    public void Switched_on_it_says_chat_can_add_web_results()
-    {
-        ReswLocalization.For("en-US").GetString("Settings_EnableResearchMode.OnContent")
-            .Should().Be("Chat can add web results");
     }
 }

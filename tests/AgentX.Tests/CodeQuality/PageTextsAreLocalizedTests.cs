@@ -1,4 +1,6 @@
 using System.Text.RegularExpressions;
+using System.Xml;
+using System.Xml.Linq;
 using AgentX.App.ViewModels;
 using AgentX.Tests.Helpers;
 using FluentAssertions;
@@ -11,8 +13,8 @@ namespace AgentX.Tests.CodeQuality;
 /// and some rows showed stored tokens ("manual", "Research"), so those texts stayed English in
 /// every language. The pages live in the WinUI project, which this test project cannot compile,
 /// so the rules are checked on their source: the texts are read from the localization service,
-/// the rows bind the translated names, and every text that names something keeps its
-/// placeholder in all six languages.
+/// the rows bind the translated names, every text in the markup has a translation, and every text
+/// that names something keeps its placeholder in all six languages.
 /// </summary>
 public sealed class PageTextsAreLocalizedTests
 {
@@ -22,6 +24,66 @@ public sealed class PageTextsAreLocalizedTests
     private static readonly Regex LiteralText = new(
         @"\b(Title|Content|PrimaryButtonText|CloseButtonText|SecondaryButtonText|PlaceholderText|Header|Text|StatusMessage)\s*=\s*\$?""");
 
+    /// <summary>The attributes a user reads or hears, whichever control has them.</summary>
+    private static readonly string[] TextAttributes =
+    [
+        "Text", "Content", "Label", "Code", "Header", "Title", "Description", "Message", "PlaceholderText",
+        "OnContent", "OffContent", "PrimaryButtonText", "SecondaryButtonText", "CloseButtonText",
+        "ToolTipService.ToolTip", "AutomationProperties.Name", "AutomationProperties.HelpText",
+    ];
+
+    /// <summary>Names of products, models and formats, and the "v" of a version. They read the same in every language.</summary>
+    private static readonly string[] Names =
+    [
+        "Agent-X", "Agent-X v", ", v", "AX", "Strategia-X", "OpenAI", "Anthropic Claude", "Gmail", "PDF", "Word", "Markdown",
+        "llama3.2", "mistral", "phi3", "qwen2.5", "gemma2", "deepseek-r1", "whisper-base", "all-minilm", "gpt-4o-mini",
+        "claude-sonnet-5",
+    ];
+
+    /// <summary>What is typed as it stands: shortcuts, addresses, folders, file endings, commands, keys.</summary>
+    private static readonly Regex Typed = new(
+        @"^(Ctrl\+\S+|Esc|F\d+|https?://\S+|\S+@\S+|docs\.strategia-x\.com|%LOCALAPPDATA%\S+|\.[a-z]+( \.\w+)*|ollama [\w .-]+|sk-\S*)$");
+
+    [Fact]
+    public void Every_text_in_the_markup_has_a_translation()
+    {
+        XNamespace x = "http://schemas.microsoft.com/winfx/2006/xaml";
+        var app = Path.Combine(RepositoryFiles.Source, "AgentX.App");
+        var texts = 0;
+        var offenders = new List<string>();
+
+        foreach (var file in Directory.EnumerateFiles(app, "*.xaml", SearchOption.AllDirectories)
+            .Where(path => !Path.GetRelativePath(app, path).StartsWith("obj", StringComparison.Ordinal))
+            .Where(path => !Path.GetRelativePath(app, path).StartsWith("bin", StringComparison.Ordinal)))
+        {
+            foreach (var element in XDocument.Load(file, LoadOptions.SetLineInfo).Descendants())
+            {
+                var uid = (string?)element.Attribute(x + "Uid");
+                foreach (var attribute in element.Attributes().Where(attribute => TextAttributes.Contains(attribute.Name.LocalName)))
+                {
+                    var text = attribute.Value.Trim();
+                    if (text.StartsWith('{') || !text.Any(char.IsLetter) || Names.Contains(text) || Typed.IsMatch(text.TrimEnd('.', ' ')))
+                        continue;
+
+                    texts++;
+                    if (uid is null || !Locales.All(locale => HasText(locale, uid, attribute.Name.LocalName)))
+                    {
+                        offenders.Add($"{Path.GetRelativePath(app, file)}:{((IXmlLineInfo)element).LineNumber} " +
+                                      $"<{element.Name.LocalName}> {attribute.Name.LocalName}=\"{text}\"");
+                    }
+                }
+            }
+        }
+
+        texts.Should().BeGreaterThan(1000, "the scan must find the texts, otherwise this guard passes forever");
+        offenders.Should().BeEmpty(
+            "without a key in every language these stay English:\n  " + string.Join("\n  ", offenders));
+    }
+
+    private static bool HasText(string locale, string uid, string property) =>
+        ReswLocalization.Values(locale).ContainsKey($"{uid}.{property}") ||
+        ReswLocalization.Values(locale).ContainsKey($"{uid}.[using:Microsoft.UI.Xaml.Automation]{property}");
+
     [Theory]
     [InlineData("BackupRestorePage.xaml.cs")]
     [InlineData("WorkflowBuilderPage.xaml.cs")]
@@ -30,7 +92,8 @@ public sealed class PageTextsAreLocalizedTests
     [InlineData("CalendarSettingsPage.xaml.cs")]
     [InlineData("ChatPage.xaml.cs")]
     [InlineData("CollectionManagerPage.xaml.cs")]
-    [InlineData("QuickChatWindow.xaml.cs")]
+    [InlineData("QuickChatWindow.cs")]
+    [InlineData("BranchCompareWindow.cs")]
     public void Dialog_texts_come_from_the_resources(string codeBehind)
     {
         var source = ReadView(codeBehind);
@@ -60,13 +123,11 @@ public sealed class PageTextsAreLocalizedTests
             .And.NotContain("\"Conversation\")");
     }
 
-    [Theory]
-    [InlineData("ChatPage.xaml.cs")]
-    [InlineData("CollectionManagerPage.xaml.cs")]
-    public void Export_notices_are_one_sentence_from_the_resources(string codeBehind)
+    [Fact]
+    public void Export_notices_are_one_sentence_from_the_resources()
     {
         // They appended an English ". Saved to {path}" to the translated export status.
-        ReadView(codeBehind).Should().NotContain("Saved to")
+        ReadView("ChatPage.xaml.cs").Should().NotContain("Saved to")
             .And.NotContain("\"Export complete\"")
             .And.NotContain("\"Export failed\"")
             .And.Contain("GetString(\"Export_CompleteTitle\")")
@@ -93,7 +154,7 @@ public sealed class PageTextsAreLocalizedTests
         foreach (var locale in Locales)
         {
             ReswLocalization.For(locale).GetString("Settings_NoTokenYetClickPh.PlaceholderText")
-                .Should().NotContain("-", "{0} must not use an em dash", locale);
+                .Should().NotContain("\u2014", "{0} must not use an em dash", locale);
         }
     }
 
@@ -101,7 +162,7 @@ public sealed class PageTextsAreLocalizedTests
     public void Theme_names_come_from_the_resources_and_match_the_caption()
     {
         var viewModel = File.ReadAllText(
-            Path.Combine(ResolveSourceRoot(), "AgentX.App", "ViewModels", "SettingsViewModel.cs"));
+            Path.Combine(RepositoryFiles.Source, "AgentX.App", "ViewModels", "SettingsViewModel.cs"));
         viewModel.Should().NotContain("\"System Default\"")
             .And.Contain("GetString(\"Settings_ThemeDark\")")
             .And.Contain("GetString(\"Settings_ThemeLight\")")
@@ -117,33 +178,19 @@ public sealed class PageTextsAreLocalizedTests
     }
 
     [Fact]
-    public void Settings_connection_and_encryption_statuses_come_from_the_resources()
+    public void Settings_encryption_states_come_from_the_resources()
     {
-        // The Test Connection buttons and the database encryption switch reported "Testing...",
-        // "Connected" or "Encryption is not enabled." in English in every language.
+        // The database encryption switch reported "Encryption is not enabled." in English in every
+        // language. What an action did is covered for every view model by OutcomesArePlainWordsTests.
         var viewModel = ReadViewModel("SettingsViewModel.cs");
 
-        var assignments = Regex.Matches(
-            viewModel, @"\b\w*(?:ConnectionStatus|EncryptionStatus)\s*=(?!=)(?<value>[^;]*);");
-        assignments.Should().HaveCountGreaterThan(20, "the scan must find the status assignments");
+        var assignments = Regex.Matches(viewModel, @"\bEncryptionStatus\s*=(?!=)(?<value>[^;]*);");
+        assignments.Should().HaveCountGreaterThan(3, "the scan must find the status assignments");
         foreach (Match assignment in assignments)
         {
             Regex.Replace(assignment.Groups["value"].Value, @"GetString\(""\w+""", "GetString(")
                 .Should().NotContain("\"", "{0} must read its text from the localization service", assignment.Value.Trim());
         }
-
-        // The English statuses read as they did.
-        var english = ReswLocalization.For("en-US");
-        english.GetString("Settings_OllamaInvalidEndpoint").Should().Be("Invalid endpoint (use http://host:port)");
-        english.GetString("Settings_ConnectionTesting").Should().Be("Testing...");
-        english.GetString("Settings_ConnectionConnected").Should().Be("Connected");
-        english.GetString("Settings_ConnectionNotReachable").Should().Be("Not reachable");
-        english.GetString("Settings_ConnectionAuthFailed").Should().Be("Authentication failed");
-        english.GetString("Settings_ConnectionApiKeyRequired").Should().Be("API key required");
-        english.GetString("Settings_ConnectionError", "timeout").Should().Be("Error: timeout");
-        english.GetString("Settings_EncryptionOff").Should().Be("Encryption is not enabled.");
-        english.GetString("Settings_EncryptionFailed", "Disk full.")
-            .Should().Be("Encryption failed: Disk full. Your database was left unencrypted.");
     }
 
     [Fact]
@@ -179,36 +226,18 @@ public sealed class PageTextsAreLocalizedTests
     }
 
     [Theory]
-    [InlineData("Settings_ConnectionError")]
-    [InlineData("Settings_EncryptionReopenFailed")]
-    [InlineData("Settings_EncryptionFailed")]
-    [InlineData("Export_ConversationsSavedOne")]
-    [InlineData("Export_ConversationsSavedMany")]
-    [InlineData("Export_CollectionSaved")]
-    [InlineData("Ops_SummaryAttentionMany")]
-    [InlineData("Ops_SummaryMore")]
-    [InlineData("Ops_RefreshSummariesError")]
-    [InlineData("Ops_GeneratePreviewsError")]
-    [InlineData("Ops_EnableConnectorError")]
-    [InlineData("Ops_ReindexDocumentError")]
+    [InlineData("Settings_AddressInvalid")]
+    [InlineData("Settings_KeyMissing")]
+    [InlineData("ModelMgr_DownloadedSoFar")]
+    [InlineData("Plugin_ProblemNeedsNewerApp")]
+    [InlineData("Export_ConversationsSaved")]
+    [InlineData("Inbox_PreviewsPartly")]
     [InlineData("Ops_FixRetryIndexingTitle")]
     [InlineData("Ops_FixEnableConnectorTitle")]
-    [InlineData("Ops_DrillInConversation")]
-    [InlineData("Ops_DrillInInboxItem")]
-    [InlineData("Ops_DrillInDocument")]
-    [InlineData("Ops_DrillInWorkflowRun")]
-    [InlineData("Ops_DrillInSyncEntry")]
-    [InlineData("Ops_DrillInConnector")]
-    [InlineData("Ops_DrillInRecommendation")]
-    [InlineData("Chat_StoryLeadStaleMany")]
-    [InlineData("Chat_StoryRecallMany")]
-    [InlineData("Chat_StorySentence")]
-    [InlineData("Chat_StorySentenceOne")]
-    [InlineData("Chat_StorySentenceTwo")]
-    [InlineData("Chat_ChipRecallMatchesMany")]
-    [InlineData("Chat_ExplainCompressionSkipped")]
-    [InlineData("Chat_ExplainRecallAddedMany")]
-    [InlineData("Chat_ExplainRecallSkipped")]
+    [InlineData("Ops_DrillIn")]
+    [InlineData("Chat_StoryLeadStaleMessages")]
+    [InlineData("Chat_StoryRecall")]
+    [InlineData("Chat_RecallUsed")]
     public void Templates_keep_every_placeholder_in_every_language(string key)
     {
         var english = Placeholders(ReswLocalization.For("en-US").GetString(key));
@@ -225,24 +254,11 @@ public sealed class PageTextsAreLocalizedTests
         Regex.Matches(template, @"\{\d+\}").Select(match => match.Value).Distinct().ToList();
 
     [Fact]
-    public void Knowledge_graph_names_node_types_and_counts_in_the_users_language()
-    {
-        var source = ReadView("KnowledgeGraphPage.xaml.cs");
-
-        source.Should().NotContain("node.NodeType.ToString()", "the enum member name is English");
-        source.Should().NotContain(" connection{", "the tooltip count comes from Graph_ConnectionCount*");
-        source.Should().NotContain("} found\"", "the match count comes from Graph_MatchCount*");
-        source.Should().Contain("GetString(\"Graph_ConnectionCountOne\"")
-            .And.Contain("GetString(\"Graph_MatchCountMany\"")
-            .And.Contain("GetString(\"Graph_NodeTypeDocument\")");
-    }
-
-    [Fact]
     public void Backup_history_rows_show_the_translated_backup_type()
     {
         var xaml = ReadView("BackupRestorePage.xaml");
 
-        xaml.Should().Contain($"Text=\"{{x:Bind {nameof(BackupHistoryItem.BackupTypeLabel)}}}\"");
+        xaml.Should().Contain($"Text=\"{{x:Bind {nameof(BackupHistoryItem.Kind)}}}\"");
         xaml.Should().NotContain("Text=\"{x:Bind BackupType}\"", "that is the stored type token");
     }
 
@@ -251,10 +267,10 @@ public sealed class PageTextsAreLocalizedTests
     {
         var xaml = ReadView("WorkflowBuilderPage.xaml");
 
-        // WorkflowListItem rows and WorkflowStarterTemplateDisplayItem cards both carry CategoryLabel.
-        Regex.Matches(xaml, Regex.Escape($"Text=\"{{x:Bind {nameof(WorkflowListItem.CategoryLabel)}}}\""))
-            .Should().HaveCount(2, "the workflow list and the template cards both name the category");
-        xaml.Should().NotContain("Text=\"{x:Bind Category}\"", "that is the stored category");
+        // WorkflowListItem rows carry CategoryLabel.
+        Regex.Matches(xaml, Regex.Escape($"Text=\"{{x:Bind {nameof(WorkflowListItem.CategoryLabel)}, Mode=OneWay}}\""))
+            .Should().ContainSingle("the workflow list names the category");
+        xaml.Should().NotMatchRegex("Text=\"\\{x:Bind Category[,}]", "that is the stored category");
         xaml.Should().Contain($"ItemsSource=\"{{x:Bind ViewModel.{nameof(WorkflowBuilderViewModel.CategoryOptions)}}}\"");
         xaml.Should().Contain(
             $"SelectedIndex=\"{{x:Bind ViewModel.{nameof(WorkflowBuilderViewModel.SelectedCategoryIndex)}, Mode=TwoWay}}\"");
@@ -266,14 +282,11 @@ public sealed class PageTextsAreLocalizedTests
     {
         var keys = new[]
         {
-            "EmailSet_DisconnectConfirmTitle",
-            "EmailSet_DisconnectConfirmMessage",
-            "CalSet_DisconnectConfirmTitle",
-            "CalSet_DisconnectConfirmMessage",
-            "WfBuilder_WorkflowCopied",
+            "Connector_DisconnectConfirmTitle",
+            "WfBuilder_CopyOfTemplate",
+            "WfBuilder_DeleteConfirmMessage",
             "WfBuilder_ExportStoredRunTitle",
-            "Graph_MatchCountOne",
-            "Graph_MatchCountMany",
+            "Graph_ConnectionCount",
         };
 
         foreach (var locale in Locales)
@@ -288,10 +301,10 @@ public sealed class PageTextsAreLocalizedTests
     }
 
     private static string ReadView(string fileName) =>
-        File.ReadAllText(Path.Combine(ResolveSourceRoot(), "AgentX.App", "Views", fileName));
+        File.ReadAllText(Path.Combine(RepositoryFiles.Source, "AgentX.App", "Views", fileName));
 
     private static string ReadViewModel(string fileName) =>
-        File.ReadAllText(Path.Combine(ResolveSourceRoot(), "AgentX.App", "ViewModels", fileName));
+        File.ReadAllText(Path.Combine(RepositoryFiles.Source, "AgentX.App", "ViewModels", fileName));
 
     /// <summary>Returns the method starting at <paramref name="signature"/>, up to its closing brace.</summary>
     private static string ExtractMethod(string source, string signature)
@@ -314,23 +327,5 @@ public sealed class PageTextsAreLocalizedTests
         }
 
         throw new InvalidOperationException($"Unbalanced braces after {signature}.");
-    }
-
-    private static string ResolveSourceRoot()
-    {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        while (directory is not null)
-        {
-            var candidate = Path.Combine(directory.FullName, "src");
-            if (Directory.Exists(Path.Combine(candidate, "AgentX.App")) &&
-                Directory.Exists(Path.Combine(candidate, "AgentX.Core")))
-            {
-                return candidate;
-            }
-
-            directory = directory.Parent;
-        }
-
-        throw new DirectoryNotFoundException("Could not locate the Agent-X source root from the test output directory.");
     }
 }

@@ -1,23 +1,16 @@
 using System.Linq;
+using AgentX.Core.Data.Entities;
 using AgentX.Core.Services.Chat;
 using AgentX.Core.Services.Feedback;
 using Serilog;
 
 namespace AgentX.App.ViewModels.Coordinators;
 
-/// <summary>
-/// Orchestrates conversation lifecycle operations: creation, deletion, selection,
-/// pinning, folder organization, and search. Raises events that the ChatViewModel
-/// subscribes to for UI synchronization.
-/// </summary>
+/// <inheritdoc cref="IConversationCoordinator"/>
 public sealed class ConversationCoordinator : IConversationCoordinator
 {
     private readonly IConversationService _conversationService;
     private readonly IFeedbackService _feedbackService;
-
-    public event EventHandler? ConversationsChanged;
-    public event EventHandler? FolderNamesChanged;
-    public event EventHandler<long>? ConversationSelected;
 
     public ConversationCoordinator(
         IConversationService conversationService,
@@ -28,49 +21,23 @@ public sealed class ConversationCoordinator : IConversationCoordinator
     }
 
     /// <inheritdoc />
-    public async Task<ConversationSummary?> CreateConversationAsync(
-        string title, string? systemPrompt, string? modelId)
+    public async Task<IReadOnlyList<ConversationSummary>?> LoadConversationsAsync(string? search = null)
     {
         try
         {
-            var conv = await _conversationService.CreateConversationAsync(
-                title: title,
-                systemPrompt: systemPrompt,
-                modelId: modelId);
-
-            return new ConversationSummary
+            // SQLite answers on the thread that asks, and the page must not wait for it
+            return await Task.Run(async () =>
             {
-                Id = conv.Id,
-                Title = conv.Title,
-                LastMessage = string.Empty,
-                UpdatedAt = DateTime.UtcNow,
-                IsPinned = false,
-                MessageCount = 0,
-                FolderName = null
-            };
+                var conversations = string.IsNullOrWhiteSpace(search)
+                    ? await _conversationService.GetAllConversationsAsync()
+                    : await _conversationService.SearchConversationsAsync(search.Trim());
+                return conversations.Select(Summarize).ToList();
+            });
         }
         catch (Exception ex)
         {
-            Log.Warning(ex, "Failed to create conversation");
+            Log.Warning(ex, "Failed to load the conversations");
             return null;
-        }
-    }
-
-    /// <inheritdoc />
-    public async Task<bool> DeleteConversationAsync(long conversationId)
-    {
-        Log.Debug("Delete conversation requested: {ConversationId}", conversationId);
-
-        try
-        {
-            await _conversationService.DeleteConversationAsync(conversationId);
-            ConversationsChanged?.Invoke(this, EventArgs.Empty);
-            return true;
-        }
-        catch (Exception ex)
-        {
-            Log.Warning(ex, "Failed to delete conversation {ConversationId}", conversationId);
-            return false;
         }
     }
 
@@ -79,26 +46,9 @@ public sealed class ConversationCoordinator : IConversationCoordinator
     {
         try
         {
-            var conv = await _conversationService.GetConversationAsync(conversationId);
-            if (conv is null)
-            {
-                return null;
-            }
-
-            var lastMsg = conv.Messages?
-                .OrderByDescending(m => m.SortOrder)
-                .FirstOrDefault();
-
-            return new ConversationSummary
-            {
-                Id = conv.Id,
-                Title = conv.Title,
-                LastMessage = lastMsg?.Content ?? string.Empty,
-                UpdatedAt = conv.UpdatedAt,
-                IsPinned = conv.IsPinned,
-                MessageCount = conv.MessageCount,
-                FolderName = conv.FolderName
-            };
+            return await _conversationService.GetConversationAsync(conversationId) is { } conversation
+                ? Summarize(conversation)
+                : null;
         }
         catch (Exception ex)
         {
@@ -108,106 +58,40 @@ public sealed class ConversationCoordinator : IConversationCoordinator
     }
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<ConversationSummary>> LoadConversationsAsync()
+    public async Task<IReadOnlyList<MessageSummary>?> LoadMessagesAsync(long conversationId)
     {
-        var result = new List<ConversationSummary>();
-
         try
         {
-            var conversations = await _conversationService.GetAllConversationsAsync(false);
-            foreach (var conv in conversations)
+            return await Task.Run(() => ReadMessagesAsync(conversationId));
+        }
+        catch (Exception ex)
+        {
+            Log.Warning(ex, "Failed to load messages for conversation {ConversationId}", conversationId);
+            return null;
+        }
+    }
+
+    private async Task<List<MessageSummary>> ReadMessagesAsync(long conversationId)
+    {
+        var messages = new List<MessageSummary>();
+        foreach (var message in await _conversationService.GetMessagesAsync(conversationId))
+        {
+            messages.Add(new MessageSummary
             {
-                var lastMsg = conv.Messages?
-                    .OrderByDescending(m => m.SortOrder)
-                    .FirstOrDefault();
-
-                result.Add(new ConversationSummary
-                {
-                    Id = conv.Id,
-                    Title = conv.Title,
-                    LastMessage = lastMsg?.Content ?? string.Empty,
-                    UpdatedAt = conv.UpdatedAt,
-                    IsPinned = conv.IsPinned,
-                    MessageCount = conv.MessageCount,
-                    FolderName = conv.FolderName
-                });
-            }
-        }
-        catch (Exception ex)
-        {
-            Log.Warning(ex, "Failed to load conversations from service");
+                MessageId = message.Id,
+                ConversationId = message.ConversationId,
+                SortOrder = message.SortOrder,
+                Role = message.Role,
+                Content = message.Content,
+                Timestamp = message.Timestamp,
+                TokenCount = message.TokenCount,
+                GenerationTimeMs = message.GenerationTimeMs ?? 0,
+                FeedbackRating = message.Role == "assistant" ? await RatingOfAsync(message.Id) : "none",
+                WebCitations = MessageCitations.ParseWebCitations(message.CitationsJson)
+            });
         }
 
-        return result;
-    }
-
-    /// <inheritdoc />
-    public async Task<bool> TogglePinAsync(long conversationId)
-    {
-        Log.Debug("Toggle pin: {ConversationId}", conversationId);
-
-        try
-        {
-            await _conversationService.TogglePinAsync(conversationId);
-            ConversationsChanged?.Invoke(this, EventArgs.Empty);
-            return true;
-        }
-        catch (Exception ex)
-        {
-            Log.Warning(ex, "Failed to toggle pin state for conversation {ConversationId}", conversationId);
-            return false;
-        }
-    }
-
-    /// <inheritdoc />
-    public async Task SetConversationFolderAsync(long conversationId, string? folder)
-    {
-        Log.Debug("Set conversation folder: {Folder}", folder ?? "(none)");
-
-        try
-        {
-            await _conversationService.SetConversationFolderAsync(conversationId, folder);
-            ConversationsChanged?.Invoke(this, EventArgs.Empty);
-            FolderNamesChanged?.Invoke(this, EventArgs.Empty);
-        }
-        catch (Exception ex)
-        {
-            Log.Warning(ex, "Failed to set conversation folder");
-        }
-    }
-
-    /// <inheritdoc />
-    public async Task<IReadOnlyList<ConversationSummary>> LoadConversationsByFolderAsync(string folder)
-    {
-        var result = new List<ConversationSummary>();
-
-        try
-        {
-            var conversations = await _conversationService.GetConversationsByFolderAsync(folder);
-            foreach (var conv in conversations)
-            {
-                var lastMsg = conv.Messages?
-                    .OrderByDescending(m => m.SortOrder)
-                    .FirstOrDefault();
-
-                result.Add(new ConversationSummary
-                {
-                    Id = conv.Id,
-                    Title = conv.Title,
-                    LastMessage = lastMsg?.Content ?? string.Empty,
-                    UpdatedAt = conv.UpdatedAt,
-                    IsPinned = conv.IsPinned,
-                    MessageCount = conv.MessageCount,
-                    FolderName = conv.FolderName
-                });
-            }
-        }
-        catch (Exception ex)
-        {
-            Log.Warning(ex, "Failed to filter conversations by folder");
-        }
-
-        return result;
+        return messages;
     }
 
     /// <inheritdoc />
@@ -215,28 +99,30 @@ public sealed class ConversationCoordinator : IConversationCoordinator
     {
         try
         {
-            var folders = await _conversationService.GetAllFolderNamesAsync();
-            return folders.ToList();
+            return await _conversationService.GetAllFolderNamesAsync();
         }
         catch (Exception ex)
         {
             Log.Warning(ex, "Failed to load folder names");
-            return Array.Empty<string>();
+            return [];
         }
     }
 
     /// <inheritdoc />
-    public async Task UpdateMessageContentAsync(long messageId, string newContent)
-    {
-        try
-        {
-            await _conversationService.UpdateMessageContentAsync(messageId, newContent);
-        }
-        catch (Exception ex)
-        {
-            Log.Warning(ex, "Failed to update message content for message {MessageId}", messageId);
-        }
-    }
+    public Task<bool> SetConversationFolderAsync(long conversationId, string? folder) =>
+        TryAsync(() => _conversationService.SetConversationFolderAsync(conversationId, folder), "move", conversationId);
+
+    /// <inheritdoc />
+    public Task<bool> TogglePinAsync(long conversationId) =>
+        TryAsync(() => _conversationService.TogglePinAsync(conversationId), "pin or unpin", conversationId);
+
+    /// <inheritdoc />
+    public Task<bool> SetSystemPromptAsync(long conversationId, string? systemPrompt) =>
+        TryAsync(() => _conversationService.SetSystemPromptAsync(conversationId, systemPrompt), "set the system prompt of", conversationId);
+
+    /// <inheritdoc />
+    public Task<bool> DeleteConversationAsync(long conversationId) =>
+        TryAsync(() => _conversationService.DeleteConversationAsync(conversationId), "delete", conversationId);
 
     /// <inheritdoc />
     public async Task<bool> DeleteMessageAndFollowingAsync(long conversationId, long messageId)
@@ -258,114 +144,42 @@ public sealed class ConversationCoordinator : IConversationCoordinator
         }
     }
 
-    /// <inheritdoc />
-    public async Task<IReadOnlyList<ConversationSummary>> SearchConversationsAsync(string query)
+    private static async Task<bool> TryAsync(Func<Task> change, string what, long conversationId)
     {
-        var result = new List<ConversationSummary>();
-
         try
         {
-            var conversations = await _conversationService.SearchConversationsAsync(query.Trim());
-            foreach (var conv in conversations)
-            {
-                var lastMsg = conv.Messages?
-                    .OrderByDescending(m => m.SortOrder)
-                    .FirstOrDefault();
-
-                result.Add(new ConversationSummary
-                {
-                    Id = conv.Id,
-                    Title = conv.Title,
-                    LastMessage = lastMsg?.Content ?? string.Empty,
-                    UpdatedAt = conv.UpdatedAt,
-                    IsPinned = conv.IsPinned,
-                    MessageCount = conv.MessageCount,
-                    FolderName = conv.FolderName
-                });
-            }
+            await change();
+            return true;
         }
         catch (Exception ex)
         {
-            Log.Warning(ex, "Failed to search conversations");
+            Log.Warning(ex, "Failed to {What} conversation {ConversationId}", what, conversationId);
+            return false;
         }
-
-        return result;
     }
 
-    /// <inheritdoc />
-    public async Task<IReadOnlyList<MessageSummary>> LoadMessagesAsync(long conversationId)
+    /// <summary>The rating the user gave an answer. An answer is shown without one when it cannot be read.</summary>
+    private async Task<string> RatingOfAsync(long messageId)
     {
-        var messages = new List<MessageSummary>();
-
         try
         {
-            var dbMessages = await _conversationService.GetMessagesAsync(conversationId);
-            foreach (var msg in dbMessages)
-            {
-                var rating = "none";
-
-                // Load existing feedback rating for assistant messages
-                if (msg.Role == "assistant" && msg.Id > 0)
-                {
-                    try
-                    {
-                        var feedback = await _feedbackService.GetFeedbackForMessageAsync(msg.Id);
-                        if (feedback is not null)
-                        {
-                            rating = feedback.Rating;
-                        }
-                    }
-                    catch
-                    {
-                        // Non-critical - skip feedback loading
-                    }
-                }
-
-                messages.Add(new MessageSummary
-                {
-                    MessageId = msg.Id,
-                    ConversationId = msg.ConversationId,
-                    SortOrder = msg.SortOrder,
-                    Role = msg.Role,
-                    Content = msg.Content,
-                    Timestamp = msg.Timestamp,
-                    TokenCount = msg.TokenCount,
-                    GenerationTimeMs = msg.GenerationTimeMs ?? 0,
-                    FeedbackRating = rating,
-                    WebCitations = MessageCitations.ParseWebCitations(msg.CitationsJson)
-                });
-            }
+            return (await _feedbackService.GetFeedbackForMessageAsync(messageId))?.Rating ?? "none";
         }
         catch (Exception ex)
         {
-            Log.Warning(ex, "Failed to load messages for conversation {ConversationId}", conversationId);
+            Log.Warning(ex, "Failed to load the rating of message {MessageId}", messageId);
+            return "none";
         }
-
-        return messages;
     }
 
-    /// <summary>
-    /// Notifies that a conversation has been selected (for event propagation).
-    /// The ViewModel calls this after it has updated ActiveConversationId.
-    /// </summary>
-    public void NotifyConversationSelected(long conversationId)
+    private static ConversationSummary Summarize(ConversationEntity conversation) => new()
     {
-        ConversationSelected?.Invoke(this, conversationId);
-    }
-
-    /// <summary>
-    /// Raises <see cref="ConversationsChanged"/> so the ViewModel can refresh.
-    /// </summary>
-    public void RaiseConversationsChanged()
-    {
-        ConversationsChanged?.Invoke(this, EventArgs.Empty);
-    }
-
-    /// <summary>
-    /// Raises <see cref="FolderNamesChanged"/> so the ViewModel can refresh.
-    /// </summary>
-    public void RaiseFolderNamesChanged()
-    {
-        FolderNamesChanged?.Invoke(this, EventArgs.Empty);
-    }
+        Id = conversation.Id,
+        Title = conversation.Title,
+        UpdatedAt = conversation.UpdatedAt,
+        IsPinned = conversation.IsPinned,
+        MessageCount = conversation.MessageCount,
+        FolderName = conversation.FolderName,
+        SystemPrompt = conversation.SystemPrompt
+    };
 }

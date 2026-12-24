@@ -7,53 +7,46 @@ using AgentX.Core.Services.Localization;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Media;
 using Serilog;
-using Windows.UI;
 
 namespace AgentX.App;
 
 public sealed partial class MainWindow
 {
-    // LCD phosphor tones for the instrument strip (night values; the
-    // strip stays dark in both shifts per the displays-stay-dark rule).
-    private static readonly Color LcdGreen = Color.FromArgb(0xFF, 0x41, 0xE2, 0x5E);
-    private static readonly Color LcdAmber = Color.FromArgb(0xFF, 0xFF, 0xB0, 0x00);
-
     private void ConfigureStatusBar()
     {
-        // Phosphor glow behind the LCD values (no-op under High Contrast).
-        CompositionGlow.Attach(StatusText, MdlGlowHost, LcdGreen, blurRadius: 8f, opacity: 0.7f);
-        CompositionGlow.Attach(IndexingText, IdxGlowHost, LcdGreen, blurRadius: 8f, opacity: 0.7f);
-        CompositionGlow.Attach(DocCountText, VaultGlowHost, LcdGreen, blurRadius: 8f, opacity: 0.7f);
+        LocalLamp.Code = App.GetService<ILocalizationService>().GetString("Main_LampLocal");
 
-        // Lit lamps teleport to their source view (DESIGN.md annunciator rule).
-        WireTeleport(MdlLamp, "ModelManager");
-        WireTeleport(LocalLamp, "Settings");
-        WireTeleport(InboxLamp, "Inbox");
-        WireTeleport(SyncLamp, "SyncSettings");
-        WireTeleport(JobsLamp, "Operations");
-        WireTeleport(BakLamp, "BackupRestore");
+        OpensPage(MdlLamp, "ModelManager");
+        OpensPage(LocalLamp, "Settings");
+        OpensPage(InboxLamp, "Inbox");
+        OpensPage(SyncLamp, "SyncSettings");
+        OpensPage(JobsLamp, "Operations");
+        OpensPage(BakLamp, "BackupRestore");
 
+        // App starts both once the database and the AI provider are ready
         _statusBarService.StateChanged += OnStatusBarStateChanged;
-        _statusBarService.StartPolling();
-
         _annunciatorService.StateChanged += OnAnnunciatorStateChanged;
-        _annunciatorService.StartPolling();
     }
 
     /// <summary>
-    /// Only a lit lamp is a teleport. LampTile raises Invoked in every state, and an
-    /// unlit lamp has nothing to report, so a click on one stays put instead of
-    /// navigating (and, during first run, instead of silently ending onboarding).
+    /// A click on a lamp opens the page it reports on, whatever it shows. During the setup wizard
+    /// the lamps stay put: leaving it by a lamp would end it without a word.
     /// </summary>
-    private void WireTeleport(LampTile lamp, string pageTag)
+    private void OpensPage(LampTile lamp, string pageTag)
     {
         lamp.Invoked += (_, _) =>
         {
-            if (lamp.State != LampState.Off)
+            if (ContentFrame.Content is not OnboardingPage)
             {
                 _navigationService.NavigateToPage(pageTag);
             }
         };
+    }
+
+    private static void Light(LampTile tile, StripLamp lamp)
+    {
+        tile.State = lamp.State;
+        tile.Status = lamp.Status;
     }
 
     private void OnAnnunciatorStateChanged(object? sender, AnnunciatorState state)
@@ -64,33 +57,11 @@ public sealed partial class MainWindow
             return;
         }
 
-        // INBOX: queued triage work holds amber; an empty queue stays unlit.
-        InboxLamp.State = state.InboxPendingCount > 0 ? LampState.Hold : LampState.Off;
-
-        // SYNC: unconfigured stays unlit; error is a steady terminal NO-GO;
-        // an active pass reads scope; configured-and-idle is GO.
-        SyncLamp.State = !state.SyncConfigured
-            ? LampState.Off
-            : state.SyncState switch
-            {
-                AgentX.Core.Services.Sync.Models.SyncState.Error => LampState.NoGo,
-                AgentX.Core.Services.Sync.Models.SyncState.Syncing => LampState.Scope,
-                _ => LampState.Go,
-            };
-
-        // JOBS: a running workflow reads scope; a failed latest run holds
-        // steady NO-GO until a newer run succeeds; otherwise unlit.
-        JobsLamp.State = state.JobsRunning
-            ? LampState.Scope
-            : state.JobsLastRunFailed ? LampState.NoGo : LampState.Off;
-
-        // BAK: fresh backup (7 days) is GO; a stale one holds amber;
-        // no backup history stays unlit.
-        BakLamp.State = state.LastBackupUtc is null
-            ? LampState.Off
-            : DateTime.UtcNow - state.LastBackupUtc.Value <= TimeSpan.FromDays(7)
-                ? LampState.Go
-                : LampState.Hold;
+        var localization = App.GetService<ILocalizationService>();
+        Light(InboxLamp, StripLamps.Inbox(state, localization));
+        Light(SyncLamp, StripLamps.Sync(state, localization));
+        Light(JobsLamp, StripLamps.Jobs(state, localization));
+        Light(BakLamp, StripLamps.Backup(state, DateTime.UtcNow, localization));
     }
 
     internal void ConfigureWindowLifecycleServices()
@@ -106,35 +77,23 @@ public sealed partial class MainWindow
             return;
         }
 
-        if (!NavView.IsPaneVisible && ContentFrame.Content is not OnboardingPage)
-        {
-            _navigationService.EnsureNavPaneVisible();
-            Log.Warning("Nav pane was hidden outside of onboarding - restored");
-        }
+        // Whatever hid the rail (the setup wizard does), it comes back with the next reading
+        FitRail();
 
-        // MDL well: model name on phosphor when linked; amber caution when not. The caution
-        // names the active provider (StatusBarService), not Ollama whatever was active.
+        // The model in use, cyan while it answers. Amber names the provider that does not
+        // (StatusBarService picks the active one), because the user has to act on it.
         StatusText.Text = state.IsConnected && !string.IsNullOrWhiteSpace(state.ActiveModelName)
             ? state.ActiveModelName
             : state.ConnectionStatus;
         StatusText.Foreground = (Brush)Application.Current.Resources[
             state.IsConnected ? "LcdPhosphorBrush" : "LcdAmberBrush"];
-        CompositionGlow.SetColor(StatusText, state.IsConnected ? LcdGreen : LcdAmber);
-        MdlLamp.State = state.IsConnected ? LampState.Go : LampState.Hold;
+        Light(MdlLamp, StripLamps.Model(state, App.GetService<ILocalizationService>()));
 
-        // IDX well: queue depth burns amber while embedding, rests dim at zero.
-        // Instruments always read a value - they never go blank.
-        IndexingText.Text = state.IsIndexing ? state.IndexingQueueLength.ToString() : "0";
-        IndexingText.Foreground = (Brush)Application.Current.Resources[
-            state.IsIndexing ? "LcdAmberBrush" : "LcdPhosphorBrush"];
-        IndexingText.Opacity = state.IsIndexing ? 1.0 : 0.35;
-        CompositionGlow.SetColor(IndexingText, state.IsIndexing ? LcdAmber : LcdGreen);
+        // Counts always read a number, zero included: a dark readout would look broken.
+        QueueDigits.Value = state.IsIndexing ? state.IndexingQueueLength : 0;
+        VaultDigits.Value = (int)Math.Min(state.DocumentCount, int.MaxValue);
 
-        // VAULT well: document count, zero included.
-        DocCountText.Text = state.DocumentCount.ToString("N0");
-
-        // LOCAL/NET privacy lamp: re-evaluated on every poll so the posture
-        // is always one glance away (AX-QA-008 state-aware disclosure).
+        // The Local/Network lamp follows the settings: it is worked out anew on every poll.
         _ = UpdatePrivacyLampAsync();
 
         _systemTrayService.UpdateTooltip(ProviderStatusText.TrayTooltip(
@@ -166,22 +125,17 @@ public sealed partial class MainWindow
 
     private void ApplyPrivacyLamp(bool isFullyLocal)
     {
-        LocalLamp.Code = isFullyLocal ? "LOCAL" : "NET";
-        LocalLamp.State = isFullyLocal ? LampState.Go : LampState.Hold;
+        var localization = App.GetService<ILocalizationService>();
+        LocalLamp.Code = isFullyLocal
+            ? localization.GetString("Main_LampLocal")
+            : localization.GetString("Main_LampNetwork");
+        Light(LocalLamp, StripLamps.Privacy(isFullyLocal, localization));
     }
 
     private void ConfigureSystemTray()
     {
         _systemTrayService.ConfigureTray(this, TrayIcon, new DelegateCommand(_systemTrayService.RestoreFromTray));
-
-        _systemTrayService.RestoreRequested += _systemTrayService.RestoreFromTray;
-        _systemTrayService.QuitRequested += _systemTrayService.CloseAppForReal;
         _systemTrayService.QuickChatRequested += OpenQuickChat;
-        _systemTrayService.SettingsRequested += () =>
-        {
-            _systemTrayService.RestoreFromTray();
-            _navigationService.NavigateToPage("Settings");
-        };
     }
 
     private void OpenQuickChat()
@@ -205,7 +159,7 @@ public sealed partial class MainWindow
 
         try
         {
-            var vm = App.GetService<QuickChatViewModel>();
+            var vm = PageViewModelFactory.Create<QuickChatViewModel>();
             _quickChatWindow = new QuickChatWindow(vm);
             _quickChatWindow.Closed += (_, _) => _quickChatWindow = null;
             _quickChatWindow.RememberTargetWindow();
@@ -219,7 +173,13 @@ public sealed partial class MainWindow
 
     private void TrayMenu_OpenAgentX(object sender, RoutedEventArgs e) => _systemTrayService.RestoreFromTray();
     private void TrayMenu_QuickChat(object sender, RoutedEventArgs e) => OpenQuickChat();
-    private void TrayMenu_Settings(object sender, RoutedEventArgs e) => _systemTrayService.InvokeSettingsRequested();
+
+    private void TrayMenu_Settings(object sender, RoutedEventArgs e)
+    {
+        _systemTrayService.RestoreFromTray();
+        _navigationService.NavigateToPage("Settings");
+    }
+
     private void TrayMenu_Exit(object sender, RoutedEventArgs e) => _systemTrayService.CloseAppForReal();
 
     private async Task CheckOnboardingAsync()
@@ -255,29 +215,8 @@ public sealed partial class MainWindow
             }
             else
             {
-                _navigationService.EnsureNavPaneVisible();
+                FitRail();
             }
-        }
-    }
-
-    /// <summary>
-    /// Finish button entry point, called by OnboardingViewModel. It is async void, so
-    /// nothing may escape it: an exception here would reach the dispatcher unobserved.
-    /// </summary>
-    public async void CompleteOnboarding()
-    {
-        try
-        {
-            await _onboardingService.CompleteOnboardingAsync();
-
-            // One navigation that also moves the rail highlight. Setting SelectedItem and
-            // then calling Frame.Navigate as well navigated to the Dashboard twice.
-            _navigationService.NavigateToPage("Dashboard");
-        }
-        catch (Exception ex)
-        {
-            Log.Error(ex, "Failed to finish onboarding and return to the Dashboard");
-            _navigationService.EnsureNavPaneVisible();
         }
     }
 

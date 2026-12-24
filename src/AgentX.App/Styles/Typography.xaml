@@ -1,133 +1,133 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:controls="using:AgentX.App.Controls">
 
-    <!--
-    ====================================================================
-                     AGENT-X TYPOGRAPHY SYSTEM
-              Command Console: four faces, four jobs
-    ====================================================================
+    <!-- Type - two faces, one job each
+         Source of truth: DESIGN.md.
 
-    Source of truth: DESIGN.md. Fonts are bundled OFL static instances
-    under Assets/Fonts (local-first: no runtime font downloads, no
-    reliance on installed fonts). Licenses ship next to the files.
+         Segoe UI   everything lettered on metal: titles, legends, prose
+         Consolas   everything lit on a display: values, fields, code
 
-      Display / Placards : Archivo Expanded (600/700/800), ALL-CAPS,
-                           CharacterSpacing 50-100 (1/1000 em units).
-                           Stenciled equipment lettering.
-      Body / UI          : Public Sans (400/500/600/700). Prose, UI
-                           copy, form values.
-      Telemetry          : Departure Mono (single weight). Any number
-                           that updates live; LCD wells; kbd hints.
-      Code / Streams     : Iosevka Term (400/700). LLM token streams,
-                           code, logs, file paths.
+         Both ship with Windows, so nothing is bundled and nothing is
+         downloaded. Two kinds of lettering sit on a plate:
 
-    Rules:
-      - Live numbers wear Departure Mono in an LCD well; prose numbers
-        are Public Sans; display sizes are always Archivo caps.
-      - XAML TextBlock has no text-transform: placard/stencil strings
-        are uppercased at the source (resource strings or converters)
-        as screens are swept.
-      - Departure Mono has ONE weight - never set a heavier FontWeight
-        on it (synthetic emboldening breaks the pixel grid).
-      - Per-weight FontFamily tokens reference the weight-matched file
-        so face resolution is deterministic regardless of DirectWrite
-        folder-collection behavior.
-      - Segoe UI Variable and Cascadia Code are superseded; unswept
-        screens inherit these styles automatically via the shared keys.
-    ====================================================================
-    -->
+         Engraved   titles, labels and pad legends. Tracked capitals, set
+         with controls:EngravedLabel, which does the upper-casing
+         so the words in the resource files stay as written and
+         a screen reader hears them that way.
+         Printed    prose and names: the TextBlock styles below, in
+         sentence case. A name the user chose is never put in
+         capitals. -->
 
-    <!-- ===============================================================
-         FONT FAMILIES (bundled assets; #fragment = DirectWrite
-         typographic family name inside the referenced file)
-         =============================================================== -->
+    <FontFamily x:Key="FontPrimary">Segoe UI</FontFamily>
+    <FontFamily x:Key="FontMono">Consolas</FontFamily>
 
-    <FontFamily x:Key="FontPrimary">ms-appx:///Assets/Fonts/PublicSans-Regular.ttf#Public Sans</FontFamily>
-    <FontFamily x:Key="FontPrimaryMedium">ms-appx:///Assets/Fonts/PublicSans-Medium.ttf#Public Sans</FontFamily>
-    <FontFamily x:Key="FontPrimarySemiBold">ms-appx:///Assets/Fonts/PublicSans-SemiBold.ttf#Public Sans</FontFamily>
-    <FontFamily x:Key="FontPrimaryBold">ms-appx:///Assets/Fonts/PublicSans-Bold.ttf#Public Sans</FontFamily>
+    <!-- What Fluent's own templates use where a page has not said -->
+    <FontFamily x:Key="ContentControlThemeFontFamily">Segoe UI</FontFamily>
 
-    <FontFamily x:Key="FontDisplay">ms-appx:///Assets/Fonts/ArchivoExpanded-SemiBold.ttf#Archivo Expanded</FontFamily>
-    <FontFamily x:Key="FontDisplayBold">ms-appx:///Assets/Fonts/ArchivoExpanded-Bold.ttf#Archivo Expanded</FontFamily>
-    <FontFamily x:Key="FontDisplayHeavy">ms-appx:///Assets/Fonts/ArchivoExpanded-ExtraBold.ttf#Archivo Expanded</FontFamily>
+    <!-- Engraved lettering -->
 
-    <FontFamily x:Key="FontTelemetry">ms-appx:///Assets/Fonts/DepartureMono-Regular.otf#Departure Mono</FontFamily>
-
-    <FontFamily x:Key="FontStream">ms-appx:///Assets/Fonts/IosevkaTerm-Regular.ttf#Iosevka Term</FontFamily>
-    <FontFamily x:Key="FontStreamBold">ms-appx:///Assets/Fonts/IosevkaTerm-Bold.ttf#Iosevka Term</FontFamily>
-
-    <!-- Legacy alias: existing FontMono consumers get the stream face -->
-    <FontFamily x:Key="FontMono">ms-appx:///Assets/Fonts/IosevkaTerm-Regular.ttf#Iosevka Term</FontFamily>
-
-    <!-- ===============================================================
-         DISPLAY & HEADING STYLES
-         Display = Archivo Expanded caps with positive tracking.
-         Headings = Public Sans 600 (per DESIGN.md scale).
-         =============================================================== -->
-
-    <!-- Display - hero text, large feature callouts (ALL-CAPS content) -->
-    <Style x:Key="DisplayLargeStyle" TargetType="TextBlock">
-        <Setter Property="FontFamily" Value="{StaticResource FontDisplayBold}" />
-        <Setter Property="FontSize" Value="40" />
+    <!-- The name of the page, once, at the top of its plate -->
+    <Style x:Key="PageTitleStyle" TargetType="controls:EngravedLabel">
+        <Setter Property="AutomationProperties.HeadingLevel" Value="Level1" />
+        <!-- As tall as a key, with or without one beside it: every title stands on the same line,
+             and its milled line runs into the middle of the key. -->
+        <Setter Property="MinHeight" Value="44" />
+        <Setter Property="FontSize" Value="20" />
         <Setter Property="FontWeight" Value="Bold" />
-        <Setter Property="LineHeight" Value="48" />
+        <Setter Property="CharacterSpacing" Value="180" />
         <Setter Property="Foreground" Value="{ThemeResource TextPrimaryBrush}" />
-        <Setter Property="TextWrapping" Value="Wrap" />
-        <Setter Property="CharacterSpacing" Value="50" />
+        <Setter Property="IsCut" Value="True" />
+        <Setter Property="HasRule" Value="True" />
     </Style>
 
-    <Style x:Key="DisplayMediumStyle" TargetType="TextBlock">
-        <Setter Property="FontFamily" Value="{StaticResource FontDisplayBold}" />
-        <Setter Property="FontSize" Value="32" />
+    <!-- The same, on the smaller plate of a dialog -->
+    <Style x:Key="DialogTitleStyle" TargetType="controls:EngravedLabel">
+        <Setter Property="AutomationProperties.HeadingLevel" Value="Level1" />
+        <Setter Property="FontSize" Value="14" />
         <Setter Property="FontWeight" Value="Bold" />
-        <Setter Property="LineHeight" Value="40" />
+        <Setter Property="CharacterSpacing" Value="180" />
         <Setter Property="Foreground" Value="{ThemeResource TextPrimaryBrush}" />
-        <Setter Property="TextWrapping" Value="Wrap" />
-        <Setter Property="CharacterSpacing" Value="50" />
+        <Setter Property="IsCut" Value="True" />
+        <Setter Property="HasRule" Value="True" />
     </Style>
 
-    <Style x:Key="DisplaySmallStyle" TargetType="TextBlock">
-        <Setter Property="FontFamily" Value="{StaticResource FontDisplay}" />
-        <Setter Property="FontSize" Value="28" />
+    <!-- A section of the plate. The line milled after it does the dividing. -->
+    <Style x:Key="SectionTitleStyle" TargetType="controls:EngravedLabel">
+        <Setter Property="AutomationProperties.HeadingLevel" Value="Level2" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="CharacterSpacing" Value="220" />
+        <Setter Property="Foreground" Value="{ThemeResource TextPrimaryBrush}" />
+        <Setter Property="IsCut" Value="True" />
+        <Setter Property="HasRule" Value="True" />
+    </Style>
+
+    <!-- The first title of a side plate: on the line of the page's title, so that the milled lines
+         run on from plate to plate -->
+    <Style x:Key="SidePlateTitleStyle" TargetType="controls:EngravedLabel" BasedOn="{StaticResource SectionTitleStyle}">
+        <Setter Property="MinHeight" Value="44" />
+    </Style>
+
+    <!-- What a control, field or readout is -->
+    <Style x:Key="PlateLabelStyle" TargetType="controls:EngravedLabel">
+        <Setter Property="FontSize" Value="11" />
         <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="LineHeight" Value="36" />
-        <Setter Property="Foreground" Value="{ThemeResource TextPrimaryBrush}" />
-        <Setter Property="TextWrapping" Value="Wrap" />
-        <Setter Property="CharacterSpacing" Value="50" />
+        <Setter Property="CharacterSpacing" Value="120" />
+        <Setter Property="Foreground" Value="{ThemeResource TextTertiaryBrush}" />
+        <Setter Property="IsCut" Value="False" />
+        <Setter Property="HasRule" Value="False" />
     </Style>
 
-    <!-- Heading - section titles, page headers (Public Sans 600) -->
+    <!-- A smaller label, for units and column heads -->
+    <Style x:Key="NoteLabelStyle" TargetType="controls:EngravedLabel">
+        <Setter Property="FontSize" Value="10" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="CharacterSpacing" Value="160" />
+        <Setter Property="Foreground" Value="{ThemeResource TextTertiaryBrush}" />
+        <Setter Property="IsCut" Value="False" />
+        <Setter Property="HasRule" Value="False" />
+    </Style>
+
+    <!-- Printed lettering -->
+
+    <!-- Names and headings in sentence case, largest first -->
     <Style x:Key="HeadingLargeStyle" TargetType="TextBlock">
-        <Setter Property="FontFamily" Value="{StaticResource FontPrimarySemiBold}" />
-        <Setter Property="FontSize" Value="24" />
+        <Setter Property="FontFamily" Value="{StaticResource FontPrimary}" />
+        <Setter Property="FontSize" Value="22" />
         <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="LineHeight" Value="32" />
+        <Setter Property="LineHeight" Value="30" />
         <Setter Property="Foreground" Value="{ThemeResource TextPrimaryBrush}" />
         <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <!-- The name of the item that is open beside a list. Its first line stands on the line of the
+         page title on the list's plate, whose box is 44 tall. -->
+    <Style x:Key="OpenItemTitleStyle" TargetType="TextBlock" BasedOn="{StaticResource HeadingLargeStyle}">
+        <Setter Property="LineHeight" Value="28" />
+        <Setter Property="Padding" Value="0,8,0,8" />
+        <Setter Property="AutomationProperties.HeadingLevel" Value="Level2" />
     </Style>
 
     <Style x:Key="HeadingMediumStyle" TargetType="TextBlock">
-        <Setter Property="FontFamily" Value="{StaticResource FontPrimarySemiBold}" />
-        <Setter Property="FontSize" Value="20" />
+        <Setter Property="FontFamily" Value="{StaticResource FontPrimary}" />
+        <Setter Property="FontSize" Value="18" />
         <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="LineHeight" Value="28" />
+        <Setter Property="LineHeight" Value="26" />
         <Setter Property="Foreground" Value="{ThemeResource TextPrimaryBrush}" />
         <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
 
     <Style x:Key="HeadingSmallStyle" TargetType="TextBlock">
-        <Setter Property="FontFamily" Value="{StaticResource FontPrimarySemiBold}" />
-        <Setter Property="FontSize" Value="16" />
+        <Setter Property="FontFamily" Value="{StaticResource FontPrimary}" />
+        <Setter Property="FontSize" Value="15" />
         <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="LineHeight" Value="24" />
+        <Setter Property="LineHeight" Value="22" />
         <Setter Property="Foreground" Value="{ThemeResource TextPrimaryBrush}" />
         <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
 
-    <!-- ===============================================================
-         BODY TEXT STYLES (Public Sans)
-         =============================================================== -->
-
+    <!-- Prose -->
     <Style x:Key="BodyStyle" TargetType="TextBlock">
         <Setter Property="FontFamily" Value="{StaticResource FontPrimary}" />
         <Setter Property="FontSize" Value="14" />
@@ -137,9 +137,13 @@
         <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
 
-    <Style x:Key="BodyStrongStyle" TargetType="TextBlock" BasedOn="{StaticResource BodyStyle}">
-        <Setter Property="FontFamily" Value="{StaticResource FontPrimarySemiBold}" />
+    <Style x:Key="BodyStrongStyle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource FontPrimary}" />
+        <Setter Property="FontSize" Value="14" />
         <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="LineHeight" Value="22" />
+        <Setter Property="Foreground" Value="{ThemeResource TextPrimaryBrush}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
 
     <Style x:Key="BodySecondaryStyle" TargetType="TextBlock">
@@ -160,64 +164,28 @@
         <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
 
-    <!-- ===============================================================
-         UTILITY TEXT STYLES
-         Overline/Badge = Archivo placard voice (ALL-CAPS content).
-         Label = Departure Mono UC (console plate forms).
-         =============================================================== -->
-
     <Style x:Key="CaptionStyle" TargetType="TextBlock">
         <Setter Property="FontFamily" Value="{StaticResource FontPrimary}" />
-        <Setter Property="FontSize" Value="11" />
+        <Setter Property="FontSize" Value="12" />
         <Setter Property="FontWeight" Value="Normal" />
         <Setter Property="LineHeight" Value="16" />
         <Setter Property="Foreground" Value="{ThemeResource TextTertiaryBrush}" />
         <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
 
-    <Style x:Key="OverlineStyle" TargetType="TextBlock">
-        <Setter Property="FontFamily" Value="{StaticResource FontDisplay}" />
-        <Setter Property="FontSize" Value="11" />
+    <Style x:Key="CaptionStrongStyle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource FontPrimary}" />
+        <Setter Property="FontSize" Value="12" />
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="LineHeight" Value="16" />
         <Setter Property="Foreground" Value="{ThemeResource TextTertiaryBrush}" />
-        <Setter Property="CharacterSpacing" Value="100" />
         <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
 
-    <Style x:Key="LabelStyle" TargetType="TextBlock">
-        <Setter Property="FontFamily" Value="{StaticResource FontTelemetry}" />
-        <Setter Property="FontSize" Value="11" />
-        <Setter Property="FontWeight" Value="Normal" />
-        <Setter Property="LineHeight" Value="16" />
-        <Setter Property="Foreground" Value="{ThemeResource TextSecondaryBrush}" />
-    </Style>
-
-    <Style x:Key="BadgeStyle" TargetType="TextBlock">
-        <Setter Property="FontFamily" Value="{StaticResource FontDisplayBold}" />
-        <Setter Property="FontSize" Value="10" />
-        <Setter Property="FontWeight" Value="Bold" />
-        <Setter Property="LineHeight" Value="14" />
-        <Setter Property="Foreground" Value="{ThemeResource TextPrimaryBrush}" />
-        <Setter Property="CharacterSpacing" Value="100" />
-    </Style>
-
-    <!-- Placard - silkscreened panel labels (ALL-CAPS content) -->
-    <Style x:Key="PlacardStyle" TargetType="TextBlock">
-        <Setter Property="FontFamily" Value="{StaticResource FontDisplayBold}" />
-        <Setter Property="FontSize" Value="11" />
-        <Setter Property="FontWeight" Value="Bold" />
-        <Setter Property="LineHeight" Value="16" />
-        <Setter Property="Foreground" Value="{ThemeResource TextSecondaryBrush}" />
-        <Setter Property="CharacterSpacing" Value="100" />
-    </Style>
-
-    <!-- ===============================================================
-         MONOSPACE - streams and code (Iosevka Term)
-         =============================================================== -->
+    <!-- Figures and code on the plate -->
 
     <Style x:Key="MonoStyle" TargetType="TextBlock">
-        <Setter Property="FontFamily" Value="{StaticResource FontStream}" />
+        <Setter Property="FontFamily" Value="{StaticResource FontMono}" />
         <Setter Property="FontSize" Value="13" />
         <Setter Property="FontWeight" Value="Normal" />
         <Setter Property="LineHeight" Value="20" />
@@ -226,90 +194,88 @@
     </Style>
 
     <Style x:Key="MonoSmallStyle" TargetType="TextBlock">
-        <Setter Property="FontFamily" Value="{StaticResource FontStream}" />
-        <Setter Property="FontSize" Value="11" />
+        <Setter Property="FontFamily" Value="{StaticResource FontMono}" />
+        <Setter Property="FontSize" Value="12" />
         <Setter Property="FontWeight" Value="Normal" />
         <Setter Property="LineHeight" Value="16" />
         <Setter Property="Foreground" Value="{ThemeResource TextSecondaryBrush}" />
     </Style>
 
-    <!-- Stream - LLM token streams and logs inside recessed wells -->
-    <Style x:Key="StreamStyle" TargetType="TextBlock">
-        <Setter Property="FontFamily" Value="{StaticResource FontStream}" />
+    <!-- A figure in a run of figures: columns line up because the face is fixed width -->
+    <Style x:Key="TelemetryStyle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource FontMono}" />
         <Setter Property="FontSize" Value="13" />
         <Setter Property="FontWeight" Value="Normal" />
+        <Setter Property="LineHeight" Value="18" />
+        <Setter Property="Foreground" Value="{ThemeResource TextPrimaryBrush}" />
+    </Style>
+
+    <Style x:Key="TelemetrySmallStyle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource FontMono}" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontWeight" Value="Normal" />
+        <Setter Property="LineHeight" Value="16" />
+        <Setter Property="Foreground" Value="{ThemeResource TextTertiaryBrush}" />
+    </Style>
+
+
+    <!-- The ordinal in front of an ordered instruction or a workflow step -->
+    <Style x:Key="StepNumberStyle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource FontMono}" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontWeight" Value="Normal" />
         <Setter Property="LineHeight" Value="20" />
+        <Setter Property="Foreground" Value="{ThemeResource TextTertiaryBrush}" />
+        <Setter Property="MinWidth" Value="20" />
+        <Setter Property="VerticalAlignment" Value="Top" />
+    </Style>
+
+    <!-- Lit lettering, inside a display -->
+
+    <!-- A line of a readout -->
+    <Style x:Key="LcdStyle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource FontMono}" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="LineHeight" Value="18" />
+        <Setter Property="Foreground" Value="{ThemeResource LcdPhosphorBrush}" />
+    </Style>
+
+    <!-- Longer text the machine writes: replies, logs, code -->
+    <Style x:Key="StreamStyle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource FontMono}" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontWeight" Value="Normal" />
+        <Setter Property="LineHeight" Value="22" />
         <Setter Property="Foreground" Value="{ThemeResource WellTextBrush}" />
         <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
 
-    <!-- ===============================================================
-         TELEMETRY & LCD - live numbers (Departure Mono, single weight)
-         =============================================================== -->
-
-    <Style x:Key="TelemetryStyle" TargetType="TextBlock">
-        <Setter Property="FontFamily" Value="{StaticResource FontTelemetry}" />
-        <Setter Property="FontSize" Value="12" />
-        <Setter Property="FontWeight" Value="Normal" />
-        <Setter Property="LineHeight" Value="16" />
-        <Setter Property="Foreground" Value="{ThemeResource TextSecondaryBrush}" />
-    </Style>
-
-    <Style x:Key="TelemetrySmallStyle" TargetType="TextBlock">
-        <Setter Property="FontFamily" Value="{StaticResource FontTelemetry}" />
-        <Setter Property="FontSize" Value="10" />
-        <Setter Property="FontWeight" Value="Normal" />
-        <Setter Property="LineHeight" Value="14" />
-        <Setter Property="Foreground" Value="{ThemeResource TextTertiaryBrush}" />
-    </Style>
-
-    <!-- LCD readouts - phosphor text inside void-black wells -->
-    <Style x:Key="LcdStyle" TargetType="TextBlock">
-        <Setter Property="FontFamily" Value="{StaticResource FontTelemetry}" />
-        <Setter Property="FontSize" Value="12" />
-        <Setter Property="FontWeight" Value="Normal" />
-        <Setter Property="LineHeight" Value="16" />
-        <Setter Property="Foreground" Value="{ThemeResource LcdPhosphorBrush}" />
-    </Style>
-
-    <!-- ===============================================================
-         ACCENT TEXT STYLES
-         =============================================================== -->
-
-    <Style x:Key="AccentBodyStyle" TargetType="TextBlock">
-        <Setter Property="FontFamily" Value="{StaticResource FontPrimarySemiBold}" />
-        <Setter Property="FontSize" Value="14" />
+    <!-- A row in a list on a display. The ink comes from the row, which goes dark when it is lit. -->
+    <Style x:Key="DisplayRowStyle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource FontMono}" />
+        <Setter Property="FontSize" Value="13" />
         <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="LineHeight" Value="20" />
-        <Setter Property="Foreground" Value="{ThemeResource TextAccentBrush}" />
+        <Setter Property="LineHeight" Value="18" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
 
-    <!-- ===============================================================
-         STAT / METRIC DISPLAY - live values wear Departure Mono.
-         Single weight: FontWeight stays Normal at every size.
-         =============================================================== -->
-
-    <Style x:Key="MetricMediumStyle" TargetType="TextBlock">
-        <Setter Property="FontFamily" Value="{StaticResource FontTelemetry}" />
-        <Setter Property="FontSize" Value="32" />
-        <Setter Property="FontWeight" Value="Normal" />
-        <Setter Property="LineHeight" Value="40" />
-        <Setter Property="Foreground" Value="{ThemeResource TextPrimaryBrush}" />
-    </Style>
-
-    <Style x:Key="MetricSmallStyle" TargetType="TextBlock">
-        <Setter Property="FontFamily" Value="{StaticResource FontTelemetry}" />
-        <Setter Property="FontSize" Value="24" />
-        <Setter Property="FontWeight" Value="Normal" />
-        <Setter Property="LineHeight" Value="32" />
-        <Setter Property="Foreground" Value="{ThemeResource TextPrimaryBrush}" />
-    </Style>
-
-    <Style x:Key="MetricUnitStyle" TargetType="TextBlock">
-        <Setter Property="FontFamily" Value="{StaticResource FontTelemetry}" />
+    <!-- What stands at the end of such a row -->
+    <Style x:Key="DisplayRowNoteStyle" TargetType="TextBlock" BasedOn="{StaticResource DisplayRowStyle}">
         <Setter Property="FontSize" Value="12" />
         <Setter Property="FontWeight" Value="Normal" />
-        <Setter Property="Foreground" Value="{ThemeResource TextTertiaryBrush}" />
+        <Setter Property="Opacity" Value="0.8" />
+    </Style>
+
+    <!-- The label beside a lit value -->
+    <Style x:Key="StreamDimStyle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource FontMono}" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontWeight" Value="Normal" />
+        <Setter Property="LineHeight" Value="18" />
+        <Setter Property="Foreground" Value="{ThemeResource WellTextSecondaryBrush}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
 
 </ResourceDictionary>

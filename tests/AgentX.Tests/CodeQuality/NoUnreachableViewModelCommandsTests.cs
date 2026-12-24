@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using AgentX.Tests.Helpers;
 using FluentAssertions;
 using Xunit;
 
@@ -17,7 +18,7 @@ namespace AgentX.Tests.CodeQuality;
 /// generated <c>XxxCommand</c> property is bound or invoked (<c>.XxxCommand</c>), or the
 /// underlying method is called (<c>.Xxx(</c>), in a file outside the view models that names
 /// the view model's type (the page, window, control or dialog holding it) or in the XAML of
-/// such a code-behind. Commands invoked only from inside their own view model are not
+/// such a code-behind, or when the template of a row binds the command of its item. Commands invoked only from inside their own view model are not
 /// reachable: that is an internal helper wearing a command attribute.
 /// </para>
 /// <para>
@@ -30,15 +31,6 @@ namespace AgentX.Tests.CodeQuality;
 public sealed class NoUnreachableViewModelCommandsTests
 {
     /// <summary>
-    /// Unreachable commands another workstream is fixing. Temporary: remove each entry with
-    /// its fix. Comparison selection is in flight.
-    /// </summary>
-    private static readonly HashSet<string> KnownUnreachableCommands = new(StringComparer.Ordinal)
-    {
-        "ComparisonViewModel.ToggleDocumentSelectionCommand",
-    };
-
-    /// <summary>
     /// Locates <c>[RelayCommand]</c> methods and captures the method name, tolerating
     /// interleaved attributes and any return type.
     /// </summary>
@@ -49,32 +41,36 @@ public sealed class NoUnreachableViewModelCommandsTests
     [Fact]
     public void EveryViewModelCommand_IsReachableFromTheApplication()
     {
-        var appRoot = Path.Combine(ResolveSourceRoot(), "AgentX.App");
+        var appRoot = Path.Combine(RepositoryFiles.Source, "AgentX.App");
         var sources = LoadAppSources(appRoot);
 
         var unreachable = new List<string>();
 
         foreach (var (viewModelPath, viewModelText) in sources.Where(s => IsViewModel(s.Key)))
         {
-            var viewModelType = Path.GetFileNameWithoutExtension(viewModelPath);
-            var hosts = FindHosts(sources, viewModelType);
-
-            foreach (Match declaration in RelayCommandDeclaration.Matches(viewModelText))
+            foreach (var viewModelType in PageViewModelsOf(sources, Path.GetFileNameWithoutExtension(viewModelPath)))
             {
-                var method = declaration.Groups["method"].Value;
-                var command = ToCommandName(method);
+                // A control that serves every page of a shared base names the base, and a page
+                // reaches a part of its view model through the property that holds it.
+                var hosts = FindHosts(
+                    sources,
+                    [viewModelType, Path.GetFileNameWithoutExtension(viewModelPath), .. HoldersOf(sources, viewModelType)]);
 
-                if (IsUsedByAHost(hosts, $@"\.{Regex.Escape(command)}\b") ||
-                    IsUsedByAHost(hosts, $@"\.{Regex.Escape(method)}\s*\(") ||
-                    IsDrivenByABoundProperty(hosts, viewModelText, command))
+                foreach (Match declaration in RelayCommandDeclaration.Matches(viewModelText))
                 {
-                    continue;
-                }
+                    var method = declaration.Groups["method"].Value;
+                    var command = ToCommandName(method);
 
-                var name = $"{viewModelType}.{command}";
-                if (!KnownUnreachableCommands.Contains(name))
-                {
-                    unreachable.Add(name);
+                    if (IsUsedByAHost(hosts, $@"\.{Regex.Escape(command)}\b") ||
+                        IsUsedByAHost(hosts, $@"\.{Regex.Escape(method)}\s*\(") ||
+                        IsDrivenByABoundProperty(hosts, viewModelText, command) ||
+                        IsHandedOutByABoundProperty(hosts, viewModelText, command) ||
+                        IsBoundInARowTemplate(sources, viewModelType, command))
+                    {
+                        continue;
+                    }
+
+                    unreachable.Add($"{viewModelType}.{command}");
                 }
             }
         }
@@ -87,6 +83,27 @@ public sealed class NoUnreachableViewModelCommandsTests
     }
 
     // -- Helpers --------------------------------------------------------------
+
+    /// <summary>
+    /// The types whose pages must offer a view model's commands: the type itself, or, when others
+    /// are built on it, each of those, because a page names its own type.
+    /// </summary>
+    private static List<string> PageViewModelsOf(IReadOnlyDictionary<string, string> sources, string viewModelType)
+    {
+        var derived = sources
+            .Where(source => IsViewModel(source.Key))
+            .SelectMany(source => Regex.Matches(source.Value, $@"\bclass\s+(?<name>\w+)\s*:\s*{Regex.Escape(viewModelType)}\b"))
+            .Select(match => match.Groups["name"].Value)
+            .ToList();
+        return derived.Count > 0 ? derived : [viewModelType];
+    }
+
+    /// <summary>The view models that hand out one of this type as a public property.</summary>
+    private static IEnumerable<string> HoldersOf(IReadOnlyDictionary<string, string> sources, string viewModelType) =>
+        sources
+            .Where(source => IsViewModel(source.Key)
+                && Regex.IsMatch(source.Value, $@"\bpublic\s+{Regex.Escape(viewModelType)}\s+\w+\s*(?:\{{|=>)"))
+            .Select(source => Path.GetFileNameWithoutExtension(source.Key));
 
     private static bool IsViewModel(string path) =>
         path.Contains($"{Path.DirectorySeparatorChar}ViewModels{Path.DirectorySeparatorChar}", StringComparison.Ordinal) &&
@@ -104,6 +121,30 @@ public sealed class NoUnreachableViewModelCommandsTests
 
         return stem + "Command";
     }
+
+    /// <summary>
+    /// Recognises the command of an item in a list: the row's template names the item's type and
+    /// binds the command without a path.
+    /// </summary>
+    private static bool IsBoundInARowTemplate(
+        IReadOnlyDictionary<string, string> sources,
+        string itemType,
+        string command) =>
+        sources.Any(source =>
+            source.Key.EndsWith(".xaml", StringComparison.OrdinalIgnoreCase)
+            && Regex.IsMatch(source.Value, $@"x:DataType=""\w+:{Regex.Escape(itemType)}""")
+            && Regex.IsMatch(source.Value, $@"\{{x:Bind {Regex.Escape(command)}\b"));
+
+    /// <summary>
+    /// Recognises a command property that picks between commands, such as the one key of a wizard that
+    /// is Next and then Finish: the view binds the property, and through it reaches each of them.
+    /// </summary>
+    private static bool IsHandedOutByABoundProperty(
+        IReadOnlyDictionary<string, string> hosts,
+        string viewModelText,
+        string command) =>
+        Regex.Matches(viewModelText, $@"Command\s+(?<property>\w+)\s*=>[^;]*\b{Regex.Escape(command)}\b")
+            .Any(match => IsUsedByAHost(hosts, $@"\.{match.Groups["property"].Value}\b"));
 
     /// <summary>
     /// Recognises the MVVM path where a control binds a property two-way and the
@@ -142,14 +183,14 @@ public sealed class NoUnreachableViewModelCommandsTests
 
     /// <summary>
     /// The files that can put a view model's commands in front of a user: every file outside
-    /// the view models that names the view model's type (the page, window, control or dialog
+    /// the view models that names one of the types (the page, window, control or dialog
     /// that holds it), plus the XAML of each such code-behind.
     /// </summary>
     private static Dictionary<string, string> FindHosts(
         IReadOnlyDictionary<string, string> sources,
-        string viewModelType)
+        IReadOnlyList<string> viewModelTypes)
     {
-        var namesType = new Regex($@"\b{Regex.Escape(viewModelType)}\b");
+        var namesType = new Regex($@"\b(?:{string.Join('|', viewModelTypes.Select(Regex.Escape))})\b");
         var hosts = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 
         foreach (var (path, text) in sources)
@@ -188,22 +229,4 @@ public sealed class NoUnreachableViewModelCommandsTests
                 !path.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}") &&
                 !path.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}"))
             .ToDictionary(path => path, File.ReadAllText, StringComparer.OrdinalIgnoreCase);
-
-    private static string ResolveSourceRoot()
-    {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        while (directory is not null)
-        {
-            var candidate = Path.Combine(directory.FullName, "src");
-            if (Directory.Exists(Path.Combine(candidate, "AgentX.App")) &&
-                Directory.Exists(Path.Combine(candidate, "AgentX.Core")))
-            {
-                return candidate;
-            }
-
-            directory = directory.Parent;
-        }
-
-        throw new DirectoryNotFoundException("Could not locate Agent-X source root from test output directory.");
-    }
 }

@@ -4,19 +4,21 @@ using AgentX.App.ViewModels.Coordinators;
 using AgentX.Core.Services.Chat.Models;
 using AgentX.Core.Services.Localization;
 using AgentX.Core.Services.Shortcuts;
+using Microsoft.UI.Input;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Navigation;
 using Serilog;
 using Windows.System;
+using Windows.UI.Core;
 
 namespace AgentX.App.Views;
 
 /// <summary>
-/// Premium AI Chat page with conversation sidebar, streaming message display,
-/// and intelligent input handling. Integrates with ChatViewModel for all
-/// data binding and command execution.
+/// The AI Chat page: the conversations at the left, the open one in the middle, and what an answer
+/// was built from at the right when asked for.
 /// </summary>
 public sealed partial class ChatPage : Page
 {
@@ -28,8 +30,8 @@ public sealed partial class ChatPage : Page
 
     private readonly IShortcutRegistry _shortcutRegistry;
     private IDisposable? _shortcutScope;
-    private DispatcherTimer? _cursorBlinkTimer;
-    private bool _cursorVisible = true;
+
+    private const double ThreePlateWidth = 1160;
 
     // The sidebar row whose context menu is open.
     private ConversationListItem? _contextConversation;
@@ -41,8 +43,10 @@ public sealed partial class ChatPage : Page
         ViewModel = PageViewModelFactory.Create<ChatViewModel>();
         Interlocked.Exchange(ref s_liveViewModel, ViewModel)?.Dispose();
         ViewModel.ConfirmClearMemoriesAsync = ConfirmClearMemoriesAsync;
+        ViewModel.ConfirmBranchActionAsync = request => ConfirmationDialog.ShowAsync(XamlRoot, request);
         _shortcutRegistry = App.GetService<IShortcutRegistry>();
         InitializeComponent();
+        _ = new TranscriptFollower(MessagesScrollViewer, Transcript, ViewModel.Messages);
 
         Loaded += OnPageLoaded;
         Unloaded += OnPageUnloaded;
@@ -92,27 +96,17 @@ public sealed partial class ChatPage : Page
         _ = ViewModel.PauseConversationEngagementAsync();
     }
 
-    // ===============================================================
-    // LIFECYCLE
-    // ===============================================================
+    // -- Lifecycle --
 
     private async void OnPageLoaded(object sender, RoutedEventArgs e)
     {
         Log.Debug("ChatPage loaded");
 
-        // Initialize the ViewModel
-        await ViewModel.InitializeAsync();
-        SyncConversationSelection();
-
-        // Start the streaming cursor blink timer
-        StartCursorBlinkTimer();
-
-        // Subscribe to collection changes for auto-scroll
-        ViewModel.Messages.CollectionChanged += OnMessagesCollectionChanged;
-
-        // GEN lamp: steady armed while the model is generating (red = LIVE)
+        // Before the first await: the page can be left while its data is read, and Unloaded has
+        // to find what it takes away.
         ViewModel.PropertyChanged += OnViewModelPropertyChanged;
-        UpdateGenLamp();
+
+        await ViewModel.InitializeAsync();
 
         // Focus the input box for immediate typing
         ChatInputBox.Focus(FocusState.Programmatic);
@@ -122,157 +116,82 @@ public sealed partial class ChatPage : Page
     {
         Log.Debug("ChatPage unloaded");
 
-        StopCursorBlinkTimer();
-
         // Stop any active voice recording when navigating away
         if (ViewModel.IsRecording)
         {
             ViewModel.ToggleVoiceRecordingCommand.Execute(null);
         }
 
-        ViewModel.Messages.CollectionChanged -= OnMessagesCollectionChanged;
         ViewModel.PropertyChanged -= OnViewModelPropertyChanged;
     }
 
     private void OnViewModelPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(ChatViewModel.IsGenerating))
+        if (e.PropertyName == nameof(ChatViewModel.OpenConversationRow) &&
+            ViewModel.OpenConversationRow is { } row)
         {
-            UpdateGenLamp();
+            // A new conversation goes on top of the list, which may be scrolled down
+            ConversationListView.ScrollIntoView(row);
         }
-        else if (e.PropertyName == nameof(ChatViewModel.ActiveConversationId))
+        else if (e.PropertyName == nameof(ChatViewModel.IsContextInspectorOpen) &&
+                 ViewModel.IsContextInspectorOpen && ActualWidth < ThreePlateWidth)
         {
-            SyncConversationSelection();
+            // No room for three plates: the list makes way, and its key brings it back
+            ViewModel.IsConversationPaneOpen = false;
         }
     }
 
-    private void UpdateGenLamp()
-        => GenLamp.State = ViewModel.IsGenerating ? Controls.LampState.Armed : Controls.LampState.Off;
+    /// <summary>What a folder is called in the user's language; empty for no folder.</summary>
+    public static string FolderText(string? folder) =>
+        string.IsNullOrEmpty(folder) ? string.Empty : ConversationFolders.NameOf(folder, App.GetService<ILocalizationService>());
 
-    // ===============================================================
-    // KEYBOARD INPUT HANDLING
-    // ===============================================================
+    /// <summary>The folder the open conversation is in, or the word for the choice while it is in none.</summary>
+    private string FolderKeyText(string? folder) =>
+        string.IsNullOrEmpty(folder) ? App.GetService<ILocalizationService>().GetString("Chat_FolderKey") : FolderText(folder);
 
-    /// <summary>
-    /// Handles keyboard shortcuts in the chat input box.
-    /// Enter: Send message (when not Shift+Enter).
-    /// Shift+Enter: Insert a new line.
-    /// </summary>
+    /// <summary>Amber while there is no model to talk to, the same as the model lamp on the status strip.</summary>
+    private string ConnectionToken(ChatConnectionState state) =>
+        state == ChatConnectionState.Connected ? "connected" : "pending";
+
+    /// <summary>Reconnecting is offered while there is no connection.</summary>
+    private Visibility ReconnectVisibility(ChatConnectionState state) =>
+        state == ChatConnectionState.Connected ? Visibility.Collapsed : Visibility.Visible;
+
+    /// <summary>The lamp for the conversation's stored summary. Having none is no fault, so it is dark.</summary>
+    private string SummaryToken(bool isCurrent, bool isStale) =>
+        isCurrent ? "current" : isStale ? "stale" : "off";
+
+    /// <summary>The system prompt in use, or the word for the choice while there is none.</summary>
+    private string PromptKeyText(string? prompt) =>
+        string.IsNullOrEmpty(prompt) ? App.GetService<ILocalizationService>().GetString("Chat_PromptKey") : prompt;
+
+    // -- Keyboard input handling --
+
+    /// <summary>Enter sends the message; Shift+Enter begins a new line.</summary>
     private void ChatInputBox_KeyDown(object sender, KeyRoutedEventArgs e)
     {
-        if (e.Key == VirtualKey.Enter)
+        if (IsSendKey(e))
         {
-            var shiftState = Microsoft.UI.Input.InputKeyboardSource
-                .GetKeyStateForCurrentThread(VirtualKey.Shift);
-            var shiftPressed = (shiftState & Windows.UI.Core.CoreVirtualKeyStates.Down) != 0;
-
-            if (!shiftPressed)
+            e.Handled = true;
+            if (ViewModel.SendMessageCommand.CanExecute(null))
             {
-                // Enter without Shift: send the message
-                e.Handled = true;
-
-                if (ViewModel.SendMessageCommand.CanExecute(null))
-                {
-                    ViewModel.SendMessageCommand.Execute(null);
-                }
+                ViewModel.SendMessageCommand.Execute(null);
             }
-            // Shift+Enter: let the TextBox handle the newline insertion naturally
         }
     }
 
-    // ===============================================================
-    // AUTO-SCROLL
-    // ===============================================================
+    private static bool IsSendKey(KeyRoutedEventArgs e) =>
+        e.Key == VirtualKey.Enter
+        && (InputKeyboardSource.GetKeyStateForCurrentThread(VirtualKey.Shift) & CoreVirtualKeyStates.Down) == 0;
 
     /// <summary>
-    /// Scrolls to the bottom of the messages list when new messages are added
-    /// or existing streaming messages are updated.
+    /// Send and Stop replace each other, and a key that disappears takes the keyboard with it.
+    /// Clicking either one leaves it in the message field, ready for the next message.
     /// </summary>
-    private void OnMessagesCollectionChanged(object? sender,
-        System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
-    {
-        // Use DispatcherQueue to ensure the scroll happens after the UI update
-        DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
-        {
-            try
-            {
-                if (MessagesScrollViewer is not null)
-                {
-                    MessagesScrollViewer.ChangeView(null, MessagesScrollViewer.ScrollableHeight, null);
-                }
-            }
-            catch (Exception ex)
-            {
-                Log.Warning(ex, "Failed to auto-scroll messages");
-            }
-        });
-    }
+    private void OnGenerationKeyClick(object sender, RoutedEventArgs e) =>
+        ChatInputBox.Focus(FocusState.Programmatic);
 
-    // ===============================================================
-    // STREAMING CURSOR BLINK EFFECT
-    // ===============================================================
-
-    /// <summary>
-    /// Starts a DispatcherTimer that toggles the visibility of streaming cursor
-    /// elements to create a blinking effect during active AI generation.
-    /// </summary>
-    private void StartCursorBlinkTimer()
-    {
-        _cursorBlinkTimer = new DispatcherTimer
-        {
-            Interval = TimeSpan.FromMilliseconds(530)
-        };
-        _cursorBlinkTimer.Tick += OnCursorBlinkTick;
-        _cursorBlinkTimer.Start();
-    }
-
-    private void StopCursorBlinkTimer()
-    {
-        if (_cursorBlinkTimer is not null)
-        {
-            _cursorBlinkTimer.Stop();
-            _cursorBlinkTimer.Tick -= OnCursorBlinkTick;
-            _cursorBlinkTimer = null;
-        }
-    }
-
-    /// <summary>
-    /// Toggles cursor visibility on each tick. The actual cursor elements
-    /// in the ItemsRepeater DataTemplate are controlled via the IsStreaming
-    /// property on ChatMessageItem, combined with this opacity toggle.
-    /// </summary>
-    private void OnCursorBlinkTick(object? sender, object e)
-    {
-        if (!ViewModel.IsGenerating) return;
-
-        _cursorVisible = !_cursorVisible;
-
-        // Walk through messages to find any that are currently streaming
-        // and toggle their cursor visibility via property change notification
-        // The cursor opacity is toggled by updating the streaming response,
-        // which triggers UI refresh in the bound ItemsRepeater.
-        // This is a lightweight approach that avoids walking the visual tree.
-
-        DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
-        {
-            try
-            {
-                // Trigger a scroll update which also refreshes streaming display
-                if (MessagesScrollViewer is not null && ViewModel.IsGenerating)
-                {
-                    MessagesScrollViewer.ChangeView(null, MessagesScrollViewer.ScrollableHeight, null);
-                }
-            }
-            catch
-            {
-                // Silently ignore - cursor blink is non-critical visual effect
-            }
-        });
-    }
-
-    // ===============================================================
-    // SUGGESTED QUESTIONS
-    // ===============================================================
+    // -- Suggested questions --
 
     /// <summary>
     /// Handles click events on suggested follow-up question buttons,
@@ -280,23 +199,15 @@ public sealed partial class ChatPage : Page
     /// </summary>
     private void OnSuggestedQuestionClick(object sender, RoutedEventArgs e)
     {
-        if (sender is Button button && button.Content is string question)
+        if (sender is Button { Tag: string question })
         {
             ViewModel.UseSuggestedQuestionCommand.Execute(question);
+            ChatInputBox.Focus(FocusState.Programmatic);
+            ChatInputBox.SelectionStart = ChatInputBox.Text.Length;
         }
     }
 
-    // ===============================================================
-    // PER-MESSAGE ACTION HANDLERS (#18, #19)
-    // ===============================================================
-
-    private void OnCopyMessageClick(object sender, RoutedEventArgs e)
-    {
-        if (sender is Button btn && btn.Tag is ChatMessageItem message)
-        {
-            ViewModel.CopyMessageCommand.Execute(message.Content);
-        }
-    }
+    // -- Per-message action handlers --
 
     private void OnDeleteMessageClick(object sender, RoutedEventArgs e)
     {
@@ -320,24 +231,18 @@ public sealed partial class ChatPage : Page
     private async Task<bool> ConfirmClearMemoriesAsync()
     {
         var localization = App.GetService<ILocalizationService>();
-        var dialog = new ContentDialog
-        {
-            Title = localization.GetString("Chat_ClearMemoriesTitle"),
-            Content = localization.GetString("Chat_ClearMemoriesBody"),
-            PrimaryButtonText = localization.GetString("Chat_ClearMemoriesConfirm"),
-            CloseButtonText = localization.GetString("Chat_ClearMemoriesCancel"),
-            DefaultButton = ContentDialogButton.Close,
-            XamlRoot = this.XamlRoot
-        };
-
-        return await dialog.ShowAsync() == ContentDialogResult.Primary;
+        return await ConfirmationDialog.ShowAsync(XamlRoot, new ConfirmationRequest(
+            localization.GetString("Chat_ClearMemoriesTitle"),
+            localization.GetString("Chat_ClearMemoriesBody"),
+            localization.GetString("Chat_ClearMemoriesConfirm"),
+            localization.GetString("Chat_ClearMemoriesCancel")));
     }
 
     private void OnOpenWebCitationClick(object sender, RoutedEventArgs e)
     {
-        if (sender is Button btn && btn.Tag is WebCitationChip chip)
+        if (sender is Button btn && btn.Tag is WebSourceLink source)
         {
-            ViewModel.OpenWebCitationCommand.Execute(chip);
+            ViewModel.OpenWebCitationCommand.Execute(source);
         }
     }
 
@@ -359,17 +264,19 @@ public sealed partial class ChatPage : Page
 
     private void OnThumbsUpClick(object sender, RoutedEventArgs e)
     {
-        if (sender is Button btn && btn.Tag is ChatMessageItem message)
+        if (sender is ToggleButton { Tag: ChatMessageItem message } key)
         {
             ViewModel.ThumbsUpCommand.Execute(message);
+            key.IsChecked = message.IsThumbsUp;
         }
     }
 
     private void OnThumbsDownClick(object sender, RoutedEventArgs e)
     {
-        if (sender is Button btn && btn.Tag is ChatMessageItem message)
+        if (sender is ToggleButton { Tag: ChatMessageItem message } key)
         {
             ViewModel.ThumbsDownCommand.Execute(message);
+            key.IsChecked = message.IsThumbsDown;
         }
     }
 
@@ -381,25 +288,56 @@ public sealed partial class ChatPage : Page
         }
     }
 
-    private void OnCancelEditClick(object sender, RoutedEventArgs e)
+    /// <summary>The field appears because the message is to be edited, so typing goes on at its end.</summary>
+    private void OnMessageEditorLoaded(object sender, RoutedEventArgs e)
     {
-        if (sender is Button btn && btn.Tag is ChatMessageItem message)
+        if (sender is TextBox editor)
         {
-            ViewModel.CancelEditMessageCommand.Execute(message);
+            editor.Focus(FocusState.Programmatic);
+            editor.SelectionStart = editor.Text.Length;
         }
     }
 
-    private void OnSaveEditClick(object sender, RoutedEventArgs e)
+    /// <summary>Enter sends the edited message like a new one, and Esc gives the edit up.</summary>
+    private void OnMessageEditorKeyDown(object sender, KeyRoutedEventArgs e)
     {
-        if (sender is Button btn && btn.Tag is ChatMessageItem message)
+        var message = (sender as FrameworkElement)?.Tag as ChatMessageItem;
+        if (IsSendKey(e))
         {
+            e.Handled = true;
+            ResendEdited(message);
+        }
+        else if (e.Key == VirtualKey.Escape)
+        {
+            e.Handled = true;
+            StopEditing(message);
+        }
+    }
+
+    private void OnCancelEditClick(object sender, RoutedEventArgs e) =>
+        StopEditing((sender as FrameworkElement)?.Tag as ChatMessageItem);
+
+    private void OnSaveEditClick(object sender, RoutedEventArgs e) =>
+        ResendEdited((sender as FrameworkElement)?.Tag as ChatMessageItem);
+
+    // The editor takes the keyboard with it when it goes, so the message field gets it first.
+
+    private void StopEditing(ChatMessageItem? message)
+    {
+        ChatInputBox.Focus(FocusState.Programmatic);
+        ViewModel.CancelEditMessageCommand.Execute(message);
+    }
+
+    private void ResendEdited(ChatMessageItem? message)
+    {
+        if (!string.IsNullOrWhiteSpace(message?.EditContent))
+        {
+            ChatInputBox.Focus(FocusState.Programmatic);
             ViewModel.SaveEditMessageCommand.Execute(message);
         }
     }
 
-    // ===============================================================
-    // VOICE INPUT
-    // ===============================================================
+    // -- Voice input --
 
     /// <summary>
     /// Right-click on mic button opens the audio file picker for transcribing
@@ -411,137 +349,73 @@ public sealed partial class ChatPage : Page
         ViewModel.PickAudioFileCommand.Execute(null);
     }
 
-    // ===============================================================
-    // FOLDER ORGANIZATION
-    // ===============================================================
+    // -- Folder organization --
 
-    private void OnFolderFilterClick(object sender, RoutedEventArgs e)
-    {
-        if (sender is Button btn)
-        {
-            var folder = btn.Tag as string;
-            ViewModel.FilterByFolderCommand.Execute(string.IsNullOrEmpty(folder) ? null : folder);
-        }
-    }
+    private void OnFolderChosen(object sender, RoutedEventArgs e) =>
+        MoveToFolder((sender as RadioButton)?.Tag as string);
 
-    private void OnSetFolderClick(object sender, RoutedEventArgs e)
-    {
-        if (sender is Button btn)
-        {
-            var folder = btn.Tag as string;
-            ViewModel.SetConversationFolderCommand.Execute(string.IsNullOrEmpty(folder) ? null : folder);
-        }
-    }
+    private void OnNewFolderClick(object sender, RoutedEventArgs e) => MoveToNewFolder();
 
-    private void OnCustomFolderKeyDown(object sender, KeyRoutedEventArgs e)
+    private void OnNewFolderKeyDown(object sender, KeyRoutedEventArgs e)
     {
-        if (e.Key == VirtualKey.Enter && sender is TextBox textBox)
+        if (e.Key == VirtualKey.Enter)
         {
-            var folder = textBox.Text?.Trim();
-            if (!string.IsNullOrEmpty(folder))
-            {
-                ViewModel.SetConversationFolderCommand.Execute(folder);
-                textBox.Text = string.Empty;
-            }
             e.Handled = true;
+            MoveToNewFolder();
         }
     }
 
-    // ===============================================================
-    // CONVERSATION BRANCHING
-    // ===============================================================
+    private void MoveToNewFolder()
+    {
+        if (string.IsNullOrWhiteSpace(NewFolderBox.Text))
+        {
+            NewFolderBox.Focus(FocusState.Programmatic);
+            return;
+        }
+
+        MoveToFolder(NewFolderBox.Text);
+        NewFolderBox.Text = string.Empty;
+    }
+
+    private void MoveToFolder(string? folder)
+    {
+        FolderFlyout.Hide();
+        ViewModel.MoveToFolderCommand.Execute(folder);
+    }
+
+    // -- Conversation branching --
 
     private async void BranchFromMessage_Click(object sender, RoutedEventArgs e)
     {
         if (sender is Button btn && btn.Tag is ChatMessageItem msg)
         {
             var localization = App.GetService<ILocalizationService>();
-            var input = new TextBox { PlaceholderText = localization.GetString("Chat_CreateBranchPlaceholder"), Width = 300 };
-            var dialog = new ContentDialog
+            var name = await TextPromptDialog.ShowAsync(XamlRoot, new TextPrompt(
+                localization.GetString("Chat_CreateBranchTitle"),
+                localization.GetString("Chat_CreateBranchName"),
+                localization.GetString("Chat_CreateBranchConfirm"),
+                localization.GetString("Chat_DeleteConversationCancel"))
             {
-                Title = localization.GetString("Chat_CreateBranchTitle"),
-                Content = new StackPanel
-                {
-                    Children =
-                    {
-                        new TextBlock { Text = localization.GetString("Chat_CreateBranchPrompt"), Margin = new(0, 0, 0, 8) },
-                        input
-                    }
-                },
-                PrimaryButtonText = localization.GetString("Chat_CreateBranchConfirm"),
-                CloseButtonText = localization.GetString("Chat_DeleteConversationCancel"),
-                DefaultButton = ContentDialogButton.Primary,
-                XamlRoot = this.XamlRoot
-            };
-
-            var result = await dialog.ShowAsync();
-            if (result == ContentDialogResult.Primary)
+                Message = localization.GetString("Chat_CreateBranchPrompt"),
+                Placeholder = localization.GetString("Chat_CreateBranchPlaceholder")
+            });
+            if (name is not null)
             {
-                ViewModel.PendingBranchLabel = string.IsNullOrWhiteSpace(input.Text) ? null : input.Text;
+                ViewModel.PendingBranchLabel = name.Length > 0 ? name : null;
                 await ViewModel.BranchFromMessageCommand.ExecuteAsync(msg.MessageId);
             }
         }
     }
 
-    private async void BranchTree_ItemInvoked(TreeView sender, TreeViewItemInvokedEventArgs args)
+    private async void OnBranchClick(object sender, ItemClickEventArgs e)
     {
-        if (args.InvokedItem is ConversationBranchTree node)
+        if (e.ClickedItem is BranchRow row)
         {
-            await ViewModel.SwitchToBranchCommand.ExecuteAsync(node.Conversation.Id);
+            await ViewModel.SwitchToBranchCommand.ExecuteAsync(row.ConversationId);
         }
     }
 
-    private async void DeleteBranch_Click(object sender, RoutedEventArgs e)
-    {
-        if (sender is FrameworkElement fe && fe.Tag is long branchId)
-        {
-            var localization = App.GetService<ILocalizationService>();
-            var dialog = new ContentDialog
-            {
-                Title = localization.GetString("Chat_DeleteBranchTitle"),
-                Content = localization.GetString("Chat_DeleteBranchBody"),
-                PrimaryButtonText = localization.GetString("Chat_DeleteConversationConfirm"),
-                CloseButtonText = localization.GetString("Chat_DeleteConversationCancel"),
-                DefaultButton = ContentDialogButton.Close,
-                XamlRoot = this.XamlRoot
-            };
-
-            if (await dialog.ShowAsync() == ContentDialogResult.Primary)
-            {
-                await ViewModel.DeleteBranchCommand.ExecuteAsync(branchId);
-            }
-        }
-    }
-
-    private async void MergeBranch_Click(object sender, RoutedEventArgs e)
-    {
-        if (sender is FrameworkElement fe && fe.Tag is long branchId)
-        {
-            var rootId = ViewModel.BranchTree?.Conversation.Id;
-            if (rootId == null) return;
-
-            var localization = App.GetService<ILocalizationService>();
-            var dialog = new ContentDialog
-            {
-                Title = localization.GetString("Chat_MergeBranchTitle"),
-                Content = localization.GetString("Chat_MergeBranchBody"),
-                PrimaryButtonText = localization.GetString("Chat_MergeBranchConfirm"),
-                CloseButtonText = localization.GetString("Chat_DeleteConversationCancel"),
-                DefaultButton = ContentDialogButton.Primary,
-                XamlRoot = this.XamlRoot
-            };
-
-            if (await dialog.ShowAsync() == ContentDialogResult.Primary)
-            {
-                var request = new MergeBranchRequest(branchId, rootId.Value);
-                await ViewModel.MergeToMainCommand.ExecuteAsync(request);
-            }
-        }
-    }
-
-    // ===============================================================
-    // EXPORT
-    // ===============================================================
+    // -- Export --
 
     /// <summary>
     /// Opens the ExportDialog for the active conversation.
@@ -560,33 +434,21 @@ public sealed partial class ChatPage : Page
             return;
         }
 
-        var exportViewModel = App.GetService<ExportViewModel>();
-        await exportViewModel.ExportConversationsCommand.ExecuteAsync(
-            new ExportBatchRequest(conversationIds, Title: "All Conversations"));
+        var exportViewModel = PageViewModelFactory.Create<ExportViewModel>();
+        var savedPath = await exportViewModel.ExportConversationsAsync(conversationIds);
 
-        Log.Information(
-            "Batch export of {Count} conversations finished: {Status}",
-            conversationIds.Count,
-            exportViewModel.StatusMessage);
-
-        // The outcome used to reach only the log: tell the user where the file went, or why
-        // there is none. The success text is one sentence in the resources, so each language
-        // words the count and the path together.
         var notifications = App.GetService<AgentX.App.Services.INotificationService>();
         var localization = App.GetService<ILocalizationService>();
-        if (exportViewModel.LastExportSucceeded)
+        if (savedPath is not null)
         {
-            var savedPath = exportViewModel.LastExportPath ?? string.Empty;
             notifications.ShowSuccess(
                 localization.GetString("Export_CompleteTitle"),
-                conversationIds.Count == 1
-                    ? localization.GetString("Export_ConversationsSavedOne", conversationIds.Count, savedPath)
-                    : localization.GetString("Export_ConversationsSavedMany", conversationIds.Count, savedPath),
+                localization.GetString("Export_ConversationsSaved", conversationIds.Count, savedPath),
                 durationMs: 8000);
         }
         else
         {
-            notifications.ShowError(localization.GetString("Export_FailedTitle"), exportViewModel.StatusMessage);
+            notifications.ShowError(localization.GetString("Export_FailedTitle"), exportViewModel.ErrorMessage);
         }
     }
 
@@ -594,44 +456,23 @@ public sealed partial class ChatPage : Page
     {
         if (ViewModel.ActiveConversationId is null) return;
 
-        var exportVm = App.GetService<ExportViewModel>();
         var localization = App.GetService<ILocalizationService>();
-        var dialog = new ExportDialog(exportVm);
-        dialog.SetConversation(
+        var dialog = new ExportDialog(
+            PageViewModelFactory.Create<ExportViewModel>(),
+            localization,
             ViewModel.ActiveConversationId.Value,
             ViewModel.ActiveConversationTitle ?? localization.GetString("Chat_ExportUntitledConversation"));
-        dialog.XamlRoot = this.XamlRoot;
-
-        await dialog.ShowAsync();
+        await dialog.ShowOverAsync(XamlRoot);
     }
 
-    /// <summary>
-    /// Applies the model chosen in the header picker. The ComboBox only reported its
-    /// selection to itself before this, so switching models silently did nothing.
-    /// </summary>
-    private void OnModelSelectionChanged(object sender, SelectionChangedEventArgs e)
+    /// <summary>Has the conversation follow the prompt pushed.</summary>
+    private void OnPromptChosen(object sender, RoutedEventArgs e)
     {
-        if (e.AddedItems.FirstOrDefault() is AgentX.Core.AI.Models.AiModel model)
-        {
-            ViewModel.SelectModelCommand.Execute(model.Id);
-        }
+        SystemPromptFlyout.Hide();
+        ViewModel.SelectSystemPromptCommand.Execute((sender as RadioButton)?.Tag as SystemPromptItem);
     }
 
-    /// <summary>
-    /// Applies the prompt picked in the system prompt flyout and closes the flyout.
-    /// </summary>
-    private void OnSystemPromptItemClick(object sender, ItemClickEventArgs e)
-    {
-        if (e.ClickedItem is SystemPromptItem prompt)
-        {
-            ViewModel.SelectSystemPromptCommand.Execute(prompt);
-            SystemPromptFlyout.Hide();
-        }
-    }
-
-    // ===============================================================
-    // CONVERSATION LIST SELECTION
-    // ===============================================================
+    // -- Conversation list selection --
 
     /// <summary>
     /// Opens the conversation clicked (or invoked with Enter) in the sidebar.
@@ -644,18 +485,6 @@ public sealed partial class ChatPage : Page
         {
             ViewModel.SelectConversationCommand.Execute(item.Id);
         }
-    }
-
-    /// <summary>
-    /// Keeps the highlighted sidebar row on the open conversation, however it was opened
-    /// (sidebar, Jump-To, branch switch) or closed (New conversation, delete).
-    /// </summary>
-    private void SyncConversationSelection()
-    {
-        var active = ViewModel.ActiveConversationId;
-        ConversationListView.SelectedItem = active is null
-            ? null
-            : ViewModel.Conversations.FirstOrDefault(conversation => conversation.Id == active);
     }
 
     /// <summary>
@@ -708,17 +537,12 @@ public sealed partial class ChatPage : Page
         }
 
         var localization = App.GetService<ILocalizationService>();
-        var dialog = new ContentDialog
-        {
-            Title = localization.GetString("Chat_DeleteConversationTitle"),
-            Content = localization.GetString("Chat_DeleteConversationBody", conversation.Title),
-            PrimaryButtonText = localization.GetString("Chat_DeleteConversationConfirm"),
-            CloseButtonText = localization.GetString("Chat_DeleteConversationCancel"),
-            DefaultButton = ContentDialogButton.Close,
-            XamlRoot = this.XamlRoot
-        };
-
-        if (await dialog.ShowAsync() == ContentDialogResult.Primary)
+        var request = new ConfirmationRequest(
+            localization.GetString("Chat_DeleteConversationTitle"),
+            localization.GetString("Chat_DeleteConversationBody", conversation.Title),
+            localization.GetString("Chat_DeleteConversationConfirm"),
+            localization.GetString("Chat_DeleteConversationCancel"));
+        if (await ConfirmationDialog.ShowAsync(XamlRoot, request))
         {
             await ViewModel.DeleteConversationCommand.ExecuteAsync(conversation.Id);
         }

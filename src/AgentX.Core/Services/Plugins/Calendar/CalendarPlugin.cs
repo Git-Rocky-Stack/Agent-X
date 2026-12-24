@@ -116,7 +116,7 @@ public sealed class CalendarPlugin : IPlugin
         {
             _log.Warning(
                 "IInboxService not available in plugin context. " +
-                "Calendar events will be fetched but not indexed until InboxService is available.");
+                "Calendar sync will do nothing without it.");
         }
         else
         {
@@ -403,110 +403,24 @@ public sealed class CalendarPlugin : IPlugin
     /// <summary>
     /// Executes one sync cycle across all enabled calendars and all registered providers.
     /// Delegates to <see cref="CalendarSyncService"/> for event processing and
-    /// inbox triage. If <see cref="IInboxService"/> is not available, falls back to
-    /// a fetch-only cycle that counts events without indexing them.
+    /// inbox triage. Without an <see cref="IInboxService"/> there is nowhere to put events,
+    /// so nothing is read.
     /// </summary>
     private async Task<SyncResult> ExecuteSyncCycleAsync(CancellationToken cancellationToken)
     {
-        // If InboxService is available, use the full sync pipeline.
-        if (_inboxService is not null && _context is not null)
+        if (_inboxService is null || _context is null)
         {
-            // Lazily create the sync service (depends on InboxService).
-            _eventProcessor ??= new CalendarEventProcessor(_log!);
-            _syncService ??= new CalendarSyncService(
-                _inboxService, _eventProcessor, _log!, _context.PluginDataPath);
-
-            return await _syncService.SyncAsync(_providers, _syncSettings, cancellationToken)
-                .ConfigureAwait(false);
+            var now = DateTime.UtcNow;
+            return new SyncResult { StartedAt = now, CompletedAt = now };
         }
 
-        // Fallback: fetch-only cycle when InboxService is unavailable.
-        return await FetchOnlySyncCycleAsync(cancellationToken).ConfigureAwait(false);
-    }
+        // Created on the first sync, because it depends on the inbox service.
+        _eventProcessor ??= new CalendarEventProcessor(_log!);
+        _syncService ??= new CalendarSyncService(
+            _inboxService, _eventProcessor, _log!, _context.PluginDataPath);
 
-    /// <summary>
-    /// Fetch-only sync cycle that counts events without processing them into the inbox.
-    /// Used as a fallback when <see cref="IInboxService"/> is not available.
-    /// </summary>
-    private async Task<SyncResult> FetchOnlySyncCycleAsync(CancellationToken cancellationToken)
-    {
-        var startedAt = DateTime.UtcNow;
-        var totalAdded = 0;
-        var totalUpdated = 0;
-        var totalSkipped = 0;
-        var totalFailed = 0;
-        string? lastDeltaToken = null;
-
-        _log?.Information("Starting calendar sync cycle across {ProviderCount} provider(s)", _providers.Count);
-
-        foreach (var provider in _providers)
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-
-            try
-            {
-                // Only sync calendars that are enabled in settings.
-                var enabledCalendarIds = _syncSettings.EnabledCalendars
-                    .Where(kv => kv.Value)
-                    .Select(kv => kv.Key)
-                    .ToList();
-
-                if (enabledCalendarIds.Count == 0)
-                {
-                    _log?.Debug("No enabled calendars for provider {ProviderId} - skipping", provider.ProviderId);
-                    continue;
-                }
-
-                var calendars = await provider.ListCalendarsAsync(cancellationToken).ConfigureAwait(false);
-
-                foreach (var calendar in calendars)
-                {
-                    if (!enabledCalendarIds.Contains(calendar.Id))
-                        continue;
-
-                    cancellationToken.ThrowIfCancellationRequested();
-
-                    var start = DateTime.UtcNow.AddDays(-_syncSettings.DaysPastToSync);
-                    var end = DateTime.UtcNow.AddDays(_syncSettings.DaysFutureToSync);
-
-                    var (events, deltaToken) = await provider.GetEventsAsync(
-                        calendar.Id, start, end, cancellationToken: cancellationToken)
-                        .ConfigureAwait(false);
-
-                    lastDeltaToken = deltaToken;
-
-                    // Fetch-only fallback: with no IInboxService available we count
-                    // events without indexing them. The full event -> inbox pipeline
-                    // (CalendarEventProcessor -> InboxService) runs in ExecuteSyncCycleAsync
-                    // via CalendarSyncService whenever the inbox service is present.
-                    totalSkipped += events.Count;
-
-                    _log?.Debug(
-                        "Fetched {EventCount} events from {ProviderId}/{CalendarId}",
-                        events.Count, provider.ProviderId, calendar.Id);
-                }
-            }
-            catch (Exception ex) when (ex is not OperationCanceledException)
-            {
-                totalFailed++;
-                _log?.Error(ex,
-                    "Failed to sync with provider {ProviderId}",
-                    provider.ProviderId);
-            }
-        }
-
-        var completedAt = DateTime.UtcNow;
-
-        return new SyncResult
-        {
-            ItemsAdded = totalAdded,
-            ItemsUpdated = totalUpdated,
-            ItemsSkipped = totalSkipped,
-            ItemsFailed = totalFailed,
-            StartedAt = startedAt,
-            CompletedAt = completedAt,
-            DeltaToken = lastDeltaToken,
-        };
+        return await _syncService.SyncAsync(_providers, _syncSettings, cancellationToken)
+            .ConfigureAwait(false);
     }
 
     // -- Private: provider registration ------------------------------------------

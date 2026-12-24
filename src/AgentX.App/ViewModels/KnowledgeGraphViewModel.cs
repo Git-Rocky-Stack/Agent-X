@@ -1,3 +1,4 @@
+using AgentX.App.Helpers;
 using AgentX.Core.Services.Intelligence;
 using AgentX.Core.Services.Intelligence.Models;
 using AgentX.Core.Services.Localization;
@@ -7,42 +8,61 @@ using Serilog;
 
 namespace AgentX.App.ViewModels;
 
+/// <summary>An item of the graph as the side plate lists it.</summary>
+public sealed record GraphRow(GraphNode Node, string Detail)
+{
+    public string Name => Node.Label;
+
+    /// <summary>What a screen reader calls the row.</summary>
+    public override string ToString() => Name;
+}
+
+/// <summary>Rows under one heading, which is empty when the plate's own title already says it.</summary>
+public sealed record GraphRowGroup(string Title, IReadOnlyList<GraphRow> Rows)
+{
+    public int Count => Rows.Count;
+}
+
 /// <summary>
-/// ViewModel for the Knowledge Graph page. Manages graph data loading,
-/// node selection, filter toggles, and summary statistics. The actual
-/// canvas rendering is handled by the code-behind, which observes
-/// <see cref="GraphData"/> changes via PropertyChanged.
+/// The Knowledge Graph page: the graph itself, which of its items are lit, and the list beside it. The
+/// page's code-behind draws what this describes.
 /// </summary>
+/// <remarks>
+/// One thing decides what is lit: the picked item with everything it is connected to, or else the
+/// matches of the search. The list always names the same items, so the graph can also be read and
+/// walked through with the keyboard.
+/// </remarks>
 public partial class KnowledgeGraphViewModel : ObservableObject
 {
+    /// <summary>The whole graph fits the glass; there is nothing to see further out.</summary>
+    public const double WholeGraph = 1.0;
+
+    private const double ClosestZoom = 4.0;
+    private const double ZoomStep = 0.5;
+    private const int MostConnectedRows = 10;
+
     private readonly IKnowledgeGraphService _graphService;
     private readonly ILocalizationService _localization;
 
-    // -- Observable Properties -----------------------------------------
+    /// <summary>The build in progress, if any; a new build or leaving the page cancels it.</summary>
+    private CancellationTokenSource? _buildCts;
 
     [ObservableProperty]
     private bool _isLoading;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasGraph))]
     private KnowledgeGraphData? _graphData;
 
+    /// <summary>The vault was read and holds nothing to draw. Stays false while that is not known.</summary>
     [ObservableProperty]
-    private GraphNode? _selectedNode;
+    private bool _isEmpty;
 
     [ObservableProperty]
-    private int _documentCount;
+    private string _loadError = string.Empty;
 
     [ObservableProperty]
-    private int _collectionCount;
-
-    [ObservableProperty]
-    private int _tagCount;
-
-    [ObservableProperty]
-    private int _edgeCount;
-
-    [ObservableProperty]
-    private string _statusMessage = string.Empty;
+    private string _connectionSummary = string.Empty;
 
     [ObservableProperty]
     private bool _showDocuments = true;
@@ -53,47 +73,63 @@ public partial class KnowledgeGraphViewModel : ObservableObject
     [ObservableProperty]
     private bool _showTags = true;
 
-    // -- Search / Highlight -----------------------------------------
-
     [ObservableProperty]
     private string _searchText = string.Empty;
 
     [ObservableProperty]
-    private int _searchMatchCount;
+    [NotifyPropertyChangedFor(nameof(IsDocumentSelected))]
+    [NotifyPropertyChangedFor(nameof(SelectedDetail))]
+    private GraphNode? _selectedNode;
 
     [ObservableProperty]
-    private bool _hasSearchResults;
+    [NotifyCanExecuteChangedFor(nameof(ZoomInCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ZoomOutCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ResetZoomCommand))]
+    private double _zoomLevel = WholeGraph;
 
-    // -- Zoom -------------------------------------------------------
+    /// <summary>What the side plate lists.</summary>
+    [ObservableProperty]
+    private IReadOnlyList<GraphRowGroup> _groups = [];
 
     [ObservableProperty]
-    private double _zoomLevel = 1.0;
+    private string _plateTitle;
 
-    // -- Cluster Highlight ------------------------------------------
-
+    /// <summary>How many items match the search; empty while there is none.</summary>
     [ObservableProperty]
-    private string? _highlightedClusterId;
+    private string _matchCount = string.Empty;
 
+    /// <summary>Why the side plate lists nothing; empty when it does.</summary>
     [ObservableProperty]
-    private bool _isClusterHighlighted;
+    private string _plateNote;
 
-    /// <summary>IDs of nodes that match the search or belong to the highlighted cluster.</summary>
-    public HashSet<string> HighlightedNodeIds { get; } = new();
+    /// <summary>The lit items; null while all of them look alike.</summary>
+    [ObservableProperty]
+    private IReadOnlySet<string>? _litNodeIds;
 
     public KnowledgeGraphViewModel(IKnowledgeGraphService graphService, ILocalizationService localization)
     {
         _graphService = graphService ?? throw new ArgumentNullException(nameof(graphService));
         _localization = localization ?? throw new ArgumentNullException(nameof(localization));
-        StatusMessage = _localization.GetString("Graph_LoadingGraph");
+        _plateTitle = _localization.GetString("Graph_MostConnected");
+        _plateNote = _localization.GetString("Graph_PlateNote");
     }
 
-    /// <summary>The build in progress, if any; a new build or leaving the page cancels it.</summary>
-    private CancellationTokenSource? _buildCts;
+    public bool HasGraph => GraphData is { Nodes.Count: > 0 };
+
+    public bool IsDocumentSelected => SelectedNode?.NodeType == GraphNodeType.Document;
+
+    /// <summary>The file type of a picked document, and how many connections the picked item has.</summary>
+    public string SelectedDetail => SelectedNode switch
+    {
+        null => string.Empty,
+        { FileType: { Length: > 0 } fileType } node =>
+            _localization.GetString("Graph_RowDetail", fileType, node.ConnectionCount),
+        var node => _localization.GetString("Graph_ConnectionCount", node.ConnectionCount),
+    };
 
     /// <summary>
-    /// Loads the knowledge graph data from the service and updates all
-    /// summary statistics. Called by the page on Loaded. The awaits stay on the UI
-    /// context because every property set afterwards is bound.
+    /// Builds the graph from the vault as it is now. The awaits stay on the UI context because every
+    /// property set afterwards is bound.
     /// </summary>
     public async Task InitializeAsync()
     {
@@ -103,27 +139,21 @@ public partial class KnowledgeGraphViewModel : ObservableObject
         _buildCts = cts;
 
         IsLoading = true;
-        StatusMessage = _localization.GetString("Graph_BuildingGraph");
+        LoadError = string.Empty;
 
         try
         {
-            GraphData = await _graphService.BuildGraphAsync(cts.Token);
+            var graph = await _graphService.BuildGraphAsync(cts.Token);
+            var selectedId = SelectedNode?.Id;
 
-            DocumentCount = GraphData.DocumentCount;
-            CollectionCount = GraphData.CollectionCount;
-            TagCount = GraphData.TagCount;
-            EdgeCount = GraphData.Edges.Count;
-            var nodes = GraphData.Nodes.Count == 1
-                ? _localization.GetString("Graph_NodeCountOne", GraphData.Nodes.Count)
-                : _localization.GetString("Graph_NodeCountMany", GraphData.Nodes.Count);
-            var connections = GraphData.Edges.Count == 1
-                ? _localization.GetString("Graph_ConnectionCountOne", GraphData.Edges.Count)
-                : _localization.GetString("Graph_ConnectionCountMany", GraphData.Edges.Count);
-            StatusMessage = _localization.GetString("Graph_GraphSummary", nodes, connections);
+            GraphData = graph;
+            IsEmpty = graph.Nodes.Count == 0;
+            ConnectionSummary = _localization.GetString("Graph_ConnectionCount", graph.Edges.Count);
+            SelectedNode = graph.Nodes.FirstOrDefault(node => node.Id == selectedId);
+            Describe();
 
             Log.Information(
-                "Knowledge graph loaded: {Nodes} nodes, {Edges} edges",
-                GraphData.Nodes.Count, GraphData.Edges.Count);
+                "Knowledge graph loaded: {Nodes} nodes, {Edges} edges", graph.Nodes.Count, graph.Edges.Count);
         }
         catch (OperationCanceledException) when (cts.IsCancellationRequested)
         {
@@ -131,8 +161,9 @@ public partial class KnowledgeGraphViewModel : ObservableObject
         }
         catch (Exception ex)
         {
+            // The graph drawn before stays: it is still what the vault held then
             Log.Error(ex, "Failed to build knowledge graph");
-            StatusMessage = _localization.GetString("Graph_BuildFailed");
+            LoadError = _localization.GetString("Graph_BuildFailed");
         }
         finally
         {
@@ -151,138 +182,188 @@ public partial class KnowledgeGraphViewModel : ObservableObject
     /// Stops a graph build in progress, for example when the page is closed, so the layout
     /// does not keep a CPU core busy for a graph nobody will see.
     /// </summary>
-    public void CancelBuild()
-    {
-        _buildCts?.Cancel();
-    }
+    public void CancelBuild() => _buildCts?.Cancel();
 
-    /// <summary>
-    /// Refreshes the graph by rebuilding it from the current vault state.
-    /// </summary>
     [RelayCommand]
-    private async Task RefreshGraphAsync()
-    {
-        await InitializeAsync();
-    }
+    private Task RefreshGraphAsync() => InitializeAsync();
 
-    /// <summary>
-    /// Selects a node for detail display in the side panel.
-    /// </summary>
+    /// <summary>Picks an item; picking the picked one again lets go of it.</summary>
     [RelayCommand]
-    private void SelectNode(GraphNode? node)
-    {
-        SelectedNode = node;
-    }
+    private void SelectNode(GraphNode? node) =>
+        SelectedNode = node is not null && node.Id == SelectedNode?.Id ? null : node;
 
-    /// <summary>
-    /// Clears the current node selection, hiding the detail panel.
-    /// </summary>
     [RelayCommand]
-    private void ClearSelection()
+    private void ClearSelection() => SelectedNode = null;
+
+    /// <summary>Picks the first match of the search, so Enter in the search field leads on.</summary>
+    [RelayCommand]
+    private void SelectFirstMatch()
     {
-        SelectedNode = null;
+        if (Matches().FirstOrDefault() is { } match)
+        {
+            SelectedNode = match;
+        }
     }
 
-    // =================================================================
-    // SEARCH
-    // =================================================================
+    [RelayCommand(CanExecute = nameof(CanZoomIn))]
+    private void ZoomIn() => ZoomLevel = Math.Min(ZoomLevel + ZoomStep, ClosestZoom);
 
+    private bool CanZoomIn() => ZoomLevel < ClosestZoom;
+
+    [RelayCommand(CanExecute = nameof(CanZoomOut))]
+    private void ZoomOut() => ZoomLevel = Math.Max(ZoomLevel - ZoomStep, WholeGraph);
+
+    [RelayCommand(CanExecute = nameof(CanZoomOut))]
+    private void ResetZoom() => ZoomLevel = WholeGraph;
+
+    private bool CanZoomOut() => ZoomLevel > WholeGraph;
+
+    partial void OnSelectedNodeChanged(GraphNode? value) => Describe();
+
+    /// <summary>A new search lets go of the picked item: its answer would be hidden behind it.</summary>
     partial void OnSearchTextChanged(string value)
     {
-        UpdateSearchHighlights(value);
+        if (SelectedNode is not null)
+        {
+            SelectedNode = null;
+        }
+        else
+        {
+            Describe();
+        }
     }
 
-    private void UpdateSearchHighlights(string query)
-    {
-        HighlightedNodeIds.Clear();
+    /// <summary>What an item is and how many connections it has.</summary>
+    public string CaptionOf(GraphNode node) =>
+        _localization.GetString("Graph_RowDetail", KindOf(node), node.ConnectionCount);
 
-        if (string.IsNullOrWhiteSpace(query) || GraphData is null)
+    // -- What is lit and listed ------------------------------------------
+
+    private void Describe()
+    {
+        if (GraphData is not { } graph)
         {
-            SearchMatchCount = 0;
-            HasSearchResults = false;
-            OnPropertyChanged(nameof(HighlightedNodeIds));
             return;
         }
 
-        var trimmed = query.Trim();
-        foreach (var node in GraphData.Nodes)
+        MatchCount = string.Empty;
+
+        if (SelectedNode is { } selected)
         {
-            if (node.Label.Contains(trimmed, StringComparison.OrdinalIgnoreCase) ||
-                (node.Subtitle?.Contains(trimmed, StringComparison.OrdinalIgnoreCase) ?? false))
-            {
-                HighlightedNodeIds.Add(node.Id);
-            }
+            DescribeSelected(graph, selected);
+        }
+        else if (!string.IsNullOrWhiteSpace(SearchText))
+        {
+            DescribeMatches();
+        }
+        else
+        {
+            DescribeWhole(graph);
+        }
+    }
+
+    private void DescribeSelected(KnowledgeGraphData graph, GraphNode selected)
+    {
+        var nodes = graph.Nodes.ToDictionary(node => node.Id);
+        var neighbors = graph.Edges
+            .Where(edge => edge.SourceId == selected.Id || edge.TargetId == selected.Id)
+            .Select(edge => (Id: edge.SourceId == selected.Id ? edge.TargetId : edge.SourceId, edge.Weight))
+            .Where(link => nodes.ContainsKey(link.Id))
+            .Select(link => (Node: nodes[link.Id], link.Weight))
+            .OrderByDescending(link => link.Weight)
+            .ThenByDescending(link => link.Node.ConnectionCount)
+            .ThenBy(link => link.Node.Label, StringComparer.CurrentCultureIgnoreCase)
+            .ToList();
+
+        GraphRowGroup Group(GraphNodeType type, string title) => new(
+            title,
+            neighbors
+                .Where(link => link.Node.NodeType == type)
+                .Select(link => new GraphRow(link.Node, DetailOf(selected, link.Node, link.Weight)))
+                .ToList());
+
+        LitNodeIds = neighbors.Select(link => link.Node.Id).Append(selected.Id).ToHashSet();
+        List(
+            KindOf(selected),
+            [
+                Group(GraphNodeType.Collection, _localization.GetString("Graph_Collections2Text/Text")),
+                Group(GraphNodeType.Tag, _localization.GetString("Graph_Tags2Text/Text")),
+                Group(GraphNodeType.Document, _localization.GetString("Graph_DocumentsText/Text")),
+            ],
+            _localization.GetString("Graph_NothingConnected"));
+    }
+
+    private void DescribeMatches()
+    {
+        var matches = Matches();
+
+        LitNodeIds = matches.Count > 0 ? matches.Select(node => node.Id).ToHashSet() : null;
+        MatchCount = matches.Count > 0 ? Figures.Grouped(matches.Count) : string.Empty;
+        List(
+            _localization.GetString("Graph_Matches"),
+            [Listed(string.Empty, matches)],
+            _localization.GetString("Graph_NoMatches"));
+    }
+
+    private void DescribeWhole(KnowledgeGraphData graph)
+    {
+        var connected = graph.Nodes
+            .Where(node => node.ConnectionCount > 0)
+            .OrderByDescending(node => node.ConnectionCount)
+            .ThenBy(node => node.Label, StringComparer.CurrentCultureIgnoreCase)
+            .Take(MostConnectedRows);
+        var alone = graph.Nodes
+            .Where(node => node.ConnectionCount == 0)
+            .OrderBy(node => node.Label, StringComparer.CurrentCultureIgnoreCase);
+
+        LitNodeIds = null;
+        List(
+            _localization.GetString("Graph_MostConnected"),
+            [
+                Listed(string.Empty, connected),
+                Listed(_localization.GetString("Graph_NotConnected"), alone),
+            ],
+            _localization.GetString("Graph_PlateNote"));
+    }
+
+    private void List(string title, IEnumerable<GraphRowGroup> groups, string noteWhenEmpty)
+    {
+        PlateTitle = title;
+        Groups = groups.Where(group => group.Count > 0).ToList();
+        PlateNote = Groups.Count > 0 ? string.Empty : noteWhenEmpty;
+    }
+
+    private GraphRowGroup Listed(string title, IEnumerable<GraphNode> nodes) => new(
+        title,
+        nodes.Select(node => new GraphRow(node, CaptionOf(node))).ToList());
+
+    /// <summary>Two documents are joined by what they have in common; the kind stands in the heading.</summary>
+    private string DetailOf(GraphNode selected, GraphNode neighbor, double weight) =>
+        selected.NodeType == GraphNodeType.Document && neighbor.NodeType == GraphNodeType.Document
+            ? _localization.GetString("Graph_InCommon", (int)weight)
+            : _localization.GetString("Graph_ConnectionCount", neighbor.ConnectionCount);
+
+    /// <summary>The items whose name or file type contains the search, those that start with it first.</summary>
+    private List<GraphNode> Matches()
+    {
+        var query = SearchText.Trim();
+        if (query.Length == 0 || GraphData is not { } graph)
+        {
+            return [];
         }
 
-        SearchMatchCount = HighlightedNodeIds.Count;
-        HasSearchResults = HighlightedNodeIds.Count > 0;
-        OnPropertyChanged(nameof(HighlightedNodeIds));
+        return graph.Nodes
+            .Where(node => node.Label.Contains(query, StringComparison.CurrentCultureIgnoreCase)
+                || string.Equals(node.FileType, query, StringComparison.OrdinalIgnoreCase))
+            .OrderByDescending(node => node.Label.StartsWith(query, StringComparison.CurrentCultureIgnoreCase))
+            .ThenBy(node => node.Label, StringComparer.CurrentCultureIgnoreCase)
+            .ToList();
     }
 
-    // =================================================================
-    // ZOOM
-    // =================================================================
-
-    [RelayCommand]
-    private void ZoomIn()
+    private string KindOf(GraphNode node) => node.NodeType switch
     {
-        ZoomLevel = Math.Min(ZoomLevel + 0.25, 4.0);
-    }
-
-    [RelayCommand]
-    private void ZoomOut()
-    {
-        ZoomLevel = Math.Max(ZoomLevel - 0.25, 0.25);
-    }
-
-    [RelayCommand]
-    private void ResetZoom()
-    {
-        ZoomLevel = 1.0;
-    }
-
-    // =================================================================
-    // CLUSTER HIGHLIGHT
-    // =================================================================
-
-    [RelayCommand]
-    private void HighlightCluster(GraphNode? node)
-    {
-        if (node is null || GraphData is null)
-        {
-            ClearClusterHighlight();
-            return;
-        }
-
-        // Toggle off if clicking same cluster
-        if (HighlightedClusterId == node.Id)
-        {
-            ClearClusterHighlight();
-            return;
-        }
-
-        HighlightedNodeIds.Clear();
-        HighlightedNodeIds.Add(node.Id);
-
-        foreach (var edge in GraphData.Edges)
-        {
-            if (edge.SourceId == node.Id)
-                HighlightedNodeIds.Add(edge.TargetId);
-            else if (edge.TargetId == node.Id)
-                HighlightedNodeIds.Add(edge.SourceId);
-        }
-
-        HighlightedClusterId = node.Id;
-        IsClusterHighlighted = true;
-        OnPropertyChanged(nameof(HighlightedNodeIds));
-    }
-
-    [RelayCommand]
-    private void ClearClusterHighlight()
-    {
-        HighlightedNodeIds.Clear();
-        HighlightedClusterId = null;
-        IsClusterHighlighted = false;
-        OnPropertyChanged(nameof(HighlightedNodeIds));
-    }
+        GraphNodeType.Document => _localization.GetString("Graph_NodeTypeDocument"),
+        GraphNodeType.Collection => _localization.GetString("Graph_NodeTypeCollection"),
+        _ => _localization.GetString("Graph_NodeTypeTag"),
+    };
 }

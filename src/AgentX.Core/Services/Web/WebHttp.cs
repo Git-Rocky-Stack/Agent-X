@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text;
 using System.Text.RegularExpressions;
+using AgentX.Core.Services.Web.Models;
 
 namespace AgentX.Core.Services.Web;
 
@@ -14,6 +15,12 @@ internal static class WebHttp
 {
     /// <summary>Maximum number of redirects followed for a single request.</summary>
     public const int MaxRedirects = 5;
+
+    /// <summary>
+    /// How long a body may take to arrive. The timeout of the client ends with the response
+    /// headers, so without this a server that stalls would hold the import forever.
+    /// </summary>
+    private static readonly TimeSpan BodyTimeLimit = TimeSpan.FromMinutes(2);
 
     /// <summary>
     /// How much of a document is scanned for a declared charset (HTML meta tag or XML
@@ -109,8 +116,26 @@ internal static class WebHttp
     /// soon as the cap is exceeded, whether or not the server sent an accurate Content-Length,
     /// and counts decompressed bytes, so a compressed body cannot expand past the cap either.
     /// </summary>
-    /// <exception cref="InvalidOperationException">Thrown when the body exceeds <paramref name="maxBytes"/>.</exception>
-    public static async Task<byte[]> ReadBoundedAsync(HttpContent content, int maxBytes, CancellationToken ct)
+    /// <exception cref="WebImportException">Thrown when the body exceeds <paramref name="maxBytes"/>.</exception>
+    /// <exception cref="TimeoutException">Thrown when the body has not arrived within <paramref name="timeLimit"/> (two minutes by default).</exception>
+    public static async Task<byte[]> ReadBoundedAsync(
+        HttpContent content, int maxBytes, CancellationToken ct, TimeSpan? timeLimit = null)
+    {
+        var limit = timeLimit ?? BodyTimeLimit;
+        using var timed = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        timed.CancelAfter(limit);
+
+        try
+        {
+            return await ReadBoundedCoreAsync(content, maxBytes, timed.Token).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException ex) when (!ct.IsCancellationRequested)
+        {
+            throw new TimeoutException($"The response did not arrive within {limit.TotalSeconds:F0} seconds.", ex);
+        }
+    }
+
+    private static async Task<byte[]> ReadBoundedCoreAsync(HttpContent content, int maxBytes, CancellationToken ct)
     {
         await using var source = await content.ReadAsStreamAsync(ct).ConfigureAwait(false);
 
@@ -128,7 +153,8 @@ internal static class WebHttp
         {
             if (buffer.Length + read > maxBytes)
             {
-                throw new InvalidOperationException(
+                throw new WebImportException(
+                    WebImportProblem.TooLarge,
                     "Content exceeded the maximum allowed size of " +
                     $"{maxBytes / 1024 / 1024} MB while streaming the response.");
             }

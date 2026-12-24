@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Xml.Linq;
 using AgentX.App.Services;
 using AgentX.Core.Services.Localization;
@@ -7,62 +8,47 @@ using Moq;
 namespace AgentX.Tests.Helpers;
 
 /// <summary>
-/// A real <see cref="LocalizationService"/> serving the strings the app ships for one locale, so a
-/// test asserts on the text a user reads and fails when a key is missing from the resources.
+/// The app's own <see cref="LocalizationService"/> over the resources it ships, so a test asserts on
+/// the text a user reads. A key the resources do not define comes back as the key itself, as in the
+/// app.
 /// </summary>
 internal static class ReswLocalization
 {
-    /// <summary>The service for <paramref name="locale"/>, read from src/AgentX.App/Strings.</summary>
-    public static ILocalizationService For(string locale = "en-US")
-    {
-        var resw = Path.Combine(ResolveSourceRoot(), "AgentX.App", "Strings", locale, "Resources.resw");
-        var values = new Dictionary<string, string>(StringComparer.Ordinal);
-        foreach (var data in XDocument.Load(resw).Root!.Elements("data"))
-        {
-            values[(string)data.Attribute("name")!] = (string?)data.Element("value") ?? string.Empty;
-        }
+    private static readonly ConcurrentDictionary<string, IReadOnlyDictionary<string, string>> Languages = new();
 
-        return new LocalizationService(
-            Mock.Of<ISettingsService>(),
-            Mock.Of<IPluralRuleProvider>(),
-            new DictionaryResourceLoader(values));
-    }
+    /// <summary>The service for one of the languages in src/AgentX.App/Strings.</summary>
+    /// <param name="locale">The language.</param>
+    /// <param name="settings">Where a change of the language is saved, for a test that makes one.</param>
+    public static ILocalizationService For(string locale = "en-US", ISettingsService? settings = null) => new LocalizationService(
+        settings ?? Mock.Of<ISettingsService>(),
+        new DictionaryResourceLoader(locale, Values(locale)));
 
-    private static string ResolveSourceRoot()
-    {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        while (directory is not null)
-        {
-            var candidate = Path.Combine(directory.FullName, "src");
-            if (Directory.Exists(Path.Combine(candidate, "AgentX.App")) &&
-                Directory.Exists(Path.Combine(candidate, "AgentX.Core")))
-            {
-                return candidate;
-            }
+    /// <summary>The resources themselves, by name.</summary>
+    public static IReadOnlyDictionary<string, string> Values(string locale) => Languages.GetOrAdd(locale, Load);
 
-            directory = directory.Parent;
-        }
-
-        throw new DirectoryNotFoundException("Could not locate the Agent-X source root from the test output directory.");
-    }
+    private static IReadOnlyDictionary<string, string> Load(string locale) =>
+        XDocument.Load(Path.Combine(RepositoryFiles.Source, "AgentX.App", "Strings", locale, "Resources.resw"))
+            .Root!.Elements("data")
+            .ToDictionary(
+                data => (string)data.Attribute("name")!,
+                data => (string?)data.Element("value") ?? string.Empty,
+                StringComparer.Ordinal);
 
     /// <summary>Serves resources from a dictionary, answering a missing one with null as MRT Core does.</summary>
-    private sealed class DictionaryResourceLoader : IResourceLoaderAdapter
+    private sealed class DictionaryResourceLoader(string locale, IReadOnlyDictionary<string, string> values)
+        : IResourceLoaderAdapter
     {
-        private readonly IReadOnlyDictionary<string, string> _values;
-
-        public DictionaryResourceLoader(IReadOnlyDictionary<string, string> values) => _values = values;
-
         public void SetLanguageOverride(string? languageCode)
         {
         }
 
-        public string GetActiveLanguage() => "en-US";
+        public string GetActiveLanguage() => locale;
 
         public void Initialize()
         {
         }
 
-        public string? GetString(string key) => _values.TryGetValue(key, out var value) ? value : null;
+        // MRT Core reads a dotted key, such as Title.Text, as Title/Text.
+        public string? GetString(string key) => values.TryGetValue(key.Replace('/', '.'), out var value) ? value : null;
     }
 }

@@ -5,6 +5,7 @@ using AgentX.Core.AI.Models;
 using AgentX.Core.Constants;
 using AgentX.Core.Data;
 using AgentX.Core.Data.Entities;
+using AgentX.Core.Helpers;
 using AgentX.Core.Services.Chat.Models;
 using AgentX.Core.Services.Intelligence;
 using Microsoft.EntityFrameworkCore;
@@ -152,18 +153,7 @@ public sealed class ConversationSummaryService : IConversationSummaryService
             return;
         }
 
-        var state = await _db.ConversationSummaryStates
-            .FirstOrDefaultAsync(s => s.ConversationId == conversationId, ct)
-            .ConfigureAwait(false);
-
-        if (state is null)
-        {
-            state = new ConversationSummaryStateEntity
-            {
-                ConversationId = conversationId
-            };
-            _db.ConversationSummaryStates.Add(state);
-        }
+        var state = await GetOrAddStateAsync(conversationId, ct).ConfigureAwait(false);
 
         if (conversation.MessageCount <= 0)
         {
@@ -192,6 +182,7 @@ public sealed class ConversationSummaryService : IConversationSummaryService
     public async Task<bool> RefreshConversationSummaryAsync(long conversationId, CancellationToken ct = default)
     {
         var conversation = await _db.Conversations
+            .AsNoTracking()
             .Include(c => c.Messages.OrderBy(m => m.SortOrder))
             .Include(c => c.SummaryState)
             .ThenInclude(s => s!.LatestSnapshot)
@@ -202,16 +193,6 @@ public sealed class ConversationSummaryService : IConversationSummaryService
             return false;
         }
 
-        var state = conversation.SummaryState ?? new ConversationSummaryStateEntity
-        {
-            ConversationId = conversation.Id
-        };
-        if (conversation.SummaryState is null)
-        {
-            _db.ConversationSummaryStates.Add(state);
-            conversation.SummaryState = state;
-        }
-
         if (!_aiService.IsConnected)
         {
             _logger.Debug(
@@ -220,14 +201,17 @@ public sealed class ConversationSummaryService : IConversationSummaryService
             return false;
         }
 
-        var totalMessages = conversation.Messages.Count;
-        var latestSnapshot = state.LatestSnapshot;
-        var canUseExistingCoverage = latestSnapshot is not null
-            && state.LastCoveredMessageCount > 0
-            && state.LastCoveredMessageCount <= totalMessages;
-        var requiresRefresh = state.IsStale
+        var messages = conversation.Messages.ToList();
+        var state = conversation.SummaryState;
+        var latestSnapshot = state?.LatestSnapshot;
+        var coveredMessageCount = state?.LastCoveredMessageCount ?? 0;
+        var isIncremental = latestSnapshot is not null
+            && coveredMessageCount > 0
+            && coveredMessageCount <= messages.Count;
+        var requiresRefresh = state is null
+            || state.IsStale
             || latestSnapshot is null
-            || state.LastCoveredMessageCount != totalMessages;
+            || coveredMessageCount != messages.Count;
 
         if (!requiresRefresh)
         {
@@ -235,16 +219,15 @@ public sealed class ConversationSummaryService : IConversationSummaryService
         }
 
         var refreshStartedAt = DateTime.UtcNow;
-        state.LastRefreshAttemptedAt = refreshStartedAt;
 
         try
         {
-            var transcript = canUseExistingCoverage
+            var transcript = isIncremental
                 ? BuildTranscript(
-                    conversation.Messages.Skip(state.LastCoveredMessageCount),
+                    messages.Skip(coveredMessageCount),
                     AppConstants.MaxConversationSummaryTailChars)
                 : BuildTranscript(
-                    conversation.Messages,
+                    messages,
                     AppConstants.MaxConversationSummarySourceChars);
 
             if (string.IsNullOrWhiteSpace(transcript))
@@ -256,7 +239,7 @@ public sealed class ConversationSummaryService : IConversationSummaryService
                 [new ChatMessage
                 {
                     Role = "user",
-                    Content = BuildSummaryPrompt(conversation, latestSnapshot, transcript, canUseExistingCoverage),
+                    Content = BuildSummaryPrompt(conversation, latestSnapshot, transcript, isIncremental),
                     Timestamp = refreshStartedAt
                 }],
                 BuildSummarySystemPrompt(),
@@ -272,72 +255,146 @@ public sealed class ConversationSummaryService : IConversationSummaryService
                 };
             }
 
-            var nextVersion = Math.Max(state.LatestSnapshotVersion, latestSnapshot?.SnapshotVersion ?? 0) + 1;
             var snapshot = new ConversationSummarySnapshotEntity
             {
-                ConversationId = conversation.Id,
-                SnapshotVersion = nextVersion,
+                ConversationId = conversationId,
                 SummaryText = payload.Summary,
                 PreviewText = BuildPreviewText(payload.Preview, payload.Summary),
                 KeyPointsJson = SerializeKeyPoints(payload.KeyPoints),
-                CoveredMessageCount = totalMessages,
+                CoveredMessageCount = messages.Count,
                 GeneratedAt = refreshStartedAt,
                 SourceConversationUpdatedAt = conversation.UpdatedAt,
-                IsIncremental = canUseExistingCoverage && state.LastCoveredMessageCount > 0
+                IsIncremental = isIncremental
             };
 
-            _db.ConversationSummarySnapshots.Add(snapshot);
-            await _db.SaveChangesAsync(ct).ConfigureAwait(false);
-
-            state.LatestSnapshotId = snapshot.Id;
-            state.LatestSnapshot = snapshot;
-            state.LatestSnapshotVersion = snapshot.SnapshotVersion;
-            state.LastCoveredMessageCount = totalMessages;
-            state.PendingMessageCount = 0;
-            state.IsStale = false;
-            state.LastRefreshedAt = refreshStartedAt;
-            state.LastError = null;
-            state.ConsecutiveFailureCount = 0;
-
-            await _db.SaveChangesAsync(ct).ConfigureAwait(false);
-
-            if (_conversationThemeClusterService is not null)
+            if (!await SaveSnapshotAsync(snapshot, messages.Select(m => m.Id).ToList(), ct).ConfigureAwait(false))
             {
-                try
-                {
-                    await _conversationThemeClusterService
-                        .MaterializeConversationThemeAsync(conversation.Id, ct: ct)
-                        .ConfigureAwait(false);
-                }
-                catch (OperationCanceledException)
-                {
-                    throw;
-                }
-                catch (Exception ex)
-                {
-                    _logger.Warning(
-                        ex,
-                        "Failed to materialize conversation theme after summary refresh for conversation {ConversationId}",
-                        conversation.Id);
-                }
+                _logger.Information(
+                    "Dropped the new summary of conversation {ConversationId}: its messages were removed while it was written",
+                    conversationId);
+                return false;
             }
 
             _logger.Information(
                 "Refreshed durable summary for conversation {ConversationId} with snapshot {SnapshotId} v{Version}",
                 conversationId, snapshot.Id, snapshot.SnapshotVersion);
-
-            return true;
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            throw;
         }
         catch (Exception ex)
         {
-            state.IsStale = true;
-            state.LastError = TrimForStorage(ex.Message, 500);
-            state.ConsecutiveFailureCount += 1;
-            await _db.SaveChangesAsync(ct).ConfigureAwait(false);
-
             _logger.Warning(ex, "Failed to refresh durable summary for conversation {ConversationId}", conversationId);
+            await RecordFailureAsync(conversationId, refreshStartedAt, ex).ConfigureAwait(false);
             return false;
         }
+
+        if (_conversationThemeClusterService is not null)
+        {
+            try
+            {
+                await _conversationThemeClusterService
+                    .MaterializeConversationThemeAsync(conversationId, ct: ct)
+                    .ConfigureAwait(false);
+            }
+            catch (OperationCanceledException) when (ct.IsCancellationRequested)
+            {
+                throw;
+            }
+            catch (Exception ex)
+            {
+                _logger.Warning(
+                    ex,
+                    "Failed to materialize conversation theme after summary refresh for conversation {ConversationId}",
+                    conversationId);
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>
+    /// Saves a new snapshot and makes it the current one. The model needs seconds to minutes to
+    /// write it, so the conversation is read again here: messages added meanwhile stay pending,
+    /// and when a covered message is gone the snapshot is not saved at all and the conversation
+    /// stays stale. The database gate is held so that no message can be saved between that check
+    /// and the write.
+    /// </summary>
+    private async Task<bool> SaveSnapshotAsync(
+        ConversationSummarySnapshotEntity snapshot,
+        IReadOnlyList<long> coveredMessageIds,
+        CancellationToken ct)
+    {
+        using var gate = _db.EnterDatabaseGate();
+
+        var currentMessageIds = await _db.Messages
+            .AsNoTracking()
+            .Where(m => m.ConversationId == snapshot.ConversationId)
+            .OrderBy(m => m.SortOrder)
+            .Select(m => m.Id)
+            .ToListAsync(ct)
+            .ConfigureAwait(false);
+        if (!currentMessageIds.Take(coveredMessageIds.Count).SequenceEqual(coveredMessageIds))
+        {
+            return false;
+        }
+
+        var newestVersion = await _db.ConversationSummarySnapshots
+            .Where(s => s.ConversationId == snapshot.ConversationId)
+            .MaxAsync(s => (int?)s.SnapshotVersion, ct)
+            .ConfigureAwait(false) ?? 0;
+        snapshot.SnapshotVersion = newestVersion + 1;
+
+        var state = await GetOrAddStateAsync(snapshot.ConversationId, ct).ConfigureAwait(false);
+
+        state.LatestSnapshot = snapshot;
+        state.LatestSnapshotVersion = snapshot.SnapshotVersion;
+        state.LastCoveredMessageCount = coveredMessageIds.Count;
+        state.PendingMessageCount = currentMessageIds.Count - coveredMessageIds.Count;
+        state.IsStale = state.PendingMessageCount > 0;
+        state.LastRefreshAttemptedAt = snapshot.GeneratedAt;
+        state.LastRefreshedAt = snapshot.GeneratedAt;
+        state.LastError = null;
+        state.ConsecutiveFailureCount = 0;
+
+        await _db.SaveChangesAsync(ct).ConfigureAwait(false);
+        return true;
+    }
+
+    private async Task RecordFailureAsync(long conversationId, DateTime attemptedAt, Exception failure)
+    {
+        using var gate = _db.EnterDatabaseGate();
+
+        if (!await _db.Conversations.AnyAsync(c => c.Id == conversationId).ConfigureAwait(false))
+        {
+            return;
+        }
+
+        var state = await GetOrAddStateAsync(conversationId, CancellationToken.None).ConfigureAwait(false);
+        state.IsStale = true;
+        state.LastRefreshAttemptedAt = attemptedAt;
+        state.LastError = TrimForStorage(failure.Message, 500);
+        state.ConsecutiveFailureCount += 1;
+        await _db.SaveChangesAsync().ConfigureAwait(false);
+    }
+
+    private async Task<ConversationSummaryStateEntity> GetOrAddStateAsync(long conversationId, CancellationToken ct)
+    {
+        var state = await _db.ConversationSummaryStates
+            .FirstOrDefaultAsync(s => s.ConversationId == conversationId, ct)
+            .ConfigureAwait(false);
+
+        if (state is null)
+        {
+            state = new ConversationSummaryStateEntity
+            {
+                ConversationId = conversationId
+            };
+            _db.ConversationSummaryStates.Add(state);
+        }
+
+        return state;
     }
 
     public async Task<int> RefreshStaleSummariesAsync(int maxConversations = 4, CancellationToken ct = default)
@@ -538,14 +595,8 @@ public sealed class ConversationSummaryService : IConversationSummaryService
         var source = !string.IsNullOrWhiteSpace(preview)
             ? preview
             : summary;
-        source = NormalizeText(source);
 
-        if (source.Length <= AppConstants.MaxConversationSummaryPreviewChars)
-        {
-            return source;
-        }
-
-        return source[..AppConstants.MaxConversationSummaryPreviewChars].TrimEnd() + "...";
+        return Excerpt.Cut(Excerpt.Plain(source), AppConstants.MaxConversationSummaryPreviewChars);
     }
 
     private static string NormalizeJsonEnvelope(string rawResponse)

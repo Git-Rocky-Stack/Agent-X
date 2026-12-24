@@ -24,6 +24,10 @@ on:
     # Weekly Monday 07:00 UTC - catch advisories published against already-pinned versions.
     - cron: '0 7 * * 1'
 
+# The token only reads the code.
+permissions:
+  contents: read
+
 jobs:
   nuget-audit:
     name: NuGet vulnerable packages

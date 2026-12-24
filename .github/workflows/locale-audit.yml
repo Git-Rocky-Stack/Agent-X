@@ -9,15 +9,23 @@ on:
       - 'scripts/translations/**'
       - 'tools/LocaleAudit/**'
       - 'tests/LocaleAudit.Tests/**'
+      - 'tests/AgentX.Tests/Helpers/RepositoryFiles.cs'
+      - 'Directory.Build.props'
+      - 'global.json'
+      - '.github/workflows/locale-audit.yml'
   push:
     branches: [main]
+
+# The token only reads the code.
+permissions:
+  contents: read
 
 jobs:
   coverage-gate:
     name: Locale coverage >= 98%
     runs-on: ubuntu-latest
     # github-script needs to read + create/update issue comments to post the
-    # coverage report on the PR. Default GITHUB_TOKEN is read-only on PRs;
+    # coverage report on the PR. The workflow's token only reads the code;
     # without this elevation the post-coverage comment step fails with
     # 403 "Resource not accessible by integration" even when the actual
     # `dotnet run ... --fail-below 98` step succeeds.

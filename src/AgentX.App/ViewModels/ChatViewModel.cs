@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Diagnostics;
 using System.Linq;
 using System.Text;
@@ -9,6 +10,7 @@ using AgentX.App.ViewModels.Coordinators;
 using AgentX.App.Views;
 using AgentX.Core.AI;
 using AgentX.Core.AI.Models;
+using AgentX.Core.Helpers;
 using AgentX.Core.Search.Models;
 using AgentX.Core.Services.Audio;
 using AgentX.Core.Services.Audio.Models;
@@ -26,8 +28,7 @@ using Serilog;
 
 namespace AgentX.App.ViewModels;
 
-// ===========================================================================
-// CHAT VIEW MODEL - Thin orchestrator that delegates to 4 coordinators.
+// Chat view model - Thin orchestrator that delegates to 4 coordinators.
 //
 // ConversationCoordinator - CRUD, pinning, folders, search
 // MessagingCoordinator - send, stream, stop, feedback, delete messages
@@ -36,38 +37,34 @@ namespace AgentX.App.ViewModels;
 //
 // The ViewModel retains UI state (ObservableProperties, Collections) and
 // subscribes to coordinator events for synchronization.
-// ===========================================================================
 
 public partial class ChatViewModel : ObservableObject, IDisposable
 {
     // -- Page State ---------------------------------------------
     [ObservableProperty] private bool _isConnected;
     [ObservableProperty] private bool _isGenerating;
-    [ObservableProperty] private string _activeModelName = string.Empty;
 
     /// <summary>The connection status in the user's language, shown beside the header dot.</summary>
     [ObservableProperty] private string _connectionStatus = string.Empty;
 
     /// <summary>
     /// Where the connection check stands. The header dot takes its tone from this state (by name,
-    /// through StatusToColorConverter), never from <see cref="ConnectionStatus"/>, whose words
+    /// through StatusLamp), never from <see cref="ConnectionStatus"/>, whose words
     /// follow the user's language.
     /// </summary>
     [ObservableProperty] private ChatConnectionState _connectionState = ChatConnectionState.Disconnected;
     [ObservableProperty] private string _userInput = string.Empty;
-    [ObservableProperty] private string _currentStreamingResponse = string.Empty;
 
     // -- Active Conversation ------------------------------------
     [ObservableProperty] private long? _activeConversationId;
     [ObservableProperty] private string _activeConversationTitle = string.Empty;
-    [ObservableProperty] private string? _activeSystemPrompt;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PromptChoices))]
+    private string? _activeSystemPrompt;
     [ObservableProperty] private string? _activeSystemPromptName;
-    [ObservableProperty] private int _tokenCount;
-    [ObservableProperty] private double _generationTimeMs;
 
     // -- Panel State --------------------------------------------
     [ObservableProperty] private bool _isConversationPaneOpen = true;
-    [ObservableProperty] private bool _showSystemPromptPicker;
     [ObservableProperty] private bool _isContextInspectorOpen;
 
     // -- Research Mode ------------------------------------------
@@ -141,10 +138,12 @@ public partial class ChatViewModel : ObservableObject, IDisposable
     /// </summary>
     public Func<Task<bool>>? ConfirmClearMemoriesAsync { get; set; }
 
+    /// <summary>Asks the user before a branch is merged or deleted. The page shows the dialog.</summary>
+    public Func<ConfirmationRequest, Task<bool>>? ConfirmBranchActionAsync { get; set; }
+
     // --- Privacy claim (empty chat) ---
-    // The empty chat claims "100% Private" only while nothing a message sends leaves this
-    // computer; otherwise its hint names where messages go instead.
-    [ObservableProperty] private bool _isChatPrivate;
+    // The empty chat says that messages stay on this computer only while nothing a message sends
+    // leaves it; otherwise its hint names where messages go instead.
     [ObservableProperty] private string _privacyHint = string.Empty;
     private int _privacyClaimVersion;
 
@@ -156,26 +155,17 @@ public partial class ChatViewModel : ObservableObject, IDisposable
     // -- Context Inspector -------------------------------------
     // The texts start empty; the constructor fills them in the user's language (ResetContextInspection).
     [ObservableProperty] private bool _hasContextInspection;
-    [ObservableProperty] private bool _hasLimitedContextInspection;
     [ObservableProperty] private string _contextInspectionStatus = string.Empty;
-    [ObservableProperty] private string _contextCapturedAt = string.Empty;
-    [ObservableProperty] private string _contextStoryText = string.Empty;
-    [ObservableProperty] private ObservableCollection<ChatContextStorySourceDisplayItem> _contextStorySourceChips = new();
     [ObservableProperty] private string _contextSelectedMessages = "0";
     [ObservableProperty] private string _contextAnchorMessages = "0";
     [ObservableProperty] private string _contextOverflowMessages = "0";
     [ObservableProperty] private string _contextEstimatedPromptTokens = "0";
-    [ObservableProperty] private string _contextEstimatedMessageTokens = "0";
-    [ObservableProperty] private string _contextAssemblyMode = string.Empty;
     [ObservableProperty] private string _contextAssemblyExplanation = string.Empty;
     [ObservableProperty] private string _contextCompressionExplanation = string.Empty;
-    [ObservableProperty] private string _contextRecallExplanation = string.Empty;
-    [ObservableProperty] private string _contextSummaryStatus = string.Empty;
     [ObservableProperty] private string _contextSummaryPreview = string.Empty;
     [ObservableProperty] private string _contextSummaryFreshness = string.Empty;
     [ObservableProperty] private ObservableCollection<string> _contextSummaryKeyPoints = new();
     [ObservableProperty] private bool _hasContextSummary;
-    [ObservableProperty] private bool _hasContextSummaryKeyPoints;
     [ObservableProperty] private bool _isRefreshingConversationSummary;
     [ObservableProperty] private string _conversationSummaryRefreshError = string.Empty;
     [ObservableProperty] private string _contextRecallStatus = string.Empty;
@@ -196,12 +186,71 @@ public partial class ChatViewModel : ObservableObject, IDisposable
     /// </summary>
     [ObservableProperty] private AiModel? _selectedModel;
 
-    public ObservableCollection<SystemPromptItem> SystemPrompts { get; } = new();
-    public ObservableCollection<string> SuggestedQuestions { get; } = new();
-    public ObservableCollection<string> FolderNames { get; } = new();
+    /// <summary>
+    /// Activates a model the user picked. The picker also reports the model that is active
+    /// already (when the list loads) and nothing at all (while it reloads); neither is a choice.
+    /// </summary>
+    partial void OnSelectedModelChanged(AiModel? value)
+    {
+        if (value is not null && !value.IsNamed(_aiService.ActiveModelId))
+        {
+            _ = ActivateModelAsync(value.Id);
+        }
+    }
 
-    // -- Folder Filter ------------------------------------------
-    [ObservableProperty] private string? _activeFolderFilter;
+    public ObservableCollection<string> SuggestedQuestions { get; } = new();
+
+    // -- The list of conversations --------------------------------
+
+    /// <summary>How long typing has to pause before the list is searched.</summary>
+    internal TimeSpan ConversationSearchDelay { get; set; } = TimeSpan.FromMilliseconds(250);
+
+    private int _conversationListRequest;
+    private string? _listedFolder;
+
+    /// <summary>Which folder the list is narrowed to.</summary>
+    public FilterPicker<string> FolderFilter { get; }
+
+    /// <summary>There is a folder to narrow the list to.</summary>
+    [ObservableProperty] private bool _hasFolders;
+
+    /// <summary>The search or the chosen folder leaves no conversation to list.</summary>
+    [ObservableProperty] private bool _hasNoMatchingConversation;
+
+    /// <summary>The list's row of the open conversation; null while the list does not show it.</summary>
+    public ConversationListItem? OpenConversationRow =>
+        Conversations.FirstOrDefault(conversation => conversation.Id == ActiveConversationId);
+
+    // -- The open conversation's folder ---------------------------
+
+    private IReadOnlyList<string> _folders = ConversationFolders.Offered([]);
+
+    public bool HasOpenConversation => ActiveConversationId is not null;
+
+    /// <summary>The folder the open conversation is in, or null for none.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(FolderChoices))]
+    private string? _openFolder;
+
+    /// <summary>Where the open conversation can go, and where it is.</summary>
+    public IReadOnlyList<FolderChoice> FolderChoices =>
+    [
+        new FolderChoice(null, _localization.GetString("Chat_NoFolder"), OpenFolder is null),
+        .. _folders.Select(folder => new FolderChoice(
+            folder, ConversationFolders.NameOf(folder, _localization), folder == OpenFolder))
+    ];
+
+    // -- The open conversation's system prompt --------------------
+
+    private IReadOnlyList<SystemPromptItem> _systemPrompts = [];
+
+    /// <summary>What the open conversation, or the one about to begin, can follow, and what it does follow.</summary>
+    public IReadOnlyList<PromptChoice> PromptChoices =>
+    [
+        new PromptChoice(null, _localization.GetString("Chat_NoPrompt"), string.IsNullOrEmpty(ActiveSystemPrompt)),
+        .. _systemPrompts.Select(prompt => new PromptChoice(
+            prompt, prompt.Name, prompt.Content == ActiveSystemPrompt))
+    ];
 
     // -- Branching -----------------------------------------------
     private ConversationBranchTree? _branchTree;
@@ -212,32 +261,28 @@ public partial class ChatViewModel : ObservableObject, IDisposable
     }
 
     public bool HasBranches => _branchTree?.TotalBranchCount > 0;
-    public ObservableCollection<ConversationBranchTree> ActiveBranches { get; } = new();
+
+    /// <summary>The main conversation and every branch of it, each branch below the one it was made from.</summary>
+    public ObservableCollection<BranchRow> BranchRows { get; } = new();
+
+    /// <summary>The row of the conversation on screen.</summary>
+    [ObservableProperty] private BranchRow? _openBranchRow;
+
+    /// <summary>The conversation on screen is a branch, so it can be compared, merged or deleted as one.</summary>
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(CompareBranchesCommand))]
+    [NotifyCanExecuteChangedFor(nameof(MergeBranchCommand))]
+    [NotifyCanExecuteChangedFor(nameof(DeleteBranchCommand))]
+    private bool _isBranchOpen;
 
     // -- Computed Properties ------------------------------------
-    public bool HasNoConversations => Conversations.Count == 0;
     public bool HasNoMessages => Messages.Count == 0;
-    public bool HasActiveSystemPrompt => !string.IsNullOrEmpty(ActiveSystemPromptName);
     public bool CanSend => !string.IsNullOrWhiteSpace(UserInput) && !IsGenerating;
     public bool IsVoiceActive => IsRecording || IsTranscribing;
-    public bool HasConversationIntelligenceStrip => ActiveConversationId.HasValue;
-    public string ConversationIntelligenceStoryText =>
-        !ActiveConversationId.HasValue
-            ? string.Empty
-            : _latestContextInspection?.ContextStoryText
-                ?? _localization.GetString("Chat_ContextStoryUnavailable");
-    public IReadOnlyList<ChatContextStorySourceDisplayItem> ConversationIntelligenceStorySourceChips =>
-        _latestContextInspection?.ContextStorySourceChips
-            .Select(chip => new ChatContextStorySourceDisplayItem { Label = chip.Label })
-            .ToArray()
-        ?? Array.Empty<ChatContextStorySourceDisplayItem>();
-    public bool HasConversationIntelligenceStory =>
-        !string.IsNullOrWhiteSpace(ConversationIntelligenceStoryText);
-    public bool HasConversationIntelligenceStorySourceChips =>
-        ConversationIntelligenceStorySourceChips.Count > 0;
-    public bool HasContextStory => !string.IsNullOrWhiteSpace(ContextStoryText);
-    public bool HasContextStorySourceChips => ContextStorySourceChips.Count > 0;
-    public string ConversationIntelligenceBadgeText
+    /// <summary>
+    /// The state of the open conversation's stored summary, in words. Empty while no conversation is open.
+    /// </summary>
+    public string SummaryStateText
     {
         get
         {
@@ -246,25 +291,17 @@ public partial class ChatViewModel : ObservableObject, IDisposable
                 return string.Empty;
             }
 
-            if (ConversationIntelligenceIsCurrent)
+            return _latestContextInspection?.Summary switch
             {
-                return _localization.GetString("Chat_IntelBadgeCurrent");
-            }
-
-            if (ConversationIntelligenceIsStale)
-            {
-                return _localization.GetString("Chat_IntelBadgeStale");
-            }
-
-            if (ConversationIntelligenceIsPending)
-            {
-                return _localization.GetString("Chat_IntelBadgePending");
-            }
-
-            return _localization.GetString("Chat_IntelBadgeUnavailable");
+                null => _localization.GetString("Chat_IntelBadgePending"),
+                { IsStale: true } => _localization.GetString("Chat_IntelBadgeStale"),
+                _ => _localization.GetString("Chat_IntelBadgeCurrent")
+            };
         }
     }
-    public string ConversationIntelligenceStatusText
+
+    /// <summary>What there is to say beside that state: a refresh running or failed, or what the summary lacks.</summary>
+    public string SummaryDetailText
     {
         get
         {
@@ -283,74 +320,28 @@ public partial class ChatViewModel : ObservableObject, IDisposable
                 return ConversationSummaryRefreshError;
             }
 
-            if (ConversationIntelligenceIsCurrent)
-            {
-                var keyPointCount = _latestContextInspection?.Summary?.KeyPoints.Count ?? 0;
-                return keyPointCount switch
-                {
-                    <= 0 => _localization.GetString("Chat_SummaryCurrentReady"),
-                    1 => _localization.GetString("Chat_SummaryCurrentKeyPointsOne"),
-                    _ => _localization.GetString("Chat_SummaryCurrentKeyPointsMany", keyPointCount)
-                };
-            }
-
-            if (ConversationIntelligenceIsStale)
-            {
-                var pendingMessageCount = _latestContextInspection?.Summary?.PendingMessageCount ?? 0;
-                return pendingMessageCount switch
-                {
-                    <= 0 => _localization.GetString("Chat_SummaryStaleWaiting"),
-                    1 => _localization.GetString("Chat_SummaryStaleMessagesOne"),
-                    _ => _localization.GetString("Chat_SummaryStaleMessagesMany", pendingMessageCount)
-                };
-            }
-
-            if (ConversationIntelligenceIsPending)
-            {
-                return _localization.GetString("Chat_SummaryRefreshPending");
-            }
-
-            return _latestContextInspection?.HasLimitedVisibility == true
-                ? _localization.GetString("Chat_SummaryUnavailablePath")
-                : _localization.GetString("Chat_ConversationContextNone");
+            return _latestContextInspection?.Summary is { IsStale: true, PendingMessageCount: > 0 } summary
+                ? _localization.GetString("Chat_SummaryPending", summary.PendingMessageCount)
+                : string.Empty;
         }
     }
-    public bool ConversationIntelligenceIsCurrent =>
-        ActiveConversationId.HasValue &&
-        _latestContextInspection?.Summary is { IsStale: false };
-    public bool ConversationIntelligenceIsStale =>
-        ActiveConversationId.HasValue &&
-        _latestContextInspection?.Summary is { IsStale: true };
-    public bool ConversationIntelligenceIsPending =>
-        ActiveConversationId.HasValue &&
-        _latestContextInspection is not null &&
-        !_latestContextInspection.HasLimitedVisibility &&
-        _latestContextInspection.Summary is null;
-    public bool ConversationIntelligenceIsUnavailable =>
-        HasConversationIntelligenceStrip &&
-        !ConversationIntelligenceIsCurrent &&
-        !ConversationIntelligenceIsStale &&
-        !ConversationIntelligenceIsPending;
-    public bool ShowConversationSummaryRefreshAction =>
-        ActiveConversationId.HasValue &&
-        (ConversationIntelligenceIsStale
-         || ConversationIntelligenceIsPending
-         || ConversationIntelligenceIsUnavailable
-         || IsRefreshingConversationSummary
-         || HasConversationSummaryRefreshError);
+
+    public bool SummaryIsCurrent =>
+        ActiveConversationId.HasValue && _latestContextInspection?.Summary is { IsStale: false };
+
+    public bool SummaryIsStale =>
+        ActiveConversationId.HasValue && _latestContextInspection?.Summary is { IsStale: true };
+
+    /// <summary>A refresh is offered unless the summary already has every message.</summary>
+    public bool ShowConversationSummaryRefreshAction => ActiveConversationId.HasValue && !SummaryIsCurrent;
+
     public bool HasConversationSummaryRefreshError =>
         !string.IsNullOrWhiteSpace(ConversationSummaryRefreshError);
-    public bool HasConversationSummaryRefreshStatus =>
-        IsRefreshingConversationSummary || HasConversationSummaryRefreshError;
-    public string ConversationSummaryRefreshStatusText =>
-        IsRefreshingConversationSummary
-            ? _localization.GetString("Chat_SummaryRefreshing")
-            : ConversationSummaryRefreshError;
     public string ConversationSummaryRefreshActionText =>
         IsRefreshingConversationSummary
             ? _localization.GetString("Chat_SummaryRefreshingShort")
-            : ConversationIntelligenceIsUnavailable || HasConversationSummaryRefreshError
-                ? _localization.GetString("Chat_SummaryRetry")
+            : _latestContextInspection?.Summary is null
+                ? _localization.GetString("Chat_SummaryCreate")
                 : _localization.GetString("Chat_SummaryRefresh");
     public bool CanRefreshConversationSummary =>
         ActiveConversationId.HasValue && !IsRefreshingConversationSummary;
@@ -387,11 +378,11 @@ public partial class ChatViewModel : ObservableObject, IDisposable
     private Task? _lastGenerationTask;
     private static readonly TimeSpan PreviousGenerationGrace = TimeSpan.FromSeconds(5);
 
-    // -- Which conversation the screen is on, as a generation sees it --
-    // Every move off a thread advances this counter, and a generation carries the value it
-    // started under, so work that finishes under a newer value is known to belong to a thread
-    // already left (a completion, or messages loaded for a thread the operator moved past).
-    private int _conversationEpoch;
+    /// <summary>
+    /// Counts the conversations asked for. Opening one takes several reads, and only the last one
+    /// asked for may come on screen.
+    /// </summary>
+    private int _conversationRequest;
     private readonly Dictionary<long, ChatContextInspectionSnapshot> _assistantMessageContextSnapshots = new();
     private bool _disposed;
 
@@ -435,10 +426,12 @@ public partial class ChatViewModel : ObservableObject, IDisposable
         _temporalIdentity = temporalIdentity;
         _privacyStatusService = privacyStatusService;
         _localization = localization;
+
+        FolderFilter = new FilterPicker<string>(_localization.GetString("Chat_AllConversations"));
+        FolderFilter.PropertyChanged += OnFolderFilterChanged;
         _conversationEngagement = new EngagementTracker(
             temporalIdentity, EngagementTargetType.Conversation, () => UtcNow());
 
-        ActiveModelName = localization.GetString("Chat_NoModelSelected");
         ActiveConversationTitle = localization.GetString("Chat_NewConversationTitle");
         ShowConnectionState(ChatConnectionState.Disconnected);
         ResetContextInspection();
@@ -447,9 +440,7 @@ public partial class ChatViewModel : ObservableObject, IDisposable
         Log.Debug("ChatViewModel created with coordinators");
     }
 
-    // ===============================================================
-    // COORDINATOR EVENT SUBSCRIPTIONS
-    // ===============================================================
+    // -- Coordinator event subscriptions --
 
     private void SubscribeToCoordinatorEvents()
     {
@@ -466,7 +457,6 @@ public partial class ChatViewModel : ObservableObject, IDisposable
         _voiceCoordinator.NotificationRequested += OnVoiceNotification;
 
         // -- BranchingCoordinator ---------------------------------
-        _branchingCoordinator.BranchTreeChanged += OnBranchTreeChanged;
         _branchingCoordinator.NotificationRequested += OnBranchingNotification;
     }
 
@@ -486,7 +476,6 @@ public partial class ChatViewModel : ObservableObject, IDisposable
         _voiceCoordinator.StatusChanged -= OnVoiceStatusChanged;
         _voiceCoordinator.NotificationRequested -= OnVoiceNotification;
 
-        _branchingCoordinator.BranchTreeChanged -= OnBranchTreeChanged;
         _branchingCoordinator.NotificationRequested -= OnBranchingNotification;
     }
 
@@ -501,8 +490,6 @@ public partial class ChatViewModel : ObservableObject, IDisposable
         if (_activeGeneration is { IsLive: true } generation)
         {
             generation.AssistantMessage.Content += token;
-            CurrentStreamingResponse = generation.AssistantMessage.Content;
-            OnPropertyChanged(nameof(Messages));
         }
     }
 
@@ -513,7 +500,7 @@ public partial class ChatViewModel : ObservableObject, IDisposable
         // chat sharing the singleton coordinator; adopting it would drag the screen onto that
         // thread and file a sidebar row for it. The stream's output is already persisted, so
         // the thread shows it when it is next opened.
-        if (_activeGeneration is not { IsLive: true } generation || generation.Epoch != _conversationEpoch)
+        if (_activeGeneration is not { IsLive: true } generation)
         {
             Log.Debug("Discarding a completion this chat is not waiting for");
             return;
@@ -542,12 +529,6 @@ public partial class ChatViewModel : ObservableObject, IDisposable
     private void OnBranchingNotification(object? sender, NotificationRequestEventArgs e)
         => ForwardNotification(e);
 
-    private void OnBranchTreeChanged(object? sender, long conversationId)
-    {
-        if (ActiveConversationId == conversationId || ActiveConversationId.HasValue)
-            _ = RefreshBranchTreeAsync();
-    }
-
     private void ForwardNotification(NotificationRequestEventArgs e)
     {
         switch (e.Level)
@@ -564,9 +545,7 @@ public partial class ChatViewModel : ObservableObject, IDisposable
         }
     }
 
-    // ===============================================================
-    // INITIALIZATION
-    // ===============================================================
+    // -- Initialization --
 
     public async Task InitializeAsync()
     {
@@ -581,7 +560,7 @@ public partial class ChatViewModel : ObservableObject, IDisposable
             await LoadAvailableModelsAsync();
             await LoadSystemPromptsAsync();
             await UpdateMemoryCountAsync();
-            await RefreshFolderNamesAsync();
+            await RefreshFoldersAsync();
         }
         catch (Exception ex)
         {
@@ -590,13 +569,49 @@ public partial class ChatViewModel : ObservableObject, IDisposable
         Log.Information("ChatViewModel initialized");
     }
 
+    /// <summary>
+    /// Lists the conversations that hold what is searched for and are in the chosen folder.
+    /// </summary>
     private async Task LoadConversationsAsync()
     {
-        var summaries = await _conversationCoordinator.LoadConversationsAsync();
+        var request = ++_conversationListRequest;
+        var search = ConversationSearchQuery;
+        var folder = _listedFolder = FolderFilter.Selected?.Value;
+
+        var found = await _conversationCoordinator.LoadConversationsAsync(search);
+        if (request != _conversationListRequest)
+        {
+            // Another search or folder was asked for while this one was read
+            return;
+        }
+
+        if (found is null)
+        {
+            _notificationService.ShowError(
+                _localization.GetString("Chat_ListFailedTitle"),
+                _localization.GetString("Chat_ListFailedBody"));
+            return;
+        }
+
         Conversations.Clear();
-        foreach (var s in summaries)
-            Conversations.Add(MapToConversationListItem(s));
-        OnPropertyChanged(nameof(HasNoConversations));
+        foreach (var summary in found.Where(summary => folder is null || summary.FolderName == folder))
+        {
+            Conversations.Add(MapToConversationListItem(summary));
+        }
+
+        HasNoMatchingConversation = Conversations.Count == 0 && (folder is not null || !string.IsNullOrWhiteSpace(search));
+        OnPropertyChanged(nameof(OpenConversationRow));
+    }
+
+    /// <summary>Searches once typing pauses, not at every letter.</summary>
+    private async Task SearchConversationsSoonAsync()
+    {
+        var request = ++_conversationListRequest;
+        await Task.Delay(ConversationSearchDelay);
+        if (request == _conversationListRequest)
+        {
+            await LoadConversationsAsync();
+        }
     }
 
     private async Task CheckConnectionStatusAsync()
@@ -606,16 +621,12 @@ public partial class ChatViewModel : ObservableObject, IDisposable
             var connected = await _aiService.ActiveProvider.CheckConnectionAsync();
             IsConnected = connected;
             ShowConnectionState(connected ? ChatConnectionState.Connected : ChatConnectionState.Disconnected);
-            ActiveModelName = connected && !string.IsNullOrEmpty(_aiService.ActiveModelId)
-                ? _aiService.ActiveModelId
-                : _localization.GetString("Chat_NoModelSelected");
         }
         catch (Exception ex)
         {
             Log.Warning(ex, "Failed to check AI connection status");
             IsConnected = false;
             ShowConnectionState(ChatConnectionState.Disconnected);
-            ActiveModelName = _localization.GetString("Chat_NoModelSelected");
         }
     }
 
@@ -637,30 +648,43 @@ public partial class ChatViewModel : ObservableObject, IDisposable
         try
         {
             var models = await _modelManager.GetInstalledModelsAsync();
-            foreach (var model in models) AvailableModels.Add(model);
+            // A model for embeddings cannot answer, unless it is what was set to
+            foreach (var model in models.Where(model => !model.IsForEmbeddings || model.IsNamed(_aiService.ActiveModelId)))
+            {
+                AvailableModels.Add(model);
+            }
+
+            SelectedModel = AvailableModels.FirstOrDefault(model => model.IsNamed(_aiService.ActiveModelId));
         }
         catch (Exception ex) { Log.Warning(ex, "Failed to load available models"); }
     }
 
     private async Task LoadSystemPromptsAsync()
     {
-        SystemPrompts.Clear();
         try
         {
             await _systemPromptService.SeedBuiltInPromptsAsync();
             var prompts = await _systemPromptService.GetAllPromptsAsync();
-            foreach (var p in prompts)
-                SystemPrompts.Add(new SystemPromptItem
-                {
-                    Id = p.Id,
-                    Name = p.Name,
-                    Content = p.Content,
-                    Category = p.Category,
-                    IsBuiltIn = p.IsBuiltIn,
-                    IsFavorite = p.IsFavorite
-                });
+            _systemPrompts = prompts.Select(prompt => new SystemPromptItem(prompt.Id, prompt.Name, prompt.Content)).ToList();
+            OnPropertyChanged(nameof(PromptChoices));
         }
         catch (Exception ex) { Log.Warning(ex, "Failed to load system prompts"); }
+
+        // A conversation can be opened before the prompts have names
+        ShowSystemPrompt(ActiveSystemPrompt);
+    }
+
+    /// <summary>
+    /// Shows the instructions the open conversation follows. A conversation stores their text, so
+    /// one whose prompt was changed or deleted since has no name to show.
+    /// </summary>
+    private void ShowSystemPrompt(string? content)
+    {
+        ActiveSystemPrompt = content;
+        ActiveSystemPromptName = string.IsNullOrEmpty(content)
+            ? null
+            : _systemPrompts.FirstOrDefault(prompt => prompt.Content == content)?.Name
+              ?? _localization.GetString("Chat_PromptUnnamed");
     }
 
     private async Task UpdateMemoryCountAsync()
@@ -757,7 +781,7 @@ public partial class ChatViewModel : ObservableObject, IDisposable
     private async Task RefreshPrivacyClaimAsync()
     {
         var version = ++_privacyClaimVersion;
-        var (providerId, providerName) = ActiveProviderIdentity();
+        var (providerId, providerName) = ProviderStatusText.IdentityOf(_aiService);
 
         IReadOnlyList<PromptRecipient>? recipients;
         try
@@ -779,15 +803,13 @@ public partial class ChatViewModel : ObservableObject, IDisposable
         if (recipients is null)
         {
             // A local claim that could not be confirmed is not made.
-            IsChatPrivate = false;
             PrivacyHint = _localization.GetString("Chat_PrivacyUnknown");
             return;
         }
 
-        IsChatPrivate = recipients.Count == 0;
         if (recipients.Count == 0)
         {
-            PrivacyHint = providerName is null
+            PrivacyHint = providerName is null || providerId == "local"
                 ? _localization.GetString("Chat_PrivacyLocalUnnamed")
                 : _localization.GetString("Chat_PrivacyLocal", providerName);
             return;
@@ -803,31 +825,37 @@ public partial class ChatViewModel : ObservableObject, IDisposable
         {
             PromptRecipientKind.CloudAiProvider => _localization.GetString("Chat_PrivacyCloud", name),
             PromptRecipientKind.RemoteOllama => _localization.GetString("Chat_PrivacyRemoteOllama", name),
+            PromptRecipientKind.CloudEmbeddings => _localization.GetString("Chat_PrivacyCloudEmbeddings", name),
+            PromptRecipientKind.RemoteOllamaEmbeddings => _localization.GetString("Chat_PrivacyRemoteOllamaEmbeddings", name),
             PromptRecipientKind.ModelRouting => _localization.GetString("Chat_PrivacyRouting"),
             PromptRecipientKind.SearXng => _localization.GetString("Chat_PrivacySearXng", name),
             _ => _localization.GetString("Chat_PrivacyWebSearch", name),
         };
     }
 
-    /// <summary>The active provider's id and display name, or nulls before the AI service is ready.</summary>
-    private (string? ProviderId, string? DisplayName) ActiveProviderIdentity()
+    /// <summary>Reads which folders are in use, for the list's filter and the open conversation's choices.</summary>
+    private async Task RefreshFoldersAsync()
     {
-        try
-        {
-            var provider = _aiService.ActiveProvider;
-            return (provider?.ProviderId, string.IsNullOrWhiteSpace(provider?.DisplayName) ? null : provider.DisplayName);
-        }
-        catch (InvalidOperationException)
-        {
-            return (null, null); // not initialized yet
-        }
+        var inUse = await _conversationCoordinator.LoadFolderNamesAsync();
+        _folders = ConversationFolders.Offered(inUse);
+        OnPropertyChanged(nameof(FolderChoices));
+
+        FolderFilter.Offer(inUse.Select(folder => new FilterOption<string>(
+            folder, ConversationFolders.NameOf(folder, _localization))));
+        HasFolders = inUse.Count > 0;
     }
 
-    private async Task RefreshFolderNamesAsync()
+    /// <summary>
+    /// Narrows the list to the folder picked. The drop-down lets go of its choice and takes it back
+    /// while its entries are replaced; neither is a choice.
+    /// </summary>
+    private void OnFolderFilterChanged(object? sender, PropertyChangedEventArgs e)
     {
-        var names = await _conversationCoordinator.LoadFolderNamesAsync();
-        FolderNames.Clear();
-        foreach (var f in names) FolderNames.Add(f);
+        if (e.PropertyName == nameof(FolderFilter.Selected)
+            && FolderFilter.Selected is { } picked && picked.Value != _listedFolder)
+        {
+            _ = LoadConversationsAsync();
+        }
     }
 
     private async Task InitializePostSendAsync()
@@ -838,19 +866,19 @@ public partial class ChatViewModel : ObservableObject, IDisposable
 
     private async Task LoadSuggestedQuestionsAsync()
     {
-        if (ActiveConversationId is null) return;
+        if (ActiveConversationId is not long conversationId) return;
         try
         {
-            var questions = await _memoryService.GetSuggestedQuestionsAsync(ActiveConversationId.Value);
+            var questions = await _memoryService.GetSuggestedQuestionsAsync(conversationId);
+            if (ActiveConversationId != conversationId) return;
+
             SuggestedQuestions.Clear();
             foreach (var q in questions) SuggestedQuestions.Add(q);
         }
         catch (Exception ex) { Log.Warning(ex, "Failed to load suggested questions"); }
     }
 
-    // ===============================================================
-    // PROPERTY CHANGE HOOKS
-    // ===============================================================
+    // -- Property change hooks --
 
     partial void OnUserInputChanged(string value)
     {
@@ -874,13 +902,12 @@ public partial class ChatViewModel : ObservableObject, IDisposable
     partial void OnIsTranscribingChanged(bool value)
         => OnPropertyChanged(nameof(IsVoiceActive));
 
-    partial void OnActiveSystemPromptNameChanged(string? value)
-        => OnPropertyChanged(nameof(HasActiveSystemPrompt));
-
     partial void OnActiveConversationIdChanged(long? value)
     {
+        OnPropertyChanged(nameof(HasOpenConversation));
+        OnPropertyChanged(nameof(OpenConversationRow));
         ConversationSummaryRefreshError = string.Empty;
-        NotifyConversationIntelligenceStripChanged();
+        NotifySummaryStateChanged();
         NotifyConversationSummaryRefreshStateChanged();
 
         // Moving off a conversation records the time it was read; the next one starts timing.
@@ -933,18 +960,10 @@ public partial class ChatViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(OrchestrationModeTooltip));
     }
 
-    partial void OnContextStoryTextChanged(string value)
-        => OnPropertyChanged(nameof(HasContextStory));
-
-    partial void OnContextStorySourceChipsChanged(ObservableCollection<ChatContextStorySourceDisplayItem> value)
-        => OnPropertyChanged(nameof(HasContextStorySourceChips));
-
     partial void OnConversationSearchQueryChanged(string value)
-        => _ = FilterConversationsAsync(value);
+        => _ = SearchConversationsSoonAsync();
 
-    // ===============================================================
-    // COMMANDS - Messaging
-    // ===============================================================
+    // -- Commands: Messaging --
 
     [RelayCommand(CanExecute = nameof(CanSend))]
     private async Task SendMessageAsync()
@@ -964,8 +983,7 @@ public partial class ChatViewModel : ObservableObject, IDisposable
     /// </summary>
     private async Task SendContentAsync(string userContent)
     {
-        Log.Debug("Sending message: {MessagePreview}", userContent.Length > 50
-            ? userContent[..50] + "..." : userContent);
+        Log.Debug("Sending a message of {Length} characters", userContent.Length);
 
         // Add user message to UI
         var userMessage = new ChatMessageItem
@@ -975,7 +993,6 @@ public partial class ChatViewModel : ObservableObject, IDisposable
             Timestamp = DateTime.UtcNow,
             IsUser = true,
             IsAssistant = false,
-            IsSystem = false,
             IsStreaming = false,
             Localization = _localization
         };
@@ -995,7 +1012,6 @@ public partial class ChatViewModel : ObservableObject, IDisposable
         await RunGenerationAsync(
             new ChatGeneration
             {
-                Epoch = _conversationEpoch,
                 UserMessage = userMessage,
                 AssistantMessage = assistantMessage
             },
@@ -1013,7 +1029,6 @@ public partial class ChatViewModel : ObservableObject, IDisposable
         Timestamp = DateTime.UtcNow,
         IsUser = false,
         IsAssistant = true,
-        IsSystem = false,
         IsStreaming = true,
         Localization = _localization
     };
@@ -1059,8 +1074,7 @@ public partial class ChatViewModel : ObservableObject, IDisposable
             {
                 ConversationId = ActiveConversationId,
                 HadError = true,
-                ResponseContent = _localization.GetString("Chat_GenerationError"),
-                ErrorMessage = ex.Message
+                ResponseContent = _localization.GetString("Chat_GenerationError")
             };
         }
 
@@ -1081,16 +1095,14 @@ public partial class ChatViewModel : ObservableObject, IDisposable
 
         if (result.WasCancelled || result.HadError)
         {
-            if (generation.ReplacedAssistantMessage is not null)
+            if (generation.ReplacedAssistantMessage is not null && result.AssistantMessageId is null)
             {
-                // The coordinator kept the previous answer, so the screen shows it again.
+                // The previous answer was kept, so the screen shows it again.
                 RestoreReplacedAnswer(generation);
             }
             else if (result.WasCancelled)
             {
-                generation.AssistantMessage.Content = string.IsNullOrEmpty(result.ResponseContent)
-                    ? AppendStopMarker(generation.AssistantMessage.Content)
-                    : result.ResponseContent;
+                ShowStopped(generation.AssistantMessage, result.ResponseContent);
             }
             else
             {
@@ -1101,7 +1113,9 @@ public partial class ChatViewModel : ObservableObject, IDisposable
             // a failure; stamping it lets edit, branch and delete act on the saved row. A send
             // that created its conversation keeps that conversation rather than orphaning it.
             StampPersistedIdentity(generation.UserMessage, result.UserMessageId, result.UserMessageSortOrder, result.ConversationId);
-            AdoptConversation(result.ConversationId, result.ConversationTitle, lastMessage: null);
+            StampPersistedIdentity(generation.AssistantMessage, result.AssistantMessageId, result.AssistantMessageSortOrder, result.ConversationId);
+            AdoptConversation(result.ConversationId, result.ConversationTitle);
+            UpdateConversationRow();
 
             if (result.ContextInspection is not null)
             {
@@ -1131,7 +1145,6 @@ public partial class ChatViewModel : ObservableObject, IDisposable
 
         generation.AssistantMessage.IsStreaming = false;
         IsGenerating = false;
-        CurrentStreamingResponse = string.Empty;
     }
 
     private void ApplyCompletion(ChatGeneration generation, CompletionData completion)
@@ -1180,20 +1193,9 @@ public partial class ChatViewModel : ObservableObject, IDisposable
             completion.UserMessageSortOrder,
             completion.ConversationId);
 
-        TokenCount += completion.TokenCount;
-        GenerationTimeMs = completion.GenerationTimeMs;
+        AdoptConversation(completion.ConversationId, completion.ConversationTitle);
 
-        AdoptConversation(completion.ConversationId, completion.ConversationTitle, completion.ResponseContent);
-
-        // Update sidebar last message
-        if (ActiveConversationId.HasValue && !string.IsNullOrEmpty(completion.ResponseContent))
-        {
-            var convItem = Conversations.FirstOrDefault(c => c.Id == ActiveConversationId);
-            if (convItem is not null)
-            {
-                convItem.LastMessage = PreviewOf(completion.ResponseContent);
-            }
-        }
+        UpdateConversationRow();
 
         // Temporal Identity learns from each prompt once. A regeneration answers a prompt it
         // has already learned from; learning again would count the same message twice.
@@ -1214,28 +1216,39 @@ public partial class ChatViewModel : ObservableObject, IDisposable
     /// Takes over the conversation a send created when the screen had none yet, and lists it
     /// in the sidebar unless it is already there.
     /// </summary>
-    private void AdoptConversation(long? conversationId, string? conversationTitle, string? lastMessage)
+    private void AdoptConversation(long? conversationId, string? conversationTitle)
     {
         if (conversationId is not long id || ActiveConversationId == id)
         {
             return;
         }
 
-        ActiveConversationId = id;
         ActiveConversationTitle = conversationTitle ?? ActiveConversationTitle;
 
+        // Listed whatever the list is narrowed to, because it is the one on screen, and before it
+        // becomes the open one, so the list finds the row to mark as open.
         if (Conversations.All(c => c.Id != id))
         {
             Conversations.Insert(0, new ConversationListItem
             {
                 Id = id,
                 Title = ActiveConversationTitle,
-                LastMessage = PreviewOf(lastMessage),
                 UpdatedAt = DateTime.UtcNow,
                 IsPinned = false,
-                MessageCount = 0
+                SystemPrompt = ActiveSystemPrompt
             });
-            OnPropertyChanged(nameof(HasNoConversations));
+        }
+
+        ActiveConversationId = id;
+    }
+
+    /// <summary>Brings the open conversation's row up to date: its saved messages, and when it last changed.</summary>
+    private void UpdateConversationRow()
+    {
+        if (OpenConversationRow is { } row)
+        {
+            row.MessageCount = Messages.Count(message => message.MessageId > 0);
+            row.UpdatedAt = DateTime.UtcNow;
         }
     }
 
@@ -1270,16 +1283,16 @@ public partial class ChatViewModel : ObservableObject, IDisposable
         }
     }
 
-    private string AppendStopMarker(string content)
+    /// <summary>Shows a stopped answer as far as it got, or says that there is none of it.</summary>
+    private void ShowStopped(ChatMessageItem answer, string written)
     {
-        var marker = _localization.GetString("Chat_GenerationStopped");
-        return string.IsNullOrEmpty(content) ? marker : content + "\n\n" + marker;
+        answer.Content = string.IsNullOrEmpty(written) ? answer.Content : written;
+        answer.WasStopped = answer.Content.Length > 0;
+        if (!answer.WasStopped)
+        {
+            answer.Content = _localization.GetString("Chat_StoppedEmpty");
+        }
     }
-
-    private static string PreviewOf(string? content) =>
-        string.IsNullOrEmpty(content)
-            ? string.Empty
-            : content.Length > 80 ? content[..80] + "..." : content;
 
     /// <summary>
     /// Temporal Identity learns from the prompt: the beliefs it states (Past Self and the
@@ -1317,7 +1330,6 @@ public partial class ChatViewModel : ObservableObject, IDisposable
     {
         var generation = _activeGeneration;
         _activeGeneration = null;
-        _conversationEpoch++;
 
         if (generation is not null || IsGenerating)
         {
@@ -1330,7 +1342,6 @@ public partial class ChatViewModel : ObservableObject, IDisposable
         }
 
         IsGenerating = false;
-        CurrentStreamingResponse = string.Empty;
     }
 
     private void NotifyGenerationInProgress() =>
@@ -1342,36 +1353,35 @@ public partial class ChatViewModel : ObservableObject, IDisposable
     private async Task StopGenerationAsync()
         => await _messagingCoordinator.StopGenerationAsync();
 
-    // ===============================================================
-    // COMMANDS - Conversation
-    // ===============================================================
+    // -- Commands: Conversation --
 
     [RelayCommand]
     private async Task NewConversationAsync()
     {
+        var request = ++_conversationRequest;
+
         // A generation belonging to the thread being left must not follow the operator into
         // the blank one: left running, its completion would carry the old thread's id into the
         // null one below and the new conversation would silently become the old one.
         await LeaveActiveGenerationAsync();
+        if (request != _conversationRequest) return;
 
         ActiveConversationId = null;
         ActiveConversationTitle = _localization.GetString("Chat_NewConversationTitle");
-        ActiveSystemPrompt = null;
-        ActiveSystemPromptName = null;
-        TokenCount = 0;
-        GenerationTimeMs = 0;
+        OpenFolder = null;
+        ShowSystemPrompt(null);
         Messages.Clear();
         SuggestedQuestions.Clear();
         ConversationSummaryRefreshError = string.Empty;
         ResetContextInspection();
         OnPropertyChanged(nameof(HasNoMessages));
+        ShowBranchTree(null);
     }
 
     [RelayCommand]
     private async Task DeleteConversationAsync(long conversationId)
     {
-        var isOpen = ActiveConversationId == conversationId;
-        if (isOpen && IsGenerating)
+        if (ActiveConversationId == conversationId && IsGenerating)
         {
             // Nothing may still be writing into the thread being deleted.
             await LeaveActiveGenerationAsync();
@@ -1389,10 +1399,9 @@ public partial class ChatViewModel : ObservableObject, IDisposable
         if (item is not null)
         {
             Conversations.Remove(item);
-            OnPropertyChanged(nameof(HasNoConversations));
         }
 
-        if (isOpen)
+        if (ActiveConversationId == conversationId)
         {
             // Time spent in a conversation that no longer exists is not recorded against it.
             _conversationEngagement.Discard();
@@ -1410,13 +1419,17 @@ public partial class ChatViewModel : ObservableObject, IDisposable
     {
         if (conversationId <= 0) return;
 
+        var request = ++_conversationRequest;
+
         // The sidebar is only a cache of the conversation list: a caller arriving before it has
         // loaded (Jump-To on a cold Chat page) or naming a thread it does not show (a filtered
         // list) still opens the conversation it asked for.
-        var title = Conversations.FirstOrDefault(c => c.Id == conversationId)?.Title;
-        if (title is null)
+        var conversation = Conversations.FirstOrDefault(c => c.Id == conversationId);
+        if (conversation is null)
         {
             var summary = await _conversationCoordinator.LoadConversationSummaryAsync(conversationId);
+            if (request != _conversationRequest) return;
+
             if (summary is null)
             {
                 _notificationService.ShowInfo(
@@ -1425,25 +1438,37 @@ public partial class ChatViewModel : ObservableObject, IDisposable
                 return;
             }
 
-            title = summary.Title;
+            conversation = MapToConversationListItem(summary);
+        }
+
+        // The open conversation stays usable until the other one is read, and stays open when
+        // that fails: an empty screen would say that the conversation holds nothing.
+        var messageSummaries = await _conversationCoordinator.LoadMessagesAsync(conversationId);
+        if (request != _conversationRequest) return;
+
+        if (messageSummaries is null)
+        {
+            _notificationService.ShowError(
+                _localization.GetString("Chat_OpenFailedTitle"),
+                _localization.GetString("Chat_OpenFailedBody"));
+
+            // The row that was picked took the light with it
+            OnPropertyChanged(nameof(OpenConversationRow));
+            return;
         }
 
         // Picking another thread moves the screen off any running generation just as Ctrl+N
         // does, so it stops that generation and clears the generation state with it.
         await LeaveActiveGenerationAsync();
-        var epoch = _conversationEpoch;
+        if (request != _conversationRequest) return;
 
         ActiveConversationId = conversationId;
-        ActiveConversationTitle = title;
+        ActiveConversationTitle = conversation.Title;
+        OpenFolder = conversation.FolderName;
+        ShowSystemPrompt(conversation.SystemPrompt);
         Messages.Clear();
+        SuggestedQuestions.Clear();
         ConversationSummaryRefreshError = string.Empty;
-
-        var messageSummaries = await _conversationCoordinator.LoadMessagesAsync(conversationId);
-        if (epoch != _conversationEpoch)
-        {
-            // Another thread was opened while this one loaded.
-            return;
-        }
 
         foreach (var ms in messageSummaries)
         {
@@ -1482,41 +1507,43 @@ public partial class ChatViewModel : ObservableObject, IDisposable
         }
     }
 
+    /// <summary>Moves the open conversation to a folder, or out of the one it is in.</summary>
     [RelayCommand]
-    private async Task SetConversationFolderAsync(string? folderName)
+    private async Task MoveToFolderAsync(string? folder)
     {
-        if (ActiveConversationId is null) return;
-        await _conversationCoordinator.SetConversationFolderAsync(ActiveConversationId.Value, folderName);
-        var item = Conversations.FirstOrDefault(c => c.Id == ActiveConversationId);
-        if (item is not null) item.FolderName = folderName;
-        await RefreshFolderNamesAsync();
+        if (ActiveConversationId is not long conversationId) return;
+
+        folder = string.IsNullOrWhiteSpace(folder) ? null : ConversationFolders.Named(folder, _folders, _localization);
+        if (!await _conversationCoordinator.SetConversationFolderAsync(conversationId, folder))
+        {
+            _notificationService.ShowError(
+                _localization.GetString("Chat_FolderFailedTitle"),
+                _localization.GetString("Chat_FolderFailedBody"));
+
+            // The key that was pushed took the mark with it
+            OnPropertyChanged(nameof(FolderChoices));
+            return;
+        }
+
+        if (ActiveConversationId == conversationId)
+        {
+            OpenFolder = folder;
+        }
+
+        if (Conversations.FirstOrDefault(c => c.Id == conversationId) is { } row)
+        {
+            row.FolderName = folder;
+        }
+
+        await RefreshFoldersAsync();
+        if (FolderFilter.Selected?.Value is { } shown && shown != folder)
+        {
+            // It is no longer in the folder the list shows
+            await LoadConversationsAsync();
+        }
     }
 
-    [RelayCommand]
-    private async Task FilterByFolderAsync(string? folderName)
-    {
-        ActiveFolderFilter = folderName;
-        if (string.IsNullOrEmpty(folderName)) { await LoadConversationsAsync(); return; }
-
-        var summaries = await _conversationCoordinator.LoadConversationsByFolderAsync(folderName);
-        Conversations.Clear();
-        foreach (var s in summaries) Conversations.Add(MapToConversationListItem(s));
-        OnPropertyChanged(nameof(HasNoConversations));
-    }
-
-    private async Task FilterConversationsAsync(string query)
-    {
-        if (string.IsNullOrWhiteSpace(query)) { await LoadConversationsAsync(); return; }
-
-        var results = await _conversationCoordinator.SearchConversationsAsync(query);
-        Conversations.Clear();
-        foreach (var s in results) Conversations.Add(MapToConversationListItem(s));
-        OnPropertyChanged(nameof(HasNoConversations));
-    }
-
-    // ===============================================================
-    // COMMANDS - Model & Prompt Selection
-    // ===============================================================
+    // -- Commands: Model & Prompt Selection --
 
     /// <summary>
     /// Opens the conversation handed over by whatever navigated here (Jump-To, the
@@ -1541,42 +1568,45 @@ public partial class ChatViewModel : ObservableObject, IDisposable
         await SelectConversationAsync(conversationId);
     }
 
-    [RelayCommand]
-    private async Task SelectModelAsync(string modelId)
+    private async Task ActivateModelAsync(string modelId)
     {
-        var model = AvailableModels.FirstOrDefault(m => m.Id == modelId);
-        if (model is null)
-        {
-            Log.Debug("Ignoring selection of unknown model {ModelId}", modelId);
-            return;
-        }
-
-        ActiveModelName = model.Name;
-
         try
         {
             await _aiService.SetActiveModelAsync(modelId);
         }
         catch (Exception ex)
         {
-            Log.Warning(ex, "Failed to persist active model selection");
+            Log.Warning(ex, "Failed to activate the chosen model");
         }
     }
 
     [RelayCommand]
     private async Task SelectSystemPromptAsync(SystemPromptItem? prompt)
     {
-        ShowSystemPromptPicker = false;
-
-        if (prompt is null)
+        // The model reads the prompt from the conversation, so an open one has to store it.
+        if (ActiveConversationId is long conversationId)
         {
-            ActiveSystemPrompt = null;
-            ActiveSystemPromptName = null;
-            return;
+            if (!await _conversationCoordinator.SetSystemPromptAsync(conversationId, prompt?.Content))
+            {
+                _notificationService.ShowError(
+                    _localization.GetString("Chat_PromptFailedTitle"),
+                    _localization.GetString("Chat_PromptFailedBody"));
+
+                // The key that was pushed took the mark with it
+                OnPropertyChanged(nameof(PromptChoices));
+                return;
+            }
+
+            if (Conversations.FirstOrDefault(c => c.Id == conversationId) is { } row)
+            {
+                row.SystemPrompt = prompt?.Content;
+            }
+
+            if (ActiveConversationId != conversationId) return;
         }
 
-        ActiveSystemPrompt = prompt.Content;
-        ActiveSystemPromptName = prompt.Name;
+        ShowSystemPrompt(prompt?.Content);
+        if (prompt is null) return;
 
         // A single counter update, awaited here rather than raced against the chat's own
         // queries on the shared context from a background task.
@@ -1584,9 +1614,7 @@ public partial class ChatViewModel : ObservableObject, IDisposable
         catch (Exception ex) { Log.Warning(ex, "Failed to increment system prompt usage"); }
     }
 
-    // ===============================================================
-    // COMMANDS - Per-Message Actions
-    // ===============================================================
+    // -- Commands: Per-Message Actions --
 
     [RelayCommand]
     private async Task DeleteMessageAsync(ChatMessageItem? message)
@@ -1623,6 +1651,7 @@ public partial class ChatViewModel : ObservableObject, IDisposable
 
         _assistantMessageContextSnapshots.Remove(message.MessageId);
         Messages.Remove(message);
+        UpdateConversationRow();
         OnPropertyChanged(nameof(HasNoMessages));
         _notificationService.ShowInfo(
             _localization.GetString("Chat_MessageDeletedTitle"),
@@ -1687,7 +1716,6 @@ public partial class ChatViewModel : ObservableObject, IDisposable
             await RunGenerationAsync(
                 new ChatGeneration
                 {
-                    Epoch = _conversationEpoch,
                     UserMessage = userMessage,
                     AssistantMessage = replacement,
                     ReplacedAssistantMessage = message
@@ -1774,16 +1802,21 @@ public partial class ChatViewModel : ObservableObject, IDisposable
         await SendContentAsync(newContent);
     }
 
-    // ===============================================================
-    // COMMANDS - Voice
-    // ===============================================================
+    // -- Commands: Voice --
 
     [RelayCommand]
     private async Task ToggleVoiceRecordingAsync()
     {
-        var transcription = await _voiceCoordinator.ToggleRecordingAsync();
-        if (!string.IsNullOrWhiteSpace(transcription))
-            UserInput = transcription;
+        AddToDraft(await _voiceCoordinator.ToggleRecordingAsync());
+    }
+
+    /// <summary>Puts what was dictated behind what is already written; nothing written is lost.</summary>
+    private void AddToDraft(string? transcription)
+    {
+        if (string.IsNullOrWhiteSpace(transcription)) return;
+
+        var needsSpace = UserInput.Length > 0 && !char.IsWhiteSpace(UserInput[^1]);
+        UserInput += needsSpace ? " " + transcription : transcription;
     }
 
     [RelayCommand]
@@ -1799,14 +1832,10 @@ public partial class ChatViewModel : ObservableObject, IDisposable
         var file = await picker.PickSingleFileAsync();
         if (file is null) return;
 
-        var transcription = await _voiceCoordinator.TranscribeFileAsync(file.Path);
-        if (!string.IsNullOrWhiteSpace(transcription))
-            UserInput = transcription;
+        AddToDraft(await _voiceCoordinator.TranscribeFileAsync(file.Path));
     }
 
-    // ===============================================================
-    // COMMANDS - Branching
-    // ===============================================================
+    // -- Commands: Branching --
 
     [RelayCommand]
     private async Task BranchFromMessageAsync(long messageId)
@@ -1822,71 +1851,104 @@ public partial class ChatViewModel : ObservableObject, IDisposable
             return;
         }
 
-        var result = await _branchingCoordinator.BranchFromMessageAsync(ActiveConversationId.Value, messageId, label);
-        if (result is not null)
+        if (await _branchingCoordinator.BranchFromMessageAsync(ActiveConversationId.Value, messageId, label) is not { } branchId)
         {
-            await RefreshBranchTreeAsync();
-            _notificationService.ShowInfo(
-                _localization.GetString("Chat_BranchCreatedTitle"),
-                _localization.GetString("Chat_BranchCreatedBody", result.Title));
+            return;
         }
+
+        // The branch was made to be continued, so it is what comes on screen
+        if (await _conversationCoordinator.LoadConversationSummaryAsync(branchId) is { } summary)
+        {
+            Conversations.Insert(Conversations.Count(c => c.IsPinned), MapToConversationListItem(summary));
+        }
+
+        await SelectConversationAsync(branchId);
     }
 
     [RelayCommand]
     private async Task SwitchToBranchAsync(long branchConversationId)
-        => await SelectConversationCommand.ExecuteAsync(branchConversationId);
-
-    [RelayCommand]
-    private async Task MergeToMainAsync(MergeBranchRequest request)
     {
-        await _branchingCoordinator.MergeToMainAsync(request);
-        if (request is not null)
-            await SelectConversationCommand.ExecuteAsync(request.TargetConversationId);
-    }
-
-    [RelayCommand]
-    private async Task DeleteBranchAsync(long branchConversationId)
-    {
-        await _branchingCoordinator.DeleteBranchAsync(branchConversationId);
-        await RefreshBranchTreeAsync();
-    }
-
-    /// <summary>
-    /// Compares the branch on screen with the thread it was branched from. On the main thread no
-    /// branch is on screen, so its only branch is compared, or, when there are several, the operator
-    /// is asked to open the one to compare. This used to compare the main thread with the first
-    /// branch whichever thread was open.
-    /// </summary>
-    [RelayCommand]
-    private void CompareBranches()
-    {
-        if (BranchTree is not { } tree || tree.Children.Count < 1) return;
-
-        var (branch, thread) = ActiveConversationId is long activeId
-            ? FindBranchNode(tree, activeId, parent: null)
-            : (null, null);
-
-        if (branch is null || thread is null)
+        if (branchConversationId != ActiveConversationId)
         {
-            // The main thread is on screen.
-            if (tree.Children.Count > 1)
-            {
-                _notificationService.ShowInfo(
-                    _localization.GetString("Chat_CompareOpenBranchTitle"),
-                    _localization.GetString("Chat_CompareOpenBranchBody"));
-                return;
-            }
+            await SelectConversationAsync(branchConversationId);
+        }
+    }
 
-            thread = tree;
-            branch = tree.Children[0];
+    /// <summary>Adds what the branch on screen says to the end of the main conversation, and opens that.</summary>
+    [RelayCommand(CanExecute = nameof(IsBranchOpen))]
+    private async Task MergeBranchAsync()
+    {
+        if (BranchTree is not { } tree || OpenBranch() is not { Node: { } branch }) return;
+        if (IsGenerating)
+        {
+            // The question is saved before its answer, so it would arrive without one
+            NotifyGenerationInProgress();
+            return;
         }
 
-        ShowBranchComparison(
-            thread,
-            branch,
-            ReferenceEquals(thread, tree) ? _localization.GetString("Chat_MainThread") : BranchTitle(thread),
-            BranchTitle(branch));
+        var request = new ConfirmationRequest(
+            _localization.GetString("Chat_MergeBranchTitle"),
+            _localization.GetString("Chat_MergeBranchBody"),
+            _localization.GetString("Chat_MergeBranchConfirm"),
+            _localization.GetString("Chat_DeleteConversationCancel"));
+        if (!await request.IsConfirmedByAsync(ConfirmBranchActionAsync)) return;
+
+        if (await _branchingCoordinator.MergeToMainAsync(branch.Conversation.Id, tree.Conversation.Id)
+            && ActiveConversationId == branch.Conversation.Id)
+        {
+            await SelectConversationAsync(tree.Conversation.Id);
+        }
     }
+
+    /// <summary>Deletes the branch on screen and opens the conversation it was made from.</summary>
+    [RelayCommand(CanExecute = nameof(IsBranchOpen))]
+    private async Task DeleteBranchAsync()
+    {
+        if (OpenBranch() is not { Node: { } branch, Parent: { } origin }) return;
+
+        var request = new ConfirmationRequest(
+            _localization.GetString("Chat_DeleteBranchTitle"),
+            _localization.GetString("Chat_DeleteBranchBody", BranchTitle(branch)),
+            _localization.GetString("Chat_DeleteConversationConfirm"),
+            _localization.GetString("Chat_DeleteConversationCancel"));
+        if (!await request.IsConfirmedByAsync(ConfirmBranchActionAsync)) return;
+
+        // Nothing may still be writing into the thread being deleted
+        await LeaveActiveGenerationAsync();
+        if (!await _branchingCoordinator.DeleteBranchAsync(branch.Conversation.Id)) return;
+
+        var deleted = WithDescendants(branch).Select(node => node.Conversation.Id).ToList();
+        foreach (var id in deleted)
+        {
+            if (Conversations.FirstOrDefault(c => c.Id == id) is { } row)
+            {
+                Conversations.Remove(row);
+            }
+        }
+
+        if (ActiveConversationId is long open && deleted.Contains(open))
+        {
+            // Time spent in a conversation that no longer exists is not recorded against it
+            _conversationEngagement.Discard();
+            await SelectConversationAsync(origin.Conversation.Id);
+        }
+    }
+
+    /// <summary>Shows the branch on screen beside the conversation it was made from.</summary>
+    [RelayCommand(CanExecute = nameof(IsBranchOpen))]
+    private void CompareBranches()
+    {
+        if (OpenBranch() is { Node: { } branch, Parent: { } origin })
+        {
+            ShowBranchComparison(origin, branch, BranchTitle(origin), BranchTitle(branch));
+        }
+    }
+
+    /// <summary>The branch on screen and the conversation it was made from; both null on the main one.</summary>
+    private (ConversationBranchTree? Node, ConversationBranchTree? Parent) OpenBranch() =>
+        BranchTree is { } tree && ActiveConversationId is long open && FindBranchNode(tree, open, parent: null) is { Parent: not null } found
+            ? found
+            : (null, null);
 
     /// <summary>Opens the side-by-side comparison window (a test seam).</summary>
     internal Action<ConversationBranchTree, ConversationBranchTree, string, string> ShowBranchComparison { get; set; } =
@@ -1914,22 +1976,62 @@ public partial class ChatViewModel : ObservableObject, IDisposable
         return (null, null);
     }
 
-    private string BranchTitle(ConversationBranchTree branch) =>
-        !string.IsNullOrWhiteSpace(branch.BranchLabel) ? branch.BranchLabel
-        : !string.IsNullOrWhiteSpace(branch.Conversation?.Title) ? branch.Conversation.Title
-        : _localization.GetString("Chat_BranchFallbackTitle");
+    private static IEnumerable<ConversationBranchTree> WithDescendants(ConversationBranchTree node) =>
+        node.Children.SelectMany(WithDescendants).Prepend(node);
+
+    /// <summary>The main conversation is called that wherever its branches are listed beside it.</summary>
+    private string BranchTitle(ConversationBranchTree node)
+    {
+        if (ReferenceEquals(node, BranchTree))
+        {
+            return _localization.GetString("Chat_MainThread");
+        }
+
+        return node.Name.Length > 0 ? node.Name : _localization.GetString("Chat_BranchFallbackTitle");
+    }
 
     private async Task RefreshBranchTreeAsync()
     {
-        if (ActiveConversationId is null) return;
-        BranchTree = await _branchingCoordinator.LoadBranchTreeAsync(ActiveConversationId.Value);
-        OnPropertyChanged(nameof(HasBranches));
-        ActiveBranches.Clear();
-        if (BranchTree is not null)
+        if (ActiveConversationId is not long open) return;
+
+        var tree = await _branchingCoordinator.LoadBranchTreeAsync(open);
+        if (ActiveConversationId == open)
         {
-            foreach (var child in BranchTree.Children) ActiveBranches.Add(child);
+            ShowBranchTree(tree);
         }
+    }
+
+    private void ShowBranchTree(ConversationBranchTree? tree)
+    {
+        BranchTree = tree;
+
+        // The list lets go of its lit row while it is refilled, so the row is set again after it
+        OpenBranchRow = null;
+        BranchRows.Clear();
+        if (tree is { Children.Count: > 0 })
+        {
+            AddBranchRows(tree, parent: null);
+        }
+
+        OpenBranchRow = BranchRows.FirstOrDefault(row => row.ConversationId == ActiveConversationId);
+        IsBranchOpen = OpenBranch().Node is not null;
+        OnPropertyChanged(nameof(HasBranches));
         MarkBranchPoints();
+    }
+
+    private void AddBranchRows(ConversationBranchTree node, ConversationBranchTree? parent)
+    {
+        BranchRows.Add(new BranchRow(
+            node.Conversation.Id,
+            BranchTitle(node),
+            _localization.GetString("BranchCompare_MessageCount", node.Conversation.MessageCount),
+            parent is null || ReferenceEquals(parent, BranchTree)
+                ? string.Empty
+                : _localization.GetString("Chat_BranchOrigin", BranchTitle(parent))));
+        foreach (var child in node.Children)
+        {
+            AddBranchRows(child, node);
+        }
     }
 
     private void MarkBranchPoints()
@@ -1952,9 +2054,7 @@ public partial class ChatViewModel : ObservableObject, IDisposable
         MarkFromNode(BranchTree);
     }
 
-    // ===============================================================
-    // COMMANDS - UI Helpers
-    // ===============================================================
+    // -- Commands: UI Helpers --
 
     [RelayCommand]
     private void ToggleConversationPane()
@@ -2000,7 +2100,7 @@ public partial class ChatViewModel : ObservableObject, IDisposable
     [RelayCommand(CanExecute = nameof(CanRefreshConversationSummary))]
     private async Task RefreshConversationSummaryAsync()
     {
-        if (!ActiveConversationId.HasValue)
+        if (ActiveConversationId is not long conversationId)
         {
             return;
         }
@@ -2010,8 +2110,8 @@ public partial class ChatViewModel : ObservableObject, IDisposable
 
         try
         {
-            var result = await _chatService
-                .RefreshConversationSummaryInspectionAsync(ActiveConversationId.Value);
+            var result = await _chatService.RefreshConversationSummaryInspectionAsync(conversationId);
+            if (ActiveConversationId != conversationId) return;
 
             if (result.Succeeded && result.Snapshot is not null)
             {
@@ -2019,16 +2119,15 @@ public partial class ChatViewModel : ObservableObject, IDisposable
                 return;
             }
 
-            ConversationSummaryRefreshError = DescribeSummaryRefreshFailure(result.ErrorMessage);
-        }
-        catch (OperationCanceledException)
-        {
-            throw;
+            ConversationSummaryRefreshError = DescribeSummaryRefreshFailure(result.FailureReason);
         }
         catch (Exception ex)
         {
-            Log.Warning(ex, "Failed to refresh conversation summary for conversation {ConversationId}", ActiveConversationId.Value);
-            ConversationSummaryRefreshError = _localization.GetString("Chat_SummaryRefreshFailed");
+            Log.Warning(ex, "Failed to refresh conversation summary for conversation {ConversationId}", conversationId);
+            if (ActiveConversationId == conversationId)
+            {
+                ConversationSummaryRefreshError = _localization.GetString("Chat_SummaryRefreshFailed");
+            }
         }
         finally
         {
@@ -2036,27 +2135,21 @@ public partial class ChatViewModel : ObservableObject, IDisposable
         }
     }
 
-    /// <summary>
-    /// Why the summary refresh failed, in the user's language. The chat service words its three
-    /// reasons in English, so those are matched here; any other reason is shown as it came.
-    /// </summary>
-    private string DescribeSummaryRefreshFailure(string? reason) => reason switch
+    private string DescribeSummaryRefreshFailure(ConversationSummaryRefreshFailure? reason) => reason switch
     {
-        _ when string.IsNullOrWhiteSpace(reason) => _localization.GetString("Chat_SummaryRefreshFailed"),
-        "Summary refresh failed. Keeping the previous summary state." => _localization.GetString("Chat_SummaryRefreshFailed"),
-        "Summary refresh is unavailable in this app configuration." => _localization.GetString("Chat_SummaryRefreshUnavailable"),
-        "Summary refresh completed, but no updated summary was available." => _localization.GetString("Chat_SummaryRefreshNoUpdate"),
-        _ => reason
+        ConversationSummaryRefreshFailure.Unavailable => _localization.GetString("Chat_SummaryRefreshUnavailable"),
+        ConversationSummaryRefreshFailure.NoSummaryWritten => _localization.GetString("Chat_SummaryRefreshNoUpdate"),
+        _ => _localization.GetString("Chat_SummaryRefreshFailed")
     };
 
     /// <summary>
     /// Opens a web source listed under an answer. Only http and https addresses are links
-    /// (<see cref="WebCitationChip.Link"/>), so nothing else a search result carries is launched.
+    /// (<see cref="WebSourceLink.Link"/>), so nothing else a search result carries is launched.
     /// </summary>
     [RelayCommand]
-    private void OpenWebCitation(WebCitationChip? chip)
+    private void OpenWebCitation(WebSourceLink? source)
     {
-        if (chip?.Link is not { } link)
+        if (source?.Link is not { } link)
         {
             return;
         }
@@ -2069,19 +2162,6 @@ public partial class ChatViewModel : ObservableObject, IDisposable
         {
             Log.Warning(ex, "Failed to open web source {Url}", link.AbsoluteUri);
         }
-    }
-
-    [RelayCommand]
-    private void CopyMessage(string? content)
-    {
-        if (string.IsNullOrEmpty(content)) return;
-        try
-        {
-            var dataPackage = new Windows.ApplicationModel.DataTransfer.DataPackage();
-            dataPackage.SetText(content);
-            Windows.ApplicationModel.DataTransfer.Clipboard.SetContent(dataPackage);
-        }
-        catch (Exception ex) { Log.Error(ex, "Failed to copy to clipboard"); }
     }
 
     [RelayCommand]
@@ -2099,19 +2179,17 @@ public partial class ChatViewModel : ObservableObject, IDisposable
         if (!string.IsNullOrWhiteSpace(question)) { UserInput = question; SuggestedQuestions.Clear(); }
     }
 
-    // ===============================================================
-    // MAPPING HELPERS
-    // ===============================================================
+    // -- Mapping helpers --
 
     private static ConversationListItem MapToConversationListItem(ConversationSummary s) => new()
     {
         Id = s.Id,
         Title = s.Title,
-        LastMessage = s.LastMessage,
         UpdatedAt = s.UpdatedAt,
         IsPinned = s.IsPinned,
         MessageCount = s.MessageCount,
-        FolderName = s.FolderName
+        FolderName = s.FolderName,
+        SystemPrompt = s.SystemPrompt
     };
 
     private ChatMessageItem MapToChatMessageItem(MessageSummary ms) => new()
@@ -2124,7 +2202,6 @@ public partial class ChatViewModel : ObservableObject, IDisposable
         Timestamp = ms.Timestamp,
         IsUser = ms.Role == "user",
         IsAssistant = ms.Role == "assistant",
-        IsSystem = ms.Role == "system",
         TokenCount = ms.TokenCount,
         GenerationTimeMs = ms.GenerationTimeMs,
         FeedbackRating = ms.FeedbackRating,
@@ -2160,41 +2237,11 @@ public partial class ChatViewModel : ObservableObject, IDisposable
         }
 
         message.InlineContextStoryText = snapshot.ContextStoryText;
-        message.InlineContextStorySourceChips = snapshot.ContextStorySourceChips
-            .Select(chip => chip.Label)
-            .ToArray();
     }
 
     private static void ClearInlineContextNote(ChatMessageItem message)
     {
         message.InlineContextStoryText = string.Empty;
-        message.InlineContextStorySourceChips = Array.Empty<string>();
-    }
-
-    private string BuildRelativeTimeLabel(DateTime timestamp)
-    {
-        var elapsed = DateTime.UtcNow - timestamp;
-        if (elapsed < TimeSpan.FromMinutes(1))
-        {
-            return _localization.GetString("TimeAgo_JustNow");
-        }
-
-        if (elapsed < TimeSpan.FromHours(1))
-        {
-            var minutes = Math.Max(1, (int)elapsed.TotalMinutes);
-            return _localization.GetString("Chat_MinutesAgo", minutes);
-        }
-
-        if (elapsed < TimeSpan.FromDays(1))
-        {
-            var hours = Math.Max(1, (int)elapsed.TotalHours);
-            return _localization.GetString("Chat_HoursAgo", hours);
-        }
-
-        var days = Math.Max(1, (int)elapsed.TotalDays);
-        return days == 1
-            ? _localization.GetString("Chat_DayAgo")
-            : _localization.GetString("Chat_DaysAgo", days);
     }
 
     private void LoadContextInspectionForConversation(long conversationId) =>
@@ -2217,86 +2264,39 @@ public partial class ChatViewModel : ObservableObject, IDisposable
         }
 
         HasContextInspection = true;
-        HasLimitedContextInspection = snapshot.HasLimitedVisibility;
         ContextInspectionStatus = BuildContextInspectionStatus(snapshot, selectedAssistantResponse);
-        ContextCapturedAt = BuildRelativeTimeLabel(snapshot.CapturedAt);
-        ContextStoryText = snapshot.ContextStoryText;
-        ContextStorySourceChips = new ObservableCollection<ChatContextStorySourceDisplayItem>(
-            snapshot.ContextStorySourceChips.Select(chip => new ChatContextStorySourceDisplayItem
-            {
-                Label = chip.Label
-            }));
         ContextSelectedMessages = snapshot.Diagnostics.SelectedMessageCount.ToString();
         ContextAnchorMessages = snapshot.Diagnostics.AnchorMessageCount.ToString();
         ContextOverflowMessages = snapshot.Diagnostics.OverflowMessageCount.ToString();
         ContextEstimatedPromptTokens = snapshot.Diagnostics.EstimatedPromptTokens.ToString();
-        ContextEstimatedMessageTokens = snapshot.Diagnostics.EstimatedMessageTokens.ToString();
-        ContextAssemblyMode = snapshot.HasLimitedVisibility
-            ? _localization.GetString("Chat_AssemblyLimited")
-            : snapshot.Diagnostics.UsedLegacyFallback
-                ? _localization.GetString("Chat_AssemblyLegacy")
-                : snapshot.Diagnostics.UsedLexicalFallback
-                    ? _localization.GetString("Chat_AssemblyLexical")
-                    : _localization.GetString("Chat_AssemblyStructured");
         ContextAssemblyExplanation = snapshot.AssemblyExplanation;
         ContextCompressionExplanation = snapshot.CompressionExplanation;
-        ContextRecallExplanation = snapshot.RecallExplanation;
 
-        if (snapshot.Summary is null)
-        {
-            HasContextSummary = false;
-            HasContextSummaryKeyPoints = false;
-            ContextSummaryStatus = _localization.GetString("Chat_ContextSummaryMissing");
-            ContextSummaryPreview = string.Empty;
-            ContextSummaryFreshness = string.Empty;
-            ContextSummaryKeyPoints = new ObservableCollection<string>();
-        }
-        else
-        {
-            HasContextSummary = true;
-            ContextSummaryStatus = snapshot.Summary.IsStale
-                ? _localization.GetString("Chat_ContextSummaryStale")
-                : _localization.GetString("Chat_ContextSummaryCurrent");
-            ContextSummaryPreview = string.IsNullOrWhiteSpace(snapshot.Summary.PreviewText)
-                ? snapshot.Summary.SummaryText
-                : snapshot.Summary.PreviewText;
-            ContextSummaryFreshness = BuildSummaryFreshness(snapshot.Summary);
-            ContextSummaryKeyPoints = new ObservableCollection<string>(snapshot.Summary.KeyPoints);
-            HasContextSummaryKeyPoints = ContextSummaryKeyPoints.Count > 0;
-        }
+        HasContextSummary = snapshot.Summary is not null;
+        ContextSummaryPreview = string.IsNullOrWhiteSpace(snapshot.Summary?.PreviewText)
+            ? snapshot.Summary?.SummaryText ?? string.Empty
+            : snapshot.Summary.PreviewText;
+        ContextSummaryFreshness = snapshot.Summary is null
+            ? string.Empty
+            : _localization.GetString("Chat_SummaryCapturedAt", FormatHelper.TimeAgoWithMonths(snapshot.Summary.GeneratedAt));
+        ContextSummaryKeyPoints = new ObservableCollection<string>(snapshot.Summary?.KeyPoints ?? []);
 
         var assistantRole = _localization.GetString("Chat_RecallRoleAssistant");
         var userRole = _localization.GetString("Chat_RecallRoleUser");
         ContextRecallItems = new ObservableCollection<ChatContextRecallDisplayItem>(
             snapshot.RecallMatches.Select(match => new ChatContextRecallDisplayItem
             {
-                ConversationLabel = $"{match.ConversationTitle} | {(match.Role == "assistant" ? assistantRole : userRole)}",
+                ConversationLabel = match.ConversationTitle,
+                RoleLabel = match.Role == "assistant" ? assistantRole : userRole,
                 PreviewText = match.ContentPreview,
                 SimilarityLabel = _localization.GetString("Chat_RecallSimilarity", Math.Round(match.Similarity * 100)),
-                TimestampLabel = BuildRelativeTimeLabel(match.Timestamp)
+                TimestampLabel = FormatHelper.TimeAgoWithMonths(match.Timestamp)
             }));
         HasContextRecallItems = ContextRecallItems.Count > 0;
-        ContextRecallStatus = ContextRecallItems.Count switch
-        {
-            0 => snapshot.RecallExplanation,
-            1 => _localization.GetString("Chat_RecallUsedOne"),
-            _ => _localization.GetString("Chat_RecallUsedMany", ContextRecallItems.Count)
-        };
-        NotifyConversationIntelligenceStripChanged();
-    }
-
-    /// <summary>How current the durable summary behind a response was.</summary>
-    private string BuildSummaryFreshness(ConversationSummaryInspection summary)
-    {
-        if (summary.IsStale && summary.PendingMessageCount > 0)
-        {
-            return summary.PendingMessageCount == 1
-                ? _localization.GetString("Chat_SummaryPendingOne")
-                : _localization.GetString("Chat_SummaryPendingMany", summary.PendingMessageCount);
-        }
-
-        var capturedAt = BuildRelativeTimeLabel(summary.GeneratedAt);
-        return _localization.GetString("Chat_SummaryCapturedAt", capturedAt);
+        ContextRecallStatus = HasContextRecallItems
+            ? _localization.GetString("Chat_RecallUsed", ContextRecallItems.Count)
+            : snapshot.RecallExplanation;
+        NotifySummaryStateChanged();
     }
 
     private void ResetContextInspection(bool updateLatestContextSnapshot = true)
@@ -2307,32 +2307,21 @@ public partial class ChatViewModel : ObservableObject, IDisposable
         }
 
         HasContextInspection = false;
-        HasLimitedContextInspection = false;
         ContextInspectionStatus = _localization.GetString("Chat_ContextNoneCaptured");
-        ContextCapturedAt = _localization.GetString("Chat_ContextNotCaptured");
-        ContextStoryText = ActiveConversationId.HasValue
-            ? _localization.GetString("Chat_ContextStoryUnavailable")
-            : string.Empty;
-        ContextStorySourceChips = new ObservableCollection<ChatContextStorySourceDisplayItem>();
         ContextSelectedMessages = "0";
         ContextAnchorMessages = "0";
         ContextOverflowMessages = "0";
         ContextEstimatedPromptTokens = "0";
-        ContextEstimatedMessageTokens = "0";
-        ContextAssemblyMode = _localization.GetString("Chat_ContextAssemblyNone");
         ContextAssemblyExplanation = string.Empty;
         ContextCompressionExplanation = string.Empty;
-        ContextRecallExplanation = string.Empty;
-        ContextSummaryStatus = _localization.GetString("Chat_ContextSummaryNone");
         ContextSummaryPreview = string.Empty;
         ContextSummaryFreshness = string.Empty;
         ContextSummaryKeyPoints = new ObservableCollection<string>();
         HasContextSummary = false;
-        HasContextSummaryKeyPoints = false;
-        ContextRecallStatus = _localization.GetString("Chat_ContextRecallNone");
+        ContextRecallStatus = string.Empty;
         ContextRecallItems = new ObservableCollection<ChatContextRecallDisplayItem>();
         HasContextRecallItems = false;
-        NotifyConversationIntelligenceStripChanged();
+        NotifySummaryStateChanged();
     }
 
     private string BuildContextInspectionStatus(
@@ -2366,19 +2355,12 @@ public partial class ChatViewModel : ObservableObject, IDisposable
         _ => reason.Replace('_', ' ')
     };
 
-    private void NotifyConversationIntelligenceStripChanged()
+    private void NotifySummaryStateChanged()
     {
-        OnPropertyChanged(nameof(HasConversationIntelligenceStrip));
-        OnPropertyChanged(nameof(ConversationIntelligenceBadgeText));
-        OnPropertyChanged(nameof(ConversationIntelligenceStatusText));
-        OnPropertyChanged(nameof(ConversationIntelligenceStoryText));
-        OnPropertyChanged(nameof(ConversationIntelligenceStorySourceChips));
-        OnPropertyChanged(nameof(HasConversationIntelligenceStory));
-        OnPropertyChanged(nameof(HasConversationIntelligenceStorySourceChips));
-        OnPropertyChanged(nameof(ConversationIntelligenceIsCurrent));
-        OnPropertyChanged(nameof(ConversationIntelligenceIsStale));
-        OnPropertyChanged(nameof(ConversationIntelligenceIsPending));
-        OnPropertyChanged(nameof(ConversationIntelligenceIsUnavailable));
+        OnPropertyChanged(nameof(SummaryStateText));
+        OnPropertyChanged(nameof(SummaryDetailText));
+        OnPropertyChanged(nameof(SummaryIsCurrent));
+        OnPropertyChanged(nameof(SummaryIsStale));
         OnPropertyChanged(nameof(ShowConversationSummaryRefreshAction));
         OnPropertyChanged(nameof(ConversationSummaryRefreshActionText));
         RefreshConversationSummaryCommand.NotifyCanExecuteChanged();
@@ -2387,18 +2369,14 @@ public partial class ChatViewModel : ObservableObject, IDisposable
     private void NotifyConversationSummaryRefreshStateChanged()
     {
         OnPropertyChanged(nameof(HasConversationSummaryRefreshError));
-        OnPropertyChanged(nameof(HasConversationSummaryRefreshStatus));
-        OnPropertyChanged(nameof(ConversationSummaryRefreshStatusText));
         OnPropertyChanged(nameof(ConversationSummaryRefreshActionText));
-        OnPropertyChanged(nameof(ConversationIntelligenceStatusText));
+        OnPropertyChanged(nameof(SummaryDetailText));
         OnPropertyChanged(nameof(ShowConversationSummaryRefreshAction));
         OnPropertyChanged(nameof(CanRefreshConversationSummary));
         RefreshConversationSummaryCommand.NotifyCanExecuteChanged();
     }
 
-    // ===============================================================
-    // DISPOSAL
-    // ===============================================================
+    // -- Disposal --
 
     /// <summary>
     /// Detaches this view model from the singleton coordinators. The coordinators themselves
@@ -2419,13 +2397,9 @@ public partial class ChatViewModel : ObservableObject, IDisposable
         Log.Debug("ChatViewModel disposed");
     }
 
-    /// <summary>
-    /// One generation started from this view model: the bubbles it streams into and the
-    /// conversation epoch it belongs to.
-    /// </summary>
+    /// <summary>One generation started from this view model, with the bubbles it streams into.</summary>
     private sealed class ChatGeneration
     {
-        public required int Epoch { get; init; }
         public required ChatMessageItem UserMessage { get; init; }
         public required ChatMessageItem AssistantMessage { get; init; }
 
@@ -2491,14 +2465,10 @@ public partial class ChatViewModel : ObservableObject, IDisposable
 public sealed class ChatContextRecallDisplayItem
 {
     public string ConversationLabel { get; init; } = string.Empty;
+    public string RoleLabel { get; init; } = string.Empty;
     public string PreviewText { get; init; } = string.Empty;
     public string SimilarityLabel { get; init; } = string.Empty;
     public string TimestampLabel { get; init; } = string.Empty;
-}
-
-public sealed class ChatContextStorySourceDisplayItem
-{
-    public string Label { get; init; } = string.Empty;
 }
 
 /// <summary>A stored memory as the context inspector lists it.</summary>
@@ -2510,7 +2480,7 @@ public sealed class ChatMemoryItem
 
 /// <summary>
 /// Where the chat's connection check stands. The member names double as the status words
-/// StatusToColorConverter tones by (checking is neutral, connected is GO, disconnected is a fault),
+/// StatusLamp tones by (checking is neutral, connected is GO, disconnected is a fault),
 /// so the header dot follows the state, not the translated status text.
 /// </summary>
 public enum ChatConnectionState

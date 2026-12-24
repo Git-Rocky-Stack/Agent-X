@@ -8,22 +8,47 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
 
 ## [Unreleased]
 
-A full-repository review and repair release. Audits of the Core services, the App, the mobile
-companion, the browser extension and CI logged about 180 findings, and follow-up passes found
-more than 70 others; each was verified against the
-code, fixed at its cause, and pinned with a regression test where the test host can run it. The
-test suite grows from 3,029 to 4,967 tests. Several features that were built but never
-connected now work end to end: indexing, watch folders, plugin activation, scheduled backups,
-auto-sync, Temporal Identity learning, annotation creation, the speech-to-text model and OAuth
-connector setup. Documentation and the in-app user guide now
-describe what the app actually does, and the repository uses plain ASCII punctuation throughout
-(no em dashes, box-drawing characters or emoji).
+Nothing yet.
 
-No database migration is added. Existing databases are repaired in place at startup (see the
-Temporal Identity entry under Fixed).
+## [2.3.0] - 2026-12-23 - "Solid State"
+
+A redesign and a repair release. Every surface of the app is rebuilt as one piece of hardware:
+screwed metal plates, glass displays, rubber keys and lamps, defined in [`DESIGN.md`](DESIGN.md).
+There are no icons, and everything is named in words. Behind it, the whole repository was audited
+in several passes: Core services, app, Android companion, browser extension, installer and CI.
+More than 300 findings were checked against the code, fixed at their cause, and covered by a
+regression test where the test host can run one. The suites grow from 3,029 to more than 5,700
+tests.
+
+Several features that were built but never connected now work end to end: indexing, watch folders,
+plugin activation, scheduled backups, auto-sync, Temporal Identity learning, creating annotations,
+the speech-to-text model and OAuth connector setup. The documentation and the in-app user guide
+describe what the app does today, in plain ASCII punctuation.
+
+**Before you upgrade**
+
+- One database migration is added (`AddSearchFileTypeFilter`, a column for saved searches). It runs
+  by itself at the first start, and older databases are repaired in place at the same time.
+- If you use Collaborative Sync, update every computer. Version 2.2 still renames the packages it
+  reads, which hides them from the others. Each computer writes one full export after the upgrade;
+  packages that were already renamed to `.imported` are not read again.
+- Documents keep the passages they were indexed with. **Re-index** a document to give it the
+  corrected splitting and text extraction described below.
 
 ### Added
 
+- **Restart Agent-X** button on Settings (after a language change) and on Backup & Restore (after a
+  restore).
+- **File type keys** on Search and in the Knowledge Vault: Word, Text, Code, Images, Audio, Web
+  Pages, Calendar and Email each stand for a whole family of formats. The local API and saved
+  searches accept the same families.
+- **Collection picker** on Search, the Knowledge Vault, Ask Your Files and Web Import: one control
+  that names a collection the same way everywhere.
+- **Stop** on Quick Actions ends a summary, a translation or a scan that takes too long.
+- **One copy at a time.** Starting Agent-X again shows the window of the copy that is running, where
+  a second copy opened on the same database.
+- **The red Backup lamp**: a scheduled backup that fails is reported in the strip and tried again
+  within the hour.
 - **Display language picker** in Settings > Appearance: Windows default or one of the six
   languages. The choice is saved and applies from the next start.
 - **Screen awareness switch** in Settings (Research Mode section): lets Quick Chat add the text of
@@ -77,7 +102,134 @@ Temporal Identity entry under Fixed).
 - CI now compiles the WinUI app, audits the mobile app and the sample plugin for vulnerable
   NuGet packages, and audits the full browser extension dependency tree.
 
+### Changed
+
+- **The Solid State design.** Every page, dialog, notification and window, the browser extension's
+  popup and the Android companion are built from the same parts, in a dark and a light theme.
+  High Contrast keeps the colors chosen in Windows. Type, spacing and control sizes come from one
+  set of named styles, and tests keep them there.
+- **Pages were rearranged around their job.** The Knowledge Vault is a list with one bank of filters;
+  Dashboard and Operations report only what was read; the Weekly Digest is one table; Quick Actions
+  is five jobs with one place each for the result; the User Guide has a table of contents; setup is
+  five steps; Workspace Profiles, Past Self, Smart Inbox and the Hardware Advisor say what they know
+  and what they need.
+- **Every page works in a narrow window.** The smallest window is 960 x 600, and the navigation rail
+  folds away by itself when there is no room for it.
+- **No pill-shaped selectors.** Choices are banks of square keys, and a switch acts at once.
+- **Texts were rewritten** in all six languages: one name for each thing, plain words for every
+  outcome, and a reason with every failure.
+- **Collaborative Sync** keeps its packages in the shared folder until every computer has read them.
+- **The interface is words only.** More than 650 icons are gone from the navigation rail, buttons,
+  lists, headings and empty states, along with every bullet and em dash. Buttons that showed only
+  an icon now carry their label, and states that were only an icon are written out (Pinned,
+  Favorite, Imported, Failed), in all six languages.
+- **The navigation rail hides and shows** with the new Menu button at the left of the status strip,
+  in place of the narrow icon-only rail.
+- **Core interfaces** (for code that uses `AgentX.Core`): `IIndexingService.IndexDocumentAsync` and
+  `ReindexAllAsync`, `IVectorStore.OptimizeAsync`, `IHierarchicalSummaryService.SummarizeAsync` and
+  `ExtractKeyPointsAsync` are removed, `ITokenCounter` only counts, and
+  `IWorkflowService.SaveWorkflowAsync` replaces the separate create and step calls. Nothing in the
+  app called the removed members.
+- **`POST /api/search`** answers `500` when the search fails, where it returned an empty list.
+
 ### Fixed
+
+**Privacy**
+
+- The log files carried search queries, questions, document titles and the start of a model's reply.
+  They now hold only the length of such a text.
+- With a local AI model and an embedding model at OpenAI or on another machine, the Dashboard, the
+  strip and the empty chat said that everything stayed on this computer. They now name where the text
+  of documents, searches and messages goes.
+
+**Found in the last test with the real model and real documents**
+
+- PDFs saved from Edge, Chrome, Word and most other programs were recorded as Failed, because the
+  reader did not apply their fonts' character maps. PDFs are now read with PdfPig, which also keeps
+  words, lines and paragraphs together. **Re-index** reads a PDF that failed before.
+- The built-in model ran several times slower than the processor allows. Only the llama.cpp build
+  without AVX was installed; the AVX, AVX2, AVX-512 and CUDA 12 builds were missing. On the test
+  computer, indexing a short note went from 16 seconds to 1.2.
+- On a slow start Agent-X could report a failed database upgrade and close, because the strip along
+  the bottom read the database while it was still being set up. The strip now starts after the
+  database and the model, and no longer says that the provider is not available while it loads.
+- A source in Ask Your Files showed the text before the passage it names, so page 4 came with the words
+  of page 3. It now shows the passage itself, and the model no longer reads the same page up to three
+  times when neighbouring passages were found.
+- With a small model, Ask Your Files could answer that the documents do not say, and list the question
+  itself as the text of the sources. The model shortens each passage before it answers, and whatever
+  it returned replaced the passage. Now only text of the passage does, and passages that fit the
+  model's context window are not shortened at all, which also saves the built-in model most of the wait.
+- The built-in model often cites the first passage, or the number of a clause in it, instead of the
+  passage it read. Agent-X now compares each cited sentence with the passages and moves the citation to
+  the one that contains its words and figures.
+  Its instructions also named the wrong place for the passages; they are corrected.
+- The excerpt of a source was the top of the page, whatever the answer said. It now begins with the
+  sentence that supports the answer.
+- A document could stay on Processing until the next start when the indexer began while the app was
+  reading a list from the database.
+
+**Found in the second pass: search, indexing and documents**
+
+- A document deleted or re-indexed while it was being indexed left vectors and keyword rows behind.
+- A saved search lost its collection and file type, and Clear on the search history deleted saved
+  searches too.
+- A search that failed was shown as a search without matches.
+- A file type filter was applied after the best matches were chosen, so a type that was not among
+  them came back empty.
+- Relevance could exceed 100 %, and Japanese excerpts did not show the match.
+- No passage exceeds the configured length any more; what stood beyond the embedding model's limit
+  was never found. Chinese and Japanese text is split at its own sentence ends.
+- Word documents are read with the text Word shows: deleted text of tracked changes, field codes and
+  repeated text boxes are left out, and tabs and line breaks keep words apart. Text, Markdown and
+  source files in the Windows code page keep their accents and umlauts.
+- The summary of a long document covers the whole document, in at most 40 sections spread evenly,
+  where it covered only the start. It is dropped when the text changes.
+- The near-duplicate scan compares passages from the whole document, where it compared only the
+  first one, so two reports with the same cover page are no longer listed as copies.
+- The near-duplicate scan silently left out every document after the first 500.
+- **Accept All Waiting** in the Smart Inbox ignored the chosen Target collection.
+- The Text filter left out `.mdx` files.
+- Re-indexing a document lost its title and source address.
+- Indexing one document read the text of the whole vault, and typing in the vault's search box
+  loaded every document at each letter.
+- A second import with duplicates dropped the files of the first that were still waiting.
+
+**Found in the second pass: chat, AI and analytics**
+
+- An answer that streamed in from Ollama or the built-in model froze the window, and Stop could not
+  be pressed. A stopped answer is reported as stopped, not as a failure.
+- A system prompt chosen after a conversation had begun changed only the label. It is now stored with
+  the conversation.
+- A conversation summary claimed messages it had never read when new ones arrived meanwhile.
+- Saving a message no longer waits for the embedding model.
+- A model that loads slowly may take up to 15 minutes to its first word with Ollama, and 5 minutes
+  with OpenAI or Anthropic; every request ended after 100 seconds.
+- A model download that was stopped, or whose name Ollama does not know, was reported as done.
+- Analytics, themes and the Weekly Digest count the user's own calendar days, and a figure that
+  cannot be read says so where it showed zero.
+- A tag shared by thousands of documents stalled the Knowledge Graph. Groups of more than 50 are now
+  joined through their collection or tag only.
+
+**Found in the second pass: connectors, sync, workflows and backup**
+
+- Sync packages were renamed by the first computer that read them, so a third computer never saw
+  them.
+- Mail could be skipped for good: when one mail could not be kept, when the first read was cut short,
+  or when one folder failed. A stalled request no longer blocks a connector.
+- Calendar events that moved into the synced range later never arrived, and a stray request to the
+  sign-in address ended the sign-in.
+- A workflow whose save failed lost steps.
+- A scheduled backup that failed was not reported.
+- Leaving Agent-X now stops its services before the process ends.
+
+**Found in the second pass: browser extension, installer and release scripts**
+
+- After **All Tabs** the extension kept the right to read every site. It gives it back, says why a
+  tab was not sent, and keeps line breaks, lists and code apart in a clip.
+- Setup ended a running Agent-X by force before it asked.
+- A model download that was cut off counted as the model, and the release script could sign and list
+  files of an earlier build.
 
 **Indexing, search and RAG**
 
@@ -256,9 +408,9 @@ Temporal Identity entry under Fixed).
   code-side strings showed their resource keys in the unpackaged app.
 - The navigation rail stayed disabled when onboarding was left by a shortcut or the command
   palette; logging stopped after a navigation failure.
-- Caption buttons ignored the Day Shift theme, and the window could open off screen.
+- Caption buttons ignored the light theme, and the window could open off screen.
 - Page view models were kept in memory for the whole session each time a page was rebuilt.
-- The JOBS lamp opened the Workflow Builder instead of Operations.
+- The Jobs lamp opened the Workflow Builder instead of Operations.
 
 **Data layer**
 
@@ -274,8 +426,8 @@ Temporal Identity entry under Fixed).
 **Chat, Dashboard and Past Self (follow-up passes)**
 
 - The empty chat said "no data leaves your machine" and showed a "100% Private" badge even with a
-  cloud provider, a remote Ollama host or web search active; it now names where messages go and
-  shows the badge only when nothing leaves the computer.
+  cloud provider, a remote Ollama host or web search active; it now says in one sentence where
+  messages go, and the badge is gone.
 - Compare branches always compared the main thread with the first branch; the Dashboard's New Chat
   tile reopened the last conversation; the Dashboard hinted at Ollama whatever the provider and
   called beliefs "consistent" when none had been recorded.
@@ -309,6 +461,11 @@ Temporal Identity entry under Fixed).
 
 ### Security
 
+- A crafted backup could write outside its document folder, for example over the settings, and a
+  restored database could name any folder as the home of a plugin. Restored files stay in their
+  folder, and plugins load only from the folder they are installed into.
+- The CI workflows run with the least rights they need, and vulnerable build tools of the browser
+  extension are updated.
 - HTML exports rendered raw HTML from documents and chat, allowing stored script injection; raw
   HTML is disabled, links and images are limited to safe schemes, and a restrictive Content
   Security Policy is added. CSV exports are protected against formula injection.
@@ -333,6 +490,8 @@ Temporal Identity entry under Fixed).
 
 ### Removed
 
+- Eleven `Rag` keys of `appsettings.json` that nothing read, and the members, constants, plural forms
+  and scripts that no part of the repository used.
 - The ReAct agent, reflection, reasoning, retry-policy, tool-registry and collaboration services,
   which were registered but never used (tool calling is not implemented), and the unused
   regenerate and truncate paths in the chat services.
@@ -349,6 +508,11 @@ Temporal Identity entry under Fixed).
 
 ### Documentation
 
+- **The Privacy Policy and the Terms of Service describe the app as it is.** They said that data never
+  leaves the device, that nothing is synced, that the app adds no encryption, that uninstalling removes
+  your data and that Agent-X is a paid product. They now list every service that can receive content
+  and when, what uninstalling keeps, how to stop the app, and what is encrypted, in all six languages.
+  Both are effective December 23, 2026.
 - The user guide, in-app guide, README and reference docs were corrected to describe shipped
   behavior only (keyboard shortcuts, workflows, connectors, profiles, backups, the local API,
   the executable name `AgentX.App.exe`, search defaults, the Knowledge Graph, plugins, audio
@@ -861,7 +1025,7 @@ before being rewritten.
   only GitHub asset is `AgentX-Setup-2.1.1-x64.exe` at 238,817,423 bytes (SLIM); the OFFLINE build
   is live at `downloads.strategia-x.com` at 2,225,422,354 bytes and is linked from the release
   notes. `docs/README.md:198` had told users to download 2.1.2 files from the releases page, where
-  no 2.1.2 release exists.
+  no 2.1.2 release existed at the time (it was published on 2026-09-13, as source only).
 - **"One-time purchase, perpetual use"** in the FAQ comparison table contradicted the same file's
   own "100% free and open-source, nothing to buy" answer four lines later.
 - Stale unit-test counts (2,835) updated to the measured 2,996 in `README.md` and `docs/README.md`.
@@ -1408,7 +1572,8 @@ Added: Workspace Profiles, Smart Inbox, Comparative Analysis, Voice Input, Plugi
 
 ---
 
-[Unreleased]: https://github.com/Git-Rocky-Stack/Agent-X/compare/v2.2.0...HEAD
+[Unreleased]: https://github.com/Git-Rocky-Stack/Agent-X/compare/v2.3.0...HEAD
+[2.3.0]: https://github.com/Git-Rocky-Stack/Agent-X/releases/tag/v2.3.0
 [2.2.0]: https://github.com/Git-Rocky-Stack/Agent-X/releases/tag/v2.2.0
 [2.1.2]: https://github.com/Git-Rocky-Stack/Agent-X/releases/tag/v2.1.2
 [2.1.1]: https://github.com/Git-Rocky-Stack/Agent-X/releases/tag/v2.1.1

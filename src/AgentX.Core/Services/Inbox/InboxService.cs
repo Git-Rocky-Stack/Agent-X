@@ -32,7 +32,6 @@ public sealed class InboxService : IInboxService
     internal const string AcceptedStoreFolderName = "Accepted";
 
     private readonly AgentXDbContext _db;
-    private readonly ISummaryService _summaryService;
     private readonly ICollectionService _collectionService;
     private readonly IAiService _aiService;
     private readonly IDocumentService? _documentService;
@@ -55,18 +54,16 @@ public sealed class InboxService : IInboxService
 
     public InboxService(
         AgentXDbContext dbContext,
-        ISummaryService summaryService,
         ICollectionService collectionService,
         IAiService aiService,
-        IDocumentService? documentService = null,
-        IAppPathService? appPaths = null)
+        IDocumentService? documentService,
+        IAppPathService appPaths)
     {
         _db = dbContext ?? throw new ArgumentNullException(nameof(dbContext));
-        _summaryService = summaryService ?? throw new ArgumentNullException(nameof(summaryService));
         _collectionService = collectionService ?? throw new ArgumentNullException(nameof(collectionService));
         _aiService = aiService ?? throw new ArgumentNullException(nameof(aiService));
         _documentService = documentService;
-        _appPaths = appPaths ?? new AppPathService();
+        _appPaths = appPaths ?? throw new ArgumentNullException(nameof(appPaths));
     }
 
     // -- Ingestion ------------------------------------------------------------
@@ -204,6 +201,24 @@ public sealed class InboxService : IInboxService
         }
     }
 
+    /// <inheritdoc />
+    public async Task<IReadOnlyDictionary<string, int>> GetStatusCountsAsync()
+    {
+        try
+        {
+            return await _db.InboxItems
+                .GroupBy(i => i.Status)
+                .Select(items => new { Status = items.Key, Count = items.Count() })
+                .ToDictionaryAsync(row => row.Status, row => row.Count)
+                .ConfigureAwait(false);
+        }
+        catch (Exception ex)
+        {
+            Log.Error(ex, "InboxService: Failed to count the inbox items by status");
+            throw;
+        }
+    }
+
     // -- Single-item triage ---------------------------------------------------
 
     /// <inheritdoc />
@@ -213,17 +228,7 @@ public sealed class InboxService : IInboxService
         {
             var item = await RequireItemAsync(itemId).ConfigureAwait(false);
 
-            // A caller-supplied collectionId overrides the AI suggestion.
-            string? overrideName = null;
-            if (collectionId.HasValue)
-            {
-                // Refresh the denormalized name if the override differs.
-                var collection = await _collectionService
-                    .GetCollectionAsync(collectionId.Value)
-                    .ConfigureAwait(false);
-                overrideName = collection?.Name;
-            }
-
+            var overrideName = await NameOfCollectionAsync(collectionId).ConfigureAwait(false);
             var result = await AcceptIntoVaultAsync(item, collectionId, overrideName).ConfigureAwait(false);
 
             Log.Information(
@@ -241,7 +246,7 @@ public sealed class InboxService : IInboxService
     }
 
     /// <inheritdoc />
-    public async Task<InboxBatchAcceptResult> AcceptAllPendingAsync()
+    public async Task<InboxBatchAcceptResult> AcceptAllPendingAsync(long? collectionId = null)
     {
         try
         {
@@ -257,7 +262,7 @@ public sealed class InboxService : IInboxService
                 return InboxBatchAcceptResult.Empty;
             }
 
-            var result = await AcceptBatchAsync(pending, collectionId: null, overrideName: null).ConfigureAwait(false);
+            var result = await AcceptBatchAsync(pending, collectionId).ConfigureAwait(false);
 
             Log.Information(
                 "InboxService: Accept-all finished. Imported={Imported} AlreadyInVault={Linked} Failed={Failed}",
@@ -318,89 +323,10 @@ public sealed class InboxService : IInboxService
         }
     }
 
-    // -- Batch triage ---------------------------------------------------------
-
-    /// <inheritdoc />
-    public async Task<InboxBatchAcceptResult> AcceptSelectedAsync(
-        IEnumerable<long> itemIds,
-        long? collectionId = null)
-    {
-        ArgumentNullException.ThrowIfNull(itemIds);
-
-        var idList = itemIds.Distinct().ToList();
-        if (idList.Count == 0) return InboxBatchAcceptResult.Empty;
-
-        try
-        {
-            // Resolve the override collection name once rather than per-row.
-            string? overrideName = null;
-            if (collectionId.HasValue)
-            {
-                var col = await _collectionService
-                    .GetCollectionAsync(collectionId.Value)
-                    .ConfigureAwait(false);
-                overrideName = col?.Name;
-            }
-
-            var items = await _db.InboxItems
-                .Where(i => idList.Contains(i.Id))
-                .ToListAsync()
-                .ConfigureAwait(false);
-
-            var result = await AcceptBatchAsync(items, collectionId, overrideName).ConfigureAwait(false);
-
-            Log.Information(
-                "InboxService: Batch-accepted {Accepted}/{Requested} inbox items (collection {CollectionId}, failed {Failed})",
-                result.Accepted, idList.Count, collectionId?.ToString() ?? "per-item", result.Failed);
-
-            return result;
-        }
-        catch (Exception ex)
-        {
-            Log.Error(ex, "InboxService: Failed to batch-accept inbox items");
-            throw;
-        }
-    }
-
-    /// <inheritdoc />
-    public async Task RejectSelectedAsync(IEnumerable<long> itemIds)
-    {
-        ArgumentNullException.ThrowIfNull(itemIds);
-
-        var idList = itemIds.Distinct().ToList();
-        if (idList.Count == 0) return;
-
-        try
-        {
-            var items = await _db.InboxItems
-                .Where(i => idList.Contains(i.Id))
-                .ToListAsync()
-                .ConfigureAwait(false);
-
-            var now = DateTime.UtcNow;
-            foreach (var item in items)
-            {
-                item.Status = "rejected";
-                item.ProcessedAt = now;
-            }
-
-            await _db.SaveChangesAsync().ConfigureAwait(false);
-
-            Log.Information(
-                "InboxService: Batch-rejected {Count}/{Requested} inbox items",
-                items.Count, idList.Count);
-        }
-        catch (Exception ex)
-        {
-            Log.Error(ex, "InboxService: Failed to batch-reject inbox items");
-            throw;
-        }
-    }
-
     // -- AI preview generation ------------------------------------------------
 
     /// <inheritdoc />
-    public async Task GeneratePreviewAsync(long itemId, CancellationToken ct = default)
+    public async Task<bool> GeneratePreviewAsync(long itemId, CancellationToken ct = default)
     {
         InboxItemEntity item;
         try
@@ -425,7 +351,7 @@ public sealed class InboxService : IInboxService
             Log.Warning(
                 "InboxService: File is empty or unreadable for item {ItemId} '{FileName}' - skipping preview",
                 item.Id, item.FileName);
-            return;
+            return false;
         }
 
         // Fetch the current collection list for the suggestion prompt.
@@ -513,10 +439,11 @@ public sealed class InboxService : IInboxService
             item.Id, item.FileName,
             item.SuggestedCollectionName ?? "none",
             item.SuggestedTags ?? "none");
+        return true;
     }
 
     /// <inheritdoc />
-    public async Task GenerateAllPreviewsAsync(CancellationToken ct = default)
+    public async Task<InboxPreviewRun> GenerateAllPreviewsAsync(CancellationToken ct = default)
     {
         try
         {
@@ -542,8 +469,14 @@ public sealed class InboxService : IInboxService
 
                 try
                 {
-                    await GeneratePreviewAsync(id, ct).ConfigureAwait(false);
-                    succeeded++;
+                    if (await GeneratePreviewAsync(id, ct).ConfigureAwait(false))
+                    {
+                        succeeded++;
+                    }
+                    else
+                    {
+                        failed++;
+                    }
                 }
                 catch (OperationCanceledException)
                 {
@@ -563,6 +496,7 @@ public sealed class InboxService : IInboxService
             Log.Information(
                 "InboxService: GenerateAllPreviews complete - {Succeeded} succeeded, {Failed} failed",
                 succeeded, failed);
+            return new InboxPreviewRun(succeeded, failed);
         }
         catch (OperationCanceledException)
         {
@@ -575,6 +509,10 @@ public sealed class InboxService : IInboxService
             throw;
         }
     }
+
+    /// <inheritdoc />
+    public Task<int> GetWithoutPreviewCountAsync() =>
+        _db.InboxItems.CountAsync(i => i.Status == "pending" && i.Preview == null);
 
     // -- Maintenance ----------------------------------------------------------
 
@@ -949,8 +887,7 @@ public sealed class InboxService : IInboxService
             {
                 await _documentService.ReindexDocumentAsync(document.Id).ConfigureAwait(false);
 
-                // Re-extraction derives a title from the text; keep the connector's display
-                // name, as the original import did.
+                // The connector may have renamed the item; re-indexing keeps the title it finds
                 document.ExtractedTitle = item.FileName;
                 await _db.SaveChangesAsync().ConfigureAwait(false);
             }
@@ -1074,15 +1011,12 @@ public sealed class InboxService : IInboxService
 
     /// <summary>
     /// Accepts each item in turn. One failure does not stop the batch: the failed item keeps
-    /// its status and the reason is collected for the caller.
+    /// its status and the reason goes to the log.
     /// </summary>
-    private async Task<InboxBatchAcceptResult> AcceptBatchAsync(
-        IReadOnlyList<InboxItemEntity> items,
-        long? collectionId,
-        string? overrideName)
+    private async Task<InboxBatchAcceptResult> AcceptBatchAsync(IReadOnlyList<InboxItemEntity> items, long? collectionId)
     {
         int imported = 0, linked = 0, alreadyAccepted = 0, failed = 0;
-        var errors = new List<string>();
+        var overrideName = await NameOfCollectionAsync(collectionId).ConfigureAwait(false);
 
         foreach (var item in items)
         {
@@ -1099,14 +1033,19 @@ public sealed class InboxService : IInboxService
             catch (Exception ex) when (ex is not ObjectDisposedException)
             {
                 failed++;
-                errors.Add($"{item.FileName}: {ex.Message}");
                 Log.Warning(ex, "InboxService: Could not accept inbox item {ItemId} '{FileName}' - left as {Status}",
                     item.Id, item.FileName, item.Status);
             }
         }
 
-        return new InboxBatchAcceptResult(imported, linked, alreadyAccepted, failed, errors);
+        return new InboxBatchAcceptResult(imported, linked, alreadyAccepted, failed);
     }
+
+    /// <summary>The name an item keeps beside the id of the collection chosen for it.</summary>
+    private async Task<string?> NameOfCollectionAsync(long? collectionId) =>
+        collectionId is { } id
+            ? (await _collectionService.GetCollectionAsync(id).ConfigureAwait(false))?.Name
+            : null;
 
     /// <summary>
     /// Moves one inbox item into the knowledge vault and marks it accepted. The row is only

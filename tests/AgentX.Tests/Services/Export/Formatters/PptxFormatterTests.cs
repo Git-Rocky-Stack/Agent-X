@@ -50,9 +50,7 @@ public sealed class PptxFormatterTests
         };
     }
 
-    // ====================================================================
-    //  Properties
-    // ====================================================================
+    // -- Properties --
 
     [Fact]
     public void Format_ShouldBePptx()
@@ -72,9 +70,7 @@ public sealed class PptxFormatterTests
         _sut.MimeType.Should().Be("application/vnd.openxmlformats-officedocument.presentationml.presentation");
     }
 
-    // ====================================================================
-    //  ExportConversationAsync (single)
-    // ====================================================================
+    // -- ExportConversationAsync (single) --
 
     [Fact]
     public async Task ExportConversationAsync_ReturnsValidBase64()
@@ -136,9 +132,7 @@ public sealed class PptxFormatterTests
         archive.GetEntry("ppt/presentation.xml").Should().NotBeNull();
     }
 
-    // ====================================================================
-    //  ExportConversationsAsync (batch)
-    // ====================================================================
+    // -- ExportConversationsAsync (batch) --
 
     [Fact]
     public async Task ExportConversationsAsync_ReturnsValidBase64()
@@ -164,9 +158,7 @@ public sealed class PptxFormatterTests
         archive.GetEntry("ppt/presentation.xml").Should().NotBeNull();
     }
 
-    // ====================================================================
-    //  Empty conversation
-    // ====================================================================
+    // -- Empty conversation --
 
     [Fact]
     public async Task ExportConversationAsync_HandlesEmptyConversation()
@@ -188,9 +180,7 @@ public sealed class PptxFormatterTests
         archive.GetEntry("ppt/presentation.xml").Should().NotBeNull();
     }
 
-    // ====================================================================
-    //  Cancellation
-    // ====================================================================
+    // -- Cancellation --
 
     [Fact]
     public async Task ExportConversationAsync_CancelledToken_ThrowsOperationCanceledException()

@@ -1,5 +1,6 @@
 using AgentX.Core.Data;
 using AgentX.Core.Data.Entities;
+using AgentX.Core.Helpers;
 using AgentX.Core.Services.Chat.Models;
 using Microsoft.EntityFrameworkCore;
 using Serilog;
@@ -70,7 +71,7 @@ public class ConversationBranchService : IConversationBranchService
             // Determine the branch title
             var branchTitle = !string.IsNullOrWhiteSpace(branchLabel)
                 ? branchLabel
-                : $"{sourceConversation.Title} (Branch)";
+                : LocalizedWords.Current.GetString("Branch_DefaultTitle", "{0} (Branch)", sourceConversation.Title);
 
             // Collect messages up to and including the branch point (by SortOrder)
             var messagesToCopy = sourceConversation.Messages
@@ -497,9 +498,7 @@ public class ConversationBranchService : IConversationBranchService
         }
     }
 
-    // ----------------------------------------------------------------
-    // Private helpers
-    // ----------------------------------------------------------------
+    // -- Private helpers --
 
     /// <summary>
     /// Walks up the ParentConversationId chain to find the root conversation.

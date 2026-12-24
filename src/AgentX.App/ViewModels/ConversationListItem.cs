@@ -9,19 +9,27 @@ namespace AgentX.App.ViewModels;
 public class ConversationListItem : ObservableObject
 {
     private bool _isPinned;
-    private string _lastMessage = string.Empty;
     private string? _folderName;
+    private DateTime _updatedAt;
+    private int _messageCount;
 
     public long Id { get; set; }
     public string Title { get; set; } = string.Empty;
 
-    public string LastMessage
-    {
-        get => _lastMessage;
-        set => SetProperty(ref _lastMessage, value);
-    }
+    /// <summary>The instructions the model follows in this conversation, or null for none.</summary>
+    public string? SystemPrompt { get; set; }
 
-    public DateTime UpdatedAt { get; set; }
+    public DateTime UpdatedAt
+    {
+        get => _updatedAt;
+        set
+        {
+            if (SetProperty(ref _updatedAt, value))
+            {
+                OnPropertyChanged(nameof(FormattedTime));
+            }
+        }
+    }
 
     public bool IsPinned
     {
@@ -35,11 +43,18 @@ public class ConversationListItem : ObservableObject
         set => SetProperty(ref _folderName, value);
     }
 
-    public int MessageCount { get; set; }
+    public int MessageCount
+    {
+        get => _messageCount;
+        set => SetProperty(ref _messageCount, value);
+    }
 
     /// <summary>
     /// How long ago the conversation last changed ("5m ago", then weeks, months and the date), in
     /// the user's language, worded like the dashboard's recent conversations.
     /// </summary>
     public string FormattedTime => FormatHelper.TimeAgoWithMonths(UpdatedAt);
+
+    /// <summary>What a screen reader says for this row.</summary>
+    public override string ToString() => Title;
 }

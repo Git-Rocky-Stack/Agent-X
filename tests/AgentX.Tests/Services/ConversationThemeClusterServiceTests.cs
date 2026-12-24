@@ -175,6 +175,34 @@ public sealed class ConversationThemeClusterServiceTests : IDisposable
         clusters[0].ConversationCount.Should().Be(2);
     }
 
+    [Fact]
+    public async Task MaterializeConversationThemeAsync_keeps_the_theme_of_a_single_conversation_and_the_day_it_joined()
+    {
+        using var db = _dbFactory.CreateContext();
+        var analytics = await SeedConversationAsync(db, "Analytics rollout", DateTime.UtcNow);
+        await SeedLatestSnapshotAsync(db, analytics, 1, "Analytics planning.", "Analytics.", "[]");
+        _embeddingService
+            .SetupSequence(service => service.EmbedAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync([1f, 0f, 0f])
+            .ReturnsAsync([0f, 1f, 0f]);
+        var sut = new ConversationThemeClusterService(db, _embeddingService.Object, _logger, _trendService.Object);
+
+        await sut.MaterializeConversationThemeAsync(analytics.Id);
+        var joinedAt = DateTime.UtcNow.AddDays(-5);
+        var first = await db.ConversationThemeMemberships.SingleAsync();
+        var clusterId = first.ClusterId;
+        first.AssignedAt = joinedAt;
+        await db.SaveChangesAsync();
+        await SeedLatestSnapshotAsync(db, analytics, 2, "The plan is now about something else.", "Else.", "[]");
+
+        (await sut.MaterializeConversationThemeAsync(analytics.Id)).Should().BeTrue();
+
+        var membership = await db.ConversationThemeMemberships.AsNoTracking().SingleAsync();
+        membership.ClusterId.Should().Be(clusterId, "a new theme would lose the days recorded for the old one");
+        membership.AssignedAt.Should().Be(joinedAt);
+        (await db.ConversationThemeClusters.CountAsync()).Should().Be(1);
+    }
+
     private static async Task<ConversationEntity> SeedConversationAsync(
         AgentX.Core.Data.AgentXDbContext db,
         string title,

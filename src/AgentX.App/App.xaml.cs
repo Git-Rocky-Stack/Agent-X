@@ -1,3 +1,4 @@
+using AgentX.App.Helpers;
 using AgentX.App.Services;
 using AgentX.Core.AI;
 using AgentX.Core.AI.Agents;
@@ -61,7 +62,12 @@ public partial class App : Application
 {
     private static IHost? _host;
     private static Window? _mainWindow;
-    private static int _shutdownStarted;
+    private static AppShutdown? _shutdown;
+
+    private static readonly TimeSpan ShutdownLimit = TimeSpan.FromSeconds(20);
+
+    // Held until the process ends.
+    private static readonly SingleInstance Instance = new(AgentX.Core.Helpers.PathHelper.AppDataRoot);
 
     /// <summary>
     /// Gets the main application window. Used by pages that need the HWND
@@ -71,6 +77,12 @@ public partial class App : Application
 
     public App()
     {
+        // Before the log and the database are opened. One that is closing is given the time it may take.
+        if (!Instance.TryStart(ShutdownLimit + TimeSpan.FromSeconds(5)))
+        {
+            Environment.Exit(0);
+        }
+
         InitializeComponent();
         ConfigureLogging();
         ConfigureExceptionHandling();
@@ -97,6 +109,7 @@ public partial class App : Application
             .UseSerilog()
             .ConfigureServices(ConfigureServices)
             .Build();
+        _shutdown = new AppShutdown(_host.Services, _host);
 
         // Apply the persisted UI language before the shell is built: a language override only
         // reaches resources loaded after it is set, so the shell's x:Uid strings would otherwise
@@ -109,6 +122,7 @@ public partial class App : Application
         // need MainWindow.Content.XamlRoot - so _mainWindow must be assigned before init runs.
         // (Pages are loaded lazily on navigation, so the shell carries no data-backed state yet; the
         // migration gate inside InitializeCoreServicesAsync still precedes every data-backed feature.)
+        FocusReturn.Attach();
         _mainWindow = new MainWindow();
         if (_mainWindow is MainWindow mainWindow)
         {
@@ -117,6 +131,7 @@ public partial class App : Application
         }
 
         GetService<SystemTrayService>().ShowMainWindow("startup");
+        Instance.OnStartedAgain(() => _mainWindow.DispatcherQueue.TryEnqueue(ShowForAnotherStart));
 
         // Critical services: migration is AWAITED and gates the API/connectors/FTS/data features.
         // Runs after the shell exists so its UI prompts have a XamlRoot; fails closed on migration
@@ -126,6 +141,15 @@ public partial class App : Application
         // The core services above keep starting in the background; their last step logs
         // "Agent-X core services started".
         Log.Information("Agent-X window shown; core services are starting");
+    }
+
+    private static void ShowForAnotherStart()
+    {
+        var systemTray = GetService<SystemTrayService>();
+        if (systemTray.HasLeftScreen) return;
+
+        systemTray.ShowMainWindow("started again");
+        Instance.WindowShown();
     }
 
     /// <summary>
@@ -138,6 +162,7 @@ public partial class App : Application
         {
             var localization = GetService<ILocalizationService>();
             await localization.InitializeAsync();
+            AppCulture.Follow(localization.CurrentLanguage, localization.SupportedLanguages.Select(language => language.Code));
 
             // Relative times ("5m ago"), the chat context inspector and the dashboard's privacy
             // disclosures are worded in Core, which cannot read the app's resources.
@@ -300,6 +325,12 @@ public partial class App : Application
             Log.Warning(ex, "AI service initialization failed - Ollama may not be running");
         }
 
+        // 2b. The strip along the bottom of the window reads the database and the AI provider, so it
+        //     starts here: before the migration it would read an old schema or a locked database, and
+        //     while the model loads it would report the provider as not available.
+        GetService<IStatusBarService>().StartPolling();
+        GetService<IAnnunciatorService>().StartPolling();
+
         // 3. Initialize feature flags
         try
         {
@@ -400,7 +431,7 @@ public partial class App : Application
         {
             var options = new Microsoft.EntityFrameworkCore.DbContextOptionsBuilder<AgentXDbContext>().Options;
             var factory = sp.GetRequiredService<AgentX.Core.Data.IEncryptedConnectionFactory>();
-            return new AgentXDbContext(options, factory);
+            return new AgentXDbContext(options, factory).PrepareForSharing();
         });
         services.AddSingleton<AgentX.Core.Data.MigrationRunner.IMigrationRunner,
                              AgentX.Core.Data.MigrationRunner.MigrationRunner>();
@@ -425,7 +456,6 @@ public partial class App : Application
         services.AddSingleton<IDatabaseEncryptionManager, DatabaseEncryptionManager>();
         services.AddSingleton<AgentX.Core.Services.Security.IEncryptionStateFile,
                              AgentX.Core.Services.Security.EncryptionStateFile>();
-        services.AddSingleton<ISecurityStatusService, SecurityStatusService>();
 
         // -- OAuth ----------------------------------------------
         services.AddSingleton<IOAuthService>(sp =>
@@ -497,7 +527,7 @@ public partial class App : Application
         });
         services.AddSingleton<IHardwareDetector, HardwareDetector>();
 
-        // Token counter for accurate context window budgeting
+        // Token estimate for the size of document chunks
         services.AddSingleton<ITokenCounter, TokenCounter>();
 
         // Inner embedding service (wrapped by cache)
@@ -566,8 +596,8 @@ public partial class App : Application
         services.AddSingleton<IDocumentProcessor, MarkdownProcessor>();
         services.AddSingleton<IDocumentProcessor, CodeFileProcessor>();
         services.AddSingleton<IDocumentProcessor, ImageProcessor>();
-        // AudioProcessor depends on ITranscriptionService (line 665) and WebProcessor on
-        // IWebScraperService (line 621); both resolve lazily, so registration order here
+        // AudioProcessor depends on ITranscriptionService and WebProcessor on
+        // IWebScraperService; both resolve lazily, so registration order here
         // does not matter.
         services.AddSingleton<IDocumentProcessor, AudioProcessor>();
         services.AddSingleton<IDocumentProcessor, WebProcessor>();
@@ -720,11 +750,10 @@ public partial class App : Application
         services.AddSingleton<IAnnotationService, AnnotationService>();
 
         // -- Localization ------------------------------------
-        services.AddSingleton<IPluralRuleProvider, CldrPluralRuleProvider>();
         services.AddSingleton<IResourceLoaderAdapter, WinUIResourceLoaderAdapter>();
         services.AddSingleton<ILocalizationService, LocalizationService>();
 
-        // -- Inbox (Smart Triage) ------------------------------
+        // -- Smart Inbox ------------------------------
         services.AddSingleton<IInboxService, InboxService>();
 
         // -- Comparison (Comparative Analysis) -----------------
@@ -788,6 +817,7 @@ public partial class App : Application
 
         // -- System Tray ---------------------------------------
         services.AddSingleton<SystemTrayService>();
+        services.AddSingleton<IAppRestart, AppRestart>();
 
         // -- Window Services (extracted from MainWindow) ----------
         services.AddSingleton<IAppNavigationService, AppNavigationService>();
@@ -795,92 +825,6 @@ public partial class App : Application
         services.AddSingleton<IAnnunciatorService, AnnunciatorService>();
         services.AddSingleton<IOnboardingService, OnboardingService>();
         services.AddSingleton<IChromeService, ChromeService>();
-
-        // -- ViewModels (Transient) -----------------------------
-        services.AddTransient<ViewModels.DashboardViewModel>();
-        services.AddTransient<ViewModels.OperationsViewModel>();
-        services.AddTransient<ViewModels.SettingsViewModel>();
-        services.AddTransient<ViewModels.ChatViewModel>();
-        services.AddTransient<ViewModels.AskFilesViewModel>();
-        services.AddTransient<ViewModels.KnowledgeVaultViewModel>();
-        services.AddTransient<ViewModels.CollectionManagerViewModel>();
-        services.AddTransient<ViewModels.SearchViewModel>();
-        services.AddTransient<ViewModels.ModelManagerViewModel>();
-        services.AddTransient<ViewModels.HardwareAdvisorViewModel>();
-        services.AddTransient<ViewModels.QuickActionsViewModel>();
-        services.AddTransient<ViewModels.OnboardingViewModel>();
-        services.AddTransient<ViewModels.KnowledgeGraphViewModel>();
-        services.AddTransient<ViewModels.DigestViewModel>();
-        services.AddTransient<ViewModels.WorkflowBuilderViewModel>();
-        services.AddTransient<ViewModels.WebImportViewModel>();
-        services.AddTransient<ViewModels.ExportViewModel>();
-        services.AddTransient<ViewModels.BackupRestoreViewModel>();
-        services.AddTransient<ViewModels.AnnotationsViewModel>();
-        services.AddTransient<ViewModels.InboxViewModel>();
-        services.AddTransient<ViewModels.ComparisonViewModel>();
-        services.AddTransient<ViewModels.WorkspaceProfileViewModel>();
-        services.AddTransient<ViewModels.PluginManagerViewModel>();
-        services.AddTransient<ViewModels.SyncSettingsViewModel>();
-        services.AddTransient<ViewModels.CalendarSettingsViewModel>();
-        services.AddTransient<ViewModels.EmailSettingsViewModel>();
-        services.AddTransient<ViewModels.AnalyticsViewModel>();
-        services.AddTransient<ViewModels.QuickChatViewModel>();
-        services.AddTransient<ViewModels.PastSelfViewModel>();
-        // Keyboard Power Mode ViewModels - registered for testability.
-        // MainWindow constructs them directly with runtime scope/callback values;
-        // these factory registrations allow DI resolution with global-scope defaults.
-        // Note: CommandPalette (UserControl), JumpToDialog, and CheatsheetDialog (ContentDialogs)
-        // are NOT registered here - WinUI dialogs/controls are constructed on demand by the view,
-        // not resolved from DI. Adding them would create an unused registration path.
-        services.AddTransient<ViewModels.CommandPaletteViewModel>(sp =>
-            new ViewModels.CommandPaletteViewModel(
-                sp.GetRequiredService<IShortcutRegistry>(),
-                activeScopeName: null));
-        services.AddTransient<ViewModels.JumpToViewModel>(_ =>
-            new ViewModels.JumpToViewModel(
-                // CAUTION: factory returns empty candidates - for DI testability only.
-                // MainWindow constructs JumpToViewModel with real document/conversation/page loaders.
-                // Do NOT resolve from DI at runtime expecting populated results.
-                loadCandidates: _ => System.Threading.Tasks.Task.FromResult<
-                    System.Collections.Generic.IReadOnlyList<ViewModels.JumpToItem>>(
-                    Array.Empty<ViewModels.JumpToItem>())));
-        services.AddTransient<ViewModels.CheatsheetViewModel>(sp =>
-            new ViewModels.CheatsheetViewModel(
-                sp.GetRequiredService<IShortcutRegistry>(),
-                activeScopeName: null,
-                sp.GetRequiredService<ILocalizationService>()));
-
-        // -- Views (Transient) ----------------------------------
-        services.AddTransient<Views.DashboardPage>();
-        services.AddTransient<Views.OperationsPage>();
-        services.AddTransient<Views.SettingsPage>();
-        services.AddTransient<Views.ChatPage>();
-        services.AddTransient<Views.AskFilesPage>();
-        services.AddTransient<Views.KnowledgeVaultPage>();
-        services.AddTransient<Views.CollectionManagerPage>();
-        services.AddTransient<Views.SearchPage>();
-        services.AddTransient<Views.ModelManagerPage>();
-        services.AddTransient<Views.HardwareAdvisorPage>();
-        services.AddTransient<Views.QuickActionsPage>();
-        services.AddTransient<Views.OnboardingPage>();
-        services.AddTransient<Views.KnowledgeGraphPage>();
-        services.AddTransient<Views.DigestPage>();
-        services.AddTransient<Views.WorkflowBuilderPage>();
-        services.AddTransient<Views.WebImportPage>();
-        services.AddTransient<Views.BackupRestorePage>();
-        services.AddTransient<Views.AnnotationsPage>();
-        services.AddTransient<Views.InboxPage>();
-        services.AddTransient<Views.ComparisonPage>();
-        services.AddTransient<Views.WorkspaceProfilePage>();
-        services.AddTransient<Views.PluginManagerPage>();
-        services.AddTransient<Views.SyncSettingsPage>();
-        services.AddTransient<Views.CalendarSettingsPage>();
-        services.AddTransient<Views.EmailSettingsPage>();
-        services.AddTransient<Views.AnalyticsPage>();
-        services.AddTransient<Views.UserGuidePage>();
-        services.AddTransient<Views.PrivacyPolicyPage>();
-        services.AddTransient<Views.TermsOfServicePage>();
-        services.AddTransient<Views.PastSelfPage>();
     }
 
     private static async System.Threading.Tasks.Task<AgentX.Core.Services.Security.DatabaseKeyMaterial> UnlockWithPassphraseLoopAsync(
@@ -929,6 +873,7 @@ public partial class App : Application
         var localization = GetService<ILocalizationService>();
         var box = new Microsoft.UI.Xaml.Controls.PasswordBox
         {
+            MinWidth = 400,
             PlaceholderText = localization.GetString("Startup_PassphrasePlaceholder")
         };
         var dialog = new Microsoft.UI.Xaml.Controls.ContentDialog
@@ -937,10 +882,9 @@ public partial class App : Application
             Content = box,
             PrimaryButtonText = localization.GetString("Startup_UnlockButton"),
             CloseButtonText = localization.GetString("Startup_ExitAppButton"),
-            DefaultButton = Microsoft.UI.Xaml.Controls.ContentDialogButton.Primary,
-            XamlRoot = MainWindow.Content.XamlRoot,
+            DefaultButton = Microsoft.UI.Xaml.Controls.ContentDialogButton.Primary
         };
-        var result = await dialog.ShowAsync();
+        var result = await dialog.ShowOverAsync(MainWindow.Content.XamlRoot);
         return result == Microsoft.UI.Xaml.Controls.ContentDialogResult.Primary ? box.Password : null;
     }
 
@@ -951,10 +895,9 @@ public partial class App : Application
         {
             Title = localization.GetString("Startup_WrongPassphraseTitle"),
             Content = localization.GetString("Startup_WrongPassphraseMessage"),
-            CloseButtonText = localization.GetString("Startup_OkButton"),
-            XamlRoot = MainWindow.Content.XamlRoot,
+            CloseButtonText = localization.GetString("Startup_OkButton")
         };
-        await dialog.ShowAsync();
+        await dialog.ShowOverAsync(MainWindow.Content.XamlRoot);
     }
 
     /// <summary>
@@ -1002,10 +945,9 @@ public partial class App : Application
                         details
                         + "\n\n" + localization.GetString("Startup_FailedHelp")
                         + "\n\n" + localization.GetString("Startup_FailedManualRestore"),
-                    CloseButtonText = localization.GetString("Startup_ExitButton"),
-                    XamlRoot = window.Content.XamlRoot,
+                    CloseButtonText = localization.GetString("Startup_ExitButton")
                 };
-                await dialog.ShowAsync();
+                await dialog.ShowOverAsync(window.Content.XamlRoot);
             }
             catch (Exception ex)
             {
@@ -1023,13 +965,9 @@ public partial class App : Application
 
     private static void ConfigureLogging()
     {
-        var logDirectory = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "AgentX", "Logs");
+        var logDirectory = AgentX.Core.Helpers.PathHelper.GetLogsPath();
         var logPath = Path.Combine(logDirectory, "agentx-.log");
         var currentLogPath = Path.Combine(logDirectory, $"agentx-{DateTime.Now:yyyyMMdd}.log");
-
-        Directory.CreateDirectory(logDirectory);
 
         Log.Logger = new LoggerConfiguration()
             .MinimumLevel.Debug()
@@ -1040,6 +978,7 @@ public partial class App : Application
                 retainedFileCountLimit: 7,
                 outputTemplate: "{Timestamp:yyyy-MM-dd HH:mm:ss.fff} [{Level:u3}] {Message:lj}{NewLine}{Exception}")
             .Enrich.WithProperty("Application", "AgentX")
+            .Enrich.With<UserTextLogEnricher>()
             .CreateLogger();
 
         Log.Information("Agent-X logging initialized at {LogPath}", currentLogPath);
@@ -1068,100 +1007,23 @@ public partial class App : Application
         AppDomain.CurrentDomain.ProcessExit += OnProcessExit;
     }
 
-    private static async void OnMainWindowClosed(object sender, WindowEventArgs args)
+    private static void OnMainWindowClosed(object sender, WindowEventArgs args)
     {
-        await ShutdownCoreServicesAsync();
+        // A handled close leaves the window open or hidden, and the app running.
+        if (!args.Handled)
+        {
+            _ = _shutdown?.RunAsync();
+        }
     }
+
+    /// <summary>Stops the services as at exit, and waits no longer for them than the exit does.</summary>
+    internal static Task StopServicesAsync() =>
+        _shutdown is { } shutdown ? Task.WhenAny(shutdown.RunAsync(), Task.Delay(ShutdownLimit)) : Task.CompletedTask;
 
     private static void OnProcessExit(object? sender, EventArgs e)
     {
         // Bounded, so a shutdown step that never completes cannot hang process exit.
-        ShutdownCoreServicesAsync().Wait(TimeSpan.FromSeconds(20));
-    }
-
-    private static async System.Threading.Tasks.Task ShutdownCoreServicesAsync()
-    {
-        if (Interlocked.Exchange(ref _shutdownStarted, 1) == 1)
-            return;
-
-        try
-        {
-            if (_host is not null)
-            {
-                // Bounded: a connector stuck mid-sync must not hold the app open.
-                using var stopTimeout = new CancellationTokenSource(TimeSpan.FromSeconds(15));
-                await _host.Services
-                    .GetRequiredService<IBuiltinConnectorLifecycleService>()
-                    .StopAsync(stopTimeout.Token)
-                    .ConfigureAwait(false);
-            }
-        }
-        catch (Exception ex)
-        {
-            Log.Warning(ex, "Failed to stop built-in connectors during shutdown");
-        }
-
-        try
-        {
-            if (_host is not null)
-            {
-                await _host.Services
-                    .GetRequiredService<IApiHostLifecycleService>()
-                    .StopAsync()
-                    .ConfigureAwait(false);
-            }
-        }
-        catch (Exception ex)
-        {
-            Log.Warning(ex, "Failed to stop REST API during shutdown");
-        }
-
-        try
-        {
-            _host?.Services.GetRequiredService<IBackupService>().StopScheduledBackups();
-        }
-        catch (Exception ex)
-        {
-            Log.Warning(ex, "Failed to stop scheduled backups during shutdown");
-        }
-
-        try
-        {
-            if (_host is not null)
-            {
-                // Each plugin's OnDeactivateAsync is capped by the plugin service.
-                await _host.Services
-                    .GetRequiredService<IPluginService>()
-                    .DeactivateAllPluginsAsync()
-                    .ConfigureAwait(false);
-            }
-        }
-        catch (Exception ex)
-        {
-            Log.Warning(ex, "Failed to deactivate plugins during shutdown");
-        }
-
-        try
-        {
-            switch (_host)
-            {
-                case IAsyncDisposable asyncDisposable:
-                    await asyncDisposable.DisposeAsync().ConfigureAwait(false);
-                    break;
-                case IDisposable disposable:
-                    disposable.Dispose();
-                    break;
-            }
-
-            _host = null;
-        }
-        catch (Exception ex)
-        {
-            Log.Warning(ex, "Failed to dispose application host during shutdown");
-        }
-        finally
-        {
-            Log.CloseAndFlush();
-        }
+        _shutdown?.RunAsync().Wait(ShutdownLimit);
+        Log.CloseAndFlush();
     }
 }

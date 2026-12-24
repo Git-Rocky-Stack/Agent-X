@@ -2,6 +2,10 @@ using AgentX.Core.Services.Intelligence.Models;
 
 namespace AgentX.Core.Services.Intelligence;
 
+/// <summary>Where a comparison is.</summary>
+/// <param name="ReadingDocument">The document being read, or null once the model compares them.</param>
+public sealed record ComparisonProgress(string? ReadingDocument);
+
 /// <summary>
 /// Provides AI-powered comparative analysis across two or more documents.
 /// The service retrieves representative chunks from each document via semantic
@@ -25,9 +29,7 @@ public interface IComparisonService
     /// When null, <see cref="ComparisonOptions"/> defaults are used.
     /// </param>
     /// <param name="progress">
-    /// Optional progress reporter that receives human-readable status messages as
-    /// the operation advances through its stages (e.g. "Loading documents...",
-    /// "Running AI analysis..."). Suitable for display in a progress dialog.
+    /// Told which document is being read, and when the model starts to compare them.
     /// </param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>
@@ -45,7 +47,7 @@ public interface IComparisonService
     Task<ComparisonReport> CompareDocumentsAsync(
         IReadOnlyList<long> documentIds,
         ComparisonOptions? options = null,
-        IProgress<string>? progress = null,
+        IProgress<ComparisonProgress>? progress = null,
         CancellationToken ct = default);
 
     /// <summary>

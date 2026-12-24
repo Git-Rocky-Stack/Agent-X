@@ -13,11 +13,11 @@ public class ChatMessageItem : ObservableObject
 {
     private string _content = string.Empty;
     private bool _isStreaming;
+    private bool _wasStopped;
     private string _feedbackRating = "none";
     private bool _isEditing;
     private string _editContent = string.Empty;
     private string _inlineContextStoryText = string.Empty;
-    private IReadOnlyList<string> _inlineContextStorySourceChips = Array.Empty<string>();
     private int _tokenCount;
     private double _generationTimeMs;
     private IReadOnlyList<WebCitation>? _webCitations;
@@ -54,13 +54,11 @@ public class ChatMessageItem : ObservableObject
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
     public bool IsUser { get; set; }
     public bool IsAssistant { get; set; }
-    public bool IsSystem { get; set; }
 
     /// <summary>
-    /// Words the response stats in the user's language. The chat view model sets it on every
-    /// bubble it builds; a bubble without it words them in English.
+    /// Words the response stats in the user's language.
     /// </summary>
-    public ILocalizationService? Localization { get; init; }
+    public required ILocalizationService Localization { get; init; }
 
     /// <summary>
     /// Token count of the response. Set when a streamed reply completes, after the bubble is
@@ -87,7 +85,6 @@ public class ChatMessageItem : ObservableObject
         {
             if (SetProperty(ref _generationTimeMs, value))
             {
-                OnPropertyChanged(nameof(FormattedGenerationTime));
                 OnPropertyChanged(nameof(FormattedTokenSpeed));
             }
         }
@@ -105,6 +102,13 @@ public class ChatMessageItem : ObservableObject
         }
     }
 
+    /// <summary>Whether the user stopped this answer before it was complete.</summary>
+    public bool WasStopped
+    {
+        get => _wasStopped;
+        set => SetProperty(ref _wasStopped, value);
+    }
+
     public string InlineContextStoryText
     {
         get => _inlineContextStoryText;
@@ -117,24 +121,10 @@ public class ChatMessageItem : ObservableObject
         }
     }
 
-    public IReadOnlyList<string> InlineContextStorySourceChips
-    {
-        get => _inlineContextStorySourceChips;
-        set
-        {
-            if (SetProperty(ref _inlineContextStorySourceChips, value))
-            {
-                OnPropertyChanged(nameof(HasInlineContextStorySourceChips));
-            }
-        }
-    }
-
     public bool HasInlineContextNote =>
         IsAssistant &&
         !IsStreaming &&
         !string.IsNullOrWhiteSpace(InlineContextStoryText);
-
-    public bool HasInlineContextStorySourceChips => InlineContextStorySourceChips.Count > 0;
 
     /// <summary>
     /// Feedback rating for assistant messages: "positive", "negative", or "none".
@@ -180,18 +170,9 @@ public class ChatMessageItem : ObservableObject
     /// <summary>The time of day the message was sent, in the user's short time format.</summary>
     public string FormattedTime => Timestamp.ToLocalTime().ToString("t", CultureInfo.CurrentCulture);
 
-    /// <summary>The response's token count, for example "12 tokens".</summary>
-    public string FormattedTokens => TokenCount switch
-    {
-        <= 0 => string.Empty,
-        1 => Wording(
-            Localization?.GetString("Chat_MessageTokensOne", TokenCount), "Chat_MessageTokensOne", "1 token"),
-        _ => Wording(
-            Localization?.GetString("Chat_MessageTokensMany", TokenCount), "Chat_MessageTokensMany", $"{TokenCount} tokens"),
-    };
-
-    public string FormattedGenerationTime => GenerationTimeMs > 0
-        ? $"{GenerationTimeMs:F0}ms"
+    /// <summary>The response's token count, for example "Tokens: 12".</summary>
+    public string FormattedTokens => TokenCount > 0
+        ? Localization.GetString("Chat_MessageTokens", TokenCount)
         : string.Empty;
 
     /// <summary>How fast the response was generated, for example "24.5 tok/s".</summary>
@@ -205,17 +186,9 @@ public class ChatMessageItem : ObservableObject
             }
 
             var speed = (TokenCount / (GenerationTimeMs / 1000.0)).ToString("F1", CultureInfo.CurrentCulture);
-            return Wording(
-                Localization?.GetString("Chat_MessageTokenSpeed", speed), "Chat_MessageTokenSpeed", $"{speed} tok/s");
+            return Localization.GetString("Chat_MessageTokenSpeed", speed);
         }
     }
-
-    /// <summary>
-    /// The resource read for <paramref name="key"/>, or <paramref name="english"/> without a
-    /// localization service or when the resource is missing, which the service answers with the key.
-    /// </summary>
-    private static string Wording(string? localized, string key, string english) =>
-        string.IsNullOrEmpty(localized) || localized == key ? english : localized;
 
     /// <summary>Whether this message is a point where one or more branches diverge.</summary>
     private bool _isBranchPoint;
@@ -230,8 +203,17 @@ public class ChatMessageItem : ObservableObject
     public int BranchCountAtPoint
     {
         get => _branchCountAtPoint;
-        set => SetProperty(ref _branchCountAtPoint, value);
+        set
+        {
+            if (SetProperty(ref _branchCountAtPoint, value))
+            {
+                OnPropertyChanged(nameof(BranchesText));
+            }
+        }
     }
+
+    /// <summary>How many branches start at this message, in words.</summary>
+    public string BranchesText => Localization.GetString("Chat_BranchesAtMessage", BranchCountAtPoint);
 
     /// <summary>
     /// The web sources Research Mode added to this answer. A streamed reply gets them when it
@@ -245,7 +227,7 @@ public class ChatMessageItem : ObservableObject
             if (SetProperty(ref _webCitations, value))
             {
                 OnPropertyChanged(nameof(HasWebCitations));
-                OnPropertyChanged(nameof(WebCitationChips));
+                OnPropertyChanged(nameof(WebSourceLinks));
             }
         }
     }
@@ -253,8 +235,8 @@ public class ChatMessageItem : ObservableObject
     /// <summary>Whether this message has web citations to display.</summary>
     public bool HasWebCitations => WebCitations?.Count > 0;
 
-    /// <summary>The web sources as numbered chips for the bubble.</summary>
-    public IReadOnlyList<WebCitationChip> WebCitationChips => WebCitationChip.From(WebCitations);
+    /// <summary>The web sources as numbered links for the bubble.</summary>
+    public IReadOnlyList<WebSourceLink> WebSourceLinks => WebSourceLink.From(WebCitations);
 }
 
 /// <summary>
@@ -262,7 +244,7 @@ public class ChatMessageItem : ObservableObject
 /// Mode listed the results in), its title and site, and the link that opens it. Only http and
 /// https addresses become links; anything else is shown but cannot be opened.
 /// </summary>
-public sealed class WebCitationChip
+public sealed class WebSourceLink
 {
     public int Number { get; init; }
     public string Title { get; init; } = string.Empty;
@@ -271,9 +253,8 @@ public sealed class WebCitationChip
     public Uri? Link { get; init; }
 
     public bool HasLink => Link is not null;
-    public bool HasNoLink => Link is null;
 
-    /// <summary>The chip text, for example "[1] Release notes (example.org)".</summary>
+    /// <summary>The link text, for example "[1] Release notes (example.org)".</summary>
     public string Label
     {
         get
@@ -290,14 +271,14 @@ public sealed class WebCitationChip
         }
     }
 
-    public static IReadOnlyList<WebCitationChip> From(IReadOnlyList<WebCitation>? citations)
+    public static IReadOnlyList<WebSourceLink> From(IReadOnlyList<WebCitation>? citations)
     {
         if (citations is not { Count: > 0 })
         {
-            return Array.Empty<WebCitationChip>();
+            return Array.Empty<WebSourceLink>();
         }
 
-        var chips = new List<WebCitationChip>(citations.Count);
+        var sources = new List<WebSourceLink>(citations.Count);
         for (var i = 0; i < citations.Count; i++)
         {
             var citation = citations[i];
@@ -311,7 +292,7 @@ public sealed class WebCitationChip
                 site = uri.Host.StartsWith("www.", StringComparison.OrdinalIgnoreCase) ? uri.Host[4..] : uri.Host;
             }
 
-            chips.Add(new WebCitationChip
+            sources.Add(new WebSourceLink
             {
                 Number = i + 1,
                 Title = citation.Title?.Trim() ?? string.Empty,
@@ -321,6 +302,6 @@ public sealed class WebCitationChip
             });
         }
 
-        return chips;
+        return sources;
     }
 }

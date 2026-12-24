@@ -12,18 +12,10 @@ using Serilog;
 
 namespace AgentX.App.ViewModels;
 
-/// <summary>
-/// ViewModel for the Email Connector Settings page. Manages OAuth connection
-/// state, folder selection, sync configuration, and manual sync triggering.
-/// </summary>
-public sealed partial class EmailSettingsViewModel : ObservableObject
+/// <summary>The Email page: which mail is brought into the vault, and from which folders.</summary>
+public sealed partial class EmailSettingsViewModel : ConnectorSettingsViewModel
 {
-    private readonly ISettingsService _settingsService;
-    private readonly IOAuthService _oauthService;
     private readonly IEmailService _emailService;
-    private readonly IBuiltinConnectorLifecycleService _connectorLifecycle;
-    private readonly ILocalizationService _localization;
-    private readonly ILogger _log;
 
     public EmailSettingsViewModel(
         ISettingsService settingsService,
@@ -32,18 +24,9 @@ public sealed partial class EmailSettingsViewModel : ObservableObject
         IBuiltinConnectorLifecycleService connectorLifecycle,
         ILogger logger,
         ILocalizationService localization)
+        : base(settingsService, oauthService, connectorLifecycle, logger, localization, defaultIntervalMinutes: 10)
     {
-        _settingsService = settingsService ?? throw new ArgumentNullException(nameof(settingsService));
-        _oauthService = oauthService ?? throw new ArgumentNullException(nameof(oauthService));
         _emailService = emailService ?? throw new ArgumentNullException(nameof(emailService));
-        _connectorLifecycle = connectorLifecycle ?? throw new ArgumentNullException(nameof(connectorLifecycle));
-        _log = (logger ?? throw new ArgumentNullException(nameof(logger))).ForContext<EmailSettingsViewModel>();
-        _localization = localization ?? throw new ArgumentNullException(nameof(localization));
-
-        var notConnected = DescribeConnection(null, _localization).StatusText;
-        _googleStatusText = notConnected;
-        _microsoftStatusText = notConnected;
-        _syncStatusText = _localization.GetString("EmailSet_NotSyncedYet");
 
         Folders.CollectionChanged += (_, _) =>
         {
@@ -53,66 +36,21 @@ public sealed partial class EmailSettingsViewModel : ObservableObject
         };
     }
 
-    // -- Observable properties --------------------------------------------------
+    [ObservableProperty] private int _maxMessagesPerSync = 50;
+    [ObservableProperty] private int _syncDaysBack = 30;
+    [ObservableProperty] private bool _includeAttachmentNames = true;
 
-    [ObservableProperty]
-    private bool _isGoogleConnected;
+    /// <summary>A product name, the same in every language.</summary>
+    public override string GoogleAccountName => "Gmail";
 
-    [ObservableProperty]
-    private bool _isMicrosoftConnected;
+    public override string MicrosoftAccountName => Localization.GetString("EmailSet_AccountOutlook");
 
-    [ObservableProperty]
-    private string _googleStatusText;
+    protected override string GoogleScopes =>
+        "https://www.googleapis.com/auth/gmail.readonly https://www.googleapis.com/auth/userinfo.profile";
 
-    [ObservableProperty]
-    private string _microsoftStatusText;
+    protected override string MicrosoftScopes => "offline_access Mail.Read User.Read";
 
-    [ObservableProperty]
-    private bool _isSyncing;
-
-    [ObservableProperty]
-    private string _syncStatusText;
-
-    [ObservableProperty]
-    private string _lastSyncTime = "-";
-
-    [ObservableProperty]
-    private string _nextSyncTime = "-";
-
-    [ObservableProperty]
-    private bool _enableEmailSync;
-
-    [ObservableProperty]
-    private int _syncIntervalMinutes = 10;
-
-    [ObservableProperty]
-    private int _maxMessagesPerSync = 50;
-
-    [ObservableProperty]
-    private int _syncDaysBack = 30;
-
-    [ObservableProperty]
-    private bool _includeAttachmentNames = true;
-
-    [ObservableProperty]
-    private bool _isLoading;
-
-    [ObservableProperty]
-    private string _errorMessage = string.Empty;
-
-    [ObservableProperty]
-    private bool _hasError;
-
-    /// <summary>
-    /// Index into <see cref="SyncIntervalOptions"/> for the sync interval ComboBox.
-    /// </summary>
-    [ObservableProperty]
-    private int _syncIntervalIndex = 1; // 10 min is index 1 in [5,10,15,30,60]
-
-    /// <summary>
-    /// Available sync interval options for the ComboBox.
-    /// </summary>
-    public List<int> SyncIntervalOptions { get; } = [5, 10, 15, 30, 60];
+    protected override SyncResult? LastSyncResult => _emailService.LastSyncResult;
 
     /// <summary>
     /// The mail folders of the connected accounts, and whether each is synced. The selection is
@@ -124,6 +62,10 @@ public sealed partial class EmailSettingsViewModel : ObservableObject
 
     [ObservableProperty]
     private bool _isLoadingFolders;
+
+    /// <summary>Why the folders could not be read; the list then shows the ones read before.</summary>
+    [ObservableProperty]
+    private Outcome? _folderOutcome;
 
     /// <summary>True when the connected accounts reported at least one folder.</summary>
     public bool HasFolders => Folders.Count > 0;
@@ -137,237 +79,22 @@ public sealed partial class EmailSettingsViewModel : ObservableObject
     /// <summary>True when folders are listed but none is selected, so a sync would read no mail.</summary>
     public bool IsFolderSelectionEmpty => Folders.Count > 0 && !Folders.Any(folder => folder.IsSelected);
 
-    // -- Initialization ---------------------------------------------------------
-
-    public async Task InitializeAsync()
+    protected override void Show(AppSettings settings)
     {
-        IsLoading = true;
-        HasError = false;
-
-        try
-        {
-            var settings = await _settingsService.GetSettingsAsync();
-
-            EnableEmailSync = settings.EmailConnector.EnableEmailSync;
-            SyncIntervalMinutes = settings.EmailConnector.SyncIntervalMinutes;
-            MaxMessagesPerSync = settings.EmailConnector.MessagesPerSync;
-            SyncDaysBack = settings.EmailConnector.DaysBackToSync;
-            IncludeAttachmentNames = settings.EmailConnector.IncludeAttachmentMetadata;
-
-            SyncIntervalIndex = SyncIntervalOptions.IndexOf(SyncIntervalMinutes);
-            if (SyncIntervalIndex < 0) SyncIntervalIndex = 1;
-
-            await CheckConnectionStatusAsync();
-            await RefreshFoldersAsync();
-        }
-        catch (Exception ex)
-        {
-            _log.Error(ex, "Failed to initialize EmailSettingsViewModel");
-            HasError = true;
-            ErrorMessage = _localization.GetString("EmailSet_LoadFailed", ex.Message);
-        }
-        finally
-        {
-            IsLoading = false;
-        }
+        IsSyncEnabled = settings.EmailConnector.EnableEmailSync;
+        SyncIntervalMinutes = settings.EmailConnector.SyncIntervalMinutes;
+        MaxMessagesPerSync = settings.EmailConnector.MessagesPerSync;
+        SyncDaysBack = settings.EmailConnector.DaysBackToSync;
+        IncludeAttachmentNames = settings.EmailConnector.IncludeAttachmentMetadata;
     }
 
-    // -- Commands ---------------------------------------------------------------
+    protected override object CurrentChoices =>
+        (IsSyncEnabled, SyncIntervalMinutes, MaxMessagesPerSync, SyncDaysBack, IncludeAttachmentNames,
+            string.Join('\n', Folders.Where(folder => folder.IsSelected != folder.WasSelected).Select(folder => folder.Id)));
 
-    [RelayCommand]
-    private async Task ConnectGoogleAsync()
-    {
-        IsLoading = true;
-        HasError = false;
+    protected override Task LoadFromAccountsAsync() => RefreshFoldersAsync();
 
-        try
-        {
-            _log.Information("Initiating Gmail OAuth2 connection");
-            await _oauthService.AuthorizeAsync("google",
-                scopes: "https://www.googleapis.com/auth/gmail.readonly https://www.googleapis.com/auth/userinfo.profile");
-
-            await CheckConnectionStatusAsync();
-            await RefreshFoldersAsync();
-            _log.Information("Gmail connected successfully");
-        }
-        catch (OperationCanceledException)
-        {
-            _log.Warning("Gmail OAuth2 flow cancelled by user");
-            HasError = true;
-            ErrorMessage = _localization.GetString("EmailSet_ConnectionCancelled");
-        }
-        catch (OAuthProviderNotConfiguredException ex)
-        {
-            _log.Warning(ex, "Gmail OAuth2 is not configured");
-            HasError = true;
-            ErrorMessage = _localization.GetString("OAuthApp_GoogleNotSetUp");
-        }
-        catch (Exception ex)
-        {
-            _log.Error(ex, "Failed to connect Gmail");
-            HasError = true;
-            ErrorMessage = _localization.GetString("EmailSet_ConnectFailed", ex.Message);
-        }
-        finally
-        {
-            IsLoading = false;
-        }
-    }
-
-    [RelayCommand]
-    private async Task ConnectMicrosoftAsync()
-    {
-        IsLoading = true;
-        HasError = false;
-
-        try
-        {
-            _log.Information("Initiating Outlook Email OAuth2 connection");
-            // offline_access makes Microsoft issue a refresh token; without it the connector
-            // loses access when the first access token expires.
-            await _oauthService.AuthorizeAsync("microsoft",
-                scopes: "offline_access Mail.Read User.Read");
-
-            await CheckConnectionStatusAsync();
-            await RefreshFoldersAsync();
-            _log.Information("Outlook Email connected successfully");
-        }
-        catch (OperationCanceledException)
-        {
-            _log.Warning("Outlook Email OAuth2 flow cancelled by user");
-            HasError = true;
-            ErrorMessage = _localization.GetString("EmailSet_ConnectionCancelled");
-        }
-        catch (OAuthProviderNotConfiguredException ex)
-        {
-            _log.Warning(ex, "Outlook Email OAuth2 is not configured");
-            HasError = true;
-            ErrorMessage = _localization.GetString("OAuthApp_MicrosoftNotSetUp");
-        }
-        catch (Exception ex)
-        {
-            _log.Error(ex, "Failed to connect Outlook Email");
-            HasError = true;
-            ErrorMessage = _localization.GetString("EmailSet_ConnectFailed", ex.Message);
-        }
-        finally
-        {
-            IsLoading = false;
-        }
-    }
-
-    [RelayCommand]
-    private async Task DisconnectGoogleAsync()
-    {
-        IsLoading = true;
-        HasError = false;
-
-        try
-        {
-            await _oauthService.RevokeAsync("google");
-            await CheckConnectionStatusAsync();
-            await RefreshFoldersAsync();
-            _log.Information("Gmail disconnected");
-        }
-        catch (Exception ex)
-        {
-            _log.Error(ex, "Failed to disconnect Gmail");
-            HasError = true;
-            ErrorMessage = _localization.GetString("EmailSet_DisconnectFailed", ex.Message);
-        }
-        finally
-        {
-            IsLoading = false;
-        }
-    }
-
-    [RelayCommand]
-    private async Task DisconnectMicrosoftAsync()
-    {
-        IsLoading = true;
-        HasError = false;
-
-        try
-        {
-            await _oauthService.RevokeAsync("microsoft");
-            await CheckConnectionStatusAsync();
-            await RefreshFoldersAsync();
-            _log.Information("Outlook Email disconnected");
-        }
-        catch (Exception ex)
-        {
-            _log.Error(ex, "Failed to disconnect Outlook Email");
-            HasError = true;
-            ErrorMessage = _localization.GetString("EmailSet_DisconnectFailed", ex.Message);
-        }
-        finally
-        {
-            IsLoading = false;
-        }
-    }
-
-    [RelayCommand]
-    private async Task SaveSettingsAsync()
-    {
-        IsLoading = true;
-        HasError = false;
-
-        try
-        {
-            await PersistConnectorSettingsAsync(refreshLifecycle: true);
-            _log.Information("Email connector settings saved");
-        }
-        catch (Exception ex)
-        {
-            _log.Error(ex, "Failed to save email settings");
-            HasError = true;
-            ErrorMessage = _localization.GetString("EmailSet_SaveFailed", ex.Message);
-        }
-        finally
-        {
-            IsLoading = false;
-        }
-    }
-
-    [RelayCommand]
-    private async Task SyncNowAsync()
-    {
-        if (IsSyncing)
-            return;
-
-        IsSyncing = true;
-        IsLoading = true;
-        HasError = false;
-        SyncStatusText = _localization.GetString("EmailSet_Syncing");
-
-        try
-        {
-            EnableEmailSync = true;
-            await PersistConnectorSettingsAsync(refreshLifecycle: true);
-
-            var result = await _emailService.SyncMessagesAsync();
-            LastSyncTime = FormatSyncTime(result.CompletedAt);
-            SyncStatusText = FormatSyncResult(result);
-            _log.Information(
-                "Email manual sync completed. Added={Added} Updated={Updated} Skipped={Skipped} Failed={Failed}",
-                result.ItemsAdded,
-                result.ItemsUpdated,
-                result.ItemsSkipped,
-                result.ItemsFailed);
-        }
-        catch (Exception ex)
-        {
-            _log.Error(ex, "Failed to run email sync");
-            HasError = true;
-            ErrorMessage = _localization.GetString("EmailSet_SyncFailed", ex.Message);
-            SyncStatusText = _localization.GetString("EmailSet_SyncFailedStatus");
-        }
-        finally
-        {
-            IsSyncing = false;
-            IsLoading = false;
-        }
-    }
+    protected override Task<SyncResult> SyncAsync() => _emailService.SyncMessagesAsync();
 
     /// <summary>
     /// Lists the folders of the connected accounts. A folder already on the page keeps its check,
@@ -378,6 +105,7 @@ public sealed partial class EmailSettingsViewModel : ObservableObject
     private async Task RefreshFoldersAsync()
     {
         IsLoadingFolders = true;
+        FolderOutcome = null;
 
         try
         {
@@ -387,7 +115,8 @@ public sealed partial class EmailSettingsViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            _log.Warning(ex, "Failed to list email folders");
+            Log.Warning(ex, "The mail folders could not be listed");
+            FolderOutcome = Outcome.Failed(Localization.GetString("EmailSet_FoldersFailed"));
         }
         finally
         {
@@ -410,11 +139,13 @@ public sealed partial class EmailSettingsViewModel : ObservableObject
             .GroupBy(folder => folder.Id, StringComparer.Ordinal)
             .Select(reports =>
             {
-                var isSelected = shownSelection.TryGetValue(reports.Key, out var shown)
-                    ? shown
-                    : savedSelection.TryGetValue(reports.Key, out var saved) && saved;
+                var wasSelected = savedSelection.TryGetValue(reports.Key, out var saved) && saved;
+                var isSelected = shownSelection.TryGetValue(reports.Key, out var shown) ? shown : wasSelected;
                 return new EmailFolderSelectionItem(
-                    reports.Key, ReadableName(reports), AccountNames(reports), isSelected, OnFolderSelectionChanged);
+                    reports.Key, ReadableName(reports), AccountNames(reports), isSelected, OnFolderSelectionChanged)
+                {
+                    WasSelected = wasSelected,
+                };
             })
             .OrderBy(item => item.Id == IEmailProvider.InboxFolderId ? 0 : 1)
             .ThenBy(item => item.Name, StringComparer.CurrentCultureIgnoreCase)
@@ -448,17 +179,17 @@ public sealed partial class EmailSettingsViewModel : ObservableObject
             })
             .Distinct(StringComparer.Ordinal));
 
-    private async Task PersistConnectorSettingsAsync(bool refreshLifecycle)
+    protected override async Task PersistAsync()
     {
-        var settings = await _settingsService.GetSettingsAsync();
+        var settings = await SettingsService.GetSettingsAsync();
 
-        settings.EmailConnector.EnableEmailSync = EnableEmailSync;
+        settings.EmailConnector.EnableEmailSync = IsSyncEnabled;
         settings.EmailConnector.SyncIntervalMinutes = SyncIntervalMinutes;
         settings.EmailConnector.MessagesPerSync = MaxMessagesPerSync;
         settings.EmailConnector.DaysBackToSync = SyncDaysBack;
         settings.EmailConnector.IncludeAttachmentMetadata = IncludeAttachmentNames;
 
-        await _settingsService.SaveSettingsAsync(settings);
+        await SettingsService.SaveSettingsAsync(settings);
 
         var syncSettings = await _emailService.GetSyncSettingsAsync();
         syncSettings.SyncIntervalMinutes = SyncIntervalMinutes;
@@ -472,7 +203,10 @@ public sealed partial class EmailSettingsViewModel : ObservableObject
             // about it). A folder not listed now, such as one of an account that could not be
             // reached, keeps its saved setting.
             foreach (var folder in Folders)
+            {
                 syncSettings.EnabledFolders[folder.Id] = folder.IsSelected;
+                folder.WasSelected = folder.IsSelected;
+            }
         }
         else if (!syncSettings.EnabledFolders.Any(kv => kv.Value))
         {
@@ -481,67 +215,10 @@ public sealed partial class EmailSettingsViewModel : ObservableObject
         }
 
         await _emailService.UpdateSyncSettingsAsync(syncSettings);
-
-        if (refreshLifecycle)
-        {
-            await _connectorLifecycle.RefreshAsync();
-        }
-    }
-
-    private async Task CheckConnectionStatusAsync()
-    {
-        var googleCred = await _oauthService.GetCredentialAsync("google");
-        (IsGoogleConnected, GoogleStatusText) = DescribeConnection(googleCred, _localization);
-
-        var msCred = await _oauthService.GetCredentialAsync("microsoft");
-        (IsMicrosoftConnected, MicrosoftStatusText) = DescribeConnection(msCred, _localization);
-    }
-
-    /// <summary>
-    /// A stored credential without a refresh token stops working when its access token
-    /// expires, so it is reported as needing a reconnect (the Connect button stays offered)
-    /// rather than as connected.
-    /// </summary>
-    internal static (bool IsConnected, string StatusText) DescribeConnection(
-        OAuthCredential? credential, ILocalizationService localization) =>
-        credential switch
-        {
-            null => (false, localization.GetString("EmailSet_StatusNotConnected")),
-            { RequiresReauthorization: true } => (false, localization.GetString("EmailSet_StatusReconnectRequired")),
-            _ => (true, localization.GetString("EmailSet_StatusConnected")),
-        };
-
-    // -- Reactive property changes ----------------------------------------------
-
-    partial void OnSyncIntervalMinutesChanged(int value)
-    {
-        UpdateNextSyncTime();
+        await Lifecycle.RefreshAsync();
     }
 
     partial void OnIsLoadingFoldersChanged(bool value) => OnPropertyChanged(nameof(ShowNoFoldersHint));
-
-    partial void OnSyncIntervalIndexChanged(int value)
-    {
-        if (value >= 0 && value < SyncIntervalOptions.Count)
-            SyncIntervalMinutes = SyncIntervalOptions[value];
-    }
-
-    private void UpdateNextSyncTime()
-    {
-        NextSyncTime = _localization.GetString("EmailSet_EveryMinutes", SyncIntervalMinutes);
-    }
-
-    private static string FormatSyncTime(DateTime completedAt)
-    {
-        var timestamp = completedAt == default ? DateTime.UtcNow : completedAt;
-        return timestamp.ToLocalTime().ToString("g");
-    }
-
-    private string FormatSyncResult(SyncResult result)
-    {
-        return _localization.GetString(
-            "EmailSet_SyncResult", result.ItemsAdded, result.ItemsUpdated, result.ItemsSkipped, result.ItemsFailed);
-    }
 }
 
 /// <summary>
@@ -570,6 +247,9 @@ public sealed partial class EmailFolderSelectionItem : ObservableObject
     public string Accounts { get; }
 
     [ObservableProperty] private bool _isSelected;
+
+    /// <summary>The stored choice, which Save replaces with <see cref="IsSelected"/>.</summary>
+    public bool WasSelected { get; set; }
 
     partial void OnIsSelectedChanged(bool value) => _selectionChanged();
 }

@@ -8,10 +8,10 @@ namespace AgentX.App.Helpers;
 /// <c>HorizontalAlignment="Stretch"</c> and a MaxWidth is arranged at the MaxWidth but
 /// positioned where its content-sized self would be centered, so Weekly Digest and
 /// Model Manager rendered up to 540px right of center and off the window (measured
-/// 2026-09-06, reproduced on two Stretch variants). <c>Center</c> places the column
-/// correctly but sizes it to its content, which left those pages narrower than
-/// Dashboard. Binding MinWidth to <see cref="Fill"/> gives both: the column is as wide
-/// as the cap allows, never wider than the viewport, and centered.
+/// 2026-09-06, reproduced on two Stretch variants). <c>Left</c> places the column
+/// correctly but sizes it to its content. Binding MinWidth to <see cref="Fill"/> gives
+/// both: the column is as wide as the cap allows, never wider than the viewport, and
+/// starts on the same line as every other page.
 /// </para>
 /// </summary>
 public static class ContentColumn
@@ -26,4 +26,13 @@ public static class ContentColumn
 
         return System.Math.Min(viewportWidth, maxWidth);
     }
+
+    /// <summary>
+    /// The width of a reading column, whose page margins lie outside it so that the text itself is
+    /// <paramref name="maxWidth"/> wide.
+    /// </summary>
+    public static double FillInside(double viewportWidth, double maxWidth) => Fill(viewportWidth - PageMargins, maxWidth);
+
+    /// <summary>The left and right margin of a page together (PaddingPage).</summary>
+    private const double PageMargins = 72;
 }

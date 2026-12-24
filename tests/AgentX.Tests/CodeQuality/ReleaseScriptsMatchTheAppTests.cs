@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using AgentX.Core.AI;
+using AgentX.Tests.Helpers;
 using FluentAssertions;
 using Xunit;
 
@@ -12,8 +13,9 @@ namespace AgentX.Tests.CodeQuality;
 /// name the Inno Setup script ships), so every signed build failed on a missing file.
 /// download-model.ps1 fetched a different model build than the app downloads, under the same file
 /// name, so the OFFLINE installer bundled a model the app itself never uses. Neither mistake is
-/// visible to the compiler, and the scripts cannot run in CI without the signing certificate and a
-/// 2 GB download, so the contract is checked structurally here.
+/// visible to the compiler. A full run needs the signing certificate and a 2 GB download, and
+/// security software may forbid a test process to start PowerShell at all, so the contract is
+/// checked structurally here.
 /// </para>
 /// </summary>
 public sealed class ReleaseScriptsMatchTheAppTests
@@ -21,9 +23,8 @@ public sealed class ReleaseScriptsMatchTheAppTests
     [Fact]
     public void BuildInstallers_SignsTheExecutableTheInstallerShips()
     {
-        var root = ResolveRepoRoot();
-        var iss = File.ReadAllText(Path.Combine(root, "installer", "AgentX-Setup.iss"));
-        var script = File.ReadAllText(Path.Combine(root, "scripts", "build-installers.ps1"));
+        var iss = Read("installer", "AgentX-Setup.iss");
+        var script = Read("scripts", "build-installers.ps1");
 
         var exeName = Regex.Match(iss, @"#define\s+MyAppExeName\s+""([^""]+)""").Groups[1].Value;
 
@@ -35,9 +36,8 @@ public sealed class ReleaseScriptsMatchTheAppTests
     [Fact]
     public void DownloadModel_ReadsTheModelTheAppDownloads()
     {
-        var root = ResolveRepoRoot();
-        var script = File.ReadAllText(Path.Combine(root, "scripts", "download-model.ps1"));
-        var source = File.ReadAllText(Path.Combine(root, "src", "AgentX.Core", "AI", "BuiltInModelBootstrap.cs"));
+        var script = Read("scripts", "download-model.ps1");
+        var source = Read("src", "AgentX.Core", "AI", "BuiltInModelBootstrap.cs");
 
         script.Should().Contain(@"src\AgentX.Core\AI\BuiltInModelBootstrap.cs",
             "the script reads its defaults from the app's constants");
@@ -50,14 +50,111 @@ public sealed class ReleaseScriptsMatchTheAppTests
         ReadConstant(source, "DefaultModelFileName").Should().Be(BuiltInModelBootstrap.DefaultModelFileName);
     }
 
+    /// <summary>
+    /// Windows PowerShell takes a connection that closed early for the end of the file. A model cut
+    /// off that way stood under its real name, was bundled into the OFFLINE installer and loaded by
+    /// the app, so a download may get that name only after it was checked.
+    /// </summary>
+    [Fact]
+    public void DownloadModel_NamesAFileOnlyAfterCheckingIt()
+    {
+        var script = Read("scripts", "download-model.ps1");
+
+        script.Should().NotContain("-OutFile", "Invoke-WebRequest does not notice a download that was cut off");
+        Regex.Matches(script, @"^\s*Save-Url .*$", RegexOptions.Multiline).Select(call => call.Value.Trim())
+            .Should().Equal("Save-Url $ModelUrl $partialPath");
+
+        var check = script.IndexOf("$fault = Get-ModelFault $partialPath", StringComparison.Ordinal);
+        var rename = script.IndexOf("Move-Item -LiteralPath $partialPath -Destination $buildDestPath", StringComparison.Ordinal);
+        check.Should().BePositive();
+        rename.Should().BeGreaterThan(check);
+    }
+
+    /// <summary>The script reads the size below which the app refuses a model from the app's catalog.</summary>
+    [Fact]
+    public void DownloadModel_FindsTheSmallestSizeInTheCatalog()
+    {
+        var catalog = Read("src", "AgentX.Core", "AI", "BuiltInModelCatalog.cs");
+        Read("scripts", "download-model.ps1").Should().Contain(
+            @"[regex]::Match($text, ""FileName: """"$([regex]::Escape($FileName))""""[\s\S]*?MinimumValidBytes: ([\d_]+)L"")");
+
+        foreach (var model in BuiltInModelCatalog.All)
+        {
+            var entry = Regex.Match(catalog, $@"FileName: ""{Regex.Escape(model.FileName)}""[\s\S]*?MinimumValidBytes: ([\d_]+)L");
+
+            long.Parse(entry.Groups[1].Value.Replace("_", "", StringComparison.Ordinal))
+                .Should().Be(model.MinimumValidBytes, model.FileName);
+        }
+    }
+
     [Fact]
     public void OfflineInstaller_BundlesTheModelFileTheAppLoads()
     {
-        var root = ResolveRepoRoot();
-        var iss = File.ReadAllText(Path.Combine(root, "installer", "AgentX-Setup.iss"));
+        var iss = Read("installer", "AgentX-Setup.iss");
 
         Regex.Match(iss, @"#define\s+BuiltInModelFile\s+""([^""]+)""").Groups[1].Value
             .Should().Be(BuiltInModelBootstrap.DefaultModelFileName);
+    }
+
+    /// <summary>
+    /// The script signed and listed every installer in installer-output, last year's included, and
+    /// packed whatever an earlier publish had left in the folder.
+    /// </summary>
+    [Fact]
+    public void BuildInstallers_SignsAndListsOnlyWhatItBuilt()
+    {
+        var script = Read("scripts", "build-installers.ps1");
+
+        var emptied = script.IndexOf("Remove-Item $publishDir -Recurse", StringComparison.Ordinal);
+        emptied.Should().BePositive();
+        script.IndexOf("& dotnet publish", StringComparison.Ordinal).Should().BeGreaterThan(emptied);
+
+        script.Should().NotContain("-Filter \"AgentX-Setup-*.exe\"", "that finds the installers of earlier runs too");
+        Regex.Matches(script, @"\$installers \+?= (.*)").Select(assignment => assignment.Groups[1].Value)
+            .Should().Equal("@()", "Build-Installer", "Build-Installer -Suffix '-offline' -Defines '/DAgentXOffline=1'");
+    }
+
+    /// <summary>The names the script expects are the names Inno Setup writes, for both profiles.</summary>
+    [Fact]
+    public void BuildInstallers_LooksForTheFilesTheInstallerScriptWrites()
+    {
+        var iss = Read("installer", "AgentX-Setup.iss");
+
+        iss.Should().Contain("OutputBaseFilename=AgentX-Setup-{#MyAppVersion}-x64{#OutputSuffix}")
+            .And.Contain("#define OutputSuffix \"-offline\"")
+            .And.Contain(@"OutputDir=..\installer-output");
+        Read("scripts", "build-installers.ps1").Should().Contain("\"AgentX-Setup-$version-x64$Suffix.exe\"");
+        Read("scripts", "publish-offline-installer.ps1").Should().Contain("\"AgentX-Setup-$Version-x64-offline.exe\"");
+    }
+
+    /// <summary>Every place that states the version states the same one.</summary>
+    [Fact]
+    public void TheInstallerCarriesTheVersionOfTheApp()
+    {
+        var app = Regex.Match(Read("Directory.Build.props"), "<Version>([^<]+)</Version>").Groups[1].Value;
+
+        Regex.Match(Read("installer", "AgentX-Setup.iss"), @"#define MyAppVersion ""([^""]+)""").Groups[1].Value
+            .Should().Be(app);
+    }
+
+    /// <summary>
+    /// The upload took any file of the right name, signed or not, and passed the storage secret on
+    /// the command line, which every program on the computer can read.
+    /// </summary>
+    [Fact]
+    public void PublishOfflineInstaller_ChecksTheFileBeforeItUploads_AndKeepsTheSecretOffTheCommandLine()
+    {
+        var script = Read("scripts", "publish-offline-installer.ps1");
+
+        var upload = script.IndexOf("& rclone @rcloneArgs", StringComparison.Ordinal);
+        upload.Should().BePositive();
+        foreach (var check in new[] { "if ($signature -ne 'Valid')", "-cnotcontains \"$hash  $assetName\"" })
+        {
+            script.IndexOf(check, StringComparison.Ordinal).Should().BeInRange(1, upload, check);
+        }
+
+        var arguments = Regex.Match(script, @"\$rcloneArgs = @\(([\s\S]*?)\n\)").Groups[1].Value;
+        arguments.Should().Contain("copyto").And.NotContain("R2_").And.NotContain("access-key");
     }
 
     private static string ReadConstant(string source, string name)
@@ -67,21 +164,16 @@ public sealed class ReleaseScriptsMatchTheAppTests
         return match.Groups[1].Value;
     }
 
-    private static string ResolveRepoRoot()
+    [Fact]
+    public void TheInstaller_LetsTheUserCloseTheApp()
     {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        while (directory is not null)
-        {
-            if (Directory.Exists(Path.Combine(directory.FullName, "scripts")) &&
-                Directory.Exists(Path.Combine(directory.FullName, "installer")) &&
-                Directory.Exists(Path.Combine(directory.FullName, "src", "AgentX.Core")))
-            {
-                return directory.FullName;
-            }
+        // Ending the process from the setup script comes before the page that asks, takes the copies
+        // of other accounts too, and cuts off whatever is being written.
+        var iss = Read("installer", "AgentX-Setup.iss");
 
-            directory = directory.Parent;
-        }
-
-        throw new DirectoryNotFoundException("Could not locate the repository root from " + AppContext.BaseDirectory);
+        iss.Should().NotContain("taskkill");
+        iss.Should().Contain("\nCloseApplications=force\n");
     }
+
+    private static string Read(params string[] path) => File.ReadAllText(Path.Combine([RepositoryFiles.Root, .. path]));
 }

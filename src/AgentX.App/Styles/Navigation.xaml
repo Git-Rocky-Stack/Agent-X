@@ -1,143 +1,134 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-    <!--
-    ====================================================================
-                AGENT-X NAVIGATION VIEW OVERRIDES
-              Command Console nav rail (DESIGN.md)
-    ====================================================================
-
-    The nav rail is the cockpit floor: carbon at Night, silver chassis
-    in Day Shift, system surfaces in HighContrast. Group headers are
-    Archivo stencil placards; the active item reads as an armed-red
-    tile (armed selection indicator + armed tint + lit icon). Icons
-    survive here - navigation is the one place icons are allowed.
-    ====================================================================
-    -->
-
+    <!-- The rail - one tall cyan display in a screwed plate
+         Source of truth: DESIGN.md. NavigationView draws the list; the plate,
+         the display behind it and the glass in front are in MainWindow.xaml, so
+         everything NavigationView paints itself is clear. A display is dark in
+         both modes, which is why the two halves below are the same. The page you
+         are on is lit solid, the way a chosen line is on any display here. -->
     <ResourceDictionary.ThemeDictionaries>
-
-        <!-- NIGHT OPS -->
         <ResourceDictionary x:Key="Default">
-            <SolidColorBrush x:Key="NavigationViewDefaultPaneBackground" Color="#FF0D0D0D" />
-            <SolidColorBrush x:Key="NavigationViewExpandedPaneBackground" Color="#FF0D0D0D" />
-            <SolidColorBrush x:Key="NavigationViewContentBackground" Color="#FF000000" />
-
-            <!-- Selection indicator: the armed pill -->
-            <SolidColorBrush x:Key="NavigationViewSelectionIndicatorForeground" Color="#FFAA2024" />
-
-            <!-- Item text: silver ramp -->
-            <SolidColorBrush x:Key="NavigationViewItemForeground" Color="#FF999999" />
-            <SolidColorBrush x:Key="NavigationViewItemForegroundSelected" Color="#FFF5F5F5" />
-            <SolidColorBrush x:Key="NavigationViewItemForegroundPointerOver" Color="#FFD1D1D1" />
-            <SolidColorBrush x:Key="NavigationViewItemForegroundPressed" Color="#FFB3B3B3" />
-            <SolidColorBrush x:Key="NavigationViewItemForegroundDisabled" Color="#FF484848" />
-
-            <!-- Item backgrounds: armed tint when selected -->
-            <SolidColorBrush x:Key="NavigationViewItemBackground" Color="Transparent" />
-            <SolidColorBrush x:Key="NavigationViewItemBackgroundSelected" Color="#1FAA2024" />
-            <SolidColorBrush x:Key="NavigationViewItemBackgroundPointerOver" Color="#0DFFFFFF" />
-            <SolidColorBrush x:Key="NavigationViewItemBackgroundPressed" Color="#1AFFFFFF" />
-            <SolidColorBrush x:Key="NavigationViewItemBackgroundSelectedPointerOver" Color="#29AA2024" />
-            <SolidColorBrush x:Key="NavigationViewItemBackgroundSelectedPressed" Color="#29AA2024" />
-
-            <!-- Icons: silver, ignited when selected -->
-            <SolidColorBrush x:Key="NavigationViewItemIconForeground" Color="#FF888888" />
-            <SolidColorBrush x:Key="NavigationViewItemIconForegroundSelected" Color="#FFE0252B" />
-            <SolidColorBrush x:Key="NavigationViewItemIconForegroundPointerOver" Color="#FFB3B3B3" />
-
-            <SolidColorBrush x:Key="NavigationViewItemSeparatorForeground" Color="#14FFFFFF" />
-            <SolidColorBrush x:Key="NavigationViewHeaderForeground" Color="#FFF5F5F5" />
+            <SolidColorBrush x:Key="NavigationViewDefaultPaneBackground" Color="Transparent" />
+            <SolidColorBrush x:Key="NavigationViewExpandedPaneBackground" Color="Transparent" />
+            <SolidColorBrush x:Key="NavigationViewContentBackground" Color="Transparent" />
             <SolidColorBrush x:Key="NavigationViewContentGridBorderBrush" Color="Transparent" />
+            <SolidColorBrush x:Key="NavigationViewSelectionIndicatorForeground" Color="Transparent" />
+            <SolidColorBrush x:Key="NavigationViewItemForeground" Color="#FF7FC9DF" />
+            <SolidColorBrush x:Key="NavigationViewItemForegroundPointerOver" Color="#FF8AE8FF" />
+            <SolidColorBrush x:Key="NavigationViewItemForegroundPressed" Color="#FF55B3D2" />
+            <SolidColorBrush x:Key="NavigationViewItemForegroundSelected" Color="#FF04161D" />
+            <SolidColorBrush x:Key="NavigationViewItemForegroundSelectedPointerOver" Color="#FF04161D" />
+            <SolidColorBrush x:Key="NavigationViewItemForegroundSelectedPressed" Color="#FF04161D" />
+            <SolidColorBrush x:Key="NavigationViewItemForegroundDisabled" Color="#FF2E6E84" />
+            <SolidColorBrush x:Key="NavigationViewItemBackground" Color="Transparent" />
+            <SolidColorBrush x:Key="NavigationViewItemBackgroundPointerOver" Color="#1F8AE8FF" />
+            <SolidColorBrush x:Key="NavigationViewItemBackgroundPressed" Color="#148AE8FF" />
+            <SolidColorBrush x:Key="NavigationViewItemBackgroundSelected" Color="#FF6CD6F2" />
+            <SolidColorBrush x:Key="NavigationViewItemBackgroundSelectedPointerOver" Color="#FF8AE8FF" />
+            <SolidColorBrush x:Key="NavigationViewItemBackgroundSelectedPressed" Color="#FF55B3D2" />
+            <SolidColorBrush x:Key="NavigationViewItemBorderBrush" Color="Transparent" />
+            <SolidColorBrush x:Key="NavigationViewItemHeaderForeground" Color="#FF55B3D2" />
+            <SolidColorBrush x:Key="NavigationViewItemSeparatorForeground" Color="#3340A6C8" />
+            <SolidColorBrush x:Key="NavigationViewHeaderForeground" Color="#FF8AE8FF" />
         </ResourceDictionary>
 
-        <!-- DAY SHIFT (silver chassis floor) -->
         <ResourceDictionary x:Key="Light">
-            <SolidColorBrush x:Key="NavigationViewDefaultPaneBackground" Color="#FFC0C0BB" />
-            <SolidColorBrush x:Key="NavigationViewExpandedPaneBackground" Color="#FFC0C0BB" />
-            <SolidColorBrush x:Key="NavigationViewContentBackground" Color="#FFC4C4BF" />
-
-            <SolidColorBrush x:Key="NavigationViewSelectionIndicatorForeground" Color="#FFAA2024" />
-
-            <SolidColorBrush x:Key="NavigationViewItemForeground" Color="#FF44443F" />
-            <SolidColorBrush x:Key="NavigationViewItemForegroundSelected" Color="#FF1A1A1A" />
-            <SolidColorBrush x:Key="NavigationViewItemForegroundPointerOver" Color="#FF2E2E2C" />
-            <SolidColorBrush x:Key="NavigationViewItemForegroundPressed" Color="#FF44443F" />
-            <SolidColorBrush x:Key="NavigationViewItemForegroundDisabled" Color="#FF96968F" />
-
-            <SolidColorBrush x:Key="NavigationViewItemBackground" Color="Transparent" />
-            <SolidColorBrush x:Key="NavigationViewItemBackgroundSelected" Color="#1FAA2024" />
-            <SolidColorBrush x:Key="NavigationViewItemBackgroundPointerOver" Color="#14000000" />
-            <SolidColorBrush x:Key="NavigationViewItemBackgroundPressed" Color="#1F000000" />
-            <SolidColorBrush x:Key="NavigationViewItemBackgroundSelectedPointerOver" Color="#29AA2024" />
-            <SolidColorBrush x:Key="NavigationViewItemBackgroundSelectedPressed" Color="#29AA2024" />
-
-            <SolidColorBrush x:Key="NavigationViewItemIconForeground" Color="#FF62625E" />
-            <SolidColorBrush x:Key="NavigationViewItemIconForegroundSelected" Color="#FFAA2024" />
-            <SolidColorBrush x:Key="NavigationViewItemIconForegroundPointerOver" Color="#FF44443F" />
-
-            <SolidColorBrush x:Key="NavigationViewItemSeparatorForeground" Color="#1A000000" />
-            <SolidColorBrush x:Key="NavigationViewHeaderForeground" Color="#FF1A1A1A" />
+            <SolidColorBrush x:Key="NavigationViewDefaultPaneBackground" Color="Transparent" />
+            <SolidColorBrush x:Key="NavigationViewExpandedPaneBackground" Color="Transparent" />
+            <SolidColorBrush x:Key="NavigationViewContentBackground" Color="Transparent" />
             <SolidColorBrush x:Key="NavigationViewContentGridBorderBrush" Color="Transparent" />
+            <SolidColorBrush x:Key="NavigationViewSelectionIndicatorForeground" Color="Transparent" />
+            <SolidColorBrush x:Key="NavigationViewItemForeground" Color="#FF7FC9DF" />
+            <SolidColorBrush x:Key="NavigationViewItemForegroundPointerOver" Color="#FF8AE8FF" />
+            <SolidColorBrush x:Key="NavigationViewItemForegroundPressed" Color="#FF55B3D2" />
+            <SolidColorBrush x:Key="NavigationViewItemForegroundSelected" Color="#FF04161D" />
+            <SolidColorBrush x:Key="NavigationViewItemForegroundSelectedPointerOver" Color="#FF04161D" />
+            <SolidColorBrush x:Key="NavigationViewItemForegroundSelectedPressed" Color="#FF04161D" />
+            <SolidColorBrush x:Key="NavigationViewItemForegroundDisabled" Color="#FF2E6E84" />
+            <SolidColorBrush x:Key="NavigationViewItemBackground" Color="Transparent" />
+            <SolidColorBrush x:Key="NavigationViewItemBackgroundPointerOver" Color="#1F8AE8FF" />
+            <SolidColorBrush x:Key="NavigationViewItemBackgroundPressed" Color="#148AE8FF" />
+            <SolidColorBrush x:Key="NavigationViewItemBackgroundSelected" Color="#FF6CD6F2" />
+            <SolidColorBrush x:Key="NavigationViewItemBackgroundSelectedPointerOver" Color="#FF8AE8FF" />
+            <SolidColorBrush x:Key="NavigationViewItemBackgroundSelectedPressed" Color="#FF55B3D2" />
+            <SolidColorBrush x:Key="NavigationViewItemBorderBrush" Color="Transparent" />
+            <SolidColorBrush x:Key="NavigationViewItemHeaderForeground" Color="#FF55B3D2" />
+            <SolidColorBrush x:Key="NavigationViewItemSeparatorForeground" Color="#3340A6C8" />
+            <SolidColorBrush x:Key="NavigationViewHeaderForeground" Color="#FF8AE8FF" />
         </ResourceDictionary>
 
-        <!-- HIGH CONTRAST (system-bound, flat) -->
         <ResourceDictionary x:Key="HighContrast">
-            <SolidColorBrush x:Key="NavigationViewDefaultPaneBackground" Color="{ThemeResource SystemColorWindowColor}" />
-            <SolidColorBrush x:Key="NavigationViewExpandedPaneBackground" Color="{ThemeResource SystemColorWindowColor}" />
-            <SolidColorBrush x:Key="NavigationViewContentBackground" Color="{ThemeResource SystemColorWindowColor}" />
-
-            <SolidColorBrush x:Key="NavigationViewSelectionIndicatorForeground" Color="{ThemeResource SystemColorHighlightColor}" />
-
+            <SolidColorBrush x:Key="NavigationViewDefaultPaneBackground" Color="Transparent" />
+            <SolidColorBrush x:Key="NavigationViewExpandedPaneBackground" Color="Transparent" />
+            <SolidColorBrush x:Key="NavigationViewContentBackground" Color="Transparent" />
+            <SolidColorBrush x:Key="NavigationViewContentGridBorderBrush" Color="Transparent" />
+            <SolidColorBrush x:Key="NavigationViewSelectionIndicatorForeground" Color="Transparent" />
             <SolidColorBrush x:Key="NavigationViewItemForeground" Color="{ThemeResource SystemColorWindowTextColor}" />
-            <SolidColorBrush x:Key="NavigationViewItemForegroundSelected" Color="{ThemeResource SystemColorHighlightTextColor}" />
             <SolidColorBrush x:Key="NavigationViewItemForegroundPointerOver" Color="{ThemeResource SystemColorHighlightTextColor}" />
             <SolidColorBrush x:Key="NavigationViewItemForegroundPressed" Color="{ThemeResource SystemColorHighlightTextColor}" />
+            <SolidColorBrush x:Key="NavigationViewItemForegroundSelected" Color="{ThemeResource SystemColorHighlightTextColor}" />
+            <SolidColorBrush x:Key="NavigationViewItemForegroundSelectedPointerOver" Color="{ThemeResource SystemColorHighlightTextColor}" />
+            <SolidColorBrush x:Key="NavigationViewItemForegroundSelectedPressed" Color="{ThemeResource SystemColorHighlightTextColor}" />
             <SolidColorBrush x:Key="NavigationViewItemForegroundDisabled" Color="{ThemeResource SystemColorGrayTextColor}" />
-
             <SolidColorBrush x:Key="NavigationViewItemBackground" Color="Transparent" />
-            <SolidColorBrush x:Key="NavigationViewItemBackgroundSelected" Color="{ThemeResource SystemColorHighlightColor}" />
             <SolidColorBrush x:Key="NavigationViewItemBackgroundPointerOver" Color="{ThemeResource SystemColorHighlightColor}" />
             <SolidColorBrush x:Key="NavigationViewItemBackgroundPressed" Color="{ThemeResource SystemColorHighlightColor}" />
+            <SolidColorBrush x:Key="NavigationViewItemBackgroundSelected" Color="{ThemeResource SystemColorHighlightColor}" />
             <SolidColorBrush x:Key="NavigationViewItemBackgroundSelectedPointerOver" Color="{ThemeResource SystemColorHighlightColor}" />
             <SolidColorBrush x:Key="NavigationViewItemBackgroundSelectedPressed" Color="{ThemeResource SystemColorHighlightColor}" />
-
-            <SolidColorBrush x:Key="NavigationViewItemIconForeground" Color="{ThemeResource SystemColorWindowTextColor}" />
-            <SolidColorBrush x:Key="NavigationViewItemIconForegroundSelected" Color="{ThemeResource SystemColorHighlightTextColor}" />
-            <SolidColorBrush x:Key="NavigationViewItemIconForegroundPointerOver" Color="{ThemeResource SystemColorHighlightTextColor}" />
-
+            <SolidColorBrush x:Key="NavigationViewItemBorderBrush" Color="Transparent" />
+            <SolidColorBrush x:Key="NavigationViewItemHeaderForeground" Color="{ThemeResource SystemColorWindowTextColor}" />
             <SolidColorBrush x:Key="NavigationViewItemSeparatorForeground" Color="{ThemeResource SystemColorWindowTextColor}" />
             <SolidColorBrush x:Key="NavigationViewHeaderForeground" Color="{ThemeResource SystemColorWindowTextColor}" />
-            <SolidColorBrush x:Key="NavigationViewContentGridBorderBrush" Color="Transparent" />
         </ResourceDictionary>
-
     </ResourceDictionary.ThemeDictionaries>
 
-    <!-- Top-level NavigationView border (remove default) -->
+    <!-- 32px rows: 28 of face and Fluent's own 2 above and below -->
+    <x:Double x:Key="NavigationViewItemOnLeftMinHeight">28</x:Double>
+
+    <!-- Fluent keeps 22 free at the end of a row for a chevron no row here has. A page's name
+         gets that room: 24 letters fit, and the longest name in any language has 24. -->
+    <Thickness x:Key="NavigationViewItemContentPresenterMargin">4,-1,-10,-1</Thickness>
+
     <Thickness x:Key="NavigationViewContentGridBorderThickness">0</Thickness>
     <Thickness x:Key="NavigationViewContentPresenterMargin">0</Thickness>
+    <Thickness x:Key="NavigationViewContentMargin">0</Thickness>
+    <CornerRadius x:Key="NavigationViewContentGridCornerRadius">0</CornerRadius>
 
-    <!-- Nav item: Public Sans, machined height -->
     <Style x:Key="AgentXNavItemStyle" TargetType="NavigationViewItem">
-        <Setter Property="FontFamily" Value="{StaticResource FontPrimary}" />
+        <Setter Property="FontFamily" Value="{StaticResource FontMono}" />
         <Setter Property="FontSize" Value="14" />
-        <Setter Property="Height" Value="40" />
-        <Setter Property="Margin" Value="4,2,4,2" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="MinHeight" Value="32" />
+        <Setter Property="Height" Value="32" />
+        <Setter Property="CornerRadius" Value="{StaticResource RCard}" />
+        <!-- The scroll bar runs in the lane this leaves at the end of the row (MainWindow.Rail.cs) -->
+        <Setter Property="Margin" Value="0,0,5,0" />
+        <!-- The row's face is inset 4 at the ends and 2 above and below; the ring sits against it all round -->
+        <Setter Property="FocusVisualMargin" Value="2,0,2,0" />
+        <Setter Property="FocusVisualPrimaryBrush" Value="{ThemeResource GlassRingBrush}" />
+        <!-- Ring and lit row are both blue: a dark line between them shows which row has the keyboard -->
+        <Setter Property="FocusVisualSecondaryBrush" Value="{ThemeResource VoidBrush}" />
+        <Setter Property="FocusVisualSecondaryThickness" Value="1" />
     </Style>
 
-    <!-- Group header: Archivo stencil placard (content arrives uppercase
-         from the resource strings - stencil vocabulary) -->
+    <!-- Group names, dim on the glass -->
     <Style x:Key="NavHeaderStyle" TargetType="NavigationViewItemHeader">
-        <Setter Property="ContentTemplate">
+        <Setter Property="Template">
             <Setter.Value>
-                <DataTemplate>
-                    <TextBlock Text="{Binding}"
-                               FontFamily="{StaticResource FontDisplayBold}"
-                               FontSize="10"
-                               FontWeight="Bold"
-                               CharacterSpacing="100"
-                               Foreground="{ThemeResource TextTertiaryBrush}" />
-                </DataTemplate>
+                <ControlTemplate TargetType="NavigationViewItemHeader">
+                    <!-- The stock template draws its own TextBlock and ignores
+                         ContentTemplate, so the lettering has to be the template. -->
+                    <Grid x:Name="NavigationViewItemHeaderRootGrid" Padding="16,20,16,8">
+                        <TextBlock Text="{TemplateBinding Content}"
+                                   FontFamily="{StaticResource FontMono}"
+                                   FontSize="12"
+                                   FontWeight="Bold"
+                                   CharacterSpacing="160"
+                                   Foreground="{ThemeResource NavigationViewItemHeaderForeground}" />
+                    </Grid>
+                </ControlTemplate>
             </Setter.Value>
         </Setter>
     </Style>

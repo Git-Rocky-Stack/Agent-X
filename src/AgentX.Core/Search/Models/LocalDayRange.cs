@@ -1,8 +1,8 @@
 namespace AgentX.Core.Search.Models;
 
 /// <summary>
-/// Turns a calendar day picked in the UI into UTC bounds, for filtering timestamps that are
-/// stored in UTC (such as <c>DocumentEntity.ImportedAt</c>). Comparing a stored UTC value
+/// Turns the user's calendar days into UTC bounds, and a timestamp back into its day, for
+/// timestamps that are stored in UTC (such as <c>DocumentEntity.ImportedAt</c>). Comparing a stored UTC value
 /// with the picked day's local midnight shifts the range by the UTC offset, and using that
 /// midnight as an upper bound drops the whole chosen day.
 /// </summary>
@@ -40,4 +40,11 @@ public static class LocalDayRange
     /// </summary>
     public static DateTime EndUtc(DateTime day, TimeZoneInfo? timeZone = null)
         => StartUtc(day.Date.AddDays(1), timeZone).AddTicks(-1);
+
+    /// <summary>
+    /// The calendar day, at midnight, on which <paramref name="utc"/> falls in
+    /// <paramref name="timeZone"/> (the local time zone when null).
+    /// </summary>
+    public static DateTime DayOf(DateTime utc, TimeZoneInfo? timeZone = null)
+        => TimeZoneInfo.ConvertTimeFromUtc(utc, timeZone ?? TimeZoneInfo.Local).Date;
 }

@@ -20,8 +20,8 @@
 
     <!-- Built-in Local LLM (LLamaSharp - .NET bindings for llama.cpp) -->
     <PackageReference Include="LLamaSharp" Version="0.19.0" />
-    <PackageReference Include="LLamaSharp.Backend.Cpu" Version="0.19.0" />
-    <PackageReference Include="LLamaSharp.Backend.Cuda12" Version="0.19.0" />
+    <PackageReference Include="LLamaSharp.Backend.Cpu" Version="0.19.0" GeneratePathProperty="true" />
+    <PackageReference Include="LLamaSharp.Backend.Cuda12.Windows" Version="0.19.0" GeneratePathProperty="true" />
 
     <!-- Data & Persistence -->
     <!--
@@ -40,7 +40,7 @@
     <PackageReference Include="SQLitePCLRaw.bundle_e_sqlcipher" Version="2.1.7" />
 
     <!-- Document Processing -->
-    <PackageReference Include="PDFsharp" Version="6.1.1" />
+    <PackageReference Include="PdfPig" Version="0.1.16" />
     <PackageReference Include="DocumentFormat.OpenXml" Version="3.2.0" />
     <PackageReference Include="Markdig" Version="0.37.0" />
     <PackageReference Include="QuestPDF" Version="2024.12.2" />
@@ -125,4 +125,17 @@
           SkipUnchangedFiles="true"
           Condition="'@(_WinSdkProjectionFiles)' != ''" />
   </Target>
+  <!--
+    LLamaSharp picks the fastest llama.dll for the processor from runtimes\win-x64\native\avx, avx2,
+    avx512 and cuda12. An app built for one runtime identifier gets its native files flattened into
+    one folder, where files of the same name replace each other: only the build without AVX was left,
+    and the built-in model ran many times slower than the processor allows.
+  -->
+  <ItemGroup>
+    <ModelBackend Include="$(PkgLLamaSharp_Backend_Cpu)\runtimes\win-x64\native\**\*.dll" />
+    <ModelBackend Include="$(PkgLLamaSharp_Backend_Cuda12_Windows)\runtimes\win-x64\native\**\*.dll" />
+    <None Include="@(ModelBackend)" Link="runtimes\win-x64\native\%(RecursiveDir)%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest" Visible="false" />
+  </ItemGroup>
+
 </Project>

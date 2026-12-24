@@ -209,7 +209,7 @@ public sealed class CalendarEventRemovalTests : IDisposable
     [Fact]
     public async Task SyncAsync_RetirementFailure_KeepsTheSyncPositionSoTheNoticeIsReadAgain()
     {
-        await File.WriteAllTextAsync(Path.Combine(_dataDir, "calendar-delta-tokens.json"), """{ "google:cal-1": "sync-1" }""");
+        await File.WriteAllTextAsync(Path.Combine(_dataDir, "calendar-delta-tokens.json"), StoredPosition("sync-1"));
         ProviderReturns(changesOnly: true, "sync-2", Notice("gone-2"));
         NoStoredRows("google:cal-1:gone-2_");
         _inbox
@@ -220,9 +220,7 @@ public sealed class CalendarEventRemovalTests : IDisposable
 
         result.ItemsFailed.Should().Be(1);
         _provider.Verify(p => p.GetEventsAsync("cal-1", It.IsAny<DateTime>(), It.IsAny<DateTime>(), "sync-1", It.IsAny<CancellationToken>()), Times.Once);
-        var tokens = JsonSerializer.Deserialize<Dictionary<string, string>>(
-            await File.ReadAllTextAsync(Path.Combine(_dataDir, "calendar-delta-tokens.json")));
-        tokens!["google:cal-1"].Should().Be("sync-1");
+        (await File.ReadAllTextAsync(Path.Combine(_dataDir, "calendar-delta-tokens.json"))).Should().Contain("\"sync-1\"");
     }
 
     // -- Sync: full reads ----------------------------------------------------------
@@ -294,6 +292,13 @@ public sealed class CalendarEventRemovalTests : IDisposable
         DaysPastToSync = 90,
         DaysFutureToSync = 30,
     };
+
+    /// <summary>The stored sync position of a sync that ran earlier today with <see cref="Settings"/>.</summary>
+    private static string StoredPosition(string token)
+    {
+        var now = DateTime.UtcNow;
+        return $$"""{ "google:cal-1": { "token": "{{token}}", "range": "{{now.AddDays(-90):yyyy-MM-dd}}/{{now.AddDays(30):yyyy-MM-dd}}" } }""";
+    }
 
     private void ProviderReturns(bool changesOnly, params CalEvent[] events) =>
         ProviderReturns(changesOnly, "token-next", events);

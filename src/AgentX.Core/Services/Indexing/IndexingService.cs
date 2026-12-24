@@ -26,11 +26,11 @@ namespace AgentX.Core.Services.Indexing;
 ///   4. Vector storage via <see cref="IVectorStore"/>
 ///
 /// Uses a <see cref="Channel{T}"/> for queue-based sequential processing to avoid
-/// overwhelming local model inference. Work arrives three ways: documents that
+/// overwhelming local model inference. Work arrives two ways: documents that
 /// <see cref="IDocumentService"/> imports or re-indexes are queued the moment its
-/// <see cref="IDocumentService.DocumentPendingIndexing"/> event fires; explicit
-/// <see cref="IndexDocumentAsync"/> calls; and a periodic sweep for "pending" documents
-/// written by paths that do not signal the indexer (sync, the local API).
+/// <see cref="IDocumentService.DocumentPendingIndexing"/> event fires; and a periodic sweep
+/// finds "pending" documents written by paths that do not signal the indexer (sync, the
+/// local API).
 /// When that sweep finds nothing to index either, chunks embedded before embedding model
 /// versions were recorded are embedded again with the current model (see
 /// <see cref="ReembedLegacyChunksAsync"/>).
@@ -71,7 +71,7 @@ public sealed class IndexingService : IIndexingService
 
     /// <summary>
     /// Ids currently waiting in the channel. Keeps the same document from being queued twice
-    /// by the event, the sweep and explicit requests. An id is released when the loop starts
+    /// by the event and the sweep. An id is released when the loop starts
     /// on it, so a re-index requested while the document is being processed queues a second
     /// pass instead of being dropped.
     /// </summary>
@@ -236,104 +236,6 @@ public sealed class IndexingService : IIndexingService
     }
 
     /// <inheritdoc />
-    public async Task IndexDocumentAsync(long documentId, CancellationToken ct = default)
-    {
-        var document = await _db.Documents.FindAsync(new object[] { documentId }, ct);
-        if (document is null)
-        {
-            throw new InvalidOperationException($"Document with ID {documentId} not found.");
-        }
-
-        // Enqueue for background processing
-        Enqueue(documentId);
-        WarnIfLoopNotRunning();
-
-        RaiseProgressChanged(QueueLength, _processedCount, document.FileName);
-
-        _logger.Information("Document {DocumentId} ({FileName}) enqueued for indexing", documentId, document.FileName);
-    }
-
-    /// <inheritdoc />
-    public async Task ReindexAllAsync(
-        IProgress<(int Processed, int Total)>? progress = null,
-        CancellationToken ct = default)
-    {
-        // Invalidate the entire search cache since all documents are being re-indexed
-        _searchCacheService?.InvalidateAll();
-
-        var completedDocs = await _db.Documents
-            .Where(d => d.IndexingStatus == "completed" || d.IndexingStatus == "failed")
-            .Select(d => d.Id)
-            .ToListAsync(ct);
-
-        var total = completedDocs.Count;
-        var processed = 0;
-
-        _logger.Information("Starting full re-index of {Total} documents", total);
-
-        foreach (var docId in completedDocs)
-        {
-            ct.ThrowIfCancellationRequested();
-
-            // Reset document status to pending so the pipeline processes it fresh
-            var doc = await _db.Documents
-                .Include(d => d.Chunks)
-                .FirstOrDefaultAsync(d => d.Id == docId, ct);
-
-            if (doc is null) continue;
-
-            // Remove document from FTS5 index before re-indexing
-            try
-            {
-                await _keywordSearchService.RemoveDocumentFromFtsAsync(docId, ct);
-            }
-            catch (Exception ex)
-            {
-                _logger.Warning(ex, "Failed to remove document {DocumentId} from FTS5 during re-index", docId);
-            }
-
-            // Delete existing chunks and embeddings
-            if (doc.Chunks.Count > 0)
-            {
-                var embeddedChunkIds = doc.Chunks
-                    .Where(c => c.IsEmbedded && c.VectorRowId.HasValue)
-                    .Select(c => c.Id)
-                    .ToList();
-
-                if (embeddedChunkIds.Count > 0)
-                {
-                    try
-                    {
-                        await _vectorStore.DeleteEmbeddingsForDocumentAsync(docId, embeddedChunkIds, ct);
-                    }
-                    catch (Exception ex)
-                    {
-                        _logger.Error(ex, "Failed to delete embeddings during re-index for document {DocumentId}", docId);
-                    }
-                }
-
-                _db.DocumentChunks.RemoveRange(doc.Chunks);
-            }
-
-            doc.IndexingStatus = "pending";
-            doc.IndexingError = null;
-            doc.ChunkCount = 0;
-            doc.LastIndexedAt = null;
-            await _db.SaveChangesAsync(ct);
-
-            // Enqueue for indexing
-            Enqueue(docId);
-
-            processed++;
-            progress?.Report((processed, total));
-        }
-
-        WarnIfLoopNotRunning();
-
-        _logger.Information("Re-index enqueued {Processed}/{Total} documents", processed, total);
-    }
-
-    /// <inheritdoc />
     /// <remarks>
     /// Counts the in-memory backlog (documents waiting in the channel plus the one being
     /// processed). The indexing_jobs table is a history log, not the queue.
@@ -341,11 +243,12 @@ public sealed class IndexingService : IIndexingService
     public Task<int> GetQueueLengthAsync() => Task.FromResult(QueueLength);
 
     /// <inheritdoc />
-    public async Task<int> GetProcessedCountAsync()
-    {
-        return await _db.IndexingJobs
-            .CountAsync(j => j.Status == "completed");
-    }
+    /// <remarks>
+    /// Counts documents, not indexing_jobs: the job log keeps one row for every run, so a
+    /// document indexed twice counted twice and a failed one was never missed.
+    /// </remarks>
+    public async Task<int> GetIndexedDocumentCountAsync() =>
+        await _db.Documents.AsNoTracking().CountAsync(d => d.IndexingStatus == "completed");
 
     /// <inheritdoc />
     public void Dispose()
@@ -456,50 +359,19 @@ public sealed class IndexingService : IIndexingService
     {
         var stopwatch = Stopwatch.StartNew();
 
-        // Load the document
-        var document = await _db.Documents
-            .Include(d => d.Chunks)
-            .FirstOrDefaultAsync(d => d.Id == documentId, ct);
-
-        if (document is null)
+        var claim = await ClaimAsync(documentId, ct);
+        if (claim is null)
         {
             _logger.Warning("Document {DocumentId} not found; skipping indexing", documentId);
             TakeHandoff(documentId);
             return;
         }
 
+        var (document, jobId) = claim.Value;
         _logger.Information("Starting indexing pipeline for document {DocumentId} ({FileName})", documentId, document.FileName);
 
         // Claim the import's extraction now so it is released even if this attempt fails early.
         var handedOver = TakeUsableHandoff(document);
-
-        // Update document status to "processing"
-        document.IndexingStatus = "processing";
-        document.IndexingError = null;
-        await _db.SaveChangesAsync(ct);
-
-        // Create or find an indexing job
-        var job = await _db.IndexingJobs
-            .FirstOrDefaultAsync(j => j.DocumentId == documentId && j.Status == "queued", ct);
-
-        if (job is null)
-        {
-            job = new IndexingJobEntity
-            {
-                DocumentId = documentId,
-                Status = "processing",
-                QueuedAt = DateTime.UtcNow,
-                StartedAt = DateTime.UtcNow
-            };
-            _db.IndexingJobs.Add(job);
-        }
-        else
-        {
-            job.Status = "processing";
-            job.StartedAt = DateTime.UtcNow;
-        }
-
-        await _db.SaveChangesAsync(ct);
 
         RaiseProgressChanged(QueueLength, _processedCount, document.FileName);
 
@@ -518,7 +390,12 @@ public sealed class IndexingService : IIndexingService
             }
 
             // 2. Extract text, reusing the import's extraction when the file is unchanged
-            var processed = handedOver ?? await ExtractAsync(document, ct);
+            FileFingerprint? file = null;
+            var processed = handedOver;
+            if (processed is null)
+            {
+                (processed, file) = await ExtractAsync(document, ct);
+            }
 
             // 3. Get chunking settings
             var settings = await _settingsService.GetSettingsAsync();
@@ -542,86 +419,42 @@ public sealed class IndexingService : IIndexingService
                 _logger.Warning(ex, "Failed to remove document {DocumentId} from FTS5 during re-index", documentId);
             }
 
-            if (document.Chunks.Count > 0)
+            // 6. Replace the chunks of the previous version
+            var chunkIds = await ReplaceChunksAsync(documentId, chunks, ct);
+            if (chunkIds is null)
             {
-                var existingEmbeddedIds = document.Chunks
-                    .Where(c => c.IsEmbedded && c.VectorRowId.HasValue)
-                    .Select(c => c.Id)
-                    .ToList();
-
-                if (existingEmbeddedIds.Count > 0)
-                {
-                    await _vectorStore.DeleteEmbeddingsForDocumentAsync(documentId, existingEmbeddedIds, ct);
-                }
-
-                _db.DocumentChunks.RemoveRange(document.Chunks);
-                await _db.SaveChangesAsync(ct);
+                await StandDownAsync(document, jobId);
+                return;
             }
-
-            // 6. Create DocumentChunkEntity records
-            var chunkEntities = new List<DocumentChunkEntity>(chunks.Count);
-            for (var i = 0; i < chunks.Count; i++)
-            {
-                var chunk = chunks[i];
-                var chunkEntity = new DocumentChunkEntity
-                {
-                    DocumentId = documentId,
-                    ChunkIndex = i,
-                    Content = chunk.Content,
-                    StartCharOffset = chunk.StartCharOffset,
-                    EndCharOffset = chunk.EndCharOffset,
-                    PageNumber = chunk.PageNumber,
-                    SectionTitle = chunk.SectionTitle,
-                    TokenCount = chunk.TokenCount,
-                    IsEmbedded = false
-                };
-
-                _db.DocumentChunks.Add(chunkEntity);
-                chunkEntities.Add(chunkEntity);
-            }
-
-            await _db.SaveChangesAsync(ct);
 
             // 7. Generate embeddings in batches
-            var embeddingsGenerated = 0;
             var embeddingBatchSize = Math.Max(1,
                 _ragConfiguration?.EmbeddingBatchSize ?? FallbackEmbeddingBatchSize);
 
-            // Stamped on every chunk so retrieval can tell vectors from different models
-            // apart instead of treating every chunk as an unversioned legacy row.
-            var embeddingModelVersion = _embeddingService.ModelVersion;
-
-            for (var batchStart = 0; batchStart < chunkEntities.Count; batchStart += embeddingBatchSize)
+            for (var batchStart = 0; batchStart < chunks.Count; batchStart += embeddingBatchSize)
             {
                 ct.ThrowIfCancellationRequested();
 
-                var batchEnd = Math.Min(batchStart + embeddingBatchSize, chunkEntities.Count);
-                var batchChunks = chunkEntities.GetRange(batchStart, batchEnd - batchStart);
-                var batchTexts = batchChunks.Select(c => c.Content).ToList();
+                var batchCount = Math.Min(embeddingBatchSize, chunks.Count - batchStart);
 
                 _logger.Debug(
                     "Generating embeddings for batch {Start}-{End} of {Total} chunks (document {DocumentId})",
-                    batchStart, batchEnd - 1, chunkEntities.Count, documentId);
+                    batchStart, batchStart + batchCount - 1, chunks.Count, documentId);
 
-                var embeddings = await _embeddingService.EmbedBatchAsync(batchTexts, ct);
+                var embeddings = await EmbedAsync(
+                    chunks.Skip(batchStart).Take(batchCount).Select(c => c.Content).ToList(), ct);
 
-                // 8. Store each embedding in the vector database
-                for (var j = 0; j < batchChunks.Count; j++)
+                // 8. Store the batch in the vector database. The version is read after embedding:
+                //    it carries the vector size the provider returned, which is not known before
+                //    the first answer of a session, and retrieval drops chunks whose version
+                //    differs from the current one.
+                var stored = await StoreVectorsAsync(
+                    chunkIds.GetRange(batchStart, batchCount), embeddings, _embeddingService.ModelVersion, ct);
+                if (!stored)
                 {
-                    var chunkEntity = batchChunks[j];
-                    var embedding = embeddings[j];
-
-                    var vectorRowId = await _vectorStore.InsertEmbeddingAsync(chunkEntity.Id, embedding, ct);
-
-                    chunkEntity.VectorRowId = vectorRowId;
-                    chunkEntity.IsEmbedded = true;
-                    chunkEntity.EmbeddingModelVersion = embeddingModelVersion;
-                    chunkEntity.EmbeddingDimensions = embedding.Length;
-                    chunkEntity.EmbeddedAt = DateTime.UtcNow;
-                    embeddingsGenerated++;
+                    await StandDownAsync(document, jobId);
+                    return;
                 }
-
-                await _db.SaveChangesAsync(ct);
             }
 
             // 9. Index document chunks into FTS5 for keyword search (non-fatal). Done before
@@ -638,45 +471,29 @@ public sealed class IndexingService : IIndexingService
 
             stopwatch.Stop();
 
-            // 10. Update document with indexing results. When this pass extracted the text
-            //     itself (startup recovery, audio queued again once the speech model is
-            //     installed), the counts still describe the previous extraction, so a
-            //     transcribed recording kept showing 0 words. Only the text-derived fields
-            //     are refreshed: the title and metadata can hold what an import recorded
-            //     (a web page's title and source URL) and stay as they are.
-            if (handedOver is null)
+            // 10. Update document with indexing results
+            if (!await CompleteAsync(document, processed, file, chunks.Count, ct))
             {
-                document.WordCount = processed.WordCount;
-                if (processed.PageCount > 0)
-                {
-                    document.PageCount = processed.PageCount;
-                }
-
-                if (!string.IsNullOrWhiteSpace(processed.Language))
-                {
-                    document.Language = processed.Language;
-                }
+                await StandDownAsync(document, jobId);
+                return;
             }
 
-            document.ChunkCount = chunkEntities.Count;
-            document.IndexingStatus = "completed";
-            document.IndexingError = null;
-            document.LastIndexedAt = DateTime.UtcNow;
-
-            // 11. Update the indexing job
-            job.Status = "completed";
-            job.CompletedAt = DateTime.UtcNow;
-            job.ChunksProcessed = chunkEntities.Count;
-            job.EmbeddingsGenerated = embeddingsGenerated;
-            job.ProcessingTimeMs = stopwatch.Elapsed.TotalMilliseconds;
-
-            await _db.SaveChangesAsync(ct);
+            // 11. Update the indexing job. Not cancellable: the document is done, and a shutdown
+            //     here must not send it back to the queue.
+            await _db.IndexingJobs
+                .Where(j => j.Id == jobId)
+                .ExecuteUpdateAsync(setters => setters
+                    .SetProperty(j => j.Status, "completed")
+                    .SetProperty(j => j.CompletedAt, DateTime.UtcNow)
+                    .SetProperty(j => j.ChunksProcessed, chunks.Count)
+                    .SetProperty(j => j.EmbeddingsGenerated, chunks.Count)
+                    .SetProperty(j => j.ProcessingTimeMs, stopwatch.Elapsed.TotalMilliseconds), CancellationToken.None);
 
             Interlocked.Increment(ref _processedCount);
 
             _logger.Information(
-                "Indexed document {DocumentId} ({FileName}): {ChunkCount} chunks, {EmbeddingCount} embeddings in {ElapsedMs:F0}ms",
-                documentId, document.FileName, chunkEntities.Count, embeddingsGenerated, stopwatch.Elapsed.TotalMilliseconds);
+                "Indexed document {DocumentId} ({FileName}): {ChunkCount} chunks in {ElapsedMs:F0}ms",
+                documentId, document.FileName, chunks.Count, stopwatch.Elapsed.TotalMilliseconds);
 
             // Any cached result set may now be stale: entries that referenced this document
             // hold its old chunks, and every other entry was computed without the new text.
@@ -691,26 +508,37 @@ public sealed class IndexingService : IIndexingService
         {
             // Shutdown mid-document: hand it back to the queue for the next start instead of
             // leaving it in "processing", where nothing would ever pick it up again.
-            await RequeueInterruptedAsync(document, job);
+            await RequeueInterruptedAsync(document, jobId);
             throw;
         }
         catch (Exception ex)
         {
             stopwatch.Stop();
 
+            // A step can also fail because the document is gone or was queued again: its source
+            // file is deleted together with it, for example. That is not a failed document.
+            if (await IsSupersededAsync(documentId, CancellationToken.None))
+            {
+                _logger.Debug(ex, "Indexing of document {DocumentId} ended after it was deleted or queued again", documentId);
+                await StandDownAsync(document, jobId);
+                return;
+            }
+
             _logger.Error(ex, "Failed to index document {DocumentId} ({FileName})", documentId, document.FileName);
 
             // Mark document as failed
             document.IndexingStatus = "failed";
             document.IndexingError = ex.Message;
+            await _db.SaveChangesAsync(CancellationToken.None);
 
             // Mark job as failed
-            job.Status = "failed";
-            job.CompletedAt = DateTime.UtcNow;
-            job.ErrorMessage = ex.Message;
-            job.ProcessingTimeMs = stopwatch.Elapsed.TotalMilliseconds;
-
-            await _db.SaveChangesAsync(CancellationToken.None);
+            await _db.IndexingJobs
+                .Where(j => j.Id == jobId)
+                .ExecuteUpdateAsync(setters => setters
+                    .SetProperty(j => j.Status, "failed")
+                    .SetProperty(j => j.CompletedAt, DateTime.UtcNow)
+                    .SetProperty(j => j.ErrorMessage, ex.Message)
+                    .SetProperty(j => j.ProcessingTimeMs, stopwatch.Elapsed.TotalMilliseconds), CancellationToken.None);
 
             RaiseProgressChanged(QueueLength, _processedCount, null);
             RaiseDocumentIndexingFailed(documentId, ex.Message);
@@ -738,6 +566,271 @@ public sealed class IndexingService : IIndexingService
     }
 
     // --- Private Helpers ---------------------------------------------
+
+    /// <summary>
+    /// Marks a document and its job as being processed. Returns null when the document no longer
+    /// exists. The gate covers the read and the writes, so a delete cannot fall in between.
+    /// </summary>
+    private async Task<(DocumentEntity Document, long JobId)?> ClaimAsync(long documentId, CancellationToken ct)
+    {
+        using var gate = _db.EnterDatabaseGate();
+
+        var document = await _db.Documents.FirstOrDefaultAsync(d => d.Id == documentId, ct);
+        if (document is null)
+        {
+            return null;
+        }
+
+        document.IndexingStatus = "processing";
+        document.IndexingError = null;
+        await _db.SaveChangesAsync(ct);
+
+        // Continue the job an interrupted run left behind, or start a new one.
+        var startedAt = DateTime.UtcNow;
+        var queuedJobId = await _db.IndexingJobs
+            .Where(j => j.DocumentId == documentId && j.Status == "queued")
+            .Select(j => (long?)j.Id)
+            .FirstOrDefaultAsync(ct);
+
+        if (queuedJobId is long existingId)
+        {
+            await _db.IndexingJobs
+                .Where(j => j.Id == existingId)
+                .ExecuteUpdateAsync(setters => setters
+                    .SetProperty(j => j.Status, "processing")
+                    .SetProperty(j => j.StartedAt, startedAt), ct);
+            return (document, existingId);
+        }
+
+        var job = new IndexingJobEntity
+        {
+            DocumentId = documentId,
+            Status = "processing",
+            QueuedAt = startedAt,
+            StartedAt = startedAt
+        };
+
+        await using var writer = OpenWriter();
+        writer.IndexingJobs.Add(job);
+        await writer.SaveChangesAsync(ct);
+        return (document, job.Id);
+    }
+
+    /// <summary>
+    /// A short-lived context on the shared connection, for rows only the indexer writes. The
+    /// shared context keeps what it adds for the whole session, and its change tracker is not
+    /// safe to add to while another thread uses it. The caller holds the database gate for as
+    /// long as it uses the writer.
+    /// <para>
+    /// The connection is attached afterwards. Given it in the options, EF registers its SQL
+    /// functions on it a second time, and SQLite refuses that while any statement is running on
+    /// the connection: a list another thread is reading does not hold the gate between its rows.
+    /// </para>
+    /// </summary>
+    private AgentXDbContext OpenWriter()
+    {
+        var writer = new AgentXDbContext(new DbContextOptionsBuilder<AgentXDbContext>().UseSqlite().Options);
+        writer.Database.SetDbConnection(_db.Database.GetDbConnection());
+        return writer;
+    }
+
+    /// <summary>
+    /// Replaces a document's chunks, and the vectors of the old ones, with the given chunks.
+    /// Returns the ids of the new rows in chunk order, or null when the document was deleted or
+    /// queued again meanwhile.
+    /// </summary>
+    private async Task<List<long>?> ReplaceChunksAsync(
+        long documentId, IReadOnlyList<DocumentChunk> chunks, CancellationToken ct)
+    {
+        // Every chunk, not only those marked as embedded: a vector is stored before its chunk is
+        // marked, so an interrupted run can have left vectors behind for unmarked chunks.
+        var previousIds = await _db.DocumentChunks
+            .AsNoTracking()
+            .Where(c => c.DocumentId == documentId)
+            .Select(c => c.Id)
+            .ToListAsync(ct);
+
+        if (previousIds.Count > 0)
+        {
+            await _vectorStore.DeleteEmbeddingsForDocumentAsync(documentId, previousIds, ct);
+        }
+
+        var entities = chunks
+            .Select((chunk, index) => new DocumentChunkEntity
+            {
+                DocumentId = documentId,
+                ChunkIndex = index,
+                Content = chunk.Content,
+                StartCharOffset = chunk.StartCharOffset,
+                EndCharOffset = chunk.EndCharOffset,
+                PageNumber = chunk.PageNumber,
+                SectionTitle = chunk.SectionTitle,
+                TokenCount = chunk.TokenCount,
+                IsEmbedded = false
+            })
+            .ToList();
+
+        using var gate = _db.EnterDatabaseGate();
+        if (await IsSupersededAsync(documentId, ct))
+        {
+            return null;
+        }
+
+        await using var writer = OpenWriter();
+        await using var transaction = await writer.Database.BeginTransactionAsync(ct);
+        await writer.DocumentChunks.Where(c => c.DocumentId == documentId).ExecuteDeleteAsync(ct);
+        writer.DocumentChunks.AddRange(entities);
+        await writer.SaveChangesAsync(ct);
+        await transaction.CommitAsync(ct);
+
+        return entities.ConvertAll(e => e.Id);
+    }
+
+    private async Task<IReadOnlyList<float[]>> EmbedAsync(IReadOnlyList<string> texts, CancellationToken ct)
+    {
+        var embeddings = await _embeddingService.EmbedBatchAsync(texts, ct);
+        if (embeddings.Count != texts.Count)
+        {
+            throw new InvalidOperationException(
+                $"The embedding service returned {embeddings.Count} embeddings for {texts.Count} chunks.");
+        }
+
+        return embeddings;
+    }
+
+    /// <summary>
+    /// Stores the vectors of the given chunks and marks the chunks as embedded. A chunk that was
+    /// removed meanwhile (its document was deleted or indexed again) has its vector taken back:
+    /// nothing would ever clean it up. Returns false when that happened.
+    /// </summary>
+    private async Task<bool> StoreVectorsAsync(
+        IReadOnlyList<long> chunkIds, IReadOnlyList<float[]> vectors, string modelVersion, CancellationToken ct)
+    {
+        var rowIds = new long[chunkIds.Count];
+        for (var i = 0; i < chunkIds.Count; i++)
+        {
+            rowIds[i] = await _vectorStore.InsertEmbeddingAsync(chunkIds[i], vectors[i], ct);
+        }
+
+        var embeddedAt = DateTime.UtcNow;
+        var removed = new List<long>();
+
+        using (_db.EnterDatabaseGate())
+        {
+            await using var transaction = await _db.Database.BeginTransactionAsync(ct);
+            for (var i = 0; i < chunkIds.Count; i++)
+            {
+                var chunkId = chunkIds[i];
+                var rowId = rowIds[i];
+                var dimensions = vectors[i].Length;
+
+                var marked = await _db.DocumentChunks
+                    .Where(c => c.Id == chunkId)
+                    .ExecuteUpdateAsync(setters => setters
+                        .SetProperty(c => c.IsEmbedded, true)
+                        .SetProperty(c => c.VectorRowId, rowId)
+                        .SetProperty(c => c.EmbeddingModelVersion, modelVersion)
+                        .SetProperty(c => c.EmbeddingDimensions, dimensions)
+                        .SetProperty(c => c.EmbeddedAt, embeddedAt), ct);
+
+                if (marked == 0)
+                {
+                    removed.Add(chunkId);
+                }
+            }
+
+            await transaction.CommitAsync(ct);
+        }
+
+        foreach (var chunkId in removed)
+        {
+            await _vectorStore.DeleteEmbeddingAsync(chunkId, CancellationToken.None);
+        }
+
+        return removed.Count == 0;
+    }
+
+    /// <summary>
+    /// Whether the document was deleted, or handed back to the queue, since this run claimed it.
+    /// Either way the run's results are no longer wanted.
+    /// </summary>
+    private async Task<bool> IsSupersededAsync(long documentId, CancellationToken ct) =>
+        !await _db.Documents.AsNoTracking().AnyAsync(d => d.Id == documentId && d.IndexingStatus != "pending", ct);
+
+    /// <summary>
+    /// Records a finished run on the document. Returns false, and changes nothing, when the
+    /// document was deleted or queued again meanwhile.
+    /// </summary>
+    /// <param name="document">The document that was indexed.</param>
+    /// <param name="processed">Its text.</param>
+    /// <param name="file">The file version this run extracted; null when the text was handed over.</param>
+    /// <param name="chunkCount">The number of chunks stored.</param>
+    /// <param name="ct">Cancellation token.</param>
+    private async Task<bool> CompleteAsync(
+        DocumentEntity document, ProcessedDocument processed, FileFingerprint? file, int chunkCount, CancellationToken ct)
+    {
+        using var gate = _db.EnterDatabaseGate();
+        if (await IsSupersededAsync(document.Id, ct))
+        {
+            return false;
+        }
+
+        // When this pass extracted the text itself (startup recovery, audio queued again once
+        // the speech model is installed), the document still describes the previous extraction.
+        // Only what follows from the file is refreshed: the title and metadata can hold what
+        // an import recorded (a web page's title and source URL) and stay as they are.
+        if (file is not null)
+        {
+            // A summary describes the text it was written from
+            if (document.ContentHash != file.ContentHash)
+            {
+                document.Summary = null;
+            }
+
+            document.ContentHash = file.ContentHash;
+            document.FileSizeBytes = file.SizeBytes;
+            document.FileModifiedAt = file.ModifiedAtUtc;
+            document.WordCount = processed.WordCount;
+            if (processed.PageCount > 0)
+            {
+                document.PageCount = processed.PageCount;
+            }
+
+            if (!string.IsNullOrWhiteSpace(processed.Language))
+            {
+                document.Language = processed.Language;
+            }
+        }
+
+        document.ChunkCount = chunkCount;
+        document.IndexingStatus = "completed";
+        document.IndexingError = null;
+        document.LastIndexedAt = DateTime.UtcNow;
+        await _db.SaveChangesAsync(ct);
+        return true;
+    }
+
+    /// <summary>
+    /// Ends a run whose document was deleted or queued again. Whoever did that has set the
+    /// document's state, so only the job goes back: the next run of the document continues it,
+    /// and a deleted document took it along.
+    /// </summary>
+    private async Task StandDownAsync(DocumentEntity document, long jobId)
+    {
+        _logger.Information(
+            "Document {DocumentId} ({FileName}) was deleted or queued again while it was being indexed; this run ends here",
+            document.Id, document.FileName);
+
+        await ReturnJobToQueueAsync(jobId);
+        RaiseProgressChanged(QueueLength, _processedCount, null);
+    }
+
+    private Task ReturnJobToQueueAsync(long jobId) =>
+        _db.IndexingJobs
+            .Where(j => j.Id == jobId)
+            .ExecuteUpdateAsync(setters => setters
+                .SetProperty(j => j.Status, "queued")
+                .SetProperty(j => j.StartedAt, (DateTime?)null), CancellationToken.None);
 
     /// <summary>
     /// Documents waiting in the channel plus the one currently being processed.
@@ -876,14 +969,13 @@ public sealed class IndexingService : IIndexingService
     /// (the database may already be closing), <see cref="RecoverInterruptedWorkAsync"/>
     /// performs the same reset on the next start.
     /// </summary>
-    private async Task RequeueInterruptedAsync(DocumentEntity document, IndexingJobEntity job)
+    private async Task RequeueInterruptedAsync(DocumentEntity document, long jobId)
     {
         try
         {
             document.IndexingStatus = "pending";
-            job.Status = "queued";
-            job.StartedAt = null;
             await _db.SaveChangesAsync(CancellationToken.None);
+            await ReturnJobToQueueAsync(jobId);
         }
         catch (Exception ex)
         {
@@ -1022,14 +1114,7 @@ public sealed class IndexingService : IIndexingService
                 ct.ThrowIfCancellationRequested();
 
                 var texts = withText.Skip(start).Take(batchSize).Select(c => c.Content).ToList();
-                var embeddings = await _embeddingService.EmbedBatchAsync(texts, ct);
-                if (embeddings.Count != texts.Count)
-                {
-                    throw new InvalidOperationException(
-                        $"The embedding service returned {embeddings.Count} embeddings for {texts.Count} chunks.");
-                }
-
-                vectors.AddRange(embeddings);
+                vectors.AddRange(await EmbedAsync(texts, ct));
             }
 
             // Read after embedding: the version carries the vector size the provider returned.
@@ -1041,27 +1126,7 @@ public sealed class IndexingService : IIndexingService
 
             await _vectorStore.DeleteEmbeddingsForDocumentAsync(documentId, chunks.Select(c => c.Id).ToList(), ct);
 
-            var embeddedAt = DateTime.UtcNow;
-            for (var i = 0; i < withText.Count; i++)
-            {
-                var chunkId = withText[i].Id;
-                var dimensions = vectors[i].Length;
-                var rowId = await _vectorStore.InsertEmbeddingAsync(chunkId, vectors[i], ct);
-
-                var stamped = await _db.DocumentChunks
-                    .Where(c => c.Id == chunkId)
-                    .ExecuteUpdateAsync(setters => setters
-                        .SetProperty(c => c.VectorRowId, rowId)
-                        .SetProperty(c => c.EmbeddingModelVersion, modelVersion)
-                        .SetProperty(c => c.EmbeddingDimensions, dimensions)
-                        .SetProperty(c => c.EmbeddedAt, embeddedAt), ct);
-
-                if (stamped == 0)
-                {
-                    // The chunk was removed meanwhile (a re-index or delete): drop its vector.
-                    await _vectorStore.DeleteEmbeddingAsync(chunkId, ct);
-                }
-            }
+            await StoreVectorsAsync(withText.Select(c => c.Id).ToList(), vectors, modelVersion, ct);
 
             if (withoutText.Count > 0)
             {
@@ -1074,8 +1139,6 @@ public sealed class IndexingService : IIndexingService
                         .SetProperty(c => c.EmbeddingDimensions, (int?)null)
                         .SetProperty(c => c.EmbeddedAt, (DateTime?)null), ct);
             }
-
-            await RefreshTrackedChunksAsync(chunks.Select(c => c.Id).ToHashSet(), ct);
 
             _logger.Information(
                 "Re-embedded {Count} chunks of document {DocumentId} that predate embedding model versions, as {ModelVersion}",
@@ -1096,23 +1159,6 @@ public sealed class IndexingService : IIndexingService
         // Result sets cached while these chunks were excluded are stale.
         _searchCacheService?.InvalidateAll();
         return true;
-    }
-
-    /// <summary>
-    /// Set-based updates bypass the change tracker, so a copy of one of these chunks that the
-    /// shared context already tracks is reloaded; otherwise tracked queries would keep serving
-    /// the old values. Copies with unsaved changes are left alone.
-    /// </summary>
-    private async Task RefreshTrackedChunksAsync(IReadOnlySet<long> chunkIds, CancellationToken ct)
-    {
-        var tracked = _db.ChangeTracker.Entries<DocumentChunkEntity>()
-            .Where(entry => entry.State == EntityState.Unchanged && chunkIds.Contains(entry.Entity.Id))
-            .ToList();
-
-        foreach (var entry in tracked)
-        {
-            await entry.ReloadAsync(ct);
-        }
     }
 
     /// <summary>
@@ -1157,7 +1203,8 @@ public sealed class IndexingService : IIndexingService
     /// <summary>
     /// Runs the document's processor over its source file.
     /// </summary>
-    private async Task<ProcessedDocument> ExtractAsync(DocumentEntity document, CancellationToken ct)
+    private async Task<(ProcessedDocument Text, FileFingerprint File)> ExtractAsync(
+        DocumentEntity document, CancellationToken ct)
     {
         // Validate source file still exists
         if (!File.Exists(document.FilePath))
@@ -1173,7 +1220,8 @@ public sealed class IndexingService : IIndexingService
                 $"No processor found for file type: {Path.GetExtension(document.FilePath)}");
         }
 
-        return await processor.ProcessAsync(document.FilePath, ct);
+        var file = await FileFingerprint.ReadAsync(document.FilePath, ct);
+        return (await processor.ProcessAsync(document.FilePath, ct), file);
     }
 
     private void StoreHandoff(long documentId, ProcessedDocument extracted)

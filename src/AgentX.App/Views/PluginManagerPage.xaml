@@ -1,6 +1,7 @@
 <Page
     x:Class="AgentX.App.Views.PluginManagerPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:helpers="using:AgentX.App.Helpers"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:vm="using:AgentX.App.ViewModels"
     xmlns:converters="using:AgentX.App.Converters"
@@ -11,9 +12,7 @@
 
     <Page.Resources>
 
-        <!-- ===========================================================
-             CONVERTERS
-             =========================================================== -->
+        <!-- Converters -->
 
         <converters:BoolToVisibilityConverter x:Key="BoolToVis" />
         <converters:BoolToVisibilityConverter x:Key="InverseBoolToVis" IsInverted="True" />
@@ -24,11 +23,11 @@
 
     </Page.Resources>
 
-    <Grid Background="{ThemeResource PageBackgroundBrush}">
+    <Grid>
 
-        <!-- ======= ADAPTIVE LAYOUT (Tier 3) - see Colors.xaml breakpoints =======
-             Narrow (<960):  sidebar 240   |  Medium (>=960): sidebar 260
-             Wide (>=1280):  sidebar 280 (markup default) -->
+        <!-- Adaptive layout
+             Narrow (<960):  sidebar 260   |  Medium (>=960): sidebar 300
+             Wide (>=1280):  sidebar 320 (markup default) -->
         <VisualStateManager.VisualStateGroups>
             <VisualStateGroup x:Name="LayoutStates">
                 <VisualState x:Name="NarrowState">
@@ -36,7 +35,7 @@
                         <AdaptiveTrigger MinWindowWidth="0" />
                     </VisualState.StateTriggers>
                     <VisualState.Setters>
-                        <Setter Target="SidebarColumn.Width" Value="240" />
+                        <Setter Target="SidebarColumn.Width" Value="260" />
                     </VisualState.Setters>
                 </VisualState>
                 <VisualState x:Name="MediumState">
@@ -44,7 +43,7 @@
                         <AdaptiveTrigger MinWindowWidth="960" />
                     </VisualState.StateTriggers>
                     <VisualState.Setters>
-                        <Setter Target="SidebarColumn.Width" Value="260" />
+                        <Setter Target="SidebarColumn.Width" Value="300" />
                     </VisualState.Setters>
                 </VisualState>
                 <VisualState x:Name="WideState">
@@ -56,721 +55,278 @@
         </VisualStateManager.VisualStateGroups>
 
         <Grid.ColumnDefinitions>
-            <!-- Left panel: Plugin list sidebar (adaptive width - 240/260/280) -->
-            <ColumnDefinition x:Name="SidebarColumn" Width="280" />
-            <!-- Right panel: Selected plugin detail -->
+            <ColumnDefinition x:Name="SidebarColumn" Width="320" />
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
 
-        <!-- ===============================================================
-             LEFT PANEL: PLUGIN LIST SIDEBAR
-             Scrollable list of installed plugins, each shown as a compact
-             card with icon, name, version, author, and status indicator.
-             =============================================================== -->
-        <Grid Grid.Column="0"
-              Background="{ThemeResource SidebarGradientBrush}"
-              BorderBrush="{ThemeResource BorderSubtleBrush}"
-              BorderThickness="0,0,1,0">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="*" />
-                <RowDefinition Height="Auto" />
-            </Grid.RowDefinitions>
+        <!-- Left: the installed plugins, and what can be done with several of them -->
+        <controls:Faceplate Grid.Column="0" Style="{StaticResource LeftPlateStyle}">
+            <Grid RowSpacing="20">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
 
-            <!-- =======================================================
-                 SIDEBAR ROW 0: Header - Title + Count + Install + Refresh
-                 ======================================================= -->
-            <Border Grid.Row="0" Style="{StaticResource SidebarHeaderStyle}">
-                <Grid>
+                <Grid ColumnSpacing="12">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-
-                    <!-- Title + plugin count badge -->
-                    <StackPanel Orientation="Horizontal" Spacing="8"
-                                VerticalAlignment="Center">
-                        <TextBlock x:Uid="Plugin_Manager"
-                                   Style="{StaticResource HeadingSmallStyle}" />
-                        <Border Style="{StaticResource BadgeDefaultStyle}"
-                                Padding="4,2,4,2">
-                            <TextBlock Style="{StaticResource BadgeStyle}">
-                                <Run Text="{x:Bind ViewModel.PluginCount, Mode=OneWay}" />
-                            </TextBlock>
-                        </Border>
-                    </StackPanel>
-
-                    <!-- Install button -->
-                    <Button Grid.Column="1"
-                            x:Uid="Plugin_Install"
-                            Style="{StaticResource IconButtonStyle}"
-                            Command="{x:Bind ViewModel.InstallPluginCommand}">
-                        <FontIcon Glyph="&#xE710;" FontSize="14"
-                                  Foreground="{ThemeResource TextAccentBrush}" />
-                    </Button>
-
-                    <!-- Multi-select button -->
-                    <Button Grid.Column="2"
-                            Style="{StaticResource IconButtonStyle}"
-                            Command="{x:Bind ViewModel.ToggleMultiSelectCommand}"
-                            x:Uid="Plugin_MultiSelectTip" ToolTipService.ToolTip="Select multiple plugins"
-                            AutomationProperties.Name="Select multiple plugins">
-                        <FontIcon Glyph="&#xE762;" FontSize="14"
-                                  Foreground="{ThemeResource TextSecondaryBrush}" />
-                    </Button>
-
-                    <!-- Refresh button -->
-                    <Button Grid.Column="3"
-                            x:Uid="Plugin_Refresh"
-                            Style="{StaticResource IconButtonStyle}"
-                            Command="{x:Bind ViewModel.RefreshPluginsCommand}">
-                        <FontIcon Glyph="&#xE72C;" FontSize="14"
-                                  Foreground="{ThemeResource TextSecondaryBrush}" />
-                    </Button>
-                </Grid>
-            </Border>
-
-            <!-- =======================================================
-                 SIDEBAR ROW 1: Error bar (conditionally visible)
-                 ======================================================= -->
-            <Border Grid.Row="1"
-                    Visibility="{x:Bind ViewModel.HasError, Mode=OneWay, Converter={StaticResource BoolToVis}}"
-                    Background="{ThemeResource ErrorSubtleBrush}"
-                    BorderBrush="{ThemeResource ErrorBrush}"
-                    BorderThickness="0,0,0,1"
-                    Padding="16,8">
-                <StackPanel Orientation="Horizontal" Spacing="8">
-                    <FontIcon Glyph="&#xE7BA;" FontSize="12"
-                              Foreground="{ThemeResource ErrorBrush}"
-                              VerticalAlignment="Center" />
-                    <TextBlock Text="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"
+                    <controls:EngravedLabel x:Uid="Plugin_Manager" Text="Plugins"
+                               Style="{StaticResource PageTitleStyle}" />
+                    <TextBlock Grid.Column="1"
+                               Text="{x:Bind ViewModel.PluginCount, Mode=OneWay}"
                                Style="{StaticResource CaptionStyle}"
-                               Foreground="{ThemeResource ErrorBrush}"
-                               VerticalAlignment="Center"
-                               MaxLines="2"
-                               TextTrimming="CharacterEllipsis" />
+                               VerticalAlignment="Center" />
+                </Grid>
+
+                <StackPanel Grid.Row="1" Spacing="12">
+                    <Button x:Uid="Plugin_Install" Content="Install Plugin"
+                            Style="{StaticResource AccentButtonStyle}"
+                            HorizontalAlignment="Stretch"
+                            Command="{x:Bind ViewModel.InstallPluginCommand}" />
+                    <controls:OutcomeNote Outcome="{x:Bind ViewModel.InstallOutcome, Mode=OneWay}" />
                 </StackPanel>
-            </Border>
 
-            <!-- Bulk action bar: only present while multi-select is active. -->
-            <Border Grid.Row="1"
-                    VerticalAlignment="Bottom"
-                    Padding="12,8,12,8"
-                    Background="{ThemeResource AccentSubtleBrush}"
-                    BorderBrush="{ThemeResource AccentPrimaryBrush}"
-                    BorderThickness="0,1,0,1"
-                    Visibility="{x:Bind ViewModel.IsMultiSelectMode, Mode=OneWay, Converter={StaticResource BoolToVis}}">
-                <StackPanel Spacing="8">
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <TextBlock Style="{StaticResource CaptionStyle}"
-                                   VerticalAlignment="Center">
-                            <Run Text="{x:Bind ViewModel.SelectedCount, Mode=OneWay}" />
-                            <Run x:Uid="Plugin_SelectedRun" Text="selected" />
-                        </TextBlock>
-                        <Button x:Uid="Plugin_SelectAll" Content="Select All"
-                                Command="{x:Bind ViewModel.SelectAllPluginsCommand}"
-                                Style="{StaticResource GhostButtonStyle}"
-                                FontSize="12" />
-                    </StackPanel>
-
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <Button x:Uid="Plugin_BulkEnable" Content="Enable"
-                                Command="{x:Bind ViewModel.BulkEnableCommand}"
-                                Style="{StaticResource GhostButtonStyle}"
-                                FontSize="12" />
-                        <Button x:Uid="Plugin_BulkDisable" Content="Disable"
-                                Command="{x:Bind ViewModel.BulkDisableCommand}"
-                                Style="{StaticResource GhostButtonStyle}"
-                                FontSize="12" />
-                        <Button x:Uid="Plugin_BulkUninstall" Content="Uninstall"
-                                Click="OnBulkUninstallPluginsClick"
-                                Style="{StaticResource GhostButtonStyle}"
-                                Foreground="{ThemeResource ErrorBrush}"
-                                FontSize="12" />
-                    </StackPanel>
+                <!-- The installed ones: the lit row is the one that is open -->
+                <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="12"
+                            VerticalAlignment="Top"
+                            Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay, Converter={StaticResource BoolToVis}}">
+                    <ProgressRing IsActive="{x:Bind ViewModel.IsLoading, Mode=OneWay}" Width="20" Height="20" />
+                    <TextBlock x:Uid="Plugin_Loading" Text="Loading plugins"
+                               Style="{StaticResource CaptionStyle}"
+                               VerticalAlignment="Center" />
                 </StackPanel>
-            </Border>
 
-            <!-- =======================================================
-                 SIDEBAR ROW 2: Loading indicator (centered overlay)
-                 ======================================================= -->
-            <StackPanel Grid.Row="2"
-                        Spacing="12"
-                        HorizontalAlignment="Center"
-                        VerticalAlignment="Center"
-                        Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay, Converter={StaticResource BoolToVis}}">
-                <ProgressRing IsActive="{x:Bind ViewModel.IsLoading, Mode=OneWay}"
-                              Width="32" Height="32"
-                              Foreground="{ThemeResource AccentPrimaryBrush}" />
-                <TextBlock x:Uid="Plugin_Loading"
-                           Style="{StaticResource CaptionStyle}"
-                           HorizontalAlignment="Center" />
-            </StackPanel>
+                <ScrollViewer Grid.Row="2" Margin="-12,0,-12,0"
+                              VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled"
+                              Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}">
+                    <ItemsRepeater x:Name="PluginRepeater" ItemsSource="{x:Bind ViewModel.Plugins, Mode=OneWay}">
+                        <ItemsRepeater.ItemTemplate>
+                            <DataTemplate x:DataType="vm:PluginDisplayItem">
+                                <Grid>
+                                    <RadioButton GroupName="PluginList"
+                                                 Style="{StaticResource PlateRowStyle}"
+                                                 IsChecked="{x:Bind IsCurrent, Mode=OneWay}"
+                                                 Tag="{x:Bind}"
+                                                 Click="OnPluginItemClick"
+                                                 AutomationProperties.Name="{x:Bind Name, Mode=OneWay}" />
 
-            <!-- =======================================================
-                 SIDEBAR ROW 2: Plugin list (visible when NOT loading)
-                 ======================================================= -->
-            <ListView Grid.Row="2"
-                      x:Name="PluginListView"
-                      ItemsSource="{x:Bind ViewModel.Plugins, Mode=OneWay}"
-                      SelectionMode="Single"
-                      SelectionChanged="OnPluginSelectionChanged"
-                      Padding="8,8,8,8"
-                      Background="Transparent"
-                      Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}">
-                <ListView.ItemContainerStyle>
-                    <Style TargetType="ListViewItem">
-                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-                        <Setter Property="Padding" Value="0" />
-                        <Setter Property="Margin" Value="0" />
-                        <Setter Property="MinHeight" Value="0" />
-                        <Setter Property="Background" Value="Transparent" />
-                    </Style>
-                </ListView.ItemContainerStyle>
-                <ListView.ItemTemplate>
-                    <DataTemplate x:DataType="vm:PluginDisplayItem">
-                        <Border Style="{StaticResource CollectionTreeItemStyle}">
-                            <Grid ColumnSpacing="8">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
+                                    <Grid Margin="12,8,12,8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
 
-                                <!-- Multi-select checkbox -->
-                                <CheckBox Grid.Column="0"
-                                          IsChecked="{x:Bind IsSelected, Mode=OneWay}"
-                                          Command="{Binding ViewModel.TogglePluginSelectionCommand, ElementName=PluginsRoot}"
-                                          CommandParameter="{x:Bind Id}"
-                                          MinWidth="0"
-                                          Margin="0"
-                                          VerticalAlignment="Center"
-                                          x:Uid="Plugin_SelectPluginBox"
-                                          AutomationProperties.Name="Select plugin"
-                                          Visibility="{Binding ViewModel.IsMultiSelectMode, ElementName=PluginsRoot, Converter={StaticResource BoolToVis}}" />
+                                        <CheckBox IsChecked="{x:Bind IsSelected, Mode=OneWay}"
+                                                  Command="{Binding ViewModel.TogglePluginSelectionCommand, ElementName=PluginsRoot}"
+                                                  CommandParameter="{x:Bind Id}"
+                                                  MinWidth="0"
+                                                  Margin="0,0,8,0"
+                                                  VerticalAlignment="Center"
+                                                  x:Uid="Plugin_SelectPluginBox"
+                                                  AutomationProperties.Name="Select plugin"
+                                                  Visibility="{Binding ViewModel.IsMultiSelectMode, ElementName=PluginsRoot, Converter={StaticResource BoolToVis}}" />
 
-                                <!-- Plugin type icon in accent container -->
-                                <Border Grid.Column="1"
-                                        Background="{ThemeResource AccentSubtleBrush}"
-                                        CornerRadius="{StaticResource RControl}"
-                                        Width="36" Height="36"
-                                        VerticalAlignment="Center">
-                                    <FontIcon Glyph="{x:Bind TypeGlyph}"
-                                              FontSize="16"
-                                              Foreground="{ThemeResource TextAccentBrush}"
-                                              HorizontalAlignment="Center"
-                                              VerticalAlignment="Center" />
-                                </Border>
+                                        <StackPanel Grid.Column="1" Spacing="2" IsHitTestVisible="False">
+                                            <TextBlock Text="{x:Bind Name, Mode=OneWay}"
+                                                       Style="{StaticResource BodyStrongStyle}"
+                                                       MaxLines="1"
+                                                       TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Style="{StaticResource CaptionStyle}"
+                                                       MaxLines="1"
+                                                       TextTrimming="CharacterEllipsis">
+                                                <Run Text="{x:Bind Author, Mode=OneWay}" /><Run Text=", v" /><Run Text="{x:Bind Version, Mode=OneWay}" />
+                                            </TextBlock>
+                                        </StackPanel>
 
-                                <!-- Name + Author + Version stacked -->
-                                <StackPanel Grid.Column="2" Spacing="2"
-                                            VerticalAlignment="Center">
-                                    <TextBlock Text="{x:Bind Name, Mode=OneWay}"
-                                               Style="{StaticResource BodyStyle}"
-                                               FontWeight="SemiBold"
-                                               MaxLines="1"
-                                               TextTrimming="CharacterEllipsis" />
-                                    <StackPanel Orientation="Horizontal" Spacing="4">
-                                        <TextBlock Text="{x:Bind Author, Mode=OneWay}"
+                                        <TextBlock Grid.Column="2"
+                                                   Margin="8,0,0,0"
+                                                   x:Uid="Plugin_RowDisabled" Text="Disabled"
                                                    Style="{StaticResource CaptionStyle}"
-                                                   MaxLines="1"
-                                                   TextTrimming="CharacterEllipsis" />
-                                        <TextBlock Text="|"
-                                                   Style="{StaticResource CaptionStyle}"
-                                                   Foreground="{ThemeResource TextTertiaryBrush}" />
-                                        <TextBlock Style="{StaticResource CaptionStyle}"
-                                                   Foreground="{ThemeResource TextTertiaryBrush}">
-                                            <Run Text="v" /><Run Text="{x:Bind Version, Mode=OneWay}" />
-                                        </TextBlock>
-                                    </StackPanel>
-                                    <Border Style="{StaticResource BadgeAccentStyle}"
-                                            Visibility="{x:Bind IsFocused, Mode=OneWay, Converter={StaticResource BoolToVis}}">
-                                        <TextBlock x:Uid="Plugin_OpenedFromOperations" Text="Opened from Operations"
-                                                   Style="{StaticResource BadgeStyle}"
-                                                   Foreground="{ThemeResource TextAccentBrush}" />
-                                    </Border>
-                                </StackPanel>
-
-                                <!-- Status dot: green = active, grey = disabled -->
-                                <Grid Grid.Column="3" VerticalAlignment="Center">
-                                    <Ellipse Width="8" Height="8"
-                                             Fill="{ThemeResource SuccessBrush}"
-                                             Visibility="{x:Bind IsEnabled, Mode=OneWay, Converter={StaticResource BoolToVis}}" />
-                                    <Ellipse Width="8" Height="8"
-                                             Fill="{ThemeResource OfflineBrush}"
-                                             Visibility="{x:Bind IsEnabled, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}" />
+                                                   IsHitTestVisible="False"
+                                                   VerticalAlignment="Center"
+                                                   Visibility="{x:Bind IsEnabled, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}" />
+                                    </Grid>
                                 </Grid>
-                            </Grid>
-                        </Border>
-                    </DataTemplate>
-                </ListView.ItemTemplate>
-            </ListView>
+                            </DataTemplate>
+                        </ItemsRepeater.ItemTemplate>
+                    </ItemsRepeater>
+                </ScrollViewer>
 
-            <!-- =======================================================
-                 SIDEBAR ROW 2 (overlay): Empty state when no plugins
-                 Only visible when NOT loading AND plugin count is 0
-                 ======================================================= -->
-            <Border Grid.Row="2"
-                    Visibility="{x:Bind HasNoPlugins(ViewModel.PluginCount), Mode=OneWay}"
-                    Padding="24,0"
-                    VerticalAlignment="Center"
-                    HorizontalAlignment="Center">
-                <StackPanel Spacing="12" HorizontalAlignment="Center">
-                    <FontIcon Glyph="&#xE74C;" FontSize="28"
-                              Foreground="{ThemeResource TextTertiaryBrush}"
-                              HorizontalAlignment="Center" />
-                    <TextBlock x:Uid="Plugin_NoPlugins"
-                               Style="{StaticResource BodySmallStyle}"
-                               HorizontalAlignment="Center" />
-                    <TextBlock x:Uid="Plugin_NoPluginsHint"
+                <StackPanel Grid.Row="2" Spacing="8"
+                            VerticalAlignment="Top"
+                            Visibility="{x:Bind HasNoPlugins(ViewModel.PluginCount, ViewModel.IsLoading, ViewModel.ListOutcome), Mode=OneWay}">
+                    <TextBlock x:Uid="Plugin_NoPlugins" Text="No plugins installed"
+                               Style="{StaticResource BodyStrongStyle}" />
+                    <TextBlock x:Uid="Plugin_NoPluginsHint" Text="Install Plugin adds one from a .agentx-plugin or .zip file."
                                Style="{StaticResource CaptionStyle}"
-                               TextAlignment="Center"
-                               MaxWidth="200"
-                               HorizontalAlignment="Center" />
-                    <Button Style="{StaticResource AccentButtonStyle}"
-                            HorizontalAlignment="Center"
-                            Padding="16,8,16,8"
-                            MinHeight="34"
-                            Command="{x:Bind ViewModel.InstallPluginCommand}"
-                            AutomationProperties.LabeledBy="{x:Bind InstallButtonLabel}">
-                        <StackPanel Orientation="Horizontal" Spacing="4">
-                            <FontIcon Glyph="&#xE710;" FontSize="12" />
-                            <TextBlock x:Name="InstallButtonLabel" x:Uid="Plugin_InstallButton" FontSize="12" FontWeight="SemiBold" />
-                        </StackPanel>
-                    </Button>
+                               TextWrapping="Wrap" />
                 </StackPanel>
-            </Border>
 
-            <!-- =======================================================
-                 SIDEBAR ROW 3: Footer with status message
-                 ======================================================= -->
-            <Border Grid.Row="3"
-                    Padding="16,8,16,8"
-                    BorderBrush="{ThemeResource BorderSubtleBrush}"
-                    BorderThickness="0,1,0,0">
-                <Grid ColumnSpacing="8">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
+                <!-- What the last action did, and working on several at once -->
+                <StackPanel Grid.Row="3" Spacing="12">
+                    <controls:OutcomeNote Outcome="{x:Bind ViewModel.ListOutcome, Mode=OneWay}" />
 
-                    <!-- Small loading spinner in footer -->
-                    <ProgressRing Grid.Column="0"
-                                  IsActive="{x:Bind ViewModel.IsLoading, Mode=OneWay}"
-                                  Width="14" Height="14"
-                                  Foreground="{ThemeResource AccentPrimaryBrush}"
-                                  Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay, Converter={StaticResource BoolToVis}}" />
-
-                    <!-- Status text (fallback icon when not loading) -->
-                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4">
-                        <FontIcon Glyph="&#xE74C;" FontSize="11"
-                                  Foreground="{ThemeResource TextTertiaryBrush}"
-                                  Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}" />
-                        <TextBlock Text="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"
-                                   Style="{StaticResource CaptionStyle}"
-                                   MaxLines="1"
-                                   TextTrimming="CharacterEllipsis" />
+                    <StackPanel Spacing="8"
+                                Visibility="{x:Bind ViewModel.IsMultiSelectMode, Mode=OneWay, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Style="{StaticResource CaptionStyle}">
+                            <Run x:Uid="Plugin_SelectedRun" Text="Selected:" />
+                            <Run Text="{x:Bind ViewModel.SelectedCount, Mode=OneWay}" />
+                        </TextBlock>
+                        <controls:FlowPanel ColumnSpacing="8" RowSpacing="8">
+                            <Button x:Uid="Plugin_SelectAll" Content="Select All"
+                                    Command="{x:Bind ViewModel.SelectAllPluginsCommand}"
+                                    Style="{StaticResource CompactButtonStyle}" />
+                            <Button x:Uid="Plugin_BulkEnable" Content="Enable"
+                                    Command="{x:Bind ViewModel.BulkEnableCommand}"
+                                    Style="{StaticResource CompactButtonStyle}" />
+                            <Button x:Uid="Plugin_BulkDisable" Content="Disable"
+                                    Command="{x:Bind ViewModel.BulkDisableCommand}"
+                                    Style="{StaticResource CompactButtonStyle}" />
+                            <Button x:Uid="Plugin_BulkUninstall" Content="Uninstall"
+                                    Click="OnBulkUninstallPluginsClick"
+                                    Style="{StaticResource CompactButtonStyle}" />
+                        </controls:FlowPanel>
                     </StackPanel>
-                </Grid>
-            </Border>
-        </Grid>
 
-        <!-- ===============================================================
-             RIGHT PANEL: SELECTED PLUGIN DETAIL
-             Shows full plugin details when a plugin is selected from the
-             sidebar list. Otherwise displays an empty/welcome state.
-             =============================================================== -->
-        <Grid Grid.Column="1">
+                    <controls:FlowPanel ColumnSpacing="8" RowSpacing="8">
+                        <ToggleButton x:Uid="Plugin_MultiSelectTip" Content="Select"
+                                      ToolTipService.ToolTip="Select multiple plugins"
+                                      IsChecked="{x:Bind ViewModel.IsMultiSelectMode, Mode=OneWay}"
+                                      Command="{x:Bind ViewModel.ToggleMultiSelectCommand}" />
+                        <Button x:Uid="Plugin_Refresh" Content="Refresh"
+                                ToolTipService.ToolTip="Refresh plugins"
+                                Style="{StaticResource GhostButtonStyle}"
+                                Command="{x:Bind ViewModel.RefreshPluginsCommand}" />
+                    </controls:FlowPanel>
+                </StackPanel>
+            </Grid>
+        </controls:Faceplate>
 
-            <!-- =======================================================
-                 Empty state: No plugin selected (WelcomeCard)
-                 ======================================================= -->
-            <Border x:Name="EmptyStatePanel"
-                    Style="{StaticResource WelcomeCardStyle}"
-                    Visibility="Visible">
-                <StackPanel Spacing="20" HorizontalAlignment="Center">
-                    <!-- Accent circle with puzzle icon -->
-                    <Border Background="{ThemeResource AccentSubtleBrush}"
-                            CornerRadius="{StaticResource RPill}"
-                            Width="72" Height="72"
-                            HorizontalAlignment="Center">
-                        <FontIcon Glyph="&#xE74C;"
-                                  FontSize="32"
-                                  Foreground="{ThemeResource TextAccentBrush}"
-                                  HorizontalAlignment="Center"
-                                  VerticalAlignment="Center" />
-                    </Border>
+        <!-- Right: the open plugin -->
+        <controls:Faceplate Grid.Column="1">
+            <Grid>
 
-                    <StackPanel Spacing="8" HorizontalAlignment="Center">
+                <!-- No plugin is open -->
+                <Border x:Name="EmptyStatePanel"
+                        Margin="36,24,36,8"
+                        Style="{StaticResource WelcomeCardStyle}"
+                        Visibility="Visible">
+                    <StackPanel HorizontalAlignment="Left"
+                                Spacing="8">
                         <TextBlock x:Uid="Plugin_SelectPlugin"
-                                   Style="{StaticResource HeadingMediumStyle}"
-                                   HorizontalAlignment="Center" />
+                                   Style="{StaticResource HeadingSmallStyle}" />
                         <TextBlock x:Uid="Plugin_SelectPluginHint"
                                    Style="{StaticResource BodySecondaryStyle}"
                                    TextWrapping="Wrap"
-                                   TextAlignment="Center"
                                    MaxWidth="380" />
                     </StackPanel>
-                </StackPanel>
-            </Border>
+                </Border>
 
-            <!-- =======================================================
-                 Plugin detail panel (visible when a plugin is selected)
-                 ======================================================= -->
-            <ScrollViewer x:Name="DetailPanel"
-                          Visibility="Collapsed"
-                          VerticalScrollBarVisibility="Auto"
-                          HorizontalScrollBarVisibility="Disabled">
-                <Grid Padding="32,24,32,24" RowSpacing="24" MaxWidth="900" HorizontalAlignment="Center">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
+                <ScrollViewer x:Name="DetailPanel"
+                              Visibility="Collapsed"
+                              VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Padding="{StaticResource PaddingPage}" Spacing="36" MaxWidth="880" HorizontalAlignment="Left"
+                                MinWidth="{x:Bind helpers:ContentColumn.Fill(DetailPanel.ViewportWidth, 880), Mode=OneWay}">
+                        <controls:ArrivalNote x:Name="DetailArrival"
+                                              DismissCommand="{x:Bind ViewModel.DismissFocusedPluginLandingCommand}" />
 
-                    <!-- =======================================================
-                         DETAIL ROW 0: PLUGIN HEADER
-                         Icon + Name + Author + Action controls
-                         ======================================================= -->
-                    <Grid Grid.Row="0">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-
-                        <!-- Large plugin type icon -->
-                        <Border x:Name="DetailIcon"
-                                Background="{ThemeResource AccentSubtleBrush}"
-                                CornerRadius="{StaticResource ROverlay}"
-                                Width="56" Height="56"
-                                VerticalAlignment="Top"
-                                Margin="0,0,16,0">
-                            <FontIcon x:Name="DetailIconGlyph"
-                                      FontSize="24"
-                                      Foreground="{ThemeResource TextAccentBrush}"
-                                      HorizontalAlignment="Center"
-                                      VerticalAlignment="Center" />
-                        </Border>
-
-                        <!-- Name + Author -->
-                        <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
-                            <TextBlock x:Name="DetailName"
-                                       Style="{StaticResource HeadingLargeStyle}" />
-                            <StackPanel Orientation="Horizontal" Spacing="4">
-                                <TextBlock x:Uid="Plugin_ByAuthor"
-                                           Style="{StaticResource BodySecondaryStyle}" />
-                                <TextBlock x:Name="DetailAuthor"
-                                           Style="{StaticResource BodyStyle}"
-                                           FontWeight="SemiBold" />
-                            </StackPanel>
-                            <Border x:Name="DetailOperationsBadge"
-                                    Background="{ThemeResource AccentSubtleBrush}"
-                                    BorderBrush="{ThemeResource AccentPrimaryBrush}"
-                                    BorderThickness="1"
-                                    CornerRadius="{StaticResource RControl}"
-                                    Padding="12,8"
-                                    MaxWidth="520"
-                                    Visibility="Collapsed">
-                                <Grid ColumnSpacing="12">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
-                                    </Grid.ColumnDefinitions>
-
-                                    <StackPanel Orientation="Horizontal" Spacing="8">
-                                        <FontIcon Glyph="&#xE8A5;"
-                                                  FontSize="14"
-                                                  Foreground="{ThemeResource AccentPrimaryBrush}"
-                                                  VerticalAlignment="Top" />
-                                        <StackPanel Spacing="3">
-                                            <TextBlock x:Uid="Plugin_FocusedConnector" Text="Focused Connector"
-                                                       Style="{StaticResource CaptionStyle}"
-                                                       FontWeight="SemiBold"
-                                                       Foreground="{ThemeResource AccentPrimaryBrush}" />
-                                            <TextBlock x:Name="DetailOperationsBadgeText"
-                                                       Style="{StaticResource BodySecondaryStyle}"
-                                                       TextWrapping="WrapWholeWords" />
-                                        </StackPanel>
-                                    </StackPanel>
-
-                                    <Button Grid.Column="1"
-                                            x:Uid="Plugin_Dismiss" Content="Dismiss"
-                                            Command="{x:Bind ViewModel.DismissFocusedPluginLandingCommand}"
-                                            Style="{StaticResource GhostButtonStyle}"
-                                            VerticalAlignment="Top" />
-                                </Grid>
-                            </Border>
-                        </StackPanel>
-
-                        <!-- Enable/Disable toggle + Uninstall icon button -->
-                        <StackPanel Grid.Column="2"
-                                    Orientation="Horizontal" Spacing="8"
-                                    VerticalAlignment="Top">
-                            <ToggleSwitch x:Name="DetailToggle"
-                                          x:Uid="Plugin_Active"
-                                          Toggled="OnPluginToggled"
-                                          VerticalAlignment="Center" />
-                            <Button x:Name="DetailUninstallSmall"
-                                    x:Uid="Plugin_Uninstall"
-                                    Style="{StaticResource GhostButtonStyle}"
-                                    Padding="12,8,12,8" MinHeight="34"
-                                    Click="OnUninstallPluginClick">
-                                <FontIcon Glyph="&#xE74D;" FontSize="14"
-                                          Foreground="{ThemeResource ErrorBrush}" />
-                            </Button>
-                        </StackPanel>
-                    </Grid>
-
-                    <!-- =======================================================
-                         DETAIL ROW 1: METADATA BADGES
-                         Version, Type, Status, Plugin ID
-                         ======================================================= -->
-                    <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8">
-                        <!-- Version badge -->
-                        <Border Style="{StaticResource BadgeDefaultStyle}">
-                            <StackPanel Orientation="Horizontal" Spacing="4">
-                                <FontIcon Glyph="&#xE7C3;" FontSize="10"
-                                          Foreground="{ThemeResource TextTertiaryBrush}" />
-                                <TextBlock x:Name="DetailVersionBadge"
-                                           Style="{StaticResource BadgeStyle}" />
-                            </StackPanel>
-                        </Border>
-
-                        <!-- Type badge (accent-tinted) -->
-                        <Border Style="{StaticResource BadgeAccentStyle}">
-                            <StackPanel Orientation="Horizontal" Spacing="4">
-                                <FontIcon x:Name="DetailTypeBadgeIcon"
-                                          FontSize="10"
-                                          Foreground="{ThemeResource TextAccentBrush}" />
-                                <TextBlock x:Name="DetailTypeBadgeText"
-                                           Style="{StaticResource BadgeStyle}"
-                                           Foreground="{ThemeResource TextAccentBrush}" />
-                            </StackPanel>
-                        </Border>
-
-                        <!-- Status lamp: GO (steady green) while the plugin is
-                             enabled, STBY (unlit) while disabled. Stencil word
-                             in a lamp tile per DESIGN.md; the code is equipment
-                             vocabulary and is not localized. -->
-                        <controls:LampTile x:Name="DetailStatusLamp"
-                                           Code="STBY"
-                                           State="Off"
-                                           IsCompact="True"
-                                           IsTabStop="False"
-                                           VerticalAlignment="Center" />
-
-                        <!-- Plugin ID badge (monospace) -->
-                        <Border Style="{StaticResource BadgeDefaultStyle}">
-                            <TextBlock x:Name="DetailPluginId"
-                                       Style="{StaticResource MonoSmallStyle}"
-                                       MaxWidth="180"
-                                       TextTrimming="CharacterEllipsis" />
-                        </Border>
-                    </StackPanel>
-
-                    <!-- =======================================================
-                         DETAIL ROW 2: DESCRIPTION CARD
-                         ======================================================= -->
-                    <controls:Faceplate Grid.Row="2" Kicker="MOD - PLUG - 01">
-                        <StackPanel Spacing="12">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <FontIcon Glyph="&#xE946;" FontSize="16"
-                                          Foreground="{ThemeResource TextAccentBrush}" />
-                                <TextBlock x:Uid="Plugin_Description"
-                                           Style="{StaticResource HeadingSmallStyle}" />
-                            </StackPanel>
-
-                            <TextBlock x:Name="DetailDescription"
-                                       Style="{StaticResource BodyStyle}"
-                                       Foreground="{ThemeResource TextSecondaryBrush}"
-                                       TextWrapping="Wrap"
-                                       MaxWidth="700" />
-                        </StackPanel>
-                    </controls:Faceplate>
-
-                    <!-- =======================================================
-                         DETAIL ROW 3: DETAILS CARD
-                         Install Path, Installed date, Last Activated date
-                         ======================================================= -->
-                    <controls:Faceplate Grid.Row="3" Kicker="MOD - PLUG - 02">
-                        <StackPanel Spacing="16">
-                            <!-- Section header -->
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <FontIcon Glyph="&#xE946;" FontSize="16"
-                                          Foreground="{ThemeResource TextAccentBrush}" />
-                                <TextBlock x:Uid="Plugin_Details"
-                                           Style="{StaticResource HeadingSmallStyle}" />
-                            </StackPanel>
-
-                            <!-- Install Path -->
-                            <Grid ColumnSpacing="12">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="120" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-
-                                <TextBlock x:Uid="Plugin_InstallPath"
-                                           Style="{StaticResource LabelStyle}"
-                                           VerticalAlignment="Center" />
-                                <Border Grid.Column="1"
-                                        Background="{ThemeResource WellBrush}"
-                                        BorderBrush="{ThemeResource WellBorderBrush}"
-                                        BorderThickness="1"
-                                        CornerRadius="{StaticResource RControl}"
-                                        Padding="8,4,8,4">
-                                    <TextBlock x:Name="DetailInstallPath"
-                                               Style="{StaticResource MonoSmallStyle}"
-                                               Foreground="{ThemeResource WellTextSecondaryBrush}"
-                                               TextTrimming="CharacterEllipsis"
-                                               MaxLines="1"
-                                               IsTextSelectionEnabled="True" />
-                                </Border>
-                            </Grid>
-
-                            <Border Style="{StaticResource SeparatorStyle}" Margin="0" />
-
-                            <!-- Installed date -->
-                            <Grid ColumnSpacing="12">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="120" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-
-                                <TextBlock x:Uid="Plugin_Installed"
-                                           Style="{StaticResource LabelStyle}"
-                                           VerticalAlignment="Center" />
-                                <StackPanel Grid.Column="1"
-                                            Orientation="Horizontal" Spacing="8"
-                                            VerticalAlignment="Center">
-                                    <FontIcon Glyph="&#xE787;" FontSize="12"
-                                              Foreground="{ThemeResource TextTertiaryBrush}" />
-                                    <TextBlock x:Name="DetailInstalledAt"
-                                               Style="{StaticResource BodySmallStyle}" />
-                                </StackPanel>
-                            </Grid>
-
-                            <!-- Last Activated date -->
-                            <Grid ColumnSpacing="12">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="120" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-
-                                <TextBlock x:Uid="Plugin_LastActivated"
-                                           Style="{StaticResource LabelStyle}"
-                                           VerticalAlignment="Center" />
-                                <StackPanel Grid.Column="1"
-                                            Orientation="Horizontal" Spacing="8"
-                                            VerticalAlignment="Center">
-                                    <FontIcon Glyph="&#xE823;" FontSize="12"
-                                              Foreground="{ThemeResource TextTertiaryBrush}" />
-                                    <TextBlock x:Name="DetailLastActivated"
-                                               Style="{StaticResource BodySmallStyle}" />
-                                </StackPanel>
-                            </Grid>
-                        </StackPanel>
-                    </controls:Faceplate>
-
-                    <!-- =======================================================
-                         DETAIL ROW 4: CONFIGURATION CARD
-                         Only visible when SettingsJson is not null/empty
-                         ======================================================= -->
-                    <controls:Faceplate Grid.Row="4" x:Name="DetailSettingsCard" Visibility="Collapsed" Kicker="MOD - PLUG - 03">
-                        <StackPanel Spacing="12">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <FontIcon Glyph="&#xE713;" FontSize="16"
-                                          Foreground="{ThemeResource TextAccentBrush}" />
-                                <TextBlock x:Uid="Plugin_Configuration"
-                                           Style="{StaticResource HeadingSmallStyle}" />
-                            </StackPanel>
-
-                            <Border Background="{ThemeResource WellBrush}"
-                                    CornerRadius="{StaticResource RControl}"
-                                    Padding="16,12"
-                                    BorderBrush="{ThemeResource WellBorderBrush}"
-                                    BorderThickness="1">
-                                <TextBlock x:Name="DetailSettingsJson"
-                                           Style="{StaticResource MonoSmallStyle}"
-                                           Foreground="{ThemeResource WellTextSecondaryBrush}"
-                                           TextWrapping="Wrap"
-                                           IsTextSelectionEnabled="True"
-                                           MaxLines="20" />
-                            </Border>
-                        </StackPanel>
-                    </controls:Faceplate>
-
-                    <!-- =======================================================
-                         DETAIL ROW 5: DOCUMENTATION CARD
-                         README / documentation rendered as Markdown.
-                         Only visible when ReadmeContent is not null/empty.
-                         ======================================================= -->
-                    <controls:Faceplate Grid.Row="5" x:Name="DetailDocumentationCard" Visibility="Collapsed" Kicker="MOD - PLUG - 04">
-                        <StackPanel Spacing="16">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <FontIcon Glyph="&#xE736;" FontSize="16"
-                                          Foreground="{ThemeResource AccentPrimaryBrush}" />
-                                <TextBlock x:Uid="Plugin_Documentation"
-                                           Style="{StaticResource LabelStyle}" />
-                            </StackPanel>
-                            <controls:MarkdownMessageControl x:Name="DetailReadmeContent" />
-                        </StackPanel>
-                    </controls:Faceplate>
-
-                    <!-- =======================================================
-                         DETAIL ROW 6: DANGER ZONE
-                         Prominent uninstall action with warning messaging
-                         ======================================================= -->
-                    <Border Grid.Row="6"
-                            Background="{ThemeResource ErrorSubtleBrush}"
-                            BorderBrush="{ThemeResource ErrorBrush}"
-                            BorderThickness="1"
-                            CornerRadius="{StaticResource ROverlay}"
-                            Padding="20">
-                        <Grid>
+                        <!-- Name, author, version and what it does, with its switch -->
+                        <Grid ColumnSpacing="36">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-
-                            <StackPanel Spacing="4" VerticalAlignment="Center">
-                                <TextBlock x:Uid="Plugin_DangerZone"
-                                           Style="{StaticResource HeadingSmallStyle}"
-                                           Foreground="{ThemeResource ErrorBrush}" />
-                                <TextBlock x:Uid="Plugin_DangerZoneHint"
-                                           Style="{StaticResource BodySmallStyle}"
-                                           Foreground="{ThemeResource TextTertiaryBrush}"
-                                           MaxWidth="480" />
+                            <StackPanel>
+                                <TextBlock x:Name="DetailName" Style="{StaticResource OpenItemTitleStyle}" />
+                                <TextBlock x:Name="DetailAuthor" Style="{StaticResource BodySecondaryStyle}" />
+                                <TextBlock x:Name="DetailDescription" Style="{StaticResource BodyStyle}"
+                                           Margin="0,12,0,0" MaxWidth="640" HorizontalAlignment="Left"
+                                           TextWrapping="Wrap" />
                             </StackPanel>
-
-                            <Button Grid.Column="1"
-                                    x:Name="DetailUninstallButton"
-                                    Style="{StaticResource SecondaryButtonStyle}"
-                                    Click="OnUninstallPluginClick"
-                                    VerticalAlignment="Center"
-                                    AutomationProperties.LabeledBy="{x:Bind DetailUninstallButtonLabel}">
-                                <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <FontIcon Glyph="&#xE74D;" FontSize="14"
-                                              Foreground="{ThemeResource ErrorBrush}" />
-                                    <TextBlock x:Name="DetailUninstallButtonLabel" x:Uid="Plugin_UninstallButton"
-                                               Foreground="{ThemeResource ErrorBrush}"
-                                               FontWeight="SemiBold"
-                                               FontSize="13" />
-                                </StackPanel>
-                            </Button>
+                            <ToggleSwitch Grid.Column="1" x:Name="DetailToggle" x:Uid="Plugin_Active"
+                                          Toggled="OnPluginToggled" VerticalAlignment="Top" />
                         </Grid>
-                    </Border>
 
-                </Grid>
-            </ScrollViewer>
-        </Grid>
+                        <controls:OutcomeNote Outcome="{x:Bind ViewModel.SwitchOutcome, Mode=OneWay}" />
+
+                        <!-- What Agent-X knows about it -->
+                        <StackPanel Spacing="16">
+                            <controls:EngravedLabel x:Uid="Plugin_Details" Style="{StaticResource SectionTitleStyle}" />
+                            <controls:Display Padding="20,16">
+                                <Grid ColumnSpacing="24" RowSpacing="20">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+                                    <controls:Readout x:Uid="Plugin_Kind" Label="Type">
+                                        <TextBlock x:Name="DetailType" Style="{StaticResource StreamStyle}" />
+                                    </controls:Readout>
+                                    <controls:Readout Grid.Column="1" x:Uid="Plugin_Installed" Label="Installed">
+                                        <TextBlock x:Name="DetailInstalledAt" Style="{StaticResource StreamStyle}" />
+                                    </controls:Readout>
+                                    <controls:Readout Grid.Column="2" x:Uid="Plugin_LastActivated" Label="Last Switched On">
+                                        <TextBlock x:Name="DetailLastActivated" Style="{StaticResource StreamStyle}" />
+                                    </controls:Readout>
+                                    <controls:Readout Grid.Row="1" x:Uid="Plugin_Identifier" Label="Identifier">
+                                        <TextBlock x:Name="DetailPluginId" Style="{StaticResource StreamStyle}"
+                                                   TextWrapping="Wrap" IsTextSelectionEnabled="True" />
+                                    </controls:Readout>
+                                    <controls:Readout Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" x:Uid="Plugin_InstallPath" Label="Folder">
+                                        <TextBlock x:Name="DetailInstallPath" Style="{StaticResource StreamStyle}"
+                                                   TextWrapping="Wrap" IsTextSelectionEnabled="True" />
+                                    </controls:Readout>
+                                </Grid>
+                            </controls:Display>
+                        </StackPanel>
+
+                        <!-- The settings the plugin stored, when it stored any -->
+                        <StackPanel x:Name="DetailSettings" Visibility="Collapsed" Spacing="16">
+                            <controls:EngravedLabel x:Uid="Plugin_Configuration" Style="{StaticResource SectionTitleStyle}" />
+                            <controls:Display Padding="20,16">
+                                <TextBlock x:Name="DetailSettingsJson" Style="{StaticResource StreamStyle}"
+                                           IsTextSelectionEnabled="True" MaxLines="20" />
+                            </controls:Display>
+                        </StackPanel>
+
+                        <!-- The plugin's own README -->
+                        <StackPanel x:Name="DetailDocumentation" Visibility="Collapsed" Spacing="16">
+                            <controls:EngravedLabel x:Uid="Plugin_Documentation" Text="Documentation"
+                                                    Style="{StaticResource SectionTitleStyle}" />
+                            <controls:Display Padding="20,16">
+                                <controls:MarkdownMessageControl x:Name="DetailReadmeContent" />
+                            </controls:Display>
+                        </StackPanel>
+
+                        <StackPanel Spacing="16">
+                            <StackPanel Spacing="8">
+                                <controls:EngravedLabel x:Uid="Plugin_DangerZone" Text="Uninstall"
+                                           Style="{StaticResource SectionTitleStyle}" />
+                                <TextBlock x:Uid="Plugin_DangerZoneHint"
+                                           Style="{StaticResource BodySecondaryStyle}"
+                                           TextWrapping="Wrap" />
+                            </StackPanel>
+                            <Button x:Name="DetailUninstallButton"
+                                    x:Uid="Plugin_UninstallButton" Content="Uninstall Plugin"
+                                    Style="{StaticResource SecondaryButtonStyle}"
+                                    HorizontalAlignment="Left"
+                                    Click="OnUninstallPluginClick" />
+                        </StackPanel>
+
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+        </controls:Faceplate>
     </Grid>
 </Page>

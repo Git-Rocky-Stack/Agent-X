@@ -90,7 +90,7 @@ public sealed class SpeechModelViewModelTests
         await sut.LoadAsync();
 
         sut.IsInstalled.Should().BeFalse();
-        sut.StatusText.Should().Be("ModelMgr_SttStatusFailed: access denied");
+        sut.StatusText.Should().Be("ModelMgr_SttStatusFailed");
     }
 
     // Download
@@ -110,8 +110,7 @@ public sealed class SpeechModelViewModelTests
         sut.IsDownloading.Should().BeFalse();
         sut.IsInstalled.Should().BeTrue();
         sut.StatusText.Should().Be("ModelMgr_SttInstalled: 141.1 MB");
-        sut.ResultMessage.Should().Be("ModelMgr_SttQueued: 3");
-        sut.ErrorMessage.Should().BeEmpty();
+        sut.Outcome.Should().Be(Outcome.Done("ModelMgr_SttReadyTitle", "ModelMgr_SttQueued: 3"));
         sut.CanRemove.Should().BeTrue();
         _notifications.Verify(n => n.ShowSuccess("ModelMgr_SttReadyTitle", "ModelMgr_SttQueued: 3", It.IsAny<int>()), Times.Once);
     }
@@ -126,7 +125,7 @@ public sealed class SpeechModelViewModelTests
 
         await sut.DownloadCommand.ExecuteAsync(null);
 
-        sut.ResultMessage.Should().Be("ModelMgr_SttReady");
+        sut.Outcome.Should().Be(Outcome.Done("ModelMgr_SttReadyTitle", "ModelMgr_SttReady"));
         _notifications.Verify(n => n.ShowSuccess("ModelMgr_SttReadyTitle", "ModelMgr_SttReady", It.IsAny<int>()), Times.Once);
     }
 
@@ -144,12 +143,10 @@ public sealed class SpeechModelViewModelTests
         sut.IsDownloading.Should().BeFalse();
         sut.IsInstalled.Should().BeFalse();
         sut.CanDownload.Should().BeTrue();
-        sut.ResultMessage.Should().BeEmpty();
-        sut.ErrorMessage.Should().Be(
-            "ModelMgr_SttDownloadFailed: Response status code does not indicate success: 503");
+        sut.Outcome.Should().Be(Outcome.Failed("ModelMgr_SttDownloadFailed"));
         sut.StatusText.Should().Be("ModelMgr_SttNotInstalled");
         _documents.Verify(d => d.RequeueAudioAwaitingSpeechModelAsync(It.IsAny<CancellationToken>()), Times.Never);
-        _notifications.Verify(n => n.ShowError("ModelMgr_SttDownloadFailedTitle", sut.ErrorMessage, It.IsAny<int>()), Times.Once);
+        _notifications.Verify(n => n.ShowError("ModelMgr_SttDownloadFailedTitle", "ModelMgr_SttDownloadFailed", It.IsAny<int>()), Times.Once);
     }
 
     [Fact]
@@ -179,8 +176,7 @@ public sealed class SpeechModelViewModelTests
         downloadToken.IsCancellationRequested.Should().BeTrue();
         sut.IsDownloading.Should().BeFalse();
         sut.IsInstalled.Should().BeFalse();
-        sut.ResultMessage.Should().Be("ModelMgr_SttDownloadCancelled");
-        sut.ErrorMessage.Should().BeEmpty();
+        sut.Outcome.Should().Be(Outcome.Stopped("ModelMgr_SttDownloadCancelled"));
         sut.CancelDownloadCommand.CanExecute(null).Should().BeFalse();
         _documents.Verify(d => d.RequeueAudioAwaitingSpeechModelAsync(It.IsAny<CancellationToken>()), Times.Never);
         _notifications.VerifyNoOtherCalls();
@@ -224,9 +220,8 @@ public sealed class SpeechModelViewModelTests
         await sut.DownloadCommand.ExecuteAsync(null);
 
         sut.IsInstalled.Should().BeTrue();
-        sut.ResultMessage.Should().BeEmpty();
-        sut.ErrorMessage.Should().Be("ModelMgr_SttRequeueFailed: database is locked");
-        _notifications.Verify(n => n.ShowError("ModelMgr_SttReadyTitle", sut.ErrorMessage, It.IsAny<int>()), Times.Once);
+        sut.Outcome.Should().Be(Outcome.Failed("ModelMgr_SttRequeueFailed"));
+        _notifications.Verify(n => n.ShowError("ModelMgr_SttReadyTitle", "ModelMgr_SttRequeueFailed", It.IsAny<int>()), Times.Once);
     }
 
     // Remove
@@ -245,7 +240,7 @@ public sealed class SpeechModelViewModelTests
         _transcription.Verify(t => t.RemoveModelAsync(SpeechModelViewModel.ModelSize), Times.Once);
         sut.IsInstalled.Should().BeFalse();
         sut.StatusText.Should().Be("ModelMgr_SttNotInstalled");
-        sut.ResultMessage.Should().Be("ModelMgr_SttRemoved");
+        sut.Outcome.Should().Be(Outcome.Done("ModelMgr_SttRemoved", "ModelMgr_SttRemovedDetail"));
         sut.CanDownload.Should().BeTrue();
         sut.CanRemove.Should().BeFalse();
     }
@@ -262,8 +257,7 @@ public sealed class SpeechModelViewModelTests
         await sut.RemoveCommand.ExecuteAsync(null);
 
         sut.IsInstalled.Should().BeTrue();
-        sut.ResultMessage.Should().BeEmpty();
-        sut.ErrorMessage.Should().Be("ModelMgr_SttRemoveFailed: The file is in use.");
+        sut.Outcome.Should().Be(Outcome.Failed("ModelMgr_SttRemoveFailed"));
         sut.IsRemoving.Should().BeFalse();
     }
 
@@ -278,7 +272,7 @@ public sealed class SpeechModelViewModelTests
         var aiService = new Mock<IAiService>();
         aiService.SetupGet(a => a.ActiveProvider).Throws(new InvalidOperationException("not initialized"));
         var page = new ModelManagerViewModel(
-            modelManager.Object, aiService.Object, _transcription.Object, _documents.Object, _localization.Object);
+            modelManager.Object, aiService.Object, _transcription.Object, _documents.Object, _localization.Object, _notifications.Object);
 
         await page.InitializeAsync();
 

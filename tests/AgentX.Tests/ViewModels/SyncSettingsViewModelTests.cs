@@ -13,615 +13,572 @@ namespace AgentX.Tests.ViewModels;
 
 public sealed class SyncSettingsViewModelTests
 {
+    private const string Reason = "share offline";
+
     private readonly Mock<ISyncService> _syncService = new();
     private readonly Mock<ICollectionService> _collectionService = new();
     private readonly Mock<IOperationsDrillInService> _operationsDrillInService = new();
+    private readonly List<string> _calls = [];
+
+    private SyncConfiguration? _stored = Configured();
+    private SyncStatus _status = new();
+    private bool _isLoopRunning;
 
     public SyncSettingsViewModelTests()
     {
-        _syncService.SetupGet(service => service.Status).Returns(new SyncStatus());
-        _syncService.Setup(service => service.GetSyncHistoryAsync(It.IsAny<int>()))
-            .ReturnsAsync(Array.Empty<SyncLogEntity>());
-        _collectionService.Setup(service => service.GetAllCollectionsAsync())
-            .ReturnsAsync(Array.Empty<CollectionEntity>());
-    }
-
-    [Fact]
-    public async Task InitializeAsync_marks_selected_collections_from_saved_configuration()
-    {
-        _syncService.Setup(service => service.GetConfigurationAsync())
-            .ReturnsAsync(new SyncConfiguration
-            {
-                SyncFolderPath = @"C:\Sync",
-                EncryptionKey = "secret",
-                SyncScope = SyncScope.SelectedCollections,
-                SelectedCollectionIds = "2,3"
-            });
-
-        _collectionService.Setup(service => service.GetAllCollectionsAsync())
-            .ReturnsAsync(new[]
-            {
-                new CollectionEntity { Id = 1, Name = "Alpha", DocumentCount = 4 },
-                new CollectionEntity { Id = 2, Name = "Beta", DocumentCount = 2 },
-                new CollectionEntity { Id = 3, Name = "Gamma", DocumentCount = 7 }
-            });
-
-        var viewModel = new SyncSettingsViewModel(_syncService.Object, _collectionService.Object, EnglishResources.Create(), _operationsDrillInService.Object);
-
-        await viewModel.InitializeAsync();
-
-        viewModel.SyncScope.Should().Be("SelectedCollections");
-        viewModel.ShowSelectedCollectionsPicker.Should().BeTrue();
-        viewModel.AvailableCollections.Should().HaveCount(3);
-        viewModel.AvailableCollections.Single(collection => collection.Id == 2).IsSelected.Should().BeTrue();
-        viewModel.AvailableCollections.Single(collection => collection.Id == 3).IsSelected.Should().BeTrue();
-        viewModel.SelectedCollectionIds.Should().Be("2,3");
-    }
-
-    [Fact]
-    public async Task SaveConfigurationAsync_uses_checked_collections_for_selected_scope()
-    {
-        SyncConfiguration? savedConfig = null;
-
-        _syncService.Setup(service => service.GetConfigurationAsync())
-            .ReturnsAsync((SyncConfiguration?)null);
+        _syncService.SetupGet(service => service.Status).Returns(() => _status);
+        _syncService.SetupGet(service => service.IsAutoSyncRunning).Returns(() => _isLoopRunning);
+        _syncService.Setup(service => service.GetConfigurationAsync()).ReturnsAsync(() => _stored);
         _syncService.Setup(service => service.ConfigureAsync(It.IsAny<SyncConfiguration>()))
-            .Callback<SyncConfiguration>(config => savedConfig = config)
-            .Returns(Task.CompletedTask);
-
-        _collectionService.Setup(service => service.GetAllCollectionsAsync())
-            .ReturnsAsync(new[]
+            .Callback((SyncConfiguration settings) =>
             {
-                new CollectionEntity { Id = 10, Name = "Research", DocumentCount = 5, SortOrder = 1 },
-                new CollectionEntity { Id = 21, Name = "Operations", DocumentCount = 3, SortOrder = 2 }
-            });
-
-        var viewModel = new SyncSettingsViewModel(_syncService.Object, _collectionService.Object, EnglishResources.Create(), _operationsDrillInService.Object)
-        {
-            SyncFolderPath = @"C:\Sync",
-            EncryptionKey = "secret",
-            SyncScope = "SelectedCollections"
-        };
-
-        await viewModel.InitializeAsync();
-
-        viewModel.AvailableCollections[0].IsSelected = true;
-        viewModel.AvailableCollections[1].IsSelected = true;
-
-        await viewModel.SaveConfigurationCommand.ExecuteAsync(null);
-
-        savedConfig.Should().NotBeNull();
-        savedConfig!.SyncScope.Should().Be(SyncScope.SelectedCollections);
-        savedConfig.SelectedCollectionIds.Should().Be("10,21");
-        viewModel.HasError.Should().BeFalse();
-    }
-
-    [Fact]
-    public async Task SaveConfigurationAsync_requires_visible_collection_selection_for_selected_scope()
-    {
-        _syncService.Setup(service => service.GetConfigurationAsync())
-            .ReturnsAsync((SyncConfiguration?)null);
-
-        _collectionService.Setup(service => service.GetAllCollectionsAsync())
-            .ReturnsAsync(new[]
-            {
-                new CollectionEntity { Id = 10, Name = "Research", DocumentCount = 5 }
-            });
-
-        var viewModel = new SyncSettingsViewModel(_syncService.Object, _collectionService.Object, EnglishResources.Create(), _operationsDrillInService.Object)
-        {
-            SyncFolderPath = @"C:\Sync",
-            EncryptionKey = "secret",
-            SyncScope = "SelectedCollections"
-        };
-
-        await viewModel.InitializeAsync();
-        await viewModel.SaveConfigurationCommand.ExecuteAsync(null);
-
-        viewModel.HasError.Should().BeTrue();
-        viewModel.ErrorMessage.Should().Contain("Select at least one collection");
-        _syncService.Verify(service => service.ConfigureAsync(It.IsAny<SyncConfiguration>()), Times.Never);
-    }
-
-    [Fact]
-    public async Task InitializeAsync_focuses_requested_sync_history_entry()
-    {
-        _syncService.Setup(service => service.GetConfigurationAsync())
-            .ReturnsAsync(new SyncConfiguration
-            {
-                SyncFolderPath = @"C:\Sync",
-                EncryptionKey = "secret"
-            });
-        _syncService.Setup(service => service.GetSyncHistoryAsync(It.IsAny<int>()))
-            .ReturnsAsync(
-            [
-                new SyncLogEntity
-                {
-                    Id = 3,
-                    Direction = "export",
-                    ChangesApplied = 2,
-                    IsSuccess = true,
-                    SyncedAt = DateTime.UtcNow.AddMinutes(-15),
-                    DurationMs = 1200
-                },
-                new SyncLogEntity
-                {
-                    Id = 9,
-                    Direction = "import",
-                    ChangesApplied = 12,
-                    IsSuccess = true,
-                    SyncedAt = DateTime.UtcNow.AddMinutes(-5),
-                    DurationMs = 2400
-                }
-            ]);
-        _operationsDrillInService.Setup(service => service.ConsumePendingSyncRequest())
-            .Returns(new OperationsSyncDrillInRequest(9, "Opened sync history entry \"Import sync\" from Operations"));
-
-        var viewModel = new SyncSettingsViewModel(_syncService.Object, _collectionService.Object, EnglishResources.Create(), _operationsDrillInService.Object);
-
-        await viewModel.InitializeAsync();
-
-        viewModel.SyncHistory.Should().HaveCount(2);
-        viewModel.FocusedSyncLogId.Should().Be(9);
-        viewModel.HasFocusedSyncLanding.Should().BeTrue();
-        viewModel.FocusedSyncSourceLabel.Should().Contain("Import sync");
-        viewModel.SyncHistory[0].Id.Should().Be(9);
-        viewModel.SyncHistory[0].IsFocused.Should().BeTrue();
-        viewModel.StatusMessage.Should().Contain("Opened sync history entry");
-    }
-
-    [Fact]
-    public async Task DismissFocusedSyncLandingCommand_clears_banner_row_focus_and_status()
-    {
-        _syncService.Setup(service => service.GetConfigurationAsync())
-            .ReturnsAsync(new SyncConfiguration
-            {
-                SyncFolderPath = @"C:\Sync",
-                EncryptionKey = "secret"
-            });
-        _syncService.Setup(service => service.GetSyncHistoryAsync(It.IsAny<int>()))
-            .ReturnsAsync(
-            [
-                new SyncLogEntity
-                {
-                    Id = 3,
-                    Direction = "export",
-                    ChangesApplied = 2,
-                    IsSuccess = true,
-                    SyncedAt = DateTime.UtcNow.AddMinutes(-15),
-                    DurationMs = 1200
-                },
-                new SyncLogEntity
-                {
-                    Id = 9,
-                    Direction = "import",
-                    ChangesApplied = 12,
-                    IsSuccess = true,
-                    SyncedAt = DateTime.UtcNow.AddMinutes(-5),
-                    DurationMs = 2400
-                }
-            ]);
-        _operationsDrillInService.Setup(service => service.ConsumePendingSyncRequest())
-            .Returns(new OperationsSyncDrillInRequest(9, "Opened sync history entry \"Import sync\" from Operations"));
-
-        var viewModel = new SyncSettingsViewModel(_syncService.Object, _collectionService.Object, EnglishResources.Create(), _operationsDrillInService.Object);
-
-        await viewModel.InitializeAsync();
-        viewModel.DismissFocusedSyncLandingCommand.Execute(null);
-
-        viewModel.FocusedSyncLogId.Should().Be(0);
-        viewModel.HasFocusedSyncLanding.Should().BeFalse();
-        viewModel.FocusedSyncSourceLabel.Should().BeEmpty();
-        viewModel.HasStatusMessage.Should().BeFalse();
-        viewModel.StatusMessage.Should().BeEmpty();
-        viewModel.SyncHistory.Should().OnlyContain(item => !item.IsFocused);
-    }
-
-    [Fact]
-    public async Task RefreshCommand_preserves_focused_sync_landing_until_dismissed()
-    {
-        _syncService.Setup(service => service.GetConfigurationAsync())
-            .ReturnsAsync(new SyncConfiguration
-            {
-                SyncFolderPath = @"C:\Sync",
-                EncryptionKey = "secret"
-            });
-        _syncService.Setup(service => service.GetSyncHistoryAsync(It.IsAny<int>()))
-            .ReturnsAsync(
-            [
-                new SyncLogEntity
-                {
-                    Id = 3,
-                    Direction = "export",
-                    ChangesApplied = 2,
-                    IsSuccess = true,
-                    SyncedAt = DateTime.UtcNow.AddMinutes(-15),
-                    DurationMs = 1200
-                },
-                new SyncLogEntity
-                {
-                    Id = 9,
-                    Direction = "import",
-                    ChangesApplied = 12,
-                    IsSuccess = true,
-                    SyncedAt = DateTime.UtcNow.AddMinutes(-5),
-                    DurationMs = 2400
-                }
-            ]);
-        _operationsDrillInService.SetupSequence(service => service.ConsumePendingSyncRequest())
-            .Returns(new OperationsSyncDrillInRequest(9, "Opened sync history entry \"Import sync\" from Operations"))
-            .Returns((OperationsSyncDrillInRequest?)null);
-
-        var viewModel = new SyncSettingsViewModel(_syncService.Object, _collectionService.Object, EnglishResources.Create(), _operationsDrillInService.Object);
-
-        await viewModel.InitializeAsync();
-        await viewModel.RefreshCommand.ExecuteAsync(null);
-
-        viewModel.HasFocusedSyncLanding.Should().BeTrue();
-        viewModel.FocusedSyncLogId.Should().Be(9);
-        viewModel.SyncHistory[0].Id.Should().Be(9);
-        viewModel.SyncHistory[0].IsFocused.Should().BeTrue();
-        viewModel.StatusMessage.Should().Contain("Opened sync history entry");
-    }
-
-    [Fact]
-    public async Task SyncNowAsync_resolves_focused_sync_landing_after_successful_sync()
-    {
-        _syncService.Setup(service => service.GetConfigurationAsync())
-            .ReturnsAsync(new SyncConfiguration
-            {
-                SyncFolderPath = @"C:\Sync",
-                EncryptionKey = "secret"
-            });
-        _syncService.SetupSequence(service => service.GetSyncHistoryAsync(It.IsAny<int>()))
-            .ReturnsAsync(
-            [
-                new SyncLogEntity
-                {
-                    Id = 3,
-                    Direction = "export",
-                    ChangesApplied = 2,
-                    IsSuccess = true,
-                    SyncedAt = DateTime.UtcNow.AddMinutes(-15),
-                    DurationMs = 1200
-                },
-                new SyncLogEntity
-                {
-                    Id = 9,
-                    Direction = "import",
-                    ChangesApplied = 12,
-                    IsSuccess = true,
-                    SyncedAt = DateTime.UtcNow.AddMinutes(-5),
-                    DurationMs = 2400
-                }
-            ])
-            .ReturnsAsync(
-            [
-                new SyncLogEntity
-                {
-                    Id = 11,
-                    Direction = "export",
-                    ChangesApplied = 1,
-                    IsSuccess = true,
-                    SyncedAt = DateTime.UtcNow.AddMinutes(-1),
-                    DurationMs = 1800
-                },
-                new SyncLogEntity
-                {
-                    Id = 9,
-                    Direction = "import",
-                    ChangesApplied = 12,
-                    IsSuccess = true,
-                    SyncedAt = DateTime.UtcNow.AddMinutes(-5),
-                    DurationMs = 2400
-                }
-            ]);
-        _syncService.Setup(service => service.SyncNowAsync(It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new SyncRunResult { ExportedChanges = 1 });
-        _operationsDrillInService.SetupSequence(service => service.ConsumePendingSyncRequest())
-            .Returns(new OperationsSyncDrillInRequest(9, "Opened sync history entry \"Import sync\" from Operations"))
-            .Returns((OperationsSyncDrillInRequest?)null);
-
-        var viewModel = new SyncSettingsViewModel(_syncService.Object, _collectionService.Object, EnglishResources.Create(), _operationsDrillInService.Object);
-
-        await viewModel.InitializeAsync();
-        await viewModel.SyncNowCommand.ExecuteAsync(null);
-
-        _syncService.Verify(service => service.SyncNowAsync(It.IsAny<CancellationToken>()), Times.Once);
-        _syncService.Verify(service => service.StartAutoSyncAsync(It.IsAny<CancellationToken>()), Times.Never);
-        viewModel.FocusedSyncLogId.Should().Be(0);
-        viewModel.FocusedSyncSourceLabel.Should().BeEmpty();
-        viewModel.HasFocusedSyncLanding.Should().BeFalse();
-        viewModel.SyncHistory.Should().OnlyContain(item => !item.IsFocused);
-        viewModel.StatusMessage.Should().Be("Resolved the focused sync history entry by running a fresh sync pass.");
-    }
-
-    // -- Auto-sync toggle -----------------------------------------------------
-    // The Auto-Sync switch bound straight to the flag, so turning it off left the
-    // background loop running: the control reported a state it did not enforce.
-
-    [Fact]
-    public async Task TurningTheAutoSyncToggleOff_StopsTheBackgroundLoop()
-    {
-        var viewModel = CreateConfiguredViewModel();
-        viewModel.AutoSyncEnabled = true;
-
-        viewModel.AutoSyncEnabled = false;
-        await viewModel.StopAutoSyncCommand.ExecuteAsync(null);
-
-        _syncService.Verify(service => service.StopAutoSyncAsync(), Times.AtLeastOnce);
-        viewModel.AutoSyncEnabled.Should().BeFalse();
-    }
-
-    [Fact]
-    public async Task LoadingSavedConfiguration_DoesNotToggleTheBackgroundLoop()
-    {
-        _syncService.Setup(service => service.GetConfigurationAsync())
-            .ReturnsAsync(new SyncConfiguration
-            {
-                SyncFolderPath = @"C:\Sync",
-                EncryptionKey = "secret",
-                AutoSyncEnabled = true,
-                SyncIntervalMinutes = 15,
-            });
-
-        var viewModel = new SyncSettingsViewModel(
-            _syncService.Object,
-            _collectionService.Object,
-            EnglishResources.Create(),
-            _operationsDrillInService.Object);
-
-        await viewModel.InitializeAsync();
-
-        viewModel.AutoSyncEnabled.Should().BeTrue();
-        _syncService.Verify(service => service.StopAutoSyncAsync(), Times.Never);
-    }
-
-    // ---- Sync Now reports what really happened ----
-
-    [Fact]
-    public async Task SyncNowAsync_ReportsTheImportOutcome_NotJustTheExport()
-    {
-        var viewModel = CreateConfiguredViewModel();
-        await viewModel.InitializeAsync();
-        _syncService.Setup(service => service.SyncNowAsync(It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new SyncRunResult
-            {
-                ExportedChanges = 2,
-                PeerFilesFound = 1,
-                PeerFilesImported = 1,
-                ChangesApplied = 4,
-                ConflictsResolved = 1,
-            });
-
-        await viewModel.SyncNowCommand.ExecuteAsync(null);
-
-        viewModel.StatusMessage.Should().Be(
-            "Sync complete. Exported 2 changes; imported 1 peer file (4 change(s) applied, 1 older than the local copy and skipped).");
-        viewModel.HasError.Should().BeFalse();
-    }
-
-    [Fact]
-    public async Task SyncNowAsync_SurfacesFilesLeftForRetry_InsteadOfClaimingSuccess()
-    {
-        var viewModel = CreateConfiguredViewModel();
-        await viewModel.InitializeAsync();
-        var result = new SyncRunResult { PeerFilesFound = 1, PeerFilesPendingRetry = 1, ChangesFailed = 1 };
-        result.Errors.Add("agentx-sync-peer: Conversation (remote id 9) could not be saved: constraint failed");
-        _syncService.Setup(service => service.SyncNowAsync(It.IsAny<CancellationToken>())).ReturnsAsync(result);
-
-        await viewModel.SyncNowCommand.ExecuteAsync(null);
-
-        viewModel.HasError.Should().BeTrue();
-        viewModel.ErrorMessage.Should().Contain("will be retried on the next sync");
-        viewModel.ErrorMessage.Should().Contain("constraint failed");
-        viewModel.StatusMessage.Should().StartWith("Sync finished with problems.");
-    }
-
-    // ---- Auto-sync toggle persistence ----
-
-    [Fact]
-    public async Task StartAutoSync_PersistsTheToggleBeforeStartingTheLoop()
-    {
-        var viewModel = CreateConfiguredViewModel();
-        await viewModel.InitializeAsync();
-
-        var calls = new List<string>();
-        _syncService.Setup(service => service.ConfigureAsync(It.IsAny<SyncConfiguration>()))
-            .Callback((SyncConfiguration config) => calls.Add($"configure:{config.AutoSyncEnabled}"))
+                _calls.Add($"save:{settings.AutoSyncEnabled}");
+                _stored = settings;
+            })
             .Returns(Task.CompletedTask);
         _syncService.Setup(service => service.StartAutoSyncAsync(It.IsAny<CancellationToken>()))
-            .Callback(() => calls.Add("start"))
+            .Callback(() =>
+            {
+                _calls.Add("start");
+                _isLoopRunning = true;
+            })
             .Returns(Task.CompletedTask);
-        _syncService.SetupGet(service => service.IsAutoSyncRunning).Returns(true);
-
-        await viewModel.StartAutoSyncCommand.ExecuteAsync(null);
-
-        calls.Should().Equal("configure:True", "start");
-        viewModel.AutoSyncEnabled.Should().BeTrue();
-        viewModel.StatusMessage.Should().Contain("Auto-sync is on").And.Contain("15 minutes");
-    }
-
-    [Fact]
-    public async Task StartAutoSync_WhenTheLoopDidNotStart_SaysSoAndTurnsTheToggleBackOff()
-    {
-        var viewModel = CreateConfiguredViewModel();
-        await viewModel.InitializeAsync();
-        _syncService.SetupGet(service => service.IsAutoSyncRunning).Returns(false);
-
-        await viewModel.StartAutoSyncCommand.ExecuteAsync(null);
-
-        viewModel.AutoSyncEnabled.Should().BeFalse();
-        viewModel.HasError.Should().BeTrue();
-        viewModel.ErrorMessage.Should().Contain("could not be started");
-        viewModel.StatusMessage.Should().NotContain("started");
-    }
-
-    [Fact]
-    public async Task StopAutoSync_PersistsTheDisabledToggle_SoItStaysOffAfterARestart()
-    {
-        _syncService.Setup(service => service.GetConfigurationAsync())
-            .ReturnsAsync(new SyncConfiguration
+        _syncService.Setup(service => service.StopAutoSyncAsync())
+            .Callback(() =>
             {
-                SyncFolderPath = @"C:\Sync",
-                EncryptionKey = "secret",
-                AutoSyncEnabled = true,
-                SyncIntervalMinutes = 15,
-            });
-        var viewModel = new SyncSettingsViewModel(_syncService.Object, _collectionService.Object, EnglishResources.Create(), _operationsDrillInService.Object);
-        await viewModel.InitializeAsync();
-
-        await viewModel.StopAutoSyncCommand.ExecuteAsync(null);
-
-        _syncService.Verify(service => service.ConfigureAsync(It.Is<SyncConfiguration>(c => !c.AutoSyncEnabled)), Times.Once);
-        _syncService.Verify(service => service.StopAutoSyncAsync(), Times.AtLeastOnce);
-        viewModel.StatusMessage.Should().Be("Auto-sync stopped.");
+                _calls.Add("stop");
+                _isLoopRunning = false;
+            })
+            .Returns(Task.CompletedTask);
+        HistoryIs();
+        CollectionsAre();
     }
 
-    private SyncSettingsViewModel CreateConfiguredViewModel()
-    {
-        _syncService.Setup(service => service.GetConfigurationAsync())
-            .ReturnsAsync(new SyncConfiguration
-            {
-                SyncFolderPath = @"C:\Sync",
-                EncryptionKey = "secret",
-                AutoSyncEnabled = false,
-                SyncIntervalMinutes = 15,
-            });
-
-        return new SyncSettingsViewModel(
-            _syncService.Object,
-            _collectionService.Object,
-            EnglishResources.Create(),
-            _operationsDrillInService.Object);
-    }
-
-    // ---- Shown in the user's language ----
+    // ---- Opening the page ----
 
     [Fact]
-    public async Task SyncState_IsTranslated_WhileTheBadgeDotStillReadsAStatusToken()
+    public async Task Opening_shows_what_is_saved()
     {
-        // The badge dot is colored by StatusToColorConverter, which matches English status words.
-        // It used to read the displayed state, so a translated state would have lost its color.
+        CollectionsAre((1, "Alpha"), (2, "Beta"), (3, "Gamma"));
+        _stored!.SyncScope = SyncScope.SelectedCollections;
+        _stored.SelectedCollectionIds = "2,3";
+        _stored.SyncIntervalMinutes = 60;
+        _stored.AutoSyncEnabled = true;
+
+        var sut = await OpenAsync();
+
+        sut.IsReady.Should().BeTrue();
+        sut.IsConfigured.Should().BeTrue();
+        sut.SyncFolderPath.Should().Be(@"C:\Sync");
+        sut.IntervalOptions[sut.SelectedIntervalIndex].Should().Be("Every hour");
+        sut.ShowSelectedCollectionsPicker.Should().BeTrue();
+        sut.AvailableCollections.Where(collection => collection.IsSelected).Select(collection => collection.Id).Should().Equal(2, 3);
+        sut.SelectedCollectionSummary.Should().Be("Collections selected: 2");
+        sut.AutoSyncEnabled.Should().BeTrue();
+        _calls.Should().BeEmpty("showing the saved state of the switch is not switching it");
+    }
+
+    [Fact]
+    public async Task Settings_that_could_not_be_read_are_not_called_not_configured()
+    {
+        _syncService.Setup(service => service.GetConfigurationAsync()).ThrowsAsync(new IOException(Reason));
+
+        var sut = await OpenAsync();
+
+        sut.IsReady.Should().BeFalse("nothing is known about the settings");
+        sut.SyncOutcome.Should().Be(Outcome.Failed(
+            "The sync settings could not be loaded. Open this page again; the log has the reason."));
+    }
+
+    [Theory]
+    [InlineData(5, "Every 5 minutes")]
+    [InlineData(45, "Every 30 minutes")]
+    [InlineData(600, "Every 2 hours")]
+    public async Task A_stored_interval_that_is_not_offered_shows_as_the_nearest_one(int minutes, string shown)
+    {
+        _stored!.SyncIntervalMinutes = minutes;
+
+        var sut = await OpenAsync();
+
+        sut.IntervalOptions[sut.SelectedIntervalIndex].Should().Be(shown);
+    }
+
+    [Fact]
+    public async Task Edits_that_were_not_saved_are_still_there_when_the_page_is_opened_again()
+    {
+        var sut = await OpenAsync();
+        sut.SyncFolderPath = @"D:\Shared";
+
+        sut.StopFollowing();
+        await sut.InitializeAsync();
+
+        sut.SyncFolderPath.Should().Be(@"D:\Shared");
+    }
+
+    // ---- Saving ----
+
+    [Fact]
+    public async Task Save_is_offered_only_while_something_differs_from_what_is_saved()
+    {
+        CollectionsAre((1, "Alpha"));
+        var sut = await OpenAsync();
+        sut.SaveConfigurationCommand.CanExecute(null).Should().BeFalse();
+
+        sut.SelectedIntervalIndex = 0;
+        sut.SaveConfigurationCommand.CanExecute(null).Should().BeTrue();
+
+        await sut.SaveConfigurationCommand.ExecuteAsync(null);
+        sut.SaveConfigurationCommand.CanExecute(null).Should().BeFalse();
+        sut.SaveOutcome.Should().Be(Outcome.Done("Sync settings saved"));
+        _stored!.SyncIntervalMinutes.Should().Be(5);
+    }
+
+    [Fact]
+    public async Task Sync_now_is_offered_only_once_a_folder_and_a_key_are_saved()
+    {
+        _stored = null;
+        var sut = await OpenAsync();
+        sut.SyncFolderPath = @"C:\Sync";
+        sut.EncryptionKey = "secret";
+
+        sut.IsConfigured.Should().BeFalse("nothing has been saved yet");
+        sut.SyncNowCommand.CanExecute(null).Should().BeFalse();
+
+        await sut.SaveConfigurationCommand.ExecuteAsync(null);
+
+        sut.IsConfigured.Should().BeTrue();
+        sut.SyncNowCommand.CanExecute(null).Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task Saving_stores_the_ticked_collections()
+    {
+        CollectionsAre((10, "Research"), (21, "Operations"));
+        var sut = await OpenAsync();
+        sut.SelectedSyncScopeIndex = 1;
+        foreach (var collection in sut.AvailableCollections)
+        {
+            collection.IsSelected = true;
+        }
+
+        await sut.SaveConfigurationCommand.ExecuteAsync(null);
+
+        _stored!.SyncScope.Should().Be(SyncScope.SelectedCollections);
+        _stored.SelectedCollectionIds!.Split(',').Should().BeEquivalentTo("10", "21");
+    }
+
+    [Theory]
+    [InlineData("", "secret", 0, "Choose a sync folder first.")]
+    [InlineData(@"C:\Sync", " ", 0, "Enter an encryption key. It encrypts everything written to the sync folder.")]
+    [InlineData(@"C:\Sync", "secret", 1, "Select at least one collection, or set the scope to all data.")]
+    public async Task What_is_missing_is_said_and_nothing_is_saved(string folder, string key, int scope, string message)
+    {
+        _stored = null;
+        var sut = await OpenAsync();
+        sut.SelectedIntervalIndex = 0;
+        sut.SyncFolderPath = folder;
+        sut.EncryptionKey = key;
+        sut.SelectedSyncScopeIndex = scope;
+
+        await sut.SaveConfigurationCommand.ExecuteAsync(null);
+
+        sut.SaveOutcome.Should().Be(Outcome.Failed(message));
+        _calls.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task A_save_that_fails_says_so_without_the_programs_reason()
+    {
+        var sut = await OpenAsync();
+        _syncService.Setup(service => service.ConfigureAsync(It.IsAny<SyncConfiguration>())).ThrowsAsync(new IOException(Reason));
+        sut.SyncFolderPath = @"D:\Shared";
+
+        await sut.SaveConfigurationCommand.ExecuteAsync(null);
+
+        sut.SaveOutcome.Should().Be(Outcome.Failed("The sync settings were not saved. Try again; the log has the reason."));
+        sut.SaveConfigurationCommand.CanExecute(null).Should().BeTrue("the edit is still unsaved");
+    }
+
+    [Fact]
+    public async Task Saving_while_the_loop_runs_starts_it_again_with_the_new_settings()
+    {
+        _stored!.AutoSyncEnabled = true;
+        _isLoopRunning = true;
+        var sut = await OpenAsync();
+        sut.SelectedIntervalIndex = 0;
+
+        await sut.SaveConfigurationCommand.ExecuteAsync(null);
+
+        _calls.Should().Equal("save:True", "start");
+    }
+
+    // ---- The switch ----
+
+    [Fact]
+    public async Task Switching_on_is_saved_before_the_loop_starts()
+    {
+        // The loop runs only while the saved settings say so.
+        var sut = await OpenAsync();
+
+        sut.AutoSyncEnabled = true;
+        await sut.AutoSyncChange;
+
+        _calls.Should().Equal("save:True", "start");
+        sut.AutoSyncEnabled.Should().BeTrue();
+        sut.AutoSyncOutcome.Should().BeNull("the switch shows its own state");
+    }
+
+    [Fact]
+    public async Task Switching_off_is_saved_so_it_stays_off_after_a_restart()
+    {
+        _stored!.AutoSyncEnabled = true;
+        _isLoopRunning = true;
+        var sut = await OpenAsync();
+
+        sut.AutoSyncEnabled = false;
+        await sut.AutoSyncChange;
+
+        _calls.Should().Equal("save:False", "stop");
+        sut.AutoSyncOutcome.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task Switching_does_not_save_the_edits_in_the_form()
+    {
+        var sut = await OpenAsync();
+        sut.SyncFolderPath = @"D:\Not saved yet";
+
+        sut.AutoSyncEnabled = true;
+        await sut.AutoSyncChange;
+
+        _stored!.SyncFolderPath.Should().Be(@"C:\Sync");
+        sut.SaveConfigurationCommand.CanExecute(null).Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task A_loop_that_did_not_start_turns_the_switch_back_off_and_says_so()
+    {
+        _syncService.Setup(service => service.StartAutoSyncAsync(It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
+        var sut = await OpenAsync();
+
+        sut.AutoSyncEnabled = true;
+        await sut.AutoSyncChange;
+
+        sut.AutoSyncEnabled.Should().BeFalse();
+        sut.AutoSyncOutcome.Should().Be(Outcome.Failed("Automatic sync was not switched on. Try again; the log has the reason."));
+    }
+
+    [Fact]
+    public async Task A_switch_whose_state_could_not_be_saved_goes_back_to_what_the_loop_does()
+    {
+        _stored!.AutoSyncEnabled = true;
+        _isLoopRunning = true;
+        _syncService.Setup(service => service.ConfigureAsync(It.IsAny<SyncConfiguration>())).ThrowsAsync(new IOException(Reason));
+        var sut = await OpenAsync();
+
+        sut.AutoSyncEnabled = false;
+        await sut.AutoSyncChange;
+
+        sut.AutoSyncEnabled.Should().BeTrue("the loop still runs");
+        sut.AutoSyncOutcome.Should().Be(Outcome.Failed("Automatic sync was not switched off. Try again; the log has the reason."));
+    }
+
+    [Fact]
+    public async Task The_switch_needs_a_saved_folder_and_key()
+    {
+        _stored = null;
+        var sut = await OpenAsync();
+
+        sut.AutoSyncEnabled = true;
+        await sut.AutoSyncChange;
+
+        sut.AutoSyncEnabled.Should().BeFalse();
+        sut.AutoSyncOutcome!.Text.Should().Be("Save the sync folder and the key first, then switch this on.");
+        _calls.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task A_switch_moved_twice_in_a_row_ends_in_the_state_it_shows()
+    {
+        var saving = new TaskCompletionSource();
+        var sut = await OpenAsync();
+        _syncService.SetupSequence(service => service.GetConfigurationAsync())
+            .Returns(async () =>
+            {
+                await saving.Task;
+                return _stored;
+            })
+            .ReturnsAsync(() => _stored);
+
+        sut.AutoSyncEnabled = true;
+        sut.AutoSyncEnabled = false;
+        saving.SetResult();
+        await sut.AutoSyncChange;
+
+        _calls.Should().Equal("save:True", "start", "save:False", "stop");
+        _isLoopRunning.Should().BeFalse();
+    }
+
+    // ---- A pass ----
+
+    [Fact]
+    public async Task A_pass_reports_what_it_sent_and_received()
+    {
+        PassReturns(new SyncRunResult { ExportedChanges = 2, PeerFilesFound = 1, PeerFilesImported = 1, ChangesApplied = 4, ConflictsResolved = 1 });
+        var sut = await OpenAsync();
+
+        await sut.SyncNowCommand.ExecuteAsync(null);
+
+        sut.SyncOutcome.Should().Be(Outcome.Done(
+            "Sync complete", "Changes sent: 2. Changes received: 4. Skipped, because the copy here is newer: 1."));
+        _syncService.Verify(service => service.StartAutoSyncAsync(It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task A_pass_that_left_files_for_later_does_not_claim_success()
+    {
+        var result = new SyncRunResult { PeerFilesFound = 1, PeerFilesPendingRetry = 1, ChangesFailed = 1 };
+        result.Errors.Add("agentx-sync-peer: Conversation (remote id 9) could not be saved: constraint failed");
+        PassReturns(result);
+        var sut = await OpenAsync();
+
+        await sut.SyncNowCommand.ExecuteAsync(null);
+
+        sut.SyncOutcome!.Status.Should().Be("warning");
+        sut.SyncOutcome.Text.Should().Be("Sync finished with problems");
+        sut.SyncOutcome.Detail.Should()
+            .StartWith("Files with changes that could not be saved: 1. The next sync tries them again.", "the problem comes first")
+            .And.NotContain("constraint failed", "the reason is for the log, not the page");
+    }
+
+    [Fact]
+    public async Task A_pass_that_failed_says_what_to_check_in_the_users_language()
+    {
         var german = ReswLocalization.For("de");
-        _syncService.Setup(service => service.GetConfigurationAsync())
-            .ReturnsAsync(new SyncConfiguration { SyncFolderPath = @"C:\Sync", EncryptionKey = "secret" });
-        _syncService.Setup(service => service.SyncNowAsync(It.IsAny<CancellationToken>()))
-            .ThrowsAsync(new IOException("share offline"));
-        var viewModel = new SyncSettingsViewModel(_syncService.Object, _collectionService.Object, german, _operationsDrillInService.Object);
-        await viewModel.InitializeAsync();
+        _syncService.Setup(service => service.SyncNowAsync(It.IsAny<CancellationToken>())).ThrowsAsync(new IOException(Reason));
+        var sut = await OpenAsync("de");
 
-        viewModel.SyncStateTone.Should().Be("idle");
-        viewModel.SyncState.Should().Be(german.GetString("Sync_StateIdle")).And.NotBe("Idle");
+        await sut.SyncNowCommand.ExecuteAsync(null);
 
-        await viewModel.SyncNowCommand.ExecuteAsync(null);
-
-        viewModel.CurrentSyncState.Should().Be(SyncState.Error);
-        viewModel.SyncStateTone.Should().Be("error");
-        viewModel.SyncState.Should().Be(german.GetString("Sync_StateError")).And.NotBe("Error");
-        viewModel.ErrorMessage.Should().Be(german.GetString("Sync_SyncFailed", "share offline"));
+        sut.SyncOutcome.Should().Be(Outcome.Failed(german.GetString("Sync_Failed")));
+        sut.SyncOutcome!.Text.Should().NotContain(Reason);
     }
 
     [Fact]
-    public void SyncScopeDropdown_SelectsByIndex_SoTheShownLabelsCanBeTranslated()
+    public async Task A_pass_that_ran_too_long_is_reported_as_stopped()
     {
-        // The dropdown used to bind the stored value itself, so it listed "SelectedCollections".
-        var viewModel = CreateConfiguredViewModel();
+        _syncService.Setup(service => service.SyncNowAsync(It.IsAny<CancellationToken>())).ThrowsAsync(new OperationCanceledException());
+        var sut = await OpenAsync();
 
-        viewModel.SyncScopeOptions.Should().Equal("All", "Selected Collections");
-        viewModel.SelectedSyncScopeIndex.Should().Be(0);
+        await sut.SyncNowCommand.ExecuteAsync(null);
 
-        viewModel.SelectedSyncScopeIndex = 1;
+        sut.SyncOutcome!.Status.Should().Be("cancelled");
+        sut.SyncOutcome.Text.Should().StartWith("Sync was stopped after 10 minutes.");
+    }
 
-        viewModel.SyncScope.Should().Be("SelectedCollections");
-        viewModel.ShowSelectedCollectionsPicker.Should().BeTrue();
+    // ---- A pass that was not started here ----
 
-        viewModel.SyncScope = "All";
+    [Fact]
+    public Task A_background_pass_is_shown_while_it_runs_and_its_entry_when_it_ends() => OnTheUiThreadAsync(async () =>
+    {
+        var sut = await OpenAsync();
 
-        viewModel.SelectedSyncScopeIndex.Should().Be(0);
-        viewModel.ShowSelectedCollectionsPicker.Should().BeFalse();
+        await ServiceReportsAsync(SyncState.Syncing);
+        sut.IsSyncing.Should().BeTrue();
+        sut.SyncOutcome.Should().Be(Outcome.Working("Syncing"));
+
+        HistoryIs(Pass(7));
+        await ServiceReportsAsync(SyncState.Idle);
+        sut.IsSyncing.Should().BeFalse();
+        sut.SyncOutcome.Should().BeNull("the figures and the history show what it did");
+        sut.SyncHistory.Select(entry => entry.Id).Should().Equal(7);
+    });
+
+    [Fact]
+    public async Task A_background_pass_that_failed_is_shown_on_the_page()
+    {
+        _status = new SyncStatus { SyncState = SyncState.Error, ErrorMessage = Reason };
+
+        var sut = await OpenAsync();
+
+        sut.SyncOutcome!.IsFailure.Should().BeTrue();
+        sut.SyncOutcome.Text.Should().StartWith("The last sync did not finish.").And.NotContain(Reason);
     }
 
     [Fact]
-    public void IntervalOptionsAndCollectionLabels_ComeFromTheResources()
+    public Task A_page_that_was_left_no_longer_listens() => OnTheUiThreadAsync(async () =>
     {
-        var viewModel = CreateConfiguredViewModel();
+        var sut = await OpenAsync();
 
-        viewModel.IntervalOptions.Should().Equal(
-            "Every 5 minutes", "Every 15 minutes", "Every 30 minutes", "Every hour", "Every 2 hours");
-        viewModel.SelectedCollectionSummary.Should().Be("No collections selected");
-        viewModel.LastSyncAt.Should().Be("Never");
-        viewModel.SyncState.Should().Be("Idle");
+        sut.StopFollowing();
+        await ServiceReportsAsync(SyncState.Syncing);
+
+        sut.IsSyncing.Should().BeFalse();
+        _syncService.VerifyRemove(service => service.StatusChanged -= It.IsAny<Action<SyncStatus>>(), Times.Once);
+    });
+
+    [Fact]
+    public async Task Figures_come_from_the_service()
+    {
+        _status = new SyncStatus { PendingChanges = 3, LastSyncDurationMs = 1500 };
+
+        var sut = await OpenAsync();
+
+        sut.PendingChanges.Should().Be(3);
+        sut.LastSyncDuration.Should().NotBeEmpty();
+        sut.LastSyncAt.Should().Be("Never");
+    }
+
+    // ---- History ----
+
+    [Theory]
+    [InlineData("en-US", "Export", "Success", "Import", "Failed")]
+    [InlineData("de", null, null, null, null)]
+    public async Task Entries_name_their_direction_and_status_in_the_users_language(
+        string locale, string? export, string? success, string? import, string? failed)
+    {
+        var texts = ReswLocalization.For(locale);
+        HistoryIs(Pass(1, "export"), Pass(2, "import", isSuccess: false));
+
+        var sut = await OpenAsync(locale);
+
+        var sent = sut.SyncHistory.Single(row => row.Id == 1);
+        var received = sut.SyncHistory.Single(row => row.Id == 2);
+        (sent.DirectionText, sent.StatusText, sent.StatusTone).Should().Be(
+            (export ?? texts.GetString("Sync_HistoryDirectionExport"), success ?? texts.GetString("Sync_HistoryStatusSuccess"), "success"));
+        (received.DirectionText, received.StatusText, received.StatusTone).Should().Be(
+            (import ?? texts.GetString("Sync_HistoryDirectionImport"), failed ?? texts.GetString("Sync_HistoryStatusFailed"), "failed"));
     }
 
     [Fact]
-    public async Task DismissingTheFocusedEntry_KeepsAStatusThatReplacedItsLabel()
+    public async Task A_pass_that_met_conflicts_says_so_in_amber()
     {
-        // Whether the status line still shows the focus label is tracked as state, not found by
-        // comparing the displayed text with the label.
-        _syncService.Setup(service => service.GetConfigurationAsync())
-            .ReturnsAsync(new SyncConfiguration { SyncFolderPath = @"C:\Sync", EncryptionKey = "secret" });
-        _syncService.Setup(service => service.GetSyncHistoryAsync(It.IsAny<int>()))
-            .ReturnsAsync([new SyncLogEntity { Id = 9, Direction = "import", IsSuccess = true, SyncedAt = DateTime.UtcNow }]);
+        var pass = Pass(1);
+        pass.ConflictsDetected = 2;
+        HistoryIs(pass);
+
+        var row = (await OpenAsync()).SyncHistory.Single();
+
+        (row.StatusText, row.StatusTone).Should().Be(("Conflicts: 2", "warning"));
+    }
+
+    [Fact]
+    public async Task A_history_that_could_not_be_read_is_not_an_empty_one()
+    {
+        _syncService.Setup(service => service.GetSyncHistoryAsync(It.IsAny<int>())).ThrowsAsync(new IOException(Reason));
+
+        var sut = await OpenAsync();
+
+        sut.HasSyncHistory.Should().BeFalse();
+        sut.HistoryOutcome.Should().Be(Outcome.Failed(
+            "The sync history could not be loaded. Choose Refresh to try again; the log has the reason."));
+    }
+
+    [Fact]
+    public async Task The_entry_opened_from_operations_is_marked_and_comes_first_until_it_is_dismissed()
+    {
+        HistoryIs(Pass(3), Pass(9));
+        OperationsOpens(9);
+        var sut = await OpenAsync();
+
+        AssertFocusOn(sut, 9);
+        sut.FocusedSyncSourceLabel.Should().Be("Opened from Operations");
+
+        await sut.RefreshCommand.ExecuteAsync(null);
+        AssertFocusOn(sut, 9);
+
+        sut.DismissFocusedSyncLandingCommand.Execute(null);
+        sut.FocusedSyncSourceLabel.Should().BeEmpty();
+        sut.SyncHistory.Should().NotContain(item => item.IsFocused);
+    }
+
+    [Fact]
+    public async Task An_entry_that_is_no_longer_there_is_said_to_be_gone()
+    {
+        HistoryIs(Pass(3));
+        OperationsOpens(9);
+
+        var sut = await OpenAsync();
+
+        sut.HistoryOutcome!.Text.Should().Be("The sync you opened is no longer in the history.");
+        sut.FocusedSyncSourceLabel.Should().BeEmpty();
+        sut.SyncHistory.Should().ContainSingle();
+    }
+
+    [Fact]
+    public async Task A_pass_that_went_well_settles_the_entry_opened_from_operations()
+    {
+        HistoryIs(Pass(3), Pass(9));
+        OperationsOpens(9);
+        PassReturns(new SyncRunResult { ExportedChanges = 1 });
+        var sut = await OpenAsync();
+
+        await sut.SyncNowCommand.ExecuteAsync(null);
+
+        sut.FocusedSyncLogId.Should().Be(0);
+        sut.SyncHistory.Should().NotContain(item => item.IsFocused);
+    }
+
+    // ---- Arranging ----
+
+    private static SyncConfiguration Configured() => new()
+    {
+        SyncFolderPath = @"C:\Sync",
+        EncryptionKey = "secret",
+        AutoSyncEnabled = false,
+        SyncIntervalMinutes = 15,
+    };
+
+    private static SyncLogEntity Pass(long id, string direction = "import", bool isSuccess = true) => new()
+    {
+        Id = id,
+        Direction = direction,
+        IsSuccess = isSuccess,
+        ChangesApplied = 2,
+        SyncedAt = DateTime.UtcNow.AddMinutes(-id),
+        DurationMs = 1200,
+    };
+
+    private static void AssertFocusOn(SyncSettingsViewModel sut, long id)
+    {
+        sut.SyncHistory[0].Id.Should().Be(id);
+        sut.SyncHistory.Where(item => item.IsFocused).Select(item => item.Id).Should().Equal(id);
+    }
+
+    private async Task<SyncSettingsViewModel> OpenAsync(string locale = "en-US")
+    {
+        var sut = new SyncSettingsViewModel(
+            _syncService.Object, _collectionService.Object, ReswLocalization.For(locale), _operationsDrillInService.Object);
+        await sut.InitializeAsync();
+        return sut;
+    }
+
+    private void HistoryIs(params SyncLogEntity[] entries) =>
+        _syncService.Setup(service => service.GetSyncHistoryAsync(It.IsAny<int>())).ReturnsAsync(entries);
+
+    private void CollectionsAre(params (long Id, string Name)[] collections) =>
+        _collectionService.Setup(service => service.GetAllCollectionsAsync())
+            .ReturnsAsync(collections.Select(collection => new CollectionEntity { Id = collection.Id, Name = collection.Name }).ToArray());
+
+    private void PassReturns(SyncRunResult result) =>
+        _syncService.Setup(service => service.SyncNowAsync(It.IsAny<CancellationToken>())).ReturnsAsync(result);
+
+    private void OperationsOpens(long syncLogId) =>
         _operationsDrillInService.SetupSequence(service => service.ConsumePendingSyncRequest())
-            .Returns(new OperationsSyncDrillInRequest(9, "Opened sync history entry \"Import sync\" from Operations"))
+            .Returns(new OperationsSyncDrillInRequest(syncLogId, "Opened from Operations"))
             .Returns((OperationsSyncDrillInRequest?)null);
-        var viewModel = new SyncSettingsViewModel(_syncService.Object, _collectionService.Object, EnglishResources.Create(), _operationsDrillInService.Object);
-        await viewModel.InitializeAsync();
 
-        await viewModel.SaveConfigurationCommand.ExecuteAsync(null);
-        viewModel.DismissFocusedSyncLandingCommand.Execute(null);
-
-        viewModel.StatusMessage.Should().Be("Sync configuration saved successfully.");
-        viewModel.HasStatusMessage.Should().BeTrue();
-        viewModel.HasFocusedSyncLanding.Should().BeFalse();
+    private static async Task OnTheUiThreadAsync(Func<Task> test)
+    {
+        using var ui = new SingleThreadSynchronizationContext();
+        await ui.RunAsync(test);
     }
 
-    [Fact]
-    public async Task HistoryRows_NameTheirDirectionAndStatus_InTheUsersLanguage()
+    /// <summary>Reports a state as the service does, and waits until the page has heard of it.</summary>
+    private async Task ServiceReportsAsync(SyncState state)
     {
-        // The rows showed "Export" or "Import" and "Success" or "Failed" in every language.
-        var german = ReswLocalization.For("de");
-        _syncService.Setup(service => service.GetConfigurationAsync())
-            .ReturnsAsync(new SyncConfiguration { SyncFolderPath = @"C:\Sync", EncryptionKey = "secret" });
-        _syncService.Setup(service => service.GetSyncHistoryAsync(It.IsAny<int>()))
-            .ReturnsAsync(
-            [
-                new SyncLogEntity { Id = 1, Direction = "export", IsSuccess = true, SyncedAt = DateTime.UtcNow.AddMinutes(-3) },
-                new SyncLogEntity { Id = 2, Direction = "import", IsSuccess = false, SyncedAt = DateTime.UtcNow.AddMinutes(-1) }
-            ]);
-        var viewModel = new SyncSettingsViewModel(_syncService.Object, _collectionService.Object, german, _operationsDrillInService.Object);
-
-        await viewModel.InitializeAsync();
-
-        var export = viewModel.SyncHistory.Single(row => row.Id == 1);
-        var import = viewModel.SyncHistory.Single(row => row.Id == 2);
-        export.DirectionDisplay.Should().Be(german.GetString("Sync_HistoryDirectionExport"));
-        export.StatusText.Should().Be(german.GetString("Sync_HistoryStatusSuccess")).And.NotBe("Success");
-        import.DirectionDisplay.Should().Be(german.GetString("Sync_HistoryDirectionImport"));
-        import.StatusText.Should().Be(german.GetString("Sync_HistoryStatusFailed")).And.NotBe("Failed");
-        import.StatusLabel.Should().Be(german.GetString("Sync_HistoryStatusFailed").ToUpperInvariant());
-        export.Direction.Should().Be("export", "the stored direction token stays as it is");
-    }
-
-    [Fact]
-    public async Task HistoryRows_ReadTheSameEnglishAsBefore()
-    {
-        _syncService.Setup(service => service.GetConfigurationAsync())
-            .ReturnsAsync(new SyncConfiguration { SyncFolderPath = @"C:\Sync", EncryptionKey = "secret" });
-        _syncService.Setup(service => service.GetSyncHistoryAsync(It.IsAny<int>()))
-            .ReturnsAsync(
-            [
-                new SyncLogEntity { Id = 1, Direction = "export", IsSuccess = true, SyncedAt = DateTime.UtcNow.AddMinutes(-3) },
-                new SyncLogEntity { Id = 2, Direction = "import", IsSuccess = false, SyncedAt = DateTime.UtcNow.AddMinutes(-1) }
-            ]);
-        var viewModel = new SyncSettingsViewModel(_syncService.Object, _collectionService.Object, EnglishResources.Create(), _operationsDrillInService.Object);
-
-        await viewModel.InitializeAsync();
-
-        var export = viewModel.SyncHistory.Single(row => row.Id == 1);
-        var import = viewModel.SyncHistory.Single(row => row.Id == 2);
-        (export.DirectionDisplay, export.StatusText, export.StatusLabel).Should().Be(("Export", "Success", "SUCCESS"));
-        (import.DirectionDisplay, import.StatusText, import.StatusLabel).Should().Be(("Import", "Failed", "FAILED"));
+        _status = new SyncStatus { SyncState = state };
+        _syncService.Raise(service => service.StatusChanged += null, _status);
+        await Task.Yield();
     }
 }

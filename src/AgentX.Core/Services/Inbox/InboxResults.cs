@@ -94,22 +94,20 @@ public sealed record InboxAcceptResult(long ItemId, InboxAcceptOutcome Outcome, 
 
 /// <summary>
 /// Result of a batch accept. Items that fail are left in their previous status so they can
-/// be retried or rejected; <see cref="Errors"/> carries one line per failure.
+/// be retried or rejected; the log has the reason for each.
 /// </summary>
 /// <param name="Imported">Items imported into the vault.</param>
 /// <param name="AlreadyInVault">Items linked to an existing identical document.</param>
 /// <param name="AlreadyAccepted">Items that were already accepted and linked.</param>
 /// <param name="Failed">Items that could not be accepted.</param>
-/// <param name="Errors">Human-readable reason per failed item.</param>
 public sealed record InboxBatchAcceptResult(
     int Imported,
     int AlreadyInVault,
     int AlreadyAccepted,
-    int Failed,
-    IReadOnlyList<string> Errors)
+    int Failed)
 {
     /// <summary>An empty result for a batch with nothing to accept.</summary>
-    public static InboxBatchAcceptResult Empty { get; } = new(0, 0, 0, 0, Array.Empty<string>());
+    public static InboxBatchAcceptResult Empty { get; } = new(0, 0, 0, 0);
 
     /// <summary>Items that ended the batch accepted, whether imported or linked.</summary>
     public int Accepted => Imported + AlreadyInVault + AlreadyAccepted;

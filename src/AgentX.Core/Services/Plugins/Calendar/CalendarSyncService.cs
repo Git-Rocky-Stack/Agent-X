@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 using AgentX.Core.Services.Inbox;
 using AgentX.Core.Services.Plugins.Calendar.Models;
@@ -36,6 +37,18 @@ public sealed class CalendarSyncService
     };
 
     private const string DeltaTokenFileName = "calendar-delta-tokens.json";
+
+    /// <summary>
+    /// A provider's token and the range of days it was given for. The token reports what changed
+    /// since, not the events that only come into the range as the days go by, so it is used for
+    /// that same range; the first sync of a day, or after the range was set differently, reads
+    /// the calendar in full.
+    /// </summary>
+    private sealed record SyncPosition(string Token, string Range)
+    {
+        public static string RangeOf(DateTime start, DateTime end) =>
+            string.Create(CultureInfo.InvariantCulture, $"{start:yyyy-MM-dd}/{end:yyyy-MM-dd}");
+    }
 
     /// <summary>
     /// How far inside the synced date range a stored event has to start before a full read that
@@ -91,7 +104,6 @@ public sealed class CalendarSyncService
         var totalRemoved = 0;
         var totalFailed = 0;
         var deltaTokens = await LoadDeltaTokensAsync().ConfigureAwait(false);
-        var deltaTokensChanged = false;
 
         _log.Information(
             "Starting calendar sync across {ProviderCount} provider(s) with {EnabledCalendarCount} enabled calendar(s)",
@@ -125,14 +137,18 @@ public sealed class CalendarSyncService
                     cancellationToken.ThrowIfCancellationRequested();
 
                     var deltaKey = $"{provider.ProviderId}:{calendar.Id}";
-                    var existingDeltaToken = deltaTokens.GetValueOrDefault(deltaKey);
 
                     // One calendar failing (a share that was revoked, a transient server error)
                     // must not stop the remaining calendars from syncing.
                     try
                     {
-                        var start = DateTime.UtcNow.AddDays(-settings.DaysPastToSync);
-                        var end = DateTime.UtcNow.AddDays(settings.DaysFutureToSync);
+                        var now = DateTime.UtcNow;
+                        var start = now.AddDays(-settings.DaysPastToSync);
+                        var end = now.AddDays(settings.DaysFutureToSync);
+                        var range = SyncPosition.RangeOf(start, end);
+                        var existingDeltaToken = deltaTokens.GetValueOrDefault(deltaKey) is { } position && position.Range == range
+                            ? position.Token
+                            : null;
 
                         var (events, newDeltaToken) = await provider.GetEventsAsync(
                             calendar.Id, start, end,
@@ -179,7 +195,7 @@ public sealed class CalendarSyncService
                                     default: totalSkipped++; break;
                                 }
                             }
-                            catch (Exception ex) when (ex is not OperationCanceledException)
+                            catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
                             {
                                 totalFailed++;
                                 calendarFailures++;
@@ -214,8 +230,8 @@ public sealed class CalendarSyncService
                         {
                             if (!string.Equals(newDeltaToken, existingDeltaToken, StringComparison.Ordinal))
                             {
-                                deltaTokens[deltaKey] = newDeltaToken;
-                                deltaTokensChanged = true;
+                                deltaTokens[deltaKey] = new SyncPosition(newDeltaToken, range);
+                                await SaveDeltaTokensAsync(deltaTokens).ConfigureAwait(false);
                             }
                         }
                         else if (existingDeltaToken is not null)
@@ -224,14 +240,14 @@ public sealed class CalendarSyncService
                             // the stored token and read the calendar in full. Resending the
                             // rejected token every cycle would repeat that, so it is dropped.
                             deltaTokens.Remove(deltaKey);
-                            deltaTokensChanged = true;
+                            await SaveDeltaTokensAsync(deltaTokens).ConfigureAwait(false);
                         }
 
                         _log.Debug(
                             "Processed {EventCount} events from {ProviderId}/{CalendarId}",
                             events.Count, provider.ProviderId, calendar.Id);
                     }
-                    catch (Exception ex) when (ex is not OperationCanceledException)
+                    catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
                     {
                         totalFailed++;
                         _log.Error(ex,
@@ -240,7 +256,7 @@ public sealed class CalendarSyncService
                     }
                 }
             }
-            catch (Exception ex) when (ex is not OperationCanceledException)
+            catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
             {
                 totalFailed++;
                 _log.Error(ex,
@@ -248,11 +264,6 @@ public sealed class CalendarSyncService
                     provider.ProviderId);
             }
         }
-
-        // Persist the sync positions that moved (or were dropped) this cycle.
-        if (deltaTokensChanged)
-            await SaveDeltaTokensAsync(deltaTokens).ConfigureAwait(false);
-
 
         var completedAt = DateTime.UtcNow;
 
@@ -369,7 +380,7 @@ public sealed class CalendarSyncService
                         row.ExternalId, providerId, calendarId, result.Outcome);
                 }
             }
-            catch (Exception ex) when (ex is not OperationCanceledException)
+            catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
             {
                 failed++;
                 _log.Error(ex,
@@ -383,27 +394,27 @@ public sealed class CalendarSyncService
 
     // -- Private: delta token persistence ----------------------------------------
 
-    private async Task<Dictionary<string, string>> LoadDeltaTokensAsync()
+    private async Task<Dictionary<string, SyncPosition>> LoadDeltaTokensAsync()
     {
         var path = Path.Combine(_pluginDataPath, DeltaTokenFileName);
 
         if (!File.Exists(path))
-            return new Dictionary<string, string>();
+            return new Dictionary<string, SyncPosition>();
 
         try
         {
             var json = await File.ReadAllTextAsync(path).ConfigureAwait(false);
-            var tokens = JsonSerializer.Deserialize<Dictionary<string, string>>(json, DeltaTokenJsonOptions);
-            return tokens ?? new Dictionary<string, string>();
+            var tokens = JsonSerializer.Deserialize<Dictionary<string, SyncPosition>>(json, DeltaTokenJsonOptions);
+            return tokens ?? new Dictionary<string, SyncPosition>();
         }
         catch (Exception ex)
         {
             _log.Warning(ex, "Failed to load calendar delta tokens from {Path} - starting fresh", path);
-            return new Dictionary<string, string>();
+            return new Dictionary<string, SyncPosition>();
         }
     }
 
-    private async Task SaveDeltaTokensAsync(Dictionary<string, string> tokens)
+    private async Task SaveDeltaTokensAsync(Dictionary<string, SyncPosition> tokens)
     {
         var path = Path.Combine(_pluginDataPath, DeltaTokenFileName);
 

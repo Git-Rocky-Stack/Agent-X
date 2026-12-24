@@ -2,55 +2,25 @@ using AgentX.App.Helpers;
 using AgentX.App.ViewModels;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Input;
 
 namespace AgentX.App.Views;
 
-/// <summary>
-/// Workspace Profiles page: Two-panel layout with a profile list sidebar on
-/// the left (280px) and a full profile editor on the right.
-/// Users can create, edit, duplicate, set-default, and delete workspace profiles.
-/// </summary>
+/// <summary>The Workspace Profiles page: the list on the left plate, the open profile on the right.</summary>
 public sealed partial class WorkspaceProfilePage : Page
 {
-    public WorkspaceProfileViewModel ViewModel { get; }
-
     public WorkspaceProfilePage()
     {
         ViewModel = PageViewModelFactory.Create<WorkspaceProfileViewModel>();
+        ViewModel.ConfirmDestructiveActionAsync = request => ConfirmationDialog.ShowAsync(XamlRoot, request);
         InitializeComponent();
         Loaded += OnPageLoaded;
     }
 
-    /// <summary>
-    /// Initializes the ViewModel when the page finishes loading.
-    /// </summary>
-    private async void OnPageLoaded(object sender, RoutedEventArgs e)
-    {
-        await ViewModel.InitializeAsync();
-    }
+    public WorkspaceProfileViewModel ViewModel { get; }
 
-    /// <summary>
-    /// Handles click on a profile item in the sidebar list.
-    /// Selects the profile and populates the editor panel.
-    /// The ProfileDisplayItem is passed via the Border's Tag property.
-    /// </summary>
-    private void OnProfileItemClick(object sender, PointerRoutedEventArgs e)
-    {
-        if (sender is Border border && border.Tag is ProfileDisplayItem profile)
-        {
-            ViewModel.SelectProfileCommand.Execute(profile);
-        }
-    }
+    private async void OnPageLoaded(object sender, RoutedEventArgs e) => await ViewModel.InitializeAsync();
 
-    /// <summary>
-    /// Helper for the empty-state visibility: returns Visible when the profile
-    /// count is 0 and the page is not currently loading.
-    /// </summary>
-    private Visibility HasNoProfiles(int profileCount, bool isLoading)
-    {
-        return profileCount == 0 && !isLoading
-            ? Visibility.Visible
-            : Visibility.Collapsed;
-    }
+    /// <summary>Whether to say that there are no profiles: not while they are read, nor when that failed.</summary>
+    private static Visibility WhenNone(int count, bool isLoading, string error) =>
+        count == 0 && !isLoading && error.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
 }

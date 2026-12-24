@@ -219,9 +219,7 @@ public sealed class SemanticSearchServiceTests : IDisposable
         return cts.Token;
     }
 
-    // ==============================================================================
-    //  Constructor guards
-    // ==============================================================================
+    // -- Constructor guards --
 
     [Fact]
     public void Ctor_NullEmbeddingService_Throws()
@@ -273,9 +271,7 @@ public sealed class SemanticSearchServiceTests : IDisposable
         act.Should().NotThrow();
     }
 
-    // ==============================================================================
-    //  SearchAsync - guards & short-circuits
-    // ==============================================================================
+    // -- SearchAsync: guards & short-circuits --
 
     [Fact]
     public async Task SearchAsync_NullQuery_Throws()
@@ -308,15 +304,16 @@ public sealed class SemanticSearchServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task SearchAsync_EmbeddingThrowsGeneric_ReturnsEmpty()
+    public async Task SearchAsync_EmbeddingFails_Throws()
     {
         var h = NewHarness();
         h.Embed.Setup(e => e.EmbedAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
             .ThrowsAsync(new InvalidOperationException("embed boom"));
 
-        var results = await h.Service.SearchAsync(Q("hello world"));
+        // An empty list would tell the user that nothing matches, although nothing was searched.
+        var act = () => h.Service.SearchAsync(Q("hello world"));
 
-        results.Should().BeEmpty();
+        await act.Should().ThrowAsync<InvalidOperationException>().WithMessage("embed boom");
     }
 
     [Fact]
@@ -333,16 +330,16 @@ public sealed class SemanticSearchServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task SearchAsync_VectorStoreThrowsGeneric_ReturnsEmpty()
+    public async Task SearchAsync_VectorStoreFails_Throws()
     {
         var h = NewHarness();
         h.Vector.Setup(v => v.SearchAsync(
                 It.IsAny<float[]>(), It.IsAny<int>(), It.IsAny<double>(), It.IsAny<CancellationToken>()))
             .ThrowsAsync(new InvalidOperationException("vector boom"));
 
-        var results = await h.Service.SearchAsync(Q("hello world"));
+        var act = () => h.Service.SearchAsync(Q("hello world"));
 
-        results.Should().BeEmpty();
+        await act.Should().ThrowAsync<InvalidOperationException>().WithMessage("vector boom");
     }
 
     [Fact]
@@ -367,20 +364,18 @@ public sealed class SemanticSearchServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task SearchAsync_ChunkLoadThrows_ReturnsEmpty()
+    public async Task SearchAsync_ChunkLoadFails_Throws()
     {
         var h = NewHarness();
         h.SetVector(Vec(1, 0.9));
-        h.Db.Dispose(); // the chunk-load query will throw ObjectDisposedException (generic catch -> empty)
+        h.Db.Dispose();
 
-        var results = await h.Service.SearchAsync(Q("hello world"));
+        var act = () => h.Service.SearchAsync(Q("hello world"));
 
-        results.Should().BeEmpty();
+        await act.Should().ThrowAsync<ObjectDisposedException>();
     }
 
-    // ==============================================================================
-    //  SearchAsync - embedding-model version compatibility gate
-    // ==============================================================================
+    // -- SearchAsync: embedding-model version compatibility gate --
 
     [Fact]
     public async Task SearchAsync_MismatchedVersionChunk_IsExcluded()
@@ -439,9 +434,7 @@ public sealed class SemanticSearchServiceTests : IDisposable
         second.Should().ContainSingle();
     }
 
-    // ==============================================================================
-    //  SearchAsync - happy path & result mapping
-    // ==============================================================================
+    // -- SearchAsync: happy path & result mapping --
 
     [Fact]
     public async Task SearchAsync_HappyPath_MapsAllResultFields()
@@ -513,9 +506,7 @@ public sealed class SemanticSearchServiceTests : IDisposable
         results[1].ChunkId.Should().Be(mid);
     }
 
-    // ==============================================================================
-    //  SearchAsync - metadata filters
-    // ==============================================================================
+    // -- SearchAsync: metadata filters --
 
     [Fact]
     public async Task SearchAsync_CollectionFilter_ExcludesNonMembers()
@@ -550,6 +541,24 @@ public sealed class SemanticSearchServiceTests : IDisposable
         var results = await h.Service.SearchAsync(Q("term", fileType: "  PDF  "));
 
         results.Should().ContainSingle().Which.ChunkId.Should().Be(pdfChunk);
+    }
+
+    [Theory]
+    [InlineData("code", "cs")]
+    [InlineData("audio", "mp3")]
+    [InlineData("EmailMessage", "EmailMessage")]
+    public async Task SearchAsync_FileTypeFilter_FindsAFamilyBelowTheBestMatches(string filter, string fileType)
+    {
+        var h = NewHarness();
+        var other = SeedDoc(h, fileName: "a.pdf", fileType: "pdf");
+        var wanted = SeedDoc(h, fileName: "wanted", fileType: fileType);
+        var better = Enumerable.Range(0, 3).Select(i => SeedChunk(h, other, content: $"pdf {i}", chunkIndex: i)).ToList();
+        var wantedChunk = SeedChunk(h, wanted, content: "wanted", chunkIndex: 0);
+        h.SetVector([.. better.Select(id => Vec(id, 0.95)), Vec(wantedChunk, 0.5)]);
+
+        var results = await h.Service.SearchAsync(Q("term", topK: 1, fileType: filter));
+
+        results.Should().ContainSingle().Which.ChunkId.Should().Be(wantedChunk);
     }
 
     [Fact]
@@ -608,9 +617,7 @@ public sealed class SemanticSearchServiceTests : IDisposable
         results.Should().ContainSingle().Which.ChunkId.Should().Be(matchChunk);
     }
 
-    // ==============================================================================
-    //  SearchAsync - excerpt building
-    // ==============================================================================
+    // -- SearchAsync: excerpt building --
 
     [Fact]
     public async Task SearchAsync_ShortContent_ExcerptIsWhitespaceNormalizedContent()
@@ -694,9 +701,7 @@ public sealed class SemanticSearchServiceTests : IDisposable
         results.Should().ContainSingle().Which.Excerpt.Should().EndWith("...");
     }
 
-    // ==============================================================================
-    //  SearchAsync - retrieval sizing (multiplier / cap)
-    // ==============================================================================
+    // -- SearchAsync: retrieval sizing (multiplier / cap) --
 
     [Fact]
     public async Task SearchAsync_WithoutRagConfig_UsesFallbackMultiplierOfThree()
@@ -803,9 +808,7 @@ public sealed class SemanticSearchServiceTests : IDisposable
         capturedTopK.Should().Be(1);
     }
 
-    // ==============================================================================
-    //  SaveSearchHistoryAsync
-    // ==============================================================================
+    // -- SaveSearchHistoryAsync --
 
     [Theory]
     [InlineData("")]
@@ -814,66 +817,64 @@ public sealed class SemanticSearchServiceTests : IDisposable
     {
         var h = NewHarness();
 
-        await h.Service.SaveSearchHistoryAsync(text, 3);
+        await h.Service.SaveSearchHistoryAsync(new SearchHistoryEntry { QueryText = text, ResultCount = 3 });
 
         await using var read = h.Fresh();
         (await read.SearchHistory.CountAsync()).Should().Be(0);
     }
 
     [Fact]
-    public async Task SaveSearchHistory_PersistsTrimmedEntryWithAllFilterFields()
+    public async Task SaveSearchHistory_ASavedSearchComesBackWithEverythingItWasAskedWith()
     {
+        // The file type and the collection were not stored, so a saved search came back wider
+        // than it had been saved.
         var h = NewHarness();
-        var after = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
-        var before = new DateTime(2026, 12, 31, 0, 0, 0, DateTimeKind.Utc);
+        var after = new DateTime(2026, 1, 1);
+        var before = new DateTime(2026, 12, 31);
 
-        await h.Service.SaveSearchHistoryAsync(
-            "  neural nets  ", resultCount: 5,
-            minScore: 0.4, maxResults: 20, dateAfter: after, dateBefore: before, sortOrder: "relevance");
+        await h.Service.SaveSearchHistoryAsync(new SearchHistoryEntry
+        {
+            QueryText = "  neural nets  ",
+            ResultCount = 5,
+            IsSaved = true,
+            SearchType = "Hybrid",
+            CollectionId = 42,
+            FileType = "pdf",
+            MinScore = 0.4,
+            MaxResults = 20,
+            DateAfter = after,
+            DateBefore = before,
+            SortOrder = "newest"
+        });
 
-        await using var read = h.Fresh();
-        var entry = await read.SearchHistory.SingleAsync();
-        entry.Query.Should().Be("neural nets");
-        entry.SearchType.Should().Be("semantic");
+        var entry = (await h.Service.GetSavedFiltersAsync()).Should().ContainSingle().Subject;
+        entry.QueryText.Should().Be("neural nets");
         entry.ResultCount.Should().Be(5);
-        entry.IsSaved.Should().BeFalse();
+        entry.IsSaved.Should().BeTrue();
+        entry.SearchType.Should().Be("hybrid");
+        entry.CollectionId.Should().Be(42);
+        entry.FileType.Should().Be("pdf");
         entry.MinScore.Should().Be(0.4);
         entry.MaxResults.Should().Be(20);
         entry.DateAfter.Should().Be(after);
         entry.DateBefore.Should().Be(before);
-        entry.SortOrder.Should().Be("relevance");
-    }
-
-    [Theory]
-    [InlineData("keyword", "keyword")]
-    [InlineData("Hybrid", "hybrid")]
-    [InlineData(null, "semantic")]
-    public async Task SaveSearchHistory_StoresTheSearchModeItRanIn(string? searchType, string expected)
-    {
-        // Every entry was stored as "semantic", so a saved keyword or hybrid filter came
-        // back in semantic mode.
-        var h = NewHarness();
-
-        await h.Service.SaveSearchHistoryAsync("invoice 2231", 2, searchType: searchType);
-
-        await using var read = h.Fresh();
-        (await read.SearchHistory.SingleAsync()).SearchType.Should().Be(expected);
+        entry.SortOrder.Should().Be("newest");
+        entry.SearchedAt.Should().BeCloseTo(DateTime.UtcNow, TimeSpan.FromMinutes(1));
     }
 
     [Fact]
-    public async Task SaveSearchHistory_OnFailure_SwallowsAndDoesNotThrow()
+    public async Task SaveSearchHistory_OnFailure_Throws()
     {
+        // The failure was swallowed, so the page reported a search as saved that was not.
         var h = NewHarness();
-        h.Db.Dispose(); // Add / SaveChanges will throw; the method logs and returns.
+        h.Db.Dispose();
 
-        var act = () => h.Service.SaveSearchHistoryAsync("query", 1);
+        var act = () => h.Service.SaveSearchHistoryAsync(new SearchHistoryEntry { QueryText = "query" });
 
-        await act.Should().NotThrowAsync();
+        await act.Should().ThrowAsync<Exception>();
     }
 
-    // ==============================================================================
-    //  GetSearchHistoryAsync
-    // ==============================================================================
+    // -- GetSearchHistoryAsync --
 
     [Theory]
     [InlineData(0)]
@@ -904,6 +905,18 @@ public sealed class SemanticSearchServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task GetSearchHistory_LeavesTheSavedSearchesOut()
+    {
+        var h = NewHarness();
+        SeedHistory(h, query: "ran");
+        SeedHistory(h, query: "saved", isSaved: true);
+
+        var entries = await h.Service.GetSearchHistoryAsync();
+
+        entries.Select(entry => entry.QueryText).Should().Equal("ran");
+    }
+
+    [Fact]
     public async Task GetSearchHistory_HonoursLimit()
     {
         var h = NewHarness();
@@ -928,21 +941,21 @@ public sealed class SemanticSearchServiceTests : IDisposable
         entries.Should().BeEmpty();
     }
 
-    // ==============================================================================
-    //  ClearSearchHistoryAsync
-    // ==============================================================================
+    // -- ClearSearchHistoryAsync --
 
     [Fact]
-    public async Task ClearSearchHistory_DeletesAllEntries()
+    public async Task ClearSearchHistory_DeletesTheHistoryAndKeepsTheSavedSearches()
     {
+        // Clearing the history also deleted the searches the user had saved, without a word.
         var h = NewHarness();
         SeedHistory(h, query: "a");
         SeedHistory(h, query: "b");
+        SeedHistory(h, query: "kept", isSaved: true);
 
         await h.Service.ClearSearchHistoryAsync();
 
         await using var read = h.Fresh();
-        (await read.SearchHistory.CountAsync()).Should().Be(0);
+        (await read.SearchHistory.Select(entry => entry.Query).ToListAsync()).Should().Equal("kept");
     }
 
     [Fact]
@@ -956,57 +969,34 @@ public sealed class SemanticSearchServiceTests : IDisposable
         await act.Should().ThrowAsync<Exception>();
     }
 
-    // ==============================================================================
-    //  SaveSearchFilterAsync / UnsaveSearchFilterAsync
-    // ==============================================================================
+    // -- DeleteSavedFilterAsync --
 
     [Fact]
-    public async Task SaveSearchFilter_ExistingEntry_SetsIsSavedTrue()
+    public async Task DeleteSavedFilter_DeletesThatSearchOnly()
+    {
+        var h = NewHarness();
+        var id = SeedHistory(h, query: "gone", isSaved: true);
+        SeedHistory(h, query: "kept", isSaved: true);
+
+        await h.Service.DeleteSavedFilterAsync(id);
+
+        await using var read = h.Fresh();
+        (await read.SearchHistory.Select(entry => entry.Query).ToListAsync()).Should().Equal("kept");
+    }
+
+    [Fact]
+    public async Task DeleteSavedFilter_WithTheIdOfAPastSearch_DeletesNothing()
     {
         var h = NewHarness();
         var id = SeedHistory(h, isSaved: false);
 
-        await h.Service.SaveSearchFilterAsync(id);
+        await h.Service.DeleteSavedFilterAsync(id);
 
         await using var read = h.Fresh();
-        (await read.SearchHistory.FindAsync(id))!.IsSaved.Should().BeTrue();
+        (await read.SearchHistory.CountAsync()).Should().Be(1);
     }
 
-    [Fact]
-    public async Task SaveSearchFilter_MissingEntry_NoOp()
-    {
-        var h = NewHarness();
-
-        var act = () => h.Service.SaveSearchFilterAsync(123456);
-
-        await act.Should().NotThrowAsync();
-    }
-
-    [Fact]
-    public async Task UnsaveSearchFilter_ExistingEntry_SetsIsSavedFalse()
-    {
-        var h = NewHarness();
-        var id = SeedHistory(h, isSaved: true);
-
-        await h.Service.UnsaveSearchFilterAsync(id);
-
-        await using var read = h.Fresh();
-        (await read.SearchHistory.FindAsync(id))!.IsSaved.Should().BeFalse();
-    }
-
-    [Fact]
-    public async Task UnsaveSearchFilter_MissingEntry_NoOp()
-    {
-        var h = NewHarness();
-
-        var act = () => h.Service.UnsaveSearchFilterAsync(123456);
-
-        await act.Should().NotThrowAsync();
-    }
-
-    // ==============================================================================
-    //  GetSavedFiltersAsync
-    // ==============================================================================
+    // -- GetSavedFiltersAsync --
 
     [Fact]
     public async Task GetSavedFilters_ReturnsOnlySaved_NewestFirst()
@@ -1046,9 +1036,7 @@ public sealed class SemanticSearchServiceTests : IDisposable
         entries.Should().BeEmpty();
     }
 
-    // ==============================================================================
-    //  SearchAsync - cancellation propagation
-    // ==============================================================================
+    // -- SearchAsync: cancellation propagation --
 
     [Fact]
     public async Task SearchAsync_CanceledTokenDuringChunkLoad_Rethrows()

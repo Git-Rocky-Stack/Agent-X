@@ -1,4 +1,3 @@
-using System.Text.RegularExpressions;
 using AgentX.App.Helpers;
 using AgentX.Core.Services.Localization;
 using Microsoft.UI;
@@ -9,24 +8,19 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Documents;
 using Microsoft.UI.Xaml.Media;
 using Windows.UI;
+using Windows.UI.Text;
 
 namespace AgentX.App.Controls;
 
 /// <summary>
 /// A UserControl that renders a list of <see cref="MarkdownSegment"/> instances
 /// into rich visual elements: code blocks with copy buttons, headings, list items,
-/// and text with inline bold/code formatting.
+/// and text with strong, emphasized and code stretches.
 ///
-/// Designed for the Agent-X dark theme with the red accent color system.
+/// It is drawn inside a display, so every ink here is a display ink.
 /// </summary>
 public sealed partial class MarkdownMessageControl : UserControl
 {
-    // -- Inline formatting regex --------------------------------------
-    // Matches **bold** and `inline code` patterns for rich text rendering.
-    private static readonly Regex InlineFormattingRegex = new(
-        @"(\*\*(.+?)\*\*)|(`([^`]+)`)",
-        RegexOptions.Compiled);
-
     // -- Dependency Property ------------------------------------------
 
     public static readonly DependencyProperty SegmentsProperty =
@@ -47,9 +41,7 @@ public sealed partial class MarkdownMessageControl : UserControl
         InitializeComponent();
     }
 
-    // ===================================================================
-    // PROPERTY CHANGE CALLBACK
-    // ===================================================================
+    // -- Property change callback --
 
     private static void OnSegmentsChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
@@ -59,20 +51,28 @@ public sealed partial class MarkdownMessageControl : UserControl
         }
     }
 
-    // ===================================================================
-    // SEGMENT RENDERING
-    // ===================================================================
+    // -- Segment rendering --
 
+    /// <summary>The segments that stand in the panel, one element each.</summary>
+    private List<MarkdownSegment> _drawn = [];
+
+    /// <summary>
+    /// Draws the segments from the first one that changed. An answer that is being written changes
+    /// with every token, but only at its end: the blocks above stay, with what is selected in them.
+    /// </summary>
     private void RenderSegments()
     {
-        ContentPanel.Children.Clear();
-
-        var segments = Segments;
-        if (segments is null || segments.Count == 0) return;
-
-        foreach (var segment in segments)
+        var segments = Segments ?? [];
+        var kept = MarkdownParser.CountUnchanged(_drawn, segments);
+        while (ContentPanel.Children.Count > kept)
         {
-            UIElement element = segment.Type switch
+            ContentPanel.Children.RemoveAt(ContentPanel.Children.Count - 1);
+        }
+
+        var previous = kept > 0 ? segments[kept - 1] : null;
+        foreach (var segment in segments.Skip(kept))
+        {
+            FrameworkElement element = segment.Type switch
             {
                 SegmentType.CodeBlock => CreateCodeBlock(segment),
                 SegmentType.Heading => CreateHeading(segment),
@@ -80,20 +80,37 @@ public sealed partial class MarkdownMessageControl : UserControl
                 _ => CreateTextBlock(segment)
             };
 
+            element.Margin = new Thickness(element.Margin.Left, SpaceBetween(previous, segment), 0, 0);
             ContentPanel.Children.Add(element);
+            previous = segment;
         }
+
+        _drawn = segments;
     }
 
-    // ===================================================================
-    // CODE BLOCK RENDERING
-    // ===================================================================
+    /// <summary>
+    /// The space above a block. Lines of one list stand close together, a list belongs to the
+    /// paragraph before it, and a heading keeps its distance from what came before, except from
+    /// the heading it stands under.
+    /// </summary>
+    private static double SpaceBetween(MarkdownSegment? previous, MarkdownSegment current) => (previous?.Type, current.Type) switch
+    {
+        (null, _) => 0,
+        (SegmentType.Heading, SegmentType.Heading) => 12,
+        (_, SegmentType.Heading) => IsMainHeading(current) ? 28 : 20,
+        (SegmentType.ListItem, SegmentType.ListItem) => 4,
+        (SegmentType.Heading, _) or (_, SegmentType.ListItem) => 8,
+        _ => 12
+    };
+
+    // -- Code block rendering --
 
     /// <summary>
     /// Creates a complete code block element with:
     /// - A dark header bar showing the language label and a copy button
     /// - A scrollable monospace code content area
     /// </summary>
-    private static UIElement CreateCodeBlock(MarkdownSegment segment)
+    private static FrameworkElement CreateCodeBlock(MarkdownSegment segment)
     {
         var grid = new Grid();
         grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
@@ -115,7 +132,7 @@ public sealed partial class MarkdownMessageControl : UserControl
         var languageLabel = new TextBlock
         {
             Text = (segment.Language ?? "code").ToUpperInvariant(),
-            FontFamily = (FontFamily)Application.Current.Resources["FontTelemetry"],
+            FontFamily = (FontFamily)Application.Current.Resources["FontMono"],
             FontSize = 10,
             Foreground = ThemeResources.Brush("WellTextSecondaryBrush"),
             VerticalAlignment = VerticalAlignment.Center,
@@ -125,64 +142,12 @@ public sealed partial class MarkdownMessageControl : UserControl
         Grid.SetColumn(languageLabel, 0);
         headerGrid.Children.Add(languageLabel);
 
-        // Copy button with icon and label, in the user's language
-        var (copyText, copiedText) = CopyButtonTexts();
-        var copyButtonContent = new StackPanel
+        var copyButton = new CopyButton
         {
-            Orientation = Orientation.Horizontal,
-            Spacing = 4
-        };
-        copyButtonContent.Children.Add(new FontIcon
-        {
-            Glyph = "\uE8C8",
-            FontSize = 12,
-            Foreground = ThemeResources.Brush("WellTextSecondaryBrush")
-        });
-        copyButtonContent.Children.Add(new TextBlock
-        {
-            Text = copyText,
-            FontSize = 11,
-            Foreground = ThemeResources.Brush("WellTextSecondaryBrush")
-        });
-
-        var copyButton = new Button
-        {
-            Content = copyButtonContent,
-            Background = new SolidColorBrush(Colors.Transparent),
-            BorderThickness = new Thickness(0),
-            Padding = new Thickness(8, 4, 8, 4),
+            Content = App.GetService<ILocalizationService>().GetString("Chat_CodeCopy"),
+            Text = segment.Content,
+            Style = (Style)Application.Current.Resources["MessageActionButtonStyle"],
             VerticalAlignment = VerticalAlignment.Center
-        };
-
-        // The content is a panel, so the button has no name for a screen reader unless given one.
-        AutomationProperties.SetName(copyButton, copyText);
-
-        // Capture content for the closure to avoid capturing the segment reference
-        var codeContent = segment.Content;
-        copyButton.Click += async (s, e) =>
-        {
-            try
-            {
-                var dataPackage = new Windows.ApplicationModel.DataTransfer.DataPackage();
-                dataPackage.SetText(codeContent);
-                Windows.ApplicationModel.DataTransfer.Clipboard.SetContent(dataPackage);
-
-                // Provide visual feedback: briefly change the button text to say it was copied
-                if (s is Button btn && btn.Content is StackPanel sp && sp.Children.Count >= 2)
-                {
-                    if (sp.Children[1] is TextBlock tb)
-                    {
-                        var originalText = tb.Text;
-                        tb.Text = copiedText;
-                        await System.Threading.Tasks.Task.Delay(1500);
-                        tb.Text = originalText;
-                    }
-                }
-            }
-            catch
-            {
-                // Clipboard operations can fail in some edge cases; non-critical.
-            }
         };
 
         Grid.SetColumn(copyButton, 1);
@@ -205,9 +170,8 @@ public sealed partial class MarkdownMessageControl : UserControl
             VerticalScrollBarVisibility = ScrollBarVisibility.Disabled
         };
 
-        if (SyntaxHighlighter.IsSupported(segment.Language))
+        if (CodeTokenizer.IsSupported(segment.Language))
         {
-            // Syntax-highlighted code via RichTextBlock with colored Runs
             var richBlock = new RichTextBlock
             {
                 FontFamily = (FontFamily)Application.Current.Resources["FontMono"],
@@ -218,10 +182,13 @@ public sealed partial class MarkdownMessageControl : UserControl
             };
 
             var paragraph = new Paragraph();
-            var runs = SyntaxHighlighter.Highlight(segment.Content, segment.Language);
-            foreach (var run in runs)
+            foreach (var token in CodeTokenizer.Split(segment.Content, segment.Language))
             {
-                paragraph.Inlines.Add(run);
+                paragraph.Inlines.Add(new Run
+                {
+                    Text = token.Text,
+                    Foreground = ThemeResources.Brush(InkOf(token.Part))
+                });
             }
             richBlock.Blocks.Add(paragraph);
 
@@ -231,7 +198,7 @@ public sealed partial class MarkdownMessageControl : UserControl
         {
             // Fallback: plain stream text (no highlighting). StreamStyle is the
             // Typography.xaml recipe for token streams and code inside wells:
-            // Iosevka Term 13 on WellTextBrush. Only wrapping differs here.
+            // the display face at 13 on WellTextBrush. Only wrapping differs here.
             var codeText = new TextBlock
             {
                 Text = segment.Content,
@@ -246,158 +213,107 @@ public sealed partial class MarkdownMessageControl : UserControl
         Grid.SetRow(codeBorder, 1);
         grid.Children.Add(codeBorder);
 
-        grid.Margin = new Thickness(0, 4, 0, 4);
         return grid;
     }
 
     /// <summary>
-    /// The copy button's label and the feedback shown after a copy, from the app's localization
-    /// service. English when the service is not available (the designer, before startup).
+    /// Four inks for code: the language's own words are bright, values amber, notes and signs dim,
+    /// and everything else is the ordinary cyan of a display.
     /// </summary>
-    private static (string Copy, string Copied) CopyButtonTexts()
+    private static string InkOf(CodePart part) => part switch
     {
-        try
-        {
-            var localization = App.GetService<ILocalizationService>();
-            return (localization.GetString("Chat_CodeCopy"), localization.GetString("Chat_CodeCopied"));
-        }
-        catch (InvalidOperationException)
-        {
-            return ("Copy", "Copied!");
-        }
-    }
+        CodePart.Keyword => "LcdBrightBrush",
+        CodePart.String or CodePart.Number => "LcdAmberBrush",
+        CodePart.Comment or CodePart.Operator => "WellTextSecondaryBrush",
+        _ => "WellTextBrush",
+    };
 
-    // ===================================================================
-    // HEADING RENDERING
-    // ===================================================================
+    // -- Heading rendering --
 
-    private static UIElement CreateHeading(MarkdownSegment segment)
+    /// <summary>Two sizes are enough inside a reply: the headings of its parts, and those below them.</summary>
+    private static bool IsMainHeading(MarkdownSegment heading) => heading.Level <= 2;
+
+    private static FrameworkElement CreateHeading(MarkdownSegment segment)
     {
         return new TextBlock
         {
             Text = segment.Content,
-            FontSize = 16,
-            FontWeight = FontWeights.Bold,
-            Foreground = ThemeResources.Brush("TextPrimaryBrush"),
-            TextWrapping = TextWrapping.Wrap,
-            Margin = new Thickness(0, 8, 0, 4)
+            Style = (Style)Application.Current.Resources["StreamStyle"],
+            FontSize = IsMainHeading(segment) ? 18 : 15,
+            FontWeight = FontWeights.SemiBold,
+            Foreground = ThemeResources.Brush("LcdPhosphorBrush"),
+            TextWrapping = TextWrapping.Wrap
         };
     }
 
-    // ===================================================================
-    // LIST ITEM RENDERING
-    // ===================================================================
+    // -- List item rendering --
 
-    private static UIElement CreateListItem(MarkdownSegment segment)
+    private static FrameworkElement CreateListItem(MarkdownSegment segment)
     {
-        var panel = new StackPanel
+        // A grid, not a horizontal panel: the panel measured the text with unlimited width,
+        // so a long list item ran off the edge of the message instead of wrapping.
+        var row = new Grid
         {
-            Orientation = Orientation.Horizontal,
-            Spacing = 8,
-            Margin = new Thickness(8, 2, 0, 2)
+            ColumnSpacing = 8,
+            Margin = new Thickness(8 + 16 * segment.Level, 0, 0, 0),
+            ColumnDefinitions =
+            {
+                new ColumnDefinition { Width = GridLength.Auto },
+                new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) },
+            },
         };
 
-        // Bullet character with accent color
-        panel.Children.Add(new TextBlock
+        // A plain hyphen or the item's number, as the markdown source writes it
+        row.Children.Add(new TextBlock
         {
-            Text = "\u2022",
-            Foreground = ThemeResources.Brush("TextAccentBrush"),
-            FontSize = 14,
+            Text = segment.Number ?? "-",
+            Style = (Style)Application.Current.Resources["StreamStyle"],
+            Foreground = ThemeResources.Brush("WellTextSecondaryBrush"),
             VerticalAlignment = VerticalAlignment.Top,
-            Margin = new Thickness(0, 1, 0, 0)
         });
 
         // List item content with inline formatting support
-        panel.Children.Add(CreateInlineFormattedText(segment.Content));
-        return panel;
+        var content = CreateInlineFormattedText(segment.Content);
+        Grid.SetColumn((FrameworkElement)content, 1);
+        row.Children.Add(content);
+        return row;
     }
 
-    // ===================================================================
-    // PLAIN TEXT RENDERING
-    // ===================================================================
+    // -- Plain text rendering --
 
-    private static UIElement CreateTextBlock(MarkdownSegment segment)
+    private static FrameworkElement CreateTextBlock(MarkdownSegment segment)
     {
         return CreateInlineFormattedText(segment.Content);
     }
 
-    // ===================================================================
-    // INLINE FORMATTING (bold + inline code)
-    // ===================================================================
-
-    /// <summary>
-    /// Creates a TextBlock that renders inline formatting:
-    /// - **bold text** becomes a Bold inline
-    /// - `inline code` becomes a monospace Run with accent color
-    /// - All other text is rendered as normal Runs
-    /// </summary>
+    /// <summary>A line of text with its strong, emphasized and code stretches set apart.</summary>
     private static TextBlock CreateInlineFormattedText(string text)
     {
         var textBlock = new TextBlock
         {
+            Style = (Style)Application.Current.Resources["StreamStyle"],
             TextWrapping = TextWrapping.Wrap,
             IsTextSelectionEnabled = true,
-            Foreground = ThemeResources.Brush("TextPrimaryBrush"),
-            FontSize = 14,
-            LineHeight = 22
         };
 
-        var lastIndex = 0;
-        var hasInlineFormatting = false;
-
-        foreach (Match match in InlineFormattingRegex.Matches(text))
+        foreach (var (stretch, style) in InlineMarkdown.Parse(text))
         {
-            hasInlineFormatting = true;
-
-            // Add plain text before this match
-            if (match.Index > lastIndex)
+            var run = new Run { Text = stretch };
+            switch (style)
             {
-                textBlock.Inlines.Add(new Run
-                {
-                    Text = text[lastIndex..match.Index]
-                });
+                case InlineStyle.Strong:
+                    run.FontWeight = FontWeights.Bold;
+                    break;
+                case InlineStyle.Emphasis:
+                    run.FontStyle = FontStyle.Italic;
+                    break;
+                case InlineStyle.Code:
+                    // A Run has no background of its own, so the brightest ink sets it apart
+                    run.Foreground = ThemeResources.Brush("LcdHotBrush");
+                    break;
             }
 
-            if (match.Groups[2].Success)
-            {
-                // Bold text: **content**
-                var bold = new Bold();
-                bold.Inlines.Add(new Run
-                {
-                    Text = match.Groups[2].Value
-                });
-                textBlock.Inlines.Add(bold);
-            }
-            else if (match.Groups[4].Success)
-            {
-                // Inline code: `content`
-                // Note: WinUI 3 does not support Background on Run, so we use
-                // a distinct foreground color with monospace font to differentiate.
-                var codeRun = new Run
-                {
-                    Text = match.Groups[4].Value,
-                    FontFamily = (FontFamily)Application.Current.Resources["FontMono"],
-                    Foreground = ThemeResources.Brush("TextAccentBrush")
-                };
-                textBlock.Inlines.Add(codeRun);
-            }
-
-            lastIndex = match.Index + match.Length;
-        }
-
-        // Add remaining text after the last match
-        if (lastIndex < text.Length && hasInlineFormatting)
-        {
-            textBlock.Inlines.Add(new Run
-            {
-                Text = text[lastIndex..]
-            });
-        }
-
-        // If no inline formatting was found, set Text directly for simplicity
-        if (!hasInlineFormatting)
-        {
-            textBlock.Text = text;
+            textBlock.Inlines.Add(run);
         }
 
         return textBlock;

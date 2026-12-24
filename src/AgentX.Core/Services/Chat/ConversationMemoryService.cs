@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.RegularExpressions;
 using AgentX.Core.AI;
 using AgentX.Core.AI.Models;
 using AgentX.Core.Data;
@@ -15,6 +16,9 @@ namespace AgentX.Core.Services.Chat;
 /// </summary>
 public sealed class ConversationMemoryService : IConversationMemoryService
 {
+    /// <summary>What a list line starts with: "- ", "* ", "1. " or "1) ".</summary>
+    private static readonly Regex ListMarkRegex = new(@"^\s*(?:[-*\u2022]|\d+[.)])\s+", RegexOptions.Compiled);
+
     private readonly AgentXDbContext _db;
     private readonly IAiService _aiService;
     private readonly ILogger _logger;
@@ -195,10 +199,7 @@ Conversation:
 
             if (string.IsNullOrWhiteSpace(response)) return [];
 
-            return response.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-                .Where(q => q.Length > 5 && q.Length < 200)
-                .Take(3)
-                .ToList();
+            return ReadQuestions(response);
         }
         catch (Exception ex)
         {
@@ -206,6 +207,18 @@ Conversation:
             return [];
         }
     }
+
+    /// <summary>
+    /// The questions in a model's reply, without the list marks and bold a model adds although it is
+    /// asked not to. A line that asks nothing (an introduction, a statement) is not a question to offer.
+    /// </summary>
+    internal static IReadOnlyList<string> ReadQuestions(string reply) =>
+        reply.Split('\n', StringSplitOptions.RemoveEmptyEntries)
+            .Select(line => ListMarkRegex.Replace(line, string.Empty).Replace("**", string.Empty).Trim().Trim('"').Trim())
+            .Where(line => line.Length is > 5 and < 200 && line[^1] is '?' or '\uFF1F')
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .Take(3)
+            .ToList();
 
     /// <inheritdoc />
     public async Task<IReadOnlyList<MemoryEntity>> GetAllMemoriesAsync(CancellationToken ct = default)

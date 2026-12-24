@@ -2,10 +2,11 @@
   "name": "agentx-web-clipper",
   "version": "1.4.0",
   "private": true,
-  "description": "AgentX browser extension - clip web content into Smart Inbox",
+  "description": "Agent-X Web Clipper: sends web pages to the Smart Inbox of Agent-X",
   "scripts": {
-    "lint": "eslint \"src/**/*.ts\" webpack.config.js",
+    "lint": "eslint \"src/**/*.ts\" \"test/*.mjs\" webpack.config.js",
     "typecheck": "tsc --noEmit",
+    "test": "tsc --outDir test-out --module commonjs && node --test",
     "build": "webpack --mode production",
     "dev": "webpack --mode development --watch"
   },

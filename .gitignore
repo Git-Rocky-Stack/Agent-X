@@ -82,6 +82,7 @@ publish/
 ## Node.js (browser extension)
 node_modules/
 browser-extension/dist/
+browser-extension/test-out/
 
 ## Claude / Loki development tooling
 ## verify-ignore is the exception: it is the disposition record for the repository
@@ -94,5 +95,6 @@ browser-extension/dist/
 ## gstack QA tooling (run artifacts: reports, screenshots, evidence, coverage)
 .gstack/
 
-## LocaleAudit JSON report (generated when the tool runs from repo root)
+## LocaleAudit JSON reports: the tool's own name for it, and the one docs/CI.md and the workflow give it
 audit-report.json
+locale-audit-report.json

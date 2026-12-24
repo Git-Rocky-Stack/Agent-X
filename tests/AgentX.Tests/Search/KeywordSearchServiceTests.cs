@@ -1,12 +1,15 @@
 using System.Data;
 using AgentX.Core.Data;
 using AgentX.Core.Data.Entities;
+using AgentX.Core.Documents;
 using AgentX.Core.Search;
 using AgentX.Core.Search.Models;
+using AgentX.Core.Services.Settings;
 using AgentX.Tests.Helpers;
 using FluentAssertions;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore; // UseSqlite extension for the closed-connection test
+using Moq;
 using Serilog;
 using Xunit;
 
@@ -274,6 +277,25 @@ public sealed class KeywordSearchServiceTests : IDisposable
             .Should().ThrowAsync<SqliteException>();
     }
 
+    [Fact]
+    public async Task IndexDocumentChunksAsync_while_the_document_is_deleted_leaves_no_rows()
+    {
+        // Rows of a deleted document would keep serving its text in searches and answers.
+        await _service.InitializeFtsAsync();
+        var documents = new DocumentService(_db, [], Mock.Of<ISettingsService>(), _logger, keywordSearchService: _service);
+
+        for (var round = 0; round < 40; round++)
+        {
+            var doc = SeedDocument($"race{round}.txt", chunkContents: ["short lived text"]);
+
+            await Task.WhenAll(
+                Task.Run(() => _service.IndexDocumentChunksAsync(doc.Id)),
+                Task.Run(() => documents.DeleteDocumentAsync(doc.Id))).WaitAsync(TimeSpan.FromSeconds(30));
+        }
+
+        (await CountFtsRowsAsync()).Should().Be(0);
+    }
+
     // --- RemoveDocumentFromFtsAsync ----------------------------------------------
 
     [Fact]
@@ -291,7 +313,61 @@ public sealed class KeywordSearchServiceTests : IDisposable
         (await CountFtsRowsAsync(keep.Id)).Should().Be(1);
     }
 
+    [Fact]
+    public async Task Removing_a_document_does_not_read_the_text_of_the_others()
+    {
+        // The table of an installation that was created without the index.
+        await _service.InitializeFtsAsync();
+        await ExecuteRawAsync("DROP INDEX IF EXISTS idx_fts_chunks_document;");
+        await _service.InitializeFtsAsync();
+
+        var conn = _db.Database.GetDbConnection();
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = "EXPLAIN QUERY PLAN " + KeywordSearchService.DeleteDocumentRowsSql;
+        var p = cmd.CreateParameter(); p.ParameterName = "@documentId"; p.Value = "1";
+        cmd.Parameters.Add(p);
+
+        var plan = new List<string>();
+        using var reader = await cmd.ExecuteReaderAsync();
+        while (await reader.ReadAsync())
+        {
+            plan.Add(reader.GetString(3));
+        }
+
+        // Without a constraint on the rowid the plan reads "SCAN fts_chunks VIRTUAL TABLE INDEX 0:".
+        plan.Should().Contain(step => step.StartsWith("SCAN fts_chunks VIRTUAL TABLE INDEX 0:="))
+            .And.Contain(step => step.StartsWith("SEARCH fts_chunks_content USING COVERING INDEX"));
+    }
+
+    // --- SearchAsync: excerpts ----------------------------------------------------
+
+    [Fact]
+    public async Task Excerpt_shows_the_match_of_a_two_letter_Japanese_word()
+    {
+        // "keiyaku" (contract) between spaces, behind more text than an excerpt holds.
+        await _service.InitializeFtsAsync();
+        var doc = SeedDocument("ja.txt", chunkContents: new string('\u3042', 400) + " \u5951\u7D04 " + new string('\u3044', 400));
+        await _service.IndexDocumentChunksAsync(doc.Id);
+
+        var results = await _service.SearchAsync(Q("\u5951\u7D04"));
+
+        results.Should().ContainSingle().Which.Excerpt.Should().Contain("\u5951\u7D04");
+    }
+
     // --- SearchAsync: guards -----------------------------------------------------
+
+    [Fact]
+    public async Task Search_reads_rows_without_a_page_number()
+    {
+        await _service.InitializeFtsAsync();
+        await ExecuteRawAsync(
+            "INSERT INTO fts_chunks (content, document_id, chunk_id, file_name, file_path, file_type, page_number, chunk_index) " +
+            "VALUES ('quarterly figures', '7', '70', 'a.txt', 'C:\\docs\\a.txt', 'txt', NULL, '0');");
+
+        var results = await _service.SearchAsync(Q("quarterly"));
+
+        results.Should().ContainSingle().Which.PageNumber.Should().BeNull();
+    }
 
     [Fact]
     public async Task Search_null_query_throws()
@@ -483,6 +559,30 @@ public sealed class KeywordSearchServiceTests : IDisposable
 
         byType.Should().ContainSingle().Which.DocumentId.Should().Be(target.Id);
         byDate.Should().ContainSingle().Which.DocumentId.Should().Be(target.Id);
+    }
+
+    [Fact]
+    public async Task Search_for_a_family_of_file_types_finds_every_type_in_it_below_the_global_top()
+    {
+        // "code" is no stored file type: the page used to sort the family out of the best matches
+        // by itself, and showed nothing when none of those was code.
+        await _service.InitializeFtsAsync();
+        for (var i = 0; i < 20; i++)
+        {
+            var noise = SeedDocument($"n{i}.pdf", fileType: "pdf", chunkContents: new[] { "forecast forecast forecast" });
+            await _service.IndexDocumentChunksAsync(noise.Id);
+        }
+
+        var script = SeedDocument("plan.py", fileType: "py", chunkContents: new[]
+            { "A single forecast sits in this long script about many other planning matters." });
+        var program = SeedDocument("plan.cs", fileType: "cs", chunkContents: new[]
+            { "Another forecast sits in this long program about many other planning matters." });
+        await _service.IndexDocumentChunksAsync(script.Id);
+        await _service.IndexDocumentChunksAsync(program.Id);
+
+        var results = await _service.SearchAsync(Q("forecast", topK: 2, fileType: "code"));
+
+        results.Select(result => result.DocumentId).Should().BeEquivalentTo([script.Id, program.Id]);
     }
 
     [Fact]

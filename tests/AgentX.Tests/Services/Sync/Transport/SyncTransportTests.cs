@@ -28,9 +28,7 @@ public sealed class SyncTransportTests : IDisposable
         try { Directory.Delete(_tempFolder, true); } catch { }
     }
 
-    // ==========================================================================
-    //  Constructor
-    // ==========================================================================
+    // -- Constructor --
 
     [Fact]
     public void Constructor_NullLogger_Throws()
@@ -48,9 +46,7 @@ public sealed class SyncTransportTests : IDisposable
         Assert.True(ex is InvalidOperationException or ArgumentException);
     }
 
-    // ==========================================================================
-    //  WriteSyncFileAsync
-    // ==========================================================================
+    // -- WriteSyncFileAsync --
 
     [Fact]
     public async Task WriteSyncFileAsync_WritesFileToDisk()
@@ -77,9 +73,7 @@ public sealed class SyncTransportTests : IDisposable
         File.Exists(result).Should().BeTrue();
     }
 
-    // ==========================================================================
-    //  BuildSyncFileName
-    // ==========================================================================
+    // -- BuildSyncFileName --
 
     [Fact]
     public void BuildSyncFileName_ProducesCanonicalFormat()
@@ -94,90 +88,58 @@ public sealed class SyncTransportTests : IDisposable
         name.Should().Contain("20260419");
     }
 
-    // ==========================================================================
-    //  ReadPeerFilesAsync
-    // ==========================================================================
-
     [Fact]
-    public async Task ReadPeerFilesAsync_SkipsOwnFiles()
+    public async Task WriteSyncFileAsync_ThatDoesNotFinish_LeavesNothingBehind()
     {
-        var localDeviceId = "local-dev";
-        var remoteDeviceId = "remote-dev";
+        using var cts = new CancellationTokenSource();
+        await cts.CancelAsync();
 
-        // Write own file
-        await File.WriteAllBytesAsync(
-            Path.Combine(_tempFolder, $"agentx-sync-{localDeviceId}-202604191400.axs"),
-            new byte[] { 1 });
+        var act = () => _sut.WriteSyncFileAsync(_tempFolder, "dev1", DateTime.UtcNow, [1, 2, 3], cts.Token);
 
-        // Write peer file
-        await File.WriteAllBytesAsync(
-            Path.Combine(_tempFolder, $"agentx-sync-{remoteDeviceId}-202604191400.axs"),
-            new byte[] { 2, 3 });
-
-        var result = await _sut.ReadPeerFilesAsync(_tempFolder, localDeviceId, CancellationToken.None);
-
-        result.Should().HaveCount(1);
-        result[0].Data.Should().Equal(new byte[] { 2, 3 });
+        await act.Should().ThrowAsync<OperationCanceledException>();
+        Directory.EnumerateFileSystemEntries(_tempFolder).Should().BeEmpty();
     }
 
-    [Fact]
-    public async Task ReadPeerFilesAsync_ReturnsEmpty_WhenFolderMissing()
-    {
-        var result = await _sut.ReadPeerFilesAsync(
-            Path.Combine(_tempFolder, "nonexistent"), "dev1", CancellationToken.None);
-
-        result.Should().BeEmpty();
-    }
+    // -- ListPeerFiles, ReadSyncFileAsync --
 
     [Fact]
-    public async Task ReadPeerFilesAsync_ReturnsEmpty_WhenNoFiles()
+    public async Task ListPeerFiles_NamesThePackagesOfTheOthers_OldestFirst()
     {
-        var result = await _sut.ReadPeerFilesAsync(_tempFolder, "dev1", CancellationToken.None);
-
-        result.Should().BeEmpty();
-    }
-
-    [Fact]
-    public async Task ReadPeerFilesAsync_ReturnsAllPeerFiles_Ordered()
-    {
-        for (int i = 0; i < 3; i++)
+        foreach (var name in new[]
+                 {
+                     "agentx-sync-local-202604191400.axs",
+                     "agentx-sync-remoteA-202604191500.axs",
+                     "agentx-sync-remoteB-202604191400.axs",
+                     "agentx-sync-remoteB-202604191600.axs.tmp",
+                     "agentx-sync-remoteB-202604191300.axs.imported",
+                     "notes.txt"
+                 })
         {
-            await File.WriteAllBytesAsync(
-                Path.Combine(_tempFolder, $"agentx-sync-remote{i:d2}-202604191{i:d2}00.axs"),
-                new byte[] { (byte)i });
+            await File.WriteAllBytesAsync(Path.Combine(_tempFolder, name), [1]);
         }
 
-        var result = await _sut.ReadPeerFilesAsync(_tempFolder, "local-dev", CancellationToken.None);
-
-        result.Should().HaveCount(3);
-    }
-
-    // ==========================================================================
-    //  MarkFileImportedAsync
-    // ==========================================================================
-
-    [Fact]
-    public async Task MarkFileImportedAsync_RenamesToImported()
-    {
-        var filePath = Path.Combine(_tempFolder, "agentx-sync-remote-202604191400.axs");
-        await File.WriteAllBytesAsync(filePath, new byte[] { 1 });
-
-        await _sut.MarkFileImportedAsync(filePath);
-
-        File.Exists(filePath).Should().BeFalse();
-        File.Exists(filePath + ".imported").Should().BeTrue();
+        _sut.ListPeerFiles(_tempFolder, "local").Should().Equal(
+            "agentx-sync-remoteB-202604191400.axs", "agentx-sync-remoteA-202604191500.axs");
     }
 
     [Fact]
-    public async Task MarkFileImportedAsync_EmptyPath_Throws()
+    public void ListPeerFiles_WithoutTheFolder_IsEmpty()
     {
-        await Assert.ThrowsAsync<ArgumentException>(
-            () => _sut.MarkFileImportedAsync(""));
+        _sut.ListPeerFiles(Path.Combine(_tempFolder, "nonexistent"), "dev1").Should().BeEmpty();
     }
 
-    // ==========================================================================
-    //  EnsureFolderExists
-    // ==========================================================================
+    [Fact]
+    public async Task ReadSyncFileAsync_ReturnsWhatWasWritten()
+    {
+        var path = await _sut.WriteSyncFileAsync(_tempFolder, "remote", DateTime.UtcNow, [2, 3], CancellationToken.None);
+
+        var data = await _sut.ReadSyncFileAsync(_tempFolder, Path.GetFileName(path), CancellationToken.None);
+
+        data.Should().Equal(2, 3);
+        File.Exists(path).Should().BeTrue("the other computers have to read it too");
+    }
+
+    // -- EnsureFolderExists --
 
     [Fact]
     public void EnsureFolderExists_CreatesDirectory()

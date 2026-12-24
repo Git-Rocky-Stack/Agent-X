@@ -9,73 +9,97 @@ using Xunit;
 namespace AgentX.Tests.Services.Chat;
 
 /// <summary>
-/// The chat context inspector's story, chips and explanations are built in Core, and were
-/// English in every language. Core words them through FormatHelper.LocalizedText, which the app
-/// sets at startup; without it the English is exactly what it was. Setting it changes shared
-/// state, so these run in the collection that runs on its own.
+/// The chat context inspector's story and explanations are built in Core. Core words them through
+/// FormatHelper.LocalizedText, which the app sets at startup; without it they are in English.
+/// Setting it changes shared state, so these run in the collection that runs on its own.
 /// </summary>
 [Collection(nameof(FormatHelperLocalizedTextCollection))]
 public sealed class ChatContextInspectionWordingTests
 {
     [Fact]
-    public void Without_the_apps_resources_the_wording_is_the_english_it_always_was()
+    public void The_story_names_only_what_came_from_outside_the_conversation()
     {
-        var limited = ChatContextInspectionSnapshot.CreateLimited(7, "question", "provider_disconnected");
-        limited.ContextStoryText.Should().Be(
-            "This response used a limited-visibility path, so only partial chat context details are available.");
-        limited.ContextStorySourceChips.Select(chip => chip.Label).Should().Equal("Limited Visibility");
-        limited.AssemblyExplanation.Should().Be(
-            "Agent-X generated a response without the full context assembly pipeline.");
-        limited.RecallExplanation.Should().Be("Durable recall details are unavailable for this response path.");
+        ChatContextInspectionSnapshot.CreateLimited(7, "question", "provider_disconnected").ContextStoryText
+            .Should().BeEmpty("the context plate says what was not recorded");
 
         var stale = StaleSnapshotWithRecallAndOverflow();
         stale.ContextStoryText.Should().Be(
-            "Using a stale durable summary with 2 newer messages still outside it, " +
-            "2 recalled messages from other conversations, and compressed overflow context.");
-        stale.ContextStorySourceChips.Select(chip => chip.Label)
-            .Should().Equal("Stale Summary", "2 Recall Matches", "Compressed Overflow");
-
-        (stale with { Summary = stale.Summary! with { PendingMessageCount = 1 }, RecallMatches = [Recall(1)] })
-            .ContextStoryText.Should().Be(
-                "Using a stale durable summary with 1 newer message still outside it, " +
-                "1 recalled message from another conversation, and compressed overflow context.");
-
-        ChatService.BuildAssemblyExplanation(new ContextAssemblyDiagnostics { OverflowMessageCount = 2 })
-            .Should().Be("Agent-X selected a bounded subset of the thread and evaluated overflow context against the remaining budget.");
-        ChatService.BuildCompressionExplanation(new ContextAssemblyDiagnostics { CompressionSkipReason = "some_new_reason" })
-            .Should().Be("No overflow summary was added (some new reason).");
-        ChatService.BuildRecallExplanation(new ContextAssemblyDiagnostics { AddedDurableRecall = true, RecalledMessageCount = 3 })
-            .Should().Be("Agent-X added 3 recalled messages from other conversations as supporting context.");
-        ChatService.BuildRecallExplanation(new ContextAssemblyDiagnostics { DurableRecallSkipReason = "no_recall_matches" })
-            .Should().Be("Durable recall found no relevant cross-conversation matches for this response.");
+            "Used the conversation summary. Newer messages not in it: 2. " +
+            "Messages from other conversations: 2. Older messages were shortened to fit.");
+        (stale with { Summary = stale.Summary! with { PendingMessageCount = 0 }, RecallMatches = [] }).ContextStoryText
+            .Should().Be("Used the conversation summary, which is out of date. Older messages were shortened to fit.");
+        (stale with { Summary = null, RecallMatches = [], Diagnostics = new() }).ContextStoryText
+            .Should().BeEmpty("an answer from its own conversation is nothing to report");
+        (stale with { Diagnostics = new ContextAssemblyDiagnostics { UsedLexicalFallback = true } }).ContextStoryText
+            .Should().Be("Picked messages from this conversation by matching words. Messages from other conversations: 2.");
+        (stale with { Diagnostics = new ContextAssemblyDiagnostics { UsedLegacyFallback = true } }).ContextStoryText
+            .Should().Be("Used the newest messages that fit.");
     }
 
     [Fact]
-    public void With_the_apps_resources_the_story_chips_and_explanations_are_in_the_users_language()
+    public void An_unknown_reason_is_never_shown_as_its_code()
+    {
+        ChatService.BuildCompressionExplanation(new ContextAssemblyDiagnostics { CompressionSkipReason = "some_new_reason" })
+            .Should().BeEmpty();
+        ChatService.BuildRecallExplanation(new ContextAssemblyDiagnostics { DurableRecallSkipReason = "some_new_reason" })
+            .Should().Be("Other conversations were not searched.");
+    }
+
+    [Fact]
+    public void The_english_in_the_code_is_the_english_in_the_resources()
+    {
+        var inCode = AllTexts();
+        inCode.Should().OnlyContain(text => text.Length > 0);
+
+        In("en-US", AllTexts).Should().Equal(inCode);
+    }
+
+    [Theory]
+    [InlineData("de", "Verwendet wurde die Zusammenfassung der Unterhaltung. Neuere Nachrichten, die darin fehlen: 2. " +
+                      "Nachrichten aus anderen Unterhaltungen: 2. Ältere Nachrichten wurden gekürzt, damit sie Platz finden.")]
+    [InlineData("fr", "Le résumé de la conversation a été utilisé. Messages plus récents absents du résumé : 2. " +
+                      "Messages d'autres conversations : 2. Les messages plus anciens ont été raccourcis pour tenir.")]
+    public void The_story_is_in_the_users_language(string locale, string expected)
+    {
+        In(locale, () => StaleSnapshotWithRecallAndOverflow().ContextStoryText).Should().Be(expected);
+        In(locale, AllTexts).Should().NotIntersectWith(AllTexts());
+    }
+
+    /// <summary>Every text Core can word for the inspector, one for each case it tells apart.</summary>
+    private static IReadOnlyList<string> AllTexts()
+    {
+        var limited = ChatContextInspectionSnapshot.CreateLimited(7, "question", "provider_disconnected");
+        var stale = StaleSnapshotWithRecallAndOverflow();
+        return
+        [
+            limited.AssemblyExplanation,
+            limited.RecallExplanation,
+            stale.ContextStoryText,
+            (stale with { Summary = stale.Summary! with { PendingMessageCount = 0 } }).ContextStoryText,
+            (stale with { Summary = stale.Summary! with { IsStale = false } }).ContextStoryText,
+            (stale with { Summary = null }).ContextStoryText,
+            (stale with { Diagnostics = new ContextAssemblyDiagnostics { UsedLexicalFallback = true } }).ContextStoryText,
+            (stale with { Diagnostics = new ContextAssemblyDiagnostics { UsedLegacyFallback = true } }).ContextStoryText,
+            ChatService.BuildAssemblyExplanation(new ContextAssemblyDiagnostics { UsedLegacyFallback = true }),
+            ChatService.BuildAssemblyExplanation(new ContextAssemblyDiagnostics { UsedLexicalFallback = true }),
+            ChatService.BuildAssemblyExplanation(new ContextAssemblyDiagnostics { OverflowMessageCount = 2 }),
+            ChatService.BuildAssemblyExplanation(new ContextAssemblyDiagnostics()),
+            ChatService.BuildCompressionExplanation(new ContextAssemblyDiagnostics { AddedOverflowSummary = true }),
+            .. new[] { "compression_error", "summary_exceeded_unused_budget" }.Select(reason =>
+                ChatService.BuildCompressionExplanation(new ContextAssemblyDiagnostics { CompressionSkipReason = reason })),
+            ChatService.BuildRecallExplanation(new ContextAssemblyDiagnostics { AddedDurableRecall = true, RecalledMessageCount = 3 }),
+            .. new[] { "no_recall_matches", "duplicate_to_selected_context", "recall_budget_exceeded", "recall_error" }.Select(reason =>
+                ChatService.BuildRecallExplanation(new ContextAssemblyDiagnostics { DurableRecallSkipReason = reason })),
+        ];
+    }
+
+    private static T In<T>(string locale, Func<T> read)
     {
         var previous = FormatHelper.LocalizedText;
-        FormatHelper.LocalizedText = ReswLocalization.For("de").GetString;
+        FormatHelper.LocalizedText = ReswLocalization.For(locale).GetString;
         try
         {
-            var limited = ChatContextInspectionSnapshot.CreateLimited(7, "question", "provider_disconnected");
-            limited.ContextStoryText.Should().Be(
-                "Diese Antwort wurde über einen Weg mit eingeschränkter Einsicht erzeugt, " +
-                "daher sind nur Teile der Chat-Kontextdetails verfügbar.");
-            limited.ContextStorySourceChips.Select(chip => chip.Label).Should().Equal("Eingeschränkte Einsicht");
-            limited.AssemblyExplanation.Should().Be(
-                "Agent-X hat eine Antwort ohne die vollständige Pipeline zur Kontextzusammenstellung erzeugt.");
-
-            var stale = StaleSnapshotWithRecallAndOverflow();
-            stale.ContextStoryText.Should().Be(
-                "Grundlage: eine veraltete dauerhafte Zusammenfassung (2 neuere Nachrichten noch nicht eingearbeitet), " +
-                "2 abgerufene Nachrichten aus anderen Unterhaltungen und komprimierter Überlaufkontext.");
-            stale.ContextStorySourceChips.Select(chip => chip.Label)
-                .Should().Equal("Veraltete Zusammenfassung", "2 Recall-Treffer", "Komprimierter Überlauf");
-
-            ChatService.BuildRecallExplanation(new ContextAssemblyDiagnostics { AddedDurableRecall = true, RecalledMessageCount = 3 })
-                .Should().Be("Agent-X hat 3 abgerufene Nachrichten aus anderen Unterhaltungen als unterstützenden Kontext hinzugefügt.");
-            ChatService.BuildCompressionExplanation(new ContextAssemblyDiagnostics { CompressionSkipReason = "some_new_reason" })
-                .Should().Be("Es wurde keine Überlaufzusammenfassung hinzugefügt (some new reason).");
+            return read();
         }
         finally
         {

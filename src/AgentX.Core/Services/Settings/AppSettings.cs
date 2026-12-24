@@ -1,4 +1,5 @@
 using AgentX.Core.AI.Providers;
+using AgentX.Core.Helpers;
 using AgentX.Core.Services.Backup.Models;
 using AgentX.Core.Services.Search;
 
@@ -9,8 +10,8 @@ public class AppSettings
     // Onboarding
     public bool OnboardingCompleted { get; set; } = false;
 
-    // Appearance - ElementTheme name ("Dark" Night Ops / "Light" Day Shift /
-    // "Default" follows Windows). SettingsService.Get/SetValueAsync resolve
+    // Appearance - ElementTheme name ("Dark", "Light", or "Default",
+    // which follows Windows). SettingsService.Get/SetValueAsync resolve
     // keys by AppSettings property name, so ThemeService must use "Theme".
     public string Theme { get; set; } = "Dark";
 
@@ -98,9 +99,7 @@ public class AppSettings
     public BackupScheduleConfig BackupSchedule { get; set; } = new();
 
     // Storage
-    public string StoragePath { get; set; } = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "AgentX");
+    public string StoragePath { get; set; } = PathHelper.AppDataRoot;
 }
 
 /// <summary>
@@ -127,7 +126,7 @@ public class OAuthSettings
 }
 
 /// <summary>
-/// Google OAuth2 settings, entered under OAuth App Credentials on the Calendar and Email
+/// Google OAuth2 settings, entered under Credentials on the Calendar and Email
 /// connector pages. The client is a Desktop app OAuth client from the Google Cloud Console
 /// (APIs &amp; Services &gt; Credentials); its secret is stored DPAPI-encrypted.
 /// </summary>
@@ -139,7 +138,7 @@ public class GoogleOAuthSettings
 }
 
 /// <summary>
-/// Microsoft (Azure AD / Entra ID) OAuth2 settings, entered under OAuth App Credentials on the
+/// Microsoft (Azure AD / Entra ID) OAuth2 settings, entered under Credentials on the
 /// Calendar and Email connector pages. The app registration is a public client (mobile and
 /// desktop applications), so <see cref="ClientSecret"/> stays empty; a secret entered here by
 /// hand for a confidential registration is sent, and is dropped when the page changes the

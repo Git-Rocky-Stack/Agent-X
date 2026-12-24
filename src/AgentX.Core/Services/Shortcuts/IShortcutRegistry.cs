@@ -25,7 +25,4 @@ public interface IShortcutRegistry
     /// Pass <c>null</c> for pre-navigation / global-only lookup.
     /// </param>
     ShortcutDescriptor? FindByPrimaryKey(KeyChord key, string? activeScopeName);
-
-    /// <summary>Event fired on any registration change - palette VM refreshes from this.</summary>
-    event EventHandler? Changed;
 }

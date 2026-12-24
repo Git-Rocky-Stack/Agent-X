@@ -1,5 +1,6 @@
 using System.Data;
 using AgentX.Core.Data.Entities;
+using AgentX.Core.Helpers;
 using AgentX.Core.Services.TemporalIdentity.Models;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
@@ -50,24 +51,16 @@ public class AgentXDbContext : DbContext
     public DbSet<BeliefConflictEntity> BeliefConflicts => Set<BeliefConflictEntity>();
     public DbSet<VoiceProfileEntity> VoiceProfiles => Set<VoiceProfileEntity>();
 
-    private readonly string _dbPath;
     private readonly IEncryptedConnectionFactory? _connectionFactory;
 
+    /// <summary>Opens the user's own database; see <see cref="OnConfiguring"/>.</summary>
     public AgentXDbContext()
     {
-        var localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-        var appDataDir = Path.Combine(localAppData, "AgentX");
-        Directory.CreateDirectory(appDataDir);
-        _dbPath = Path.Combine(appDataDir, "agentx.db");
     }
 
     public AgentXDbContext(DbContextOptions<AgentXDbContext> options)
         : base(options)
     {
-        var localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-        var appDataDir = Path.Combine(localAppData, "AgentX");
-        Directory.CreateDirectory(appDataDir);
-        _dbPath = Path.Combine(appDataDir, "agentx.db");
     }
 
     /// <summary>
@@ -81,11 +74,23 @@ public class AgentXDbContext : DbContext
         _connectionFactory = connectionFactory ?? throw new ArgumentNullException(nameof(connectionFactory));
     }
 
+    /// <summary>
+    /// Does EF's setup of the context now instead of on first use. That setup throws when a second
+    /// thread uses the context meanwhile, so a context that several threads receive has it behind it.
+    /// </summary>
+    public AgentXDbContext PrepareForSharing()
+    {
+        _ = this.GetService<IConcurrencyDetector>();
+        return this;
+    }
+
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {
         if (!optionsBuilder.IsConfigured)
         {
-            optionsBuilder.UseSqlite($"Data Source={_dbPath}");
+            // Asked for only here: it creates the profile folder, which a context over another database
+            // has no business doing.
+            optionsBuilder.UseSqlite($"Data Source={PathHelper.GetDatabasePath()}");
         }
 
         // One context instance is shared by the UI and by background work (App.xaml.cs), so

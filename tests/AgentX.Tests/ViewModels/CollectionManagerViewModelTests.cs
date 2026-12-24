@@ -19,68 +19,45 @@ public sealed class CollectionManagerViewModelTests
     private readonly Mock<ILocalizationService> _localization = KeyEchoingLocalization();
 
     // -- Rename ---------------------------------------------------------------
-    // Rename logged "rename requested" and returned without calling the service, so a
-    // collection could never actually be renamed.
 
-    [Fact]
-    public void BeginRenameCollectionCommand_OpensTheEditorOnTheChosenCollection()
+    [Theory]
+    [InlineData(" Research ", "Research")]
+    [InlineData("Reserach", null)]
+    [InlineData("   ", null)]
+    [InlineData(null, null)]
+    public async Task RenameCollectionCommand_StoresANewNameAndNothingElse(string? answer, string? stored)
     {
         var viewModel = CreateViewModel();
         var item = new CollectionDisplayItem { Id = 4, Name = "Reserach", Description = "typo" };
+        string? offered = null;
+        viewModel.AskForNameAsync = name =>
+        {
+            offered = name;
+            return Task.FromResult(answer);
+        };
 
-        viewModel.BeginRenameCollectionCommand.Execute(item);
+        await viewModel.RenameCollectionCommand.ExecuteAsync(item);
 
-        viewModel.IsRenaming.Should().BeTrue();
-        viewModel.RenameTarget.Should().BeSameAs(item);
-        viewModel.RenameName.Should().Be("Reserach");
-    }
-
-    [Fact]
-    public async Task RenameCollectionCommand_PersistsTheNewNameAndUpdatesTheList()
-    {
-        var viewModel = CreateViewModel();
-        var item = new CollectionDisplayItem { Id = 4, Name = "Reserach", Description = "typo" };
-        viewModel.Collections.Add(item);
-        viewModel.BeginRenameCollectionCommand.Execute(item);
-        viewModel.RenameName = "Research";
-
-        await viewModel.RenameCollectionCommand.ExecuteAsync(null);
-
+        offered.Should().Be("Reserach");
+        item.Name.Should().Be(stored ?? "Reserach");
         _collectionService.Verify(
-            service => service.UpdateCollectionAsync(4, "Research", (string?)"typo"),
-            Times.Once);
-        item.Name.Should().Be("Research");
-        viewModel.IsRenaming.Should().BeFalse();
+            service => service.UpdateCollectionAsync(4, stored!, (string?)"typo"), Times.Exactly(stored is null ? 0 : 1));
+        _collectionService.VerifyNoOtherCalls();
     }
 
     [Fact]
-    public async Task RenameCollectionCommand_WithABlankName_DoesNotTouchTheService()
+    public async Task RenameCollectionCommand_WhenTheServiceFails_KeepsTheNameAndSaysSo()
     {
+        _collectionService.Setup(service => service.UpdateCollectionAsync(4, "Research", It.IsAny<string?>()!))
+            .ThrowsAsync(new InvalidOperationException("disk"));
         var viewModel = CreateViewModel();
-        var item = new CollectionDisplayItem { Id = 4, Name = "Research" };
-        viewModel.BeginRenameCollectionCommand.Execute(item);
-        viewModel.RenameName = "   ";
+        var item = new CollectionDisplayItem { Id = 4, Name = "Reserach" };
+        viewModel.AskForNameAsync = _ => Task.FromResult<string?>("Research");
 
-        await viewModel.RenameCollectionCommand.ExecuteAsync(null);
+        await viewModel.RenameCollectionCommand.ExecuteAsync(item);
 
-        _collectionService.Verify(
-            service => service.UpdateCollectionAsync(
-                It.IsAny<long>(), It.IsAny<string>(), It.IsAny<string?>()!),
-            Times.Never);
-        item.Name.Should().Be("Research");
-    }
-
-    [Fact]
-    public void CancelRenameCommand_ClosesTheEditorWithoutRenaming()
-    {
-        var viewModel = CreateViewModel();
-        var item = new CollectionDisplayItem { Id = 4, Name = "Research" };
-        viewModel.BeginRenameCollectionCommand.Execute(item);
-
-        viewModel.CancelRenameCommand.Execute(null);
-
-        viewModel.IsRenaming.Should().BeFalse();
-        viewModel.RenameTarget.Should().BeNull();
+        item.Name.Should().Be("Reserach");
+        viewModel.ListOutcome.Should().Be(Outcome.Failed("[CollMgr_RenameFailed]"));
     }
 
     // -- Multi-select ---------------------------------------------------------
@@ -137,8 +114,7 @@ public sealed class CollectionManagerViewModelTests
     [Fact]
     public async Task BulkDeleteCollectionsCommand_DeletesEverySelectedCollection()
     {
-        _collectionService.Setup(service => service.GetAllCollectionsAsync())
-            .ReturnsAsync(Array.Empty<CollectionEntity>());
+        _collectionService.Setup(service => service.GetRootCollectionsAsync()).ReturnsAsync([]);
         _collectionService.Setup(service => service.GetCollectionCountAsync()).ReturnsAsync(0);
 
         var viewModel = CreateViewModel();
@@ -297,98 +273,62 @@ public sealed class CollectionManagerViewModelTests
         viewModel.IsMultiSelectMode.Should().BeTrue();
     }
 
-    // --- Move into... ---
-    // The service could nest collections (MoveCollectionAsync) but nothing in the page called
-    // it, so every collection stayed where it was created: at the top level.
+    // -- Move -----------------------------------------------------------------
 
     [Fact]
-    public void BeginMoveCollectionCommand_ForATopLevelCollection_OffersTheOtherTopLevelCollections()
+    public async Task MoveCollectionCommand_ForATopLevelCollection_OffersTheOtherTopLevelCollections()
     {
-        var viewModel = CreateViewModel();
-        var research = new CollectionDisplayItem { Id = 1, Name = "Research" };
-        viewModel.Collections.Add(research);
-        viewModel.Collections.Add(new CollectionDisplayItem { Id = 2, Name = "Finance" });
-        viewModel.Collections.Add(new CollectionDisplayItem { Id = 3, Name = "Travel" });
+        var viewModel = CreateViewModelWith(Collection(1, "Research"), Collection(2, "Finance"), Collection(3, "Travel"));
 
-        viewModel.BeginMoveCollectionCommand.Execute(research);
-
-        viewModel.IsMoving.Should().BeTrue();
-        viewModel.MoveTarget.Should().BeSameAs(research);
-        viewModel.MoveDestinations.Should().Equal(
+        (await DestinationsOfferedAsync(viewModel, viewModel.Collections[0])).Should().Equal(
             new CollectionMoveDestination(2, "Finance"),
             new CollectionMoveDestination(3, "Travel"));
-        viewModel.SelectedMoveDestination.Should().Be(new CollectionMoveDestination(2, "Finance"));
-        viewModel.HasMoveDestinations.Should().BeTrue();
-        viewModel.MoveCollectionCommand.CanExecute(null).Should().BeTrue();
     }
 
     [Fact]
-    public void BeginMoveCollectionCommand_ForASubCollection_OffersTheTopLevelAndTheOtherParents()
+    public async Task MoveCollectionCommand_ForASubCollection_OffersTheTopLevelAndTheOtherParents()
     {
-        var viewModel = CreateViewModel();
-        var parent = new CollectionDisplayItem { Id = 1, Name = "Research" };
-        var child = new CollectionDisplayItem { Id = 4, Name = "Papers", ParentCollectionId = 1 };
-        parent.Children.Add(child);
-        viewModel.Collections.Add(parent);
-        viewModel.Collections.Add(new CollectionDisplayItem { Id = 2, Name = "Finance" });
+        var viewModel = CreateViewModelWith(Collection(1, "Research", Collection(4, "Papers")), Collection(2, "Finance"));
 
-        viewModel.BeginMoveCollectionCommand.Execute(child);
-
-        viewModel.MoveDestinations.Should().Equal(
+        (await DestinationsOfferedAsync(viewModel, viewModel.Collections[0].Children[0])).Should().Equal(
             new CollectionMoveDestination(null, "[CollMgr_MoveToTopLevel]"),
             new CollectionMoveDestination(2, "Finance"));
     }
 
     [Fact]
-    public void BeginMoveCollectionCommand_ForACollectionWithSubCollections_OffersNowhere()
+    public async Task MoveCollectionCommand_ForACollectionWithSubCollections_OffersNowhere()
     {
         // The list shows two levels: its sub-collections would sink to a third one.
-        var viewModel = CreateViewModel();
-        var parent = new CollectionDisplayItem { Id = 1, Name = "Research" };
-        parent.Children.Add(new CollectionDisplayItem { Id = 4, Name = "Papers", ParentCollectionId = 1 });
-        viewModel.Collections.Add(parent);
-        viewModel.Collections.Add(new CollectionDisplayItem { Id = 2, Name = "Finance" });
+        var viewModel = CreateViewModelWith(Collection(1, "Research", Collection(4, "Papers")), Collection(2, "Finance"));
 
-        viewModel.BeginMoveCollectionCommand.Execute(parent);
-
-        viewModel.IsMoving.Should().BeTrue();
-        viewModel.MoveDestinations.Should().BeEmpty();
-        viewModel.HasMoveDestinations.Should().BeFalse();
-        viewModel.MoveCollectionCommand.CanExecute(null).Should().BeFalse();
+        (await DestinationsOfferedAsync(viewModel, viewModel.Collections[0])).Should().BeEmpty();
     }
 
     [Fact]
     public async Task MoveCollectionCommand_NestsATopLevelCollectionUnderAnother()
     {
-        var viewModel = CreateViewModel();
-        var research = new CollectionDisplayItem { Id = 1, Name = "Research" };
-        var finance = new CollectionDisplayItem { Id = 2, Name = "Finance" };
-        viewModel.Collections.Add(research);
-        viewModel.Collections.Add(finance);
-        viewModel.BeginMoveCollectionCommand.Execute(research);
-        viewModel.SelectedMoveDestination = viewModel.MoveDestinations.Single(d => d.ParentId == 2);
+        var research = Collection(1, "Research");
+        var finance = Collection(2, "Finance");
+        var viewModel = CreateViewModelWith(research, finance);
+        viewModel.AskForDestinationAsync = ChooseFirst;
 
-        await viewModel.MoveCollectionCommand.ExecuteAsync(null);
+        await viewModel.MoveCollectionCommand.ExecuteAsync(research);
 
         _collectionService.Verify(service => service.MoveCollectionAsync(1, 2), Times.Once);
         viewModel.Collections.Should().Equal(finance);
         finance.Children.Should().Equal(research);
         research.ParentCollectionId.Should().Be(2);
-        viewModel.IsMoving.Should().BeFalse();
-        viewModel.MoveDestinations.Should().BeEmpty();
     }
 
     [Fact]
     public async Task MoveCollectionCommand_MovesASubCollectionToTheTopLevel()
     {
-        var viewModel = CreateViewModel();
-        var parent = new CollectionDisplayItem { Id = 1, Name = "Research" };
-        var child = new CollectionDisplayItem { Id = 4, Name = "Papers", ParentCollectionId = 1 };
-        parent.Children.Add(child);
-        viewModel.Collections.Add(parent);
-        viewModel.BeginMoveCollectionCommand.Execute(child);
+        var child = Collection(4, "Papers");
+        var parent = Collection(1, "Research", child);
+        var viewModel = CreateViewModelWith(parent);
+        viewModel.AskForDestinationAsync = ChooseFirst;
 
-        await viewModel.MoveCollectionCommand.ExecuteAsync(null);
+        await viewModel.MoveCollectionCommand.ExecuteAsync(child);
 
         _collectionService.Verify(service => service.MoveCollectionAsync(4, null), Times.Once);
         parent.Children.Should().BeEmpty();
@@ -397,43 +337,76 @@ public sealed class CollectionManagerViewModelTests
     }
 
     [Fact]
-    public async Task MoveCollectionCommand_WhenTheServiceFails_LeavesTheListAndSaysWhy()
+    public async Task MoveCollectionCommand_WhenTheServiceFails_LeavesTheListAndSaysSo()
     {
         _collectionService.Setup(service => service.MoveCollectionAsync(1, 2))
             .ThrowsAsync(new InvalidOperationException("Target parent collection 2 not found."));
-        var viewModel = CreateViewModel();
-        var research = new CollectionDisplayItem { Id = 1, Name = "Research" };
-        var finance = new CollectionDisplayItem { Id = 2, Name = "Finance" };
-        viewModel.Collections.Add(research);
-        viewModel.Collections.Add(finance);
-        viewModel.BeginMoveCollectionCommand.Execute(research);
+        var research = Collection(1, "Research");
+        var finance = Collection(2, "Finance");
+        var viewModel = CreateViewModelWith(research, finance);
+        viewModel.AskForDestinationAsync = ChooseFirst;
 
-        await viewModel.MoveCollectionCommand.ExecuteAsync(null);
+        await viewModel.MoveCollectionCommand.ExecuteAsync(research);
 
         viewModel.Collections.Should().Equal(research, finance);
         finance.Children.Should().BeEmpty();
         research.ParentCollectionId.Should().BeNull();
-        viewModel.HasError.Should().BeTrue();
-        viewModel.ErrorMessage.Should().Be("[CollMgr_MoveFailed] Target parent collection 2 not found.");
-        viewModel.IsMoving.Should().BeFalse();
+        research.Outcome.Should().Be(Outcome.Failed("[CollMgr_MoveFailed]"));
     }
 
     [Fact]
-    public void CancelMoveCommand_ClosesTheEditorWithoutMoving()
+    public async Task MoveCollectionCommand_WhenTheUserCancels_MovesNothing()
     {
-        var viewModel = CreateViewModel();
-        var research = new CollectionDisplayItem { Id = 1, Name = "Research" };
-        viewModel.Collections.Add(research);
-        viewModel.Collections.Add(new CollectionDisplayItem { Id = 2, Name = "Finance" });
-        viewModel.BeginMoveCollectionCommand.Execute(research);
+        var research = Collection(1, "Research");
+        var viewModel = CreateViewModelWith(research, Collection(2, "Finance"));
+        viewModel.AskForDestinationAsync = _ => Task.FromResult<CollectionMoveDestination?>(null);
 
-        viewModel.CancelMoveCommand.Execute(null);
+        await viewModel.MoveCollectionCommand.ExecuteAsync(research);
 
-        viewModel.IsMoving.Should().BeFalse();
-        viewModel.MoveTarget.Should().BeNull();
-        viewModel.MoveDestinations.Should().BeEmpty();
         _collectionService.Verify(
             service => service.MoveCollectionAsync(It.IsAny<long>(), It.IsAny<long?>()), Times.Never);
+    }
+
+    private static CollectionDisplayItem Collection(long id, string name, params CollectionDisplayItem[] children)
+    {
+        var collection = new CollectionDisplayItem { Id = id, Name = name };
+        foreach (var child in children)
+        {
+            child.ParentCollectionId = id;
+            collection.Children.Add(child);
+        }
+
+        return collection;
+    }
+
+    private CollectionManagerViewModel CreateViewModelWith(params CollectionDisplayItem[] collections)
+    {
+        var viewModel = CreateViewModel();
+        foreach (var collection in collections)
+        {
+            viewModel.Collections.Add(collection);
+        }
+
+        return viewModel;
+    }
+
+    private static Task<CollectionMoveDestination?> ChooseFirst(CollectionMoveRequest request) =>
+        Task.FromResult<CollectionMoveDestination?>(request.Destinations[0]);
+
+    private static async Task<IReadOnlyList<CollectionMoveDestination>> DestinationsOfferedAsync(
+        CollectionManagerViewModel viewModel, CollectionDisplayItem collection)
+    {
+        CollectionMoveRequest? asked = null;
+        viewModel.AskForDestinationAsync = request =>
+        {
+            asked = request;
+            return Task.FromResult<CollectionMoveDestination?>(null);
+        };
+
+        await viewModel.MoveCollectionCommand.ExecuteAsync(collection);
+
+        asked!.Name.Should().Be(collection.Name);
+        return asked.Destinations;
     }
 
     [Fact]
@@ -482,10 +455,7 @@ public sealed class CollectionManagerViewModelTests
 
         _collectionService.Verify(s => s.AddDocumentToCollectionAsync(5, 3), Times.Once);
         _collectionService.Verify(s => s.AddDocumentToCollectionAsync(7, 3), Times.Once);
-        viewModel.LastAddOutcome.Should().NotBeNull();
-        viewModel.LastAddOutcome!.Added.Should().Be(2);
-        viewModel.LastAddOutcome.AlreadyInCollection.Should().Be(0);
-        viewModel.LastAddOutcome.Failures.Should().BeEmpty();
+        viewModel.SelectedCollection!.Outcome.Should().Be(Outcome.Done("[CollMgr_DocumentsAdded] 2"));
     }
 
     [Fact]
@@ -501,69 +471,76 @@ public sealed class CollectionManagerViewModelTests
 
         await viewModel.AddFilesToCollectionCommand.ExecuteAsync(new[] { @"C:\docs\copy.pdf" });
 
-        viewModel.LastAddOutcome!.Added.Should().Be(0);
-        viewModel.LastAddOutcome.AlreadyInCollection.Should().Be(1);
-        viewModel.LastAddOutcome.Failures.Should().BeEmpty();
+        viewModel.SelectedCollection!.Outcome.Should().Be(Outcome.Done("[CollMgr_AlreadyThereCount] 1"));
     }
 
     [Fact]
-    public async Task AddFilesToCollectionCommand_CountsImportAndLinkFailuresAndShowsTheFirstReason()
+    public async Task AddFilesToCollectionCommand_NamesEveryFileThatDidNotArriveAndWhy()
     {
         var report = new DocumentImportReport();
         report.Imported.Add(Document(5, @"C:\docs\new.md"));
         report.Imported.Add(Document(6, @"C:\docs\gone.md"));
-        report.Failed.Add(new DocumentImportFailure(@"C:\docs\notes.zzz", "No processor found for file type '.zzz'."));
+        report.Failed.Add(new DocumentImportFailure(@"C:\docs\notes.zzz", DocumentImportProblem.UnsupportedType));
         _documentService.Setup(s => s.ImportFilesWithReportAsync(
                 It.IsAny<IReadOnlyList<string>>(), null, false, null, It.IsAny<CancellationToken>()))
             .ReturnsAsync(report);
         _collectionService.Setup(s => s.AddDocumentToCollectionAsync(5, 3)).ReturnsAsync(true);
         _collectionService.Setup(s => s.AddDocumentToCollectionAsync(6, 3))
             .ThrowsAsync(new InvalidOperationException("Document 6 not found."));
-        var localization = new Mock<ILocalizationService>();
-        localization.Setup(l => l.GetString(It.IsAny<string>())).Returns((string key) => $"[{key}]");
-        localization.Setup(l => l.GetString("CollMgr_AddDocumentsCounts", It.IsAny<object[]>()))
-            .Returns((string _, object[] args) => $"added {args[0]}, already {args[1]}, failed {args[2]}.");
-        localization.Setup(l => l.GetString("CollMgr_AddDocumentsFirstFailure", It.IsAny<object[]>()))
-            .Returns((string _, object[] args) => $"{args[0]} {args[1]}: {args[2]}");
-        var notifications = new Mock<INotificationService>();
-        var viewModel = await CreateViewModelWithSelectedCollectionAsync(3, localization.Object, notifications.Object);
+        var viewModel = await CreateViewModelWithSelectedCollectionAsync(3, ReswLocalization.For());
 
         await viewModel.AddFilesToCollectionCommand.ExecuteAsync(
             new[] { @"C:\docs\new.md", @"C:\docs\gone.md", @"C:\docs\notes.zzz" });
 
-        viewModel.LastAddOutcome!.Added.Should().Be(1);
-        viewModel.LastAddOutcome.AlreadyInCollection.Should().Be(0);
-        viewModel.LastAddOutcome.Failures.Select(f => f.FilePath)
-            .Should().Equal(@"C:\docs\notes.zzz", @"C:\docs\gone.md");
-        notifications.Verify(n => n.ShowError(
-            "[CollMgr_AddDocumentsIncomplete]",
-            It.Is<string>(message => message.StartsWith("added 1, already 0, failed 2.")
-                                     && message.Contains("No processor found")),
-            It.IsAny<int>()), Times.Once);
-        notifications.Verify(n => n.ShowSuccess(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>()), Times.Never);
+        viewModel.SelectedCollection!.Outcome.Should().Be(Outcome.Partly(
+            "Documents added: 1",
+            "Not added: 2\n" +
+            "notes.zzz: Agent-X cannot read this type of file.\n" +
+            "gone.md: It is in the Knowledge Vault but was not added here; the log has the reason."));
     }
 
     [Fact]
-    public async Task AddFilesToCollectionCommand_ReportsACleanRunAsASuccess()
+    public async Task AddFilesToCollectionCommand_KeepsItsResultWithItsCollection()
     {
+        // The user may open another collection, or reload the list, while files are imported.
         var report = new DocumentImportReport();
         report.Imported.Add(Document(5, @"C:\docs\new.md"));
+        var import = new TaskCompletionSource<DocumentImportReport>();
         _documentService.Setup(s => s.ImportFilesWithReportAsync(
                 It.IsAny<IReadOnlyList<string>>(), null, false, null, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(report);
+            .Returns(import.Task);
         _collectionService.Setup(s => s.AddDocumentToCollectionAsync(5, 3)).ReturnsAsync(true);
-        var localization = new Mock<ILocalizationService>();
-        localization.Setup(l => l.GetString(It.IsAny<string>())).Returns((string key) => $"[{key}]");
-        localization.Setup(l => l.GetString("CollMgr_AddDocumentsCounts", It.IsAny<object[]>()))
-            .Returns((string _, object[] args) => $"added {args[0]}, already {args[1]}, failed {args[2]}.");
-        var notifications = new Mock<INotificationService>();
-        var viewModel = await CreateViewModelWithSelectedCollectionAsync(3, localization.Object, notifications.Object);
+        _collectionService.Setup(s => s.GetRootCollectionsAsync()).ReturnsAsync(
+            [new CollectionEntity { Id = 3, Name = "Research" }, new CollectionEntity { Id = 4, Name = "Finance" }]);
+        _collectionService.Setup(s => s.GetDocumentsInCollectionAsync(4)).ReturnsAsync([]);
+        var viewModel = await CreateViewModelWithSelectedCollectionAsync(3);
 
-        await viewModel.AddFilesToCollectionCommand.ExecuteAsync(new[] { @"C:\docs\new.md" });
+        var adding = viewModel.AddFilesToCollectionCommand.ExecuteAsync(new[] { @"C:\docs\new.md" });
+        viewModel.SelectedCollection!.Outcome!.IsWorking.Should().BeTrue();
+        await viewModel.InitializeAsync();
+        viewModel.SelectedCollection!.Outcome!.IsWorking.Should().BeTrue("the import is still going on");
+        await viewModel.SelectCollectionCommand.ExecuteAsync(viewModel.Collections[1]);
+        import.SetResult(report);
+        await adding;
 
-        notifications.Verify(n => n.ShowSuccess(
-            "[CollMgr_AddDocumentsDone]", "added 1, already 0, failed 0.", It.IsAny<int>()), Times.Once);
-        notifications.Verify(n => n.ShowError(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>()), Times.Never);
+        viewModel.Collections[1].Outcome.Should().BeNull();
+        viewModel.Collections[0].Outcome.Should().Be(Outcome.Done("[CollMgr_DocumentsAdded] 1"));
+        viewModel.Collections[0].DocumentCount.Should().Be(1);
+    }
+
+    [Fact]
+    public async Task OpeningAnotherCollection_ForgetsAResultThatHasBeenSeen()
+    {
+        _collectionService.Setup(s => s.GetDocumentsInCollectionAsync(It.IsAny<long>())).ReturnsAsync([]);
+        var research = Collection(1, "Research");
+        var finance = Collection(2, "Finance");
+        var viewModel = CreateViewModelWith(research, finance);
+        await viewModel.SelectCollectionCommand.ExecuteAsync(research);
+        research.Outcome = Outcome.Done("Documents added: 1");
+
+        await viewModel.SelectCollectionCommand.ExecuteAsync(finance);
+
+        research.Outcome.Should().BeNull();
     }
 
     [Fact]
@@ -603,25 +580,8 @@ public sealed class CollectionManagerViewModelTests
 
         await viewModel.CreateCollectionCommand.ExecuteAsync(null);
 
-        viewModel.HasError.Should().BeTrue();
-        viewModel.ErrorMessage.Should().Be("Impossible de créer la collection : disk full");
-    }
-
-    [Fact]
-    public async Task CreateCollectionCommand_ShowsTheNewCollectionsDateInTheUsersOrder()
-    {
-        var created = new DateTime(2026, 9, 27, 10, 0, 0, DateTimeKind.Utc);
-        _collectionService.Setup(service => service.CreateCollectionAsync("Research", null, null))
-            .ReturnsAsync(new CollectionEntity { Id = 9, Name = "Research", CreatedAt = created, UpdatedAt = created });
-        var viewModel = CreateViewModel(ReswLocalization.For("ja"));
-        viewModel.NewCollectionName = "Research";
-
-        await viewModel.CreateCollectionCommand.ExecuteAsync(null);
-
-        var item = viewModel.Collections.Should().ContainSingle().Subject;
-        item.CreatedAtFormatted.Should().Be("2026年9月27日");
-        item.UpdatedAtFormatted.Should().Be(FormatHelper.TimeAgoWithMonths(created));
-        item.UpdatedAtFormatted.Should().NotBe("Just now");
+        viewModel.ListOutcome.Should().Be(
+            Outcome.Failed("La collection n'a pas été créée. Réessayez ; le journal en donne la raison."));
     }
 
     [Fact]
@@ -629,20 +589,89 @@ public sealed class CollectionManagerViewModelTests
     {
         var path = Path.Combine("docs", "notes.zzz");
         var report = new DocumentImportReport();
-        report.Failed.Add(new DocumentImportFailure(path, "unsupported"));
+        report.Failed.Add(new DocumentImportFailure(path, DocumentImportProblem.UnsupportedType));
         _documentService.Setup(s => s.ImportFilesWithReportAsync(
                 It.IsAny<IReadOnlyList<string>>(), null, false, null, It.IsAny<CancellationToken>()))
             .ReturnsAsync(report);
-        var notifications = new Mock<INotificationService>();
-        var viewModel = await CreateViewModelWithSelectedCollectionAsync(
-            3, ReswLocalization.For("zh-CN"), notifications.Object);
+        var viewModel = await CreateViewModelWithSelectedCollectionAsync(3, ReswLocalization.For("zh-CN"));
 
         await viewModel.AddFilesToCollectionCommand.ExecuteAsync(new[] { path });
 
-        notifications.Verify(n => n.ShowError(
-            "部分文档未能添加",
-            "已添加：0 个。已在此合集中：0 个。失败：1 个。notes.zzz：unsupported",
-            It.IsAny<int>()), Times.Once);
+        viewModel.SelectedCollection!.Outcome.Should().Be(Outcome.Failed("notes.zzz：Agent-X 无法读取此类文件。"));
+    }
+
+    // -- Lists that could not be read --
+    // A failed read emptied the list and was only logged: the page then looked like one without
+    // collections, or claimed that the open collection had no documents.
+
+    [Fact]
+    public async Task InitializeAsync_WhenTheListCannotBeRead_KeepsTheRowsAndSaysSo()
+    {
+        _collectionService.Setup(s => s.GetRootCollectionsAsync()).ThrowsAsync(new InvalidOperationException("locked"));
+        var viewModel = CreateViewModelWith(Collection(1, "Research"));
+
+        await viewModel.InitializeAsync();
+
+        viewModel.Collections.Should().ContainSingle();
+        viewModel.ListOutcome.Should().Be(Outcome.Failed("[CollMgr_LoadFailed]"));
+        viewModel.HasNoCollections.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task InitializeAsync_WithoutCollections_SaysThatThereAreNone()
+    {
+        _collectionService.Setup(s => s.GetRootCollectionsAsync()).ReturnsAsync([]);
+        var viewModel = CreateViewModel();
+        viewModel.HasNoCollections.Should().BeFalse("nobody has looked yet");
+
+        await viewModel.InitializeAsync();
+
+        viewModel.HasNoCollections.Should().BeTrue();
+        viewModel.ShowPickHint.Should().BeFalse("there is none to pick");
+    }
+
+    [Fact]
+    public async Task InitializeAsync_OpensAgainWhatWasOpen()
+    {
+        _collectionService.Setup(s => s.GetRootCollectionsAsync()).ReturnsAsync(
+            [new CollectionEntity { Id = 2, Name = "Finance" }, new CollectionEntity { Id = 3, Name = "Research" }]);
+        var viewModel = await CreateViewModelWithSelectedCollectionAsync(3);
+
+        await viewModel.InitializeAsync();
+
+        viewModel.SelectedCollection.Should().BeSameAs(viewModel.Collections[1]);
+        viewModel.Collections[1].IsCurrent.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task SelectCollectionCommand_WhenTheDocumentsCannotBeRead_DoesNotCallTheCollectionEmpty()
+    {
+        _collectionService.Setup(s => s.GetDocumentsInCollectionAsync(1)).ThrowsAsync(new InvalidOperationException("locked"));
+        var research = Collection(1, "Research");
+        var viewModel = CreateViewModelWith(research);
+
+        await viewModel.SelectCollectionCommand.ExecuteAsync(research);
+
+        viewModel.IsOpenCollectionEmpty.Should().BeFalse();
+        research.Outcome.Should().Be(Outcome.Failed("[CollMgr_DocumentsLoadFailed]"));
+    }
+
+    [Fact]
+    public async Task SelectCollectionCommand_ShowsTheCollectionOpenedLast_WhateverIsReadFirst()
+    {
+        var slow = new TaskCompletionSource<IReadOnlyList<DocumentEntity>>();
+        _collectionService.Setup(s => s.GetDocumentsInCollectionAsync(1)).Returns(slow.Task);
+        _collectionService.Setup(s => s.GetDocumentsInCollectionAsync(2)).ReturnsAsync([Document(8, "budget.md")]);
+        var research = Collection(1, "Research");
+        var finance = Collection(2, "Finance");
+        var viewModel = CreateViewModelWith(research, finance);
+
+        var first = viewModel.SelectCollectionCommand.ExecuteAsync(research);
+        await viewModel.SelectCollectionCommand.ExecuteAsync(finance);
+        slow.SetResult([Document(7, "notes.md")]);
+        await first;
+
+        viewModel.SelectedCollectionDocuments.Select(document => document.Id).Should().Equal(8L);
     }
 
     private CollectionManagerViewModel CreateViewModel(ILocalizationService? localization = null) =>
@@ -663,13 +692,12 @@ public sealed class CollectionManagerViewModelTests
 
     private async Task<CollectionManagerViewModel> CreateViewModelWithSelectedCollectionAsync(
         long collectionId,
-        ILocalizationService? localization = null,
-        INotificationService? notifications = null)
+        ILocalizationService? localization = null)
     {
         _collectionService.Setup(s => s.GetDocumentsInCollectionAsync(collectionId))
             .ReturnsAsync(Array.Empty<DocumentEntity>());
         var viewModel = new CollectionManagerViewModel(
-            _collectionService.Object, _documentService.Object, localization ?? _localization.Object, notifications);
+            _collectionService.Object, _documentService.Object, localization ?? _localization.Object);
         var collection = new CollectionDisplayItem { Id = collectionId, Name = "Research" };
         viewModel.Collections.Add(collection);
         await viewModel.SelectCollectionCommand.ExecuteAsync(collection);

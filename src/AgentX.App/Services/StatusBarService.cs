@@ -17,6 +17,7 @@ namespace AgentX.App.Services;
 public sealed class StatusBarService : IStatusBarService
 {
     private readonly IServiceProvider _serviceProvider;
+    private readonly ILocalizationService _localization;
 
     private bool _isConnected;
     private string _activeModelName = string.Empty;
@@ -28,9 +29,10 @@ public sealed class StatusBarService : IStatusBarService
     /// The <paramref name="serviceProvider"/> is used to resolve IAiService,
     /// IIndexingService, and IDocumentService on each poll cycle.
     /// </summary>
-    public StatusBarService(IServiceProvider serviceProvider)
+    public StatusBarService(IServiceProvider serviceProvider, ILocalizationService localization)
     {
         _serviceProvider = serviceProvider ?? throw new ArgumentNullException(nameof(serviceProvider));
+        _localization = localization ?? throw new ArgumentNullException(nameof(localization));
     }
 
     /// <inheritdoc />
@@ -43,19 +45,17 @@ public sealed class StatusBarService : IStatusBarService
     public event EventHandler<StatusBarState>? StateChanged;
 
     /// <inheritdoc />
-    public void StartPolling(int intervalMs = 30_000, int initialDelayMs = 5_000)
+    public void StartPolling(int intervalMs = 30_000)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
         ArgumentOutOfRangeException.ThrowIfNegative(intervalMs);
-        ArgumentOutOfRangeException.ThrowIfNegative(initialDelayMs);
 
         StopPolling();
 
         _pollingCts = new CancellationTokenSource();
-        _ = RunPollingLoopAsync(intervalMs, initialDelayMs, _pollingCts.Token);
+        _ = RunPollingLoopAsync(intervalMs, _pollingCts.Token);
 
-        Log.Debug("StatusBarService polling started (interval={IntervalMs}ms, initialDelay={DelayMs}ms)",
-            intervalMs, initialDelayMs);
+        Log.Debug("StatusBarService polling started (interval={IntervalMs}ms)", intervalMs);
     }
 
     /// <inheritdoc />
@@ -70,8 +70,7 @@ public sealed class StatusBarService : IStatusBarService
 
     /// <summary>
     /// Performs a single poll cycle and raises <see cref="StateChanged"/>.
-    /// Called by the delayed initial check. Subsequent cycles are driven by
-    /// the MainWindow's DispatcherTimer (which calls this method via Tick).
+    /// Called by the polling loop.
     /// </summary>
     public async Task PollAsync()
     {
@@ -79,9 +78,8 @@ public sealed class StatusBarService : IStatusBarService
 
         var connected = false;
         var modelId = string.Empty;
-        var localization = ResolveLocalization();
         // The status names the active provider; it used to say Ollama whatever was active.
-        var providerName = ProviderStatusText.GenericName(localization);
+        var providerName = ProviderStatusText.GenericName(_localization);
         var isIndexing = false;
         var indexingQueueLength = 0;
         var docCount = 0L;
@@ -91,10 +89,7 @@ public sealed class StatusBarService : IStatusBarService
         {
             var aiService = (IAiService)_serviceProvider.GetService(typeof(IAiService))!;
             var activeProvider = aiService.ActiveProvider;
-            if (!string.IsNullOrWhiteSpace(activeProvider.DisplayName))
-            {
-                providerName = activeProvider.DisplayName;
-            }
+            providerName = ProviderStatusText.NameOf(_localization, activeProvider.ProviderId, activeProvider.DisplayName);
 
             connected = await activeProvider.CheckConnectionAsync();
 
@@ -140,30 +135,14 @@ public sealed class StatusBarService : IStatusBarService
         var state = new StatusBarState(
             connected,
             connected
-                ? (!string.IsNullOrEmpty(modelId)
-                    ? ProviderStatusText.ConnectedToModel(localization, modelId)
-                    : ProviderStatusText.ConnectedTo(localization, providerName))
-                : ProviderStatusText.NotAvailable(localization, providerName),
+                ? ProviderStatusText.Connected(_localization, string.IsNullOrEmpty(modelId) ? providerName : modelId)
+                : ProviderStatusText.NotAvailable(_localization, providerName),
             modelId,
             isIndexing,
             indexingQueueLength,
             docCount);
 
         StateChanged?.Invoke(this, state);
-    }
-
-    /// <summary>The app's localization service, or null (English text) when it cannot be resolved.</summary>
-    private ILocalizationService? ResolveLocalization()
-    {
-        try
-        {
-            return _serviceProvider.GetService(typeof(ILocalizationService)) as ILocalizationService;
-        }
-        catch (Exception ex)
-        {
-            Log.Debug(ex, "Localization is unavailable to the status strip; using English");
-            return null;
-        }
     }
 
     public void Dispose()
@@ -175,15 +154,10 @@ public sealed class StatusBarService : IStatusBarService
 
     // -- Private --------------------------------------------------
 
-    private async Task RunPollingLoopAsync(int intervalMs, int initialDelayMs, CancellationToken ct)
+    private async Task RunPollingLoopAsync(int intervalMs, CancellationToken ct)
     {
         try
         {
-            if (initialDelayMs > 0)
-            {
-                await Task.Delay(initialDelayMs, ct);
-            }
-
             do
             {
                 await PollAsync();

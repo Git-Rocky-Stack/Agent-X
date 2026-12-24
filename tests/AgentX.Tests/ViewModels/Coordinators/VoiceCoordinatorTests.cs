@@ -2,6 +2,7 @@ using AgentX.App.ViewModels.Coordinators;
 using AgentX.Core.Services.Audio;
 using AgentX.Core.Services.Audio.Models;
 using AgentX.Core.Services.Localization;
+using AgentX.Tests.Helpers;
 using FluentAssertions;
 using Moq;
 using Xunit;
@@ -218,44 +219,12 @@ public class VoiceCoordinatorTests : IDisposable
     }
 
     [Fact]
-    public void DescribePhase_ShowsEveryPhaseTheTranscriptionServiceReports_InTheUsersLanguage()
+    public void Every_phase_has_its_own_words()
     {
-        // The service names its phases in English; each one it reports must map to a resource.
-        var phases = TranscriptionServicePhases();
-        phases.Should().Contain(new[] { "Loading model...", "Transcribing..." }, "the scan must find the phases");
+        var words = Enum.GetValues<TranscriptionPhase>().Select(_coordinator.DescribePhase).ToList();
 
-        foreach (var phase in phases)
-        {
-            _coordinator.DescribePhase(phase).Should().StartWith("Voice_", "\"{0}\" is shown to the user", phase);
-        }
-
-        _coordinator.DescribePhase("Transcribing...").Should().Be("Voice_Transcribing");
-    }
-
-    [Fact]
-    public void DescribePhase_ShowsAnUnknownPhaseAsItCame()
-    {
-        _coordinator.DescribePhase("Warming up...").Should().Be("Warming up...");
-    }
-
-    private static IReadOnlyList<string> TranscriptionServicePhases()
-    {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        while (directory is not null &&
-               !File.Exists(Path.Combine(directory.FullName, "src", "AgentX.Core", "Services", "Audio", "TranscriptionService.cs")))
-        {
-            directory = directory.Parent;
-        }
-
-        directory.Should().NotBeNull("the transcription service source must be found");
-        var source = File.ReadAllText(
-            Path.Combine(directory!.FullName, "src", "AgentX.Core", "Services", "Audio", "TranscriptionService.cs"));
-
-        return System.Text.RegularExpressions.Regex
-            .Matches(source, @"ReportProgress\(\s*progress\s*,[^,]+,\s*""(?<phase>[^""]+)""")
-            .Select(match => match.Groups["phase"].Value)
-            .Distinct()
-            .ToList();
+        words.Should().OnlyHaveUniqueItems().And.OnlyContain(key => key.StartsWith("Voice_"));
+        _coordinator.DescribePhase(TranscriptionPhase.LoadingModel).Should().Be("Voice_PhaseLoadingModel");
     }
 
     // -- NotificationRequested event -------------------------------
@@ -306,8 +275,7 @@ public class VoiceCoordinatorTests : IDisposable
 
         notification.Should().NotBeNull();
         notification!.Title.Should().Be("Voice_TranscriptionFailedTitle");
-        notification.Message.Should().Be(
-            "Voice_FileTranscriptionFailed: The speech-to-text model file could not be loaded.");
+        notification.Message.Should().Be("Voice_FileTranscriptionFailed");
     }
 
     [Fact]
@@ -332,7 +300,7 @@ public class VoiceCoordinatorTests : IDisposable
         notification.Should().NotBeNull();
         notification!.Level.Should().Be("error");
         notification.Title.Should().Be("Voice_TranscriptionFailedTitle");
-        notification.Message.Should().Be("Voice_FileTranscriptionFailed: Network error");
+        notification.Message.Should().Be("Voice_FileTranscriptionFailed");
     }
 
     // -- ToggleRecordingAsync (start path only - stop requires NAudio hardware) --

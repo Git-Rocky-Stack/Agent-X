@@ -1,3 +1,4 @@
+using AgentX.Tests.Helpers;
 using FluentAssertions;
 using Xunit;
 
@@ -24,7 +25,7 @@ public sealed class PluginToggleShowsTheResultTests
 
         toggled.Should().Contain("await ViewModel.EnablePluginCommand.ExecuteAsync(pluginId);")
             .And.Contain("await ViewModel.DisablePluginCommand.ExecuteAsync(pluginId);")
-            .And.Contain("ShowSelectedPluginState();")
+            .And.Contain("ShowOpenPluginState();")
             .And.NotContain("UpdateStatusBadge(toggle.IsOn)", "the switch position is a request, not the outcome")
             .And.NotContain(".Execute(pluginId)", "a command that is not awaited reports nothing");
 
@@ -35,9 +36,8 @@ public sealed class PluginToggleShowsTheResultTests
     [Fact]
     public void ShowingTheState_ReadsThePlugin_AndSetsTheSwitchWithoutRaisingToggled()
     {
-        var show = ExtractMethod(ReadPage(), "private void ShowSelectedPluginState()");
+        var show = ExtractMethod(ReadPage(), "private void ShowOpenPluginState()");
 
-        show.Should().Contain("UpdateStatusBadge(plugin.IsEnabled);");
         var unhook = show.IndexOf("DetailToggle.Toggled -= OnPluginToggled;", StringComparison.Ordinal);
         var set = show.IndexOf("DetailToggle.IsOn = plugin.IsEnabled;", StringComparison.Ordinal);
         var rehook = show.IndexOf("DetailToggle.Toggled += OnPluginToggled;", StringComparison.Ordinal);
@@ -47,7 +47,7 @@ public sealed class PluginToggleShowsTheResultTests
     }
 
     private static string ReadPage() =>
-        File.ReadAllText(Path.Combine(ResolveSourceRoot(), "AgentX.App", "Views", "PluginManagerPage.xaml.cs"));
+        File.ReadAllText(Path.Combine(RepositoryFiles.Source, "AgentX.App", "Views", "PluginManagerPage.xaml.cs"));
 
     /// <summary>Returns the method starting at <paramref name="signature"/>, up to its closing brace.</summary>
     private static string ExtractMethod(string source, string signature)
@@ -70,24 +70,5 @@ public sealed class PluginToggleShowsTheResultTests
         }
 
         throw new InvalidOperationException($"Unbalanced braces after {signature}.");
-    }
-
-    private static string ResolveSourceRoot()
-    {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        while (directory is not null)
-        {
-            var candidate = Path.Combine(directory.FullName, "src");
-            if (Directory.Exists(Path.Combine(candidate, "AgentX.App")) &&
-                Directory.Exists(Path.Combine(candidate, "AgentX.Core")))
-            {
-                return candidate;
-            }
-
-            directory = directory.Parent;
-        }
-
-        throw new DirectoryNotFoundException(
-            $"Could not locate the source root from {AppContext.BaseDirectory}.");
     }
 }

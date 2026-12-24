@@ -50,9 +50,7 @@ public sealed class AdaptiveChunkingService : IAdaptiveChunkingService
         return info;
     }
 
-    // ===================================================================
-    //  Private helpers
-    // ===================================================================
+    // -- Private helpers --
 
     private static ContentType DetectContentType(string[] lines, string? fileName)
     {

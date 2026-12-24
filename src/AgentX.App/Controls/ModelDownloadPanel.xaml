@@ -1,0 +1,31 @@
+<UserControl
+    x:Class="AgentX.App.Controls.ModelDownloadPanel"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:AgentX.App.Controls"
+    IsTabStop="False">
+
+    <!-- Nothing here takes room until there is something to say -->
+    <StackPanel>
+        <Grid x:Name="Running" Margin="0,12,0,0" ColumnSpacing="16"
+              x:Load="{x:Bind Download.IsRunning, Mode=OneWay, FallbackValue=False}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Spacing="8" VerticalAlignment="Center">
+                <ProgressBar Value="{x:Bind Download.Percent, Mode=OneWay}"
+                             Maximum="100"
+                             AutomationProperties.Name="{x:Bind Download.ModelName, Mode=OneWay}" />
+                <TextBlock Text="{x:Bind Download.Status, Mode=OneWay}"
+                           Style="{StaticResource CaptionStyle}" />
+            </StackPanel>
+            <Button Grid.Column="1" x:Uid="ModelMgr_Cancel" Content="Cancel"
+                    Style="{StaticResource CompactButtonStyle}"
+                    VerticalAlignment="Center"
+                    Command="{x:Bind Download.CancelCommand, Mode=OneWay}"
+                    Loaded="OnCancelLoaded" />
+        </Grid>
+        <controls:OutcomeNote Margin="0,12,0,0" Outcome="{x:Bind Download.Outcome, Mode=OneWay}" />
+    </StackPanel>
+</UserControl>

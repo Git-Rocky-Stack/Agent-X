@@ -158,74 +158,6 @@ public sealed class SemanticMemoryService : ISemanticMemoryService
     }
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<MemoryEntity>> RetrieveAssociativeMemoriesAsync(
-        long seedMemoryId,
-        int maxDepth = 2,
-        CancellationToken ct = default)
-    {
-        var result = new List<MemoryEntity>();
-        var visited = new HashSet<long>();
-        var queue = new Queue<(long MemoryId, int Depth)>();
-        queue.Enqueue((seedMemoryId, 0));
-        visited.Add(seedMemoryId);
-
-        try
-        {
-            while (queue.Count > 0)
-            {
-                var (memoryId, depth) = queue.Dequeue();
-
-                if (depth > maxDepth) continue;
-
-                var memory = await _db.Memories
-                    .AsNoTracking()
-                    .Include(m => m.LinkedMemory)
-                    .FirstOrDefaultAsync(m => m.Id == memoryId, ct);
-
-                if (memory is null) continue;
-
-                result.Add(memory);
-
-                // Follow associative link
-                if (memory.LinkedMemoryId.HasValue && memory.LinkedMemoryId.Value != memoryId)
-                {
-                    var linkedId = memory.LinkedMemoryId.Value;
-                    if (visited.Add(linkedId))
-                    {
-                        queue.Enqueue((linkedId, depth + 1));
-                    }
-                }
-
-                // Find memories that link to this one (reverse traversal)
-                var reverseLinks = await _db.Memories
-                    .AsNoTracking()
-                    .Where(m => m.LinkedMemoryId == memoryId && m.IsActive)
-                    .Select(m => m.Id)
-                    .ToListAsync(ct);
-
-                foreach (var reverseId in reverseLinks)
-                {
-                    if (visited.Add(reverseId))
-                    {
-                        queue.Enqueue((reverseId, depth + 1));
-                    }
-                }
-            }
-
-            _logger.Debug(
-                "Associative memory retrieval from seed {SeedId}: {Count} memories found (depth={MaxDepth})",
-                seedMemoryId, result.Count, maxDepth);
-
-            return result;
-        }
-        catch (Exception ex)
-        {
-            _logger.Warning(ex, "Associative memory retrieval failed");
-            return result;
-        }
-    }
-
-    /// <inheritdoc />
     public async Task ExtractMemoriesAsync(long conversationId, CancellationToken ct = default)
     {
         try
@@ -494,9 +426,7 @@ public sealed class SemanticMemoryService : ISemanticMemoryService
         return await _db.Memories.CountAsync(m => m.IsActive, ct);
     }
 
-    // ===================================================================
-    //  Private helpers
-    // ===================================================================
+    // -- Private helpers --
 
     /// <summary>
     /// Keeps the newest <paramref name="maxLength"/> characters of a transcript. Extraction runs

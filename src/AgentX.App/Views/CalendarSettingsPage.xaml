@@ -1,6 +1,7 @@
 <Page
     x:Class="AgentX.App.Views.CalendarSettingsPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:helpers="using:AgentX.App.Helpers"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:controls="using:AgentX.App.Controls"
     xmlns:c="using:AgentX.App.Converters"
@@ -11,227 +12,122 @@
     Background="Transparent">
 
     <Page.Resources>
-        <c:BoolToVisibilityConverter x:Key="BoolToVisibility"/>
-        <c:BoolToVisibilityConverter x:Key="InverseBoolToVisibility" IsInverted="True"/>
+        <c:StringToVisibilityConverter x:Key="StringToVis"/>
     </Page.Resources>
 
-    <ScrollViewer VerticalScrollBarVisibility="Auto"
-                  HorizontalScrollBarVisibility="Disabled"
-                  Padding="0">
-        <Grid Padding="{StaticResource PaddingPage}"
-              RowSpacing="24"
-              MaxWidth="900"
-              HorizontalAlignment="Center">
+    <controls:Faceplate>
+        <Grid>
             <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
 
-            <!-- ==========================================================
-                 ROW 0: PAGE HEADER
-                 ========================================================== -->
-            <StackPanel Grid.Row="0" Spacing="4">
-                <TextBlock x:Uid="CalSet_CalendarConnector" Text="Calendar Connector"
-                           Style="{StaticResource DisplaySmallStyle}"
-                           AutomationProperties.HeadingLevel="Level1"/>
-                <TextBlock x:Uid="CalSet_SyncGoogleCalendarAnd" Text="Sync Google Calendar and Microsoft Outlook events into your knowledge vault for AI-powered search."
-                           Style="{StaticResource BodySecondaryStyle}"/>
-            </StackPanel>
-
-            <!-- ==========================================================
-                 ROW 1: ERROR BAR
-                 ========================================================== -->
-            <InfoBar Grid.Row="1"
-                     x:Uid="CalSet_Error" Title="Error"
-                     Severity="Error"
-                     IsOpen="{x:Bind ViewModel.HasError, Mode=OneWay}"
-                     Message="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"
-                     IsClosable="True"/>
-
-            <!-- ==========================================================
-                 ROW 2: CONNECTED ACCOUNTS
-                 ========================================================== -->
-            <controls:Faceplate Grid.Row="2" Kicker="MOD - CAL - 01">
-                <StackPanel Spacing="16">
-                    <TextBlock x:Uid="CalSet_ConnectedAccounts" Text="Connected Accounts"
-                               Style="{StaticResource HeadingSmallStyle}"
-                               AutomationProperties.HeadingLevel="Level2"/>
-
-                    <!-- Google Calendar -->
-                    <Grid ColumnSpacing="16">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-
-                        <FontIcon Grid.Column="0"
-                                  Glyph="&#xE716;"
-                                  FontSize="24"
-                                  Foreground="{ThemeResource TextSecondaryBrush}"/>
-                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
-                            <TextBlock x:Uid="CalSet_GoogleCalendar" Text="Google Calendar"
-                                       Style="{StaticResource BodyStrongStyle}"/>
-                            <TextBlock Text="{x:Bind ViewModel.GoogleStatusText, Mode=OneWay}"
+            <ScrollViewer x:Name="PageScroller" VerticalScrollBarVisibility="Auto"
+                          HorizontalScrollBarVisibility="Disabled"
+                          Padding="0">
+                <StackPanel Padding="{StaticResource PaddingPage}"
+                      Spacing="36"
+                      MaxWidth="880"
+                      HorizontalAlignment="Left"
+                            MinWidth="{x:Bind helpers:ContentColumn.Fill(PageScroller.ViewportWidth, 880), Mode=OneWay}">
+                    <!-- Page header -->
+                    <controls:PageHead>
+                        <StackPanel>
+                            <controls:EngravedLabel x:Uid="CalSet_CalendarConnector" Text="Calendar"
+                                       Style="{StaticResource PageTitleStyle}"
+                                       AutomationProperties.HeadingLevel="Level1"/>
+                            <TextBlock x:Uid="CalSet_SyncGoogleCalendarAnd" Text="Brings events from Google Calendar and Outlook into the Knowledge Vault, so you can search them and ask about them."
                                        Style="{StaticResource BodySecondaryStyle}"/>
                         </StackPanel>
-                        <Button Grid.Column="2"
-                                x:Uid="CalSet_Connect" Content="Connect"
-                                Command="{x:Bind ViewModel.ConnectGoogleCommand, Mode=OneWay}"
-                                Visibility="{x:Bind ViewModel.IsGoogleConnected, Mode=OneWay, Converter={StaticResource InverseBoolToVisibility}}"
-                                Style="{StaticResource AccentButtonStyle}"
-                                MinWidth="120"/>
-                        <Button Grid.Column="2"
-                                x:Uid="CalSet_Disconnect" Content="Disconnect"
-                                Click="OnDisconnectGoogleClick"
-                                Visibility="{x:Bind ViewModel.IsGoogleConnected, Mode=OneWay, Converter={StaticResource BoolToVisibility}}"
-                                Style="{StaticResource SecondaryButtonStyle}"
-                                MinWidth="120"/>
-                    </Grid>
+                        <Button x:Uid="CalSet_SyncNow" Content="Sync Now"
+                                Command="{x:Bind ViewModel.SyncNowCommand, Mode=OneWay}"
+                                Style="{StaticResource SecondaryButtonStyle}"/>
+                    </controls:PageHead>
 
-                    <!-- Outlook Calendar -->
-                    <Grid ColumnSpacing="16">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
+                    <!-- What the last sync did, and when the next one runs -->
+                    <StackPanel Spacing="12">
+                        <controls:Display Padding="20,16">
+                            <Grid ColumnSpacing="24">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <controls:Readout x:Uid="CalSet_LastSynced" Label="Last synced"
+                                                  Value="{x:Bind ViewModel.LastSyncTime, Mode=OneWay}">
+                                    <TextBlock Text="{x:Bind ViewModel.SyncStatusText, Mode=OneWay}"
+                                               Style="{StaticResource StreamDimStyle}"
+                                               TextWrapping="Wrap"
+                                               Visibility="{x:Bind ViewModel.SyncStatusText, Mode=OneWay, Converter={StaticResource StringToVis}}"/>
+                                </controls:Readout>
+                                <controls:Readout Grid.Column="1" x:Uid="CalSet_Schedule" Label="Schedule"
+                                                  Value="{x:Bind ViewModel.NextSyncTime, Mode=OneWay}"/>
+                            </Grid>
+                        </controls:Display>
+                        <controls:OutcomeNote Outcome="{x:Bind ViewModel.SyncOutcome, Mode=OneWay}"/>
+                    </StackPanel>
 
-                        <FontIcon Grid.Column="0"
-                                  Glyph="&#xE77B;"
-                                  FontSize="24"
-                                  Foreground="{ThemeResource TextSecondaryBrush}"/>
-                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
-                            <TextBlock x:Uid="CalSet_OutlookCalendar" Text="Outlook Calendar"
-                                       Style="{StaticResource BodyStrongStyle}"/>
-                            <TextBlock Text="{x:Bind ViewModel.MicrosoftStatusText, Mode=OneWay}"
-                                       Style="{StaticResource BodySecondaryStyle}"/>
+                    <controls:ConnectorAccounts ViewModel="{x:Bind ViewModel}"/>
+
+                    <!-- Sync settings -->
+                    <StackPanel Spacing="20">
+                        <controls:EngravedLabel x:Uid="CalSet_SyncSettings" Text="Sync Settings"
+                                   Style="{StaticResource SectionTitleStyle}"
+                                   AutomationProperties.HeadingLevel="Level2"/>
+
+                        <CheckBox x:Uid="Connector_SyncOnSchedule" Content="Sync on a schedule"
+                                  IsChecked="{x:Bind ViewModel.IsSyncEnabled, Mode=TwoWay}"/>
+
+                        <Grid ColumnSpacing="36">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Spacing="8">
+                                <controls:EngravedLabel x:Name="SyncIntervalMinutesLabel" x:Uid="CalSet_SyncIntervalMinutes" Text="Interval (minutes)"
+                                           Style="{StaticResource PlateLabelStyle}"/>
+                                <ComboBox AutomationProperties.LabeledBy="{x:Bind SyncIntervalMinutesLabel}" ItemsSource="{x:Bind ViewModel.SyncIntervalOptions, Mode=OneWay}"
+                                          SelectedIndex="{x:Bind ViewModel.SyncIntervalIndex, Mode=TwoWay}"
+                                          HorizontalAlignment="Stretch" />
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="1" Spacing="8">
+                                <controls:EngravedLabel x:Name="SyncRangePastDaysLabel" x:Uid="CalSet_SyncRangePastDays" Text="Days back"
+                                           Style="{StaticResource PlateLabelStyle}"/>
+                                <NumberBox AutomationProperties.LabeledBy="{x:Bind SyncRangePastDaysLabel}" Value="{x:Bind ViewModel.DaysPastToSync, Mode=TwoWay}"
+                                           Minimum="1" Maximum="365"
+                                           SpinButtonPlacementMode="Compact" />
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="2" Spacing="8">
+                                <controls:EngravedLabel x:Name="SyncRangeFutureDaysLabel" x:Uid="CalSet_SyncRangeFutureDays" Text="Days ahead"
+                                           Style="{StaticResource PlateLabelStyle}"/>
+                                <NumberBox AutomationProperties.LabeledBy="{x:Bind SyncRangeFutureDaysLabel}" Value="{x:Bind ViewModel.DaysFutureToSync, Mode=TwoWay}"
+                                           Minimum="1" Maximum="365"
+                                           SpinButtonPlacementMode="Compact" />
+                            </StackPanel>
+                        </Grid>
+
+                        <StackPanel Spacing="12">
+                            <CheckBox x:Uid="CalSet_IncludeAttendeeDetails" Content="Include attendee details"
+                                      IsChecked="{x:Bind ViewModel.IncludeAttendeeDetails, Mode=TwoWay}"/>
+                            <CheckBox x:Uid="CalSet_IncludeEventDescriptions" Content="Include event descriptions"
+                                      IsChecked="{x:Bind ViewModel.IncludeDescriptions, Mode=TwoWay}"/>
                         </StackPanel>
-                        <Button Grid.Column="2"
-                                x:Uid="CalSet_Connect2" Content="Connect"
-                                Command="{x:Bind ViewModel.ConnectMicrosoftCommand, Mode=OneWay}"
-                                Visibility="{x:Bind ViewModel.IsMicrosoftConnected, Mode=OneWay, Converter={StaticResource InverseBoolToVisibility}}"
-                                Style="{StaticResource AccentButtonStyle}"
-                                MinWidth="120"/>
-                        <Button Grid.Column="2"
-                                x:Uid="CalSet_Disconnect2" Content="Disconnect"
-                                Click="OnDisconnectMicrosoftClick"
-                                Visibility="{x:Bind ViewModel.IsMicrosoftConnected, Mode=OneWay, Converter={StaticResource BoolToVisibility}}"
-                                Style="{StaticResource SecondaryButtonStyle}"
-                                MinWidth="120"/>
-                    </Grid>
+                    </StackPanel>
                 </StackPanel>
-            </controls:Faceplate>
+            </ScrollViewer>
 
-            <!-- ==========================================================
-                 ROW 3: OAUTH APP CREDENTIALS (the same form as on the Email page)
-                 ========================================================== -->
-            <controls:Faceplate Grid.Row="3" Kicker="MOD - CAL - 02">
-                <controls:OAuthAppCredentialsPanel/>
-            </controls:Faceplate>
-
-            <!-- ==========================================================
-                 ROW 4: SYNC SETTINGS
-                 ========================================================== -->
-            <controls:Faceplate Grid.Row="4" Kicker="MOD - CAL - 03">
-                <StackPanel Spacing="16">
-                    <TextBlock x:Uid="CalSet_SyncSettings" Text="Sync Settings"
-                               Style="{StaticResource HeadingSmallStyle}"
-                               AutomationProperties.HeadingLevel="Level2"/>
-
-                    <ToggleSwitch x:Uid="CalSet_CalendarSync" Header="Calendar sync"
-                                  IsOn="{x:Bind ViewModel.EnableCalendarSync, Mode=TwoWay}"
-                                  OffContent="Off" OnContent="On"/>
-
-                    <StackPanel Spacing="4">
-                        <TextBlock x:Uid="CalSet_SyncIntervalMinutes" Text="Sync interval (minutes)"
-                                   Style="{StaticResource LabelStyle}"/>
-                        <ComboBox ItemsSource="{x:Bind ViewModel.SyncIntervalOptions, Mode=OneWay}"
-                                  SelectedIndex="{x:Bind ViewModel.SyncIntervalIndex, Mode=TwoWay}"
-                                  MinWidth="200"/>
-                    </StackPanel>
-
-                    <StackPanel Spacing="4">
-                        <TextBlock x:Uid="CalSet_SyncRangePastDays" Text="Sync range: past days"
-                                   Style="{StaticResource LabelStyle}"/>
-                        <NumberBox Value="{x:Bind ViewModel.DaysPastToSync, Mode=TwoWay}"
-                                   Minimum="1" Maximum="365"
-                                   SpinButtonPlacementMode="Compact"
-                                   MinWidth="200"/>
-                    </StackPanel>
-
-                    <StackPanel Spacing="4">
-                        <TextBlock x:Uid="CalSet_SyncRangeFutureDays" Text="Sync range: future days"
-                                   Style="{StaticResource LabelStyle}"/>
-                        <NumberBox Value="{x:Bind ViewModel.DaysFutureToSync, Mode=TwoWay}"
-                                   Minimum="1" Maximum="365"
-                                   SpinButtonPlacementMode="Compact"
-                                   MinWidth="200"/>
-                    </StackPanel>
-
-                    <ToggleSwitch x:Uid="CalSet_IncludeAttendeeDetails" Header="Include attendee details"
-                                  IsOn="{x:Bind ViewModel.IncludeAttendeeDetails, Mode=TwoWay}"
-                                  OffContent="Exclude" OnContent="Include"/>
-
-                    <ToggleSwitch x:Uid="CalSet_IncludeEventDescriptions" Header="Include event descriptions"
-                                  IsOn="{x:Bind ViewModel.IncludeDescriptions, Mode=TwoWay}"
-                                  OffContent="Exclude" OnContent="Include"/>
-                </StackPanel>
-            </controls:Faceplate>
-
-            <!-- ==========================================================
-                 ROW 5: ACTIONS
-                 ========================================================== -->
-            <StackPanel Grid.Row="5" Orientation="Horizontal" Spacing="12">
+            <!-- Save stays in view, like on Settings -->
+            <StackPanel Grid.Row="1" Padding="36,0,36,4" Spacing="12" MaxWidth="880" HorizontalAlignment="Left"
+                        MinWidth="{x:Bind helpers:ContentColumn.Fill(PageScroller.ViewportWidth, 880), Mode=OneWay}">
+                <Border Style="{StaticResource SeparatorStyle}" Margin="0,0,0,4"/>
+                <controls:OutcomeNote Outcome="{x:Bind ViewModel.SaveOutcome, Mode=OneWay}"/>
                 <Button x:Uid="CalSet_SaveSettings" Content="Save Settings"
                         Command="{x:Bind ViewModel.SaveSettingsCommand, Mode=OneWay}"
                         Style="{StaticResource AccentButtonStyle}"/>
-                <Button x:Uid="CalSet_SyncNow" Content="Sync Now"
-                        Command="{x:Bind ViewModel.SyncNowCommand, Mode=OneWay}"
-                        Style="{StaticResource SecondaryButtonStyle}"/>
-                <ProgressBar IsIndeterminate="{x:Bind ViewModel.IsLoading, Mode=OneWay}"
-                             Style="{StaticResource AccentProgressBarStyle}"
-                             Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay, Converter={StaticResource BoolToVisibility}}"
-                             Width="100"
-                             VerticalAlignment="Center"/>
             </StackPanel>
-
-            <!-- ==========================================================
-                 ROW 6: STATUS (3-column metric strip)
-                 ========================================================== -->
-            <controls:Faceplate Grid.Row="6" Kicker="MOD - CAL - 04">
-                <Grid ColumnSpacing="24">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
-                    <StackPanel Grid.Column="0" Spacing="4">
-                        <TextBlock x:Uid="CalSet_LastSynced" Text="Last synced"
-                                   Style="{StaticResource LabelStyle}"/>
-                        <TextBlock Text="{x:Bind ViewModel.LastSyncTime, Mode=OneWay}"
-                                   Style="{StaticResource BodyStyle}"/>
-                    </StackPanel>
-                    <StackPanel Grid.Column="1" Spacing="4">
-                        <TextBlock x:Uid="CalSet_NextSync" Text="Next sync"
-                                   Style="{StaticResource LabelStyle}"/>
-                        <TextBlock Text="{x:Bind ViewModel.NextSyncTime, Mode=OneWay}"
-                                   Style="{StaticResource BodyStyle}"/>
-                    </StackPanel>
-                    <StackPanel Grid.Column="2" Spacing="4">
-                        <TextBlock x:Uid="CalSet_Status" Text="Status"
-                                   Style="{StaticResource LabelStyle}"/>
-                        <TextBlock Text="{x:Bind ViewModel.SyncStatusText, Mode=OneWay}"
-                                   TextWrapping="Wrap"
-                                   Style="{StaticResource BodyStyle}"/>
-                    </StackPanel>
-                </Grid>
-            </controls:Faceplate>
         </Grid>
-    </ScrollViewer>
+    </controls:Faceplate>
 </Page>

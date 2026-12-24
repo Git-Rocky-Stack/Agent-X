@@ -133,15 +133,15 @@ public class SitemapParserTests
         act.Should().Throw<ArgumentNullException>();
     }
 
-    // --- ParseFromXml - Regular Sitemap Tests --------------------------------
+    // --- Regular Sitemap Tests --------------------------------
 
     [Fact]
-    public void ParseFromXml_RegularSitemap_ReturnsUrls()
+    public void Parsing_RegularSitemap_ReturnsUrls()
     {
         var parser = CreateParser();
         var doc = XDocument.Parse(SampleRegularSitemapXml);
 
-        var urls = parser.ParseFromXml(doc);
+        var urls = Locations(parser, doc);
 
         urls.Should().HaveCount(4);
         urls.Should().Contain("https://example.com/");
@@ -151,12 +151,12 @@ public class SitemapParserTests
     }
 
     [Fact]
-    public void ParseFromXml_RegularSitemapWithoutNamespace_ReturnsUrls()
+    public void Parsing_RegularSitemapWithoutNamespace_ReturnsUrls()
     {
         var parser = CreateParser();
         var doc = XDocument.Parse(SampleSitemapWithoutNamespace);
 
-        var urls = parser.ParseFromXml(doc);
+        var urls = Locations(parser, doc);
 
         urls.Should().HaveCount(2);
         urls.Should().Contain("https://example.com/");
@@ -164,27 +164,27 @@ public class SitemapParserTests
     }
 
     [Fact]
-    public void ParseFromXml_RegularSitemapWithExtraElements_ExtractsOnlyLocs()
+    public void Parsing_RegularSitemapWithExtraElements_ExtractsOnlyLocs()
     {
         var parser = CreateParser();
         var doc = XDocument.Parse(SitemapWithExtraElements);
 
-        var urls = parser.ParseFromXml(doc);
+        var urls = Locations(parser, doc);
 
         urls.Should().HaveCount(2);
         urls.Should().Contain("https://example.com/post-1");
         urls.Should().Contain("https://example.com/post-2");
     }
 
-    // --- ParseFromXml - Sitemap Index Tests ---------------------------------
+    // --- Sitemap Index Tests ---------------------------------
 
     [Fact]
-    public void ParseFromXml_SitemapIndex_ReturnsChildSitemapUrls()
+    public void Parsing_SitemapIndex_ReturnsChildSitemapUrls()
     {
         var parser = CreateParser();
         var doc = XDocument.Parse(SampleSitemapIndexXml);
 
-        var urls = parser.ParseFromXml(doc);
+        var urls = Locations(parser, doc);
 
         urls.Should().HaveCount(3);
         urls.Should().Contain("https://example.com/sitemap-posts.xml");
@@ -193,12 +193,12 @@ public class SitemapParserTests
     }
 
     [Fact]
-    public void ParseFromXml_SitemapIndexWithoutNamespace_ReturnsChildSitemapUrls()
+    public void Parsing_SitemapIndexWithoutNamespace_ReturnsChildSitemapUrls()
     {
         var parser = CreateParser();
         var doc = XDocument.Parse(SampleSitemapIndexWithoutNamespace);
 
-        var urls = parser.ParseFromXml(doc);
+        var urls = Locations(parser, doc);
 
         urls.Should().HaveCount(2);
         urls.Should().Contain("https://example.com/sitemap-posts.xml");
@@ -273,49 +273,49 @@ public class SitemapParserTests
         urls.Should().BeEmpty();
     }
 
-    // --- ParseFromXml Edge Case Tests ----------------------------------------
+    // --- Edge Case Tests ----------------------------------------
 
     [Fact]
-    public void ParseFromXml_MalformedXml_ReturnsEmptyList()
+    public void Parsing_MalformedXml_ReturnsEmptyList()
     {
         var parser = CreateParser();
         var doc = XDocument.Parse(MalformedXml);
 
-        var urls = parser.ParseFromXml(doc);
+        var urls = Locations(parser, doc);
 
         // Unrecognized root element should return empty
         urls.Should().BeEmpty();
     }
 
     [Fact]
-    public void ParseFromXml_EmptyUrlset_ReturnsEmptyList()
+    public void Parsing_EmptyUrlset_ReturnsEmptyList()
     {
         var parser = CreateParser();
         var doc = XDocument.Parse(EmptySitemapXml);
 
-        var urls = parser.ParseFromXml(doc);
+        var urls = Locations(parser, doc);
 
         urls.Should().BeEmpty();
     }
 
     [Fact]
-    public void ParseFromXml_EmptySitemapIndex_ReturnsEmptyList()
+    public void Parsing_EmptySitemapIndex_ReturnsEmptyList()
     {
         var parser = CreateParser();
         var doc = XDocument.Parse(EmptySitemapIndexXml);
 
-        var urls = parser.ParseFromXml(doc);
+        var urls = Locations(parser, doc);
 
         urls.Should().BeEmpty();
     }
 
     [Fact]
-    public void ParseFromXml_UrlElementsWithMissingLoc_AreSkipped()
+    public void Parsing_UrlElementsWithMissingLoc_AreSkipped()
     {
         var parser = CreateParser();
         var doc = XDocument.Parse(SitemapWithEmptyLocs);
 
-        var urls = parser.ParseFromXml(doc);
+        var urls = Locations(parser, doc);
 
         // Only the URLs with non-empty <loc> values should be included
         urls.Should().HaveCount(2);
@@ -389,7 +389,7 @@ public class SitemapParserTests
     }
 
     [Fact]
-    public void ParseFromXml_SingleUrlSitemap_ReturnsOneUrl()
+    public void Parsing_SingleUrlSitemap_ReturnsOneUrl()
     {
         var parser = CreateParser();
         var xml = @"<?xml version=""1.0"" encoding=""UTF-8""?>
@@ -398,7 +398,7 @@ public class SitemapParserTests
 </urlset>";
 
         var doc = XDocument.Parse(xml);
-        var urls = parser.ParseFromXml(doc);
+        var urls = Locations(parser, doc);
 
         urls.Should().HaveCount(1);
         urls[0].Should().Be("https://example.com/only-page");
@@ -410,4 +410,8 @@ public class SitemapParserTests
     {
         return new SitemapParser(_logger);
     }
+
+    /// <summary>What the parser reads from one document, without fetching the sitemaps an index lists.</summary>
+    private static IReadOnlyList<string> Locations(SitemapParser parser, XDocument doc) =>
+        doc.Root?.Name.LocalName == "sitemapindex" ? parser.ParseSitemapIndex(doc) : parser.ParseUrlset(doc);
 }

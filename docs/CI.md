@@ -12,7 +12,7 @@ finding **AX-QA-006** ("CI does not gate the surfaces that failed this audit").
 | Format | `format.yml` | Windows | `dotnet format AgentX.sln --verify-no-changes`: whitespace, LF line endings and using-directive order across the whole solution. |
 | LocaleAudit | `locale-audit.yml` | Linux | Two jobs. **Locale coverage >= 98%** runs the LocaleAudit tool with `--fail-below 98`. **Locale snapshot tests** runs `tests/LocaleAudit.Tests`, including the translation-mirror guard. |
 | Dependency Audit | `dependency-audit.yml` | Windows and Linux | NuGet vulnerable-package scans of `AgentX.sln` and the standalone sample plugin (Windows job) and of `AgentX.Mobile` (Linux job with the `maui-android` workload). Fails on any High or Critical advisory not on the accepted list, or when a scan cannot run. |
-| Extension CI | `extension-ci.yml` | Linux | Browser extension: `npm ci`, lint, typecheck, production build, and `npm audit --audit-level=high` over the full dependency tree. |
+| Extension CI | `extension-ci.yml` | Linux | Browser extension: `npm ci`, lint, typecheck, tests, production build, and `npm audit --audit-level=high` over the full dependency tree. |
 | Android Build | `android-build.yml` | Linux | Installs the `maui-android` workload and builds `src/AgentX.Mobile` for `net8.0-android` (Release). A blocking gate. |
 | Release Provenance | `release-provenance.yml` | Linux | **Release-triggered, not a PR gate.** On a published release (or a manual `workflow_dispatch` for a tag), keyless-signs the release `SHA256SUMS.txt` with `cosign` via GitHub OIDC (no secret), records it in the public Rekor transparency log, and attaches the signature and certificate to the release. A release with no assets at all has nothing to sign and stops there; a release with assets but no manifest fails. See [`RELEASE-SIGNING.md`](RELEASE-SIGNING.md#layer-2---ci-keyless-provenance-cosign--rekor). |
 
@@ -22,12 +22,18 @@ Every gating workflow runs on pull requests and on pushes to `main`, filtered by
 
 | Workflow | Paths that trigger it |
 |---|---|
-| Build & Test | `src/**`, `tests/AgentX.Tests/**`, `Directory.Build.props`, `global.json`, `coverlet.runsettings`, `scripts/check-coverage.ps1`, `.claude/verify-ignore`, the workflow file |
+| Build & Test | `src/**`, `tests/AgentX.Tests/**`, `installer/**`, `plugins/sample-plugin/**`, `scripts/*.ps1`, `.claude/verify-ignore` and `.github/workflows/**` (the tests read them), `Directory.Build.props`, `global.json`, `coverlet.runsettings` |
 | Format | `**/*.cs`, `**/*.csproj`, `.editorconfig`, `.gitattributes`, `Directory.Build.props`, `Directory.Packages.props`, `global.json`, the workflow file |
-| LocaleAudit | Pull requests: `src/AgentX.App/**/*.xaml`, `src/**/*.cs`, `src/AgentX.App/Strings/**/*.resw`, `scripts/translations/**`, `tools/LocaleAudit/**`, `tests/LocaleAudit.Tests/**`. Pushes to `main`: every push. |
+| LocaleAudit | Pull requests: `src/AgentX.App/**/*.xaml`, `src/**/*.cs`, `src/AgentX.App/Strings/**/*.resw`, `scripts/translations/**`, `tools/LocaleAudit/**`, `tests/LocaleAudit.Tests/**`, `tests/AgentX.Tests/Helpers/RepositoryFiles.cs`, `Directory.Build.props`, `global.json`, the workflow file. Pushes to `main`: every push. |
 | Dependency Audit | `**/*.csproj`, `Directory.Build.props`, `Directory.Packages.props`, `global.json`, the workflow file, and weekly on Monday at 07:00 UTC |
-| Extension CI | `browser-extension/**`, the workflow file |
-| Android Build | `src/AgentX.Mobile/**`, `Directory.Build.props`, `global.json`, the workflow file |
+| Extension CI | `browser-extension/**`, `src/AgentX.App/Assets/Hardware/**`, the workflow file |
+| Android Build | `src/AgentX.Mobile/**`, `src/AgentX.App/Assets/Hardware/**`, `Directory.Build.props`, `global.json`, the workflow file |
+
+Every workflow states what its token may do: it reads the code, and only the job that needs more
+asks for it (the LocaleAudit comment, the release signature). No script in a workflow contains a
+`${{ }}` expression; a value reaches it through an environment variable, so the name of a tag or
+branch cannot become a command. `WorkflowsAreGuardedTests` checks both, and that Build & Test runs
+for the files the tests read.
 
 ### Build & Test
 
@@ -42,9 +48,10 @@ The suite includes the structural tests in `tests/AgentX.Tests/CodeQuality`, whi
 source, XAML and scripts instead of running features. They fail on interactive controls with
 no Click handler or Command, `[RelayCommand]`s nothing binds, XAML resource keys nothing
 defines, keyed resources nothing uses, document processors missing from the composition root,
-import picker formats no processor reads, controls a screen reader cannot name, spacing off
-the 4-pixel grid, radius values outside the machined stops, banned palette hues, and release
-scripts that drift from the app and the installer, among other rules.
+import picker formats no processor reads, controls a screen reader cannot name, texts that are
+not localized, icons, spacing off the 4-pixel grid, radius values outside the machined stops,
+banned palette hues, and release scripts that drift from the app and the installer, among other
+rules.
 
 ### LocaleAudit
 
@@ -77,15 +84,15 @@ outside the solution) and scans it the same way. Both upload their reports as ar
 
 | Audit-listed gap | Status | Where / why |
 |---|---|---|
-| Lint/typecheck/build the browser extension | Added | `extension-ci.yml` |
+| Lint/typecheck/test/build the browser extension | Added | `extension-ci.yml` |
 | `npm audit` (extension) | Added | `extension-ci.yml` - `npm audit --audit-level=high` over the full tree. The earlier `--omit=dev` form audited an empty set, because every extension package is a devDependency, and could never fail. |
 | NuGet vulnerability checks | Added | `dependency-audit.yml` - the solution, the sample plugin and `AgentX.Mobile`, with an empty allowlist (see below) |
 | Build Android | Added (blocking) | `android-build.yml` installs the `maui-android` workload and builds `src/AgentX.Mobile` (`net8.0-android`) on every change under it, as a hard gate (no `continue-on-error`), so the mobile code, including the AX-QA-005 transport hardening, can no longer drift compile-unverified (AX-QA-004). The project stays out of `AgentX.sln` so the Windows desktop build is unaffected; transport decision in [`MOBILE-TRANSPORT.md`](MOBILE-TRANSPORT.md). |
-| Build iOS | Deferred (AX-QA-004) | Requires a macOS runner toolchain. On Linux the mobile project targets `net8.0-android` only. |
+| Build iOS | Not applicable | The companion targets `net8.0-android` only; it has no iOS head. |
 | Enforce code coverage | Added | `build-test.yml` collects coverage on the test run and `scripts/check-coverage.ps1` gates it (AX-QA-009). Global floor plus elevated floors for critical namespaces; see [Coverage gate](#coverage-gate-ax-qa-009) below. |
 | `dotnet format --verify-no-changes` | Added | `format.yml`. The mechanical normalization (LF via `.gitattributes eol=lf`, whitespace, using order) landed in the same change as the gate, with no functional edits mixed in (AX-QA-012 resolved). The gate runs at **default severity**: formatting and imports only; info-level analyzer refactors (CA1861, IDE0300) are out of scope. |
 | Publish / install / smoke-test the Windows artifact | Deferred (AX-QA-001 / 007) | Belongs to the signed release pipeline (`scripts/build-installers.ps1`), which the maintainer runs manually. |
-| Verify the artifact was built from the release tag/HEAD (provenance) | In the release pipeline and in CI | `build-installers.ps1` aborts if the freshly published `AgentX.Core.dll` lacks the security types (`LocalApiSecurity`, `ResolveContainedPath`) and records the source commit and `SHA256SUMS.txt` (AX-QA-001). On release, `release-provenance.yml` adds keyless `cosign` provenance over `SHA256SUMS.txt` (GitHub OIDC -> Fulcio -> public Rekor log), so anyone can prove an artifact came from this repository's pipeline. See [`RELEASE-SIGNING.md`](RELEASE-SIGNING.md). |
+| Verify the artifact was built from the release tag/HEAD (provenance) | In the release pipeline and in CI | `build-installers.ps1` aborts if the freshly published `AgentX.Core.dll` lacks the security types (`LocalApiSecurity`, `ResolveContainedPath`) and records the source commit and `SHA256SUMS.txt` (AX-QA-001). On release, `release-provenance.yml` adds keyless `cosign` provenance over `SHA256SUMS.txt` (GitHub OIDC identity, Fulcio certificate, public Rekor log), so anyone can check that a file is the one the release manifest lists. See [`RELEASE-SIGNING.md`](RELEASE-SIGNING.md). |
 | Sign / verify signatures | In the release pipeline | `build-installers.ps1` Authenticode-signs and timestamps the app binaries and installers and verifies every signature when a certificate is supplied (`-CertificateThumbprint` / `-CertificatePath`); `-RequireSign` makes an unsigned build a hard error (AX-QA-007). The certificate stays with the maintainer, not in CI. |
 
 ## NuGet vulnerability allowlist
@@ -149,9 +156,9 @@ last raised, with a small headroom for run-to-run variance:
 | `AgentX.Core.Data.MigrationRunner` | 95% | 85% | 98.11% / 91.67% |
 
 The critical namespaces hold code where a regression is a trust, privacy or data-loss
-problem: database keys and DPAPI secret encryption, the privacy disclosure behind the
-Dashboard's "no cloud" claim, OAuth tokens for the calendar and email connectors, AES-256-GCM
-backup encryption, and the migration runner.
+problem: database keys and DPAPI secret encryption, the check that tells the user where prompts
+go (Dashboard, chat, status strip), OAuth tokens for the calendar and email connectors,
+AES-256-GCM backup encryption, and the migration runner.
 
 **This is a ratchet.** When coverage rises, raise the matching floor in
 `scripts/check-coverage.ps1` in the same change so the gain is protected, and record the
@@ -176,7 +183,7 @@ floor. The full narrative of each round is in the comment block of
 | 2026-06-28 | `BackupService`, `DocumentService`, `InboxService`, `ConversationService`, `SemanticMemoryService`, `WorkflowService`, `AutoTagService`, `CollaborationService` (since removed from the code) | 55% / 46% |
 | 2026-06-30 | `ConversationBranchService`, `SemanticSearchService`, `ComparisonService` | 58% / 48% |
 | 2026-07-03 | `KeywordSearchService`, `TemporalIdentityService`, `LocalLlmProvider` | 62% / 51% |
-| 2026-08-24 | `ChunkingService`, `AdaptiveChunkingService`, `DocumentDisplayDto` | 65% / 55% |
+| 2026-08-24 | `ChunkingService`, `AdaptiveChunkingService`, `DocumentDisplayDto` (since removed) | 65% / 55% |
 
 Several rounds also fixed latent bugs the new tests exposed, among them an always-throwing
 `SemanticMemoryService.GetAllMemoriesAsync`, an inverted BM25 relevance order in
@@ -242,12 +249,12 @@ Browser extension, from `browser-extension/`:
 npm ci
 npm run lint
 npm run typecheck
+npm test
 npm run build
 npm audit --audit-level=high
 ```
 
-Android companion (on Windows and macOS the project also targets `net8.0-ios`, which needs the
-iOS workload; CI builds on Linux, where it targets Android only):
+Android companion (needs a JDK 17 and the Android SDK):
 
 ```bash
 dotnet workload install maui-android

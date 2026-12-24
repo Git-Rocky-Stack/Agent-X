@@ -25,7 +25,7 @@ namespace AgentX.Core.Services.Sync;
 /// State is stored in the <c>user_settings</c> table as key-value rows:
 ///   Key = "SyncConfiguration"  JSON-serialised <see cref="SyncConfiguration"/>
 ///   Key = "SyncDeviceId"       stable UUID string for this installation
-///   Key = "SyncState"          export watermark, last sync times and per-peer watermarks
+///   Key = "SyncState"          export watermark, last sync times, and which packages were read
 ///
 /// Identity: rows are matched across installations by natural key (see
 /// <see cref="SyncNaturalKeys"/>), never by the local auto-increment id, and an
@@ -221,11 +221,15 @@ public sealed class SyncService : ISyncService
     public Task<SyncChangeSet> ExportChangesAsync(
         DateTime? since = null,
         CancellationToken ct = default)
-        => ExportCoreAsync(since, writeEmptyFile: true, ct);
+        => ExportCoreAsync(since, continueLastExport: false, ct);
 
+    /// <summary>
+    /// Writes the changes since <paramref name="since"/>, or, for a sync pass, those since the last
+    /// export; a pass with nothing to say writes no package.
+    /// </summary>
     private async Task<SyncChangeSet> ExportCoreAsync(
         DateTime? since,
-        bool writeEmptyFile,
+        bool continueLastExport,
         CancellationToken ct)
     {
         var sw = Stopwatch.StartNew();
@@ -244,6 +248,12 @@ public sealed class SyncService : ISyncService
         {
             var config = await GetRequiredConfigurationAsync().ConfigureAwait(false);
             var deviceId = await GetOrCreateDeviceIdAsync().ConfigureAwait(false);
+            var target = ExportTargetOf(config);
+
+            if (continueLastExport)
+            {
+                since = WatermarkFor(target, await LoadSyncStateAsync().ConfigureAwait(false));
+            }
 
             // The watermark is captured BEFORE collecting, so an edit made while the export
             // runs has a later timestamp and is picked up by the next export instead of lost.
@@ -264,7 +274,7 @@ public sealed class SyncService : ISyncService
                 changes.Count);
 
             string? fileName = null;
-            if (changes.Count > 0 || writeEmptyFile)
+            if (changes.Count > 0 || !continueLastExport)
             {
                 _transport.EnsureFolderExists(config.SyncFolderPath);
 
@@ -283,7 +293,7 @@ public sealed class SyncService : ISyncService
                 "SyncService.ExportChangesAsync: complete. File={Path} Changes={Count} Duration={DurationMs:F1} ms",
                 fileName ?? "<none, nothing changed>", changes.Count, sw.Elapsed.TotalMilliseconds);
 
-            await RecordExportAsync(since, watermark).ConfigureAwait(false);
+            await RecordExportAsync(target, since, watermark).ConfigureAwait(false);
 
             await PersistLogAsync(new SyncLogEntity
             {
@@ -529,9 +539,7 @@ public sealed class SyncService : ISyncService
 
         if (export)
         {
-            var state = await LoadSyncStateAsync().ConfigureAwait(false);
-            var changeSet = await ExportCoreAsync(state.ExportWatermarkUtc, writeEmptyFile: false, ct)
-                .ConfigureAwait(false);
+            var changeSet = await ExportCoreAsync(since: null, continueLastExport: true, ct).ConfigureAwait(false);
             result.ExportedChanges = changeSet.Changes.Count;
         }
 
@@ -546,77 +554,6 @@ public sealed class SyncService : ISyncService
             result.ConflictsResolved, result.ChangesRejected, result.ChangesFailed);
 
         return result;
-    }
-
-    // ---- ISyncService: DetectConflictsAsync ----
-
-    /// <inheritdoc />
-    public async Task<IReadOnlyList<SyncConflict>> DetectConflictsAsync(SyncChangeSet incoming)
-    {
-        ArgumentNullException.ThrowIfNull(incoming);
-
-        var context = new ImportContext
-        {
-            LocalDeviceId = await GetOrCreateDeviceIdAsync().ConfigureAwait(false),
-            RemoteDeviceId = incoming.DeviceId ?? string.Empty,
-        };
-
-        return await _conflictResolver.DetectConflictsAsync(
-            incoming,
-            context.LocalDeviceId,
-            change => TryLocateLocalVersionAsync(change, context, CancellationToken.None)).ConfigureAwait(false);
-    }
-
-    // ---- ISyncService: ResolveConflictAsync ----
-
-    /// <inheritdoc />
-    public async Task ResolveConflictAsync(SyncConflict conflict, SyncResolution resolution)
-    {
-        ArgumentNullException.ThrowIfNull(conflict);
-
-        if (resolution == SyncResolution.Pending)
-            throw new ArgumentException(
-                "Resolution must not be Pending.", nameof(resolution));
-
-        _log.Information(
-            "SyncService.ResolveConflictAsync: resolving {EntityType} Id={EntityId} as {Resolution}",
-            conflict.EntityType, conflict.EntityId, resolution);
-
-        var changeToApply = _conflictResolver.ResolveConflict(conflict, resolution);
-
-        if (changeToApply is not null)
-        {
-            // An explicit choice overrides last writer wins: the remote version is applied even
-            // though the local copy is newer. Matching is still by natural key.
-            var context = new ImportContext
-            {
-                LocalDeviceId = await GetOrCreateDeviceIdAsync().ConfigureAwait(false),
-                RemoteDeviceId = string.Empty,
-                Force = true,
-            };
-
-            try
-            {
-                await ProcessChangeAsync(changeToApply, context, CancellationToken.None).ConfigureAwait(false);
-            }
-            catch (RejectedChangeException ex)
-            {
-                throw new InvalidOperationException(ex.Message, ex);
-            }
-        }
-
-        // Decrement the pending-changes counter and clear the Conflict state once
-        // all outstanding conflicts have been resolved.
-        SetStatus(s =>
-        {
-            s.PendingChanges = Math.Max(0, s.PendingChanges - 1);
-
-            if (s.PendingChanges == 0 && s.SyncState == SyncState.Conflict)
-            {
-                s.SyncState = SyncState.Idle;
-                s.ErrorMessage = null;
-            }
-        });
     }
 
     // ---- ISyncService: GetSyncHistoryAsync ----
@@ -800,53 +737,59 @@ public sealed class SyncService : ISyncService
         var config = await GetRequiredConfigurationAsync().ConfigureAwait(false);
         var localDeviceId = await GetOrCreateDeviceIdAsync().ConfigureAwait(false);
 
-        var peerFiles = await _transport.ReadPeerFilesAsync(
-            config.SyncFolderPath, localDeviceId, ct).ConfigureAwait(false);
+        var inFolder = _transport.ListPeerFiles(config.SyncFolderPath, localDeviceId);
+        var state = await LoadSyncStateAsync().ConfigureAwait(false);
+        var unread = inFolder.Where(name => !state.ImportedFiles.Contains(name)).ToList();
+        result.PeerFilesFound = unread.Count;
 
-        result.PeerFilesFound = peerFiles.Count;
-        var importedPeers = new Dictionary<string, DateTime>(StringComparer.OrdinalIgnoreCase);
-
-        foreach (var peer in peerFiles)
+        foreach (var fileName in unread)
         {
             ct.ThrowIfCancellationRequested();
 
-            _log.Information(
-                "SyncService.ImportPeerFilesAsync: processing peer file {FileName}",
-                peer.FileName);
+            _log.Information("SyncService.ImportPeerFilesAsync: processing peer file {FileName}", fileName);
 
-            if (!_codec.IsValidHeader(peer.Data))
+            byte[] data;
+            try
+            {
+                data = await _transport.ReadSyncFileAsync(config.SyncFolderPath, fileName, ct).ConfigureAwait(false);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                // Usually still being copied by the network share or the cloud client
+                _log.Warning(ex, "SyncService.ImportPeerFilesAsync: {FileName} cannot be opened yet", fileName);
+                continue;
+            }
+
+            if (!_codec.IsValidHeader(data))
             {
                 _log.Warning(
                     "SyncService.ImportPeerFilesAsync: {FileName} has an invalid header, skipping",
-                    peer.FileName);
+                    fileName);
                 result.PeerFilesUnreadable++;
-                result.Errors.Add($"{peer.FileName}: not a valid sync file.");
+                result.Errors.Add($"{fileName}: not a valid sync file.");
                 continue;
             }
 
             SyncChangeSet changeSet;
             try
             {
-                var plaintext = _codec.Decrypt(peer.Data, config.EncryptionKey);
-                changeSet = _codec.Deserialise(plaintext);
+                changeSet = _codec.Deserialise(_codec.Decrypt(data, config.EncryptionKey));
             }
             catch (CryptographicException ex)
             {
                 _log.Warning(ex,
                     "SyncService.ImportPeerFilesAsync: decryption failed for {FileName}, " +
                     "wrong passphrase or corrupted file",
-                    peer.FileName);
+                    fileName);
                 result.PeerFilesUnreadable++;
-                result.Errors.Add($"{peer.FileName}: could not be decrypted (wrong passphrase or corrupted file).");
+                result.Errors.Add($"{fileName}: could not be decrypted (wrong passphrase or corrupted file).");
                 continue;
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
-                _log.Error(ex,
-                    "SyncService.ImportPeerFilesAsync: could not read {FileName}",
-                    peer.FileName);
+                _log.Error(ex, "SyncService.ImportPeerFilesAsync: could not read {FileName}", fileName);
                 result.PeerFilesUnreadable++;
-                result.Errors.Add($"{peer.FileName}: could not be read ({ex.Message}).");
+                result.Errors.Add($"{fileName}: could not be read ({ex.Message}).");
                 continue;
             }
 
@@ -863,9 +806,9 @@ public sealed class SyncService : ISyncService
             {
                 _log.Error(ex,
                     "SyncService.ImportPeerFilesAsync: import of {FileName} failed, it will be retried",
-                    peer.FileName);
+                    fileName);
                 result.PeerFilesPendingRetry++;
-                result.Errors.Add($"{peer.FileName}: import failed ({ex.Message}); it will be retried.");
+                result.Errors.Add($"{fileName}: import failed ({ex.Message}); it will be retried.");
                 continue;
             }
 
@@ -873,49 +816,22 @@ public sealed class SyncService : ISyncService
             result.ConflictsResolved += imported.ConflictsResolved;
             result.ChangesRejected += imported.Rejected;
             result.ChangesFailed += imported.Failed;
-            result.Errors.AddRange(imported.Errors.Select(error => $"{peer.FileName}: {error}"));
+            result.Errors.AddRange(imported.Errors.Select(error => $"{fileName}: {error}"));
 
             if (!imported.IsComplete)
             {
-                // Leave the file in place: the failed changes are retried next cycle and the
-                // ones already applied are recognised as current by last writer wins.
+                // Not remembered as read: the failed changes are retried next cycle and the ones
+                // already applied are recognised as current by last writer wins.
                 result.PeerFilesPendingRetry++;
                 _log.Warning(
-                    "SyncService.ImportPeerFilesAsync: {Failed} change(s) in {FileName} failed; " +
-                    "file left in place for retry",
-                    imported.Failed, peer.FileName);
+                    "SyncService.ImportPeerFilesAsync: {Failed} change(s) in {FileName} failed; it is read again next time",
+                    imported.Failed, fileName);
                 continue;
             }
 
-            try
-            {
-                await _transport.MarkFileImportedAsync(peer.FilePath).ConfigureAwait(false);
-                result.PeerFilesImported++;
-
-                if (!string.IsNullOrWhiteSpace(changeSet.DeviceId)
-                    && (!importedPeers.TryGetValue(changeSet.DeviceId, out var newest) || changeSet.ExportedAt > newest))
-                {
-                    importedPeers[changeSet.DeviceId] = changeSet.ExportedAt;
-                }
-
-                _log.Information(
-                    "SyncService.ImportPeerFilesAsync: {FileName} processed, renamed to .imported",
-                    peer.FileName);
-            }
-            catch (Exception ex) when (ex is not OperationCanceledException)
-            {
-                // Every change was applied; re-reading the file next cycle is harmless because
-                // its changes will all be recognised as current.
-                _log.Warning(ex,
-                    "SyncService.ImportPeerFilesAsync: {FileName} was imported but could not be renamed",
-                    peer.FileName);
-                result.PeerFilesImported++;
-                result.Errors.Add($"{peer.FileName}: imported, but could not be marked as imported ({ex.Message}).");
-            }
+            await RecordPeerImportAsync(fileName, changeSet, inFolder).ConfigureAwait(false);
+            result.PeerFilesImported++;
         }
-
-        if (importedPeers.Count > 0)
-            await RecordPeerImportsAsync(importedPeers).ConfigureAwait(false);
     }
 
     // ---- Private: change collection ----
@@ -971,7 +887,13 @@ public sealed class SyncService : ISyncService
         var docsQuery = _db.Documents.AsNoTracking().Where(d => d.ImportedAt >= cutoff);
 
         if (selectedCollectionIds is not null)
-            docsQuery = docsQuery.Where(d => d.DocumentCollections.Any(dc => selectedCollectionIds.Contains(dc.CollectionId)));
+        {
+            // A document filed in a chosen collection later on is new to the other computers, however
+            // long ago it was imported here
+            docsQuery = _db.Documents.AsNoTracking().Where(d => d.DocumentCollections.Any(dc =>
+                selectedCollectionIds.Contains(dc.CollectionId)
+                && (d.ImportedAt >= cutoff || dc.AddedAt >= cutoff)));
+        }
 
         foreach (var doc in await docsQuery.ToListAsync(ct).ConfigureAwait(false))
         {
@@ -1145,12 +1067,17 @@ public sealed class SyncService : ISyncService
 
         public required string RemoteDeviceId { get; init; }
 
-        /// <summary>Apply regardless of last writer wins (explicit conflict resolution).</summary>
-        public bool Force { get; init; }
-
         /// <summary>Local collection id by natural key; built on first use, kept current on insert.</summary>
         public Dictionary<string, long>? CollectionIdsByKey { get; set; }
     }
+
+    /// <summary>The local copy of an entity an incoming change refers to.</summary>
+    /// <param name="EntityId">Local primary key.</param>
+    /// <param name="ModifiedAt">
+    /// Null for the types that carry no modification time (documents, tags), which are merged
+    /// rather than overwritten.
+    /// </param>
+    private sealed record SyncLocalVersion(long EntityId, DateTime? ModifiedAt);
 
     private enum ChangeOutcome
     {
@@ -1714,8 +1641,7 @@ public sealed class SyncService : ISyncService
     // ---- Private: local matching by natural key ----
 
     /// <summary>
-    /// Finds the local copy of the entity a change refers to, for conflict detection and
-    /// deletions. Returns null when no local entity matches or the change cannot be keyed.
+    /// Finds the local copy of the entity a deletion refers to. Returns null when no local entity matches or the change cannot be keyed.
     /// </summary>
     private async Task<SyncLocalVersion?> TryLocateLocalVersionAsync(SyncChange change, ImportContext context, CancellationToken ct)
     {
@@ -1884,9 +1810,7 @@ public sealed class SyncService : ISyncService
     // ---- Private: change helpers ----
 
     private SyncDecision Decide(SyncChange change, ImportContext context, DateTime? localModifiedAt) =>
-        context.Force
-            ? SyncDecision.ApplyRemote
-            : _conflictResolver.Decide(change, context.RemoteDeviceId, localModifiedAt, context.LocalDeviceId);
+        _conflictResolver.Decide(change, context.RemoteDeviceId, localModifiedAt, context.LocalDeviceId);
 
     private static ChangeOutcome Outcome(SyncDecision decision) => decision switch
     {
@@ -2114,11 +2038,17 @@ public sealed class SyncService : ISyncService
     {
         public DateTime? ExportWatermarkUtc { get; set; }
 
+        /// <summary>What <see cref="ExportWatermarkUtc"/> was reached for (see <see cref="ExportTargetOf"/>).</summary>
+        public string? ExportTarget { get; set; }
+
         public DateTime? LastExportAtUtc { get; set; }
 
         public DateTime? LastImportAtUtc { get; set; }
 
         public Dictionary<string, PersistedPeerState> Peers { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+
+        /// <summary>The names of the packages in the sync folder that were read here completely.</summary>
+        public HashSet<string> ImportedFiles { get; set; } = new(StringComparer.OrdinalIgnoreCase);
     }
 
     private sealed class PersistedPeerState
@@ -2138,6 +2068,7 @@ public sealed class SyncService : ISyncService
         {
             var state = JsonSerializer.Deserialize<PersistedSyncState>(json, JsonOptions) ?? new PersistedSyncState();
             state.Peers = new Dictionary<string, PersistedPeerState>(state.Peers ?? [], StringComparer.OrdinalIgnoreCase);
+            state.ImportedFiles = new HashSet<string>(state.ImportedFiles ?? [], StringComparer.OrdinalIgnoreCase);
             return state;
         }
         catch (JsonException ex)
@@ -2147,13 +2078,32 @@ public sealed class SyncService : ISyncService
         }
     }
 
-    private Task RecordExportAsync(DateTime? since, DateTime watermark) =>
+    /// <summary>
+    /// Where the exports go and what is in them. After a change of the folder, the key or the scope
+    /// nobody has received what went out before, so the next export starts from the beginning.
+    /// </summary>
+    private static string ExportTargetOf(SyncConfiguration config) =>
+        Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new[]
+        {
+            config.SyncFolderPath,
+            config.EncryptionKey,
+            config.SyncScope.ToString(),
+            config.SyncScope == SyncScope.SelectedCollections ? config.SelectedCollectionIds : null
+        })));
+
+    private static DateTime? WatermarkFor(string target, PersistedSyncState state) =>
+        state.ExportTarget == target ? state.ExportWatermarkUtc : null;
+
+    private Task RecordExportAsync(string target, DateTime? since, DateTime watermark) =>
         UpdateSyncStateAsync(state =>
         {
             // Advance only when this export covered everything since the stored watermark; an
             // explicit later 'since' skipped changes that still need to go out.
-            if (since is null || state.ExportWatermarkUtc is null || since.Value <= state.ExportWatermarkUtc.Value)
+            if (since is null || since <= WatermarkFor(target, state))
+            {
                 state.ExportWatermarkUtc = watermark;
+                state.ExportTarget = target;
+            }
 
             state.LastExportAtUtc = DateTime.UtcNow;
         });
@@ -2161,23 +2111,27 @@ public sealed class SyncService : ISyncService
     private Task RecordImportAsync() =>
         UpdateSyncStateAsync(state => state.LastImportAtUtc = DateTime.UtcNow);
 
-    private Task RecordPeerImportsAsync(Dictionary<string, DateTime> newestByDevice) =>
+    /// <summary>Remembers a package as read, and forgets those that are no longer in the folder.</summary>
+    private Task RecordPeerImportAsync(string fileName, SyncChangeSet changeSet, IReadOnlyList<string> inFolder) =>
         UpdateSyncStateAsync(state =>
         {
-            var now = DateTime.UtcNow;
+            state.ImportedFiles.IntersectWith(inFolder);
+            state.ImportedFiles.Add(fileName);
 
-            foreach (var (deviceId, exportedAt) in newestByDevice)
+            if (string.IsNullOrWhiteSpace(changeSet.DeviceId))
             {
-                if (!state.Peers.TryGetValue(deviceId, out var peer))
-                {
-                    peer = new PersistedPeerState();
-                    state.Peers[deviceId] = peer;
-                }
-
-                if (peer.LastExportedAtUtc is null || exportedAt > peer.LastExportedAtUtc)
-                    peer.LastExportedAtUtc = exportedAt;
-                peer.LastImportedAtUtc = now;
+                return;
             }
+
+            if (!state.Peers.TryGetValue(changeSet.DeviceId, out var peer))
+            {
+                peer = new PersistedPeerState();
+                state.Peers[changeSet.DeviceId] = peer;
+            }
+
+            if (peer.LastExportedAtUtc is null || changeSet.ExportedAt > peer.LastExportedAtUtc)
+                peer.LastExportedAtUtc = changeSet.ExportedAt;
+            peer.LastImportedAtUtc = DateTime.UtcNow;
         });
 
     /// <summary>

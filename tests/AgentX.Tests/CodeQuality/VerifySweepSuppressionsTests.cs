@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Text.RegularExpressions;
+using AgentX.Tests.Helpers;
 using FluentAssertions;
 using Xunit;
 
@@ -27,7 +28,7 @@ public sealed class VerifySweepSuppressionsTests
     [Fact]
     public void SuppressionFile_IsCommitted()
     {
-        var root = ResolveRepoRoot();
+        var root = RepositoryFiles.Root;
         var relative = ".claude/verify-ignore";
 
         File.Exists(Path.Combine(root, ".claude", "verify-ignore")).Should().BeTrue(
@@ -62,7 +63,7 @@ public sealed class VerifySweepSuppressionsTests
     [Fact]
     public void EverySuppression_StillPointsAtSomethingThatExists()
     {
-        var root = ResolveRepoRoot();
+        var root = RepositoryFiles.Root;
         var entries = ReadSuppressions();
 
         var stale = entries
@@ -79,7 +80,7 @@ public sealed class VerifySweepSuppressionsTests
     [Fact]
     public void SuppressionsClaimingXamlUsage_AreActuallyUsedInXaml()
     {
-        var root = ResolveRepoRoot();
+        var root = RepositoryFiles.Root;
         var xaml = Directory
             .EnumerateFiles(Path.Combine(root, "src"), "*.xaml", SearchOption.AllDirectories)
             .Where(p => !p.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}")
@@ -132,7 +133,7 @@ public sealed class VerifySweepSuppressionsTests
     /// </summary>
     private static List<Suppression> ReadSuppressions()
     {
-        var path = Path.Combine(ResolveRepoRoot(), ".claude", "verify-ignore");
+        var path = Path.Combine(RepositoryFiles.Root, ".claude", "verify-ignore");
         var lines = File.ReadAllLines(path);
         var entries = new List<Suppression>();
         var comment = new List<string>();
@@ -223,28 +224,5 @@ public sealed class VerifySweepSuppressionsTests
             process.ExitCode.Should().Be(0, $"'git {arguments}' failed: {error}");
             return output;
         }
-    }
-
-    private static string ResolveRepoRoot()
-    {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        while (directory is not null)
-        {
-            // .git is a directory in a clone and a file holding "gitdir: ..." in a worktree.
-            // Requiring the directory made these four guards throw in every worktree, which is
-            // where a clean-tree build gets checked, so the one place they most needed to run
-            // was the one place they could not.
-            var git = Path.Combine(directory.FullName, ".git");
-            if ((Directory.Exists(git) || File.Exists(git)) &&
-                Directory.Exists(Path.Combine(directory.FullName, "src")))
-            {
-                return directory.FullName;
-            }
-
-            directory = directory.Parent;
-        }
-
-        throw new DirectoryNotFoundException(
-            $"Could not locate the repository root from {AppContext.BaseDirectory}.");
     }
 }

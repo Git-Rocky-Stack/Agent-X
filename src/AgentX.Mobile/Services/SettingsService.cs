@@ -8,12 +8,11 @@ public sealed class SettingsService
 {
     private const string KeyApiUrl = "AgentX.ApiUrl";
     private const string KeyApiToken = "AgentX.ApiToken";
-    private const string DefaultApiUrl = "http://localhost:9846";
 
-    /// <summary>The base URL of the AgentX desktop REST API.</summary>
+    /// <summary>The base URL of the Agent-X desktop REST API.</summary>
     public string ApiUrl
     {
-        get => Preferences.Default.Get(KeyApiUrl, DefaultApiUrl);
+        get => Preferences.Default.Get(KeyApiUrl, AgentXApiClient.DefaultBaseUrl);
         set => Preferences.Default.Set(KeyApiUrl, value.Trim().TrimEnd('/'));
     }
 
@@ -35,8 +34,8 @@ public sealed class SettingsService
         }
     }
 
-    /// <summary>Persists (or clears) the bearer token in secure storage.</summary>
-    public async Task SetApiTokenAsync(string? token)
+    /// <summary>Persists (or clears) the bearer token in secure storage and says whether it was kept.</summary>
+    public async Task<bool> SetApiTokenAsync(string? token)
     {
         try
         {
@@ -44,10 +43,13 @@ public sealed class SettingsService
                 SecureStorage.Default.Remove(KeyApiToken);
             else
                 await SecureStorage.Default.SetAsync(KeyApiToken, token.Trim()).ConfigureAwait(false);
+
+            return true;
         }
         catch (Exception)
         {
-            // Best-effort: if secure storage is unavailable the token simply isn't persisted.
+            // Without a keystore the token lasts only as long as the app runs; the page says so.
+            return false;
         }
     }
 }

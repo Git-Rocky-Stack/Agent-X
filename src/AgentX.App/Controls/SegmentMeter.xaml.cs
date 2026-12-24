@@ -2,28 +2,19 @@ using System;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
-using Microsoft.UI.Xaml.Shapes;
-using Windows.UI;
 using Windows.UI.ViewManagement;
 
 namespace AgentX.App.Controls;
 
 /// <summary>
-/// A Command Console segment meter: green zone to 60%, amber to 85%,
-/// red above (steady tones only - the blink form stays reserved for
-/// unacknowledged warnings per the dual-form rule).
+/// LED segments that light from the left: green to 60 percent, amber to 85, red above. Dark segments
+/// stay visible, so an empty meter still reads as a meter.
 /// </summary>
 public sealed partial class SegmentMeter : UserControl
 {
     private static readonly UISettings UiSettings = new();
 
-    // Shift-invariant lamp tones (the meter window is a dark display).
-    private static readonly Color GoColor = Color.FromArgb(0xFF, 0x41, 0xE2, 0x5E);
-    private static readonly Color HoldColor = Color.FromArgb(0xFF, 0xFF, 0xB0, 0x00);
-    private static readonly Color HotColor = Color.FromArgb(0xFF, 0xC8, 0x45, 0x3E);
-    private static readonly Color UnlitColor = Color.FromArgb(0xFF, 0x1A, 0x1A, 0x1A);
-
-    private Rectangle[] _segments = Array.Empty<Rectangle>();
+    private (Image Light, string Shown)[] _segments = [];
     private double _displayedValue;
     private Microsoft.UI.Dispatching.DispatcherQueueTimer? _ballisticsTimer;
 
@@ -64,6 +55,20 @@ public sealed partial class SegmentMeter : UserControl
         set => SetValue(SegmentCountProperty, value);
     }
 
+    public static readonly DependencyProperty HighIsGoodProperty = DependencyProperty.Register(
+        nameof(HighIsGood), typeof(bool), typeof(SegmentMeter),
+        new PropertyMetadata(false, static (d, _) => ((SegmentMeter)d).Render()));
+
+    /// <summary>
+    /// True when a full meter is the goal (percent indexed) rather than a limit (memory in use):
+    /// every lit segment then stays GO instead of climbing through HOLD into the red zone.
+    /// </summary>
+    public bool HighIsGood
+    {
+        get => (bool)GetValue(HighIsGoodProperty);
+        set => SetValue(HighIsGoodProperty, value);
+    }
+
     private static bool AnimationsEnabled
     {
         get
@@ -78,19 +83,19 @@ public sealed partial class SegmentMeter : UserControl
         var count = Math.Max(1, SegmentCount);
         SegmentHost.Children.Clear();
         SegmentHost.ColumnDefinitions.Clear();
-        _segments = new Rectangle[count];
+        _segments = new (Image, string)[count];
         for (var i = 0; i < count; i++)
         {
             SegmentHost.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-            var seg = new Rectangle
-            {
-                RadiusX = 1,
-                RadiusY = 1,
-                Fill = new SolidColorBrush(UnlitColor),
-            };
-            Grid.SetColumn(seg, i);
-            SegmentHost.Children.Add(seg);
-            _segments[i] = seg;
+            var dark = new Image { Source = Art.Get("seg-off"), Stretch = Stretch.Fill };
+
+            // The lit picture carries its own glow, a quarter of its size on every side.
+            var light = new Image { Stretch = Stretch.Fill, Margin = new Thickness(-6, -5, -6, -5), Opacity = 0 };
+            Grid.SetColumn(dark, i);
+            Grid.SetColumn(light, i);
+            SegmentHost.Children.Add(dark);
+            SegmentHost.Children.Add(light);
+            _segments[i] = (light, string.Empty);
         }
     }
 
@@ -134,14 +139,19 @@ public sealed partial class SegmentMeter : UserControl
     {
         var max = Maximum <= 0 ? 100d : Maximum;
         var fraction = Math.Clamp(_displayedValue / max, 0d, 1d);
+        FlatLit.Width = new GridLength(fraction, GridUnitType.Star);
+        FlatDark.Width = new GridLength(1 - fraction, GridUnitType.Star);
         var lit = (int)Math.Round(fraction * _segments.Length);
         for (var i = 0; i < _segments.Length; i++)
         {
             var zone = (i + 1) / (double)_segments.Length;
-            var color = i < lit
-                ? zone <= 0.6 ? GoColor : zone <= 0.85 ? HoldColor : HotColor
-                : UnlitColor;
-            if (_segments[i].Fill is SolidColorBrush b) b.Color = color;
+            var shown = i >= lit ? string.Empty : HighIsGood || zone <= 0.6 ? "green" : zone <= 0.85 ? "amber" : "red";
+            var (light, before) = _segments[i];
+            if (shown == before) continue;
+
+            light.Opacity = shown.Length > 0 ? 1 : 0;
+            if (shown.Length > 0) light.Source = Art.Get($"seg-{shown}");
+            _segments[i] = (light, shown);
         }
     }
 }

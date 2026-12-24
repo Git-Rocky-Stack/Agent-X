@@ -72,64 +72,47 @@ public sealed class ShortcutCatalog
 
         _seeded = true;
 
-        var navigation = _localization.GetString("Shortcut_CategoryNavigation");
-        var commandPalette = _localization.GetString("Shortcut_CommandPalette");
-        var semanticSearch = _localization.GetString("Shortcut_SemanticSearch");
-
-        Global("cmd.palette", commandPalette, KeyModifiers.Ctrl, VirtualKeyCode.K, actions.ShowCommandPaletteAsync, navigation);
-        Global("cmd.palette.alt", commandPalette, KeyModifiers.Ctrl | KeyModifiers.Shift, VirtualKeyCode.P, actions.ShowCommandPaletteAsync, navigation);
+        // Chords that do the same thing carry the same label: the shortcut list shows them in one row
+        var commands = _localization.GetString("Shortcut_CategoryCommands");
+        var palette = _localization.GetString("Shortcut_CommandPalette");
+        var shortcuts = _localization.GetString("Shortcut_KeyboardShortcuts");
+        Global("cmd.palette", palette, KeyModifiers.Ctrl, VirtualKeyCode.K, actions.ShowCommandPaletteAsync, commands);
+        Global("cmd.palette.alt", palette, KeyModifiers.Ctrl | KeyModifiers.Shift, VirtualKeyCode.P, actions.ShowCommandPaletteAsync, commands);
+        Global("help.jump", _localization.GetString("Shortcut_JumpTo"), KeyModifiers.Ctrl, VirtualKeyCode.P, actions.ShowJumpToAsync, commands);
 
         // Labelled "New Conversation", so it starts one rather than landing on whatever
         // thread was last open.
-        Global("nav.chat", _localization.GetString("Shortcut_NewConversation"), KeyModifiers.Ctrl, VirtualKeyCode.N, Navigate(actions, "Chat", NavigationIntents.NewConversation), navigation);
-        Global("nav.vault", _localization.GetString("Shortcut_KnowledgeVault"), KeyModifiers.Ctrl, VirtualKeyCode.I, Navigate(actions, "KnowledgeVault"), navigation);
-        Global("nav.search", semanticSearch, KeyModifiers.Ctrl, VirtualKeyCode.F, Navigate(actions, "Search"), navigation);
-        Global("nav.search.alt", semanticSearch, KeyModifiers.Ctrl | KeyModifiers.Shift, VirtualKeyCode.F, Navigate(actions, "Search"), navigation);
-        Global("nav.settings", _localization.GetString("Shortcut_Settings"), KeyModifiers.Ctrl, VirtualKeyCode.OemComma, Navigate(actions, "Settings"), navigation);
-        Global("nav.analytics", _localization.GetString("Shortcut_Analytics"), KeyModifiers.Ctrl | KeyModifiers.Shift, VirtualKeyCode.A, Navigate(actions, "Analytics"), navigation);
-        Global("nav.operations", _localization.GetString("Shortcut_Operations"), KeyModifiers.Ctrl | KeyModifiers.Shift, VirtualKeyCode.O, Navigate(actions, "Operations"), navigation);
+        Global("nav.chat", _localization.GetString("Shortcut_NewConversation"), KeyModifiers.Ctrl, VirtualKeyCode.N, Navigate(actions, "Chat", NavigationIntents.NewConversation), commands);
+        Global("help.cheatsheet", shortcuts, KeyModifiers.None, VirtualKeyCode.F1, actions.ShowCheatsheetAsync, commands);
+        Global("help.shortcuts", shortcuts, KeyModifiers.Ctrl | KeyModifiers.Shift, VirtualKeyCode.Oem2, actions.ShowCheatsheetAsync, commands);
 
-        var pageOrder = new[]
+        var pages = _localization.GetString("Shortcut_CategoryPages");
+        string[] numbered =
+        [
+            "Dashboard", "Chat", "AskFiles", "Search", "KnowledgeVault", "Collections", "Workflows", "ModelManager", "Settings"
+        ];
+        for (var i = 0; i < numbered.Length; i++)
         {
-            "Dashboard",
-            "Chat",
-            "AskFiles",
-            "Search",
-            "KnowledgeVault",
-            "Collections",
-            "Workflows",
-            "ModelManager",
-            "Settings"
-        };
-        var quickAccess = _localization.GetString("Shortcut_CategoryQuickAccess");
-        for (var i = 0; i < pageOrder.Length; i++)
-        {
-            var pageTag = pageOrder[i];
-            var key = VirtualKeyCode.D1 + i;
-            Global(
-                $"nav.page{i + 1}",
-                _localization.GetString("Shortcut_QuickAccessPage", PageName(pageTag), i + 1),
-                KeyModifiers.Ctrl,
-                key,
-                Navigate(actions, pageTag),
-                quickAccess);
+            Page($"nav.page{i + 1}", numbered[i], KeyModifiers.Ctrl, VirtualKeyCode.D1 + i);
         }
 
-        var pageActions = _localization.GetString("Shortcut_CategoryActions");
-        Global("nav.workflows", _localization.GetString("Shortcut_Workflows"), KeyModifiers.Ctrl | KeyModifiers.Shift, VirtualKeyCode.W, Navigate(actions, "Workflows"), pageActions);
-        Global("nav.webimport", _localization.GetString("Shortcut_WebImport"), KeyModifiers.Ctrl | KeyModifiers.Shift, VirtualKeyCode.E, Navigate(actions, "WebImport"), pageActions);
-        Global("nav.dashboard", _localization.GetString("Shortcut_Dashboard"), KeyModifiers.Ctrl, VirtualKeyCode.D, Navigate(actions, "Dashboard"), pageActions);
-        Global("nav.graph", _localization.GetString("Shortcut_KnowledgeGraph"), KeyModifiers.Ctrl, VirtualKeyCode.G, Navigate(actions, "KnowledgeGraph"), pageActions);
+        Page("nav.dashboard", "Dashboard", KeyModifiers.Ctrl, VirtualKeyCode.D);
+        Page("nav.search", "Search", KeyModifiers.Ctrl, VirtualKeyCode.F);
+        Page("nav.search.alt", "Search", KeyModifiers.Ctrl | KeyModifiers.Shift, VirtualKeyCode.F);
+        Page("nav.vault", "KnowledgeVault", KeyModifiers.Ctrl, VirtualKeyCode.I);
+        Page("nav.workflows", "Workflows", KeyModifiers.Ctrl | KeyModifiers.Shift, VirtualKeyCode.W);
+        Page("nav.settings", "Settings", KeyModifiers.Ctrl, VirtualKeyCode.OemComma);
+        Page("nav.operations", "Operations", KeyModifiers.Ctrl | KeyModifiers.Shift, VirtualKeyCode.O);
+        Page("nav.analytics", "Analytics", KeyModifiers.Ctrl | KeyModifiers.Shift, VirtualKeyCode.A);
+        Page("nav.webimport", "WebImport", KeyModifiers.Ctrl | KeyModifiers.Shift, VirtualKeyCode.E);
+        Page("nav.graph", "KnowledgeGraph", KeyModifiers.Ctrl, VirtualKeyCode.G);
 
-        var help = _localization.GetString("Shortcut_CategoryHelp");
-        Global("help.shortcuts", _localization.GetString("Shortcut_ShowKeyboardShortcuts"), KeyModifiers.Ctrl | KeyModifiers.Shift, VirtualKeyCode.Oem2, actions.ShowCheatsheetAsync, help);
-        Global("help.cheatsheet", _localization.GetString("Shortcut_KeyboardShortcuts"), KeyModifiers.None, VirtualKeyCode.F1, actions.ShowCheatsheetAsync, help);
-        Global("help.jump", _localization.GetString("Shortcut_JumpTo"), KeyModifiers.Ctrl, VirtualKeyCode.P, actions.ShowJumpToAsync, help);
+        void Page(string id, string tag, KeyModifiers modifiers, VirtualKeyCode key) =>
+            Global(id, PageName(tag), modifiers, key, Navigate(actions, tag), pages);
     }
 
     /// <summary>
-    /// The name the rail gives a page, for the Ctrl+number shortcuts. Their labels used to show
-    /// the page's internal tag ("AskFiles", "ModelManager").
+    /// The name the rail gives a page.
     /// </summary>
     private string PageName(string pageTag) => pageTag switch
     {
@@ -142,6 +125,10 @@ public sealed class ShortcutCatalog
         "Workflows" => _localization.GetString("Shortcut_Workflows"),
         "ModelManager" => _localization.GetString("Shortcut_PageModelManager"),
         "Settings" => _localization.GetString("Shortcut_Settings"),
+        "Operations" => _localization.GetString("Shortcut_Operations"),
+        "Analytics" => _localization.GetString("Shortcut_Analytics"),
+        "WebImport" => _localization.GetString("Shortcut_WebImport"),
+        "KnowledgeGraph" => _localization.GetString("Shortcut_KnowledgeGraph"),
         _ => pageTag
     };
 

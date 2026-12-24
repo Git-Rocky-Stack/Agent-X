@@ -21,6 +21,12 @@ namespace AgentX.Core.Documents;
 /// </summary>
 public sealed class DocumentService : IDocumentService
 {
+    /// <summary>
+    /// The metadata key under which an import records where the content came from. The web
+    /// import uses the same key.
+    /// </summary>
+    private const string SourceUrlKey = "sourceUrl";
+
     private readonly AgentXDbContext _db;
     private readonly IReadOnlyList<IDocumentProcessor> _processors;
     private readonly IPluginDocumentProcessorSource? _pluginProcessors;
@@ -103,23 +109,12 @@ public sealed class DocumentService : IDocumentService
 
         // 2. Compute file hash for duplicate detection
         _logger.Debug("Computing hash for file: {FilePath}", filePath);
-        var contentHash = await HashHelper.ComputeFileHashAsync(filePath, ct);
+        var file = await FileFingerprint.ReadAsync(filePath, ct);
 
         // 3. Check for duplicate by content hash
-        var existingDoc = await GetDocumentByHashAsync(contentHash);
-        if (existingDoc is not null)
+        if (!allowDuplicate)
         {
-            if (!allowDuplicate)
-            {
-                _logger.Information(
-                    "Duplicate detected: {FilePath} matches existing document {DocumentId} ({FileName})",
-                    filePath, existingDoc.Id, existingDoc.FileName);
-                throw new DuplicateDocumentException(existingDoc.Id, existingDoc.FileName);
-            }
-
-            _logger.Information(
-                "Importing {FilePath} although it matches existing document {DocumentId} ({FileName}); duplicates were allowed",
-                filePath, existingDoc.Id, existingDoc.FileName);
+            await ThrowIfDuplicateAsync(file.ContentHash, filePath);
         }
 
         // 4. Find the appropriate processor
@@ -136,32 +131,37 @@ public sealed class DocumentService : IDocumentService
         _logger.Debug("Processing file with {Processor}: {FilePath}", processor.GetType().Name, filePath);
         var (processed, extractionError) = await TryExtractAsync(processor, filePath, ct);
 
-        // 6. Gather file system metadata
-        var fileInfo = new FileInfo(filePath);
-        var metadataJson = processed is null ? null : SerializeMetadata(processed.Metadata);
-
-        // 7. Create DocumentEntity
+        // 6. Create DocumentEntity
         var entity = new DocumentEntity
         {
             FileName = Path.GetFileName(filePath),
             FilePath = Path.GetFullPath(filePath),
             FileType = extension.TrimStart('.').ToLowerInvariant(),
             MimeType = GetMimeType(extension),
-            FileSizeBytes = fileInfo.Length,
-            ContentHash = contentHash,
+            FileSizeBytes = file.SizeBytes,
+            ContentHash = file.ContentHash,
             ImportedAt = DateTime.UtcNow,
-            FileModifiedAt = fileInfo.LastWriteTimeUtc,
+            FileModifiedAt = file.ModifiedAtUtc,
             IndexingStatus = extractionError is null ? "pending" : "failed",
             IndexingError = extractionError,
             PageCount = processed?.PageCount ?? 0,
             WordCount = processed?.WordCount ?? 0,
             ExtractedTitle = processed?.ExtractedTitle,
             Language = processed?.Language,
-            MetadataJson = metadataJson
+            MetadataJson = SerializeMetadata(processed?.Metadata)
         };
 
-        _db.Documents.Add(entity);
-        await _db.SaveChangesAsync(ct);
+        using (_db.EnterDatabaseGate())
+        {
+            // Another import of the same content can have finished while the text was read
+            if (!allowDuplicate)
+            {
+                await ThrowIfDuplicateAsync(file.ContentHash, filePath).ConfigureAwait(false);
+            }
+
+            _db.Documents.Add(entity);
+            await _db.SaveChangesAsync(ct).ConfigureAwait(false);
+        }
 
         if (extractionError is null)
         {
@@ -176,7 +176,7 @@ public sealed class DocumentService : IDocumentService
                 entity.FileName, entity.Id, extractionError);
         }
 
-        // 8. Associate with collection if specified
+        // 7. Associate with collection if specified
         if (collectionId.HasValue)
         {
             if (!await AddToCollectionAsync(entity.Id, collectionId.Value, ct))
@@ -225,16 +225,14 @@ public sealed class DocumentService : IDocumentService
                 $"No processor found for file '{filePath}'. Supported types: {string.Join(", ", GetSupportedExtensions())}");
         }
 
+        var file = await FileFingerprint.ReadAsync(filePath, ct);
         var (processed, extractionError) = await TryExtractAsync(processor, filePath, ct);
-
-        var fileInfo = new FileInfo(filePath);
-        var contentHash = await HashHelper.ComputeFileHashAsync(filePath, ct);
 
         // Store the source URL in metadata if provided
         var metadata = processed?.Metadata ?? new DocumentMetadata();
         if (!string.IsNullOrWhiteSpace(sourceUrl))
         {
-            metadata.Custom["sourceUrl"] = sourceUrl;
+            metadata.Custom[SourceUrlKey] = sourceUrl;
         }
 
         var metadataJson = SerializeMetadata(metadata);
@@ -245,10 +243,10 @@ public sealed class DocumentService : IDocumentService
             FilePath = Path.GetFullPath(filePath),
             FileType = fileTypeOverride, // Preserve semantic type (CalendarEvent, EmailMessage, etc.)
             MimeType = "text/plain",
-            FileSizeBytes = fileInfo.Length,
-            ContentHash = contentHash,
+            FileSizeBytes = file.SizeBytes,
+            ContentHash = file.ContentHash,
             ImportedAt = DateTime.UtcNow,
-            FileModifiedAt = fileInfo.LastWriteTimeUtc,
+            FileModifiedAt = file.ModifiedAtUtc,
             IndexingStatus = extractionError is null ? "pending" : "failed",
             IndexingError = extractionError,
             PageCount = processed?.PageCount ?? 0,
@@ -288,41 +286,39 @@ public sealed class DocumentService : IDocumentService
         ArgumentNullException.ThrowIfNull(document);
         ArgumentException.ThrowIfNullOrWhiteSpace(document.ContentHash);
 
-        // The same duplicate rule as file imports: identical content is one document.
-        var existing = await GetDocumentByHashAsync(document.ContentHash);
-        if (existing is not null)
-        {
-            _logger.Information(
-                "Duplicate detected: {FileName} matches existing document {DocumentId} ({ExistingFileName})",
-                document.FileName, existing.Id, existing.FileName);
-            throw new DuplicateDocumentException(existing.Id, existing.FileName);
-        }
-
         CollectionEntity? collection = null;
-        if (collectionId.HasValue)
-        {
-            collection = await _db.Collections.FirstOrDefaultAsync(c => c.Id == collectionId.Value, ct)
-                ?? throw new InvalidOperationException($"Collection {collectionId.Value} was not found.");
-        }
 
-        _db.Documents.Add(document);
-
-        if (collection is not null)
+        // One gate from the check to the save, so that no other import adds the same content
+        using (_db.EnterDatabaseGate())
         {
-            _db.DocumentCollections.Add(new DocumentCollectionEntity
+            // The same duplicate rule as file imports: identical content is one document.
+            await ThrowIfDuplicateAsync(document.ContentHash, document.FileName).ConfigureAwait(false);
+
+            if (collectionId.HasValue)
             {
-                Document = document,
-                CollectionId = collection.Id,
-                AddedAt = DateTime.UtcNow
-            });
+                collection = await _db.Collections.FirstOrDefaultAsync(c => c.Id == collectionId.Value, ct).ConfigureAwait(false)
+                    ?? throw new InvalidOperationException($"Collection {collectionId.Value} was not found.");
+            }
 
-            collection.DocumentCount += 1;
-            collection.UpdatedAt = DateTime.UtcNow;
+            _db.Documents.Add(document);
+
+            if (collection is not null)
+            {
+                _db.DocumentCollections.Add(new DocumentCollectionEntity
+                {
+                    Document = document,
+                    CollectionId = collection.Id,
+                    AddedAt = DateTime.UtcNow
+                });
+
+                collection.DocumentCount += 1;
+                collection.UpdatedAt = DateTime.UtcNow;
+            }
+
+            // One save for the document, its link and the count. A failed save is discarded by
+            // the context, so nothing of this import stays pending for a later save.
+            await _db.SaveChangesAsync(ct).ConfigureAwait(false);
         }
-
-        // One save for the document, its link and the count. A failed save is discarded by
-        // the context, so nothing of this import stays pending for a later save.
-        await _db.SaveChangesAsync(ct);
 
         _logger.Information(
             "Imported document {FileName} (ID {DocumentId}, {FileType}), collection {CollectionId}",
@@ -334,6 +330,18 @@ public sealed class DocumentService : IDocumentService
         }
 
         return document;
+    }
+
+    private async Task ThrowIfDuplicateAsync(string contentHash, string source)
+    {
+        var existing = await GetDocumentByHashAsync(contentHash).ConfigureAwait(false);
+        if (existing is not null)
+        {
+            _logger.Information(
+                "Duplicate detected: {Source} matches existing document {DocumentId} ({FileName})",
+                source, existing.Id, existing.FileName);
+            throw new DuplicateDocumentException(existing.Id, existing.FileName);
+        }
     }
 
     /// <summary>
@@ -435,7 +443,7 @@ public sealed class DocumentService : IDocumentService
             {
                 // Record and continue with the remaining files rather than aborting the batch
                 _logger.Warning(ex, "Failed to import file: {FilePath}", filePath);
-                report.Failed.Add(new DocumentImportFailure(filePath, ex.Message));
+                report.Failed.Add(DocumentImportFailure.From(filePath, ex));
             }
 
             completed++;
@@ -470,10 +478,7 @@ public sealed class DocumentService : IDocumentService
 
         if (!string.IsNullOrWhiteSpace(summary))
         {
-            var trimmedSummary = summary.Trim();
-            return trimmedSummary.Length <= boundedChars
-                ? trimmedSummary
-                : $"{trimmedSummary[..boundedChars].TrimEnd()}...";
+            return Excerpt.Cut(summary.Trim(), boundedChars);
         }
 
         var chunkContent = await _db.DocumentChunks
@@ -483,15 +488,7 @@ public sealed class DocumentService : IDocumentService
             .Select(chunk => chunk.Content)
             .FirstOrDefaultAsync(ct);
 
-        if (string.IsNullOrWhiteSpace(chunkContent))
-        {
-            return null;
-        }
-
-        var trimmedContent = chunkContent.Trim();
-        return trimmedContent.Length <= boundedChars
-            ? trimmedContent
-            : $"{trimmedContent[..boundedChars].TrimEnd()}...";
+        return string.IsNullOrWhiteSpace(chunkContent) ? null : Excerpt.Cut(chunkContent.Trim(), boundedChars);
     }
 
     /// <inheritdoc />
@@ -519,20 +516,20 @@ public sealed class DocumentService : IDocumentService
     {
         IQueryable<DocumentEntity> query = _db.Documents.AsNoTracking();
 
-        // File type filter: one type, or a category chip ("code", "image") that covers every
-        // extension its processor reads. FileType holds the extension without the dot, so the
-        // categories never matched anything when compared as a type.
+        // File type filter: one type, or a family of them (DocumentFileTypeFilter).
         if (!string.IsNullOrWhiteSpace(fileTypeFilter))
         {
             var fileTypes = DocumentFileTypeFilter.Resolve(fileTypeFilter).ToArray();
-            query = query.Where(d => fileTypes.Contains(d.FileType));
+            query = query.Where(d => fileTypes.Contains(d.FileType.ToLower()));
         }
 
         // Status filter
         if (!string.IsNullOrWhiteSpace(statusFilter))
         {
             var normalizedStatus = statusFilter.ToLowerInvariant();
-            query = query.Where(d => d.IndexingStatus == normalizedStatus);
+            query = normalizedStatus == DocumentStatusFilter.NotIndexed
+                ? query.Where(d => d.IndexingStatus != "completed")
+                : query.Where(d => d.IndexingStatus == normalizedStatus);
         }
 
         // Tag filter: join through DocumentTags -> Tags
@@ -598,69 +595,89 @@ public sealed class DocumentService : IDocumentService
             return;
         }
 
-        // Only the ids and embedding state are needed to clean up the vector store, so the
-        // chunk text is never loaded just to be deleted.
-        var embeddedChunkIds = await _db.DocumentChunks
-            .AsNoTracking()
-            .Where(c => c.DocumentId == documentId && c.IsEmbedded && c.VectorRowId.HasValue)
-            .Select(c => c.Id)
-            .ToListAsync();
-
-        // Delete vector embeddings for all chunks if VectorStore is available
-        if (_vectorStore is not null && embeddedChunkIds.Count > 0)
+        // One gate from reading the chunk ids to deleting the rows: the indexer writes a
+        // document's chunks and keyword rows in the background, and whatever it added in
+        // between would survive the document.
+        List<long> chunkIds;
+        using (_db.EnterDatabaseGate())
         {
-            try
+            chunkIds = await GetChunkIdsAsync(documentId).ConfigureAwait(false);
+
+            // Keyword hits carry their indexed text straight into search results and RAG
+            // prompts, so FTS rows left behind would keep serving the deleted document's text.
+            await RemoveFromKeywordIndexAsync(documentId, "delete").ConfigureAwait(false);
+
+            // Keep the denormalized document count of every collection it belonged to in step.
+            var collectionIds = await _db.DocumentCollections
+                .AsNoTracking()
+                .Where(dc => dc.DocumentId == documentId)
+                .Select(dc => dc.CollectionId)
+                .ToListAsync().ConfigureAwait(false);
+
+            if (collectionIds.Count > 0)
             {
-                await _vectorStore.DeleteEmbeddingsForDocumentAsync(documentId, embeddedChunkIds);
-                _logger.Debug("Deleted {Count} vector embeddings for document {DocumentId}", embeddedChunkIds.Count, documentId);
+                var collections = await _db.Collections
+                    .Where(c => collectionIds.Contains(c.Id))
+                    .ToListAsync().ConfigureAwait(false);
+
+                foreach (var collection in collections)
+                {
+                    collection.DocumentCount = Math.Max(0, collection.DocumentCount - 1);
+                    collection.UpdatedAt = DateTime.UtcNow;
+                }
             }
-            catch (Exception ex)
-            {
-                _logger.Error(ex, "Failed to delete vector embeddings for document {DocumentId}", documentId);
-                // Continue with entity deletion even if vector cleanup fails
-            }
+
+            // Tracked dependents are removed by EF, the rest by the database cascade.
+            _db.Documents.Remove(document);
+            await _db.SaveChangesAsync().ConfigureAwait(false);
+
+            // The cascade only runs when the connection enforces foreign keys, so sweep up any
+            // rows that survived. Tracked instances were already removed by SaveChanges above,
+            // so these set-based deletes cannot conflict with the change tracker.
+            await _db.DocumentChunks.Where(c => c.DocumentId == documentId).ExecuteDeleteAsync().ConfigureAwait(false);
+            await _db.DocumentCollections.Where(dc => dc.DocumentId == documentId).ExecuteDeleteAsync().ConfigureAwait(false);
+            await _db.DocumentTags.Where(dt => dt.DocumentId == documentId).ExecuteDeleteAsync().ConfigureAwait(false);
+            await _db.Annotations.Where(a => a.DocumentId == documentId).ExecuteDeleteAsync().ConfigureAwait(false);
         }
 
-        // Keyword hits carry their indexed text straight into search results and RAG
-        // prompts, so FTS rows left behind would keep serving the deleted document's text.
-        await RemoveFromKeywordIndexAsync(documentId, "delete");
-
-        // Keep the denormalized document count of every collection it belonged to in step.
-        var collectionIds = await _db.DocumentCollections
-            .AsNoTracking()
-            .Where(dc => dc.DocumentId == documentId)
-            .Select(dc => dc.CollectionId)
-            .ToListAsync();
-
-        if (collectionIds.Count > 0)
-        {
-            var collections = await _db.Collections
-                .Where(c => collectionIds.Contains(c.Id))
-                .ToListAsync();
-
-            foreach (var collection in collections)
-            {
-                collection.DocumentCount = Math.Max(0, collection.DocumentCount - 1);
-                collection.UpdatedAt = DateTime.UtcNow;
-            }
-        }
-
-        // Tracked dependents are removed by EF, the rest by the database cascade.
-        _db.Documents.Remove(document);
-        await _db.SaveChangesAsync();
-
-        // The cascade only runs when the connection enforces foreign keys, so sweep up any
-        // rows that survived. Tracked instances were already removed by SaveChanges above,
-        // so these set-based deletes cannot conflict with the change tracker.
-        await _db.DocumentChunks.Where(c => c.DocumentId == documentId).ExecuteDeleteAsync();
-        await _db.DocumentCollections.Where(dc => dc.DocumentId == documentId).ExecuteDeleteAsync();
-        await _db.DocumentTags.Where(dt => dt.DocumentId == documentId).ExecuteDeleteAsync();
-        await _db.Annotations.Where(a => a.DocumentId == documentId).ExecuteDeleteAsync();
+        await RemoveVectorsAsync(documentId, chunkIds, "delete");
 
         // Cached result sets may still reference the deleted document.
         _searchCacheService?.InvalidateForDocument(documentId);
 
         _logger.Information("Deleted document: {FileName} (ID {DocumentId})", document.FileName, documentId);
+    }
+
+    private Task<List<long>> GetChunkIdsAsync(long documentId, CancellationToken ct = default) =>
+        _db.DocumentChunks
+            .AsNoTracking()
+            .Where(c => c.DocumentId == documentId)
+            .Select(c => c.Id)
+            .ToListAsync(ct);
+
+    /// <summary>
+    /// Removes the vectors of chunks whose rows are already gone. The order matters: the indexer
+    /// stores a vector first and then marks its chunk, and takes the vector back when the chunk
+    /// no longer exists. With the rows deleted first, every vector is removed either here or
+    /// there. That is also why all chunks count, not only those marked as embedded. Non-fatal:
+    /// the caller's primary operation has succeeded.
+    /// </summary>
+    private async Task RemoveVectorsAsync(
+        long documentId, IReadOnlyList<long> chunkIds, string operation, CancellationToken ct = default)
+    {
+        if (_vectorStore is null || chunkIds.Count == 0)
+        {
+            return;
+        }
+
+        try
+        {
+            await _vectorStore.DeleteEmbeddingsForDocumentAsync(documentId, chunkIds, ct);
+        }
+        catch (Exception ex) when (!ct.IsCancellationRequested)
+        {
+            _logger.Error(ex, "Failed to delete the vectors of document {DocumentId} during {Operation}", documentId, operation);
+        }
     }
 
     /// <summary>
@@ -676,7 +693,7 @@ public sealed class DocumentService : IDocumentService
 
         try
         {
-            await _keywordSearchService.RemoveDocumentFromFtsAsync(documentId, ct);
+            await _keywordSearchService.RemoveDocumentFromFtsAsync(documentId, ct).ConfigureAwait(false);
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {
@@ -687,6 +704,22 @@ public sealed class DocumentService : IDocumentService
             _logger.Warning(ex, "Failed to remove document {DocumentId} from the keyword index during {Operation}",
                 documentId, operation);
         }
+    }
+
+    /// <inheritdoc />
+    public async Task<bool> SetExtractedTitleAsync(long documentId, string title, CancellationToken ct = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(title);
+
+        var document = await _db.Documents.FirstOrDefaultAsync(d => d.Id == documentId, ct);
+        if (document is null)
+        {
+            return false;
+        }
+
+        document.ExtractedTitle = title.Trim();
+        await _db.SaveChangesAsync(ct);
+        return true;
     }
 
     /// <inheritdoc />
@@ -718,11 +751,11 @@ public sealed class DocumentService : IDocumentService
         // Hash and extract BEFORE touching the existing index data. If either throws, the
         // document keeps its current chunks and vectors, and no half-finished deletes are
         // left pending in the shared change tracker for some later SaveChanges to flush.
-        string newHash;
+        FileFingerprint file;
         ProcessedDocument processed;
         try
         {
-            newHash = await HashHelper.ComputeFileHashAsync(document.FilePath, ct);
+            file = await FileFingerprint.ReadAsync(document.FilePath, ct);
             processed = await processor.ProcessAsync(document.FilePath, ct);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
@@ -732,49 +765,55 @@ public sealed class DocumentService : IDocumentService
             throw;
         }
 
-        // Extraction succeeded: remove the previous version's index data.
-        var existingChunks = await _db.DocumentChunks
-            .Where(c => c.DocumentId == documentId)
-            .ToListAsync(ct);
-
-        var embeddedChunkIds = existingChunks
-            .Where(c => c.IsEmbedded && c.VectorRowId.HasValue)
-            .Select(c => c.Id)
-            .ToList();
-
-        if (_vectorStore is not null && embeddedChunkIds.Count > 0)
+        // Extraction succeeded: remove the previous version's index data and hand the document
+        // back to the queue in one step, so a failure keeps the previous version searchable and
+        // the indexer, which may be working on this document, sees either all of it or nothing.
+        List<long> chunkIds;
+        using (_db.EnterDatabaseGate())
         {
-            try
+            await using var transaction = await _db.Database.BeginTransactionAsync(ct).ConfigureAwait(false);
+
+            chunkIds = await GetChunkIdsAsync(documentId, ct).ConfigureAwait(false);
+            await RemoveFromKeywordIndexAsync(documentId, "re-index", ct).ConfigureAwait(false);
+            await _db.DocumentChunks.Where(c => c.DocumentId == documentId).ExecuteDeleteAsync(ct).ConfigureAwait(false);
+
+            // A summary describes the text it was written from
+            if (document.ContentHash != file.ContentHash)
             {
-                await _vectorStore.DeleteEmbeddingsForDocumentAsync(documentId, embeddedChunkIds, ct);
+                document.Summary = null;
             }
-            catch (Exception ex) when (ex is not OperationCanceledException)
+
+            document.ContentHash = file.ContentHash;
+            document.FileSizeBytes = file.SizeBytes;
+            document.FileModifiedAt = file.ModifiedAtUtc;
+            document.PageCount = processed.PageCount;
+            document.WordCount = processed.WordCount;
+            document.Language = processed.Language;
+
+            // The title can be the subject of an email, the name of a web page or one the user
+            // chose, and the file cannot give those back. The same goes for the address of
+            // the source in the metadata.
+            if (string.IsNullOrWhiteSpace(document.ExtractedTitle))
             {
-                _logger.Error(ex, "Failed to delete vector embeddings during re-index for document {DocumentId}", documentId);
+                document.ExtractedTitle = processed.ExtractedTitle;
             }
+
+            if (document.MetadataJson?.Contains(SourceUrlKey, StringComparison.Ordinal) != true)
+            {
+                document.MetadataJson = SerializeMetadata(processed.Metadata);
+            }
+
+            document.ChunkCount = 0;
+            document.IndexingStatus = "pending";
+            document.IndexingError = null;
+            document.LastIndexedAt = null;
+
+            await _db.SaveChangesAsync(ct).ConfigureAwait(false);
+            await transaction.CommitAsync(ct).ConfigureAwait(false);
         }
 
-        await RemoveFromKeywordIndexAsync(documentId, "re-index", ct);
-
-        _db.DocumentChunks.RemoveRange(existingChunks);
-
-        var fileInfo = new FileInfo(document.FilePath);
-
-        // Update document metadata
-        document.ContentHash = newHash;
-        document.FileSizeBytes = fileInfo.Length;
-        document.FileModifiedAt = fileInfo.LastWriteTimeUtc;
-        document.PageCount = processed.PageCount;
-        document.WordCount = processed.WordCount;
-        document.ExtractedTitle = processed.ExtractedTitle;
-        document.Language = processed.Language;
-        document.MetadataJson = SerializeMetadata(processed.Metadata);
-        document.ChunkCount = 0;
-        document.IndexingStatus = "pending";
-        document.IndexingError = null;
-        document.LastIndexedAt = null;
-
-        await _db.SaveChangesAsync(ct);
+        // Not cancellable: the rows that name these vectors are gone.
+        await RemoveVectorsAsync(documentId, chunkIds, "re-index");
 
         _searchCacheService?.InvalidateForDocument(documentId);
 
@@ -926,49 +965,40 @@ public sealed class DocumentService : IDocumentService
     // --- Bulk Operations ----------------------------------------------
 
     /// <inheritdoc />
-    public async Task BulkDeleteAsync(IReadOnlyList<long> documentIds, CancellationToken ct = default)
-    {
-        if (documentIds is null || documentIds.Count == 0) return;
-
-        _logger.Information("Starting bulk delete of {Count} documents", documentIds.Count);
-
-        foreach (var id in documentIds)
-        {
-            ct.ThrowIfCancellationRequested();
-            try
-            {
-                await DeleteDocumentAsync(id);
-            }
-            catch (Exception ex)
-            {
-                _logger.Warning(ex, "Failed to delete document {Id} in bulk operation", id);
-            }
-        }
-
-        _logger.Information("Bulk delete completed for {Count} documents", documentIds.Count);
-    }
+    public Task<IReadOnlyList<long>> BulkDeleteAsync(IReadOnlyList<long> documentIds, CancellationToken ct = default) =>
+        ForEachDocumentAsync(documentIds, "delete", DeleteDocumentAsync, ct);
 
     /// <inheritdoc />
-    public async Task BulkReindexAsync(IReadOnlyList<long> documentIds, CancellationToken ct = default)
+    public Task<IReadOnlyList<long>> BulkReindexAsync(IReadOnlyList<long> documentIds, CancellationToken ct = default) =>
+        ForEachDocumentAsync(documentIds, "re-index", id => ReindexDocumentAsync(id, ct), ct);
+
+    /// <summary>Works through the documents one by one and returns those it failed for.</summary>
+    private async Task<IReadOnlyList<long>> ForEachDocumentAsync(
+        IReadOnlyList<long> documentIds, string operation, Func<long, Task> work, CancellationToken ct)
     {
-        if (documentIds is null || documentIds.Count == 0) return;
+        if (documentIds is null || documentIds.Count == 0)
+        {
+            return [];
+        }
 
-        _logger.Information("Starting bulk re-index of {Count} documents", documentIds.Count);
-
+        var failed = new List<long>();
         foreach (var id in documentIds)
         {
             ct.ThrowIfCancellationRequested();
             try
             {
-                await ReindexDocumentAsync(id, ct);
+                await work(id);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OperationCanceledException)
             {
-                _logger.Warning(ex, "Failed to reindex document {Id} in bulk operation", id);
+                _logger.Warning(ex, "Bulk {Operation} failed for document {Id}", operation, id);
+                failed.Add(id);
             }
         }
 
-        _logger.Information("Bulk re-index completed for {Count} documents", documentIds.Count);
+        _logger.Information(
+            "Bulk {Operation} finished: {Done} of {Count} documents", operation, documentIds.Count - failed.Count, documentIds.Count);
+        return failed;
     }
 
     /// <inheritdoc />
@@ -1124,13 +1154,12 @@ public sealed class DocumentService : IDocumentService
         {
             ".pdf" => "application/pdf",
             ".docx" => "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-            ".doc" => "application/msword",
             ".txt" => "text/plain",
             ".csv" => "text/csv",
             ".log" => "text/plain",
             ".xml" => "application/xml",
             ".json" => "application/json",
-            ".md" or ".markdown" => "text/markdown",
+            ".md" or ".mdx" or ".markdown" => "text/markdown",
             ".html" => "text/html",
             ".css" => "text/css",
             ".js" => "application/javascript",

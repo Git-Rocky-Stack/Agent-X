@@ -1,3 +1,5 @@
+using System.Globalization;
+using System.Runtime.InteropServices;
 using AgentX.Core.Services.Localization;
 using Microsoft.Windows.ApplicationModel.Resources;
 using Serilog;
@@ -35,6 +37,7 @@ public sealed class WinUIResourceLoaderAdapter : IResourceLoaderAdapter
         try
         {
             MrtApplicationLanguages.PrimaryLanguageOverride = languageCode ?? string.Empty;
+            SpeakFrameworkWordsIn(languageCode);
         }
         catch (Exception ex)
         {
@@ -43,6 +46,29 @@ public sealed class WinUIResourceLoaderAdapter : IResourceLoaderAdapter
             Log.Warning(ex, "Could not apply language override {Language}", languageCode);
         }
     }
+
+    /// <summary>
+    /// WinUI's own words (On and Off on a switch, Cut and Paste in a text menu) come from Windows
+    /// language files, which follow the process and not the override above. Null gives them back
+    /// to Windows.
+    /// </summary>
+    private static void SpeakFrameworkWordsIn(string? languageCode)
+    {
+        // The files are named after a region (de-DE), and the call wants a list that ends in an empty name.
+        var languages = string.IsNullOrEmpty(languageCode)
+            ? null
+            : CultureInfo.CreateSpecificCulture(languageCode).Name + "\0\0";
+        if (!SetProcessPreferredUILanguages(MuiLanguageName, languages, out _))
+        {
+            Log.Warning("Windows did not take {Language} for its own words", languageCode);
+        }
+    }
+
+    private const uint MuiLanguageName = 0x8;
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool SetProcessPreferredUILanguages(uint flags, string? languages, out uint count);
 
     public string GetActiveLanguage()
     {
@@ -85,8 +111,7 @@ public sealed class WinUIResourceLoaderAdapter : IResourceLoaderAdapter
         catch
         {
             // Loader failure, including an exception for an unknown resource name, is
-            // treated as a miss; callers see null and fall back through their own
-            // resolution ladder (e.g., FormatPlural's _other).
+            // treated as a miss: callers see null and fall back to the key.
         }
         return null;
     }

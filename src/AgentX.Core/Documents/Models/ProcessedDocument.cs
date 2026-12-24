@@ -40,9 +40,9 @@ public class DocumentMetadata
 public static class SupportedFileTypes
 {
     public static readonly HashSet<string> Pdf = new(StringComparer.OrdinalIgnoreCase) { ".pdf" };
-    public static readonly HashSet<string> Office = new(StringComparer.OrdinalIgnoreCase) { ".docx", ".doc" };
+    public static readonly HashSet<string> Office = new(StringComparer.OrdinalIgnoreCase) { ".docx" };
     public static readonly HashSet<string> Text = new(StringComparer.OrdinalIgnoreCase) { ".txt", ".csv", ".log", ".xml", ".json" };
-    public static readonly HashSet<string> Markdown = new(StringComparer.OrdinalIgnoreCase) { ".md", ".markdown" };
+    public static readonly HashSet<string> Markdown = new(StringComparer.OrdinalIgnoreCase) { ".md", ".mdx", ".markdown" };
     public static readonly HashSet<string> Image = new(StringComparer.OrdinalIgnoreCase) { ".png", ".jpg", ".jpeg", ".bmp", ".tiff" };
     public static readonly HashSet<string> Code = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -50,8 +50,4 @@ public static class SupportedFileTypes
         ".swift", ".kt", ".rb", ".php", ".html", ".htm", ".css", ".scss", ".sql", ".sh",
         ".yaml", ".yml", ".toml", ".ini", ".cfg", ".xaml"
     };
-
-    public static readonly HashSet<string> All = new(
-        Pdf.Concat(Office).Concat(Text).Concat(Markdown).Concat(Image).Concat(Code),
-        StringComparer.OrdinalIgnoreCase);
 }

@@ -25,7 +25,7 @@ public sealed class ChatServiceContextAssemblyTests
     private readonly ILogger _logger = Log.ForContext<AgentX.Core.Services.Chat.ChatService>();
 
     [Fact]
-    public async Task SendMessageAndWaitAsync_UsesAssembledMessagesAndPrompt()
+    public async Task SendMessageAsync_UsesAssembledMessagesAndPrompt()
     {
         _settingsService
             .Setup(service => service.GetSettingsAsync())
@@ -109,7 +109,7 @@ public sealed class ChatServiceContextAssemblyTests
             _logger,
             conversationSummaryService: _conversationSummaryService.Object);
 
-        var result = await sut.SendMessageAndWaitAsync(42, "Why is startup failing?");
+        var result = await SendAsync(sut, "Why is startup failing?");
 
         result.Should().Be("Hello world");
         _aiService.Verify(service => service.StreamChatAsync(
@@ -120,7 +120,7 @@ public sealed class ChatServiceContextAssemblyTests
     }
 
     [Fact]
-    public async Task SendMessageAndWaitAsync_CapturesLatestContextInspectionSnapshot()
+    public async Task SendMessageAsync_CapturesLatestContextInspectionSnapshot()
     {
         _settingsService
             .Setup(service => service.GetSettingsAsync())
@@ -242,7 +242,7 @@ public sealed class ChatServiceContextAssemblyTests
             _logger,
             conversationSummaryService: _conversationSummaryService.Object);
 
-        await sut.SendMessageAndWaitAsync(42, "Why is startup failing?");
+        await SendAsync(sut, "Why is startup failing?");
 
         var snapshot = sut.GetLatestContextInspection(42);
 
@@ -256,16 +256,10 @@ public sealed class ChatServiceContextAssemblyTests
             match.MessageId == 77 &&
             match.ConversationId == 64 &&
             match.ConversationTitle == "Previous Startup Review");
-        snapshot.ContextStoryText.Should().Be("Using a current durable summary, 1 recalled message from another conversation, and compressed overflow context.");
-        snapshot.ContextStorySourceChips.Select(chip => chip.Label).Should().ContainInOrder(
-        [
-            "Current Summary",
-            "1 Recall Match",
-            "Compressed Overflow"
-        ]);
+        snapshot.ContextStoryText.Should().Be("Used the conversation summary. Messages from other conversations: 1. Older messages were shortened to fit.");
         snapshot.AssemblyExplanation.Should().NotBeEmpty();
-        snapshot.CompressionExplanation.Should().Contain("compressed overflow summary");
-        snapshot.RecallExplanation.Should().Contain("added 1 recalled message");
+        snapshot.CompressionExplanation.Should().Contain("shortened and added");
+        snapshot.RecallExplanation.Should().Be("Messages used: 1");
     }
 
     [Fact]
@@ -380,7 +374,7 @@ public sealed class ChatServiceContextAssemblyTests
             _logger,
             conversationSummaryService: _conversationSummaryService.Object);
 
-        await sut.SendMessageAndWaitAsync(42, "Why is startup failing?");
+        await SendAsync(sut, "Why is startup failing?");
 
         var result = await sut.RefreshConversationSummaryInspectionAsync(42);
 
@@ -491,13 +485,13 @@ public sealed class ChatServiceContextAssemblyTests
             _logger,
             conversationSummaryService: _conversationSummaryService.Object);
 
-        await sut.SendMessageAndWaitAsync(42, "Why is startup failing?");
+        await SendAsync(sut, "Why is startup failing?");
         var originalSnapshot = sut.GetLatestContextInspection(42);
 
         var result = await sut.RefreshConversationSummaryInspectionAsync(42);
 
         result.Succeeded.Should().BeFalse();
-        result.ErrorMessage.Should().Contain("Keeping the previous summary state");
+        result.FailureReason.Should().Be(ConversationSummaryRefreshFailure.Failed);
         result.Snapshot.Should().BeSameAs(originalSnapshot);
         sut.GetLatestContextInspection(42).Should().BeSameAs(originalSnapshot);
         sut.GetLatestContextInspection(42)!.Summary.Should().BeEquivalentTo(initialInspection);
@@ -545,6 +539,40 @@ public sealed class ChatServiceContextAssemblyTests
 
         await act.Should().ThrowAsync<OperationCanceledException>();
         writes.Should().BeEmpty();
+    }
+
+    /// <summary>
+    /// A stopped answer stayed on screen and was gone when the conversation was opened again. It
+    /// is saved as far as it got, unless it was to replace an answer that exists.
+    /// </summary>
+    [Theory]
+    [InlineData(false, "add assistant: Half an")]
+    [InlineData(true)]
+    public async Task AStoppedAnswer_IsSavedAsFarAsItGot_UnlessItReplacesOne(bool hasAnswer, params string[] expectedWrites)
+    {
+        var prompt = Message(10, "user", "Why is startup failing?", 0);
+        var writes = hasAnswer
+            ? SetupRegenerationThread(prompt, Message(11, "assistant", "Previous answer", 1))
+            : SetupRegenerationThread(prompt);
+        using var stop = new CancellationTokenSource();
+        _aiService
+            .Setup(service => service.StreamChatAsync(
+                It.IsAny<IReadOnlyList<ChatMessage>>(), It.IsAny<string?>(), It.IsAny<ChatOptions?>(), It.IsAny<CancellationToken>()))
+            .Returns((IReadOnlyList<ChatMessage> _, string? _, ChatOptions? _, CancellationToken ct) => HalfAnAnswer(ct));
+
+        var act = () => DrainAsync(CreateSut().RegenerateResponseAsync(42, 10, stop.Token));
+
+        await act.Should().ThrowAsync<OperationCanceledException>();
+        writes.Should().Equal(expectedWrites);
+
+        async IAsyncEnumerable<string> HalfAnAnswer([EnumeratorCancellation] CancellationToken ct)
+        {
+            yield return "Half";
+            yield return " an";
+            await stop.CancelAsync();
+            ct.ThrowIfCancellationRequested();
+            yield return " answer";
+        }
     }
 
     [Fact]
@@ -712,6 +740,18 @@ public sealed class ChatServiceContextAssemblyTests
         await Task.Yield();
         yield return "partial";
         throw new OperationCanceledException();
+    }
+
+    /// <summary>Sends a message in conversation 42 and returns the whole answer.</summary>
+    private static async Task<string> SendAsync(AgentX.Core.Services.Chat.ChatService sut, string message)
+    {
+        var answer = string.Empty;
+        await foreach (var token in sut.SendMessageAsync(42, message))
+        {
+            answer += token;
+        }
+
+        return answer;
     }
 
     private static async IAsyncEnumerable<string> StreamTokens(

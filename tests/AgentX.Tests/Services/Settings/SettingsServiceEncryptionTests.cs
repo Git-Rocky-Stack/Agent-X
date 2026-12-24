@@ -1,4 +1,3 @@
-using System.Reflection;
 using System.Text.Json;
 using AgentX.Core.Services.Security;
 using AgentX.Core.Services.Settings;
@@ -40,15 +39,11 @@ public sealed class SettingsServiceEncryptionTests : IDisposable
     }
 
     /// <summary>
-    /// Helper to create a <see cref="SettingsService"/> with its _settingsPath
-    /// redirected to the test temp directory.
+    /// Helper to create a <see cref="SettingsService"/> over a file in the test temp directory.
     /// </summary>
     private SettingsService CreateSut()
     {
-        var sut = new SettingsService(_encryptionService);
-        var field = typeof(SettingsService).GetField("_settingsPath",
-            BindingFlags.Instance | BindingFlags.NonPublic);
-        field!.SetValue(sut, _settingsPath);
+        var sut = new SettingsService(_encryptionService, validator: null, _settingsPath);
         return sut;
     }
 

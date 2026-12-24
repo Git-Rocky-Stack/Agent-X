@@ -94,7 +94,7 @@ public sealed class VoiceCoordinator : IVoiceCoordinator, IDisposable
             {
                 Level = "error",
                 Title = _localization.GetString("Voice_TranscriptionFailedTitle"),
-                Message = _localization.GetString("Voice_FileTranscriptionFailed", ex.Message)
+                Message = _localization.GetString("Voice_FileTranscriptionFailed")
             });
             return null;
         }
@@ -216,7 +216,7 @@ public sealed class VoiceCoordinator : IVoiceCoordinator, IDisposable
             {
                 Level = "error",
                 Title = _localization.GetString("Voice_TranscriptionFailedTitle"),
-                Message = _localization.GetString("Voice_RecordingTranscriptionFailed", ex.Message)
+                Message = _localization.GetString("Voice_RecordingTranscriptionFailed")
             });
             return null;
         }
@@ -286,20 +286,16 @@ public sealed class VoiceCoordinator : IVoiceCoordinator, IDisposable
         StatusChanged?.Invoke(this, message);
     }
 
-    /// <summary>
-    /// The transcription service names its progress phases in English. The phases it reports are
-    /// shown in the user's language; any other phase is shown as it came.
-    /// </summary>
-    internal string DescribePhase(string phase) => phase switch
+    internal string DescribePhase(TranscriptionPhase phase) => phase switch
     {
-        "Validating file..." => _localization.GetString("Voice_PhaseValidatingFile"),
-        "Checking model..." => _localization.GetString("Voice_PhaseCheckingModel"),
-        "Preparing audio..." => _localization.GetString("Voice_PhasePreparingAudio"),
-        "Loading model..." => _localization.GetString("Voice_PhaseLoadingModel"),
-        "Transcribing..." => _localization.GetString("Voice_Transcribing"),
-        "Finalizing..." => _localization.GetString("Voice_PhaseFinalizing"),
-        "Complete" => _localization.GetString("Voice_PhaseComplete"),
-        _ => phase
+        TranscriptionPhase.ValidatingFile => _localization.GetString("Voice_PhaseValidatingFile"),
+        TranscriptionPhase.CheckingModel => _localization.GetString("Voice_PhaseCheckingModel"),
+        TranscriptionPhase.PreparingAudio => _localization.GetString("Voice_PhasePreparingAudio"),
+        TranscriptionPhase.LoadingModel => _localization.GetString("Voice_PhaseLoadingModel"),
+        TranscriptionPhase.Transcribing => _localization.GetString("Voice_Transcribing"),
+        TranscriptionPhase.Finalizing => _localization.GetString("Voice_PhaseFinalizing"),
+        TranscriptionPhase.Complete => _localization.GetString("Voice_PhaseComplete"),
+        _ => throw new ArgumentOutOfRangeException(nameof(phase), phase, null)
     };
 
     // -- Cleanup --------------------------------------------------

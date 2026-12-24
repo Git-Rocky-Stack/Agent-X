@@ -274,7 +274,7 @@ public sealed class ApiHostService : IApiHostService, IAsyncDisposable
                 statusCode = 401;
                 resp.AddHeader("WWW-Authenticate", "Bearer");
                 await WriteErrorResponseAsync(resp, 401,
-                    "Unauthorized. A valid API token is required. Pair the client with the token from AgentX Settings.",
+                    "Unauthorized. A valid API token is required. Pair the client with the token from Agent-X Settings.",
                     ct).ConfigureAwait(false);
                 return;
             }

@@ -78,4 +78,26 @@ public sealed class GpuMemoryReaderTests
 
         GpuMemoryReader.ReadAdapters(Log.Logger).Should().BeEmpty();
     }
+
+    [Fact]
+    public void DXGI_tells_an_adapters_own_memory_by_its_device_number_then_by_its_name()
+    {
+        DxgiAdapters.Adapter[] adapters =
+        [
+            new("Intel(R) Graphics", 0x8086, 0x7D67, 134_217_728),
+            new("NVIDIA RTX PRO 2000", 0x10DE, 0x2D39, 8 * Gb),
+        ];
+
+        GpuMemoryReader.FindOwnMemory("Intel(R) Graphics", @"PCI\VEN_8086&DEV_7D67&SUBSYS_0D121028&REV_06\3&11583659", adapters)
+            .Should().Be(134_217_728, "the driver's registry figure is borrowed RAM");
+        GpuMemoryReader.FindOwnMemory("NVIDIA RTX PRO 2000", null, adapters).Should().Be(8 * Gb);
+        GpuMemoryReader.FindOwnMemory("Unlisted GPU", @"PCI\VEN_1002&DEV_1111", adapters)
+            .Should().BeNull("the registry answers for an adapter DXGI does not list");
+    }
+
+    [Fact]
+    public void DXGI_is_asked_without_a_failure_on_any_computer()
+    {
+        DxgiAdapters.Read(Log.Logger).Should().NotContain(adapter => string.IsNullOrWhiteSpace(adapter.Name));
+    }
 }

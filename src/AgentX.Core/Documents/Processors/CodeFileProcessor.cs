@@ -152,7 +152,7 @@ public class CodeFileProcessor : IDocumentProcessor
         {
             var hashTask = HashHelper.ComputeFileHashAsync(filePath, ct);
 
-            var text = await File.ReadAllTextAsync(filePath, ct);
+            var (text, _) = await TextFileReader.ReadAsync(filePath, ct);
 
             document.ContentHash = await hashTask;
             document.ExtractedText = text;

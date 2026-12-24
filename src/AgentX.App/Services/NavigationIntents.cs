@@ -18,4 +18,7 @@ public static class NavigationIntents
 
     /// <summary>Open the Knowledge Vault and raise the import file picker.</summary>
     public const string ImportFiles = "intent:import-files";
+
+    /// <summary>Open the Knowledge Vault on the documents that cannot be searched yet.</summary>
+    public const string UnindexedDocuments = "intent:unindexed-documents";
 }

@@ -5,6 +5,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using AgentX.Core.Data.Entities;
+using AgentX.Core.Helpers;
 using AgentX.Core.Services.Export.Models;
 
 namespace AgentX.Core.Services.Export;
@@ -23,9 +24,7 @@ internal static class ExportContentBuilder
         DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
     };
 
-    // ================================================================
-    //  Text artifact export - format dispatcher
-    // ================================================================
+    // -- Text artifact export: format dispatcher --
 
     internal static string? BuildTextArtifactContent(
         TextArtifactExportItem artifact,
@@ -155,9 +154,7 @@ internal static class ExportContentBuilder
         return JsonSerializer.Serialize(export, JsonOptions);
     }
 
-    // ================================================================
-    //  Search results - format dispatcher
-    // ================================================================
+    // -- Search results: format dispatcher --
 
     /// <summary>
     /// Dispatches search-result rendering to the correct format builder.
@@ -179,9 +176,7 @@ internal static class ExportContentBuilder
         };
     }
 
-    // ================================================================
-    //  Search results - format builders
-    // ================================================================
+    // -- Search results: format builders --
 
     internal static string BuildSearchResultsMarkdown(
         string query, IReadOnlyList<SearchResultExportItem> results,
@@ -314,9 +309,7 @@ internal static class ExportContentBuilder
         return sb.ToString();
     }
 
-    // ================================================================
-    //  Collection export - ZIP generation
-    // ================================================================
+    // -- Collection export: ZIP generation --
 
     internal static async Task WriteCollectionZipAsync(
         CollectionEntity collection,
@@ -377,9 +370,7 @@ internal static class ExportContentBuilder
             await writer.WriteAsync(readmeContent.AsMemory(), ct);
     }
 
-    // ================================================================
-    //  Collection export - README and CSV builders
-    // ================================================================
+    // -- Collection export: README and CSV builders --
 
     internal static string BuildCollectionReadme(
         CollectionEntity collection, IReadOnlyList<DocumentEntity> documents)
@@ -420,10 +411,7 @@ internal static class ExportContentBuilder
 
                 if (!string.IsNullOrWhiteSpace(doc.Summary))
                 {
-                    var summaryPreview = doc.Summary.Length > 200
-                        ? doc.Summary[..200] + "..."
-                        : doc.Summary;
-                    sb.AppendLine($"    Summary:   {summaryPreview}");
+                    sb.AppendLine($"    Summary:   {Excerpt.Cut(Excerpt.Plain(doc.Summary), 200)}");
                 }
 
                 sb.AppendLine();
@@ -464,9 +452,7 @@ internal static class ExportContentBuilder
         return sb.ToString();
     }
 
-    // ================================================================
-    //  Shared utility methods
-    // ================================================================
+    // -- Shared utility methods --
 
     internal static string FormatFileSize(long bytes)
     {

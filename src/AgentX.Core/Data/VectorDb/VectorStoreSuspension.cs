@@ -1,72 +1,48 @@
 namespace AgentX.Core.Data.VectorDb;
 
 /// <summary>
-/// Lets a vector store close its database connection while the database file is replaced
-/// (restore) or re-encrypted, without failing the operations that arrive in the meantime.
+/// Guards a vector store's database connection. One operation at a time may use it: the indexer
+/// inserts while the user searches, and a SQLite connection is not safe to use from two threads.
 /// <para>
-/// Every public store operation enters before it touches the connection and leaves when it is
-/// done. The first <see cref="SuspendAsync"/> stops new operations from entering, waits until
-/// the running ones have left and then lets the store close its connection; the matching last
-/// <see cref="ResumeAsync"/> lets the store reopen and then lets the waiting operations continue.
-/// Suspensions nest, so two file operations that overlap cannot reopen the store under each
-/// other. A store method enters once per call and never calls another entering method while
-/// inside: a suspension that started in between would wait for it forever.
+/// It also lets the store close the connection while the database file is replaced (restore) or
+/// re-encrypted, without failing the operations that arrive in the meantime. The first
+/// <see cref="SuspendAsync"/> waits its turn, lets the store close its connection and keeps the
+/// place; the matching last <see cref="ResumeAsync"/> lets the store reopen and then lets the
+/// waiting operations continue. Suspensions nest, so two file operations that overlap cannot
+/// reopen the store under each other.
+/// </para>
+/// <para>
+/// A store method enters once per call and never calls another entering method while inside: it
+/// would wait for itself forever.
 /// </para>
 /// </summary>
 internal sealed class VectorStoreSuspension
 {
-    private readonly object _sync = new();
+    /// <summary>Held by the running operation, or by the suspension for as long as it lasts.</summary>
+    private readonly SemaphoreSlim _connection = new(1, 1);
+
+    /// <summary>Serializes suspending, resuming and disposal; guards the two fields below.</summary>
     private readonly SemaphoreSlim _lifecycle = new(1, 1);
-    private int _running;
-
-    // Guarded by _sync. Both are set while the gate is closed: waiting operations await the
-    // first, the suspender awaits the second.
-    private TaskCompletionSource? _reopened;
-    private TaskCompletionSource? _drained;
-
-    // Guarded by _lifecycle.
     private int _depth;
     private bool _reloadRequested;
 
     /// <summary>True while at least one suspension is in effect.</summary>
-    public bool IsSuspended
-    {
-        get
-        {
-            lock (_sync)
-            {
-                return _reopened is not null;
-            }
-        }
-    }
+    public bool IsSuspended => Volatile.Read(ref _depth) > 0;
 
     /// <summary>
-    /// Enters an operation, first waiting while the store is suspended. Dispose the result to leave.
+    /// Enters an operation, first waiting for the running one or for the end of a suspension.
+    /// Dispose the result to leave.
     /// </summary>
     public async ValueTask<IDisposable> EnterAsync(CancellationToken ct)
     {
-        while (true)
-        {
-            Task reopened;
-            lock (_sync)
-            {
-                if (_reopened is null)
-                {
-                    _running++;
-                    return new Operation(this);
-                }
-
-                reopened = _reopened.Task;
-            }
-
-            await reopened.WaitAsync(ct).ConfigureAwait(false);
-        }
+        await _connection.WaitAsync(ct).ConfigureAwait(false);
+        return new Turn(_connection);
     }
 
     /// <summary>
-    /// Starts a suspension. The first one closes the gate, waits for the running operations to
-    /// leave and then runs <paramref name="closeConnection"/>; a nested one only counts. When
-    /// <paramref name="ct"/> is cancelled while waiting, the gate opens again and nothing counts.
+    /// Starts a suspension. The first one waits for the running operation to leave and then runs
+    /// <paramref name="closeConnection"/>; a nested one only counts. When <paramref name="ct"/> is
+    /// cancelled while waiting, nothing counts.
     /// </summary>
     public async Task SuspendAsync(Action closeConnection, CancellationToken ct)
     {
@@ -77,27 +53,14 @@ internal sealed class VectorStoreSuspension
         {
             if (_depth == 0)
             {
-                Task drained;
-                lock (_sync)
-                {
-                    _reopened = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-                    _drained = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-                    if (_running == 0)
-                    {
-                        _drained.TrySetResult();
-                    }
-
-                    drained = _drained.Task;
-                }
-
+                await _connection.WaitAsync(ct).ConfigureAwait(false);
                 try
                 {
-                    await drained.WaitAsync(ct).ConfigureAwait(false);
                     closeConnection();
                 }
                 catch
                 {
-                    OpenGate();
+                    _connection.Release();
                     throw;
                 }
             }
@@ -129,8 +92,9 @@ internal sealed class VectorStoreSuspension
             }
 
             _reloadRequested |= reloadFromDatabase;
-            if (--_depth > 0)
+            if (_depth > 1)
             {
+                _depth--;
                 return;
             }
 
@@ -142,7 +106,8 @@ internal sealed class VectorStoreSuspension
             }
             finally
             {
-                OpenGate();
+                _depth = 0;
+                _connection.Release();
             }
         }
         finally
@@ -152,42 +117,38 @@ internal sealed class VectorStoreSuspension
     }
 
     /// <summary>
-    /// Lets every waiting operation in without reopening. Used when the store is disposed, so the
-    /// waiting operations report the disposal instead of waiting forever.
+    /// Enters for the disposal of the store: waits for the running operation, and ends a
+    /// suspension by taking over its place. Operations still waiting get in once the result is
+    /// disposed, and must then report the disposal. Returns null when the running operation has
+    /// not left after <paramref name="timeout"/>.
     /// </summary>
-    public void Abandon() => OpenGate();
-
-    private void OpenGate()
+    public async Task<IDisposable?> EnterForDisposalAsync(TimeSpan timeout)
     {
-        TaskCompletionSource? reopened;
-        lock (_sync)
+        if (!await _lifecycle.WaitAsync(timeout).ConfigureAwait(false))
         {
-            reopened = _reopened;
-            _reopened = null;
-            _drained = null;
+            return null;
         }
 
-        reopened?.TrySetResult();
-    }
-
-    private void Leave()
-    {
-        lock (_sync)
+        try
         {
-            _running--;
-            if (_running == 0)
+            if (_depth > 0)
             {
-                _drained?.TrySetResult();
+                _depth = 0;
+                return new Turn(_connection);
             }
+
+            return await _connection.WaitAsync(timeout).ConfigureAwait(false) ? new Turn(_connection) : null;
+        }
+        finally
+        {
+            _lifecycle.Release();
         }
     }
 
-    private sealed class Operation : IDisposable
+    private sealed class Turn(SemaphoreSlim connection) : IDisposable
     {
-        private VectorStoreSuspension? _owner;
+        private SemaphoreSlim? _connection = connection;
 
-        public Operation(VectorStoreSuspension owner) => _owner = owner;
-
-        public void Dispose() => Interlocked.Exchange(ref _owner, null)?.Leave();
+        public void Dispose() => Interlocked.Exchange(ref _connection, null)?.Release();
     }
 }

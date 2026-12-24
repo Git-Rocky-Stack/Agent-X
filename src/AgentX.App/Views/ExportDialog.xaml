@@ -2,49 +2,68 @@
     x:Class="AgentX.App.Views.ExportDialog"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:AgentX.App.Controls"
+    xmlns:converters="using:AgentX.App.Converters"
     x:Uid="ExportDlg_ExportConversation" Title="Export Conversation"
     PrimaryButtonText="Export"
+    SecondaryButtonText="Copy as Markdown"
     CloseButtonText="Cancel"
     DefaultButton="Primary"
-    PrimaryButtonClick="OnPrimaryButtonClick">
+    PrimaryButtonClick="OnExportClick"
+    SecondaryButtonClick="OnCopyClick"
+    Style="{StaticResource PlateDialogStyle}">
 
-    <StackPanel Spacing="12" MinWidth="400">
+    <ContentDialog.Resources>
+        <converters:StringToVisibilityConverter x:Key="StringToVis" />
+        <converters:BoolToVisibilityConverter x:Key="BoolToVis" />
+    </ContentDialog.Resources>
+
+    <StackPanel Spacing="20" MinWidth="480">
+        <TextBlock x:Name="ConversationTitle"
+                   Style="{StaticResource BodyStrongStyle}"
+                   TextWrapping="Wrap"
+                   MaxLines="2"
+                   TextTrimming="CharacterEllipsis" />
+
         <ComboBox x:Name="FormatCombo"
                   x:Uid="ExportDlg_Format" Header="Format"
                   HorizontalAlignment="Stretch"
-                  SelectedIndex="0" />
+                  SelectionChanged="OnFormatChanged" />
 
+        <!-- Templates write Markdown, so the choice is there for that format only -->
         <ComboBox x:Name="TemplateCombo"
                   x:Uid="ExportDlg_TemplateOptional" Header="Template (optional)"
-                  HorizontalAlignment="Stretch"
-                  SelectedIndex="0" />
+                  HorizontalAlignment="Stretch" />
 
-        <ToggleSwitch x:Name="IncludeCitationsToggle"
-                      x:Uid="ExportDlg_IncludeCitations" Header="Include citations"
-                      IsOn="True" />
+        <StackPanel Spacing="8">
+            <CheckBox x:Uid="ExportDlg_IncludeCitations" Content="Include citations"
+                      IsChecked="{x:Bind ViewModel.IncludeCitations, Mode=TwoWay}" />
+            <CheckBox x:Uid="ExportDlg_IncludeModelInfo" Content="Include model info"
+                      IsChecked="{x:Bind ViewModel.IncludeModelInfo, Mode=TwoWay}" />
+            <CheckBox x:Uid="ExportDlg_IncludeMetadata" Content="Include metadata"
+                      IsChecked="{x:Bind ViewModel.IncludeMetadata, Mode=TwoWay}" />
+            <CheckBox x:Uid="ExportDlg_IncludeTimestamps" Content="Include timestamps"
+                      IsChecked="{x:Bind ViewModel.IncludeTimestamps, Mode=TwoWay}" />
+        </StackPanel>
 
-        <ToggleSwitch x:Name="IncludeModelInfoToggle"
-                      x:Uid="ExportDlg_IncludeModelInfo" Header="Include model info"
-                      IsOn="False" />
-
-        <ToggleSwitch x:Name="IncludeMetadataToggle"
-                      x:Uid="ExportDlg_IncludeMetadata" Header="Include metadata"
-                      IsOn="True" />
-
-        <ToggleSwitch x:Name="IncludeTimestampsToggle"
-                      x:Uid="ExportDlg_IncludeTimestamps" Header="Include timestamps"
-                      IsOn="True" />
-
-        <!-- Copying as Markdown skips the file picker entirely, so it belongs beside
-             the format options rather than behind the Export button. -->
-        <Button x:Name="CopyAsMarkdownButton"
-                x:Uid="ExportDlg_CopyAsMarkdown" Content="Copy as Markdown"
-                Click="OnCopyAsMarkdownClick"
-                HorizontalAlignment="Stretch"
-                Style="{StaticResource SecondaryButtonStyle}" />
-
-        <InfoBar x:Name="StatusInfoBar"
-                 IsClosable="True"
-                 IsOpen="False" />
+        <!-- What came of it: the dialog stays open, so it is read before it is closed -->
+        <controls:FlowPanel ColumnSpacing="16" RowSpacing="12"
+                            Visibility="{x:Bind ViewModel.ResultMessage, Mode=OneWay, Converter={StaticResource StringToVis}}">
+            <controls:StatusLamp Status="completed"
+                                 Text="{x:Bind ViewModel.ResultMessage, Mode=OneWay}"
+                                 VerticalAlignment="Center" />
+            <Button x:Uid="ExportDlg_ShowInFolder" Content="Show in Folder"
+                    Style="{StaticResource ToolbarButtonStyle}"
+                    Click="OnShowInFolderClick"
+                    Visibility="{x:Bind ViewModel.LastExportPath, Mode=OneWay, Converter={StaticResource StringToVis}}" />
+        </controls:FlowPanel>
+        <Border Style="{StaticResource InlineErrorBarStyle}"
+                Visibility="{x:Bind ViewModel.ErrorMessage, Mode=OneWay, Converter={StaticResource StringToVis}}">
+            <TextBlock Text="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"
+                       Style="{StaticResource BodySmallStyle}"
+                       Foreground="{ThemeResource ErrorBrush}"
+                       AutomationProperties.LiveSetting="Assertive"
+                       TextWrapping="Wrap" />
+        </Border>
     </StackPanel>
 </ContentDialog>

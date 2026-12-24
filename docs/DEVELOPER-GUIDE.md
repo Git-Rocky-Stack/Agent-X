@@ -1,6 +1,6 @@
 # Agent-X Developer Guide
 
-Version 2.2.0 | Last updated: September 2026
+Version 2.3.0 | Last updated: December 2026
 
 ---
 
@@ -41,7 +41,7 @@ code.
   SQLite database (SQLCipher, optionally encrypted), `settings.json` and a few side files.
 - When prompts can leave the computer (a cloud provider, an Ollama server on another machine, model
   routing to a cloud provider, or Research Mode web search), `PrivacyStatusService` says so. The
-  `LOCAL`/`NET` lamp, the Dashboard and the privacy note in an empty chat all use its evaluation.
+  Local or Network lamp, the Dashboard and the privacy note in an empty chat all use its evaluation.
 - The app is an unpackaged, self-contained Windows executable: the .NET runtime and the Windows App
   SDK ship with it.
 
@@ -58,11 +58,12 @@ code.
 | Built-in model | LLamaSharp 0.19.0 (CPU and CUDA 12 backends) |
 | Ollama | OllamaSharp 4.0.6 |
 | Cloud providers | `HttpClient` with server-sent events (OpenAI, Anthropic) |
-| Document processing | PDFsharp 6.1.1, DocumentFormat.OpenXml 3.2.0, Markdig 0.37.0, Windows OCR |
+| Document processing | PdfPig 0.1.16, DocumentFormat.OpenXml 3.2.0, Markdig 0.37.0, Windows OCR |
 | Audio | Whisper.Net 1.5.0, NAudio 2.2.1 |
 | Web | HtmlAgilityPack 1.11.67, Microsoft.Playwright 1.59.0 |
 | Export | QuestPDF 2024.12.2 (PDF), DocumentFormat.OpenXml (DOCX, PPTX) |
 | Tray | H.NotifyIcon.WinUI 2.1.3 |
+| One copy per data folder | System.Threading.AccessControl 8.0.0 |
 | Logging | Serilog 4.0.2 (file and debug sinks) |
 | Tests | xUnit 2.9.2, Moq 4.20.72, FluentAssertions 6.12.2 |
 | Installer | Inno Setup 6 |
@@ -124,12 +125,12 @@ ollama pull all-minilm
 ### 2.3 First Run Configuration
 
 On first run (`OnboardingCompleted` is `false`) the onboarding wizard hides the navigation rail and
-walks through five steps: a welcome, the Ollama connection (Test, or Skip), model selection, the
-built-in model and cloud API keys, and a summary. The built-in model step checks for the model file
-and offers to download it (`OnboardingViewModel.DownloadLocalModelAsync`, which calls
-`IBuiltInModelBootstrap.EnsureInstalledAsync`). Finishing sets the active provider to the first
-that is usable: the built-in model if its file is installed, otherwise Ollama if the connection test
-passed, otherwise OpenAI or Anthropic if a key was entered.
+walks through five steps: Overview, Built-in Model, Ollama, Cloud Providers and Summary. The built-in
+model step checks for the model file and offers to download it
+(`OnboardingViewModel.DownloadLocalModelAsync`, which calls
+`IBuiltInModelBootstrap.EnsureInstalledAsync`). Finishing keeps the active provider if it is usable,
+and otherwise sets the first that is: the built-in model if its file is installed, Ollama if it
+answered, OpenAI or Anthropic if a key was entered.
 
 To skip the wizard during development, edit the settings file (camelCase JSON):
 
@@ -137,8 +138,8 @@ To skip the wizard during development, edit the settings file (camelCase JSON):
 %LocalAppData%\AgentX\settings.json
 ```
 
-and set `"onboardingCompleted": true`. Delete the file, or set the value to `false`, to see the
-wizard again.
+and set `"onboardingCompleted": true`. To see the wizard again, press `Ctrl+P` and choose Onboarding,
+set the value to `false`, or delete the file.
 
 ### 2.4 Application Data Locations
 
@@ -163,7 +164,7 @@ The full list is in [DATABASE_SCHEMA.md, Data Outside the Database](../DATABASE_
 Agent-X/
   AgentX.sln                  AgentX.App, AgentX.Core, AgentX.Tests, LocaleAudit.Tool,
                               LocaleAudit.Tests
-  Directory.Build.props       C# 12, nullable, implicit usings, version 2.2.0
+  Directory.Build.props       C# 12, nullable, implicit usings, the version
   global.json                 .NET SDK pin
   src/
     AgentX.App/               WinUI 3 application (presentation layer)
@@ -188,30 +189,34 @@ Agent-X/
 ```
 src/AgentX.App/
   App.xaml, App.xaml.cs         Entry point: Serilog, DI host, startup and shutdown
-  MainWindow.xaml(.cs)          Shell: navigation rail, PageMap, command palette, shortcuts,
-                                title bar, backdrop
-  MainWindow.JumpTo.cs          Jump-To dialog
+  MainWindow.xaml(.cs)          Shell: PageMap, navigation, shortcuts, title bar, backdrop
+  MainWindow.Rail.cs            The rail: its plate and glass, and when it folds
+  MainWindow.CommandPalette.cs  What the Command Palette lists
+  MainWindow.JumpTo.cs          What Jump To lists
   MainWindow.StatusTrayOnboarding.cs   Instrument strip lamps, tray, onboarding
   appsettings.json              "Rag" options
   RagPrompts.json               RAG prompt texts (reloaded when the file changes)
-  Views/                        30 pages; Dialogs/ (Jump-To, Cheatsheet), ExportDialog,
-                                QuickChatWindow, BranchCompareWindow
+  Views/                        30 pages; Dialogs/ (Command Palette, Jump To, Cheatsheet, annotation
+                                edit, collection move), ExportDialog, QuickChatWindow and
+                                BranchCompareWindow (each shows a view)
   ViewModels/                   Page and support view models; ChatMessageItem,
                                 ConversationListItem, SystemPromptItem; Coordinators/ (chat);
                                 Sync/ (sync history rows)
-  Controls/                     CommandPalette, Faceplate, LampTile, MarkdownMessageControl,
-                                NotificationOverlay, OAuthAppCredentialsPanel, SegmentMeter
-  Converters/                   11 IValueConverter implementations
-  Helpers/                      PageViewModelFactory, MarkdownParser, SyntaxHighlighter,
+  Controls/                     The hardware (Faceplate, Display, Led, LampTile, Readout, Tray,
+                                PageHead, SegmentMeter, ...), MarkdownMessageControl,
+                                NotificationOverlay, OutcomeNote, FileTypeKeys, ConnectorAccounts, ...
+  Converters/                   IValueConverter implementations
+  Helpers/                      PageViewModelFactory, MarkdownParser, InlineMarkdown, CodeTokenizer,
                                 ShortcutRegistrationExtensions, ThemeResources, ContentColumn,
-                                WindowPlacement, FlowDirectionHelper, ...
+                                RailFold, WindowPlacement, DialogHost, ...
   Services/                     Shell services: AppNavigationService, OnboardingService,
                                 StatusBarService, AnnunciatorService, SystemTrayService,
                                 ChromeService, ThemeService, LocalizationService,
-                                NotificationService, StartupOrchestrator, StartupGate,
-                                ApiHostLifecycleService, BuiltinConnectorLifecycleService,
-                                Operations page services, ShortcutCatalog, ShortcutInputRouter,
-                                ProviderStatusText, WorkflowLaunchService
+                                NotificationService, StartupOrchestrator, StartupGate, AppShutdown,
+                                AppRestart, SingleInstance, ApiHostLifecycleService,
+                                BuiltinConnectorLifecycleService, Operations page services,
+                                ShortcutCatalog, ShortcutInputRouter, StripLamps,
+                                ProviderStatusText, WorkflowLaunchService, ...
   Models/, Selectors/           User Guide section model and template selector
   Styles/                       Resource dictionaries: Colors, Hardware, Typography, Controls,
                                 Navigation, Chat, Documents, UserGuideSections*
@@ -241,7 +246,7 @@ src/AgentX.Core/
                         SerializingConcurrencyDetector, SerializingQueryCompiler,
                         EncryptedConnectionFactory
     Entities/           The 37 EF entities
-    Migrations/         11 migrations and the model snapshot
+    Migrations/         The migrations (listed in 6.3) and the model snapshot
     MigrationRunner/    MigrationRunner, MigrationResult, BaselineSchemaIncompleteException
     VectorDb/           IVectorStore, VectorStoreFactory, HnswVectorStore, SqliteVecStore
   Documents/            DocumentService, ChunkingService, AdaptiveChunkingService,
@@ -257,9 +262,11 @@ src/AgentX.Core/
                         Intelligence, Localization, OAuth, Plugins (with Calendar and Email),
                         Privacy, Screen, Search (web search), Security, Settings, Shortcuts,
                         Sync, Tagging, TemporalIdentity, Web, Workflows, Workspace
-  Observability/        RagMetrics, PiiDetector
+  Observability/        RagMetrics, PiiDetector, UserTextLogEnricher, LogRedaction
   Validation/           Settings, sync configuration and plugin manifest validators
-  Helpers/              PathHelper, HashHelper, FormatHelper, FileTypeHelper
+  Constants/, Exceptions/, Math/   Limits and time limits, shared exceptions, vector math
+  Helpers/              PathHelper, HashHelper, FormatHelper, LocalizedWords, FileTypeHelper, Excerpt,
+                        Sampling, LikePattern
 ```
 
 [ARCHITECTURE.md](ARCHITECTURE.md) describes each area in detail.
@@ -268,7 +275,7 @@ src/AgentX.Core/
 
 ```
 tests/AgentX.Tests/
-  AgentX.Tests.csproj   References AgentX.Core; compiles 83 AgentX.App source files as links
+  AgentX.Tests.csproj   References AgentX.Core; compiles App sources as links (Compile Include items)
   AI/ Data/ Documents/ Search/ Services/ ViewModels/ Views/ ...   Tests by area
   CodeQuality/          Source and XAML guard tests (see 10.3)
   Helpers/              TestDbContextFactory (in-memory SQLite context) and other helpers
@@ -290,9 +297,9 @@ The container is configured in `App.xaml.cs`, `ConfigureServices()`, with
 | Type | Lifetime | Reason |
 |---|---|---|
 | Services (Core and shell) | Singleton | They hold state, connections, caches or timers, or are expensive to create |
-| View models | Transient (32) | A new instance each time a page is built |
-| Pages | Transient (30) | Registered for consistency; navigation creates pages with `Frame.Navigate(pageType, parameter)` |
 | `AgentXDbContext` | Singleton | One context shared by the UI and all background work (see below) |
+| View models | Not registered | `PageViewModelFactory.Create<T>()` builds one for each page (see below) |
+| Pages | Not registered | `Frame.Navigate(pageType, parameter)` creates them |
 
 **The shared `AgentXDbContext`:**
 
@@ -331,13 +338,11 @@ var navigation = App.GetService<IAppNavigationService>();
 ```
 
 `App.GetService<T>()` resolves from the root provider (`App.Host.Services`), which keeps every
-transient `IDisposable` it creates until shutdown. The `Frame` caches at most ten pages, so a page
-that resolved an `IDisposable` view model that way would leak the old view model (and, through its
-event subscriptions, the old page) each time it is rebuilt. Pages whose view model is
-`IDisposable` therefore use `PageViewModelFactory.Create<T>()` (`Helpers/PageViewModelFactory.cs`),
-which builds the same object with `ActivatorUtilities` without the container tracking it; 13 pages
-do. `PagesCreateDisposableViewModelsUntrackedTests` fails on a page that resolves an `IDisposable`
-view model through the root provider.
+transient `IDisposable` it creates until shutdown. It is for services only. View models come from
+`PageViewModelFactory.Create<T>()` (`Helpers/PageViewModelFactory.cs`), which builds them with
+`ActivatorUtilities` and the same services, without the container tracking them: the `Frame` caches
+at most ten pages, and a tracked view model would outlive its page. `ViewModelsComeFromTheFactoryTests`
+fails when a view model is registered or resolved from the container.
 
 **Registration pattern:**
 
@@ -352,10 +357,6 @@ services.AddSingleton<IChunkingService>(sp => new ChunkingService(
     sp.GetRequiredService<ITokenCounter>(),
     sp.GetService<IAdaptiveChunkingService>(),
     sp.GetRequiredService<Serilog.ILogger>().ForContext<ChunkingService>()));
-
-// Transient view model and page
-services.AddTransient<ViewModels.MyViewModel>();
-services.AddTransient<Views.MyPage>();
 
 // Several implementations of one interface, consumed as IEnumerable<IDocumentProcessor>
 services.AddSingleton<IDocumentProcessor, PdfProcessor>();
@@ -409,17 +410,11 @@ public sealed partial class DigestPage : Page
 
     public DigestPage()
     {
-        ViewModel = App.GetService<DigestViewModel>();
+        ViewModel = PageViewModelFactory.Create<DigestViewModel>();
         InitializeComponent();
         Loaded += async (_, _) => await ViewModel.InitializeAsync();
     }
 }
-```
-
-A page with an `IDisposable` view model uses the factory instead:
-
-```csharp
-ViewModel = PageViewModelFactory.Create<OperationsViewModel>();
 ```
 
 XAML binds with `x:Bind` against that property, for example
@@ -506,15 +501,19 @@ public sealed record ShortcutDescriptor(
 | `Ctrl+1` to `Ctrl+9` | Dashboard, AI Chat, Ask Your Files, Semantic Search, Knowledge Vault, Collections, Workflows, Model Manager, Settings |
 
 Page-scoped shortcuts: AI Chat `Ctrl+Shift+N` (new conversation) and `Ctrl+B` (toggle the
-conversation pane); Knowledge Vault `F5` (refresh); Settings `Ctrl+S` (save). `Escape` closes the
-command palette. `Win+Shift+A` is a system-wide hotkey registered by `SystemTrayService`; it opens
-Quick Chat. To add a shortcut, see [5.5](#55-adding-a-keyboard-shortcut).
+conversation pane); Knowledge Vault `F5` (refresh); Settings `Ctrl+S` (save). `Escape` closes an open
+dialog, the Command Palette included, and gives up the edit of a chat message. `Win+Shift+A` is a
+system-wide hotkey registered by `SystemTrayService`; it opens Quick Chat. To add a shortcut, see
+[5.5](#55-adding-a-keyboard-shortcut).
 
 ### 4.5 Startup Sequence
 
-1. `App()`: `InitializeComponent`, `ConfigureLogging()` (Serilog), `ConfigureExceptionHandling()`.
+1. `App()`: `SingleInstance.TryStart` (when another copy runs on the same data folder, it shows its
+   window and this process ends), `InitializeComponent`, `ConfigureLogging()` (Serilog),
+   `ConfigureExceptionHandling()`.
 2. `OnLaunched()`:
-   - builds the host (`appsettings.json`, `RagPrompts.json`, `UseSerilog`, `ConfigureServices`);
+   - builds the host (`appsettings.json`, `RagPrompts.json`, `UseSerilog`, `ConfigureServices`) and the
+     `AppShutdown` that will stop it;
    - `InitializeLocalizationAsync()` applies the saved UI language before any shell resource loads;
    - creates `MainWindow` (maps, shortcuts, palette, status strip pollers, the queued navigation to
      the Dashboard and the onboarding check), configures the tray and shows the window;
@@ -541,15 +540,16 @@ The full sequence, including shutdown, is in [ARCHITECTURE.md, section 12](ARCHI
 Two typed pollers feed the strip at the bottom of `MainWindow`:
 
 - **`StatusBarService`** (every 30 seconds, first after 5): the active provider's connection
-  (`CheckConnectionAsync`) and model for the `MDL` lamp and LCD, the indexing queue for `IDX`, the
-  document count for `VAULT`. Each cycle also re-evaluates the `LOCAL`/`NET` privacy lamp through
-  `IPrivacyStatusService`.
+  (`CheckConnectionAsync`) and model for the Model lamp and the name of the model in use, the indexing
+  queue for the Queue count and the number of documents for the Vault count. Each cycle also
+  re-evaluates the Local or Network lamp through `IPrivacyStatusService`.
 - **`AnnunciatorService`** (every 30 seconds, first after 6): inbox pending count and sync state
-  every cycle; backup age and workflow-run health every fourth cycle. They drive `INBOX`, `SYNC`,
-  `JOBS` and `BAK`.
+  every cycle; backup state and workflow-run health every fourth cycle. They drive the lamps Inbox,
+  Sync, Jobs and Backup.
 
-Each source fails soft (a failed query keeps the previous state), and lamps map typed states, never
-display strings. A lit lamp navigates to its source page when clicked; an unlit one ignores clicks.
+`StripLamps` turns the typed states into a lamp color and the sentence that explains it; nothing is
+read back from display strings. A click on a lamp opens its page, whatever the lamp shows. A narrow
+window leaves out the two counts.
 The lamp table is in [ARCHITECTURE.md, section 5.2](ARCHITECTURE.md#52-mainwindow-and-navigation-shell).
 
 ### 4.7 Error Handling Strategy
@@ -624,18 +624,19 @@ if (files is not null && files.Count > 0)
 }
 ```
 
-`App.MainWindow` is the static reference to the main window. `ChatViewModel.PickAudioFileAsync` is
-the one view model that opens a picker itself, through the same call.
+`App.MainWindow` is the static reference to the main window. `ChatViewModel` is the one view model that
+opens a picker itself (`PickAudioFileAsync`), through the same call.
 
 ### 4.10 Markdown Rendering
 
-Chat replies are rendered in two passes:
+Replies in AI Chat and Ask Your Files are rendered in two passes:
 
-1. **`MarkdownParser.Parse(string content)`** (`Helpers/MarkdownParser.cs`) splits the text into
-   `MarkdownSegment` objects of type `Text`, `CodeBlock`, `InlineCode`, `Bold`, `Heading` or
-   `ListItem`. `ChatMessageItem.ContentSegments` calls it whenever `Content` changes.
-2. **`MarkdownMessageControl`** renders the segments with WinUI controls. Code blocks get syntax
-   highlighting (`SyntaxHighlighter`) for supported languages and a localized Copy button.
+1. **`MarkdownParser.Parse(string? content)`** (`Helpers/MarkdownParser.cs`) splits the text into
+   `MarkdownSegment` objects: `Text` (a paragraph), `CodeBlock`, `Heading` and `ListItem`.
+   `ChatMessageItem.ContentSegments` calls it whenever `Content` changes.
+2. **`MarkdownMessageControl`** renders the segments with WinUI controls. `InlineMarkdown` finds the
+   strong, emphasized and code runs inside a line. Code blocks get syntax highlighting
+   (`CodeTokenizer`) for supported languages and a localized Copy button.
 
 The parser is a small regular-expression pass written for model output; it does not use Markdig
 (Markdig is used by the Core `MarkdownProcessor` for imported documents).
@@ -698,16 +699,22 @@ public partial class ReadingListViewModel : ObservableObject
 <Page
     x:Class="AgentX.App.Views.ReadingListPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:AgentX.App.Controls">
 
     <Grid>
-        <TextBlock x:Uid="ReadingList_Title" Text="Reading List" />
+        <controls:EngravedLabel x:Uid="ReadingList_Title" Text="Reading List"
+                                Style="{StaticResource PageTitleStyle}" />
         <ProgressRing IsActive="{x:Bind ViewModel.IsLoading, Mode=OneWay}" />
     </Grid>
 </Page>
 ```
 
+The page title says the same as the rail item in every language
+(`NavRailParityTests.EveryPage_IsTitledWithItsRailName`).
+
 ```csharp
+using AgentX.App.Helpers;
 using AgentX.App.ViewModels;
 using Microsoft.UI.Xaml.Controls;
 
@@ -719,61 +726,48 @@ public sealed partial class ReadingListPage : Page
 
     public ReadingListPage()
     {
-        // Use PageViewModelFactory.Create<ReadingListViewModel>() instead if the view model
-        // implements IDisposable.
-        ViewModel = App.GetService<ReadingListViewModel>();
+        ViewModel = PageViewModelFactory.Create<ReadingListViewModel>();
         InitializeComponent();
         Loaded += async (_, _) => await ViewModel.InitializeAsync();
     }
 }
 ```
 
-Visual decisions (colors, type, spacing, depth, lamps) come from [DESIGN.md](../DESIGN.md); read it
-before laying out the page.
+Visual decisions (materials, colors, type, spacing, controls, lamps, wording) come from
+[DESIGN.md](../DESIGN.md); read it before laying out the page.
 
-**Step 3: Register both** in `App.xaml.cs`, `ConfigureServices()`:
-
-```csharp
-services.AddTransient<ViewModels.ReadingListViewModel>();
-services.AddTransient<Views.ReadingListPage>();
-```
-
-**Step 4: Add the tag to `PageMap`** in `MainWindow.xaml.cs`:
+**Step 3: Add the tag to `PageMap`** in `MainWindow.xaml.cs`:
 
 ```csharp
 ["ReadingList"] = typeof(Views.ReadingListPage),
 ```
 
-**Step 5: Add the rail item** in `MainWindow.xaml`, under the group header it belongs to:
+**Step 4: Add the rail item** in `MainWindow.xaml`, under the group header it belongs to:
 
 ```xml
 <NavigationViewItem x:Name="NavReadingList"
                     x:Uid="Main_ReadingList" Content="Reading List"
                     Tag="ReadingList"
-                    Style="{StaticResource AgentXNavItemStyle}">
-    <NavigationViewItem.Icon>
-        <FontIcon Glyph="&#xE7C3;" FontSize="16" />
-    </NavigationViewItem.Icon>
-</NavigationViewItem>
+                    Style="{StaticResource AgentXNavItemStyle}" />
 ```
 
-Pick a glyph no other rail item uses.
+The rail is words only: do not add an icon (`NoIconsAnywhereTests` fails on one).
 
-**Step 6: Add the tag to `BuildNavItemMap()`** in `MainWindow.xaml.cs`:
+**Step 5: Add the tag to `BuildNavItemMap()`** in `MainWindow.xaml.cs`:
 
 ```csharp
 ["ReadingList"] = NavReadingList,
 ```
 
-**Step 7: Add the strings** (`Main_ReadingList.Content`, `ReadingList_Title.Text` and any others) to
+**Step 6: Add the strings** (`Main_ReadingList.Content`, `ReadingList_Title.Text` and any others) to
 all six `Strings/<locale>/Resources.resw` files (see [13.9](#139-localized-strings)).
 
-**The command palette needs nothing.** `MainWindow.ConfigureCommandPalette()` walks
-`NavView.MenuItems` and `FooterMenuItems` and registers every rail item with the palette under the
-rail's localized label, glyph and group. `NavRailParityTests` checks that every rail item has an
-`x:Uid`, a `Tag` with `PageMap` and `BuildNavItemMap` entries, a unique glyph and a group header,
-and that the palette still derives its pages from the rail. To give the page a keyboard shortcut,
-see [5.5](#55-adding-a-keyboard-shortcut).
+**The command palette needs nothing.** `MainWindow.ListPaletteEntries()` walks
+`NavView.MenuItems` and `FooterMenuItems` and lists every rail item under the rail's localized
+label and group, then the three palette actions and the shortcuts of the page on screen.
+`NavRailParityTests` checks that every rail item has an `x:Uid`, a `Tag` with `PageMap` and
+`BuildNavItemMap` entries and a group header, and that the palette still derives its pages from the
+rail. To give the page a keyboard shortcut, see [5.5](#55-adding-a-keyboard-shortcut).
 
 ### 5.2 Adding a New Service
 
@@ -989,7 +983,7 @@ setting. `SettingsViewModel` calls `IAiService.InitializeAsync()` again after ev
 
 **Step 4: Tell the privacy check.** If prompts leave the computer, add the provider to
 `CloudAiProviderName()` and its key to `HasCloudAiKey()` in `PrivacyStatusService`. Otherwise the
-`LOCAL` lamp, the Dashboard and the chat privacy note would claim that nothing leaves the machine.
+Local lamp, the Dashboard and the chat privacy note would claim that nothing leaves the machine.
 
 **Step 5: Make it selectable.** Add it to `ProviderChoices.All` (the Active Provider list), give it
 a section under Settings, AI Providers, with its strings in all six locales, and add its models to
@@ -998,20 +992,19 @@ separately and will not pick a new provider unless you extend it.
 
 ### 5.5 Adding a Keyboard Shortcut
 
-**A global shortcut** is added in `ShortcutCatalog.SeedDefaults()` with its `Global(...)` helper.
-The label and category come from `ILocalizationService`, so add the label to the six resw files:
+**A global shortcut that opens a page** is one line in `ShortcutCatalog.SeedDefaults()`, with its
+local `Page(...)` helper:
 
 ```csharp
-Global("nav.readinglist",
-    _localization.GetString("Shortcut_ReadingList"),
-    KeyModifiers.Ctrl | KeyModifiers.Shift,
-    VirtualKeyCode.L,
-    Navigate(actions, "ReadingList"),
-    pageActions);
+Page("nav.readinglist", "ReadingList", KeyModifiers.Ctrl | KeyModifiers.Shift, VirtualKeyCode.L);
 ```
 
-If the shortcut opens a page, also add the page tag and the shortcut id to `PageShortcutIds`; the
+Give the page its label in `PageName()` (`_localization.GetString("Shortcut_ReadingList")`, with the
+text in the six resw files), and add the page tag and the shortcut id to `PageShortcutIds`: the
 command palette then prints the chord next to the page, read from the live registry.
+
+**Any other global shortcut** uses `Global(id, label, modifiers, key, handler, category)`; the
+categories are `Shortcut_CategoryCommands` and `Shortcut_CategoryPages`.
 
 **A page-scoped shortcut** is registered when the page is shown and removed when it is left. The
 scope name must be the page's class name, because `ShortcutInputRouter` uses
@@ -1028,11 +1021,11 @@ protected override void OnNavigatedTo(NavigationEventArgs e)
     _shortcutScope = _shortcutRegistry.RegisterShortcuts(      // ShortcutRegistrationExtensions
         new ShortcutDescriptor(
             "readinglist.refresh",
-            _localization.GetString("Shortcut_ReadingListRefresh"),
+            _localization.GetString("ReadingList_ShortcutRefresh"),
             new ShortcutScope(nameof(ReadingListPage)),
             new[] { new KeyChord(KeyModifiers.None, VirtualKeyCode.F5) },
             _ => ViewModel.RefreshCommand.ExecuteAsync(null),
-            _localization.GetString("Shortcut_CategoryActions")));
+            _localization.GetString("ReadingList_ShortcutCategory")));
 }
 
 protected override void OnNavigatedFrom(NavigationEventArgs e)
@@ -1043,8 +1036,8 @@ protected override void OnNavigatedFrom(NavigationEventArgs e)
 }
 ```
 
-The three existing page-scoped registrations (AI Chat, Knowledge Vault, Settings) still pass English
-literals as labels and categories; new ones should use `ILocalizationService` as shown.
+AI Chat, Knowledge Vault and Settings register theirs this way. The Command Palette and the shortcut
+list (`F1`) show them while the page is open.
 
 **Choosing a chord.** The registry does not reject duplicates: for a key, a descriptor scoped to the
 current page wins, then the first global one registered. `Ctrl+K`, `Ctrl+Shift+P`, `Ctrl+P`, `F1`
@@ -1168,6 +1161,7 @@ the recovery state described in [4.7](#47-error-handling-strategy).
 | `20260430000000_AddTemporalIdentity` | The five Temporal Identity tables |
 | `20260503000000_AddEmbeddingModelVersioning` | Embedding model version, dimensions and time on chunks and memories |
 | `20260528120000_DropLicensesTable` | Drops `licenses` (there are no license tiers) |
+| `20261223120000_AddSearchFileTypeFilter` | Adds `FileTypeFilter` to `search_history` |
 
 **Adding a migration.** Restore the pinned tool first (`dotnet tool restore`), then from the
 repository root:
@@ -1256,9 +1250,12 @@ CREATE VIRTUAL TABLE IF NOT EXISTS fts_chunks USING fts5(
     chunk_index UNINDEXED,
     tokenize='porter unicode61'
 );
+CREATE INDEX IF NOT EXISTS idx_fts_chunks_document ON fts_chunks_content(c1);
 ```
 
-Only `content` is indexed. A search selects from it with the filters inside the query:
+Only `content` is indexed for full-text search. The second statement indexes the document id in
+the FTS5 table that holds the column values, to delete the rows of one document without reading
+all of them. A search selects from `fts_chunks` with the filters inside the query:
 
 ```sql
 SELECT content, document_id, chunk_id, file_name, file_path, file_type,
@@ -1363,13 +1360,14 @@ Cost Tracking totals in Settings survive restarts. The figures are estimates for
 
 ### 7.7 Routing and Multi-Agent Modes
 
-With Enable Auto-Routing on (Settings, Multi-Model Routing), `ModelRouterService` classifies each
+With Automatic routing on (Settings, Multi-Model Routing), `ModelRouterService` classifies each
 message (`TaskTypeDetector`) and picks a provider and model from the active profile (`balanced`,
 `cost-optimized` or `quality-optimized`) for that reply only.
 
-`MultiAgentOrchestrator` runs the chat's multi-agent modes: Parallel (researcher, critic and
-synthesizer) and Debate (researcher, critic and creative, two rounds). The final synthesis is
-assembled as text, without another model call. There is no tool calling.
+`MultiAgentOrchestrator` runs the chat's multi-agent modes: Parallel (researcher and critic at the
+same time) and Debate (researcher, critic and creative, two rounds). In both, a last model call reads
+what they wrote and gives the closing answer. `RunAsync` yields each passage once it is written, and
+`AgentPassageText` in the app words the headings above them. There is no tool calling.
 
 ---
 
@@ -1388,8 +1386,9 @@ HybridSearchOrchestrator
 ```
 
 The Semantic Search page starts in Semantic mode; the RAG pipeline uses Hybrid. Results are cached
-by `SearchCacheService`, which indexing and deletion invalidate. The page has type filter chips,
-including `CalendarEvent` and `EmailMessage` for connector items.
+by `SearchCacheService`, which indexing and deletion invalidate. The File Type keys (`FileTypeKeys`)
+set `SearchQuery.FileTypeFilter`: one type (`pdf`, `web`, `CalendarEvent`, `EmailMessage`) or one of
+the families `word`, `text`, `code`, `image` and `audio`, which `DocumentFileTypeFilter` resolves.
 
 ### 8.2 Semantic Search
 
@@ -1411,7 +1410,7 @@ including `CalendarEvent` and `EmailMessage` for connector items.
    `OR` (a query of stop words only requires all of them).
 2. Runs the query shown in [6.6](#66-fts5-full-text-search), with the file type, collection and date
    filters inside the SQL.
-3. Builds each excerpt around the query words in C# (`BuildExcerpt`) and reports scores relative to
+3. Builds each excerpt around the query words in C# (`Excerpt.Around`) and reports scores relative to
    the best hit.
 
 A malformed MATCH expression is logged and returns no results.
@@ -1428,7 +1427,8 @@ RRF_score += 1 / (k + r)
 
 with `k = 60` (Cormack, Clarke and Buettcher, 2009). A result in both lists gets both contributions.
 Scores are divided by the maximum, `2 / (k + 1)`, to fall between 0 and 1. If one backend fails, the
-other backend's results are returned.
+other backend's results are returned. If both fail, the search throws, and the page and
+`POST /api/search` (with status 500) report the failure.
 
 ### 8.5 RAG Pipeline
 
@@ -1441,11 +1441,13 @@ other backend's results are returned.
 4. PII redaction of the context chunks before any stage sends them to a model.
 5. `RagReranker` (near-duplicate removal, query-term boost, document diversity), then `LlmReranker`
    when enabled and more than two chunks remain.
-6. Parent-document expansion (redacted again) and contextual compression.
+6. Parent-document expansion (redacted again), and contextual compression when the passages do not
+   fit the context window.
 7. Research Mode web results, when requested and a web search provider is configured.
 8. The prompt, with numbered sources `[1]`, `[2]` and prompt texts from `RagPrompts.json`.
 9. The answer streams through `onToken` (temperature 0.3, at most 2,048 tokens, top-p 0.9).
-10. `CitationService.ExtractCitations` maps `[N]` to documents and pages; `RagEvaluator` scores a
+10. `CitationCheck` moves a citation to the passage that contains the words and figures of its
+    sentence; `CitationService.ExtractCitations` maps `[N]` to documents and pages; `RagEvaluator` scores a
     sample of answers in the background.
 
 Each optional stage that fails is logged and skipped. The full list, with the `Rag` options that
@@ -1474,23 +1476,32 @@ On an error the document and job are marked `failed` with the message and `Docum
 is raised. When the queue has been empty for 30 seconds the loop picks up documents left `pending`
 by other paths, and re-embeds documents embedded before model versions were recorded.
 
+When the document is deleted or re-indexed while the loop works on it, the run ends quietly: it
+removes the vectors it stored for chunks that no longer exist and returns its job to the queue.
+
 ### 8.7 Chunking Algorithm
 
 `ChunkingService` splits recursively:
 
-1. On paragraph boundaries (`\n\n`).
-2. A paragraph above `chunkSize` tokens is split at sentence boundaries (`. `, `! `, `? `, `.\n`).
-3. A sentence still above `chunkSize` is split at word boundaries.
+1. On paragraph boundaries (blank lines, with any line ends).
+2. A paragraph above `chunkSize` tokens is split at sentence boundaries: `.`, `!` or `?` before
+   whitespace, and the Chinese and Japanese full stop, exclamation and question mark.
+3. A sentence still above `chunkSize` is split between words, or between the characters of scripts
+   written without spaces. An unbroken run longer than that (an encoded blob) is cut at the limit.
+
+A chunk is the source text between its two offsets, line breaks included, and never has more than
+`chunkSize` tokens. For Chinese and Japanese the default of 512 tokens is about 300 characters.
 
 Tokens are counted with `ITokenCounter` (see [7.4](#74-context-assembly)); the constructors without
 one, used in tests, count whitespace-separated words. The overlap repeats the last `chunkOverlap`
-tokens of a chunk at the start of the next. Text with form-feed page breaks (`\f`) is chunked page
-by page, so chunks keep their page number for citations. `AdaptiveChunkingService` classifies the
-content, and for code and tables its recommended size replaces the configured one.
+tokens of a chunk at the start of the next, or fewer when the next paragraph leaves less room. Text
+with form-feed page breaks (`\f`) is chunked page by page, so chunks keep their page number for
+citations. `AdaptiveChunkingService` classifies the content, and for code and tables its recommended
+size replaces the configured one; the overlap keeps its share of the chunk.
 
-Defaults: `ChunkSize` 512 tokens and `ChunkOverlap` 50 (Settings: Chunk Size (tokens), Chunk
-Overlap). The overlap must be smaller than the size. Re-index documents after changing either, or
-the embedding model.
+Defaults: `ChunkSize` 512 tokens and `ChunkOverlap` 50 (Settings: Passage Length (tokens), Passage
+Overlap). The overlap must be smaller than the size. Documents keep their old chunks until they are
+re-indexed, so re-index them after changing either, or the embedding model.
 
 ### 8.8 Connector Content in Search
 
@@ -1537,7 +1548,7 @@ Dispose()
 built-in calendar and email connectors are run by `BuiltinConnectorLifecycleService`, which gives
 them `IOAuthService` and `IInboxService`, keeps their data in
 `%LocalAppData%\AgentX\Plugins\com.agentx.calendar\data\` and `...\com.agentx.email\data\`, and
-activates each only when Calendar sync or Email sync is on. It starts after the migration and
+activates each only when Sync on a schedule is on for it. It starts after the migration and
 stops at shutdown (15-second cap). Third-party plugins loaded by `PluginService` get only
 `IInboxService`: `IOAuthService` would hand them the user's refresh tokens.
 
@@ -1547,7 +1558,7 @@ stops at shutdown (15-second cap). Third-party plugins loaded by `PluginService`
 
 | Method | Purpose |
 |---|---|
-| `AuthorizeAsync(provider, scopes = null, redirectUri = null, cancellationToken)` | Browser sign-in with PKCE and a one-time state value, answered on a local loopback callback |
+| `AuthorizeAsync(provider, scopes = null, redirectUri = null, cancellationToken)` | Browser sign-in with PKCE and a one-time state value, answered on a local loopback callback; other requests to that address are ignored |
 | `GetAccessTokenAsync(provider)` | A valid access token, refreshed when it is within `TokenRefreshBufferMinutes` (5) of expiry |
 | `RefreshTokenAsync(provider)` | Forces a refresh |
 | `RevokeAsync(provider)` | Revokes and deletes the credential |
@@ -1557,7 +1568,7 @@ stops at shutdown (15-second cap). Third-party plugins loaded by `PluginService`
 Credentials are stored in `oauth_credentials` with the tokens DPAPI-encrypted.
 `OAuthProviderRegistry` defines the `google` and `microsoft` endpoints and scopes (read-only
 calendar and mail; Microsoft adds `offline_access` so it issues a refresh token). The client
-credentials are entered under OAuth App Credentials on the Calendar and Email pages; the default
+credentials are entered under Credentials beside the account on the Calendar and Email pages; the default
 redirect URIs are `http://localhost:8400/oauth/callback` (Google) and
 `http://localhost:8401/oauth/callback` (Microsoft). `ApplyProviderSettings` unregisters a provider
 whose client id is empty, and connecting it then fails with `OAuthProviderNotConfiguredException`.
@@ -1575,12 +1586,14 @@ whose client id is empty, and connecting it then fails with `OAuthProviderNotCon
 
 Each sync fetches events per enabled calendar with the stored delta token, upserts them, retires
 deleted events (including the stored occurrences of a deleted recurring series), and saves the
-tokens per `provider:calendarId` in `calendar-delta-tokens.json`. The external id is
-`provider:calendarId:eventId`.
+tokens per `provider:calendarId` in `calendar-delta-tokens.json`, each with the range of days it
+was given for. A token reports changes only, so the first sync of a day, or after the day range
+was changed, reads the calendar in full and finds the events that have come into the range. The
+external id is `provider:calendarId:eventId`.
 
-The Calendar page offers Calendar sync, Sync interval (minutes), the past and future day range,
-Conflict resolution, Include attendee details, Include event descriptions, Save Settings and Sync
-Now.
+The Calendar page offers, under Sync Settings, Sync on a schedule, Interval (minutes), Days back, Days
+ahead, Include attendee details and Include event descriptions, with the keys Save Settings and Sync
+Now. The stored `ConflictResolution` value is not used: calendar sync only imports.
 
 ### 9.4 Email Connector
 
@@ -1638,14 +1651,18 @@ file system.
 | Microsoft.NET.Test.Sdk | 17.12.0 | Test host |
 | Microsoft.CodeAnalysis.CSharp | 4.5.0 | Compiles throwaway plugin assemblies in `PluginServiceTests` |
 
-The test project references `AgentX.Core` and compiles 83 `AgentX.App` source files as links (view
-models, coordinators and shell services without WinUI dependencies), because the self-contained
-WinUI project cannot be referenced directly.
+The test project references `AgentX.Core` and compiles many `AgentX.App` source files as links (view
+models, coordinators, helpers and shell services without WinUI dependencies), because the
+self-contained WinUI project cannot be referenced directly. A new App class that a test needs gets a
+`Compile Include` line in `AgentX.Tests.csproj`.
 
 ### 10.2 Running Tests
 
 ```powershell
 dotnet test tests/AgentX.Tests/AgentX.Tests.csproj -p:Platform=x64
+
+# How many tests there are
+dotnet test tests/AgentX.Tests/AgentX.Tests.csproj -p:Platform=x64 --list-tests
 
 # One class or area
 dotnet test tests/AgentX.Tests/AgentX.Tests.csproj -p:Platform=x64 --filter "FullyQualifiedName~ChunkingServiceTests"
@@ -1682,8 +1699,8 @@ The other CI workflows are listed in [CI.md](CI.md).
   unhandled type, rail and palette drift, interactive controls without an accessible name or without
   a handler, unreachable view model commands, undefined or orphaned XAML resource keys, theme-blind
   brushes in code-behind, spacing off the 4-pixel grid, radii off the DESIGN.md scale, banned hues,
-  `NotImplementedException` stubs, disposable view models resolved through the root provider, the
-  release scripts drifting from the app, and more.
+  `NotImplementedException` stubs, icons and dashes, texts that are not localized, view models that do
+  not come from `PageViewModelFactory`, the release scripts drifting from the app, and more.
 
 Before relying on a new test, break the code it covers and confirm that it fails.
 
@@ -1831,24 +1848,26 @@ The script sets:
 - **install folder** `{autopf}\Agent-X`, with `PrivilegesRequired=lowest` (a per-user install
   without elevation unless the user chooses otherwise);
 - **architecture** x64 only, **minimum Windows** `10.0.19041`, **compression** `lzma2/max` (solid);
-- after install, `%LocalAppData%\AgentX\Logs` and `Models` are created; a running `AgentX.App.exe`
-  is closed before files are replaced;
+- after install, `%LocalAppData%\AgentX\Logs` and `Models` are created;
+- **running copy**: Setup lists a running Agent-X and asks before it closes it (a silent install
+  closes it without asking), and ends it by force only when it does not close;
 - uninstall removes the log files and leaves the database, settings and models.
 
 Output goes to `installer-output\AgentX-Setup-<version>-x64.exe` (OFFLINE adds `-offline`).
 `scripts/build-installers.ps1 -Profiles slim|offline|both` runs the publish (unless `-SkipPublish`)
 and the compiles, and Authenticode-signs the binaries and installers when given a certificate
 (`-RequireSign` makes an unsigned build an error); see [RELEASE-SIGNING.md](RELEASE-SIGNING.md).
-`ReleaseScriptsMatchTheAppTests` checks that the scripts sign the executable the installer ships
-and fetch the model file the app loads.
+`ReleaseScriptsMatchTheAppTests` checks that the scripts sign the executable the installer ships,
+sign and list only what they built, fetch the model file the app loads, and that the installer
+carries the app's version.
 
 ### 11.4 Version Numbering
 
 The version is set in two places:
 
 - `Directory.Build.props`: `Version`, `AssemblyVersion`, `FileVersion` and `InformationalVersion`
-  (2.2.0).
-- `installer/AgentX-Setup.iss`: `#define MyAppVersion "2.2.0"`.
+  (2.3.0). The app shows `InformationalVersion` up to a `+`.
+- `installer/AgentX-Setup.iss`: `#define MyAppVersion "2.3.0"`.
 
 For a release, update both, record the changes in `CHANGELOG.md`, then build.
 
@@ -1858,8 +1877,10 @@ For a release, update both, record the changes in `CHANGELOG.md`, then build.
 dotnet build -c Release -p:Platform=x64
 dotnet test tests/AgentX.Tests/AgentX.Tests.csproj -c Release -p:Platform=x64
 ./scripts/build-installers.ps1 -Profiles both -CertificateThumbprint <thumbprint> -RequireSign
-# Output: installer-output\AgentX-Setup-2.2.0-x64.exe and ...-x64-offline.exe
+# Output: installer-output\AgentX-Setup-2.3.0-x64.exe and ...-x64-offline.exe
 ```
+
+The latest published installer is 2.1.1. No installer for 2.2.0 or 2.3.0 has been published.
 
 ---
 
@@ -1884,8 +1905,8 @@ the window appears.
 
 ### 12.2 AI Provider Not Available
 
-**Symptom:** the `MDL` readout shows "<provider> not available" in amber (for example "Ollama not
-available" or "Built-in LLM not available") and the `MDL` lamp holds amber.
+**Symptom:** the strip at the bottom of the window shows "<provider> not available" in amber (for
+example "Ollama not available" or "Built-in model not available") and the Model lamp is amber.
 
 1. The Dashboard shows the hint for the active provider: "Check that the built-in model is installed
    and that there is enough free memory to load it." or "Check that Ollama is running with a model
@@ -1896,8 +1917,10 @@ available" or "Built-in LLM not available") and the `MDL` lamp holds amber.
    the app fell back to another provider.
 3. **Built-in model:** install it from the wizard, or from Model Manager while the built-in provider
    is active; check `%LocalAppData%\AgentX\Models`.
-4. **Ollama:** run `ollama list`, and check the Endpoint under Settings, AI Providers, Ollama (Local)
-   (default `http://localhost:11434`); use Test Connection. The check gives up after 3 seconds.
+4. **Ollama:** run `ollama list`, and check Ollama address under Settings, AI Providers (default
+   `http://localhost:11434`); use Test Connection. The check gives up after 3 seconds.
+5. **Slow answers** are not a failure: the first word may take up to 15 minutes with Ollama and up to
+   5 minutes with OpenAI and Anthropic before the reply is given up (`AppConstants`).
 
 ### 12.3 Indexing Fails
 
@@ -1914,10 +1937,10 @@ available" or "Built-in LLM not available") and the `MDL` lamp holds amber.
   documents that failed for this reason are queued again automatically.
 - **Embedding errors**: the embedding provider (see [7.3](#73-embedding-service)) is not reachable or
   the model is missing.
-- **Unreadable PDF**: encrypted or malformed files PDFsharp cannot open fail with its message.
+- **Unreadable PDF**: encrypted or malformed files PdfPig cannot open fail with its message.
 
-Re-index (on a row, in the preview panel, or for several selected documents) indexes the document
-again from its original file; the Operations page can also queue a failed import again.
+Re-index (in the preview panel, or for several selected documents) indexes the document again from its
+original file; Retry Index on the Operations page does the same for a failed import.
 
 ### 12.4 Search Returns No Results
 
@@ -1937,14 +1960,16 @@ again from its original file; the Operations page can also queue a failed import
 3. Every term is matched literally (quoted); operators and wildcards are not interpreted, and a
    query of punctuation only returns nothing.
 
+**A search that failed** says so on the page instead of showing an empty list. The log has the reason.
+
 ### 12.5 Onboarding Stuck or Not Showing
 
-- **Force onboarding:** set `"onboardingCompleted": false` in `settings.json`, or delete the file.
+- **Show onboarding:** press `Ctrl+P` and choose Onboarding. To see it at the next start, set
+  `"onboardingCompleted": false` in `settings.json`, or delete the file.
 - **Skip onboarding:** set `"onboardingCompleted": true`.
-- **Navigation pane hidden after onboarding:** at the next status poll (every 30 seconds) the
-  status strip handler (`OnStatusBarStateChanged` in `MainWindow.StatusTrayOnboarding.cs`) restores
-  a pane that is hidden outside onboarding and logs "Nav pane was hidden outside of onboarding -
-  restored".
+- **Rail not shown:** below 1222 wide the rail is folded; the Menu key on the strip opens it. After
+  onboarding the rail comes back by itself (`FitRail()` in `MainWindow.Rail.cs`, which also runs at
+  every status poll).
 
 ### 12.6 Build Errors
 
@@ -1954,7 +1979,7 @@ again from its original file; the Operations page can also queue a failed import
 - **Tests pass but the change is not in them:** the test run used `--no-build` after an App edit.
   Build again.
 - **Playwright tests skip or fail to start:** install Chromium (see [10.2](#102-running-tests)).
-- **Inno Setup "Source file not found":** publish to `publish\win-x64` first, or run
+- **Inno Setup does not find its source files:** publish to `publish\win-x64` first, or run
   `scripts/build-installers.ps1`; an OFFLINE build also needs the model in `models\`.
 - **`dotnet format` fails in CI:** run `dotnet format AgentX.sln` and commit the result.
 
@@ -2062,13 +2087,15 @@ _logger.Information($"Indexed document {documentId}");
 | `Error` | An operation failed |
 | `Fatal` | The app cannot continue |
 
-Logs name files and show shortened queries; do not log document text, prompts in full, API keys or
-tokens. Shorten user text before logging it:
+Logs name files, folders and collections. They never carry what the user wrote: do not log document
+text, prompts, search texts, questions, titles, API keys or tokens.
 
-```csharp
-_logger.Debug("Streaming chat: {MessagePreview}",
-    userContent.Length > 50 ? userContent[..50] + "..." : userContent);
-```
+- `UserTextLogEnricher` replaces the value of every property named `Query`, `QueryText`, `FocusQuery`,
+  `Question`, `Title`, `DocumentTitle` or `BranchLabel` with its length (`[42 characters]`). Use one of
+  these names when the length is worth logging, and put such text nowhere else, not in an exception
+  message either.
+- `LogRedaction.ForLog(text)` is for model output that could not be parsed: it gives the
+  length and a hash, never the text.
 
 The logger is flushed and closed only at shutdown; `LoggerIsFlushedOnlyAtShutdownTests` guards this.
 
@@ -2080,9 +2107,9 @@ own files next to `ChatViewModel`. Interfaces sit next to their implementations.
 
 ### 13.6 XAML Conventions
 
-- **Read [DESIGN.md](../DESIGN.md) before any UI work.** It defines the Command Console design:
-  colors, type, spacing, depth recipes and lamp semantics. Guard tests enforce parts of it (4-pixel
-  spacing grid, the radius scale, banned hues).
+- **Read [DESIGN.md](../DESIGN.md) before any UI work.** It defines the Solid State design:
+  materials, colors, type, spacing, controls, motion and wording. Guard tests enforce parts of it
+  (spacing grid, corner radii, text styles, page columns, icons, wording).
 - `x:Name` in PascalCase; binding paths match view model property names; resource keys in `Styles/`
   in PascalCase (`TextPrimaryBrush`).
 - Brushes come from `ThemeResource`, so the Default, Light and HighContrast theme dictionaries all
@@ -2092,7 +2119,8 @@ own files next to `ChatViewModel`. Interfaces sit next to their implementations.
   `Application.Current.Resources[key]`, which ignores the theme applied to the window root.
 - Every user-visible text has an `x:Uid`; every interactive control has an accessible name and a
   handler or command.
-- Font icons use escapes: `&#xE8BD;` in XAML, `"\uE8BD"` in C#.
+- No icons, glyphs or em dashes on any surface, literal or escaped (`NoIconsAnywhereTests`): name the
+  control, or say the state in words.
 
 ### 13.7 Interface Design
 
@@ -2120,9 +2148,9 @@ public sealed class MyService : IMyService, IDisposable
 }
 ```
 
-The host disposes singletons at shutdown. Page view models created with `PageViewModelFactory` are
-not disposed by anyone, by design: their `Dispose` methods only log or cancel work that should keep
-running when the page is left.
+The host disposes singletons at shutdown. A view model lives as long as its page and is usually not
+disposable: work the user started goes on when the page is left. `ChatViewModel` and
+`KnowledgeVaultViewModel` listen to singletons, so their pages dispose the instance they replace.
 
 ### 13.9 Localized Strings
 
@@ -2149,9 +2177,8 @@ var title = _localization.GetString("Startup_FailedTitle");
 var status = _localization.GetString("Provider_NotAvailable", providerName);   // with format args
 ```
 
-**Plurals.** Define `<key>_one` and `<key>_other` (and other CLDR categories where a language needs
-them) and call `FormatPlural(baseKey, count, args)`; a missing category falls back to `_other`
-(`CldrPluralRuleProvider`).
+**Counts.** Word a text with a count so that it fits any number, such as `Documents: {0}`: the
+languages have different plural forms.
 
 **Checks:**
 
@@ -2178,5 +2205,5 @@ See [5.5](#55-adding-a-keyboard-shortcut).
 
 ---
 
-*This guide describes the Agent-X code as of version 2.2.0 (September 2026). For the system design
+*This guide describes the Agent-X code as of version 2.3.0 (December 2026). For the system design
 see [ARCHITECTURE.md](ARCHITECTURE.md); for the public API see [API-REFERENCE.md](API-REFERENCE.md).*

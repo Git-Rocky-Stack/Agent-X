@@ -15,17 +15,10 @@ public static class CSharpGetStringExtractor
         @"\.GetString\s*\(\s*""([^""\\]*(?:\\.[^""\\]*)*)""\s*(?:,\s*[^()]*(?:\([^)]*\)[^()]*)*)?\)",
         RegexOptions.Compiled);
 
-    // Strip C# single-line comments before matching - block comments are rare enough
-    // in Agent-X to defer; can be added if Spike 0 later finds a false-positive.
-    //
-    // LIMITATION: this regex does not distinguish `//` inside a string literal (e.g.,
-    // "https://..."). If a same-line pattern of `var url = "//..."; _l.GetString("Key");`
-    // appears in a .cs file, the GetString call AFTER the URL will be silently dropped.
-    // Agent-X has no such pattern today. If one is introduced, either:
-    //   (a) split onto separate lines (preferred - improves readability anyway), or
-    //   (b) upgrade this to a proper tokenizer that respects string-literal boundaries.
-    private static readonly Regex SingleLineCommentRegex = new(
-        @"//[^\n]*",
+    // Strips single-line comments and keeps string and character literals, so the slashes in
+    // "https://..." do not count as one. Block comments are rare enough in Agent-X to leave out.
+    private static readonly Regex LiteralOrCommentRegex = new(
+        @"(?<literal>""""""[\s\S]*?""""""|@""(?:""""|[^""])*""|""(?:\\.|[^""\\\n])*""|'(?:\\.|[^'\\\n])+')|//[^\n]*",
         RegexOptions.Compiled);
 
     public static IReadOnlyList<CodeKeyReference> ExtractAll(string rootDirectory)
@@ -50,7 +43,7 @@ public static class CSharpGetStringExtractor
     public static IReadOnlyList<CodeKeyReference> ExtractFromFile(string path)
     {
         var raw = File.ReadAllText(path);
-        var stripped = SingleLineCommentRegex.Replace(raw, string.Empty);
+        var stripped = LiteralOrCommentRegex.Replace(raw, "${literal}");
 
         var results = new List<CodeKeyReference>();
         foreach (Match m in GetStringRegex.Matches(stripped))

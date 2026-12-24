@@ -50,12 +50,6 @@ public interface IVectorStore : IAsyncDisposable
     Task<long> GetEmbeddingCountAsync(CancellationToken ct = default);
 
     /// <summary>
-    /// Optimizes the vector index for faster search (e.g., rebuild HNSW, vacuum, etc.).
-    /// May be a no-op for some implementations.
-    /// </summary>
-    Task OptimizeAsync(CancellationToken ct = default);
-
-    /// <summary>
     /// Waits for the operations already running to finish, then closes the store's connection to
     /// the database file, so the file can be replaced (restore) or re-encrypted: on Windows any
     /// open handle makes that fail. Operations called while suspended wait until the matching

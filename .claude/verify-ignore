@@ -41,14 +41,9 @@ src/AgentX.App/Selectors/UserGuideSectionSelector.cs
 src/AgentX.App/Converters/BoolToOpacityConverter.cs
 src/AgentX.App/Converters/BoolToVisibilityConverter.cs
 src/AgentX.App/Converters/CountToVisibilityConverter.cs
-src/AgentX.App/Converters/DoubleToStringConverter.cs
 src/AgentX.App/Converters/InverseBoolConverter.cs
 src/AgentX.App/Converters/NullToVisibilityConverter.cs
-src/AgentX.App/Converters/PercentToWidthConverter.cs
-src/AgentX.App/Converters/StatusToColorConverter.cs
-src/AgentX.App/Converters/StringEmptyToVisibilityConverter.cs
 src/AgentX.App/Converters/StringToVisibilityConverter.cs
-src/AgentX.App/Converters/TimeAgoConverter.cs
 
 # --- C# constructs the sweep's symbol extractor cannot resolve ---
 # Delegate type; consumed as a property type by 6 ViewModels
@@ -105,10 +100,6 @@ browser-extension/src/popup/popup.ts
 browser-extension/src/content/extractors.ts
 # Imported by background.ts:9 and instantiated at background.ts:12 (new AgentXApi()).
 browser-extension/src/api/agentx-api.ts
-
-# --- Third-party text this repo does not author ---
-# Upstream licence for the Iosevka typeface. Editing it would be a licence violation.
-src/AgentX.App/Assets/Fonts/LICENSE-Iosevka.md
 
 # --- Manual QA scripts: instructions to a human, not claims about code ---
 # Steps a tester performs ("Enable the watcher, drop a file in"). The heuristic reads

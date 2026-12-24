@@ -1,14 +1,27 @@
 namespace AgentX.App.Services;
 
 /// <summary>
-/// Shared app-layer operations snapshot used to connect dashboard-level operational
-/// surfaces to real status data from inbox, sync, workflows, plugins, and analytics.
+/// The state of the app's background work in five areas, read once for the Operations page and
+/// the Dashboard. What needs attention is decided here, so that both pages agree.
 /// </summary>
 public sealed record OperationsOverviewSnapshot
 {
     public OperationsCardSnapshot ConversationIntelligence { get; init; } = new();
     public OperationsCardSnapshot SyncHealth { get; init; } = new();
     public OperationsCardSnapshot IngestionBacklog { get; init; } = new();
+
+    /// <summary>Waiting items that have no preview yet; the others gain nothing from another run.</summary>
+    public int InboxItemsWithoutPreview { get; init; }
+
+    /// <summary>
+    /// Documents that cannot be searched and are not on their way to be: the indexer is done with
+    /// them, or never got them. Zero when the counts could not be read.
+    /// </summary>
+    public int UnindexedDocuments { get; init; }
+
+    /// <summary>The vault was read and holds nothing yet.</summary>
+    public bool VaultIsEmpty { get; init; }
+
     public OperationsCardSnapshot WorkflowActivity { get; init; } = new();
     public OperationsCardSnapshot Connectors { get; init; } = new();
     public IReadOnlyList<OperationsConversationPreview> RecentConversationSummaries { get; init; } = Array.Empty<OperationsConversationPreview>();
@@ -17,6 +30,32 @@ public sealed record OperationsOverviewSnapshot
     public IReadOnlyList<OperationsImportedDocumentPreview> RecentImportedDocuments { get; init; } = Array.Empty<OperationsImportedDocumentPreview>();
     public IReadOnlyList<OperationsWorkflowRunPreview> RecentWorkflowRuns { get; init; } = Array.Empty<OperationsWorkflowRunPreview>();
     public IReadOnlyList<OperationsConnectorPreview> ConnectorPreviews { get; init; } = Array.Empty<OperationsConnectorPreview>();
+
+    /// <summary>Conversations have no summary, or one that is out of date.</summary>
+    public bool SummariesNeedAttention => ConversationIntelligence.StatusKind == OperationsStatusKind.SummariesWaiting;
+
+    /// <summary>Sync is set up and its last pass failed. Not having set it up is no fault.</summary>
+    public bool SyncNeedsAttention => SyncHealth.StatusKind == OperationsStatusKind.SyncError;
+
+    public bool SyncIsOff => SyncHealth.StatusKind == OperationsStatusKind.SyncNotConfigured;
+
+    /// <summary>The first recently imported document that cannot be searched.</summary>
+    public OperationsImportedDocumentPreview? DocumentToIndex =>
+        RecentImportedDocuments.FirstOrDefault(preview => preview.CanRetryIndexingFromOperations);
+
+    /// <summary>Items wait in the Smart Inbox to be sorted.</summary>
+    public bool InboxNeedsAttention => IngestionBacklog.Count > 0;
+
+    /// <summary>Documents in the vault cannot be searched.</summary>
+    public bool VaultNeedsAttention => UnindexedDocuments > 0 || DocumentToIndex is not null;
+
+    /// <summary>The latest run that failed or was cancelled.</summary>
+    public OperationsWorkflowRunPreview? RunToReview =>
+        RecentWorkflowRuns.FirstOrDefault(preview => preview is { WorkflowId: > 0, RunId: > 0, NeedsReview: true });
+
+    /// <summary>The first installed connector that is switched off.</summary>
+    public OperationsConnectorPreview? ConnectorToEnable =>
+        ConnectorPreviews.FirstOrDefault(preview => preview is { PluginId: > 0, CanEnableFromOperations: true });
 }
 
 /// <summary>
@@ -28,44 +67,37 @@ public enum OperationsStatusKind
     /// <summary>No status, or one taken from the data itself (a source name, an unrecognized run status).</summary>
     Other,
 
-    // Conversation intelligence card
-    RecallRefreshesPending,
-    RecallStaleSummaries,
-    RecallCurrent,
-    RecallInactive,
+    /// <summary>The area could not be read, so nothing is known about it.</summary>
+    NotRead,
 
-    // Conversation summary previews
+    // Conversation summaries: the area, then one summary
+    SummariesWaiting,
+    SummariesCurrent,
+    SummariesNone,
     SummaryRefreshError,
     SummaryStale,
     SummaryPending,
     SummaryCurrent,
 
-    // Sync health card
+    // Sync: the area, then one pass of its history
     SyncNotConfigured,
     SyncRunning,
-    SyncConflict,
     SyncError,
     SyncChangesPending,
     SyncStandingBy,
-
-    // Sync history previews
     SyncPassFailed,
     SyncPassConflicts,
     SyncPassSucceeded,
 
-    // Ingestion backlog card
+    // Smart Inbox
     BacklogWaiting,
     BacklogClear,
 
-    // Workflow activity card: its status, then its recent-activity line
-    WorkflowSuccessRate,
-    WorkflowRunsRecorded,
-    WorkflowReadyToAutomate,
-    WorkflowsActiveRecently,
-    WorkflowsEnabled,
-    WorkflowsNoRecentRuns,
-
-    // Workflow run previews
+    // Workflows: the area, then one run
+    WorkflowRunsToReview,
+    WorkflowRunsFine,
+    WorkflowsNotRun,
+    WorkflowsNone,
     RunCompleted,
     RunFailed,
     RunCancelled,
@@ -73,22 +105,13 @@ public enum OperationsStatusKind
     RunPending,
     RunRecorded,
 
-    // Connectors card
+    // Connectors and plugins: the area, then one plugin
     ConnectorsEnabled,
     PluginsEnabled,
-    PluginsInstalled,
+    NoPluginsEnabled,
     NoPluginsInstalled,
-
-    // Connector previews
     ConnectorEnabled,
     ConnectorDisabled,
-    PluginInstalled,
-
-    /// <summary>An inbox or imported item that names no source.</summary>
-    SourcePending,
-
-    /// <summary>The label an empty list shows in place of a status.</summary>
-    Placeholder,
 }
 
 /// <summary>How far an imported document got on its way to being searchable.</summary>
@@ -101,10 +124,10 @@ public enum OperationsDocumentHealth
 }
 
 /// <summary>
-/// The status colors of the operations surfaces, as the tone tokens StatusToColorConverter reads
-/// (the convention of OnboardingViewModel.ConnectionStatusTone). Each kind maps to a token that
-/// resolves to the tone its English wording always had, so the colors are the same in every
-/// language. A status taken from the data is its own token and resolves from its text as before.
+/// The lamp colors of the operations statuses, as the tone tokens StatusLamp reads, so that the
+/// colors are the same in every language: green is healthy, amber is waiting, red is a fault, and
+/// a dark lamp is something switched off, empty or not there yet. A status taken from the data is
+/// its own token and resolves from its text.
 /// </summary>
 public static class OperationsStatusTones
 {
@@ -116,39 +139,43 @@ public static class OperationsStatusTones
 
     public static string TokenFor(OperationsStatusKind kind, string status) => kind switch
     {
-        OperationsStatusKind.RecallRefreshesPending
-            or OperationsStatusKind.RecallStaleSummaries
+        OperationsStatusKind.NotRead
+            or OperationsStatusKind.SummariesWaiting
             or OperationsStatusKind.SummaryStale
             or OperationsStatusKind.SummaryPending
-            or OperationsStatusKind.SyncConflict
+            or OperationsStatusKind.BacklogWaiting
             or OperationsStatusKind.SyncChangesPending
             or OperationsStatusKind.SyncPassConflicts
+            or OperationsStatusKind.WorkflowRunsToReview
             or OperationsStatusKind.RunCancelled
-            or OperationsStatusKind.RunPending
-            or OperationsStatusKind.SourcePending => WarningToken,
+            or OperationsStatusKind.RunPending => WarningToken,
 
-        OperationsStatusKind.RecallCurrent
+        OperationsStatusKind.SummariesCurrent
             or OperationsStatusKind.SummaryCurrent
+            or OperationsStatusKind.SyncStandingBy
             or OperationsStatusKind.SyncPassSucceeded
-            or OperationsStatusKind.WorkflowSuccessRate
-            or OperationsStatusKind.WorkflowReadyToAutomate
-            or OperationsStatusKind.WorkflowsActiveRecently
-            or OperationsStatusKind.WorkflowsEnabled
+            or OperationsStatusKind.BacklogClear
+            or OperationsStatusKind.WorkflowRunsFine
             or OperationsStatusKind.RunCompleted
             or OperationsStatusKind.ConnectorsEnabled
             or OperationsStatusKind.PluginsEnabled
             or OperationsStatusKind.ConnectorEnabled => SuccessToken,
 
-        OperationsStatusKind.SummaryRefreshError
+        OperationsStatusKind.SyncError
+            or OperationsStatusKind.SummaryRefreshError
             or OperationsStatusKind.SyncPassFailed
             or OperationsStatusKind.RunFailed => DangerToken,
 
-        OperationsStatusKind.RunRunning => InfoToken,
+        OperationsStatusKind.RunRunning or OperationsStatusKind.SyncRunning => InfoToken,
 
         OperationsStatusKind.Other => status,
 
         _ => NeutralToken,
     };
+
+    /// <summary>A run that failed or was cancelled is worth reviewing.</summary>
+    public static bool NeedsReview(this OperationsStatusKind kind) =>
+        kind is OperationsStatusKind.RunFailed or OperationsStatusKind.RunCancelled;
 
     public static string TokenFor(OperationsDocumentHealth health, string healthStatus) => health switch
     {
@@ -164,19 +191,19 @@ public static class OperationsStatusTones
 /// </summary>
 public sealed record OperationsCardSnapshot
 {
-    public string Headline { get; init; } = string.Empty;
+    /// <summary>
+    /// How many there are: conversations with a summary, waiting inbox items, workflow runs or
+    /// installed plugins. Sync counts nothing.
+    /// </summary>
+    public int Count { get; init; }
+
     public string Status { get; init; } = string.Empty;
     public string Detail { get; init; } = string.Empty;
-    public string SupportingPrimary { get; init; } = string.Empty;
-    public string SupportingSecondary { get; init; } = string.Empty;
 
     /// <summary>Which status <see cref="Status"/> words.</summary>
     public OperationsStatusKind StatusKind { get; init; }
 
-    /// <summary>Which recent-activity line <see cref="SupportingPrimary"/> words (workflow card).</summary>
-    public OperationsStatusKind SupportingPrimaryKind { get; init; }
-
-    /// <summary>The tone token the status badge is colored with.</summary>
+    /// <summary>The tone token the lamp is colored with.</summary>
     public string StatusToneToken => OperationsStatusTones.TokenFor(StatusKind, Status);
 }
 
@@ -185,10 +212,12 @@ public sealed record OperationsConversationPreview
     public long ConversationId { get; init; }
     public string Title { get; init; } = string.Empty;
     public string Status { get; init; } = string.Empty;
+    /// <summary>How long ago it was, shown beside the status.</summary>
+    public string When { get; init; } = string.Empty;
     public string Detail { get; init; } = string.Empty;
     public OperationsStatusKind StatusKind { get; init; }
 
-    /// <summary>The tone token the status badge is colored with.</summary>
+    /// <summary>The tone token the lamp is colored with.</summary>
     public string StatusToneToken => OperationsStatusTones.TokenFor(StatusKind, Status);
 }
 
@@ -197,10 +226,12 @@ public sealed record OperationsSyncPreview
     public long SyncLogId { get; init; }
     public string Title { get; init; } = string.Empty;
     public string Status { get; init; } = string.Empty;
+    /// <summary>How long ago it was, shown beside the status.</summary>
+    public string When { get; init; } = string.Empty;
     public string Detail { get; init; } = string.Empty;
     public OperationsStatusKind StatusKind { get; init; }
 
-    /// <summary>The tone token the status badge is colored with.</summary>
+    /// <summary>The tone token the lamp is colored with.</summary>
     public string StatusToneToken => OperationsStatusTones.TokenFor(StatusKind, Status);
 }
 
@@ -208,32 +239,24 @@ public sealed record OperationsInboxPreview
 {
     public long ItemId { get; init; }
     public string Title { get; init; } = string.Empty;
-    public string Status { get; init; } = string.Empty;
     public string Detail { get; init; } = string.Empty;
-    public OperationsStatusKind StatusKind { get; init; }
-
-    /// <summary>The tone token the status badge is colored with.</summary>
-    public string StatusToneToken => OperationsStatusTones.TokenFor(StatusKind, Status);
 }
 
 public sealed record OperationsImportedDocumentPreview
 {
     public long DocumentId { get; init; }
     public string Title { get; init; } = string.Empty;
-    public string Status { get; init; } = string.Empty;
     public string HealthStatus { get; init; } = string.Empty;
+
+    /// <summary>How long ago the document was indexed; empty while it cannot be searched.</summary>
+    public string When { get; init; } = string.Empty;
     public string Detail { get; init; } = string.Empty;
-    public OperationsStatusKind StatusKind { get; init; }
 
     /// <summary>Which health <see cref="HealthStatus"/> words.</summary>
     public OperationsDocumentHealth Health { get; init; }
 
-    /// <summary>The tone token the status badge is colored with.</summary>
-    public string StatusToneToken => OperationsStatusTones.TokenFor(StatusKind, Status);
-
-    /// <summary>The tone token the health badge is colored with.</summary>
+    /// <summary>The tone token the lamp is colored with.</summary>
     public string HealthToneToken => OperationsStatusTones.TokenFor(Health, HealthStatus);
-    public bool HasHealthStatus => !string.IsNullOrWhiteSpace(HealthStatus);
     public bool CanRetryIndexingFromOperations =>
         DocumentId > 0 &&
         Health == OperationsDocumentHealth.NeedsAttention;
@@ -245,15 +268,15 @@ public sealed record OperationsWorkflowRunPreview
     public long RunId { get; init; }
     public string Title { get; init; } = string.Empty;
     public string Status { get; init; } = string.Empty;
+    /// <summary>How long ago it was, shown beside the status.</summary>
+    public string When { get; init; } = string.Empty;
     public string Detail { get; init; } = string.Empty;
     public OperationsStatusKind StatusKind { get; init; }
 
-    /// <summary>The tone token the status badge is colored with.</summary>
+    /// <summary>The tone token the lamp is colored with.</summary>
     public string StatusToneToken => OperationsStatusTones.TokenFor(StatusKind, Status);
 
-    /// <summary>The run failed or was cancelled, so it is worth reviewing.</summary>
-    public bool NeedsReview =>
-        StatusKind is OperationsStatusKind.RunFailed or OperationsStatusKind.RunCancelled;
+    public bool NeedsReview => StatusKind.NeedsReview();
 }
 
 public sealed record OperationsConnectorPreview
@@ -266,6 +289,6 @@ public sealed record OperationsConnectorPreview
     public string Detail { get; init; } = string.Empty;
     public OperationsStatusKind StatusKind { get; init; }
 
-    /// <summary>The tone token the status badge is colored with.</summary>
+    /// <summary>The tone token the lamp is colored with.</summary>
     public string StatusToneToken => OperationsStatusTones.TokenFor(StatusKind, Status);
 }

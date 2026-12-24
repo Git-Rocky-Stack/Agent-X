@@ -6,7 +6,7 @@
 
 ## Overview
 
-Each scenario below strings together pages that exist in the app, with the button and page
+Each scenario below strings together pages that exist in the app, with the key and page
 names the English interface uses. They assume you finished the setup wizard and have an AI
 provider and an embedding model working (see the [Quick Start](../getting-started/quick-start.md)).
 
@@ -47,9 +47,9 @@ Two things to keep in mind throughout:
 **Step 1: Import the papers**
 
 In the **Knowledge Vault**, click **Import Folder** and pick the folder with the papers, or
-**Import Files** to choose them one by one. Wait until each paper's badge reads **Indexed**.
-The AI model adds up to five tags to each paper; **AI Title** gives a paper a readable title
-if its file name is not one.
+**Import Files** to choose them one by one. Wait until each paper's row reads **Indexed**.
+The AI model adds up to five tags to each paper. If a paper's title is not readable, click its
+row and choose **Generate Title** in the **Document Preview**.
 
 **Step 2: Put them in a collection**
 
@@ -70,26 +70,26 @@ Where do the papers disagree about the results, and what reasons do they give?
 ```
 
 Each answer cites passages as `[1]`, `[2]` and so on. The **Sources** panel shows the paper,
-the page and an excerpt for each; **Open source document** shows the file in File Explorer.
+the page and an excerpt for each; **Show in Folder** shows the file in File Explorer.
 
 **Step 4: Compare two papers side by side**
 
-On **Compare Documents**, select two or more papers, optionally type a focus topic such as
-`methodology`, pick a **Detail Level** and click **Compare Documents**. The report lists
-**Similarities**, **Differences**, **Contradictions** and **Unique Points by Document**;
-**Export Report** saves it.
+On **Compare Documents**, select two or more papers under **Select Documents**, optionally type
+a **Focus topic (optional)** such as `methodology`, pick a **Detail Level** and click
+**Compare**. The report has a **Summary**, **Similarities**, **Differences**,
+**Contradictions** and **Unique Points by Document**; **Export Report** saves it.
 
 **Step 5: Summarize one paper**
 
-On **Quick Actions**, choose the paper in the document list. **Summarize** >
-**Generate Layered Summary** summarizes it section by section and then as a whole;
+On **Quick Actions**, choose the paper under **Document**. The **Summarize** key summarizes it
+section by section and then as a whole (at most 40 sections, about 300 pages);
 **Key Points** > **Extract Key Points** lists its main facts and findings.
 
 **Step 6: Keep the passages that matter**
 
-In the Knowledge Vault, click **Detail** on a paper. Under **DOCUMENT TEXT**, move through the
-passages with **Previous passage** and **Next passage**, select a sentence, add a note under
-**NEW ANNOTATION** and click **Save Annotation**. The **Annotations** page collects all of them
+In the Knowledge Vault, click a paper's row. Under **Document Text**, move through the
+passages with **Previous** and **Next**, select a sentence, add a note under
+**New Annotation** and click **Save Annotation**. The **Annotations** page collects all of them
 and **Export as Markdown** writes them to a file for your literature review.
 
 **Outcome:**
@@ -134,20 +134,21 @@ What was decided about the release schedule, and in which meeting?
 
 **Step 4: Find every mention of a person or project**
 
-On **Semantic Search**, choose **Keyword** under **SEARCH MODE** and search for a name or
+On **Semantic Search**, choose **Keyword** under **Search mode** and search for a name or
 project code. Keyword mode finds the words themselves; **Semantic** mode finds passages about
-the same subject in other words. **Save** keeps the search under **Saved Filters** for next
-time.
+the same subject in other words. **Save Search** keeps the words, the mode, the filters and the
+order under **Saved Searches** for next time.
 
 **Step 5: Turn one set of notes into action items**
 
-Open **Workflows**, pick the **Summarize & Act** template, paste the text of one meeting into
-**Input** and click **Run**. The template summarizes the notes, extracts key points and writes a
-checklist of action items. **Save as Document** adds the result to the Knowledge Vault, and
-**Export Result** saves it to a file.
+Open **Workflows**, pick **Summarize & Act**, paste the text of one meeting into the field
+under **Run Workflow** and click **Run**. The workflow summarizes the notes, extracts key
+points and writes a checklist of action items. **Save as Document** adds the result to the
+Knowledge Vault, and **Export Result** saves it to a file.
 
-The **Workflow** button on a vault document also opens this page, with the document's name,
-title and the start of its text as input. For a long document, paste its full text instead.
+The **Workflow** key in a document's **Document Preview** also opens this page, with the
+document's name, title, AI summary (if it has one) and the start of its text filled in. For a
+long document, paste its full text instead.
 
 **Outcome:**
 - Meeting notes imported automatically as you save them
@@ -175,8 +176,8 @@ configuration files (`.json`, `.yaml`, `.toml`, `.ini`).
 **Step 2: Look up identifiers**
 
 On **Semantic Search**, choose **Keyword** mode and the **Code** file type, and search for a
-class, function or error code. Each result shows the file, an excerpt and the chunk it came
-from; **Open** shows the file in File Explorer.
+class, function or error code. Each result shows the file, an excerpt and its relevance;
+**Show in Folder** shows the file in File Explorer.
 
 **Step 3: Ask how things work**
 
@@ -190,12 +191,12 @@ How does the application load its settings at startup, and which files are invol
 Which parts of the code handle authentication, and what happens when a token expires?
 ```
 
-The citations point to the files and chunks the answer is based on.
+The citations point to the files and passages the answer is based on.
 
 **Step 4: Discuss a snippet with the AI**
 
-For a general question about code you paste in, use **AI Chat**. The prompt button in the top
-bar applies one of the built-in system prompts, such as **Code Helper** or
+For a general question about code you paste in, use **AI Chat**. The **Prompt** key below the
+message field applies one of the built-in system prompts, such as **Code Helper** or
 **Technical Explainer**, to the conversation. Remember that chat does not read the vault:
 paste the code you want to discuss.
 
@@ -217,38 +218,38 @@ paste the code you want to discuss.
 **Step 1: Back up first**
 
 On **Backup & Restore**, choose a **Destination Folder**, optionally check
-**Encrypt backup (AES-256)** with a password, and click **Create Backup**. Backups are
+**Encrypt backup (AES-256)** and enter a password, and click **Create Backup**. Backups are
 `.agentxbak` files that **Restore from Backup** can bring back.
 
 **Step 2: Import everything**
 
 In the **Knowledge Vault**, use **Import Folder** for each folder. Files whose content is
-already in the vault are skipped, and the summary says how many.
+already in the vault are skipped, and the message says how many.
 
 **Step 3: Find duplicates**
 
-On **Quick Actions**, open **Duplicates**. **Scan Exact Duplicates** groups files with identical
-content and shows the space they take; **Scan Semantic Near-Duplicates** groups documents that
-say nearly the same thing. Both scans only report: delete the copies you do not want from the
-Knowledge Vault (deleting never removes the file on disk).
+On **Quick Actions**, open **Duplicates**. **Find Identical Files** groups files with identical
+content and shows the space the copies take; **Find Similar Documents** groups documents that
+say nearly the same thing (at least half of the longer one). Nothing is deleted: delete the
+copies you do not want from the Knowledge Vault (deleting never removes the file on disk).
 
 **Step 4: Get collection suggestions**
 
-On **Quick Actions**, open **Organize** and click **Analyze & Suggest**. For up to 20 documents
-that are in no collection, it suggests a collection and tags, with its reasoning. The
-suggestions are not applied for you.
+On **Quick Actions**, open **Organize** and click **Suggest Collections and Tags**. For up to
+20 documents that are in no collection, it suggests a collection and tags, with a confidence.
+The suggestions are not applied for you.
 
 **Step 5: Create the structure**
 
 On **Collections**, create the collections you settled on and fill them with **Add Documents**.
-To nest one collection in another, select it and use **Move into...**; collections nest one
-level deep.
+To nest one collection in another, select it and use **Move**; collections nest one level deep.
 
 **Step 6: Check the result**
 
-The **Knowledge Graph** draws documents, collections and tags as nodes, so documents that share
-a collection or tag cluster together and stray documents stand out. Click a collection or tag
-to highlight its cluster. When you are done, create another backup.
+The **Knowledge Graph** draws documents, collections and tags as marks joined by lines, so
+documents that share a collection or tag stand together. The list beside it names the items
+that are **Not connected**. Click a collection or tag to light up everything connected to it.
+When you are done, create another backup.
 
 **Outcome:**
 - Everything imported once, with duplicates identified
@@ -275,16 +276,16 @@ videos), optionally choose a collection under **Add to Collection (optional)**, 
 
 **Step 2: Import a feed or a site**
 
-Still on **Web Import**, **RSS / Atom Feed** imports every item the feed lists at that moment
-(it is read once, not followed), and **Sitemap Import** imports up to 100 pages found in a
-`sitemap.xml`.
+Still on **Web Import**, **Import Feed** under **RSS / Atom Feed** imports every item the feed
+lists at that moment (it is read once, not followed), and **Import from Sitemap** imports up to
+100 pages a `sitemap.xml` file lists.
 
 **Step 3: Clip while you browse**
 
 Pages you clip with the browser extension land in the **Smart Inbox**. **Generate AI Previews**
 suggests a collection and tags for each clip; **Accept** imports it into the Knowledge Vault
-(into the collection you chose, or the suggested one), **Defer** keeps it for later, and
-**Reject** discards it.
+(into the **Target collection** you chose, or the suggested one), **Defer** keeps it for later,
+and **Reject** discards it.
 
 **Step 4: Organize by interest**
 
@@ -299,14 +300,14 @@ In **Ask Your Files**:
 What have I saved about sourdough starters, and what do the sources disagree on?
 ```
 
-On **Semantic Search**, save the searches you repeat with **Save** so they appear under
-**Saved Filters**.
+On **Semantic Search**, keep the searches you repeat with **Save Search**, so they appear under
+**Saved Searches**.
 
 **Step 6: Review the week**
 
-On **Weekly Digest**, **Generate New Digest** summarizes the week: new documents,
-conversations, searches, tokens used, top searches and collections, and conversation
-highlights. **REPORT HISTORY** keeps earlier digests.
+On **Weekly Digest**, **Generate Digest** counts the last seven days: new documents,
+conversations, searches, tokens used, storage added, **Top Searches**, **Top Collections** and
+**Most Active Conversations**. **Report History** keeps earlier digests.
 
 **Outcome:**
 - Web content from several sources in one vault
@@ -326,16 +327,15 @@ highlights. **REPORT HISTORY** keeps earlier digests.
 
 **Step 1: Turn on Research Mode**
 
-In **Settings > Research Mode**, switch on **Enable Research Mode**, choose the
-**Search Provider** and enter its key or address, then click **Save Settings**. Research Mode
-is off by default. With it on, the questions you send in Research Mode go to the search
-provider.
+In **Settings > Research Mode**, check **Web search in chat**, choose the **Search Provider**
+and enter its key or address, then click **Save Settings**. It is off by default. While it is on
+here and in the chat, the questions you send go to the search provider.
 
 **Step 2: Search the web from AI Chat**
 
-In **AI Chat**, switch on the Research mode button next to the message box and ask your
-question. The answer uses the search results and lists them under **Web sources**; click one
-to open the page.
+In **AI Chat**, switch on the **Research** key below the message field and ask your question.
+The answer uses the search results and lists them under **Web sources**; click one to open the
+page. If no search was made, the chat says why.
 
 **Step 3: Keep the useful pages**
 
@@ -382,10 +382,10 @@ Use this outline to write down your own scenarios:
 ### Workflow
 
 **Step 1: [Action]**
-[Which page, which button, what to type]
+[Which page, which key, what to type]
 
 **Step 2: [Action]**
-[Which page, which button, what to type]
+[Which page, which key, what to type]
 
 ...
 

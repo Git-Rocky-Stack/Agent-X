@@ -22,6 +22,7 @@ namespace AgentX.Core.AI.Providers;
 public sealed class OllamaProvider : IAiProvider
 {
     private readonly OllamaApiClient _client;
+    private readonly HttpClient? _ownHttpClient;
     private readonly ILogger _logger;
     private readonly ICostTracker? _costTracker;
     private readonly ProviderLifetime _lifetime = new(nameof(OllamaProvider));
@@ -43,7 +44,7 @@ public sealed class OllamaProvider : IAiProvider
     /// <param name="logger">Serilog logger for diagnostics.</param>
     /// <param name="costTracker">Optional usage recorder; Ollama's prompt/eval token counts are recorded (at no cost).</param>
     public OllamaProvider(Uri endpoint, ILogger logger, ICostTracker? costTracker = null)
-        : this(new OllamaApiClient(endpoint), logger, costTracker)
+        : this(CreateHttpClient(endpoint), logger, costTracker)
     {
         _logger.Information("OllamaProvider created targeting {Endpoint}", endpoint);
     }
@@ -55,6 +56,20 @@ public sealed class OllamaProvider : IAiProvider
     public OllamaProvider(ILogger logger)
         : this(new Uri("http://localhost:11434"), logger)
     {
+    }
+
+    internal static HttpClient CreateHttpClient(Uri endpoint)
+    {
+        var client = ResponseTimeoutHandler.CreateClient(
+            LocalServerHttpHandler.Create(), AppConstants.LocalModelResponseTimeout);
+        client.BaseAddress = endpoint;
+        return client;
+    }
+
+    private OllamaProvider(HttpClient httpClient, ILogger logger, ICostTracker? costTracker)
+        : this(new OllamaApiClient(httpClient), logger, costTracker)
+    {
+        _ownHttpClient = httpClient;
     }
 
     /// <summary>Test seam: wraps an existing client (for example one over a stub HTTP handler).</summary>
@@ -73,8 +88,8 @@ public sealed class OllamaProvider : IAiProvider
         {
             _logger.Debug("Checking Ollama connection...");
 
-            // Use a short timeout so the app doesn't hang when Ollama isn't running.
-            // The default HttpClient timeout is ~100s which is far too long for a health check.
+            // Use a short timeout so the app doesn't hang when Ollama isn't running. The limit of
+            // the client leaves a model time to load, which is far too long for a health check.
             using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
             timeoutCts.CancelAfter(AppConstants.OllamaCheckTimeout);
 
@@ -121,7 +136,7 @@ public sealed class OllamaProvider : IAiProvider
             _logger.Information("Found {Count} local Ollama models", models.Count);
             return models.AsReadOnly();
         }
-        catch (Exception ex)
+        catch (Exception ex) when (!ct.IsCancellationRequested)
         {
             _logger.Error(ex, "Failed to list Ollama models");
             throw;
@@ -146,11 +161,13 @@ public sealed class OllamaProvider : IAiProvider
 
             _logger.Information("Pulling Ollama model: {ModelName}", modelName);
 
-            await foreach (var status in _client.PullModelAsync(modelName, ct).ConfigureAwait(false))
+            string? lastStatus = null;
+            await foreach (var status in _client.PullModelAsync(modelName, ct).OnThreadPoolAsync(ct).ConfigureAwait(false))
             {
                 if (status is null)
                     continue;
 
+                lastStatus = status.Status;
                 progress?.Report(new ModelDownloadProgress
                 {
                     ModelId = modelName,
@@ -160,6 +177,17 @@ public sealed class OllamaProvider : IAiProvider
                 });
             }
 
+            // OllamaSharp ends the stream without a word when it is cancelled, and it skips the
+            // line that reports an error, such as a name the library does not know. Only the
+            // closing "success" means that the model is there.
+            if (!string.Equals(lastStatus, "success", StringComparison.OrdinalIgnoreCase))
+            {
+                ct.ThrowIfCancellationRequested();
+                throw new HttpRequestException(
+                    $"Ollama ended the download of '{modelName}' before it was complete. " +
+                    "Check the name of the model and the Ollama log.");
+            }
+
             _logger.Information("Successfully pulled model: {ModelName}", modelName);
         }
         catch (OperationCanceledException)
@@ -167,7 +195,7 @@ public sealed class OllamaProvider : IAiProvider
             _logger.Information("Model pull cancelled: {ModelName}", modelName);
             throw;
         }
-        catch (Exception ex)
+        catch (Exception ex) when (!ct.IsCancellationRequested)
         {
             _logger.Error(ex, "Failed to pull model: {ModelName}", modelName);
             throw;
@@ -191,7 +219,7 @@ public sealed class OllamaProvider : IAiProvider
             await _client.DeleteModelAsync(modelName, ct).ConfigureAwait(false);
             _logger.Information("Successfully deleted model: {ModelName}", modelName);
         }
-        catch (Exception ex)
+        catch (Exception ex) when (!ct.IsCancellationRequested)
         {
             _logger.Error(ex, "Failed to delete model: {ModelName}", modelName);
             throw;
@@ -225,7 +253,7 @@ public sealed class OllamaProvider : IAiProvider
             {
                 responseStream = _client.ChatAsync(chatRequest, ct);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (!ct.IsCancellationRequested)
             {
                 _logger.Error(ex, "Failed to initiate streaming chat");
                 throw;
@@ -238,7 +266,7 @@ public sealed class OllamaProvider : IAiProvider
             string? doneReason = null;
             var completed = false;
 
-            await foreach (var chunk in responseStream.WithCancellation(ct).ConfigureAwait(false))
+            await foreach (var chunk in responseStream.OnThreadPoolAsync(ct).ConfigureAwait(false))
             {
                 if (chunk is ChatDoneResponseStream done)
                 {
@@ -254,7 +282,7 @@ public sealed class OllamaProvider : IAiProvider
                 }
             }
 
-            ThrowIfIncomplete(completed, chatRequest.Model);
+            ThrowIfIncomplete(completed, chatRequest.Model, ct);
 
             if (!string.IsNullOrEmpty(doneReason)
                 && !string.Equals(doneReason, "stop", StringComparison.OrdinalIgnoreCase))
@@ -292,7 +320,7 @@ public sealed class OllamaProvider : IAiProvider
             string? doneReason = null;
             var completed = false;
 
-            await foreach (var chunk in _client.ChatAsync(chatRequest, ct).ConfigureAwait(false))
+            await foreach (var chunk in _client.ChatAsync(chatRequest, ct).OnThreadPoolAsync(ct).ConfigureAwait(false))
             {
                 if (chunk is ChatDoneResponseStream done)
                 {
@@ -308,7 +336,7 @@ public sealed class OllamaProvider : IAiProvider
                 }
             }
 
-            ThrowIfIncomplete(completed, chatRequest.Model);
+            ThrowIfIncomplete(completed, chatRequest.Model, ct);
 
             var result = sb.ToString();
 
@@ -324,7 +352,7 @@ public sealed class OllamaProvider : IAiProvider
             _logger.Debug("Chat completed, response length: {Length} characters", result.Length);
             return result;
         }
-        catch (Exception ex)
+        catch (Exception ex) when (!ct.IsCancellationRequested)
         {
             _logger.Error(ex, "Chat request failed");
             throw;
@@ -373,7 +401,7 @@ public sealed class OllamaProvider : IAiProvider
             _logger.Debug("Generated embedding with {Dimensions} dimensions", embedding.Length);
             return embedding;
         }
-        catch (Exception ex)
+        catch (Exception ex) when (!ct.IsCancellationRequested)
         {
             _logger.Error(ex, "Failed to generate embedding with model {Model}", modelName);
             throw;
@@ -426,7 +454,7 @@ public sealed class OllamaProvider : IAiProvider
 
             return result.AsReadOnly();
         }
-        catch (Exception ex)
+        catch (Exception ex) when (!ct.IsCancellationRequested)
         {
             _logger.Error(ex, "Failed to generate batch embeddings with model {Model}", modelName);
             throw;
@@ -440,9 +468,13 @@ public sealed class OllamaProvider : IAiProvider
     /// <inheritdoc />
     public void Dispose()
     {
-        // The client owns an HttpClient: dispose it (a new provider is created on every AI
-        // re-initialization and every connection test), deferred while a call still runs.
-        if (!_lifetime.RequestDispose(() => ((IDisposable)_client).Dispose()))
+        // A new provider is created on every AI re-initialization and every connection test, so
+        // each closes its own connections, deferred while a call still runs.
+        if (!_lifetime.RequestDispose(() =>
+            {
+                ((IDisposable)_client).Dispose();
+                _ownHttpClient?.Dispose();
+            }))
             return;
 
         _isAvailable = false;
@@ -457,10 +489,13 @@ public sealed class OllamaProvider : IAiProvider
     /// crashes) OllamaSharp skips that line, so the stream simply ends early; without this check
     /// the partial text would be returned as a complete answer.
     /// </summary>
-    private static void ThrowIfIncomplete(bool completed, string? model)
+    private static void ThrowIfIncomplete(bool completed, string? model, CancellationToken ct)
     {
         if (!completed)
         {
+            // OllamaSharp also ends the stream without a word when it is cancelled between two lines.
+            ct.ThrowIfCancellationRequested();
+
             throw new HttpRequestException(
                 $"Ollama stopped the response for model '{model}' before it finished. " +
                 "The model may have failed while generating; check the Ollama log.");

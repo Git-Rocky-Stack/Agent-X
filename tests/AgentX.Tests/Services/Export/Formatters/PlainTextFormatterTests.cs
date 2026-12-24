@@ -72,9 +72,7 @@ public sealed class PlainTextFormatterTests
         };
     }
 
-    // ======================================================================
-    //  Properties
-    // ======================================================================
+    // -- Properties --
 
     [Fact]
     public void Format_ShouldBePlainText()
@@ -94,9 +92,7 @@ public sealed class PlainTextFormatterTests
         _sut.MimeType.Should().Be("text/plain");
     }
 
-    // ======================================================================
-    //  ExportConversationAsync
-    // ======================================================================
+    // -- ExportConversationAsync --
 
     [Fact]
     public async Task ExportConversationAsync_IncludesTitleWithEqualsUnderline()
@@ -266,8 +262,8 @@ public sealed class PlainTextFormatterTests
             ResearchConversation.Create(), new ExportOptions { IncludeCitations = true, IncludeModelInfo = true });
 
         var second = result.IndexOf(ResearchConversation.SecondAnswer, StringComparison.Ordinal);
-        result[..second].Should().Contain("1. Release notes - https://example.org/notes");
-        result[second..].Should().Contain("1. Blog - https://blog.example.org/v2")
+        result[..second].Should().Contain("1. Release notes: https://example.org/notes");
+        result[second..].Should().Contain("1. Blog: https://blog.example.org/v2")
             .And.NotContain("Release notes");
         result.Should().Contain("Model: claude-sonnet-5");
     }
@@ -317,9 +313,7 @@ public sealed class PlainTextFormatterTests
         await act.Should().ThrowAsync<OperationCanceledException>();
     }
 
-    // ======================================================================
-    //  ExportConversationsAsync (batch)
-    // ======================================================================
+    // -- ExportConversationsAsync (batch) --
 
     [Fact]
     public async Task ExportConversationsAsync_WithMultipleConversations_IncludesBatchHeader()

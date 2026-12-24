@@ -1,7 +1,7 @@
 /**
- * AgentX API Client
+ * Agent-X API Client
  *
- * Communicates with the AgentX desktop app's local REST API.
+ * Communicates with the Agent-X desktop app's local REST API.
  * All requests go to localhost:9846 only.
  */
 
@@ -36,7 +36,7 @@ export interface ExtensionHealthResponse {
 /** Outcome of validating a token against the authenticated GET /api/auth/check route. */
 export type AuthCheckResult = 'valid' | 'rejected';
 
-/** Generic API envelope matching AgentX's ApiResponse<T> */
+/** Generic API envelope matching Agent-X's ApiResponse<T> */
 interface ApiResponse<T> {
   success: boolean;
   data?: T;
@@ -88,6 +88,9 @@ function parseApiResponse<T>(
 
 // -- Client ------------------------------------------------------------------
 
+/** A failure whose message is written for the user. */
+export class AgentXError extends Error {}
+
 export class AgentXApi {
   private readonly baseUrl: string;
   private token: string | null;
@@ -113,7 +116,7 @@ export class AgentXApi {
 
   /**
    * Validates a token (the current one by default) against GET /api/auth/check, which, unlike the
-   * public health probe, rejects a missing or wrong token with 401. Throws when AgentX cannot be
+   * public health probe, rejects a missing or wrong token with 401. Throws when Agent-X cannot be
    * reached or answers with anything other than success or 401.
    */
   async checkAuth(token: string | null = this.token): Promise<AuthCheckResult> {
@@ -131,7 +134,7 @@ export class AgentXApi {
     return 'valid';
   }
 
-  /** Check if AgentX is running and the inbox is available. */
+  /** Check if Agent-X is running and the inbox is available. */
   async checkHealth(): Promise<ExtensionHealthResponse> {
     const response = await fetch(`${this.baseUrl}/api/extension/health`);
     if (!response.ok) {
@@ -150,24 +153,31 @@ export class AgentXApi {
     return envelope.data;
   }
 
-  /** Clip content to the AgentX Smart Inbox. */
+  /** Clip content to the Agent-X Smart Inbox. */
   async clipToInbox(clip: ClipRequest): Promise<ClipResponse> {
-    const response = await fetch(`${this.baseUrl}/api/inbox/clip`, {
-      method: 'POST',
-      headers: this.authHeaders({ 'Content-Type': 'application/json' }),
-      body: JSON.stringify(clip),
-    });
+    let response: Response;
+    try {
+      response = await fetch(`${this.baseUrl}/api/inbox/clip`, {
+        method: 'POST',
+        headers: this.authHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify(clip),
+      });
+    } catch (err) {
+      console.warn('Agent-X Web Clipper: no answer from the local API', err);
+      throw new AgentXError('Agent-X did not answer. Check that it is running.');
+    }
 
     if (response.status === 401) {
-      throw new Error(
-        'Not paired with AgentX, or the token was regenerated. Open the extension popup and paste ' +
-        'the API token from AgentX > Settings > Connections.'
-      );
+      throw new AgentXError('Agent-X no longer accepts the token. Copy the current one from its Settings and pair again.');
+    }
+
+    if (response.status === 413) {
+      throw new AgentXError('This page is too large. Select the part you need and send the selection.');
     }
 
     if (!response.ok) {
       const errorBody = await response.text().catch(() => '');
-      throw new Error(`Clip failed: ${response.status} ${response.statusText}${errorBody ? ` - ${errorBody}` : ''}`);
+      throw new Error(`Clip failed: ${response.status} ${response.statusText} ${errorBody}`);
     }
 
     const envelope = parseApiResponse(

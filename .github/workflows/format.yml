@@ -36,6 +36,10 @@ on:
       - 'global.json'
       - '.github/workflows/format.yml'
 
+# The token only reads the code.
+permissions:
+  contents: read
+
 jobs:
   format:
     name: dotnet format (whitespace + imports)
@@ -58,6 +62,10 @@ jobs:
 
       - name: Verify formatting
         shell: pwsh
+        env:
+          # The runner also carries newer runtimes. dotnet format of SDK 8 rolls forward to the
+          # newest one and then fails with "Unable to locate dotnet CLI", so it stays on 8.
+          DOTNET_ROLL_FORWARD: LatestMinor
         run: |
           dotnet format AgentX.sln --verify-no-changes --no-restore --verbosity diagnostic
           if ($LASTEXITCODE -ne 0) {

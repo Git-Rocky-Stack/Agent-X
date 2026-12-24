@@ -51,6 +51,7 @@
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.2.2" />
     <!-- NAudio required by VoiceCoordinator linked source -->
     <PackageReference Include="NAudio" Version="2.2.1" />
+    <PackageReference Include="System.Threading.AccessControl" Version="8.0.0" />
   </ItemGroup>
 
   <ItemGroup>
@@ -58,14 +59,13 @@
     <!-- QuickChatViewModel is linked from AgentX.App because the WinUI 3 app project
          cannot be referenced directly (WindowsAppSDKSelfContained requires a RID). -->
     <Compile Include="..\..\src\AgentX.App\ViewModels\QuickChatViewModel.cs" Link="ViewModels\QuickChatViewModel.cs" />
+    <Compile Include="..\..\src\AgentX.App\ViewModels\BranchRow.cs" Link="ViewModels\BranchRow.cs" />
+    <Compile Include="..\..\src\AgentX.App\ViewModels\BranchComparisonViewModel.cs" Link="ViewModels\BranchComparisonViewModel.cs" />
     <!-- LocalizationService is linked (same WinUI 3 RID constraint). The A1
          IResourceLoaderAdapter seam means the service itself has no Windows.*
          dependencies, so linking compiles cleanly against AgentX.Core alone. -->
     <Compile Include="..\..\src\AgentX.App\Services\LocalizationService.cs" Link="Services\LocalizationService.cs" />
-    <!-- CommandPaletteViewModel depends only on AgentX.Core.Services.Shortcuts
-         and CommunityToolkit.Mvvm - no Windows.* deps - so it links cleanly. -->
     <Compile Include="..\..\src\AgentX.App\ViewModels\CommandPaletteViewModel.cs" Link="ViewModels\CommandPaletteViewModel.cs" />
-    <!-- JumpToViewModel follows the same pure-VM shape as CommandPaletteViewModel. -->
     <Compile Include="..\..\src\AgentX.App\ViewModels\JumpToViewModel.cs" Link="ViewModels\JumpToViewModel.cs" />
     <!-- CheatsheetViewModel is pure registry grouping logic; link it for A2 unit tests. -->
     <Compile Include="..\..\src\AgentX.App\ViewModels\CheatsheetViewModel.cs" Link="ViewModels\CheatsheetViewModel.cs" />
@@ -73,10 +73,26 @@
     <Compile Include="..\..\src\AgentX.App\ViewModels\ComparisonViewModel.cs" Link="ViewModels\ComparisonViewModel.cs" />
     <!-- AnalyticsViewModel is pure orchestration/state logic over core services; link it for persistent intelligence UI tests. -->
     <Compile Include="..\..\src\AgentX.App\ViewModels\AnalyticsViewModel.cs" Link="ViewModels\AnalyticsViewModel.cs" />
+    <Compile Include="..\..\src\AgentX.App\Controls\DayCount.cs" Link="Controls\DayCount.cs" />
+    <Compile Include="..\..\src\AgentX.App\Helpers\GraphGeometry.cs" Link="Helpers\GraphGeometry.cs" />
+    <Compile Include="..\..\src\AgentX.App\Helpers\Figures.cs" Link="Helpers\Figures.cs" />
+    <Compile Include="..\..\src\AgentX.App\Helpers\Capitals.cs" Link="Helpers\Capitals.cs" />
+    <Compile Include="..\..\src\AgentX.App\Helpers\ContentColumn.cs" Link="Helpers\ContentColumn.cs" />
+    <Compile Include="..\..\src\AgentX.App\Helpers\AdvancedFilters.cs" Link="Helpers\AdvancedFilters.cs" />
+    <Compile Include="..\..\src\AgentX.App\Helpers\CodeTokenizer.cs" Link="Helpers\CodeTokenizer.cs" />
+    <Compile Include="..\..\src\AgentX.App\Services\AgentPassageText.cs" Link="Services\AgentPassageText.cs" />
+    <Compile Include="..\..\src\AgentX.App\Controls\LampState.cs" Link="Controls\LampState.cs" />
+    <Compile Include="..\..\src\AgentX.App\Services\StripLamps.cs" Link="Services\StripLamps.cs" />
+    <Compile Include="..\..\src\AgentX.App\Services\IAnnunciatorService.cs" Link="Services\IAnnunciatorService.cs" />
+    <Compile Include="..\..\src\AgentX.App\Services\AnnunciatorService.cs" Link="Services\AnnunciatorService.cs" />
+    <Compile Include="..\..\src\AgentX.App\Services\IAppRestart.cs" Link="Services\IAppRestart.cs" />
+    <Compile Include="..\..\src\AgentX.App\Services\AppCulture.cs" Link="Services\AppCulture.cs" />
+    <Compile Include="..\..\src\AgentX.App\Helpers\FileExplorer.cs" Link="Helpers\FileExplorer.cs" />
     <!-- DashboardViewModel is pure orchestration/state logic; link it for dashboard cohesion tests. -->
     <Compile Include="..\..\src\AgentX.App\ViewModels\NavigateHandler.cs" Link="ViewModels\NavigateHandler.cs" />
     <Compile Include="..\..\src\AgentX.App\Services\NavigationIntents.cs" Link="Services\NavigationIntents.cs" />
     <Compile Include="..\..\src\AgentX.App\ViewModels\DashboardViewModel.cs" Link="ViewModels\DashboardViewModel.cs" />
+    <Compile Include="..\..\src\AgentX.App\ViewModels\ShareRow.cs" Link="ViewModels\ShareRow.cs" />
     <Compile Include="..\..\src\AgentX.App\ViewModels\OperationsViewModel.cs" Link="ViewModels\OperationsViewModel.cs" />
     <Compile Include="..\..\src\AgentX.App\ViewModels\QuickActionsViewModel.cs" Link="ViewModels\QuickActionsViewModel.cs" />
     <!-- InboxViewModel is pure inbox orchestration/state logic. -->
@@ -85,6 +101,13 @@
     <Compile Include="..\..\src\AgentX.App\ViewModels\AnnotationsViewModel.cs" Link="ViewModels\AnnotationsViewModel.cs" />
     <!-- KnowledgeVaultViewModel is pure document-orchestration logic aside from an App.GetService seam stubbed in tests. -->
     <Compile Include="..\..\src\AgentX.App\ViewModels\KnowledgeVaultViewModel.cs" Link="ViewModels\KnowledgeVaultViewModel.cs" />
+    <Compile Include="..\..\src\AgentX.App\ViewModels\FilterOption.cs" Link="ViewModels\FilterOption.cs" />
+    <Compile Include="..\..\src\AgentX.App\ViewModels\FilterChoice.cs" Link="ViewModels\FilterChoice.cs" />
+    <Compile Include="..\..\src\AgentX.App\ViewModels\FilterPicker.cs" Link="ViewModels\FilterPicker.cs" />
+    <Compile Include="..\..\src\AgentX.App\ViewModels\ConversationFolders.cs" Link="ViewModels\ConversationFolders.cs" />
+    <Compile Include="..\..\src\AgentX.App\ViewModels\ChatChoices.cs" Link="ViewModels\ChatChoices.cs" />
+    <Compile Include="..\..\src\AgentX.App\ViewModels\CollectionPicker.cs" Link="ViewModels\CollectionPicker.cs" />
+    <Compile Include="..\..\src\AgentX.App\ViewModels\DocumentDisplayItem.cs" Link="ViewModels\DocumentDisplayItem.cs" />
     <!-- DocumentNotesViewModel is the vault preview's passage and annotation state. -->
     <Compile Include="..\..\src\AgentX.App\ViewModels\DocumentNotesViewModel.cs" Link="ViewModels\DocumentNotesViewModel.cs" />
     <!-- SearchViewModel is pure search orchestration/state logic. -->
@@ -96,7 +119,9 @@
     <Compile Include="..\..\src\AgentX.App\ViewModels\PluginManagerViewModel.cs" Link="ViewModels\PluginManagerViewModel.cs" />
     <!-- The confirmation both of them ask the page for before deleting or uninstalling. -->
     <Compile Include="..\..\src\AgentX.App\ViewModels\ConfirmationRequest.cs" Link="ViewModels\ConfirmationRequest.cs" />
-    <!-- HardwareAdvisorViewModel builds its texts from Core hardware data and the localized resources. -->
+    <!-- The Hardware Advisor, and the download its rows share with the Model Manager. -->
+    <Compile Include="..\..\src\AgentX.App\ViewModels\ModelDownload.cs" Link="ViewModels\ModelDownload.cs" />
+    <Compile Include="..\..\src\AgentX.App\ViewModels\RecommendedModel.cs" Link="ViewModels\RecommendedModel.cs" />
     <Compile Include="..\..\src\AgentX.App\ViewModels\HardwareAdvisorViewModel.cs" Link="ViewModels\HardwareAdvisorViewModel.cs" />
     <!-- WorkspaceProfileViewModel is pure workspace-profile orchestration/state logic. -->
     <Compile Include="..\..\src\AgentX.App\ViewModels\WorkspaceProfileViewModel.cs" Link="ViewModels\WorkspaceProfileViewModel.cs" />
@@ -115,14 +140,17 @@
     <Compile Include="..\..\src\AgentX.App\ViewModels\SystemPromptItem.cs" Link="ViewModels\SystemPromptItem.cs" />
     <!-- SyncSettingsViewModel is pure sync orchestration/state logic; link it for selected-scope UI tests. -->
     <Compile Include="..\..\src\AgentX.App\ViewModels\SyncSettingsViewModel.cs" Link="ViewModels\SyncSettingsViewModel.cs" />
+    <Compile Include="..\..\src\AgentX.App\ViewModels\ConnectorSettingsViewModel.cs" Link="ViewModels\ConnectorSettingsViewModel.cs" />
     <Compile Include="..\..\src\AgentX.App\ViewModels\CalendarSettingsViewModel.cs" Link="ViewModels\CalendarSettingsViewModel.cs" />
     <Compile Include="..\..\src\AgentX.App\ViewModels\EmailSettingsViewModel.cs" Link="ViewModels\EmailSettingsViewModel.cs" />
     <Compile Include="..\..\src\AgentX.App\ViewModels\OAuthAppCredentialsViewModel.cs" Link="ViewModels\OAuthAppCredentialsViewModel.cs" />
-    <Compile Include="..\..\src\AgentX.App\ViewModels\Sync\SyncLogDisplayItem.cs" Link="ViewModels\Sync\SyncLogDisplayItem.cs" />
     <Compile Include="..\..\src\AgentX.App\ViewModels\Sync\SyncHistoryItem.cs" Link="ViewModels\Sync\SyncHistoryItem.cs" />
     <!-- BackupRestoreViewModel is pure backup orchestration/state logic; linked for the schedule tests. -->
     <Compile Include="..\..\src\AgentX.App\ViewModels\BackupRestoreViewModel.cs" Link="ViewModels\BackupRestoreViewModel.cs" />
+    <Compile Include="..\..\src\AgentX.App\ViewModels\Outcome.cs" Link="ViewModels\Outcome.cs" />
     <!-- WatchFolderSettingsViewModel is the WinUI-free Watch Folders section of Settings. -->
+    <Compile Include="..\..\src\AgentX.App\ViewModels\WebImportRun.cs" Link="ViewModels\WebImportRun.cs" />
+    <Compile Include="..\..\src\AgentX.App\ViewModels\WebImportViewModel.cs" Link="ViewModels\WebImportViewModel.cs" />
     <Compile Include="..\..\src\AgentX.App\ViewModels\WatchFolderSettingsViewModel.cs" Link="ViewModels\WatchFolderSettingsViewModel.cs" />
     <!-- ModelManagerViewModel and its WinUI-free Speech-to-Text Model section (download, remove,
          and the requeue of audio waiting for the model). -->
@@ -130,6 +158,9 @@
     <Compile Include="..\..\src\AgentX.App\ViewModels\SpeechModelViewModel.cs" Link="ViewModels\SpeechModelViewModel.cs" />
     <!-- BuiltInModelSettingsViewModel is the WinUI-free GPU layers block of Settings. -->
     <Compile Include="..\..\src\AgentX.App\ViewModels\BuiltInModelSettingsViewModel.cs" Link="ViewModels\BuiltInModelSettingsViewModel.cs" />
+    <!-- SettingsViewModel names one WinUI type, ElementTheme: see Stubs\ElementThemeStub.cs. -->
+    <Compile Include="..\..\src\AgentX.App\ViewModels\SettingsViewModel.cs" Link="ViewModels\SettingsViewModel.cs" />
+    <Compile Include="..\..\src\AgentX.App\Services\IThemeService.cs" Link="Services\IThemeService.cs" />
     <!-- ShortcutInputRouter dispatch core is pure; WinUI attach lives in a separate file. -->
     <Compile Include="..\..\src\AgentX.App\Services\ShortcutInputRouter.cs" Link="Services\ShortcutInputRouter.cs" />
     <!-- ShortcutRegistrationExtensions is pure registry composition for page-scoped shortcuts. -->
@@ -158,18 +189,26 @@
          only on IMigrationRunner + the two lifecycle interfaces + Serilog (no WinUI), so it links
          cleanly for ordering / fail-closed unit tests. -->
     <Compile Include="..\..\src\AgentX.App\Services\StartupOrchestrator.cs" Link="Services\StartupOrchestrator.cs" />
+    <Compile Include="..\..\src\AgentX.App\Services\AppShutdown.cs" Link="Services\AppShutdown.cs" />
+    <Compile Include="..\..\src\AgentX.App\Services\SingleInstance.cs" Link="Services\SingleInstance.cs" />
     <!-- StartupGate is the WinUI-free data-ready signal the orchestrator opens after migration and
          DashboardViewModel awaits before reading the DB (AX-QA-003 follow-up: dashboard race). -->
     <Compile Include="..\..\src\AgentX.App\Services\StartupGate.cs" Link="Services\StartupGate.cs" />
     <Compile Include="..\..\src\AgentX.App\Services\IOperationsActionService.cs" Link="Services\IOperationsActionService.cs" />
     <Compile Include="..\..\src\AgentX.App\Services\IOperationsDrillInService.cs" Link="Services\IOperationsDrillInService.cs" />
     <Compile Include="..\..\src\AgentX.App\Services\OperationsActionService.cs" Link="Services\OperationsActionService.cs" />
+    <Compile Include="..\..\src\AgentX.App\Services\InboxPreviewText.cs" Link="Services\InboxPreviewText.cs" />
+    <Compile Include="..\..\src\AgentX.App\Services\NextStepList.cs" Link="Services\NextStepList.cs" />
+    <Compile Include="..\..\src\AgentX.App\Services\SummaryStatusText.cs" Link="Services\SummaryStatusText.cs" />
+    <Compile Include="..\..\src\AgentX.App\Services\SyncResultText.cs" Link="Services\SyncResultText.cs" />
+    <Compile Include="..\..\src\AgentX.App\Services\DocumentImportText.cs" Link="Services\DocumentImportText.cs" />
     <Compile Include="..\..\src\AgentX.App\Services\OperationsDrillInService.cs" Link="Services\OperationsDrillInService.cs" />
     <Compile Include="..\..\src\AgentX.App\Services\IOperationsOverviewService.cs" Link="Services\IOperationsOverviewService.cs" />
     <Compile Include="..\..\src\AgentX.App\Services\OperationsOverviewModels.cs" Link="Services\OperationsOverviewModels.cs" />
     <Compile Include="..\..\src\AgentX.App\Services\OperationsOverviewService.cs" Link="Services\OperationsOverviewService.cs" />
     <Compile Include="..\..\src\AgentX.App\Services\IWorkflowLaunchService.cs" Link="Services\IWorkflowLaunchService.cs" />
     <Compile Include="..\..\src\AgentX.App\Services\WorkflowLaunchRequest.cs" Link="Services\WorkflowLaunchRequest.cs" />
+    <Compile Include="..\..\src\AgentX.App\Helpers\InlineMarkdown.cs" Link="Helpers\InlineMarkdown.cs" />
     <Compile Include="..\..\src\AgentX.App\Helpers\MarkdownParser.cs" Link="Helpers\MarkdownParser.cs" />
     <Compile Include="..\..\src\AgentX.App\Helpers\StatusToneResolver.cs" Link="Helpers\StatusToneResolver.cs" />
     <!-- UserGuideViewModel is pure (no WinUI deps) - only ObservableCollection and Models. -->
@@ -184,12 +223,20 @@
     <Compile Include="..\..\src\AgentX.App\Services\INavigationGate.cs" Link="Services\INavigationGate.cs" />
     <Compile Include="..\..\src\AgentX.App\Services\IOnboardingService.cs" Link="Services\IOnboardingService.cs" />
     <Compile Include="..\..\src\AgentX.App\Services\OnboardingService.cs" Link="Services\OnboardingService.cs" />
+    <Compile Include="..\..\src\AgentX.App\ViewModels\OnboardingViewModel.cs" Link="ViewModels\OnboardingViewModel.cs" />
     <!-- Window chrome decisions ChromeService applies: first-launch placement and the
          caption-button theme tokens. -->
     <Compile Include="..\..\src\AgentX.App\Helpers\WindowPlacement.cs" Link="Helpers\WindowPlacement.cs" />
+    <Compile Include="..\..\src\AgentX.App\Helpers\RailFold.cs" Link="Helpers\RailFold.cs" />
     <Compile Include="..\..\src\AgentX.App\Helpers\CaptionButtonPalette.cs" Link="Helpers\CaptionButtonPalette.cs" />
     <!-- Untracked page view model creation; the App-bound overload in
          PageViewModelFactory.App.cs reaches the real host and is not linked. -->
     <Compile Include="..\..\src\AgentX.App\Helpers\PageViewModelFactory.cs" Link="Helpers\PageViewModelFactory.cs" />
+    <!-- The Android companion has no test project of its own: these files use nothing of MAUI. -->
+    <Compile Include="..\..\src\AgentX.Mobile\Models\*.cs" LinkBase="Mobile\Models" />
+    <Compile Include="..\..\src\AgentX.Mobile\Services\AgentXApiClient.cs" LinkBase="Mobile\Services" />
+    <Compile Include="..\..\src\AgentX.Mobile\ViewModels\ListViewModel.cs" LinkBase="Mobile\ViewModels" />
+    <Compile Include="..\..\src\AgentX.Mobile\ViewModels\DocumentsViewModel.cs" LinkBase="Mobile\ViewModels" />
+    <Compile Include="..\..\src\AgentX.Mobile\ViewModels\SearchViewModel.cs" LinkBase="Mobile\ViewModels" />
   </ItemGroup>
 </Project>

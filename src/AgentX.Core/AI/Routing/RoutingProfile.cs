@@ -104,11 +104,6 @@ public sealed class RoutingProfile
     public static IReadOnlyList<string> AllDefaultIds => _defaults.Keys.ToList().AsReadOnly();
 
     /// <summary>
-    /// All default profiles.
-    /// </summary>
-    public static IReadOnlyList<RoutingProfile> AllDefaults => _defaults.Values.ToList().AsReadOnly();
-
-    /// <summary>
     /// Resolves a default profile by its identifier. Returns <see cref="Balanced"/> for unknown IDs.
     /// </summary>
     /// <param name="profileId">The profile identifier (case-insensitive).</param>

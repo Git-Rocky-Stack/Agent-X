@@ -1,3 +1,4 @@
+using AgentX.App.Helpers;
 using AgentX.App.ViewModels;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -14,12 +15,16 @@ public sealed partial class ComparisonPage : Page
 
     public ComparisonPage()
     {
-        ViewModel = App.GetService<ComparisonViewModel>();
+        ViewModel = PageViewModelFactory.Create<ComparisonViewModel>();
         InitializeComponent();
 
         ViewModel.SaveReportExportAsync = SaveReportExportAsync;
         Loaded += OnPageLoaded;
     }
+
+    /// <summary>A section of the report shows only when the comparison found something for it.</summary>
+    private Visibility SectionVisibility(bool hasReport, int count) =>
+        hasReport && count > 0 ? Visibility.Visible : Visibility.Collapsed;
 
     private async void OnPageLoaded(object sender, RoutedEventArgs e)
     {

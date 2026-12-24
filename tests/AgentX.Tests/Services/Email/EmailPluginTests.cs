@@ -1,3 +1,4 @@
+using AgentX.Core.Services.Inbox;
 using AgentX.Core.Services.OAuth;
 using AgentX.Core.Services.Plugins;
 using AgentX.Core.Services.Plugins.Email;
@@ -145,6 +146,21 @@ public sealed class EmailPluginTests : IDisposable
     }
 
     [Fact]
+    public async Task TriggerSyncAsync_WithoutASchedule_UsesTheConnectedAccounts()
+    {
+        // Only activation prepared a sync, so a sync by hand read no mail and said "Added: 0"
+        // unless the schedule was switched on as well.
+        _oauthService.Setup(o => o.GetCredentialAsync("google"))
+            .ReturnsAsync(new OAuthCredential { AccessToken = "g-token", TokenExpiry = DateTime.UtcNow.AddHours(1) });
+        await _plugin.InitializeAsync(_mockContext.Object);
+        _plugin.UpdateSettings(new EmailSyncSettings { EnabledFolders = new Dictionary<string, bool>() });
+
+        await _plugin.TriggerSyncAsync();
+
+        _plugin.Providers.Select(p => p.ProviderId).Should().Equal("google");
+    }
+
+    [Fact]
     public async Task GetProvidersForFolderListingAsync_CoversConnectedAccountsWhileSyncIsOff()
     {
         // The settings page lists folders before sync is turned on; only activation registers
@@ -179,16 +195,25 @@ public sealed class EmailPluginTests : IDisposable
     }
 
     [Fact]
-    public async Task DeactivateAsync_StopsSync()
+    public async Task DeactivateAsync_LeavesASyncByHandPossible()
     {
-        _oauthService.Setup(o => o.GetCredentialAsync("google")).ReturnsAsync((OAuthCredential?)null);
-        _oauthService.Setup(o => o.GetCredentialAsync("microsoft")).ReturnsAsync((OAuthCredential?)null);
-
+        // Deactivation cancels the syncs that run; one started afterwards has to get to the account.
+        using var services = new ServiceCollection()
+            .AddSingleton(_oauthService.Object)
+            .AddSingleton(Mock.Of<IInboxService>())
+            .BuildServiceProvider();
+        _mockContext.Setup(c => c.Services).Returns(services);
+        _oauthService.Setup(o => o.GetCredentialAsync("google"))
+            .ReturnsAsync(new OAuthCredential { AccessToken = "g-token", TokenExpiry = DateTime.UtcNow.AddHours(1) });
+        _oauthService.Setup(o => o.GetAccessTokenAsync("google")).ThrowsAsync(new InvalidOperationException("signed out"));
         await _plugin.InitializeAsync(_mockContext.Object);
         await _plugin.ActivateAsync();
         await _plugin.DeactivateAsync();
 
-        // No exception = success
+        var result = await _plugin.TriggerSyncAsync();
+
+        result.ItemsFailed.Should().Be(1);
+        _oauthService.Verify(o => o.GetAccessTokenAsync("google"), Times.Once);
     }
 
     [Fact]

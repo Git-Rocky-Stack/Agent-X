@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Text;
 using AgentX.Core.Services.Web;
+using AgentX.Core.Services.Web.Models;
 using FluentAssertions;
 using Moq;
 using Serilog.Core;
@@ -19,6 +20,40 @@ public sealed class WebFetchHardeningTests
     {
         // Lets the tests encode their fixtures in legacy code pages.
         Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+    }
+
+    // ---- Time limit of the body ----
+
+    /// <summary>A body whose first byte never comes.</summary>
+    private sealed class StalledStream : MemoryStream
+    {
+        public override async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
+        {
+            await Task.Delay(Timeout.Infinite, cancellationToken);
+            return 0;
+        }
+    }
+
+    [Fact]
+    public async Task A_body_that_stalls_ends_with_a_timeout()
+    {
+        using var content = new StreamContent(new StalledStream());
+
+        var read = () => WebHttp.ReadBoundedAsync(content, 1024, CancellationToken.None, TimeSpan.FromMilliseconds(50))
+            .WaitAsync(TimeSpan.FromSeconds(10));
+
+        (await read.Should().ThrowAsync<TimeoutException>()).WithMessage("*did not arrive*");
+    }
+
+    [Fact]
+    public async Task A_body_the_caller_cancels_is_a_cancellation_not_a_timeout()
+    {
+        using var content = new StreamContent(new StalledStream());
+        using var cts = new CancellationTokenSource(TimeSpan.FromMilliseconds(50));
+
+        var read = () => WebHttp.ReadBoundedAsync(content, 1024, cts.Token).WaitAsync(TimeSpan.FromSeconds(10));
+
+        await read.Should().ThrowAsync<OperationCanceledException>();
     }
 
     // ---- Redirects and the final URL ----
@@ -200,6 +235,23 @@ public sealed class WebFetchHardeningTests
         var feed = await service.ParseFeedAsync("https://example.com/feed.xml");
 
         feed.Title.Should().Be("Caf\u00E9 \u2013 news");
+    }
+
+    // ---- An address that holds no sitemap ----
+
+    [Theory]
+    [InlineData("<html><body><p>Not found</p></body></html>")]
+    [InlineData("<rss version=\"2.0\"><channel><title>News</title></channel></rss>")]
+    [InlineData("")]
+    public async Task ParseSitemapAsync_says_that_the_address_holds_no_sitemap(string body)
+    {
+        // These were read as a sitemap that lists no pages.
+        var parser = new SitemapParser(Logger.None, new HttpClient(new RoutingHandler(_ => Xml(body))));
+
+        var parse = () => parser.ParseSitemapAsync("https://example.com/news");
+
+        (await parse.Should().ThrowAsync<WebImportException>())
+            .Which.Problem.Should().Be(WebImportProblem.UnexpectedFormat);
     }
 
     // ---- Sitemap cycles and cancellation ----

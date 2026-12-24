@@ -19,9 +19,7 @@ public sealed class RagPromptCatalogTests
         return new RagPromptCatalog(monitor);
     }
 
-    // ====================================================================
-    //  Fallback semantics
-    // ====================================================================
+    // -- Fallback semantics --
 
     [Fact]
     public void EmptyOptions_ResolvesToCompileTimeDefaults()
@@ -80,9 +78,7 @@ public sealed class RagPromptCatalogTests
         catalog.CompressorSystem.Should().Be(RagPromptDefaults.CompressorSystem);
     }
 
-    // ====================================================================
-    //  Override semantics
-    // ====================================================================
+    // -- Override semantics --
 
     [Fact]
     public void NonEmptyArray_OverridesDefault()
@@ -124,9 +120,7 @@ public sealed class RagPromptCatalogTests
         catalog.RagSystemPrefix.Should().Be(RagPromptDefaults.RagSystemPrefix);
     }
 
-    // ====================================================================
-    //  Hot-reload semantics
-    // ====================================================================
+    // -- Hot-reload semantics --
 
     [Fact]
     public void OptionsMonitorChange_ReflectsOnNextRead()
@@ -154,9 +148,7 @@ public sealed class RagPromptCatalogTests
         act.Should().Throw<ArgumentNullException>();
     }
 
-    // ====================================================================
-    //  Test infrastructure
-    // ====================================================================
+    // -- Test infrastructure --
 
     /// <summary>
     /// Minimal IOptionsMonitor stub that lets tests swap the current value

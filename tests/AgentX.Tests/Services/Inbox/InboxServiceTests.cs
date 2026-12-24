@@ -26,8 +26,7 @@ namespace AgentX.Tests.Services.Inbox;
 /// <see cref="AgentXDbContext"/> (in-memory SQLite via <see cref="TestDbContextFactory"/>) plus three
 /// mockable collaborators: <see cref="ICollectionService"/> (collection lookup for suggestions),
 /// <see cref="IAiService"/> (token-streamed triage completion), and an optional
-/// <see cref="IDocumentService"/> (external-content bridge). <see cref="ISummaryService"/> is
-/// constructor-injected but unused, so a bare mock satisfies it. Logging is Serilog's <b>static</b>
+/// <see cref="IDocumentService"/> (external-content bridge). Logging is Serilog's <b>static</b>
 /// <c>Log</c> (silent by default - no logger seam). Ingestion + preview read real files, so fixtures
 /// write real temp files into a per-test temp directory torn down on dispose; the
 /// <c>TriageExternal</c> temp-file tree (<c>%TEMP%/AgentX/ExternalItems/{pluginId}</c>) is likewise
@@ -58,7 +57,6 @@ public sealed class InboxServiceTests : IDisposable
     {
         public TestDbContextFactory Factory { get; } = new();
         public AgentXDbContext Db { get; }
-        public Mock<ISummaryService> Summary { get; } = new();
         public Mock<ICollectionService> Collections { get; } = new();
         public Mock<IAiService> Ai { get; } = new();
         public Mock<IDocumentService> Documents { get; } = new();
@@ -77,11 +75,10 @@ public sealed class InboxServiceTests : IDisposable
 
             Service = new InboxService(
                 Db,
-                Summary.Object,
                 Collections.Object,
                 Ai.Object,
                 withDocumentService ? Documents.Object : null,
-                new TestAppPathService(AppDataDir));
+                new TestAppPaths(AppDataDir));
         }
 
         /// <summary>The inbox store root the service writes under.</summary>
@@ -135,20 +132,6 @@ public sealed class InboxServiceTests : IDisposable
             {
                 /* best-effort temp cleanup */
             }
-        }
-    }
-
-    /// <summary>Roots every app path under a disposable test directory.</summary>
-    private sealed class TestAppPathService : IAppPathService
-    {
-        private readonly string _root;
-        public TestAppPathService(string root) => _root = root;
-        public string GetAppDataPath() => Ensure(_root);
-        public string GetTempPath() => Ensure(Path.Combine(_root, "Temp"));
-        private static string Ensure(string path)
-        {
-            Directory.CreateDirectory(path);
-            return path;
         }
     }
 
@@ -234,26 +217,14 @@ public sealed class InboxServiceTests : IDisposable
         return item.Id;
     }
 
-    // ===========================================================================
-    //  Constructor guards
-    // ===========================================================================
+    // -- Constructor guards --
 
     [Fact]
     public void Ctor_NullDb_Throws()
     {
         var act = () => new InboxService(
-            null!, new Mock<ISummaryService>().Object, new Mock<ICollectionService>().Object, new Mock<IAiService>().Object);
+            null!, Mock.Of<ICollectionService>(), Mock.Of<IAiService>(), null, new TestAppPaths(Path.GetTempPath()));
         act.Should().Throw<ArgumentNullException>().WithParameterName("dbContext");
-    }
-
-    [Fact]
-    public void Ctor_NullSummary_Throws()
-    {
-        using var factory = new TestDbContextFactory();
-        using var db = factory.CreateContext();
-        var act = () => new InboxService(
-            db, null!, new Mock<ICollectionService>().Object, new Mock<IAiService>().Object);
-        act.Should().Throw<ArgumentNullException>().WithParameterName("summaryService");
     }
 
     [Fact]
@@ -262,7 +233,7 @@ public sealed class InboxServiceTests : IDisposable
         using var factory = new TestDbContextFactory();
         using var db = factory.CreateContext();
         var act = () => new InboxService(
-            db, new Mock<ISummaryService>().Object, null!, new Mock<IAiService>().Object);
+            db, null!, Mock.Of<IAiService>(), null, new TestAppPaths(Path.GetTempPath()));
         act.Should().Throw<ArgumentNullException>().WithParameterName("collectionService");
     }
 
@@ -272,13 +243,11 @@ public sealed class InboxServiceTests : IDisposable
         using var factory = new TestDbContextFactory();
         using var db = factory.CreateContext();
         var act = () => new InboxService(
-            db, new Mock<ISummaryService>().Object, new Mock<ICollectionService>().Object, null!);
+            db, Mock.Of<ICollectionService>(), null!, null, new TestAppPaths(Path.GetTempPath()));
         act.Should().Throw<ArgumentNullException>().WithParameterName("aiService");
     }
 
-    // ===========================================================================
-    //  AddToInboxAsync
-    // ===========================================================================
+    // -- AddToInboxAsync --
 
     [Theory]
     [InlineData("")]
@@ -334,9 +303,7 @@ public sealed class InboxServiceTests : IDisposable
         (await fresh.InboxItems.CountAsync()).Should().Be(1);
     }
 
-    // ===========================================================================
-    //  Queries
-    // ===========================================================================
+    // -- Queries --
 
     [Fact]
     public async Task GetPendingItemsAsync_ReturnsPendingOldestFirst()
@@ -443,6 +410,21 @@ public sealed class InboxServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task GetStatusCountsAsync_CountsEachStatusThatHasItems()
+    {
+        var h = NewHarness();
+        h.Seed(ctx =>
+        {
+            ctx.InboxItems.Add(NewItem(status: "pending", fileName: "p1.txt"));
+            ctx.InboxItems.Add(NewItem(status: "pending", fileName: "p2.txt"));
+            ctx.InboxItems.Add(NewItem(status: "accepted", fileName: "a.txt"));
+        });
+
+        (await h.Service.GetStatusCountsAsync()).Should().Equal(
+            new Dictionary<string, int> { ["pending"] = 2, ["accepted"] = 1 });
+    }
+
+    [Fact]
     public async Task GetPendingCountAsync_DbDisposed_RethrowsFromCatch()
     {
         var h = NewHarness();
@@ -451,9 +433,7 @@ public sealed class InboxServiceTests : IDisposable
         await act.Should().ThrowAsync<ObjectDisposedException>();
     }
 
-    // ===========================================================================
-    //  Single-item triage
-    // ===========================================================================
+    // -- Single-item triage --
 
     [Fact]
     public async Task AcceptItemAsync_NoCollection_ImportsCopyIntoVaultAndLinksDocument()
@@ -621,7 +601,6 @@ public sealed class InboxServiceTests : IDisposable
         var result = await h.Service.AcceptAllPendingAsync();
 
         result.Should().BeEquivalentTo(new { Imported = 1, AlreadyInVault = 1, Failed = 0 });
-        result.Errors.Should().BeEmpty();
     }
 
     [Fact]
@@ -678,6 +657,33 @@ public sealed class InboxServiceTests : IDisposable
         (await fresh.InboxItems.CountAsync(i => i.Status == "accepted")).Should().Be(2);
     }
 
+    [Theory]
+    [InlineData(42L, 42L, "Taxes")]
+    [InlineData(null, 7L, "Suggested")]
+    public async Task AcceptAllPendingAsync_PutsEveryItemIntoTheChosenCollection_OrTheSuggestedOne(
+        long? chosen, long expectedId, string expectedName)
+    {
+        var h = NewHarness();
+        h.Collections.Setup(c => c.GetCollectionAsync(42)).ReturnsAsync(Coll(42, "Taxes"));
+        h.Seed(ctx =>
+        {
+            foreach (var name in new[] { "p1.txt", "p2.txt" })
+            {
+                var item = NewItem(status: "pending", fileName: name, filePath: h.WriteFile(name));
+                item.SuggestedCollectionId = 7;
+                item.SuggestedCollectionName = "Suggested";
+                ctx.InboxItems.Add(item);
+            }
+        });
+        h.SetupSuccessfulImport();
+
+        await h.Service.AcceptAllPendingAsync(chosen);
+
+        using var fresh = h.Fresh();
+        (await fresh.InboxItems.ToListAsync()).Should().HaveCount(2).And.OnlyContain(item =>
+            item.SuggestedCollectionId == expectedId && item.SuggestedCollectionName == expectedName);
+    }
+
     [Fact]
     public async Task AcceptAllPendingAsync_PartialFailure_ReportsFailureAndKeepsItPending()
     {
@@ -698,7 +704,6 @@ public sealed class InboxServiceTests : IDisposable
 
         result.Imported.Should().Be(1);
         result.Failed.Should().Be(1);
-        result.Errors.Should().ContainSingle().Which.Should().StartWith("gone.txt:");
         using var fresh = h.Fresh();
         (await fresh.InboxItems.FindAsync(goodId))!.Status.Should().Be("accepted");
         (await fresh.InboxItems.FindAsync(goneId))!.Status.Should().Be("pending");
@@ -770,147 +775,7 @@ public sealed class InboxServiceTests : IDisposable
         await act.Should().ThrowAsync<InvalidOperationException>();
     }
 
-    // ===========================================================================
-    //  Batch triage
-    // ===========================================================================
-
-    [Fact]
-    public async Task AcceptSelectedAsync_NullIds_Throws()
-    {
-        var h = NewHarness();
-        var act = () => h.Service.AcceptSelectedAsync(null!);
-        await act.Should().ThrowAsync<ArgumentNullException>();
-    }
-
-    [Fact]
-    public async Task AcceptSelectedAsync_Empty_NoOp()
-    {
-        var h = NewHarness();
-        var id = SeedItem(h, NewItem(status: "pending"));
-
-        await h.Service.AcceptSelectedAsync(Array.Empty<long>());
-
-        using var fresh = h.Fresh();
-        (await fresh.InboxItems.FindAsync(id))!.Status.Should().Be("pending");
-    }
-
-    [Fact]
-    public async Task AcceptSelectedAsync_WithCollectionOverride_AcceptsAndSkipsMissing()
-    {
-        var h = NewHarness();
-        long id1 = 0, id2 = 0;
-        h.Seed(ctx =>
-        {
-            var a = NewItem(status: "pending", fileName: "a.txt", filePath: h.WriteFile("a.txt"));
-            var b = NewItem(status: "pending", fileName: "b.txt", filePath: h.WriteFile("b.txt"));
-            ctx.InboxItems.AddRange(a, b);
-            ctx.SaveChanges();
-            id1 = a.Id;
-            id2 = b.Id;
-        });
-        h.Collections.Setup(c => c.GetCollectionAsync(5)).ReturnsAsync(Coll(5, "Work"));
-        h.SetupSuccessfulImport();
-
-        // Duplicates + a non-existent id (88888) exercise Distinct() and the silent-skip path.
-        await h.Service.AcceptSelectedAsync(new[] { id1, id1, id2, 88888L }, collectionId: 5);
-
-        using var fresh = h.Fresh();
-        var a2 = await fresh.InboxItems.FindAsync(id1);
-        a2!.Status.Should().Be("accepted");
-        a2.SuggestedCollectionId.Should().Be(5);
-        a2.SuggestedCollectionName.Should().Be("Work");
-        (await fresh.InboxItems.FindAsync(id2))!.Status.Should().Be("accepted");
-    }
-
-    [Fact]
-    public async Task AcceptSelectedAsync_NoCollection_RetainsOwnSuggestion()
-    {
-        var h = NewHarness();
-        long id = 0;
-        h.Seed(ctx =>
-        {
-            var a = NewItem(status: "pending", filePath: h.WriteFile("f.txt"));
-            a.SuggestedCollectionId = 3;
-            a.SuggestedCollectionName = "Existing";
-            ctx.InboxItems.Add(a);
-            ctx.SaveChanges();
-            id = a.Id;
-        });
-        h.SetupSuccessfulImport();
-
-        await h.Service.AcceptSelectedAsync(new[] { id });
-
-        using var fresh = h.Fresh();
-        var item = await fresh.InboxItems.FindAsync(id);
-        item!.Status.Should().Be("accepted");
-        item.SuggestedCollectionId.Should().Be(3); // retained
-        h.Collections.Verify(c => c.GetCollectionAsync(It.IsAny<long>()), Times.Never);
-        // The item's own suggestion is where the imported document lands.
-        h.Documents.Verify(d => d.ImportFileAsync(It.IsAny<string>(), 3, It.IsAny<CancellationToken>()), Times.Once);
-    }
-
-    [Fact]
-    public async Task AcceptSelectedAsync_DbDisposed_RethrowsFromCatch()
-    {
-        var h = NewHarness();
-        h.Db.Dispose();
-        var act = () => h.Service.AcceptSelectedAsync(new[] { 1L });
-        await act.Should().ThrowAsync<ObjectDisposedException>();
-    }
-
-    [Fact]
-    public async Task RejectSelectedAsync_NullIds_Throws()
-    {
-        var h = NewHarness();
-        var act = () => h.Service.RejectSelectedAsync(null!);
-        await act.Should().ThrowAsync<ArgumentNullException>();
-    }
-
-    [Fact]
-    public async Task RejectSelectedAsync_Empty_NoOp()
-    {
-        var h = NewHarness();
-        var id = SeedItem(h, NewItem(status: "pending"));
-
-        await h.Service.RejectSelectedAsync(Array.Empty<long>());
-
-        using var fresh = h.Fresh();
-        (await fresh.InboxItems.FindAsync(id))!.Status.Should().Be("pending");
-    }
-
-    [Fact]
-    public async Task RejectSelectedAsync_RejectsMatching()
-    {
-        var h = NewHarness();
-        long id1 = 0, id2 = 0;
-        h.Seed(ctx =>
-        {
-            var a = NewItem(status: "pending", fileName: "a.txt");
-            var b = NewItem(status: "pending", fileName: "b.txt");
-            ctx.InboxItems.AddRange(a, b);
-            ctx.SaveChanges();
-            id1 = a.Id;
-            id2 = b.Id;
-        });
-
-        await h.Service.RejectSelectedAsync(new[] { id1, id2 });
-
-        using var fresh = h.Fresh();
-        (await fresh.InboxItems.CountAsync(i => i.Status == "rejected")).Should().Be(2);
-    }
-
-    [Fact]
-    public async Task RejectSelectedAsync_DbDisposed_RethrowsFromCatch()
-    {
-        var h = NewHarness();
-        h.Db.Dispose();
-        var act = () => h.Service.RejectSelectedAsync(new[] { 1L });
-        await act.Should().ThrowAsync<ObjectDisposedException>();
-    }
-
-    // ===========================================================================
-    //  AI preview generation
-    // ===========================================================================
+    // -- AI preview generation --
 
     [Fact]
     public async Task GeneratePreviewAsync_Missing_Throws()
@@ -1059,7 +924,8 @@ public sealed class InboxServiceTests : IDisposable
         // One pending item that ALREADY has a preview -> excluded by the Preview == null filter.
         SeedItem(h, NewItem(status: "pending", preview: "already done"));
 
-        await h.Service.GenerateAllPreviewsAsync();
+        (await h.Service.GetWithoutPreviewCountAsync()).Should().Be(0);
+        (await h.Service.GenerateAllPreviewsAsync()).HadNothingToDo.Should().BeTrue();
 
         h.Ai.Verify(a => a.StreamChatAsync(
             It.IsAny<IReadOnlyList<ChatMessage>>(), It.IsAny<string?>(), It.IsAny<ChatOptions?>(), It.IsAny<CancellationToken>()),
@@ -1080,7 +946,8 @@ public sealed class InboxServiceTests : IDisposable
         SetupCollections(h);
         SetupAi(h, TriageResponse("Preview here.", "none", "tag"));
 
-        await h.Service.GenerateAllPreviewsAsync();
+        (await h.Service.GetWithoutPreviewCountAsync()).Should().Be(2);
+        (await h.Service.GenerateAllPreviewsAsync()).Should().Be(new InboxPreviewRun(2, 0));
 
         using var fresh = h.Fresh();
         (await fresh.InboxItems.CountAsync(i => i.Preview == "Preview here.")).Should().Be(2);
@@ -1096,9 +963,8 @@ public sealed class InboxServiceTests : IDisposable
         // AI throws (non-cancellation) -> GeneratePreview rethrows -> batch catches, logs, continues.
         SetupAiFault(h, new InvalidOperationException("ai down"));
 
-        var act = () => h.Service.GenerateAllPreviewsAsync();
-
-        await act.Should().NotThrowAsync(); // failure is swallowed per-item
+        // One bad item does not stop the batch, but the caller is told about it.
+        (await h.Service.GenerateAllPreviewsAsync()).Should().Be(new InboxPreviewRun(0, 1));
         using var fresh = h.Fresh();
         (await fresh.InboxItems.FindAsync(await FirstIdAsync(h)))!.Preview.Should().BeNull();
     }
@@ -1132,9 +998,7 @@ public sealed class InboxServiceTests : IDisposable
         return (await fresh.InboxItems.OrderBy(i => i.Id).FirstAsync()).Id;
     }
 
-    // ===========================================================================
-    //  Maintenance
-    // ===========================================================================
+    // -- Maintenance --
 
     [Fact]
     public async Task DeleteProcessedItemsAsync_RemovesAcceptedAndRejected_KeepsPendingAndDeferred()
@@ -1177,9 +1041,7 @@ public sealed class InboxServiceTests : IDisposable
         await act.Should().ThrowAsync<ObjectDisposedException>();
     }
 
-    // ===========================================================================
-    //  TriageExternalAsync
-    // ===========================================================================
+    // -- TriageExternalAsync --
 
     [Fact]
     public async Task TriageExternalAsync_BlankFileName_Throws()

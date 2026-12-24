@@ -19,31 +19,8 @@ public sealed class EmailService : IEmailService
         _log = (logger ?? throw new ArgumentNullException(nameof(logger))).ForContext<EmailService>();
     }
 
-    public async Task<IReadOnlyList<EmailMessage>> GetRecentMessagesAsync(
-        int count = 20, CancellationToken cancellationToken = default)
-    {
-        var results = new List<EmailMessage>();
-
-        foreach (var provider in _plugin.Providers)
-        {
-            try
-            {
-                var (messages, _) = await provider.GetMessagesAsync(
-                    "INBOX", maxResults: count, cancellationToken: cancellationToken)
-                    .ConfigureAwait(false);
-                results.AddRange(messages);
-            }
-            catch (Exception ex) when (ex is not OperationCanceledException)
-            {
-                _log.Error(ex, "Failed to get recent messages from {ProviderId}", provider.ProviderId);
-            }
-        }
-
-        return results
-            .OrderByDescending(m => m.ReceivedAt)
-            .Take(count)
-            .ToList();
-    }
+    /// <inheritdoc />
+    public SyncResult? LastSyncResult => _plugin.LastSyncResult;
 
     public async Task<SyncResult> SyncMessagesAsync(CancellationToken cancellationToken = default)
     {
@@ -65,7 +42,7 @@ public sealed class EmailService : IEmailService
                 var folders = await provider.ListFoldersAsync(cancellationToken).ConfigureAwait(false);
                 results.AddRange(folders);
             }
-            catch (Exception ex) when (ex is not OperationCanceledException)
+            catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
             {
                 _log.Error(ex, "Failed to list folders from {ProviderId}", provider.ProviderId);
             }
@@ -83,10 +60,5 @@ public sealed class EmailService : IEmailService
     {
         _plugin.UpdateSettings(settings);
         return Task.CompletedTask;
-    }
-
-    public Task<bool> IsConnectedAsync()
-    {
-        return Task.FromResult(_plugin.Providers.Count > 0);
     }
 }

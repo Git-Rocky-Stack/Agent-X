@@ -15,9 +15,6 @@ public enum SyncState
 
     /// <summary>The most recent sync attempt terminated with an unrecoverable error.</summary>
     Error,
-
-    /// <summary>One or more unresolved conflicts exist and require user attention.</summary>
-    Conflict,
 }
 
 /// <summary>
@@ -66,24 +63,6 @@ public enum SyncDecision
 
     /// <summary>Both sides carry the same version (equal timestamps, local wins the tie-break) or the change has nothing to act on.</summary>
     AlreadyCurrent,
-}
-
-/// <summary>
-/// Determines how a detected <see cref="SyncConflict"/> is resolved.
-/// </summary>
-public enum SyncResolution
-{
-    /// <summary>The conflict has not yet been resolved.</summary>
-    Pending,
-
-    /// <summary>The local version of the entity is kept; the remote change is discarded.</summary>
-    KeepLocal,
-
-    /// <summary>The remote version of the entity is applied; the local version is overwritten.</summary>
-    KeepRemote,
-
-    /// <summary>A merged representation of both changes has been produced and applied.</summary>
-    Merged,
 }
 
 // -- Configuration & status ----------------------------------------------------
@@ -239,33 +218,6 @@ public sealed class SyncChange
     public string? SerializedData { get; set; }
 }
 
-// -- Conflict handling ---------------------------------------------------------
-
-/// <summary>
-/// Describes a situation where both the local installation and a remote change set
-/// have independently modified the same entity since the last sync.
-/// </summary>
-public sealed class SyncConflict
-{
-    /// <summary>Entity type affected by the conflict.</summary>
-    public string EntityType { get; set; } = string.Empty;
-
-    /// <summary>Primary key of the conflicting entity on the local installation.</summary>
-    public long EntityId { get; set; }
-
-    /// <summary>The locally recorded change for this entity.</summary>
-    public SyncChange LocalChange { get; set; } = new();
-
-    /// <summary>The incoming remote change for this entity.</summary>
-    public SyncChange RemoteChange { get; set; } = new();
-
-    /// <summary>
-    /// Resolution chosen by the user or automatically applied.
-    /// Starts as <see cref="SyncResolution.Pending"/> until actioned.
-    /// </summary>
-    public SyncResolution Resolution { get; set; } = SyncResolution.Pending;
-}
-
 // Results
 
 /// <summary>
@@ -314,13 +266,13 @@ public sealed class SyncRunResult
     /// <summary>Number of local changes written to the sync folder (0 for an import-only pass).</summary>
     public int ExportedChanges { get; set; }
 
-    /// <summary>Peer .axs files found in the sync folder.</summary>
+    /// <summary>Peer .axs files in the sync folder that were not read here before.</summary>
     public int PeerFilesFound { get; set; }
 
-    /// <summary>Peer files fully applied and renamed to .imported.</summary>
+    /// <summary>Peer files fully applied, which are not read again.</summary>
     public int PeerFilesImported { get; set; }
 
-    /// <summary>Peer files with at least one failed change; left in place to be retried.</summary>
+    /// <summary>Peer files with at least one failed change, which are read again next time.</summary>
     public int PeerFilesPendingRetry { get; set; }
 
     /// <summary>Peer files that could not be read (invalid header, wrong passphrase, corrupt data).</summary>

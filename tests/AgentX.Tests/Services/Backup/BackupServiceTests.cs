@@ -95,7 +95,8 @@ public sealed class BackupServiceTests : IDisposable
                     return conn;
                 });
 
-            Service = new BackupService(Db, Settings.Object, ConnFactory.Object);
+            // The context is in memory; without the path the service would measure the real database.
+            Service = new BackupService(Db, Settings.Object, ConnFactory.Object, vectorStore: null, SourceDbPath);
         }
 
         /// <summary>Applies a seed action against a fresh context that shares the in-memory database.</summary>
@@ -551,7 +552,7 @@ public sealed class BackupServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task DeleteBackupAsync_LockedFile_StillRemovesRecord()
+    public async Task DeleteBackupAsync_LockedFile_KeepsTheRecord()
     {
         var h = NewHarness();
         var archivePath = Path.Combine(h.DestDir, "locked.agentxbak");
@@ -566,15 +567,15 @@ public sealed class BackupServiceTests : IDisposable
             id = e.Id;
         });
 
-        // Hold an exclusive lock so File.Delete throws - the service must swallow it and still
-        // remove the history record.
+        // The file is still there, so the list must go on saying so
         using (var _ = new FileStream(archivePath, FileMode.Open, FileAccess.Read, FileShare.None))
         {
-            await h.Service.DeleteBackupAsync(id);
+            var delete = () => h.Service.DeleteBackupAsync(id);
+            await delete.Should().ThrowAsync<IOException>();
         }
 
         using var ctx = h.Fresh();
-        ctx.Backups.Should().BeEmpty();
+        ctx.Backups.Should().ContainSingle();
     }
 
     // -- EstimateBackupSizeAsync ----------------------------------------------
@@ -596,6 +597,7 @@ public sealed class BackupServiceTests : IDisposable
 
         var estimate = await h.Service.EstimateBackupSizeAsync();
 
+        estimate.DatabaseSizeMB.Should().Be(Math.Round(new FileInfo(h.SourceDbPath).Length / (1024.0 * 1024.0), 3));
         // 3072 bytes of web-imported documents; nothing else in the storage folder is archived.
         estimate.DocumentsSizeMB.Should().BeApproximately(3072 / (1024.0 * 1024.0), 0.0001);
         estimate.TotalEstimatedMB.Should().BeApproximately(estimate.DatabaseSizeMB + estimate.DocumentsSizeMB, 0.0001);
@@ -874,6 +876,42 @@ public sealed class BackupServiceTests : IDisposable
         finally
         {
             h.Service.StopScheduledBackups();
+        }
+    }
+
+    [Fact]
+    public async Task ScheduledBackups_ThatFail_SayItAndAreTriedAgainBeforeTheNextInterval()
+    {
+        var h = NewHarness();
+        // A file where the folder should be, as a drive that is not there would fail.
+        var destination = Path.Combine(h.DestDir, "backups");
+        await File.WriteAllTextAsync(destination, "in the way");
+        h.CurrentSettings.BackupSchedule = new BackupScheduleConfig { Enabled = true, IntervalHours = 168, DestinationPath = destination };
+        h.Service.ScheduledStartupDelay = TimeSpan.FromMilliseconds(20);
+        h.Service.ScheduledRetryDelay = TimeSpan.FromMilliseconds(100);
+
+        await h.Service.StartScheduledBackupsAsync();
+        try
+        {
+            await WaitUntilAsync(() => h.Service.LastScheduledBackupFailed);
+            h.Service.LastScheduledBackupFailed.Should().BeTrue();
+
+            File.Delete(destination);
+            await WaitUntilAsync(() => !h.Service.LastScheduledBackupFailed);
+
+            h.Service.LastScheduledBackupFailed.Should().BeFalse();
+            Directory.EnumerateFiles(destination, "*.agentxbak").Should().ContainSingle();
+        }
+        finally
+        {
+            h.Service.StopScheduledBackups();
+        }
+
+        static async Task WaitUntilAsync(Func<bool> condition)
+        {
+            var deadline = DateTime.UtcNow.AddSeconds(20);
+            while (DateTime.UtcNow < deadline && !condition())
+                await Task.Delay(20);
         }
     }
 

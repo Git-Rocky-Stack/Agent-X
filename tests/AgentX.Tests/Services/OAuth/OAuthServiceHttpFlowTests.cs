@@ -118,9 +118,7 @@ public sealed class OAuthServiceHttpFlowTests : IDisposable
         return tr;
     }
 
-    // ==========================================================================
-    //  In-process token/revocation stub server
-    // ==========================================================================
+    // -- In-process token/revocation stub server --
 
     private sealed class StubHttpServer : IDisposable
     {
@@ -193,9 +191,7 @@ public sealed class OAuthServiceHttpFlowTests : IDisposable
         }
     }
 
-    // ==========================================================================
-    //  RefreshTokenAsync - success + branch coverage (real HTTP)
-    // ==========================================================================
+    // -- RefreshTokenAsync: success + branch coverage (real HTTP) --
 
     [Fact]
     public async Task RefreshTokenAsync_Success_UpdatesCredentialAndReturnsTrue()
@@ -312,9 +308,7 @@ public sealed class OAuthServiceHttpFlowTests : IDisposable
         (await service.RefreshTokenAsync("google")).Should().BeFalse();
     }
 
-    // ==========================================================================
-    //  GetAccessTokenAsync - successful auto-refresh path (real HTTP)
-    // ==========================================================================
+    // -- GetAccessTokenAsync: successful auto-refresh path (real HTTP) --
 
     [Fact]
     public async Task GetAccessTokenAsync_RefreshesExpiredToken_AndReturnsNewAccessToken()
@@ -335,9 +329,7 @@ public sealed class OAuthServiceHttpFlowTests : IDisposable
         token.Should().Be("refreshed-access-plain");
     }
 
-    // ==========================================================================
-    //  RevokeAsync - server-side revocation success (real HTTP)
-    // ==========================================================================
+    // -- RevokeAsync: server-side revocation success (real HTTP) --
 
     [Fact]
     public async Task RevokeAsync_PerformsServerSideRevocation_ThenDeletesCredential()
@@ -357,9 +349,7 @@ public sealed class OAuthServiceHttpFlowTests : IDisposable
         server.Requests.Should().ContainSingle().Which.Should().Contain("token=access-plain");
     }
 
-    // ==========================================================================
-    //  ExchangeCodeForTokensAsync (reflection - walled behind AuthorizeAsync)
-    // ==========================================================================
+    // -- ExchangeCodeForTokensAsync (reflection - walled behind AuthorizeAsync) --
 
     [Fact]
     public async Task ExchangeCodeForTokens_Success_ReturnsTokenResponse()
@@ -486,9 +476,7 @@ public sealed class OAuthServiceHttpFlowTests : IDisposable
         request.Should().Contain("code_verifier=verifier");
     }
 
-    // ==========================================================================
-    //  PersistCredentialAsync (reflection - walled behind AuthorizeAsync)
-    // ==========================================================================
+    // -- PersistCredentialAsync (reflection - walled behind AuthorizeAsync) --
 
     [Fact]
     public async Task PersistCredential_InsertsNewCredential()
@@ -553,9 +541,7 @@ public sealed class OAuthServiceHttpFlowTests : IDisposable
         entity.TokenExpiry.Should().BeCloseTo(DateTime.UtcNow.AddSeconds(3600), TimeSpan.FromMinutes(1)); // default
     }
 
-    // ==========================================================================
-    //  DecryptEntity failure branches (via GetCredentialAsync)
-    // ==========================================================================
+    // -- DecryptEntity failure branches (via GetCredentialAsync) --
 
     [Fact]
     public async Task GetCredentialAsync_Throws_WhenAccessTokenDecryptFails()
@@ -588,9 +574,7 @@ public sealed class OAuthServiceHttpFlowTests : IDisposable
 
     private sealed class CryptographicExceptionStub : Exception { }
 
-    // ==========================================================================
-    //  AuthorizeAsync - early validation (runs before the browser launch)
-    // ==========================================================================
+    // -- AuthorizeAsync: early validation (runs before the browser launch) --
 
     [Fact]
     public async Task AuthorizeAsync_Throws_WhenRedirectUriIsNotLocalhost()
@@ -626,9 +610,7 @@ public sealed class OAuthServiceHttpFlowTests : IDisposable
         thrown.Provider.Should().Be("google");
     }
 
-    // ==========================================================================
-    //  BuildScopes (reflection - static helper)
-    // ==========================================================================
+    // -- BuildScopes (reflection - static helper) --
 
     [Fact]
     public void BuildScopes_ReturnsDefault_WhenAdditionalIsBlank()
@@ -652,9 +634,7 @@ public sealed class OAuthServiceHttpFlowTests : IDisposable
         scopes.Should().BeEquivalentTo("openid", "profile", "email");
     }
 
-    // ==========================================================================
-    //  BuildAuthorizationUrl (reflection - static helper)
-    // ==========================================================================
+    // -- BuildAuthorizationUrl (reflection - static helper) --
 
     [Fact]
     public void BuildAuthorizationUrl_IncludesPkceStateAndExtraParameters()
@@ -704,9 +684,7 @@ public sealed class OAuthServiceHttpFlowTests : IDisposable
         url.Should().Contain("code_challenge_method=S256");
     }
 
-    // ==========================================================================
-    //  CSRF / PKCE helpers (reflection - static)
-    // ==========================================================================
+    // -- CSRF / PKCE helpers (reflection - static) --
 
     [Fact]
     public void GenerateState_ProducesDecodable32ByteValue()
@@ -747,9 +725,7 @@ public sealed class OAuthServiceHttpFlowTests : IDisposable
         encoded.Should().NotContain("+").And.NotContain("/").And.NotContain("=");
     }
 
-    // ==========================================================================
-    //  Dispose
-    // ==========================================================================
+    // -- Dispose --
 
     [Fact]
     public async Task Dispose_IsIdempotent_AndDisposesRefreshLocks()

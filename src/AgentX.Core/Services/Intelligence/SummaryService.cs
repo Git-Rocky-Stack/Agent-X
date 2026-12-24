@@ -3,6 +3,7 @@ using System.Text.RegularExpressions;
 using AgentX.Core.AI;
 using AgentX.Core.AI.Models;
 using AgentX.Core.Data;
+using AgentX.Core.Data.Entities;
 using Microsoft.EntityFrameworkCore;
 using Serilog;
 
@@ -22,12 +23,6 @@ public class SummaryService : ISummaryService
     private readonly ILogger _log;
 
     /// <summary>
-    /// Maximum number of characters to extract from document chunks for AI context.
-    /// Keeps the prompt within typical context window limits.
-    /// </summary>
-    private const int MaxDocumentChars = 8000;
-
-    /// <summary>
     /// Most characters sent in one translation request. Longer text is translated in parts.
     /// </summary>
     internal const int MaxTranslationChars = 4000;
@@ -45,11 +40,12 @@ public class SummaryService : ISummaryService
         IAiService aiService,
         AgentXDbContext db,
         ILogger logger,
-        IHierarchicalSummaryService? hierarchicalSummaryService = null)
+        IHierarchicalSummaryService hierarchicalSummaryService)
     {
         _aiService = aiService ?? throw new ArgumentNullException(nameof(aiService));
         _db = db ?? throw new ArgumentNullException(nameof(db));
-        _hierarchicalSummaryService = hierarchicalSummaryService ?? new HierarchicalSummaryService(aiService, logger);
+        _hierarchicalSummaryService = hierarchicalSummaryService
+            ?? throw new ArgumentNullException(nameof(hierarchicalSummaryService));
         _log = logger?.ForContext<SummaryService>()
                ?? throw new ArgumentNullException(nameof(logger));
     }
@@ -59,9 +55,10 @@ public class SummaryService : ISummaryService
     {
         _log.Information("Starting document summarization for document {DocumentId}", documentId);
 
-        var document = await LoadDocumentAsync(documentId, ct).ConfigureAwait(false);
+        var (document, passages) = await LoadDocumentAsync(documentId, ct).ConfigureAwait(false);
+        var summarizedVersion = document.ContentHash;
         var summaryResult = await _hierarchicalSummaryService
-            .BuildSummaryAsync(document.FileName, GetDocumentSections(document), ct)
+            .BuildSummaryAsync(document.FileName, passages, ct)
             .ConfigureAwait(false);
 
         _log.Information(
@@ -69,7 +66,7 @@ public class SummaryService : ISummaryService
             documentId, document.FileName, summaryResult.DocumentSummary.Length,
             summaryResult.SectionsIncluded, summaryResult.TotalSections);
 
-        await SaveSummaryAsync(document, summaryResult.DocumentSummary, ct).ConfigureAwait(false);
+        await SaveSummaryAsync(document, summarizedVersion, summaryResult.DocumentSummary, ct).ConfigureAwait(false);
 
         return summaryResult.DocumentSummary;
     }
@@ -79,9 +76,9 @@ public class SummaryService : ISummaryService
     {
         _log.Information("Starting key-point extraction for document {DocumentId}", documentId);
 
-        var document = await LoadDocumentAsync(documentId, ct).ConfigureAwait(false);
+        var (document, passages) = await LoadDocumentAsync(documentId, ct).ConfigureAwait(false);
         var summaryResult = await _hierarchicalSummaryService
-            .BuildSummaryAsync(document.FileName, GetDocumentSections(document), ct)
+            .BuildSummaryAsync(document.FileName, passages, ct)
             .ConfigureAwait(false);
 
         _log.Information(
@@ -257,15 +254,13 @@ public class SummaryService : ISummaryService
     // -- Private helpers --------------------------------------------------
 
     /// <summary>
-    /// Loads a document and its chunks from the database, concatenates chunk text
-    /// up to <see cref="MaxDocumentChars"/>, and returns the document entity with
-    /// the concatenated text.
+    /// Loads a document and the text of its chunks in order. Only the document is tracked: the
+    /// shared context keeps what it tracks for the whole session.
     /// </summary>
-    private async Task<Data.Entities.DocumentEntity> LoadDocumentAsync(
+    private async Task<(DocumentEntity Document, IReadOnlyList<string> Passages)> LoadDocumentAsync(
         long documentId, CancellationToken ct)
     {
         var document = await _db.Documents
-            .Include(d => d.Chunks.OrderBy(c => c.ChunkIndex))
             .FirstOrDefaultAsync(d => d.Id == documentId, ct)
             .ConfigureAwait(false);
 
@@ -276,7 +271,14 @@ public class SummaryService : ISummaryService
                 $"Document with ID {documentId} was not found.");
         }
 
-        if (document.Chunks.Count == 0)
+        var passages = await _db.DocumentChunks
+            .Where(c => c.DocumentId == documentId)
+            .OrderBy(c => c.ChunkIndex)
+            .Select(c => c.Content)
+            .ToListAsync(ct)
+            .ConfigureAwait(false);
+
+        if (passages.Count == 0)
         {
             _log.Error(
                 "Document {DocumentId} '{FileName}' has no indexed chunks. " +
@@ -287,19 +289,28 @@ public class SummaryService : ISummaryService
                 "Please ensure the document has been fully indexed before requesting a summary.");
         }
 
-        return document;
+        return (document, passages);
     }
 
     /// <summary>
     /// Keeps the summary on the document, where the Knowledge Vault preview shows it and the
     /// vault's Workflow action sends it instead of the first chunk. Nothing else writes
     /// <c>DocumentEntity.Summary</c> on this device. A failed save is logged, and the summary is
-    /// still returned to the caller.
+    /// still returned to the caller. A long document takes minutes; if its text changed meanwhile
+    /// (<paramref name="summarizedVersion"/> is the content hash the summary was written from),
+    /// the summary is not kept.
     /// </summary>
-    private async Task SaveSummaryAsync(Data.Entities.DocumentEntity document, string summary, CancellationToken ct)
+    private async Task SaveSummaryAsync(
+        DocumentEntity document, string summarizedVersion, string summary, CancellationToken ct)
     {
         if (string.IsNullOrWhiteSpace(summary))
             return;
+
+        if (document.ContentHash != summarizedVersion)
+        {
+            _log.Information("Document {DocumentId} changed while it was summarized; the summary is not kept", document.Id);
+            return;
+        }
 
         try
         {
@@ -310,28 +321,6 @@ public class SummaryService : ISummaryService
         {
             _log.Warning(ex, "Could not save the summary of document {DocumentId}", document.Id);
         }
-    }
-
-    private static IReadOnlyList<string> GetDocumentSections(Data.Entities.DocumentEntity document)
-    {
-        var sb = new StringBuilder(MaxDocumentChars);
-        var sections = new List<string>(document.Chunks.Count);
-
-        foreach (var chunk in document.Chunks.OrderBy(c => c.ChunkIndex))
-        {
-            if (sb.Length >= MaxDocumentChars)
-                break;
-
-            var remaining = MaxDocumentChars - sb.Length;
-            var chunkText = chunk.Content.Length <= remaining
-                ? chunk.Content
-                : chunk.Content[..remaining];
-
-            sections.Add(chunkText);
-            sb.Append(chunkText);
-        }
-
-        return sections;
     }
 
     /// <summary>

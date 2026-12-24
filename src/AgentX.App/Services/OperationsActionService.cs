@@ -1,3 +1,4 @@
+using AgentX.App.ViewModels;
 using AgentX.Core.Documents;
 using AgentX.Core.Services.Chat;
 using AgentX.Core.Services.Inbox;
@@ -10,7 +11,7 @@ using Serilog;
 namespace AgentX.App.Services;
 
 /// <summary>
-/// Shared execution layer for safe Operations-page remediation actions.
+/// Default <see cref="IOperationsActionService"/>.
 /// </summary>
 public sealed class OperationsActionService : IOperationsActionService
 {
@@ -41,20 +42,20 @@ public sealed class OperationsActionService : IOperationsActionService
                ?? throw new ArgumentNullException(nameof(logger));
     }
 
-    public async Task<OperationsActionResult> EnableConnectorAsync(long pluginId, CancellationToken ct = default)
+    public async Task<Outcome> EnableConnectorAsync(long pluginId, CancellationToken ct = default)
     {
         try
         {
             if (pluginId <= 0)
             {
-                return new OperationsActionResult(false, _localization.GetString("Ops_ActionSelectConnector"));
+                return Outcome.Failed(_localization.GetString("Ops_ActionSelectConnector"));
             }
 
             var plugins = await _pluginService.GetInstalledPluginsAsync().ConfigureAwait(false);
             var plugin = plugins.FirstOrDefault(candidate => candidate.Id == pluginId);
             if (plugin is null)
             {
-                return new OperationsActionResult(false, _localization.GetString("Ops_ActionConnectorGone"));
+                return Outcome.Failed(_localization.GetString("Ops_ActionConnectorGone"));
             }
 
             var displayName = string.IsNullOrWhiteSpace(plugin.Name)
@@ -63,17 +64,17 @@ public sealed class OperationsActionService : IOperationsActionService
 
             if (!string.Equals(plugin.PluginType, PluginType.DataConnector.ToString(), StringComparison.OrdinalIgnoreCase))
             {
-                return new OperationsActionResult(false, _localization.GetString("Ops_ActionEnableInPluginManager", displayName));
+                return Outcome.Failed(_localization.GetString("Ops_ActionEnableInPluginManager", displayName));
             }
 
             if (plugin.IsEnabled)
             {
-                return new OperationsActionResult(true, _localization.GetString("Ops_ActionAlreadyEnabled", displayName));
+                return Outcome.Done(_localization.GetString("Ops_ActionAlreadyEnabled", displayName));
             }
 
             ct.ThrowIfCancellationRequested();
             await _pluginService.EnablePluginAsync(pluginId).ConfigureAwait(false);
-            return new OperationsActionResult(true, _localization.GetString("Ops_ActionEnabled", displayName));
+            return Outcome.Done(_localization.GetString("Ops_ActionEnabled", displayName));
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {
@@ -82,46 +83,39 @@ public sealed class OperationsActionService : IOperationsActionService
         catch (Exception ex)
         {
             _log.Warning(ex, "Operations: connector enable failed for plugin {PluginId}", pluginId);
-            return new OperationsActionResult(false, _localization.GetString("Ops_ActionEnableFailed", ex.Message));
+            return Outcome.Failed(_localization.GetString("Ops_ActionEnableFailed"));
         }
     }
 
-    public async Task<OperationsActionResult> GenerateInboxPreviewsAsync(CancellationToken ct = default)
+    public async Task<Outcome> GenerateInboxPreviewsAsync(CancellationToken ct = default)
     {
         try
         {
-            var pendingCount = await _inboxService.GetPendingCountAsync().ConfigureAwait(false);
-            if (pendingCount <= 0)
-            {
-                return new OperationsActionResult(true, _localization.GetString("Ops_ActionNoPreviewsNeeded"));
-            }
-
-            await _inboxService.GenerateAllPreviewsAsync(ct).ConfigureAwait(false);
-            return new OperationsActionResult(true, _localization.GetString("Ops_ActionPreviewsGenerated"));
+            var run = await _inboxService.GenerateAllPreviewsAsync(ct).ConfigureAwait(false);
+            return InboxPreviewText.Describe(run, _localization);
         }
-        catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {
-            _log.Warning("Operations: inbox preview generation timed out");
-            return new OperationsActionResult(false, _localization.GetString("Ops_ActionPreviewsTimedOut"));
+            throw;
         }
         catch (Exception ex)
         {
             _log.Warning(ex, "Operations: inbox preview generation failed");
-            return new OperationsActionResult(false, _localization.GetString("Ops_ActionPreviewsFailed", ex.Message));
+            return Outcome.Failed(_localization.GetString("Inbox_PreviewsFailed"));
         }
     }
 
-    public async Task<OperationsActionResult> ReindexImportedDocumentAsync(long documentId, CancellationToken ct = default)
+    public async Task<Outcome> ReindexImportedDocumentAsync(long documentId, CancellationToken ct = default)
     {
         try
         {
             if (documentId <= 0)
             {
-                return new OperationsActionResult(false, _localization.GetString("Ops_ActionSelectDocument"));
+                return Outcome.Failed(_localization.GetString("Ops_ActionSelectDocument"));
             }
 
             await _documentService.ReindexDocumentAsync(documentId, ct).ConfigureAwait(false);
-            return new OperationsActionResult(true, _localization.GetString("Ops_ActionReindexQueued"));
+            return Outcome.Done(_localization.GetString("Ops_ActionReindexQueued"));
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {
@@ -130,11 +124,11 @@ public sealed class OperationsActionService : IOperationsActionService
         catch (Exception ex)
         {
             _log.Warning(ex, "Operations: imported document re-index failed for document {DocumentId}", documentId);
-            return new OperationsActionResult(false, _localization.GetString("Ops_ActionReindexFailed", ex.Message));
+            return Outcome.Failed(_localization.GetString("Ops_ActionReindexFailed"));
         }
     }
 
-    public async Task<OperationsActionResult> RefreshConversationSummariesAsync(
+    public async Task<Outcome> RefreshConversationSummariesAsync(
         int maxConversations = 4,
         CancellationToken ct = default)
     {
@@ -144,35 +138,31 @@ public sealed class OperationsActionService : IOperationsActionService
                 .RefreshStaleSummariesAsync(maxConversations, ct)
                 .ConfigureAwait(false);
 
-            var message = refreshed switch
-            {
-                > 1 => _localization.GetString("Ops_ActionSummariesRefreshedMany", refreshed),
-                1 => _localization.GetString("Ops_ActionSummaryRefreshedOne"),
-                _ => _localization.GetString("Ops_ActionNoSummariesToRefresh")
-            };
-
-            return new OperationsActionResult(true, message);
+            // The key is offered only while summaries are waiting, so writing none is a failure:
+            // the service skips the work when no model answers, and logs each one that failed.
+            return refreshed > 0
+                ? Outcome.Done(_localization.GetString("Ops_ActionSummariesWritten", refreshed))
+                : Outcome.Failed(_localization.GetString("Ops_ActionSummariesFailed"));
         }
-        catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {
-            _log.Warning("Operations: conversation summary refresh timed out");
-            return new OperationsActionResult(false, _localization.GetString("Ops_ActionSummariesTimedOut"));
+            throw;
         }
         catch (Exception ex)
         {
             _log.Warning(ex, "Operations: conversation summary refresh failed");
-            return new OperationsActionResult(false, _localization.GetString("Ops_ActionSummariesFailed", ex.Message));
+            return Outcome.Failed(_localization.GetString("Ops_ActionSummariesFailed"));
         }
     }
 
-    public async Task<OperationsActionResult> RunManualSyncAsync(CancellationToken ct = default)
+    public async Task<Outcome> RunManualSyncAsync(CancellationToken ct = default)
     {
         try
         {
             var config = await _syncService.GetConfigurationAsync().ConfigureAwait(false);
             if (config is null || string.IsNullOrWhiteSpace(config.SyncFolderPath))
             {
-                return new OperationsActionResult(false, _localization.GetString("Ops_ActionSyncNotConfigured"));
+                return Outcome.Failed(_localization.GetString("Ops_ActionSyncNotConfigured"));
             }
 
             using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
@@ -181,41 +171,17 @@ public sealed class OperationsActionService : IOperationsActionService
             // One real pass: export local changes, then import every peer file.
             var result = await _syncService.SyncNowAsync(timeoutCts.Token).ConfigureAwait(false);
 
-            return new OperationsActionResult(!result.HasProblems, DescribeSyncPass(result));
+            return SyncResultText.Describe(result, _localization);
         }
         catch (OperationCanceledException) when (!ct.IsCancellationRequested)
         {
             _log.Warning("Operations: manual sync timed out");
-            return new OperationsActionResult(false, _localization.GetString("Ops_ActionSyncTimedOut"));
+            return SyncResultText.TimedOut(_localization);
         }
         catch (Exception ex)
         {
             _log.Warning(ex, "Operations: manual sync failed");
-            return new OperationsActionResult(false, _localization.GetString("Ops_ActionSyncFailed", ex.Message));
+            return SyncResultText.Failed(_localization);
         }
-    }
-
-    /// <summary>What one sync pass did, in the user's language, with any problems first.</summary>
-    private string DescribeSyncPass(SyncRunResult result)
-    {
-        var summary = _localization.GetString(
-            "Ops_ActionSyncSummary",
-            result.ExportedChanges,
-            result.PeerFilesImported,
-            result.PeerFilesFound,
-            result.ChangesApplied);
-
-        if (!result.HasProblems)
-            return _localization.GetString("Ops_ActionSyncComplete", summary);
-
-        var problems = new List<string>();
-        if (result.PeerFilesPendingRetry > 0)
-            problems.Add(_localization.GetString("Ops_ActionSyncRetry", result.PeerFilesPendingRetry));
-        if (result.PeerFilesUnreadable > 0)
-            problems.Add(_localization.GetString("Ops_ActionSyncUnreadable", result.PeerFilesUnreadable));
-        if (result.ChangesRejected > 0)
-            problems.Add(_localization.GetString("Ops_ActionSyncSkipped", result.ChangesRejected));
-
-        return _localization.GetString("Ops_ActionSyncProblems", string.Join(", ", problems), summary);
     }
 }

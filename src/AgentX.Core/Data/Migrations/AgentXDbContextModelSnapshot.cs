@@ -1131,6 +1131,9 @@ namespace AgentX.Core.Data.Migrations
                     b.Property<DateTime?>("DateBefore")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("FileTypeFilter")
+                        .HasColumnType("TEXT");
+
                     b.Property<bool>("IsSaved")
                         .HasColumnType("INTEGER");
 

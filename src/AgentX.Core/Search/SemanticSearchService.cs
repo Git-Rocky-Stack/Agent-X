@@ -1,8 +1,11 @@
+using System.Globalization;
 using AgentX.Core.AI;
 using AgentX.Core.Configuration;
 using AgentX.Core.Data;
 using AgentX.Core.Data.Entities;
 using AgentX.Core.Data.VectorDb;
+using AgentX.Core.Documents;
+using AgentX.Core.Helpers;
 using AgentX.Core.Search.Models;
 using Microsoft.EntityFrameworkCore;
 using Serilog;
@@ -74,25 +77,12 @@ public sealed class SemanticSearchService : ISemanticSearchService
 
         _logger.Information(
             "Semantic search started: Query={QueryText}, TopK={TopK}, MinScore={MinScore}, CollectionId={CollectionId}, FileType={FileType}",
-            TruncateForLog(query.QueryText), query.TopK, query.MinScore, query.CollectionId, query.FileTypeFilter);
+            query.QueryText, query.TopK, query.MinScore, query.CollectionId, query.FileTypeFilter);
 
         var stopwatch = System.Diagnostics.Stopwatch.StartNew();
 
         // -- Step 1: Generate embedding for the query text ---------------
-        float[] queryEmbedding;
-        try
-        {
-            queryEmbedding = await _embeddingService.EmbedAsync(query.QueryText, ct).ConfigureAwait(false);
-        }
-        catch (OperationCanceledException)
-        {
-            throw;
-        }
-        catch (Exception ex)
-        {
-            _logger.Error(ex, "Failed to generate embedding for search query");
-            return Array.Empty<SearchResult>();
-        }
+        var queryEmbedding = await _embeddingService.EmbedAsync(query.QueryText, ct).ConfigureAwait(false);
 
         _logger.Debug("Embedding generated in {ElapsedMs}ms (dimensions={Dimensions})",
             stopwatch.ElapsedMilliseconds, queryEmbedding.Length);
@@ -121,9 +111,9 @@ public sealed class SemanticSearchService : ISemanticSearchService
                 .ConfigureAwait(false);
 
             bool storeExhausted = candidateCount < vectorTopK;
-            if (results is null || results.Count >= query.TopK || storeExhausted || vectorTopK >= maxCandidates)
+            if (results.Count >= query.TopK || storeExhausted || vectorTopK >= maxCandidates)
             {
-                var finalResults = (results ?? new List<SearchResult>())
+                var finalResults = results
                     .OrderByDescending(r => r.Score)
                     .Take(query.TopK)
                     .ToList();
@@ -132,7 +122,7 @@ public sealed class SemanticSearchService : ISemanticSearchService
 
                 _logger.Information(
                     "Semantic search completed: {ResultCount} results returned in {ElapsedMs}ms for query \"{Query}\"",
-                    finalResults.Count, stopwatch.ElapsedMilliseconds, TruncateForLog(query.QueryText));
+                    finalResults.Count, stopwatch.ElapsedMilliseconds, query.QueryText);
 
                 return finalResults;
             }
@@ -170,8 +160,8 @@ public sealed class SemanticSearchService : ISemanticSearchService
 
         if (!string.IsNullOrWhiteSpace(query.FileTypeFilter))
         {
-            string fileType = query.FileTypeFilter.Trim().ToLowerInvariant();
-            chunkQuery = chunkQuery.Where(c => c.Document.FileType.ToLower() == fileType);
+            var fileTypes = DocumentFileTypeFilter.Resolve(query.FileTypeFilter).ToArray();
+            chunkQuery = chunkQuery.Where(c => fileTypes.Contains(c.Document.FileType.ToLower()));
         }
 
         // Creation date range (using ImportedAt as the creation date)
@@ -192,33 +182,20 @@ public sealed class SemanticSearchService : ISemanticSearchService
 
     /// <summary>
     /// Runs one vector search for <paramref name="vectorTopK"/> candidates and turns the
-    /// in-scope, version-compatible ones into results. Returns null results when a backend
-    /// failed (logged), and the number of candidates the store returned.
+    /// in-scope, version-compatible ones into results. Returns them with the number of
+    /// candidates the store returned.
     /// </summary>
-    private async Task<(List<SearchResult>? Results, int CandidateCount)> SearchCandidatesAsync(
+    private async Task<(List<SearchResult> Results, int CandidateCount)> SearchCandidatesAsync(
         SearchQuery query,
         float[] queryEmbedding,
         int vectorTopK,
         CancellationToken ct)
     {
-        IReadOnlyList<VectorSearchResult> vectorResults;
-        try
-        {
-            vectorResults = await _vectorStore.SearchAsync(
-                queryEmbedding,
-                topK: vectorTopK,
-                minSimilarity: query.MinScore,
-                ct: ct).ConfigureAwait(false);
-        }
-        catch (OperationCanceledException)
-        {
-            throw;
-        }
-        catch (Exception ex)
-        {
-            _logger.Error(ex, "Vector store search failed");
-            return (null, 0);
-        }
+        var vectorResults = await _vectorStore.SearchAsync(
+            queryEmbedding,
+            topK: vectorTopK,
+            minSimilarity: query.MinScore,
+            ct: ct).ConfigureAwait(false);
 
         if (vectorResults.Count == 0)
         {
@@ -236,22 +213,9 @@ public sealed class SemanticSearchService : ISemanticSearchService
 
         // Load chunks with their parent documents in a single query. The collection, file-type
         // and date filters are part of that query, so only in-scope chunks are loaded.
-        List<DocumentChunkEntity> chunks;
-        try
-        {
-            chunks = await BuildChunkQuery(query, chunkIds)
-                .ToListAsync(ct)
-                .ConfigureAwait(false);
-        }
-        catch (OperationCanceledException)
-        {
-            throw;
-        }
-        catch (Exception ex)
-        {
-            _logger.Error(ex, "Failed to load document chunks from database");
-            return (null, vectorResults.Count);
-        }
+        var chunks = await BuildChunkQuery(query, chunkIds)
+            .ToListAsync(ct)
+            .ConfigureAwait(false);
 
         _logger.Debug("After metadata filtering: {FilteredCount} of {TotalCount} candidates remain",
             chunks.Count, chunkIds.Count);
@@ -313,7 +277,7 @@ public sealed class SemanticSearchService : ISemanticSearchService
         }
 
         // Step 4: Build search results with excerpts
-        var queryWords = ExtractQueryWords(query.QueryText);
+        var queryWords = QueryText.Words(query.QueryText);
 
         var results = new List<SearchResult>(compatibleChunks.Count);
 
@@ -333,7 +297,7 @@ public sealed class SemanticSearchService : ISemanticSearchService
             }
 
             var doc = chunk.Document;
-            string excerpt = BuildExcerpt(chunk.Content, queryWords);
+            string excerpt = Excerpt.Around(chunk.Content, MaxExcerptLength, queryWords);
             var collectionNames = doc.DocumentCollections
                 .Select(dc => dc.Collection.Name)
                 .Where(name => !string.IsNullOrEmpty(name))
@@ -359,45 +323,36 @@ public sealed class SemanticSearchService : ISemanticSearchService
     }
 
     /// <inheritdoc />
-    public async Task SaveSearchHistoryAsync(string queryText, int resultCount,
-        double? minScore = null, int? maxResults = null,
-        DateTime? dateAfter = null, DateTime? dateBefore = null,
-        string? sortOrder = null, string? searchType = null)
+    public async Task SaveSearchHistoryAsync(SearchHistoryEntry entry)
     {
-        if (string.IsNullOrWhiteSpace(queryText))
+        ArgumentNullException.ThrowIfNull(entry);
+
+        if (string.IsNullOrWhiteSpace(entry.QueryText))
         {
             return;
         }
 
-        try
+        _db.SearchHistory.Add(new SearchHistoryEntity
         {
-            var entity = new SearchHistoryEntity
-            {
-                Query = queryText.Trim(),
-                SearchType = string.IsNullOrWhiteSpace(searchType)
-                    ? "semantic"
-                    : searchType.Trim().ToLowerInvariant(),
-                ResultCount = resultCount,
-                SearchedAt = DateTime.UtcNow,
-                IsSaved = false,
-                MinScore = minScore,
-                MaxResults = maxResults,
-                DateAfter = dateAfter,
-                DateBefore = dateBefore,
-                SortOrder = sortOrder
-            };
+            Query = entry.QueryText.Trim(),
+            SearchType = string.IsNullOrWhiteSpace(entry.SearchType)
+                ? "semantic"
+                : entry.SearchType.Trim().ToLowerInvariant(),
+            ResultCount = entry.ResultCount,
+            SearchedAt = DateTime.UtcNow,
+            IsSaved = entry.IsSaved,
+            CollectionFilter = entry.CollectionId?.ToString(CultureInfo.InvariantCulture),
+            FileTypeFilter = string.IsNullOrWhiteSpace(entry.FileType) ? null : entry.FileType,
+            MinScore = entry.MinScore,
+            MaxResults = entry.MaxResults,
+            DateAfter = entry.DateAfter,
+            DateBefore = entry.DateBefore,
+            SortOrder = entry.SortOrder
+        });
+        await _db.SaveChangesAsync().ConfigureAwait(false);
 
-            _db.SearchHistory.Add(entity);
-            await _db.SaveChangesAsync().ConfigureAwait(false);
-
-            _logger.Debug("Search history saved: Query={Query}, ResultCount={ResultCount}",
-                TruncateForLog(queryText), resultCount);
-        }
-        catch (Exception ex)
-        {
-            // Search history is non-critical; log but do not throw.
-            _logger.Warning(ex, "Failed to save search history entry");
-        }
+        _logger.Debug("Search stored: Query={Query}, ResultCount={ResultCount}, Saved={IsSaved}",
+            entry.QueryText, entry.ResultCount, entry.IsSaved);
     }
 
     /// <inheritdoc />
@@ -410,29 +365,15 @@ public sealed class SemanticSearchService : ISemanticSearchService
 
         try
         {
-            var entries = await _db.SearchHistory
+            var stored = await _db.SearchHistory
                 .AsNoTracking()
+                .Where(h => !h.IsSaved)
                 .OrderByDescending(h => h.SearchedAt)
                 .Take(limit)
-                .Select(h => new SearchHistoryEntry
-                {
-                    Id = h.Id,
-                    QueryText = h.Query,
-                    ResultCount = h.ResultCount,
-                    SearchedAt = h.SearchedAt,
-                    IsSaved = h.IsSaved,
-                    SearchType = h.SearchType,
-                    CollectionFilter = h.CollectionFilter,
-                    MinScore = h.MinScore,
-                    MaxResults = h.MaxResults,
-                    DateAfter = h.DateAfter,
-                    DateBefore = h.DateBefore,
-                    SortOrder = h.SortOrder
-                })
                 .ToListAsync()
                 .ConfigureAwait(false);
 
-            return entries;
+            return stored.ConvertAll(ToEntry);
         }
         catch (Exception ex)
         {
@@ -446,7 +387,7 @@ public sealed class SemanticSearchService : ISemanticSearchService
     {
         try
         {
-            await _db.SearchHistory.ExecuteDeleteAsync().ConfigureAwait(false);
+            await _db.SearchHistory.Where(h => !h.IsSaved).ExecuteDeleteAsync().ConfigureAwait(false);
             _logger.Information("Search history cleared");
         }
         catch (Exception ex)
@@ -457,55 +398,18 @@ public sealed class SemanticSearchService : ISemanticSearchService
     }
 
     /// <inheritdoc />
-    public async Task SaveSearchFilterAsync(long historyId)
-    {
-        var entry = await _db.SearchHistory.FindAsync(historyId).ConfigureAwait(false);
-        if (entry is not null)
-        {
-            entry.IsSaved = true;
-            await _db.SaveChangesAsync().ConfigureAwait(false);
-            _logger.Debug("Search filter saved: ID={Id}", historyId);
-        }
-    }
-
-    /// <inheritdoc />
-    public async Task UnsaveSearchFilterAsync(long historyId)
-    {
-        var entry = await _db.SearchHistory.FindAsync(historyId).ConfigureAwait(false);
-        if (entry is not null)
-        {
-            entry.IsSaved = false;
-            await _db.SaveChangesAsync().ConfigureAwait(false);
-            _logger.Debug("Search filter unsaved: ID={Id}", historyId);
-        }
-    }
-
-    /// <inheritdoc />
     public async Task<IReadOnlyList<SearchHistoryEntry>> GetSavedFiltersAsync()
     {
         try
         {
-            return await _db.SearchHistory
+            var stored = await _db.SearchHistory
                 .AsNoTracking()
                 .Where(h => h.IsSaved)
                 .OrderByDescending(h => h.SearchedAt)
-                .Select(h => new SearchHistoryEntry
-                {
-                    Id = h.Id,
-                    QueryText = h.Query,
-                    ResultCount = h.ResultCount,
-                    SearchedAt = h.SearchedAt,
-                    IsSaved = h.IsSaved,
-                    SearchType = h.SearchType,
-                    CollectionFilter = h.CollectionFilter,
-                    MinScore = h.MinScore,
-                    MaxResults = h.MaxResults,
-                    DateAfter = h.DateAfter,
-                    DateBefore = h.DateBefore,
-                    SortOrder = h.SortOrder
-                })
                 .ToListAsync()
                 .ConfigureAwait(false);
+
+            return stored.ConvertAll(ToEntry);
         }
         catch (Exception ex)
         {
@@ -514,190 +418,32 @@ public sealed class SemanticSearchService : ISemanticSearchService
         }
     }
 
-    // ===================================================================
-    //  Private helpers
-    // ===================================================================
-
-    /// <summary>
-    /// Builds a concise excerpt from the chunk content, attempting to center
-    /// on the portion most relevant to the query keywords. If no keyword match
-    /// is found, falls back to the beginning of the text.
-    /// </summary>
-    private static string BuildExcerpt(string content, IReadOnlyList<string> queryWords)
+    /// <inheritdoc />
+    public async Task DeleteSavedFilterAsync(long id)
     {
-        if (string.IsNullOrWhiteSpace(content))
-        {
-            return string.Empty;
-        }
-
-        // Normalize whitespace for cleaner excerpts.
-        string normalized = NormalizeWhitespace(content);
-
-        if (normalized.Length <= MaxExcerptLength)
-        {
-            return normalized;
-        }
-
-        // Try to find the best position to center the excerpt around a query keyword match.
-        int bestMatchIndex = FindBestMatchPosition(normalized, queryWords);
-
-        if (bestMatchIndex >= 0)
-        {
-            return ExtractCenteredExcerpt(normalized, bestMatchIndex);
-        }
-
-        // Fallback: take the first MaxExcerptLength characters.
-        return normalized[..MaxExcerptLength].TrimEnd() + "...";
+        await _db.SearchHistory
+            .Where(h => h.Id == id && h.IsSaved)
+            .ExecuteDeleteAsync()
+            .ConfigureAwait(false);
+        _logger.Debug("Saved search deleted: ID={Id}", id);
     }
 
-    /// <summary>
-    /// Finds the character position of the best (first) keyword match in the text.
-    /// Returns -1 if no query words are found.
-    /// </summary>
-    private static int FindBestMatchPosition(string text, IReadOnlyList<string> queryWords)
+    private static SearchHistoryEntry ToEntry(SearchHistoryEntity stored) => new()
     {
-        if (queryWords.Count == 0)
-        {
-            return -1;
-        }
-
-        // Prefer longer query words as they tend to be more semantically meaningful.
-        // E.g., for "What is machine learning?", prefer matching "learning" over "is".
-        var sortedWords = queryWords
-            .OrderByDescending(w => w.Length)
-            .ToList();
-
-        foreach (string word in sortedWords)
-        {
-            int index = text.IndexOf(word, StringComparison.OrdinalIgnoreCase);
-            if (index >= 0)
-            {
-                return index;
-            }
-        }
-
-        return -1;
-    }
-
-    /// <summary>
-    /// Extracts an excerpt of <see cref="MaxExcerptLength"/> characters centered
-    /// on the given position, with word-boundary awareness and ellipsis indicators.
-    /// </summary>
-    private static string ExtractCenteredExcerpt(string text, int centerPosition)
-    {
-        // Calculate the window around the match.
-        int halfWindow = MaxExcerptLength / 2;
-        int start = Math.Max(0, centerPosition - halfWindow);
-        int end = Math.Min(text.Length, start + MaxExcerptLength);
-
-        // Adjust start if end hit the boundary to use available space.
-        if (end - start < MaxExcerptLength)
-        {
-            start = Math.Max(0, end - MaxExcerptLength);
-        }
-
-        // Snap to word boundaries to avoid cutting words mid-stream.
-        if (start > 0)
-        {
-            int wordBoundary = text.IndexOf(' ', start);
-            if (wordBoundary >= 0 && wordBoundary < start + 30)
-            {
-                start = wordBoundary + 1;
-            }
-        }
-
-        if (end < text.Length)
-        {
-            int wordBoundary = text.LastIndexOf(' ', end - 1, Math.Min(end, 30));
-            if (wordBoundary > start)
-            {
-                end = wordBoundary;
-            }
-        }
-
-        string excerpt = text[start..end].Trim();
-
-        // Add ellipsis indicators.
-        if (start > 0)
-        {
-            excerpt = "..." + excerpt;
-        }
-
-        if (end < text.Length)
-        {
-            excerpt += "...";
-        }
-
-        return excerpt;
-    }
-
-    /// <summary>
-    /// Extracts meaningful words from the query text for keyword matching.
-    /// Filters out very short words (likely stop words) and punctuation.
-    /// </summary>
-    private static IReadOnlyList<string> ExtractQueryWords(string queryText)
-    {
-        if (string.IsNullOrWhiteSpace(queryText))
-        {
-            return Array.Empty<string>();
-        }
-
-        // Split on whitespace and punctuation, keep words with 3+ characters
-        // to skip common stop words like "a", "an", "is", "it", "to", etc.
-        return queryText
-            .Split(new[] { ' ', '\t', '\n', '\r', ',', '.', '!', '?', ';', ':', '"', '\'', '(', ')', '[', ']', '{', '}' },
-                StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-            .Where(w => w.Length >= 3)
-            .Distinct(StringComparer.OrdinalIgnoreCase)
-            .ToList();
-    }
-
-    /// <summary>
-    /// Collapses consecutive whitespace characters into single spaces
-    /// and trims the result.
-    /// </summary>
-    private static string NormalizeWhitespace(string text)
-    {
-        if (string.IsNullOrEmpty(text))
-        {
-            return string.Empty;
-        }
-
-        var result = new System.Text.StringBuilder(text.Length);
-        bool previousWasWhitespace = false;
-
-        foreach (char c in text)
-        {
-            if (char.IsWhiteSpace(c))
-            {
-                if (!previousWasWhitespace)
-                {
-                    result.Append(' ');
-                    previousWasWhitespace = true;
-                }
-            }
-            else
-            {
-                result.Append(c);
-                previousWasWhitespace = false;
-            }
-        }
-
-        return result.ToString().Trim();
-    }
-
-    /// <summary>
-    /// Truncates a string for safe inclusion in log messages.
-    /// </summary>
-    private static string TruncateForLog(string text, int maxLength = 80)
-    {
-        if (string.IsNullOrEmpty(text))
-        {
-            return string.Empty;
-        }
-
-        return text.Length <= maxLength
-            ? text
-            : text[..maxLength] + "...";
-    }
+        Id = stored.Id,
+        QueryText = stored.Query,
+        ResultCount = stored.ResultCount,
+        SearchedAt = stored.SearchedAt,
+        IsSaved = stored.IsSaved,
+        SearchType = stored.SearchType,
+        CollectionId = long.TryParse(stored.CollectionFilter, NumberStyles.None, CultureInfo.InvariantCulture, out var id)
+            ? id
+            : null,
+        FileType = stored.FileTypeFilter,
+        MinScore = stored.MinScore,
+        MaxResults = stored.MaxResults,
+        DateAfter = stored.DateAfter,
+        DateBefore = stored.DateBefore,
+        SortOrder = stored.SortOrder
+    };
 }

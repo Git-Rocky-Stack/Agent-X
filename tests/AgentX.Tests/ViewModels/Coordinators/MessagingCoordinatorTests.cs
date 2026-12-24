@@ -48,7 +48,10 @@ public class MessagingCoordinatorTests
             _conversationService.Object,
             _aiService.Object,
             _feedbackService.Object,
-            _multiAgentOrchestrator.Object);
+            ReswLocalization.For(),
+            _multiAgentOrchestrator.Object,
+            Mock.Of<IWebSearchService>(),
+            Mock.Of<ISettingsService>());
     }
 
     // -- StopGenerationAsync ----------------------------------------
@@ -204,7 +207,7 @@ public class MessagingCoordinatorTests
     public async Task SendMessageAsync_WhenTheBuiltInModelFails_AdvisesOnTheBuiltInModelNotOllama()
     {
         _provider.SetupGet(p => p.ProviderId).Returns("local");
-        _provider.SetupGet(p => p.DisplayName).Returns("Built-in LLM");
+        _provider.SetupGet(p => p.DisplayName).Returns("Built-in model");
         _chatService
             .Setup(s => s.SendMessageAsync(1, "fail", It.IsAny<CancellationToken>()))
             .Throws(new Exception("AI error"));
@@ -239,7 +242,7 @@ public class MessagingCoordinatorTests
     public async Task SendMessageAsync_WhenTheReplyFails_ExplainsInTheUsersLanguage()
     {
         _provider.SetupGet(p => p.ProviderId).Returns("local");
-        _provider.SetupGet(p => p.DisplayName).Returns("Built-in LLM");
+        _provider.SetupGet(p => p.DisplayName).Returns("Built-in model");
         _chatService
             .Setup(s => s.SendMessageAsync(1, "fail", It.IsAny<CancellationToken>()))
             .Throws(new Exception("AI error"));
@@ -313,7 +316,8 @@ public class MessagingCoordinatorTests
 
         result.HadError.Should().BeTrue();
         result.ResponseContent.Should().Be(
-            "Beim Erstellen einer neuen Antwort ist ein Fehler aufgetreten. Die vorherige Antwort wurde beibehalten.");
+            "Es wurde keine neue Antwort geschrieben; die vorherige bleibt erhalten. " +
+            "Versuchen Sie es erneut; der Grund steht im Protokoll.");
     }
 
     private MessagingCoordinator CreateLocalizedCoordinator(string locale) =>
@@ -322,8 +326,10 @@ public class MessagingCoordinatorTests
             _conversationService.Object,
             _aiService.Object,
             _feedbackService.Object,
+            ReswLocalization.For(locale),
             _multiAgentOrchestrator.Object,
-            localization: ReswLocalization.For(locale));
+            Mock.Of<IWebSearchService>(),
+            Mock.Of<ISettingsService>());
 
     // -- Events -----------------------------------------------------
 
@@ -388,18 +394,11 @@ public class MessagingCoordinatorTests
                 It.IsAny<string?>()))
             .Returns(Task.CompletedTask);
         _multiAgentOrchestrator
-            .Setup(service => service.RunAsync(
-                "Plan launch",
-                It.Is<IReadOnlyList<AgentRole>>(agents => agents.Count >= 3),
-                OrchestratorStrategy.Parallel,
-                It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new OrchestrationResult
-            {
-                Task = "Plan launch",
-                Strategy = OrchestratorStrategy.Parallel,
-                FinalAnswer = "# Multi-Agent Synthesis\n\n## Consensus\nShip in phases.",
-                IsSuccess = true
-            });
+            .Setup(service => service.RunAsync("Plan launch", OrchestratorStrategy.Parallel, It.IsAny<CancellationToken>()))
+            .Returns(() => Passages(
+                new AgentPassage(AgentRole.Researcher, 1, "Three teams are ready."),
+                new AgentPassage(AgentRole.Critic, 1, null),
+                new AgentPassage(AgentRole.Synthesizer, 1, "Ship in phases.")));
 
         var result = await _coordinator.SendMessageAsync(
             "Plan launch",
@@ -410,10 +409,14 @@ public class MessagingCoordinatorTests
             ChatOrchestrationMode.MultiAgentParallel);
 
         result.ConversationId.Should().Be(5);
-        result.ResponseContent.Should().Contain("Multi-Agent Synthesis");
+        result.ResponseContent.Should().Be(
+            "### Facts\n\nThree teams are ready.\n\n" +
+            "### Objections\n\nThis part was not written. The log has the reason.\n\n" +
+            "### Closing answer\n\nShip in phases.");
         result.ContextInspection.Should().NotBeNull();
         result.ContextInspection!.LimitedVisibilityReason.Should().Be("multi_agent_orchestration");
-        tokens.Should().ContainSingle().Which.Should().Contain("Multi-Agent Synthesis");
+        tokens.Should().HaveCount(3, "each passage is shown once it is written");
+        string.Concat(tokens).Should().Be(result.ResponseContent);
         _chatService.Verify(service => service.SendMessageAsync(
             It.IsAny<long>(),
             It.IsAny<string>(),
@@ -429,7 +432,7 @@ public class MessagingCoordinatorTests
         _conversationService.Verify(service => service.AddMessageAsync(
             5,
             "assistant",
-            It.Is<string>(content => content.Contains("Multi-Agent Synthesis", StringComparison.Ordinal)),
+            result.ResponseContent,
             It.Is<int?>(tokenCount => tokenCount > 0),
             It.Is<double?>(duration => duration >= 0),
             It.IsAny<string?>(),
@@ -633,7 +636,7 @@ public class MessagingCoordinatorTests
         result.UserMessageId.Should().Be(10);
         result.UserMessageSortOrder.Should().Be(2);
         result.AssistantMessageId.Should().BeNull();
-        result.ResponseContent.Should().Be("[Generation stopped]");
+        result.ResponseContent.Should().BeEmpty();
     }
 
     [Fact]
@@ -725,8 +728,8 @@ public class MessagingCoordinatorTests
             .Callback(() => writes.Add("delete 11"))
             .Returns(Task.CompletedTask);
         _multiAgentOrchestrator
-            .Setup(s => s.RunAsync(It.IsAny<string>(), It.IsAny<IReadOnlyList<AgentRole>>(), OrchestratorStrategy.Parallel, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new OrchestrationResult { FinalAnswer = "Synthesis", IsSuccess = true });
+            .Setup(s => s.RunAsync(It.IsAny<string>(), OrchestratorStrategy.Parallel, It.IsAny<CancellationToken>()))
+            .Returns(() => Passages(new AgentPassage(AgentRole.Synthesizer, 1, "Ship in phases.")));
 
         var result = await _coordinator.RegenerateResponseAsync(42, 10, "Plan launch", null, ChatOrchestrationMode.MultiAgentParallel);
 
@@ -741,8 +744,8 @@ public class MessagingCoordinatorTests
             .Setup(s => s.GetMessagesAsync(42))
             .ReturnsAsync([NewMessage(10, "user", 0), NewMessage(11, "assistant", 1)]);
         _multiAgentOrchestrator
-            .Setup(s => s.RunAsync(It.IsAny<string>(), It.IsAny<IReadOnlyList<AgentRole>>(), It.IsAny<OrchestratorStrategy>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new OrchestrationResult { IsSuccess = false });
+            .Setup(s => s.RunAsync(It.IsAny<string>(), OrchestratorStrategy.Debate, It.IsAny<CancellationToken>()))
+            .Returns(() => Passages(new AgentPassage(AgentRole.Researcher, 1, null)));
 
         var result = await _coordinator.RegenerateResponseAsync(42, 10, "Plan launch", null, ChatOrchestrationMode.MultiAgentDebate);
 
@@ -774,10 +777,7 @@ public class MessagingCoordinatorTests
             "User: Compare plan A and plan B.\n\n" +
             "Assistant: A ships sooner; B costs less.\n\n" +
             "New message:\nWhat about the second option?");
-
-        // The orchestrator repeats its task in the answer; the answer names the message instead.
-        result.ResponseContent.Should().StartWith("# Multi-Agent Synthesis\n\nTask: What about the second option?\n\n")
-            .And.NotContain("Compare plan A");
+        result.ResponseContent.Should().NotContain("Compare plan A", "what the agents were given is not part of the answer");
         _conversationService.Verify(s => s.AddMessageAsync(
             5, "assistant", result.ResponseContent, It.IsAny<int?>(), It.IsAny<double?>(), It.IsAny<string?>(), It.IsAny<string?>()),
             Times.Once);
@@ -967,7 +967,7 @@ public class MessagingCoordinatorTests
     }
 
     [Theory]
-    [InlineData(false, true, "turned off in Settings")]
+    [InlineData(false, true, "Web search in chat is off in Settings")]
     [InlineData(true, false, "No web search provider")]
     public async Task SendMessageAsync_InResearchMode_WhenWebSearchCannotRun_AnswersLocallyAndSaysWhy(
         bool researchEnabled, bool configured, string reason)
@@ -1048,25 +1048,15 @@ public class MessagingCoordinatorTests
                 Results = [new WebSearchResult { Title = "Launch guide", Url = "https://example.org/launch", Snippet = "Ship in phases." }]
             });
         _multiAgentOrchestrator
-            .Setup(service => service.RunAsync(
-                It.IsAny<string>(),
-                It.IsAny<IReadOnlyList<AgentRole>>(),
-                OrchestratorStrategy.Parallel,
-                It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new OrchestrationResult
-            {
-                Task = "Plan launch",
-                Strategy = OrchestratorStrategy.Parallel,
-                FinalAnswer = "Ship in phases [1].",
-                IsSuccess = true
-            });
+            .Setup(service => service.RunAsync(It.IsAny<string>(), OrchestratorStrategy.Parallel, It.IsAny<CancellationToken>()))
+            .Returns(() => Passages(new AgentPassage(AgentRole.Synthesizer, 1, "Ship in phases [1].")));
 
         await coordinator.SendMessageAsync("Plan launch", 5, null, null, true, ChatOrchestrationMode.MultiAgentParallel);
 
         _conversationService.Verify(service => service.AddMessageAsync(
             5,
             "assistant",
-            "Ship in phases [1].",
+            "### Closing answer\n\nShip in phases [1].",
             It.IsAny<int?>(),
             It.IsAny<double?>(),
             "llama3.2:3b",
@@ -1075,32 +1065,79 @@ public class MessagingCoordinatorTests
     }
 
     [Fact]
-    public async Task SendMessageAsync_FailedOrchestration_SavesItsNoticeWithoutAModelOrSources()
+    public async Task SendMessageAsync_WhenNoAgentWrites_KeepsTheMessageAndSavesNoAnswer()
+    {
+        _multiAgentOrchestrator
+            .Setup(service => service.RunAsync(It.IsAny<string>(), OrchestratorStrategy.Parallel, It.IsAny<CancellationToken>()))
+            .Returns(() => Passages(
+                new AgentPassage(AgentRole.Researcher, 1, null), new AgentPassage(AgentRole.Critic, 1, null)));
+
+        var result = await _coordinator.SendMessageAsync(
+            "Plan launch", 5, null, null, false, ChatOrchestrationMode.MultiAgentParallel);
+
+        result.HadError.Should().BeTrue();
+        VerifySaved("user", "Plan launch", Times.Once());
+        VerifySaved("assistant", null, Times.Never());
+    }
+
+    [Fact]
+    public async Task SendMessageAsync_WhenADebateIsStopped_SavesWhatWasWritten()
     {
         _aiService.SetupGet(s => s.ActiveModelId).Returns("llama3.2:3b");
         _multiAgentOrchestrator
-            .Setup(service => service.RunAsync(
-                It.IsAny<string>(),
-                It.IsAny<IReadOnlyList<AgentRole>>(),
-                OrchestratorStrategy.Parallel,
-                It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new OrchestrationResult
-            {
-                Task = "Plan launch",
-                Strategy = OrchestratorStrategy.Parallel,
-                IsSuccess = false
-            });
+            .Setup(service => service.RunAsync(It.IsAny<string>(), OrchestratorStrategy.Debate, It.IsAny<CancellationToken>()))
+            .Returns(() => StoppedAfter(
+                new AgentPassage(AgentRole.Researcher, 1, "Spaces are the default."),
+                new AgentPassage(AgentRole.Critic, 1, "That proves nothing."),
+                new AgentPassage(AgentRole.Researcher, 2, "Granted.")));
 
-        await _coordinator.SendMessageAsync("Plan launch", 5, null, null, false, ChatOrchestrationMode.MultiAgentParallel);
+        var result = await _coordinator.SendMessageAsync(
+            "Tabs or spaces?", 5, null, null, false, ChatOrchestrationMode.MultiAgentDebate);
 
-        _conversationService.Verify(service => service.AddMessageAsync(
-            5, "assistant", It.IsAny<string>(), It.IsAny<int?>(), It.IsAny<double?>(), null, null), Times.Once);
+        result.WasCancelled.Should().BeTrue();
+        VerifySaved(
+            "assistant",
+            "## Round 1\n\n### Facts\n\nSpaces are the default.\n\n" +
+            "### Objections\n\nThat proves nothing.\n\n" +
+            "## Round 2\n\n### Facts\n\nGranted.",
+            Times.Once());
     }
+
+    [Fact]
+    public async Task RegenerateResponseAsync_WhenADebateIsStopped_KeepsTheAnswerItWasToReplace()
+    {
+        _conversationService
+            .Setup(s => s.GetMessagesAsync(42))
+            .ReturnsAsync([NewMessage(10, "user", 0), NewMessage(11, "assistant", 1)]);
+        _multiAgentOrchestrator
+            .Setup(service => service.RunAsync(It.IsAny<string>(), OrchestratorStrategy.Debate, It.IsAny<CancellationToken>()))
+            .Returns(() => StoppedAfter(new AgentPassage(AgentRole.Researcher, 1, "Spaces are the default.")));
+
+        var result = await _coordinator.RegenerateResponseAsync(
+            42, 10, "Tabs or spaces?", null, ChatOrchestrationMode.MultiAgentDebate);
+
+        result.WasCancelled.Should().BeTrue();
+        VerifySaved("assistant", null, Times.Never());
+        _conversationService.Verify(s => s.DeleteMessageAsync(It.IsAny<long>()), Times.Never);
+    }
+
+    /// <summary>How often a message of <paramref name="role"/> was saved; any text when null.</summary>
+    private void VerifySaved(string role, string? content, Times times) =>
+        _conversationService.Verify(
+            service => service.AddMessageAsync(
+                It.IsAny<long>(),
+                role,
+                It.Is<string>(text => content == null || text == content),
+                It.IsAny<int?>(),
+                It.IsAny<double?>(),
+                It.IsAny<string?>(),
+                It.IsAny<string?>()),
+            times);
 
     // --- Localized notices ---
 
     [Theory]
-    [InlineData(false, true, "Der Recherchemodus ist in den Einstellungen ausgeschaltet")]
+    [InlineData(false, true, "„Websuche im Chat“ ist in den Einstellungen ausgeschaltet")]
     [InlineData(true, false, "Es ist kein Websuchanbieter konfiguriert.")]
     public async Task SendMessageAsync_InResearchMode_WhenWebSearchCannotRun_SaysWhyInTheUsersLanguage(
         bool researchEnabled, bool configured, string reason)
@@ -1142,42 +1179,20 @@ public class MessagingCoordinatorTests
     }
 
     [Fact]
-    public async Task SendMessageAsync_WhenStopped_MarksTheAnswerInTheUsersLanguage()
-    {
-        var coordinator = CreateLocalizedCoordinator("es");
-        _chatService
-            .Setup(s => s.SendMessageAsync(1, "q", It.IsAny<CancellationToken>()))
-            .Throws(new OperationCanceledException());
-
-        var result = await coordinator.SendMessageAsync("q", 1, null, null, false);
-
-        result.WasCancelled.Should().BeTrue();
-        result.ResponseContent.Should().Be("[Generación detenida]");
-    }
-
-    [Fact]
-    public async Task SendMessageAsync_FailedOrchestration_ExplainsInTheUsersLanguage()
+    public async Task SendMessageAsync_InDebateMode_NamesThePartsInTheUsersLanguage()
     {
         var coordinator = CreateLocalizedCoordinator("fr");
         _multiAgentOrchestrator
-            .Setup(service => service.RunAsync(
-                It.IsAny<string>(),
-                It.IsAny<IReadOnlyList<AgentRole>>(),
-                OrchestratorStrategy.Parallel,
-                It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new OrchestrationResult
-            {
-                Task = "Plan launch",
-                Strategy = OrchestratorStrategy.Parallel,
-                IsSuccess = false,
-                Errors = ["Critic: timeout"]
-            });
+            .Setup(service => service.RunAsync(It.IsAny<string>(), OrchestratorStrategy.Debate, It.IsAny<CancellationToken>()))
+            .Returns(() => Passages(
+                new AgentPassage(AgentRole.Creative, 1, "Et si..."),
+                new AgentPassage(AgentRole.Synthesizer, 1, "Oui.")));
 
         var result = await coordinator.SendMessageAsync(
-            "Plan launch", 5, null, null, false, ChatOrchestrationMode.MultiAgentParallel);
+            "Plan launch", 5, null, null, false, ChatOrchestrationMode.MultiAgentDebate);
 
         result.ResponseContent.Should().Be(
-            "L'orchestration multi-agent n'a pas renvoyé de réponse exploitable.\n\n- Critic: timeout");
+            "## Tour 1\n\n### Id\u00e9es\n\nEt si...\n\n### R\u00e9ponse finale\n\nOui.");
     }
 
     private (MessagingCoordinator Coordinator, Mock<IWebSearchService> WebSearch, Mock<ISettingsService> Settings)
@@ -1201,10 +1216,10 @@ public class MessagingCoordinatorTests
             _conversationService.Object,
             _aiService.Object,
             _feedbackService.Object,
+            localization ?? ReswLocalization.For(),
             _multiAgentOrchestrator.Object,
             webSearch.Object,
-            settings.Object,
-            localization);
+            settings.Object);
         return (coordinator, webSearch, settings);
     }
 
@@ -1230,26 +1245,40 @@ public class MessagingCoordinatorTests
     };
 
     /// <summary>
-    /// A fake orchestrator for <paramref name="strategy"/>: it records the task text of every run
-    /// and answers the way the real one does, repeating the task at the top of the answer.
+    /// A fake orchestrator for <paramref name="strategy"/> that records the task of every run.
     /// </summary>
     private List<string> RecordOrchestratorTasks(OrchestratorStrategy strategy)
     {
         var tasks = new List<string>();
         _multiAgentOrchestrator
-            .Setup(s => s.RunAsync(It.IsAny<string>(), It.IsAny<IReadOnlyList<AgentRole>>(), strategy, It.IsAny<CancellationToken>()))
-            .Returns((string task, IReadOnlyList<AgentRole> _, OrchestratorStrategy _, CancellationToken _) =>
+            .Setup(s => s.RunAsync(It.IsAny<string>(), strategy, It.IsAny<CancellationToken>()))
+            .Returns((string task, OrchestratorStrategy _, CancellationToken _) =>
             {
                 tasks.Add(task);
-                return Task.FromResult(new OrchestrationResult
-                {
-                    Task = task,
-                    Strategy = strategy,
-                    FinalAnswer = $"# Multi-Agent Synthesis\n\nTask: {task}\n\n## Consensus\nShip in phases.",
-                    IsSuccess = true
-                });
+                return Passages(new AgentPassage(AgentRole.Synthesizer, 1, "Ship in phases."));
             });
         return tasks;
+    }
+
+    private static async IAsyncEnumerable<AgentPassage> Passages(params AgentPassage[] passages)
+    {
+        foreach (var passage in passages)
+        {
+            await Task.Yield();
+            yield return passage;
+        }
+    }
+
+    /// <summary>The user presses Stop once <paramref name="passages"/> are on screen.</summary>
+    private async IAsyncEnumerable<AgentPassage> StoppedAfter(params AgentPassage[] passages)
+    {
+        await foreach (var passage in Passages(passages))
+        {
+            yield return passage;
+        }
+
+        await _coordinator.StopGenerationAsync();
+        throw new OperationCanceledException();
     }
 
     private static async IAsyncEnumerable<string> GatedStream(

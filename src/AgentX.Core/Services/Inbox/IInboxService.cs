@@ -52,9 +52,12 @@ public interface IInboxService
 
     /// <summary>
     /// Returns the count of items currently in "pending" status.
-    /// Used to drive inbox badge counters in the UI without loading entities.
+    /// Counts in the database, without loading the items.
     /// </summary>
     Task<int> GetPendingCountAsync();
+
+    /// <summary>How many items there are in each status. A status without items is left out.</summary>
+    Task<IReadOnlyDictionary<string, int>> GetStatusCountsAsync();
 
     // -- Single-item triage ---------------------------------------------------
 
@@ -80,10 +83,13 @@ public interface IInboxService
 
     /// <summary>
     /// Accepts every item currently in "pending" status, each exactly as
-    /// <see cref="AcceptItemAsync"/> does, using the item's own suggested collection.
-    /// Items that fail stay pending and are reported in the result.
+    /// <see cref="AcceptItemAsync"/> does. Items that fail stay pending and are reported in the
+    /// result.
     /// </summary>
-    Task<InboxBatchAcceptResult> AcceptAllPendingAsync();
+    /// <param name="collectionId">
+    /// If provided, every item goes into this collection, otherwise into its own suggested one.
+    /// </param>
+    Task<InboxBatchAcceptResult> AcceptAllPendingAsync(long? collectionId = null);
 
     /// <summary>
     /// Rejects a single pending item, setting its status to "rejected" and
@@ -101,27 +107,6 @@ public interface IInboxService
     /// <param name="itemId">Primary key of the inbox item to defer.</param>
     Task DeferItemAsync(long itemId);
 
-    // -- Batch triage ---------------------------------------------------------
-
-    /// <summary>
-    /// Accepts a set of items by their primary keys, each exactly as
-    /// <see cref="AcceptItemAsync"/> does. Unknown IDs are skipped; items that fail keep
-    /// their previous status and are reported in the result.
-    /// </summary>
-    /// <param name="itemIds">IDs of the items to accept.</param>
-    /// <param name="collectionId">
-    /// Optional collection override applied to every item in the batch.
-    /// When null each item retains its own <c>SuggestedCollectionId</c>.
-    /// </param>
-    Task<InboxBatchAcceptResult> AcceptSelectedAsync(IEnumerable<long> itemIds, long? collectionId = null);
-
-    /// <summary>
-    /// Rejects a set of items by their primary keys. Items not found or already
-    /// processed are silently skipped.
-    /// </summary>
-    /// <param name="itemIds">IDs of the items to reject.</param>
-    Task RejectSelectedAsync(IEnumerable<long> itemIds);
-
     // -- AI preview generation ------------------------------------------------
 
     /// <summary>
@@ -131,7 +116,8 @@ public interface IInboxService
     /// </summary>
     /// <param name="itemId">Primary key of the inbox item to preview.</param>
     /// <param name="ct">Cancellation token.</param>
-    Task GeneratePreviewAsync(long itemId, CancellationToken ct = default);
+    /// <returns>False when the file holds no readable text, so there was nothing to preview.</returns>
+    Task<bool> GeneratePreviewAsync(long itemId, CancellationToken ct = default);
 
     /// <summary>
     /// Runs <see cref="GeneratePreviewAsync"/> for every pending item that does not yet
@@ -139,7 +125,11 @@ public interface IInboxService
     /// provider. The operation is cancellable; already-completed items are unaffected.
     /// </summary>
     /// <param name="ct">Cancellation token.</param>
-    Task GenerateAllPreviewsAsync(CancellationToken ct = default);
+    /// <returns>How many items got a preview and how many did not. One bad file does not stop the rest.</returns>
+    Task<InboxPreviewRun> GenerateAllPreviewsAsync(CancellationToken ct = default);
+
+    /// <summary>The number of pending items that have no preview yet.</summary>
+    Task<int> GetWithoutPreviewCountAsync();
 
     // -- Maintenance ----------------------------------------------------------
 
@@ -244,4 +234,11 @@ public interface IInboxService
         string sourcePluginId,
         string externalId,
         Func<ExternalItemContent, ExternalItemContent> markRemoved);
+}
+
+/// <summary>What a preview run did: items that got a preview, and items that did not.</summary>
+public readonly record struct InboxPreviewRun(int Generated, int NotGenerated)
+{
+    /// <summary>Every pending item had a preview already, or none was waiting.</summary>
+    public bool HadNothingToDo => Generated == 0 && NotGenerated == 0;
 }

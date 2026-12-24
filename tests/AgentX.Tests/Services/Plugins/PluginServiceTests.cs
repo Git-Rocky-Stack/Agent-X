@@ -6,6 +6,7 @@ using System.Xml.Linq;
 using AgentX.Core.Constants;
 using AgentX.Core.Data;
 using AgentX.Core.Data.Entities;
+using AgentX.Core.Helpers;
 using AgentX.Core.Services.Inbox;
 using AgentX.Core.Services.OAuth;
 using AgentX.Core.Services.Plugins;
@@ -41,9 +42,7 @@ namespace AgentX.Tests.Services.Plugins;
 /// </summary>
 public sealed class PluginServiceTests
 {
-    // ---------------------------------------------------------------------
-    // Harness
-    // ---------------------------------------------------------------------
+    // -- Harness --
 
     private sealed class PluginHarness : IDisposable
     {
@@ -55,10 +54,11 @@ public sealed class PluginServiceTests
         public ServiceProvider RootProvider { get; }
         public PluginService Service { get; }
 
-        /// <summary>%LocalAppData%\AgentX\Plugins - computed exactly as the service does.</summary>
-        public string PluginBaseDir { get; } = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "AgentX", "Plugins");
+        /// <summary>The app data folder the service works in.</summary>
+        private readonly string _appData = Path.Combine(Path.GetTempPath(), "agentx-plugins-" + Guid.NewGuid().ToString("N"));
+
+        /// <summary>Where the service installs plugins.</summary>
+        public string PluginBaseDir => Path.Combine(_appData, "Plugins");
 
         private readonly List<string> _cleanupDirs = new();
         private readonly List<string> _cleanupFiles = new();
@@ -76,8 +76,9 @@ public sealed class PluginServiceTests
             // Silent Serilog logger: no sinks configured, so log calls are no-ops.
             ILogger logger = new LoggerConfiguration().CreateLogger();
             Service = hostVersion is null
-                ? new PluginService(Db, RootProvider, Validator, logger)
-                : new PluginService(Db, RootProvider, Validator, logger, hostVersion);
+                ? new PluginService(Db, RootProvider, Validator, new TestAppPaths(_appData), logger)
+                : new PluginService(Db, RootProvider, Validator, new TestAppPaths(_appData), logger, hostVersion);
+            _cleanupDirs.Add(_appData);
         }
 
         /// <summary>Seeds an installed, enabled or disabled plugin whose folder holds a real, loadable DLL.</summary>
@@ -112,13 +113,8 @@ public sealed class PluginServiceTests
         /// <summary>A unique, reverse-DNS-valid (so the manifest validator accepts it) plugin id.</summary>
         public static string NewPluginId() => "test.cov." + Guid.NewGuid().ToString("N");
 
-        /// <summary>The install path the service will derive for <paramref name="pluginId"/>, registered for cleanup.</summary>
-        public string InstallDirFor(string pluginId)
-        {
-            var dir = Path.Combine(PluginBaseDir, pluginId);
-            _cleanupDirs.Add(dir);
-            return dir;
-        }
+        /// <summary>The install path the service will derive for <paramref name="pluginId"/>.</summary>
+        public string InstallDirFor(string pluginId) => Path.Combine(PluginBaseDir, pluginId);
 
         /// <summary>A fresh temp directory outside the plugin base, registered for cleanup.</summary>
         public string NewExternalDir()
@@ -248,9 +244,7 @@ public sealed class PluginServiceTests
         }
     }
 
-    // ---------------------------------------------------------------------
-    // Helpers
-    // ---------------------------------------------------------------------
+    // -- Helpers --
 
     /// <summary>A reference type satisfying <c>where T : class, IPlugin</c> that no test plugin implements.</summary>
     private interface ITestMarkerPlugin : IPlugin { }
@@ -273,16 +267,14 @@ public sealed class PluginServiceTests
     private static string ManifestJson(string id, string entryAssembly = "plugin.dll")
         => JsonSerializer.Serialize(ValidManifest(id, entryAssembly));
 
-    // ---------------------------------------------------------------------
-    // Constructor guards
-    // ---------------------------------------------------------------------
+    // -- Constructor guards --
 
     [Fact]
     public void Constructor_NullDbContext_ThrowsArgumentNullException()
     {
         using var f = new TestDbContextFactory();
         var sp = new ServiceCollection().BuildServiceProvider();
-        var act = () => new PluginService(null!, sp, new PluginManifestValidator(), new LoggerConfiguration().CreateLogger());
+        var act = () => new PluginService(null!, sp, new PluginManifestValidator(), Mock.Of<IAppPathService>(), new LoggerConfiguration().CreateLogger());
         act.Should().Throw<ArgumentNullException>().WithParameterName("dbContext");
     }
 
@@ -291,7 +283,7 @@ public sealed class PluginServiceTests
     {
         using var f = new TestDbContextFactory();
         var db = f.CreateContext();
-        var act = () => new PluginService(db, null!, new PluginManifestValidator(), new LoggerConfiguration().CreateLogger());
+        var act = () => new PluginService(db, null!, new PluginManifestValidator(), Mock.Of<IAppPathService>(), new LoggerConfiguration().CreateLogger());
         act.Should().Throw<ArgumentNullException>().WithParameterName("rootServiceProvider");
     }
 
@@ -301,7 +293,7 @@ public sealed class PluginServiceTests
         using var f = new TestDbContextFactory();
         var db = f.CreateContext();
         var sp = new ServiceCollection().BuildServiceProvider();
-        var act = () => new PluginService(db, sp, null!, new LoggerConfiguration().CreateLogger());
+        var act = () => new PluginService(db, sp, null!, Mock.Of<IAppPathService>(), new LoggerConfiguration().CreateLogger());
         act.Should().Throw<ArgumentNullException>().WithParameterName("manifestValidator");
     }
 
@@ -311,13 +303,11 @@ public sealed class PluginServiceTests
         using var f = new TestDbContextFactory();
         var db = f.CreateContext();
         var sp = new ServiceCollection().BuildServiceProvider();
-        var act = () => new PluginService(db, sp, new PluginManifestValidator(), null!);
+        var act = () => new PluginService(db, sp, new PluginManifestValidator(), Mock.Of<IAppPathService>(), null!);
         act.Should().Throw<ArgumentNullException>().WithParameterName("logger");
     }
 
-    // ---------------------------------------------------------------------
-    // GetInstalledPluginsAsync
-    // ---------------------------------------------------------------------
+    // -- GetInstalledPluginsAsync --
 
     [Fact]
     public async Task GetInstalledPluginsAsync_NoPlugins_ReturnsEmpty()
@@ -359,9 +349,7 @@ public sealed class PluginServiceTests
         };
     }
 
-    // ---------------------------------------------------------------------
-    // InstallPluginAsync - validation and guard branches
-    // ---------------------------------------------------------------------
+    // -- InstallPluginAsync: validation and guard branches --
 
     [Theory]
     [InlineData(null)]
@@ -388,6 +376,24 @@ public sealed class PluginServiceTests
     }
 
     [Fact]
+    public async Task InstallPluginAsync_AFileThatIsNoPackage_SaysSo()
+    {
+        using var h = new PluginHarness();
+        var path = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid():N}.agentx-plugin");
+        await File.WriteAllTextAsync(path, "not a zip archive");
+        try
+        {
+            var act = () => h.Service.InstallPluginAsync(path);
+
+            await act.Should().ThrowAsync<PluginException>().Where(ex => ex.Problem == PluginProblem.InvalidPackage);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    [Fact]
     public async Task InstallPluginAsync_PackageWithoutManifest_Throws()
     {
         using var h = new PluginHarness();
@@ -396,7 +402,8 @@ public sealed class PluginServiceTests
 
         var act = () => h.Service.InstallPluginAsync(pkg);
 
-        await act.Should().ThrowAsync<InvalidOperationException>().WithMessage("*manifest.json*");
+        await act.Should().ThrowAsync<PluginException>().WithMessage("*manifest.json*")
+            .Where(ex => ex.Problem == PluginProblem.InvalidPackage);
     }
 
     [Fact]
@@ -419,7 +426,8 @@ public sealed class PluginServiceTests
 
         var act = () => h.Service.InstallPluginAsync(pkg);
 
-        await act.Should().ThrowAsync<InvalidOperationException>().WithMessage("*manifest is invalid*");
+        await act.Should().ThrowAsync<PluginException>().WithMessage("*manifest is invalid*")
+            .Where(ex => ex.Problem == PluginProblem.InvalidPackage);
     }
 
     [Fact]
@@ -446,7 +454,8 @@ public sealed class PluginServiceTests
 
         var act = () => h.Service.InstallPluginAsync(pkg);
 
-        await act.Should().ThrowAsync<InvalidOperationException>().WithMessage("*already installed*");
+        await act.Should().ThrowAsync<PluginException>().WithMessage("*already installed*")
+            .Where(ex => ex.Problem == PluginProblem.AlreadyInstalled && ex.Subject == "Existing");
     }
 
     [Fact]
@@ -454,7 +463,6 @@ public sealed class PluginServiceTests
     {
         using var h = new PluginHarness();
         var id = PluginHarness.NewPluginId();
-        h.InstallDirFor(id); // register the rollback dir for cleanup
         var pkg = h.CreatePackage(ValidManifest(id),
             files: new[] { ("../escaped.txt", Encoding.UTF8.GetBytes("escape")) });
 
@@ -463,9 +471,7 @@ public sealed class PluginServiceTests
         await act.Should().ThrowAsync<InvalidOperationException>().WithMessage("*Failed to extract*");
     }
 
-    // ---------------------------------------------------------------------
-    // InstallPluginAsync - happy path and README handling
-    // ---------------------------------------------------------------------
+    // -- InstallPluginAsync: happy path and README handling --
 
     [Fact]
     public async Task InstallPluginAsync_Valid_CreatesDisabledRecordWithReadmeFile()
@@ -498,7 +504,6 @@ public sealed class PluginServiceTests
     {
         using var h = new PluginHarness();
         var id = PluginHarness.NewPluginId();
-        h.InstallDirFor(id);
         var oversized = new byte[AppConstants.MaxPluginReadmeBytes + 1];
         Array.Fill(oversized, (byte)'a');
         var pkg = h.CreatePackage(ValidManifest(id),
@@ -514,7 +519,6 @@ public sealed class PluginServiceTests
     {
         using var h = new PluginHarness();
         var id = PluginHarness.NewPluginId();
-        h.InstallDirFor(id);
         var pkg = h.CreatePackage(ValidManifest(id, readme: "inline documentation"));
 
         var entity = await h.Service.InstallPluginAsync(pkg);
@@ -527,7 +531,6 @@ public sealed class PluginServiceTests
     {
         using var h = new PluginHarness();
         var id = PluginHarness.NewPluginId();
-        h.InstallDirFor(id);
         var bigReadme = new string('a', AppConstants.MaxPluginReadmeBytes + 1);
         var pkg = h.CreatePackage(ValidManifest(id, readme: bigReadme));
 
@@ -541,7 +544,6 @@ public sealed class PluginServiceTests
     {
         using var h = new PluginHarness();
         var id = PluginHarness.NewPluginId();
-        h.InstallDirFor(id);
         var pkg = h.CreatePackage(ValidManifest(id));
 
         var entity = await h.Service.InstallPluginAsync(pkg);
@@ -549,9 +551,7 @@ public sealed class PluginServiceTests
         entity.ReadmeContent.Should().BeNull();
     }
 
-    // ---------------------------------------------------------------------
-    // UninstallPluginAsync
-    // ---------------------------------------------------------------------
+    // -- UninstallPluginAsync --
 
     [Fact]
     public async Task UninstallPluginAsync_NotFound_DoesNotThrow()
@@ -584,7 +584,7 @@ public sealed class PluginServiceTests
     {
         using var h = new PluginHarness();
         var id = PluginHarness.NewPluginId();
-        var externalDir = h.NewExternalDir(); // outside %LocalAppData%\AgentX\Plugins
+        var externalDir = h.NewExternalDir(); // outside the plugin folder
         File.WriteAllText(Path.Combine(externalDir, "keep.txt"), "do not delete");
         var entityId = h.SeedInstalled(id, externalDir, createDir: false);
 
@@ -595,6 +595,23 @@ public sealed class PluginServiceTests
         File.Exists(Path.Combine(externalDir, "keep.txt")).Should().BeTrue();
         using var verify = h.Fresh();
         verify.Plugins.Any(p => p.Id == entityId).Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task A_plugin_stored_outside_the_plugin_folder_is_never_loaded()
+    {
+        using var h = new PluginHarness();
+        var id = PluginHarness.NewPluginId();
+        var externalDir = h.NewExternalDir();
+        File.WriteAllBytes(Path.Combine(externalDir, "plugin.dll"), TestPluginAssemblies.Good);
+        File.WriteAllText(Path.Combine(externalDir, "manifest.json"), ManifestJson(id));
+        var entityId = h.SeedInstalled(id, externalDir, createDir: false);
+
+        var enable = () => h.Service.EnablePluginAsync(entityId);
+
+        await enable.Should().ThrowAsync<InvalidOperationException>().WithMessage("*outside the plugin directory*");
+        using var verify = h.Fresh();
+        verify.Plugins.Single(p => p.Id == entityId).IsEnabled.Should().BeFalse();
     }
 
     [Fact]
@@ -610,9 +627,7 @@ public sealed class PluginServiceTests
         verify.Plugins.Any(p => p.Id == entityId).Should().BeFalse();
     }
 
-    // ---------------------------------------------------------------------
-    // EnablePluginAsync - guard / load-failure branches
-    // ---------------------------------------------------------------------
+    // -- EnablePluginAsync: guard / load-failure branches --
 
     [Fact]
     public async Task EnablePluginAsync_NotFound_Throws()
@@ -759,9 +774,7 @@ public sealed class PluginServiceTests
         await act.Should().ThrowAsync<InvalidOperationException>().WithMessage("*ActivateAsync*");
     }
 
-    // ---------------------------------------------------------------------
-    // DisablePluginAsync
-    // ---------------------------------------------------------------------
+    // -- DisablePluginAsync --
 
     [Fact]
     public async Task DisablePluginAsync_NotFound_DoesNotThrow()
@@ -787,9 +800,7 @@ public sealed class PluginServiceTests
         verify.Plugins.Single(p => p.Id == entityId).IsEnabled.Should().BeFalse();
     }
 
-    // ---------------------------------------------------------------------
-    // Active-plugin queries with nothing loaded
-    // ---------------------------------------------------------------------
+    // -- Active-plugin queries with nothing loaded --
 
     [Fact]
     public async Task GetActivePluginsAsync_NoneLoaded_ReturnsEmpty()
@@ -824,16 +835,13 @@ public sealed class PluginServiceTests
         instance.Should().BeNull();
     }
 
-    // ---------------------------------------------------------------------
-    // Full lifecycle against real, loadable plugin assemblies
-    // ---------------------------------------------------------------------
+    // -- Full lifecycle against real, loadable plugin assemblies --
 
     [Fact]
     public async Task Lifecycle_InstallEnableQueryDisable_GoodPlugin()
     {
         using var h = new PluginHarness(registerInbox: true); // exercises the IInboxService-present branch
         var id = PluginHarness.NewPluginId();
-        h.InstallDirFor(id);
         var pkg = h.CreatePackage(ValidManifest(id),
             files: new[]
             {
@@ -873,7 +881,6 @@ public sealed class PluginServiceTests
     {
         using var h = new PluginHarness(); // IInboxService absent -> exercises the optional-service branch
         var id = PluginHarness.NewPluginId();
-        h.InstallDirFor(id);
         var pkg = h.CreatePackage(ValidManifest(id),
             files: new[] { ("plugin.dll", TestPluginAssemblies.Good) });
 
@@ -893,7 +900,6 @@ public sealed class PluginServiceTests
     {
         using var h = new PluginHarness();
         var id = PluginHarness.NewPluginId();
-        h.InstallDirFor(id);
         var pkg = h.CreatePackage(ValidManifest(id),
             files: new[] { ("plugin.dll", TestPluginAssemblies.DeactivateThrows) });
 
@@ -910,16 +916,13 @@ public sealed class PluginServiceTests
         verify.Plugins.Single(p => p.Id == installed.Id).IsEnabled.Should().BeFalse();
     }
 
-    // ---------------------------------------------------------------------
-    // Private dependencies and host type identity (PL5)
-    // ---------------------------------------------------------------------
+    // -- Private dependencies and host type identity --
 
     [Fact]
     public async Task EnablePluginAsync_PluginWithPrivateDependency_LoadsTheDependencyFromItsFolder()
     {
         using var h = new PluginHarness();
         var id = PluginHarness.NewPluginId();
-        h.InstallDirFor(id);
         var pkg = h.CreatePackage(ValidManifest(id), files: new[]
         {
             ("plugin.dll", TestPluginAssemblies.UsesPrivateDependency),
@@ -941,7 +944,6 @@ public sealed class PluginServiceTests
     {
         using var h = new PluginHarness();
         var id = PluginHarness.NewPluginId();
-        h.InstallDirFor(id);
         var hostCore = File.ReadAllBytes(typeof(IPlugin).Assembly.Location);
         var pkg = h.CreatePackage(ValidManifest(id), files: new[]
         {
@@ -956,9 +958,7 @@ public sealed class PluginServiceTests
         instance.Should().NotBeNull("the plugin's IPlugin must be the host's IPlugin, not a second copy");
     }
 
-    // ---------------------------------------------------------------------
-    // Manifest contract: minAppVersion and dependencies (CE15)
-    // ---------------------------------------------------------------------
+    // -- Manifest contract: minAppVersion and dependencies --
 
     [Theory]
     [InlineData("2.2.0", true, "2.2.0")]
@@ -996,7 +996,6 @@ public sealed class PluginServiceTests
     {
         using var h = new PluginHarness(hostVersion: "2.2.0");
         var id = PluginHarness.NewPluginId();
-        h.InstallDirFor(id);
         var manifest = ValidManifest(id);
         manifest.MinAppVersion = "latest";
         var pkg = h.CreatePackage(manifest, files: new[] { ("plugin.dll", TestPluginAssemblies.Good) });
@@ -1011,7 +1010,6 @@ public sealed class PluginServiceTests
     {
         using var h = new PluginHarness(hostVersion: "2.2.0");
         var id = PluginHarness.NewPluginId();
-        h.InstallDirFor(id);
         var manifest = ValidManifest(id);
         manifest.MinAppVersion = "2.2.0";
         var pkg = h.CreatePackage(manifest, files: new[] { ("plugin.dll", TestPluginAssemblies.Good) });
@@ -1030,7 +1028,8 @@ public sealed class PluginServiceTests
 
         var act = () => h.Service.EnablePluginAsync(entityId);
 
-        await act.Should().ThrowAsync<InvalidOperationException>().WithMessage("*requires Agent-X 9.1.0*");
+        await act.Should().ThrowAsync<PluginException>().WithMessage("*requires Agent-X 9.1.0*")
+            .Where(ex => ex.Problem == PluginProblem.NeedsNewerApp && ex.Subject == "9.1.0");
         (await h.Service.GetActivePluginsAsync()).Should().BeEmpty();
     }
 
@@ -1039,7 +1038,6 @@ public sealed class PluginServiceTests
     {
         using var h = new PluginHarness();
         var id = PluginHarness.NewPluginId();
-        h.InstallDirFor(id);
         var manifest = ValidManifest(id);
         manifest.Dependencies = new List<string> { "com.vendor.missing-base" };
         var pkg = h.CreatePackage(manifest, files: new[] { ("plugin.dll", TestPluginAssemblies.Good) });
@@ -1112,9 +1110,7 @@ public sealed class PluginServiceTests
         verify.Plugins.Single(p => p.Id == entityId).IsEnabled.Should().BeFalse();
     }
 
-    // ---------------------------------------------------------------------
-    // Unload and uninstall (CE16)
-    // ---------------------------------------------------------------------
+    // -- Unload and uninstall --
 
     [Fact]
     public async Task EnablePluginAsync_TypeDiscoveryFails_UnloadsTheLoadContext()
@@ -1175,9 +1171,7 @@ public sealed class PluginServiceTests
         return !AssemblyLoadContext.All.Any(c => c.Name == contextName);
     }
 
-    // ---------------------------------------------------------------------
-    // Startup activation, shutdown, and the document-processor seam (PL6)
-    // ---------------------------------------------------------------------
+    // -- Startup activation, shutdown, and the document-processor seam --
 
     [Fact]
     public async Task ActivateEnabledPluginsAsync_ActivatesEnabledPlugins_AndLeavesDisabledOnesAlone()
@@ -1290,15 +1284,13 @@ public sealed class PluginServiceTests
         processor.SupportedExtensions.Should().BeEmpty();
     }
 
-    // ---------------------------------------------------------------------
-    // The shipped sample plugin (PL20)
-    // ---------------------------------------------------------------------
+    // -- The shipped sample plugin --
 
     [Fact]
     public async Task SamplePlugin_BuildsAgainstTheHost_AndServesTextFilesAsADocumentProcessor()
     {
         using var h = new PluginHarness();
-        var sampleDir = Path.Combine(ResolveRepositoryRoot(), "plugins", "sample-plugin");
+        var sampleDir = Path.Combine(RepositoryFiles.Root, "plugins", "sample-plugin");
         var dll = TestPluginAssemblies.CompileSamplePlugin(sampleDir);
 
         // The shipped manifest, with a unique ID so parallel runs never share an install folder.
@@ -1306,7 +1298,6 @@ public sealed class PluginServiceTests
             await File.ReadAllTextAsync(Path.Combine(sampleDir, "manifest.json")))!;
         var id = PluginHarness.NewPluginId();
         manifest.Id = id;
-        h.InstallDirFor(id);
         var pkg = h.CreatePackage(manifest, files: new[] { (manifest.EntryAssembly, dll) });
 
         var installed = await h.Service.InstallPluginAsync(pkg);
@@ -1326,7 +1317,7 @@ public sealed class PluginServiceTests
     [Fact]
     public void SamplePluginProject_ShipsItsManifest_AndNoHostAssemblies()
     {
-        var project = XDocument.Load(Path.Combine(ResolveRepositoryRoot(), "plugins", "sample-plugin", "SamplePlugin.csproj"));
+        var project = XDocument.Load(Path.Combine(RepositoryFiles.Root, "plugins", "sample-plugin", "SamplePlugin.csproj"));
 
         var core = project.Descendants("ProjectReference")
             .Single(r => ((string?)r.Attribute("Include"))!.EndsWith("AgentX.Core.csproj", StringComparison.Ordinal));
@@ -1340,28 +1331,9 @@ public sealed class PluginServiceTests
             .Should().Contain(n => (string?)n.Attribute("Update") == "manifest.json"
                                    && (string?)n.Attribute("CopyToOutputDirectory") == "PreserveNewest");
     }
-
-    private static string ResolveRepositoryRoot()
-    {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        while (directory is not null)
-        {
-            if (Directory.Exists(Path.Combine(directory.FullName, "plugins", "sample-plugin")) &&
-                Directory.Exists(Path.Combine(directory.FullName, "src", "AgentX.Core")))
-            {
-                return directory.FullName;
-            }
-
-            directory = directory.Parent;
-        }
-
-        throw new DirectoryNotFoundException("Could not locate the repository root from the test output directory.");
-    }
 }
 
-// ---------------------------------------------------------------------------
-// Roslyn-compiled plugin fixtures
-// ---------------------------------------------------------------------------
+// -- Roslyn-compiled plugin fixtures --
 
 /// <summary>
 /// Compiles minimal plugin assemblies in-process and caches the emitted bytes per variant, so the

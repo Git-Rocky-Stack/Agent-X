@@ -56,4 +56,42 @@ public sealed class WindowPlacementTests
 
         bounds.Should().Be(new PixelRect(10, 20, 1, 1));
     }
+
+    [Fact]
+    public void TopCenterWithin_OpensBelowTheUpperEdgeOfItsOwnDisplay()
+    {
+        var workArea = new PixelRect(-1920, 48, 1920, 1032);
+
+        var bounds = WindowPlacement.TopCenterWithin(workArea, 600, 520, gap: 40);
+
+        bounds.Should().Be(new PixelRect(-1260, 88, 600, 520));
+    }
+
+    [Fact]
+    public void TopCenterWithin_GivesUpTheGapBeforeItLeavesTheWorkArea()
+    {
+        var bounds = WindowPlacement.TopCenterWithin(new PixelRect(0, 0, 1366, 540), 600, 520, gap: 40);
+
+        bounds.Should().Be(new PixelRect(383, 20, 600, 520));
+    }
+
+    [Theory]
+    [InlineData(1.0, 960, 600)]
+    [InlineData(1.5, 1440, 900)]
+    public void SmallestWithin_GrowsWithTheDisplayScale(double scale, int width, int height)
+    {
+        var smallest = WindowPlacement.SmallestWithin(
+            new PixelRect(0, 0, 2560, 1400), WindowPlacement.MinWidth, WindowPlacement.MinHeight, scale);
+
+        smallest.Should().Be((width, height));
+    }
+
+    [Fact]
+    public void SmallestWithin_IsNeverLargerThanTheDisplay()
+    {
+        var smallest = WindowPlacement.SmallestWithin(
+            new PixelRect(0, 0, 1366, 728), WindowPlacement.MinWidth, WindowPlacement.MinHeight, 1.5);
+
+        smallest.Should().Be((1366, 728), "a window that cannot be made to fit its display cannot be used on it");
+    }
 }

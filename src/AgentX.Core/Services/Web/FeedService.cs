@@ -101,33 +101,11 @@ public class FeedService : IFeedService
 
         if (string.IsNullOrWhiteSpace(xml))
         {
-            throw new InvalidOperationException($"Feed at '{feedUrl}' returned empty content.");
+            throw new WebImportException(WebImportProblem.UnexpectedFormat, $"Feed at '{feedUrl}' returned empty content.");
         }
 
         var doc = XDocument.Parse(xml);
         return ParseFeed(doc, feedUrl);
-    }
-
-    /// <inheritdoc />
-    public async Task<IReadOnlyList<FeedItem>> GetNewItemsAsync(string feedUrl, DateTime since, CancellationToken ct = default)
-    {
-        if (string.IsNullOrWhiteSpace(feedUrl))
-            throw new ArgumentException("Feed URL must not be empty.", nameof(feedUrl));
-
-        _log.Debug("Fetching new items from {FeedUrl} since {Since}", feedUrl, since);
-
-        var feedInfo = await ParseFeedAsync(feedUrl, ct);
-
-        var newItems = feedInfo.Items
-            .Where(item => item.PublishedDate.HasValue && item.PublishedDate.Value > since)
-            .ToList()
-            .AsReadOnly();
-
-        _log.Information(
-            "Found {NewCount} new items (out of {TotalCount}) from {FeedUrl} since {Since}",
-            newItems.Count, feedInfo.Items.Count, feedUrl, since);
-
-        return newItems;
     }
 
     // --- Internal Parsing Methods (testable without network) ---------------
@@ -144,7 +122,7 @@ public class FeedService : IFeedService
     {
         var root = doc.Root;
         if (root is null)
-            throw new InvalidOperationException("Feed XML has no root element.");
+            throw new WebImportException(WebImportProblem.UnexpectedFormat, "Feed XML has no root element.");
 
         var rootLocalName = root.Name.LocalName;
 
@@ -154,7 +132,7 @@ public class FeedService : IFeedService
             _log.Debug("Detected RSS 2.0 feed format");
             var channel = root.Element("channel");
             if (channel is null)
-                throw new InvalidOperationException("RSS feed is missing the <channel> element.");
+                throw new WebImportException(WebImportProblem.UnexpectedFormat, "RSS feed is missing the <channel> element.");
 
             return ParseRssChannel(channel, sourceUrl);
         }
@@ -173,7 +151,8 @@ public class FeedService : IFeedService
             return ParseAtomFeed(root, sourceUrl);
         }
 
-        throw new InvalidOperationException(
+        throw new WebImportException(
+            WebImportProblem.UnexpectedFormat,
             $"Unrecognized feed format. Root element: '{root.Name}'. " +
             "Expected <rss>, <RDF>, or <feed> (Atom).");
     }

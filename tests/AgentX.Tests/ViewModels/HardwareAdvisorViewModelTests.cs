@@ -1,7 +1,6 @@
 using AgentX.App.ViewModels;
 using AgentX.Core.AI;
 using AgentX.Core.AI.Models;
-using AgentX.Core.Services.Localization;
 using AgentX.Tests.Helpers;
 using FluentAssertions;
 using Moq;
@@ -10,194 +9,220 @@ using Xunit;
 namespace AgentX.Tests.ViewModels;
 
 /// <summary>
-/// The Hardware Advisor built its GPU and performance tier names, the fallbacks for values
-/// Windows did not report, the advisory, the model descriptions and its errors in English code,
-/// so the page stayed English in every language. They now come from the resources.
+/// What the Hardware Advisor page says about the computer, which models it offers and what an
+/// install does. Re-scan used to return the first reading again, and an install showed nothing
+/// until gigabytes had arrived.
 /// </summary>
 public sealed class HardwareAdvisorViewModelTests
 {
+    private const long Gigabyte = 1_073_741_824;
+
     private readonly Mock<IHardwareDetector> _detector = new();
     private readonly Mock<IModelManager> _modelManager = new();
+    private readonly Mock<IAiService> _aiService = new();
 
     public HardwareAdvisorViewModelTests()
     {
-        _modelManager.Setup(manager => manager.GetInstalledModelsAsync(It.IsAny<CancellationToken>()))
-            .ReturnsAsync(Array.Empty<AiModel>());
+        UseProvider("ollama");
+        HaveInstalled();
+        Detect(Laptop);
+    }
+
+    private static readonly HardwareCapability Laptop = new()
+    {
+        GpuName = "NVIDIA RTX PRO 2000",
+        GpuVramBytes = 8 * Gigabyte,
+        CpuName = "Intel(R) Core(TM) Ultra 7",
+        CpuCores = 16,
+        HasNpu = true,
+        NpuName = "Intel(R) AI Boost",
+        TotalRamBytes = 64 * Gigabyte,
+        AvailableRamBytes = 48 * Gigabyte,
+    };
+
+    [Fact]
+    public async Task A_graphics_card_decides_what_fits()
+    {
+        var viewModel = await ScanAsync();
+
+        var readings = viewModel.Readings!;
+        readings.GpuName.Should().Be("NVIDIA RTX PRO 2000");
+        readings.GpuSharesRam.Should().BeFalse();
+        readings.ModelMemory.Should().Be(readings.VideoMemory);
+        readings.ModelMemoryPlace.Should().Be("On the graphics card");
+        readings.ModelSize.Should().Be("Up to 8B");
+        readings.RamInUsePercent.Should().BeApproximately(25, 0.01);
+        readings.NeuralProcessor.Should().Be("Neural processor: Intel(R) AI Boost. The models here do not use it.");
+        ChatNames(viewModel).Should().Equal("deepseek-r1:8b", "llama3.1:8b", "mistral:7b", "phi3:mini");
     }
 
     [Fact]
-    public async Task InitializeAsync_TakesTheTierNamesAndTheAdviceFromTheResources()
+    public async Task Without_a_card_the_page_says_that_the_processor_does_the_work()
     {
-        Detect(new HardwareCapability
-        {
-            GpuName = "NVIDIA GeForce RTX 4070",
-            GpuVramBytes = 12_000_000_000,
-            CpuName = "AMD Ryzen 7 7700",
-            CpuCores = 8,
-            TotalRamBytes = 32_000_000_000,
-            AvailableRamBytes = 20_000_000_000,
-        });
-        var viewModel = CreateViewModel(KeyEchoingLocalization());
+        Detect(Laptop with { GpuName = "Intel(R) Graphics", GpuVramBytes = 0, HasNpu = false, NpuName = "" });
 
-        await viewModel.InitializeAsync();
+        var readings = (await ScanAsync()).Readings!;
 
-        viewModel.GpuName.Should().Be("NVIDIA GeForce RTX 4070");
-        viewModel.GpuTier.Should().Be("[HwAdvisor_GpuTierPerformance]");
-        viewModel.PerformanceTier.Should().Be("[HwAdvisor_PerfTierPerformance]");
-        viewModel.RecommendedModelSize.Should().Be("[HwAdvisor_UpToModelSize] 34B");
-        viewModel.AdvisoryMessage.Should().StartWith("[HwAdvisor_AdviceGpu] NVIDIA GeForce RTX 4070, ")
-            .And.Contain("[HwAdvisor_AdviceUnder16]");
-        viewModel.RecommendedModels.Should().NotBeEmpty()
-            .And.OnlyContain(model => model.Description.StartsWith("[HwAdvisor_Model", StringComparison.Ordinal));
+        readings.VideoMemory.Should().Be("None");
+        readings.GpuName.Should().Be("Intel(R) Graphics");
+        readings.GpuSharesRam.Should().BeTrue();
+        readings.Advice.Should().StartWith("No graphics card with memory of its own was found");
+        readings.NeuralProcessor.Should().BeEmpty("nothing here would use one");
     }
 
     [Fact]
-    public async Task InitializeAsync_WithoutAGpu_SaysSoFromTheResources()
+    public async Task What_Windows_does_not_report_is_said_to_be_missing()
     {
-        Detect(new HardwareCapability
-        {
-            GpuName = "Intel(R) UHD Graphics",
-            GpuVramBytes = 0,
-            HasNpu = true,
-            NpuName = "Intel(R) AI Boost",
-            CpuName = "Intel(R) Core(TM) Ultra 7",
-            CpuCores = 16,
-            TotalRamBytes = 16_000_000_000,
-            AvailableRamBytes = 6_000_000_000,
-        });
-        var viewModel = CreateViewModel(KeyEchoingLocalization());
+        Detect(new HardwareCapability { GpuName = "Microsoft Basic Display Adapter" });
 
-        await viewModel.InitializeAsync();
+        var viewModel = await ScanAsync();
 
-        viewModel.GpuVram.Should().Be("[HwAdvisor_NoDedicatedGpu]");
-        viewModel.GpuTier.Should().Be("[HwAdvisor_NoDedicatedGpu]");
-        viewModel.PerformanceTier.Should().Be("[HwAdvisor_PerfTierStandard]");
-        viewModel.NpuName.Should().Be("Intel(R) AI Boost");
-        viewModel.AdvisoryMessage.Should().Be(
-            "[HwAdvisor_AdviceNoGpu] [HwAdvisor_AdviceUnder8] [HwAdvisor_AdviceNpu] Intel(R) AI Boost");
+        var readings = viewModel.Readings!;
+        readings.GpuName.Should().Be("GPU not detected");
+        readings.GpuSharesRam.Should().BeFalse("nothing is known about it");
+        readings.CpuName.Should().Be("CPU not detected");
+        readings.CpuCores.Should().Be("Not detected");
+        readings.TotalRam.Should().Be("Not detected");
+        ChatNames(viewModel).Should().Equal(["qwen2.5:0.5b"], "the smallest one is the best guess");
     }
 
     [Fact]
-    public async Task InitializeAsync_NamesWhatWindowsDidNotReportFromTheResources()
+    public async Task A_second_scan_shows_what_changed()
     {
-        Detect(new HardwareCapability
-        {
-            GpuName = "Microsoft Basic Display Adapter",
-            CpuName = "",
-            TotalRamBytes = 0,
-        });
-        var viewModel = CreateViewModel(KeyEchoingLocalization());
+        var viewModel = await ScanAsync();
+        Detect(Laptop with { GpuName = "NVIDIA GeForce RTX 4090", GpuVramBytes = 24 * Gigabyte });
 
-        await viewModel.InitializeAsync();
+        await viewModel.ScanCommand.ExecuteAsync(null);
 
-        viewModel.GpuName.Should().Be("[HwAdvisor_GpuNotDetected]");
-        viewModel.CpuName.Should().Be("[HwAdvisor_CpuNotDetected]");
-        viewModel.TotalRam.Should().Be("[HwAdvisor_RamNotDetected]");
-        viewModel.AvailableRam.Should().Be("[HwAdvisor_RamNotDetected]");
-        viewModel.IsDetectionIncomplete.Should().BeTrue();
+        viewModel.Readings!.GpuName.Should().Be("NVIDIA GeForce RTX 4090");
+        ChatNames(viewModel).Should().StartWith("qwen2.5:32b");
     }
 
     [Fact]
-    public async Task InitializeAsync_WhenDetectionFails_FillsTheFallbacksFromTheResources()
+    public async Task A_failed_scan_says_so_and_keeps_the_last_readings()
     {
-        _detector.Setup(detector => detector.DetectAsync(It.IsAny<CancellationToken>()))
+        var viewModel = await ScanAsync();
+        _detector.Setup(detector => detector.RescanAsync(It.IsAny<CancellationToken>()))
             .ThrowsAsync(new InvalidOperationException("WMI is unavailable."));
-        var viewModel = CreateViewModel(KeyEchoingLocalization());
 
-        await viewModel.InitializeAsync();
+        await viewModel.ScanCommand.ExecuteAsync(null);
 
-        viewModel.ErrorMessage.Should().Be("[HwAdvisor_DetectionFailedError]");
-        viewModel.GpuName.Should().Be("[HwAdvisor_DetectionFailed]");
-        viewModel.GpuVram.Should().Be("[HwAdvisor_Unknown]");
-        viewModel.GpuTier.Should().Be("[HwAdvisor_Unknown]");
-        viewModel.CpuName.Should().Be($"[HwAdvisor_CpuCoreCount] {Environment.ProcessorCount}");
-        viewModel.TotalRam.Should().Be("[HwAdvisor_Unknown]");
-        viewModel.RecommendedModelSize.Should().Be("[HwAdvisor_UnableToDetermine]");
-        viewModel.AdvisoryMessage.Should().Be("[HwAdvisor_AdviceDetectionFailed]");
-        viewModel.PerformanceTier.Should().Be("[HwAdvisor_Unknown]");
+        viewModel.Outcome!.IsFailure.Should().BeTrue();
+        viewModel.Outcome.Text.Should().NotContain("WMI", "the reason a program gives goes to the log");
+        viewModel.HasReadings.Should().BeTrue();
+        viewModel.IsScanning.Should().BeFalse();
     }
 
     [Fact]
-    public async Task PullRecommendedModelCommand_WhenTheDownloadFails_ReportsItFromTheResources()
+    public async Task A_model_counts_as_installed_with_or_without_its_tag()
     {
-        _modelManager.Setup(manager => manager.PullModelAsync(
-                "phi3:mini", It.IsAny<IProgress<ModelDownloadProgress>?>(), It.IsAny<CancellationToken>()))
-            .ThrowsAsync(new HttpRequestException("Ollama is not running."));
-        var viewModel = CreateViewModel(KeyEchoingLocalization());
+        HaveInstalled("nomic-embed-text:latest", "llama3.1:8b");
 
-        await viewModel.PullRecommendedModelCommand.ExecuteAsync("phi3:mini");
+        var viewModel = await ScanAsync();
 
-        viewModel.HasError.Should().BeTrue();
-        viewModel.ErrorMessage.Should().Be("[HwAdvisor_InstallFailed] phi3:mini");
+        viewModel.Groups.SelectMany(group => group.All).Where(model => model.IsInstalled)
+            .Select(model => model.Name).Should().BeEquivalentTo("nomic-embed-text", "llama3.1:8b");
     }
 
     [Theory]
-    [InlineData(2)]
-    [InlineData(6)]
-    [InlineData(12)]
-    [InlineData(20)]
-    [InlineData(40)]
-    public async Task InitializeAsync_WithTheEnglishResources_ShowsNoBareResourceKey(int gigabytes)
+    [InlineData("local")]
+    [InlineData("openai")]
+    public async Task Another_provider_than_Ollama_cannot_install_them(string providerId)
     {
-        // A key the resources lack comes back as the key itself.
-        Detect(new HardwareCapability
-        {
-            GpuName = "Test GPU",
-            GpuVramBytes = gigabytes * 1_000_000_000L,
-            HasNpu = true,
-            NpuName = "Test NPU",
-            CpuName = "Test CPU",
-            CpuCores = 8,
-            TotalRamBytes = 64_000_000_000,
-            AvailableRamBytes = gigabytes * 1_000_000_000L,
-        });
-        var viewModel = CreateViewModel(EnglishResourceLocalization.Create());
+        UseProvider(providerId);
 
-        await viewModel.InitializeAsync();
+        var viewModel = await ScanAsync();
 
-        var shown = new[]
-            {
-                viewModel.GpuTier, viewModel.GpuVram, viewModel.PerformanceTier,
-                viewModel.RecommendedModelSize, viewModel.AdvisoryMessage,
-            }
-            .Concat(viewModel.RecommendedModels.Select(model => model.Description))
-            .ToList();
-        shown.Should().OnlyContain(text => text.Length > 0 && !text.Contains("HwAdvisor_"));
+        viewModel.NeedsOllama.Should().BeTrue();
+        viewModel.Groups.SelectMany(group => group.Models)
+            .Should().NotContain(model => model.InstallCommand.CanExecute(null));
     }
 
     [Fact]
-    public async Task InitializeAsync_WithTheEnglishResources_ShowsTheEnglishTierNames()
+    public async Task An_install_shows_its_progress_in_its_row_and_ends_as_installed()
     {
-        Detect(new HardwareCapability
+        var viewModel = await ScanAsync();
+        var model = viewModel.Groups[0].Models[1];
+        var shown = new List<string>();
+        model.Download.PropertyChanged += (_, e) =>
         {
-            GpuName = "NVIDIA GeForce RTX 4070",
-            GpuVramBytes = 12_000_000_000,
-            CpuName = "AMD Ryzen 7 7700",
-            TotalRamBytes = 32_000_000_000,
-            AvailableRamBytes = 20_000_000_000,
-        });
-        var viewModel = CreateViewModel(EnglishResourceLocalization.Create());
+            if (e.PropertyName == nameof(ModelDownload.Status)) shown.Add(model.Download.Status);
+        };
+        _modelManager.Setup(m => m.PullModelAsync(
+                "llama3.1:8b", It.IsAny<IProgress<ModelDownloadProgress>?>(), It.IsAny<CancellationToken>()))
+            .Returns(async (string _, IProgress<ModelDownloadProgress>? progress, CancellationToken _) =>
+            {
+                progress!.Report(new ModelDownloadProgress { CompletedBytes = 1_230_000_000, TotalBytes = 4_920_000_000 });
+                await Task.Yield();
+            });
 
-        await viewModel.InitializeAsync();
+        using var ui = new SingleThreadSynchronizationContext();
+        await ui.RunAsync(() => model.InstallCommand.ExecuteAsync(null));
 
-        viewModel.GpuTier.Should().Be("Performance");
-        viewModel.PerformanceTier.Should().Be("Performance");
-        viewModel.RecommendedModelSize.Should().Be("Up to 34B parameter models");
+        shown.Should().Equal("Preparing to download llama3.1:8b", "1.2 GB of 4.9 GB (25%)");
+        model.IsInstalled.Should().BeTrue();
+        model.Download.Outcome.Should().BeNull("the lamp in its row says it");
+        model.Download.IsRunning.Should().BeFalse();
     }
 
-    private void Detect(HardwareCapability capability) =>
-        _detector.Setup(detector => detector.DetectAsync(It.IsAny<CancellationToken>())).ReturnsAsync(capability);
-
-    private HardwareAdvisorViewModel CreateViewModel(ILocalizationService localization) =>
-        new(_detector.Object, _modelManager.Object, localization);
-
-    /// <summary>Returns "[key]" for a text and "[key] arg1, arg2" for a formatted one.</summary>
-    private static ILocalizationService KeyEchoingLocalization()
+    [Fact]
+    public async Task An_install_can_be_cancelled()
     {
-        var localization = new Mock<ILocalizationService>();
-        localization.Setup(l => l.GetString(It.IsAny<string>())).Returns((string key) => $"[{key}]");
-        localization.Setup(l => l.GetString(It.IsAny<string>(), It.IsAny<object[]>()))
-            .Returns((string key, object[] args) => $"[{key}] {string.Join(", ", args)}");
-        return localization.Object;
+        var viewModel = await ScanAsync();
+        var model = viewModel.Groups[0].Models[0];
+        _modelManager.Setup(m => m.PullModelAsync(
+                model.Name, It.IsAny<IProgress<ModelDownloadProgress>?>(), It.IsAny<CancellationToken>()))
+            .Returns((string _, IProgress<ModelDownloadProgress>? _, CancellationToken ct) => Task.Delay(Timeout.Infinite, ct));
+
+        var install = model.InstallCommand.ExecuteAsync(null);
+        model.Download.IsRunning.Should().BeTrue();
+        await viewModel.ScanCommand.ExecuteAsync(null);
+        viewModel.Groups[0].Models.Should().Contain(model, "a new scan leaves a running download in the list");
+        model.Download.CancelCommand.Execute(null);
+        await install;
+
+        model.IsInstalled.Should().BeFalse();
+        model.Download.Outcome!.Text.Should().Be("Download cancelled");
     }
+
+    [Fact]
+    public async Task A_failed_install_says_what_to_check()
+    {
+        var viewModel = await ScanAsync();
+        var model = viewModel.Groups[0].Models[0];
+        _modelManager.Setup(m => m.PullModelAsync(
+                model.Name, It.IsAny<IProgress<ModelDownloadProgress>?>(), It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new HttpRequestException("connection refused"));
+
+        await model.InstallCommand.ExecuteAsync(null);
+
+        model.IsInstalled.Should().BeFalse();
+        model.Download.Outcome!.IsFailure.Should().BeTrue();
+        model.Download.Outcome.Text.Should().Contain("if you use Ollama, that it is running").And.NotContain("refused");
+    }
+
+    private void UseProvider(string id)
+    {
+        var provider = new Mock<IAiProvider>();
+        provider.SetupGet(p => p.ProviderId).Returns(id);
+        _aiService.SetupGet(service => service.ActiveProvider).Returns(provider.Object);
+    }
+
+    private void HaveInstalled(params string[] ids) =>
+        _modelManager.Setup(manager => manager.GetInstalledModelsAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync(ids.Select(id => new AiModel { Id = id, Name = id }).ToList());
+
+    private void Detect(HardwareCapability hardware) =>
+        _detector.Setup(detector => detector.RescanAsync(It.IsAny<CancellationToken>())).ReturnsAsync(hardware);
+
+    private async Task<HardwareAdvisorViewModel> ScanAsync()
+    {
+        var viewModel = new HardwareAdvisorViewModel(
+            _detector.Object, _modelManager.Object, _aiService.Object, ReswLocalization.For());
+        await viewModel.ScanCommand.ExecuteAsync(null);
+        return viewModel;
+    }
+
+    private static IEnumerable<string> ChatNames(HardwareAdvisorViewModel viewModel) =>
+        viewModel.Groups[0].Models.Select(model => model.Name);
 }

@@ -134,9 +134,7 @@ public sealed class ConversationServiceTests : IDisposable
         return conv.Id;
     }
 
-    // ===========================================================================
-    //  Constructor guards
-    // ===========================================================================
+    // -- Constructor guards --
 
     [Fact]
     public void Ctor_NullDb_Throws()
@@ -155,9 +153,7 @@ public sealed class ConversationServiceTests : IDisposable
         act.Should().Throw<ArgumentNullException>().WithParameterName("logger");
     }
 
-    // ===========================================================================
-    //  CreateConversationAsync
-    // ===========================================================================
+    // -- CreateConversationAsync --
 
     [Fact]
     public async Task CreateConversationAsync_Defaults_AutoTitlesAndPersists()
@@ -190,9 +186,7 @@ public sealed class ConversationServiceTests : IDisposable
         conv.ModelId.Should().Be("llama3");
     }
 
-    // ===========================================================================
-    //  GetConversationAsync
-    // ===========================================================================
+    // -- GetConversationAsync --
 
     [Fact]
     public async Task GetConversationAsync_Existing_ReturnsWithOrderedMessages()
@@ -223,9 +217,7 @@ public sealed class ConversationServiceTests : IDisposable
         (await h.Service.GetConversationAsync(404)).Should().BeNull();
     }
 
-    // ===========================================================================
-    //  GetAllConversationsAsync / GetRecentConversationsAsync
-    // ===========================================================================
+    // -- GetAllConversationsAsync / GetRecentConversationsAsync --
 
     [Fact]
     public async Task GetAllConversationsAsync_ExcludesArchived_PinnedFirst()
@@ -307,9 +299,7 @@ public sealed class ConversationServiceTests : IDisposable
         result.Should().ContainSingle();
     }
 
-    // ===========================================================================
-    //  SearchConversationsAsync
-    // ===========================================================================
+    // -- SearchConversationsAsync --
 
     [Fact]
     public async Task SearchConversationsAsync_EmptyQuery_ReturnsAll()
@@ -363,6 +353,41 @@ public sealed class ConversationServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task SearchConversationsAsync_ListsPinnedFirstThenTheLatest()
+    {
+        var h = NewHarness();
+        var t0 = new DateTime(2026, 3, 1, 0, 0, 0, DateTimeKind.Utc);
+        h.Seed(ctx =>
+        {
+            ctx.Conversations.Add(NewConv(title: "budget, old", updatedAt: t0));
+            ctx.Conversations.Add(NewConv(title: "budget, new", updatedAt: t0.AddDays(3)));
+            ctx.Conversations.Add(NewConv(title: "budget, pinned", isPinned: true, updatedAt: t0.AddDays(1)));
+        });
+
+        var result = await h.Service.SearchConversationsAsync("budget");
+
+        result.Select(c => c.Title).Should().Equal("budget, pinned", "budget, new", "budget, old");
+    }
+
+    [Theory]
+    [InlineData("50%", "Up 50% since May")]
+    [InlineData("q_3", "Report q_3")]
+    [InlineData(@"C:\Plans", @"In C:\Plans")]
+    public async Task SearchConversationsAsync_TakesTheWordsAsTyped(string query, string title)
+    {
+        var h = NewHarness();
+        h.Seed(ctx =>
+        {
+            ctx.Conversations.Add(NewConv(title: title));
+            ctx.Conversations.Add(NewConv(title: "Up 501 since q13"));
+        });
+
+        var result = await h.Service.SearchConversationsAsync(query);
+
+        result.Should().ContainSingle().Which.Title.Should().Be(title);
+    }
+
+    [Fact]
     public async Task SearchConversationsAsync_ExcludesArchivedAndNoMatch()
     {
         var h = NewHarness();
@@ -377,9 +402,7 @@ public sealed class ConversationServiceTests : IDisposable
         result.Should().BeEmpty(); // the only title match is archived
     }
 
-    // ===========================================================================
-    //  Title / pin / archive / delete
-    // ===========================================================================
+    // -- Title / pin / archive / delete --
 
     [Fact]
     public async Task UpdateConversationTitleAsync_Existing_Updates()
@@ -627,9 +650,7 @@ public sealed class ConversationServiceTests : IDisposable
         await h.Service.Invoking(s => s.DeleteConversationAsync(404)).Should().NotThrowAsync();
     }
 
-    // ===========================================================================
-    //  Messages: get / add
-    // ===========================================================================
+    // -- Messages: get / add --
 
     [Fact]
     public async Task GetMessagesAsync_ReturnsOrderedBySortOrder()
@@ -676,7 +697,7 @@ public sealed class ConversationServiceTests : IDisposable
         conv!.MessageCount.Should().Be(1);
         conv.TokensUsed.Should().Be(12);
 
-        h.Recall.Verify(r => r.RefreshMessageEmbeddingAsync(msg.Id, false, It.IsAny<CancellationToken>()), Times.Once);
+        h.Recall.Verify(r => r.EmbedInBackground(msg.Id), Times.Once);
         h.Summary.Verify(s => s.MarkConversationStaleAsync(id, false, It.IsAny<CancellationToken>()), Times.Once);
     }
 
@@ -747,12 +768,10 @@ public sealed class ConversationServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task AddMessageAsync_CollaboratorsThrow_StillPersists()
+    public async Task AddMessageAsync_SummaryServiceThrows_StillPersists()
     {
         var h = NewHarness();
         var id = SeedConv(h, NewConv());
-        h.Recall.Setup(r => r.RefreshMessageEmbeddingAsync(It.IsAny<long>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
-            .ThrowsAsync(new InvalidOperationException("recall down"));
         h.Summary.Setup(s => s.MarkConversationStaleAsync(It.IsAny<long>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
             .ThrowsAsync(new InvalidOperationException("summary down"));
 
@@ -774,9 +793,7 @@ public sealed class ConversationServiceTests : IDisposable
         (await fresh.Messages.CountAsync()).Should().Be(1);
     }
 
-    // ===========================================================================
-    //  Messages: delete / edit / truncate
-    // ===========================================================================
+    // -- Messages: delete / edit / truncate --
 
     [Fact]
     public async Task DeleteMessageAndFollowingAsync_DeletesTheMessageAndEverythingAfterIt()
@@ -870,48 +887,7 @@ public sealed class ConversationServiceTests : IDisposable
         await h.Service.Invoking(s => s.DeleteMessageAsync(404)).Should().NotThrowAsync();
     }
 
-    [Fact]
-    public async Task UpdateMessageContentAsync_Existing_UpdatesAndClearsEmbedding()
-    {
-        var h = NewHarness();
-        long convId = 0;
-        long msgId = 0;
-        h.Seed(ctx =>
-        {
-            var c = NewConv();
-            ctx.Conversations.Add(c);
-            ctx.SaveChanges();
-            convId = c.Id;
-            var m = NewMsg(convId, content: "old");
-            m.Embedding = "[0.1,0.2]";
-            m.EmbeddingModel = "test";
-            m.EmbeddedAt = DateTime.UtcNow;
-            ctx.Messages.Add(m);
-            ctx.SaveChanges();
-            msgId = m.Id;
-        });
-
-        await h.Service.UpdateMessageContentAsync(msgId, "new content");
-
-        using var fresh = h.Fresh();
-        var msg = await fresh.Messages.FindAsync(msgId);
-        msg!.Content.Should().Be("new content");
-        msg.Embedding.Should().BeNull();
-        msg.EmbeddingModel.Should().BeNull();
-        msg.EmbeddedAt.Should().BeNull();
-        h.Recall.Verify(r => r.RefreshMessageEmbeddingAsync(msgId, true, It.IsAny<CancellationToken>()), Times.Once);
-    }
-
-    [Fact]
-    public async Task UpdateMessageContentAsync_Missing_NoThrow()
-    {
-        var h = NewHarness();
-        await h.Service.Invoking(s => s.UpdateMessageContentAsync(404, "x")).Should().NotThrowAsync();
-    }
-
-    // ===========================================================================
-    //  Stats
-    // ===========================================================================
+    // -- Stats --
 
     [Fact]
     public async Task GetConversationCountAsync_CountsNonArchived()
@@ -947,9 +923,29 @@ public sealed class ConversationServiceTests : IDisposable
         (await h.Service.GetTotalTokensUsedAsync()).Should().Be(0);
     }
 
-    // ===========================================================================
-    //  Folders
-    // ===========================================================================
+    // -- Folders --
+
+    [Fact]
+    public async Task SetSystemPromptAsync_StoresTheTextAndBlankRemovesIt()
+    {
+        var h = NewHarness();
+        var id = SeedConv(h, NewConv());
+
+        await h.Service.SetSystemPromptAsync(id, "Answer in one line.");
+        using (var fresh = h.Fresh())
+        {
+            (await fresh.Conversations.FindAsync(id))!.SystemPrompt.Should().Be("Answer in one line.");
+        }
+
+        await h.Service.SetSystemPromptAsync(id, " ");
+        using (var fresh = h.Fresh())
+        {
+            (await fresh.Conversations.FindAsync(id))!.SystemPrompt.Should().BeNull();
+        }
+
+        await h.Service.Invoking(service => service.SetSystemPromptAsync(404, "x"))
+            .Should().ThrowAsync<InvalidOperationException>("a choice that was not stored must not look stored");
+    }
 
     [Fact]
     public async Task SetConversationFolderAsync_SetsTrimmedFolder()
@@ -1000,29 +996,7 @@ public sealed class ConversationServiceTests : IDisposable
         folders.Should().Equal("Alpha", "Zeta");
     }
 
-    [Fact]
-    public async Task GetConversationsByFolderAsync_ReturnsFolderMembersPinnedFirst()
-    {
-        var h = NewHarness();
-        var t0 = new DateTime(2026, 3, 1, 0, 0, 0, DateTimeKind.Utc);
-        h.Seed(ctx =>
-        {
-            ctx.Conversations.Add(NewConv(title: "pinned", folderName: "Work", isPinned: true, updatedAt: t0));
-            ctx.Conversations.Add(NewConv(title: "recent", folderName: "Work", updatedAt: t0.AddDays(3)));
-            ctx.Conversations.Add(NewConv(title: "archived", folderName: "Work", isArchived: true, updatedAt: t0.AddDays(9)));
-            ctx.Conversations.Add(NewConv(title: "other", folderName: "Home", updatedAt: t0.AddDays(5)));
-        });
-
-        var result = await h.Service.GetConversationsByFolderAsync("Work");
-
-        result.Should().HaveCount(2); // excludes archived + other folder
-        result[0].Title.Should().Be("pinned");
-        result[1].Title.Should().Be("recent");
-    }
-
-    // ===========================================================================
-    //  Tags
-    // ===========================================================================
+    // -- Tags --
 
     [Fact]
     public async Task AddTagToConversationAsync_NewAssignment_Creates()
@@ -1103,9 +1077,7 @@ public sealed class ConversationServiceTests : IDisposable
         await h.Service.Invoking(s => s.RemoveTagFromConversationAsync(1, 2)).Should().NotThrowAsync();
     }
 
-    // ===========================================================================
-    //  Catch arms - every method rethrows on a disposed context
-    // ===========================================================================
+    // -- Catch arms: every method rethrows on a disposed context --
 
     [Fact]
     public async Task AllMethods_DbDisposed_RethrowFromCatch()
@@ -1127,7 +1099,6 @@ public sealed class ConversationServiceTests : IDisposable
             () => h.Service.GetMessagesAsync(1),
             () => h.Service.AddMessageAsync(1, "user", "c"),
             () => h.Service.DeleteMessageAsync(1),
-            () => h.Service.UpdateMessageContentAsync(1, "c"),
             () => h.Service.DeleteMessageAndFollowingAsync(1, 1),
             () => h.Service.GetConversationCountAsync(),
             () => h.Service.GetTotalTokensUsedAsync(),
@@ -1135,7 +1106,6 @@ public sealed class ConversationServiceTests : IDisposable
             () => h.Service.GetAllFolderNamesAsync(),
             () => h.Service.AddTagToConversationAsync(1, 1),
             () => h.Service.RemoveTagFromConversationAsync(1, 1),
-            () => h.Service.GetConversationsByFolderAsync("f"),
         };
 
         foreach (var call in calls)

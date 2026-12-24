@@ -147,7 +147,7 @@ internal static class PrivateNetworkGuard
 
         if (allowed.Length == 0)
         {
-            throw new HttpRequestException(allowPrivate
+            throw new PrivateAddressException(allowPrivate
                 ? $"Blocked a connection to '{host}': it points to a cloud metadata endpoint, which web import never reads."
                 : $"Blocked a connection to '{host}': when connecting, it pointed to this computer, a private network or a cloud metadata endpoint, which this request may not reach.");
         }
@@ -375,7 +375,7 @@ internal static class PrivateNetworkGuard
             return;
         }
 
-        throw new HttpRequestException(
+        throw new PrivateAddressException(
             $"Blocked a redirect from '{from}' to '{to}': a public site may not send Agent-X to a private or local network address.");
     }
 }

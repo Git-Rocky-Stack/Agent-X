@@ -5,6 +5,7 @@ using AgentX.Core.Documents;
 using AgentX.Core.Services.Analytics;
 using AgentX.Core.Services.Analytics.Models;
 using AgentX.Core.Services.Inbox;
+using AgentX.Core.Services.Indexing;
 using AgentX.Core.Services.Localization;
 using AgentX.Core.Services.Plugins;
 using AgentX.Core.Services.Sync;
@@ -22,6 +23,7 @@ public sealed class OperationsOverviewServiceTests
 {
     private readonly Mock<IAnalyticsService> _analyticsService = new();
     private readonly Mock<IDocumentService> _documentService = new();
+    private readonly Mock<IIndexingService> _indexingService = new();
     private readonly Mock<IInboxService> _inboxService = new();
     private readonly Mock<IPluginService> _pluginService = new();
     private readonly Mock<ISyncService> _syncService = new();
@@ -36,37 +38,30 @@ public sealed class OperationsOverviewServiceTests
 
         var snapshot = await sut.GetSnapshotAsync();
 
-        snapshot.ConversationIntelligence.Headline.Should().Be("5");
-        snapshot.ConversationIntelligence.Status.Should().Be("Durable recall current");
+        snapshot.ConversationIntelligence.Count.Should().Be(5);
+        snapshot.ConversationIntelligence.Status.Should().Be("Summaries are up to date");
         snapshot.RecentConversationSummaries.Should().ContainSingle();
         snapshot.RecentConversationSummaries[0].Title.Should().Be("Durable memory rollout");
 
-        snapshot.SyncHealth.Headline.Should().Be("Configured");
-        snapshot.SyncHealth.Status.Should().Be("2 local changes pending");
+        snapshot.SyncHealth.Status.Should().Be("Changes to send: 2");
         snapshot.RecentSyncPasses.Should().ContainSingle();
-        snapshot.RecentSyncPasses[0].Title.Should().Be("Import sync");
+        snapshot.RecentSyncPasses[0].Title.Should().Be("Import");
 
-        snapshot.IngestionBacklog.Headline.Should().Be("4");
-        snapshot.IngestionBacklog.Status.Should().Be("4 items awaiting triage");
-        snapshot.IngestionBacklog.Detail.Should().Contain("connector and watch-folder");
+        snapshot.IngestionBacklog.Count.Should().Be(4);
+        snapshot.IngestionBacklog.Status.Should().Be("Waiting to be sorted: 4");
+        snapshot.IngestionBacklog.Detail.Should().BeEmpty("the Open Inbox key says it");
         snapshot.PendingInboxItems.Should().ContainSingle();
         snapshot.PendingInboxItems[0].Title.Should().Be("Board update.docx");
-        snapshot.PendingInboxItems[0].Status.Should().Be("Email Connector");
         snapshot.RecentImportedDocuments.Should().HaveCount(3);
         snapshot.RecentImportedDocuments[0].DocumentId.Should().Be(503);
-        snapshot.RecentImportedDocuments[0].Status.Should().Be("Email Connector");
-        snapshot.RecentImportedDocuments[0].HealthStatus.Should().Be("Needs Attention");
+        snapshot.RecentImportedDocuments[0].HealthStatus.Should().Be("Cannot be searched");
         snapshot.RecentImportedDocuments[1].DocumentId.Should().Be(502);
-        snapshot.RecentImportedDocuments[1].Status.Should().Be("Calendar Connector");
         snapshot.RecentImportedDocuments[1].HealthStatus.Should().Be("Searchable");
         snapshot.RecentImportedDocuments[2].DocumentId.Should().Be(501);
-        snapshot.RecentImportedDocuments[2].Status.Should().Be("Email Connector");
-        snapshot.RecentImportedDocuments[2].HealthStatus.Should().Be("Processing");
+        snapshot.RecentImportedDocuments[2].HealthStatus.Should().Be("Waiting to be indexed");
 
-        snapshot.Connectors.Headline.Should().Be("2");
-        snapshot.Connectors.Status.Should().Be("2 connectors enabled");
-        snapshot.Connectors.Detail.Should().Contain("Email Connector");
-        snapshot.Connectors.Detail.Should().Contain("Calendar Connector");
+        snapshot.Connectors.Status.Should().Be("Connectors enabled: 2");
+        snapshot.Connectors.Detail.Should().BeEmpty("the list below names them");
         snapshot.ConnectorPreviews.Should().HaveCount(3);
         snapshot.ConnectorPreviews[0].Title.Should().Be("Calendar Connector");
         snapshot.ConnectorPreviews[0].IsEnabled.Should().BeTrue();
@@ -75,11 +70,8 @@ public sealed class OperationsOverviewServiceTests
         snapshot.ConnectorPreviews[2].Status.Should().Be("Disabled");
         snapshot.ConnectorPreviews[2].CanEnableFromOperations.Should().BeTrue();
 
-        snapshot.WorkflowActivity.Headline.Should().Be("7");
-        snapshot.WorkflowActivity.Status.Should().Be("86% success rate");
-        snapshot.WorkflowActivity.SupportingPrimary.Should().Be("2 active / 30d");
-        snapshot.WorkflowActivity.SupportingSecondary.Should().Be("42s avg run");
-        snapshot.WorkflowActivity.Detail.Should().Contain("Research Briefing");
+        snapshot.WorkflowActivity.Count.Should().Be(7);
+        snapshot.WorkflowActivity.Status.Should().Be("No recent run failed");
         snapshot.RecentWorkflowRuns.Should().ContainSingle();
         snapshot.RecentWorkflowRuns[0].Status.Should().Be("Completed");
     }
@@ -93,11 +85,10 @@ public sealed class OperationsOverviewServiceTests
 
         var snapshot = await CreateSut().GetSnapshotAsync();
 
-        snapshot.ConversationIntelligence.StatusKind.Should().Be(OperationsStatusKind.RecallCurrent);
+        snapshot.ConversationIntelligence.StatusKind.Should().Be(OperationsStatusKind.SummariesCurrent);
         snapshot.SyncHealth.StatusKind.Should().Be(OperationsStatusKind.SyncChangesPending);
         snapshot.IngestionBacklog.StatusKind.Should().Be(OperationsStatusKind.BacklogWaiting);
-        snapshot.WorkflowActivity.StatusKind.Should().Be(OperationsStatusKind.WorkflowSuccessRate);
-        snapshot.WorkflowActivity.SupportingPrimaryKind.Should().Be(OperationsStatusKind.WorkflowsActiveRecently);
+        snapshot.WorkflowActivity.StatusKind.Should().Be(OperationsStatusKind.WorkflowRunsFine);
         snapshot.Connectors.StatusKind.Should().Be(OperationsStatusKind.ConnectorsEnabled);
         snapshot.RecentSyncPasses[0].StatusKind.Should().Be(OperationsStatusKind.SyncPassSucceeded);
         snapshot.RecentWorkflowRuns[0].StatusKind.Should().Be(OperationsStatusKind.RunCompleted);
@@ -118,40 +109,141 @@ public sealed class OperationsOverviewServiceTests
 
         var snapshot = await CreateSut().GetSnapshotAsync();
 
-        snapshot.ConversationIntelligence.Detail.Should().StartWith("6 stored snapshots, latest ");
-        snapshot.RecentSyncPasses[0].Detail.Should().StartWith("12 changes, 3s, ");
-        snapshot.PendingInboxItems[0].Detail.Should().StartWith("Document, suggested for Leadership, ");
-        snapshot.RecentImportedDocuments[0].Detail.Should().Be("Email Message, Embedding request failed.");
-        snapshot.RecentImportedDocuments[2].Detail.Should().Be("Email Message, queued for indexing");
-        snapshot.Connectors.Detail.Should().Be("Email Connector, Calendar Connector");
-        snapshot.WorkflowActivity.Detail.Should().Be("Top workflow: Research Briefing, 4 runs");
+        snapshot.ConversationIntelligence.Detail.Should().Be("Conversations with a summary: 5");
+        snapshot.RecentConversationSummaries[0].When.Should().Be("10m ago");
+        snapshot.RecentSyncPasses[0].Detail.Should().Be("Changes: 12, took 2.8 s");
+        snapshot.PendingInboxItems[0].Detail.Should().StartWith("Email Connector, Document, suggested for Leadership, ");
+        snapshot.RecentImportedDocuments[0].Detail.Should().Be("Embedding request failed.");
+        snapshot.RecentImportedDocuments[1].Detail.Should().StartWith("Calendar Connector, ");
+        snapshot.RecentImportedDocuments[2].Detail.Should().Be("Email Connector, Email");
+        snapshot.WorkflowActivity.Detail.Should().Be("Runs: 7, success rate: 86%, average time: 42 s");
         snapshot.ConnectorPreviews[0].Detail.Should().Be("Connector: Indexes meeting events and follow-up tasks.");
         AllTexts(snapshot).Should().NotContain(text => text.Contains('|'));
     }
 
     [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public async Task Status_colors_are_the_ones_the_english_wording_gave(bool busy)
+    [InlineData(OperationsStatusKind.NotRead, StatusTone.Warning)]
+    [InlineData(OperationsStatusKind.SummariesWaiting, StatusTone.Warning)]
+    [InlineData(OperationsStatusKind.SummariesCurrent, StatusTone.Success)]
+    [InlineData(OperationsStatusKind.SummariesNone, StatusTone.Neutral)]
+    [InlineData(OperationsStatusKind.SummaryRefreshError, StatusTone.Danger)]
+    [InlineData(OperationsStatusKind.SyncNotConfigured, StatusTone.Neutral)]
+    [InlineData(OperationsStatusKind.SyncRunning, StatusTone.Info)]
+    [InlineData(OperationsStatusKind.SyncError, StatusTone.Danger)]
+    [InlineData(OperationsStatusKind.SyncStandingBy, StatusTone.Success)]
+    [InlineData(OperationsStatusKind.BacklogClear, StatusTone.Success)]
+    [InlineData(OperationsStatusKind.WorkflowRunsToReview, StatusTone.Warning)]
+    [InlineData(OperationsStatusKind.WorkflowsNotRun, StatusTone.Neutral)]
+    [InlineData(OperationsStatusKind.RunFailed, StatusTone.Danger)]
+    [InlineData(OperationsStatusKind.NoPluginsEnabled, StatusTone.Neutral)]
+    [InlineData(OperationsStatusKind.ConnectorDisabled, StatusTone.Neutral)]
+    public void Lamps_are_green_when_healthy_amber_when_waiting_red_at_fault_and_dark_when_off(
+        OperationsStatusKind kind, StatusTone tone)
     {
-        // The badges are colored from a tone token, not from the translated text; in English
-        // each token must resolve to the tone the status text itself resolved to.
-        if (busy)
-        {
-            ArrangeBusyWorkspace();
-        }
-        else
-        {
-            ArrangeEmptyWorkspace();
-        }
+        // The lamp follows the kind, so the wording (here one that names no tone) cannot change it.
+        StatusToneResolver.Resolve(OperationsStatusTones.TokenFor(kind, "x")).Should().Be(tone);
+    }
+
+    [Fact]
+    public async Task An_area_that_could_not_be_read_says_so()
+    {
+        // A failed read used to come back as an empty area: "Durable recall inactive", "Queue clear".
+        ArrangeBusyWorkspace();
+        _analyticsService
+            .Setup(service => service.GetConversationIntelligenceAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new InvalidOperationException("database is locked"));
+        _inboxService.Setup(service => service.GetPendingCountAsync()).ThrowsAsync(new InvalidOperationException("database is locked"));
+        _pluginService.Setup(service => service.GetInstalledPluginsAsync()).ThrowsAsync(new InvalidOperationException("database is locked"));
 
         var snapshot = await CreateSut().GetSnapshotAsync();
 
-        foreach (var (status, token) in StatusesWithTokens(snapshot))
+        foreach (var card in new[] { snapshot.ConversationIntelligence, snapshot.IngestionBacklog, snapshot.Connectors })
         {
-            StatusToneResolver.Resolve(token).Should().Be(
-                StatusToneResolver.Resolve(status), $"the status \"{status}\" keeps its color");
+            card.StatusKind.Should().Be(OperationsStatusKind.NotRead);
+            card.Status.Should().Be("Could not be read");
+            card.Detail.Should().BeEmpty();
         }
+
+        snapshot.SyncHealth.StatusKind.Should().Be(OperationsStatusKind.SyncChangesPending, "the other areas are read all the same");
+    }
+
+    [Fact]
+    public async Task The_areas_are_read_one_after_the_other()
+    {
+        // The services share one database context, which runs one query at a time.
+        ArrangeBusyWorkspace();
+        var firstRead = new TaskCompletionSource<ConversationIntelligenceOverview>();
+        _analyticsService
+            .Setup(service => service.GetConversationIntelligenceAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()))
+            .Returns(firstRead.Task);
+
+        var snapshot = CreateSut().GetSnapshotAsync();
+
+        _inboxService.Verify(service => service.GetPendingCountAsync(), Times.Never);
+        firstRead.SetResult(new ConversationIntelligenceOverview());
+        (await snapshot).IngestionBacklog.Count.Should().Be(4);
+    }
+
+    [Fact]
+    public async Task A_failed_sync_is_a_fault_that_needs_attention()
+    {
+        // The lamp stayed dark and the page counted nothing.
+        ArrangeBusyWorkspace();
+        _syncService.SetupGet(service => service.Status)
+            .Returns(new SyncStatus { SyncState = SyncState.Error, ErrorMessage = "The network path was not found." });
+
+        var snapshot = await CreateSut().GetSnapshotAsync();
+
+        snapshot.SyncHealth.Status.Should().Be("The last sync failed");
+        snapshot.SyncHealth.Detail.Should().Be("Check that the sync folder can be reached, then sync again.");
+        snapshot.SyncHealth.StatusToneToken.Should().Be("failed");
+        snapshot.SyncNeedsAttention.Should().BeTrue();
+    }
+
+    [Theory]
+    [InlineData(12, 9, 0, 3, false)]
+    [InlineData(12, 9, 2, 1, false)] // two are on their way and need nobody
+    [InlineData(12, 9, 5, 0, false)] // the queue may hold a document that is being indexed again
+    [InlineData(0, 0, 0, 0, true)]
+    public async Task Documents_nobody_is_indexing_are_counted(
+        long documents, int indexed, int queued, int unindexed, bool isEmpty)
+    {
+        ArrangeBusyWorkspace();
+        _documentService.Setup(service => service.GetTotalDocumentCountAsync()).ReturnsAsync(documents);
+        _indexingService.Setup(service => service.GetIndexedDocumentCountAsync()).ReturnsAsync(indexed);
+        _indexingService.Setup(service => service.GetQueueLengthAsync()).ReturnsAsync(queued);
+
+        var snapshot = await CreateSut().GetSnapshotAsync();
+
+        snapshot.UnindexedDocuments.Should().Be(unindexed);
+        snapshot.VaultIsEmpty.Should().Be(isEmpty);
+    }
+
+    [Fact]
+    public async Task Counts_that_cannot_be_read_claim_nothing()
+    {
+        ArrangeBusyWorkspace();
+        _documentService.Setup(service => service.GetTotalDocumentCountAsync()).ReturnsAsync(12);
+        _indexingService.Setup(service => service.GetIndexedDocumentCountAsync())
+            .ThrowsAsync(new InvalidOperationException("index unavailable"));
+
+        var snapshot = await CreateSut().GetSnapshotAsync();
+
+        snapshot.UnindexedDocuments.Should().Be(0);
+        snapshot.VaultIsEmpty.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task An_imported_document_that_left_the_vault_is_not_listed()
+    {
+        // It used to be listed with a Retry Index key that could only fail.
+        ArrangeBusyWorkspace();
+        _documentService.Setup(service => service.GetDocumentAsync(503)).ReturnsAsync((DocumentEntity?)null);
+
+        var snapshot = await CreateSut().GetSnapshotAsync();
+
+        snapshot.RecentImportedDocuments.Select(preview => preview.DocumentId).Should().Equal(502, 501);
+        snapshot.DocumentToIndex.Should().BeNull();
     }
 
     [Fact]
@@ -161,15 +253,19 @@ public sealed class OperationsOverviewServiceTests
 
         var snapshot = await CreateSut().GetSnapshotAsync();
 
-        snapshot.SyncHealth.Headline.Should().Be("Not configured");
         snapshot.SyncHealth.StatusKind.Should().Be(OperationsStatusKind.SyncNotConfigured);
         snapshot.Connectors.StatusKind.Should().Be(OperationsStatusKind.NoPluginsInstalled);
-        snapshot.WorkflowActivity.StatusKind.Should().Be(OperationsStatusKind.WorkflowReadyToAutomate);
-        snapshot.WorkflowActivity.SupportingPrimaryKind.Should().Be(OperationsStatusKind.WorkflowsNoRecentRuns);
-        snapshot.ConversationIntelligence.StatusKind.Should().Be(OperationsStatusKind.RecallInactive);
+        snapshot.WorkflowActivity.StatusKind.Should().Be(OperationsStatusKind.WorkflowsNone);
+        snapshot.ConversationIntelligence.StatusKind.Should().Be(OperationsStatusKind.SummariesNone);
         snapshot.IngestionBacklog.StatusKind.Should().Be(OperationsStatusKind.BacklogClear);
-        snapshot.RecentConversationSummaries.Single().StatusKind.Should().Be(OperationsStatusKind.Placeholder);
-        snapshot.RecentWorkflowRuns.Single().Status.Should().Be("History");
+
+        // An empty list used to hold a stand-in row that looked like an entry and opened nothing.
+        snapshot.RecentConversationSummaries.Should().BeEmpty();
+        snapshot.RecentSyncPasses.Should().BeEmpty();
+        snapshot.PendingInboxItems.Should().BeEmpty();
+        snapshot.RecentImportedDocuments.Should().BeEmpty();
+        snapshot.RecentWorkflowRuns.Should().BeEmpty();
+        snapshot.ConnectorPreviews.Should().BeEmpty();
     }
 
     [Fact]
@@ -184,16 +280,12 @@ public sealed class OperationsOverviewServiceTests
 
         var snapshot = await CreateSut(localization.Object).GetSnapshotAsync();
 
-        snapshot.ConversationIntelligence.Status.Should().Be("<Ops_RecallCurrent>");
-        snapshot.ConversationIntelligence.Detail.Should().Be("<Ops_RecallDetailSnapshots>");
-        snapshot.SyncHealth.Headline.Should().Be("<Ops_SyncHeadlineConfigured>");
+        snapshot.ConversationIntelligence.Status.Should().Be("<Ops_SummariesCurrent>");
+        snapshot.ConversationIntelligence.Detail.Should().Be("<Ops_SummariesWritten>");
         snapshot.SyncHealth.Status.Should().Be("<Ops_SyncChangesPending>");
         snapshot.SyncHealth.Detail.Should().Be("<Ops_SyncScopeFull>");
-        snapshot.RecentSyncPasses[0].Title.Should().Be("<Ops_SyncPassImport>");
-        snapshot.IngestionBacklog.Detail.Should().Be("<Ops_BacklogDetailPending>");
+        snapshot.RecentSyncPasses[0].Title.Should().Be("<Sync_HistoryDirectionImport>");
         snapshot.RecentImportedDocuments[1].HealthStatus.Should().Be("<Ops_HealthSearchable>");
-        snapshot.WorkflowActivity.SupportingPrimary.Should().Be("<Ops_WorkflowsActiveMany>");
-        snapshot.WorkflowActivity.SupportingSecondary.Should().Be("<Ops_WorkflowAvgRun>");
         snapshot.RecentWorkflowRuns[0].Status.Should().Be("<Ops_RunCompleted>");
         snapshot.ConnectorPreviews[2].Status.Should().Be("<Ops_ConnectorDisabled>");
 
@@ -211,42 +303,16 @@ public sealed class OperationsOverviewServiceTests
                      snapshot.WorkflowActivity, snapshot.Connectors,
                  })
         {
-            yield return card.Headline;
             yield return card.Status;
             yield return card.Detail;
-            yield return card.SupportingPrimary;
-            yield return card.SupportingSecondary;
         }
 
         foreach (var p in snapshot.RecentConversationSummaries) { yield return p.Title; yield return p.Status; yield return p.Detail; }
         foreach (var p in snapshot.RecentSyncPasses) { yield return p.Title; yield return p.Status; yield return p.Detail; }
-        foreach (var p in snapshot.PendingInboxItems) { yield return p.Title; yield return p.Status; yield return p.Detail; }
-        foreach (var p in snapshot.RecentImportedDocuments) { yield return p.Title; yield return p.Status; yield return p.HealthStatus; yield return p.Detail; }
+        foreach (var p in snapshot.PendingInboxItems) { yield return p.Title; yield return p.Detail; }
+        foreach (var p in snapshot.RecentImportedDocuments) { yield return p.Title; yield return p.HealthStatus; yield return p.Detail; }
         foreach (var p in snapshot.RecentWorkflowRuns) { yield return p.Title; yield return p.Status; yield return p.Detail; }
         foreach (var p in snapshot.ConnectorPreviews) { yield return p.Title; yield return p.Status; yield return p.Detail; }
-    }
-
-    private static IEnumerable<(string Status, string Token)> StatusesWithTokens(OperationsOverviewSnapshot snapshot)
-    {
-        foreach (var card in new[]
-                 {
-                     snapshot.ConversationIntelligence, snapshot.SyncHealth, snapshot.IngestionBacklog,
-                     snapshot.WorkflowActivity, snapshot.Connectors,
-                 })
-        {
-            yield return (card.Status, card.StatusToneToken);
-        }
-
-        foreach (var p in snapshot.RecentConversationSummaries) yield return (p.Status, p.StatusToneToken);
-        foreach (var p in snapshot.RecentSyncPasses) yield return (p.Status, p.StatusToneToken);
-        foreach (var p in snapshot.PendingInboxItems) yield return (p.Status, p.StatusToneToken);
-        foreach (var p in snapshot.RecentWorkflowRuns) yield return (p.Status, p.StatusToneToken);
-        foreach (var p in snapshot.ConnectorPreviews) yield return (p.Status, p.StatusToneToken);
-        foreach (var p in snapshot.RecentImportedDocuments)
-        {
-            yield return (p.Status, p.StatusToneToken);
-            yield return (p.HealthStatus, p.HealthToneToken);
-        }
     }
 
     /// <summary>A fresh install: nothing summarized, synced, imported, run or installed.</summary>
@@ -269,15 +335,31 @@ public sealed class OperationsOverviewServiceTests
             .ReturnsAsync(Array.Empty<WorkflowEntity>());
     }
 
+    [Fact]
+    public async Task Reading_the_snapshot_leaves_the_ui_thread_free()
+    {
+        ArrangeBusyWorkspace();
+        using var ui = new SingleThreadSynchronizationContext();
+        var readOn = new List<int>();
+        _inboxService.Setup(service => service.GetPendingCountAsync())
+            .Callback(() => readOn.Add(Environment.CurrentManagedThreadId))
+            .ReturnsAsync(4);
+
+        await ui.RunAsync(() => CreateSut().GetSnapshotAsync());
+
+        readOn.Should().ContainSingle().Which.Should().NotBe(ui.ThreadId);
+    }
+
     private OperationsOverviewService CreateSut(ILocalizationService? localization = null) =>
         new(
             _analyticsService.Object,
             _documentService.Object,
+            _indexingService.Object,
             _inboxService.Object,
             _pluginService.Object,
             _syncService.Object,
             _workflowService.Object,
-            localization ?? EnglishResources.Create(),
+            localization ?? ReswLocalization.For(),
             _logger);
 
     /// <summary>A workspace with activity in every area: summaries, sync, inbox, imports, workflows and plugins.</summary>
@@ -304,7 +386,7 @@ public sealed class OperationsOverviewServiceTests
 
         _analyticsService
             .Setup(service => service.GetWorkflowIntelligenceOverviewAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new WorkflowIntelligenceOverview
+            .ReturnsAsync((int maxRecentRuns, int _, int _, CancellationToken _) => new WorkflowIntelligenceOverview
             {
                 TotalRuns = 7,
                 SuccessfulRuns = 6,
@@ -326,7 +408,8 @@ public sealed class OperationsOverviewServiceTests
                         LastRunAt = DateTime.UtcNow.AddHours(-3)
                     }
                 ],
-                RecentRuns =
+                // As the real service does: asked for none, it returns none.
+                RecentRuns = maxRecentRuns == 0 ? [] :
                 [
                     new WorkflowRecentRunMetric
                     {

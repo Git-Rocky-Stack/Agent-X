@@ -43,36 +43,8 @@ public sealed class SystemTrayService : IDisposable
 
     private delegate IntPtr WndProcDelegate(IntPtr hWnd, uint msg, IntPtr wParam, IntPtr lParam);
 
-    /// <summary>
-    /// Gets or sets whether closing the window minimizes to the system tray instead of exiting.
-    /// </summary>
-    public bool MinimizeToTray { get; set; } = true;
-
-    /// <summary>
-    /// Gets or sets the tooltip text displayed when hovering over the tray icon.
-    /// </summary>
-    public string TooltipText { get; set; } = "Agent-X \u2014 Intelligence Hub";
-
-    /// <summary>
-    /// Raised when the user double-clicks the tray icon.
-    /// Subscribed by MainWindow to restore the window from the tray.
-    /// </summary>
-    public event Action? RestoreRequested;
-
-    /// <summary>
-    /// Raised when the user selects "Exit" from the tray context menu.
-    /// </summary>
-    public event Action? QuitRequested;
-
-    /// <summary>
-    /// Raised when the user selects "Quick Chat" from the tray context menu.
-    /// </summary>
+    /// <summary>Raised when the global hotkey is pressed.</summary>
     public event Action? QuickChatRequested;
-
-    /// <summary>
-    /// Raised when the user selects "Settings" from the tray context menu.
-    /// </summary>
-    public event Action? SettingsRequested;
 
     /// <summary>
     /// Initializes the service with the main window handle and the XAML TaskbarIcon.
@@ -108,7 +80,7 @@ public sealed class SystemTrayService : IDisposable
             }
             else
             {
-                Log.Warning("Failed to register global hotkey Win+Shift+A \u2014 may already be in use");
+                Log.Warning("Failed to register global hotkey Win+Shift+A: it may already be in use");
             }
         }
         catch (Exception ex)
@@ -182,7 +154,6 @@ public sealed class SystemTrayService : IDisposable
     /// </summary>
     public void UpdateTooltip(string text)
     {
-        TooltipText = text;
         if (_trayIcon != null)
         {
             _trayIcon.ToolTipText = text;
@@ -190,44 +161,7 @@ public sealed class SystemTrayService : IDisposable
         }
     }
 
-    /// <summary>
-    /// Processes window messages. Kept for API compatibility; messages
-    /// are now handled by the window subclass and H.NotifyIcon internally.
-    /// </summary>
-    public bool ProcessMessage(uint msg, IntPtr wParam, IntPtr lParam)
-    {
-        // Messages are handled by the WndProc subclass and H.NotifyIcon.
-        return false;
-    }
-
-    /// <summary>
-    /// Raises the RestoreRequested event. Called by MainWindow when the
-    /// tray icon is double-clicked (via DoubleClickCommand) or when the
-    /// "Open Agent-X" context menu item is clicked.
-    /// </summary>
-    public void InvokeRestoreRequested() => RestoreRequested?.Invoke();
-
-    /// <summary>
-    /// Raises the QuitRequested event. Called by MainWindow when the
-    /// "Exit" context menu item is clicked.
-    /// </summary>
-    public void InvokeQuitRequested() => QuitRequested?.Invoke();
-
-    /// <summary>
-    /// Raises the QuickChatRequested event. Called by MainWindow when the
-    /// "Quick Chat" context menu item is clicked.
-    /// </summary>
-    public void InvokeQuickChatRequested() => QuickChatRequested?.Invoke();
-
-    /// <summary>
-    /// Raises the SettingsRequested event. Called by MainWindow when the
-    /// "Settings" context menu item is clicked.
-    /// </summary>
-    public void InvokeSettingsRequested() => SettingsRequested?.Invoke();
-
-    // ===================================================================
-    //  WINDOW LIFECYCLE (minimize-to-tray, restore, close)
-    // ===================================================================
+    // -- Window lifecycle (minimize-to-tray, restore, close) --
 
     /// <summary>
     /// Configures the system tray for a specific window. Wires up the tray icon,
@@ -258,12 +192,12 @@ public sealed class SystemTrayService : IDisposable
     }
 
     /// <summary>
-    /// Intercepts the window close event. If <see cref="MinimizeToTray"/> is enabled
-    /// and the user hasn't explicitly chosen "Exit", hides the window instead of closing.
+    /// Intercepts the window close event: unless the user chose "Exit", the window is hidden
+    /// instead of closed.
     /// </summary>
     public void OnWindowClosing(AppWindow sender, AppWindowClosingEventArgs args)
     {
-        if (MinimizeToTray && !_isReallyClosing)
+        if (!_isReallyClosing)
         {
             args.Cancel = true;
 
@@ -308,25 +242,30 @@ public sealed class SystemTrayService : IDisposable
         Log.Information("Main window shown ({Reason})", reason);
     }
 
+    /// <summary>True once the app is on its way out: the window is not shown again.</summary>
+    public bool HasLeftScreen => _isReallyClosing;
+
     /// <summary>
     /// Restores the main window from the system tray.
     /// </summary>
     public void RestoreFromTray() => ShowMainWindow("tray restore");
 
     /// <summary>
-    /// Actually closes the application. Sets the flag so <see cref="OnWindowClosing"/>
-    /// doesn't cancel the close, hides the tray icon, and disposes resources.
+    /// Takes the window, the tray icon and the hotkey away. From here on, closing the window ends
+    /// the app instead of hiding it.
     /// </summary>
-    public void CloseAppForReal()
+    public void LeaveScreen()
     {
         _isReallyClosing = true;
-
-        // Clean up tray resources before closing
         HideTrayIcon();
         UnregisterGlobalHotkey();
-
-        // Hide the window first to avoid visual artifacts during teardown
         _appWindow?.Hide();
+    }
+
+    /// <summary>Ends the app: the window goes from the screen first, so its teardown is not seen.</summary>
+    public void CloseAppForReal()
+    {
+        LeaveScreen();
         _window?.Close();
 
         Log.Information("Application exiting via tray Exit command");
@@ -369,9 +308,7 @@ public sealed class SystemTrayService : IDisposable
         }
     }
 
-    // ===================================================================
-    //  PRIVATE: WINDOW SUBCLASS FOR GLOBAL HOTKEY
-    // ===================================================================
+    // -- Private: window subclass for global hotkey --
 
     private void InstallSubclass()
     {
@@ -395,9 +332,7 @@ public sealed class SystemTrayService : IDisposable
         return CallWindowProc(_oldWndProc, hWnd, msg, wParam, lParam);
     }
 
-    // ===================================================================
-    //  P/INVOKE DECLARATIONS
-    // ===================================================================
+    // -- P/invoke declarations --
 
     [DllImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]

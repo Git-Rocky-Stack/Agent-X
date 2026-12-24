@@ -41,6 +41,31 @@ public class JumpToViewModelTests
     }
 
     [Fact]
+    public async Task Everything_can_be_found_by_name_however_much_there_is()
+    {
+        // Only the newest 50 documents were loaded, so an older one could not be opened from here
+        var candidates = Enumerable.Range(1, 500)
+            .Select(i => new JumpToItem($"d.{i}", $"Report {i}", null, JumpToItemKind.Document, _ => Task.CompletedTask))
+            .Prepend(new JumpToItem("p.vault", "Vault", null, JumpToItemKind.Page, _ => Task.CompletedTask))
+            .ToList();
+        var sut = new JumpToViewModel(_ => Task.FromResult((IReadOnlyList<JumpToItem>)candidates));
+        await sut.LoadAsync();
+
+        sut.Results.Should().HaveCount(JumpToViewModel.MaxShown);
+        sut.Results[0].Id.Should().Be("p.vault");
+
+        sut.Query = "Report 487";
+
+        sut.Results[0].Id.Should().Be("d.487");
+        sut.HasNoMatch.Should().BeFalse();
+
+        sut.Query = "zebra";
+
+        sut.Results.Should().BeEmpty();
+        sut.HasNoMatch.Should().BeTrue();
+    }
+
+    [Fact]
     public async Task Execute_invokes_item_open_action()
     {
         var opened = false;

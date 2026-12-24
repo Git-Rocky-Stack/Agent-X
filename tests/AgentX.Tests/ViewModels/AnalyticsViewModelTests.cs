@@ -1,5 +1,6 @@
 using AgentX.App.Services;
 using AgentX.App.ViewModels;
+using AgentX.Core.Helpers;
 using AgentX.Core.Services.Analytics;
 using AgentX.Core.Services.Analytics.Models;
 using AgentX.Core.Services.Chat;
@@ -30,7 +31,7 @@ public sealed class AnalyticsViewModelTests
             _conversationThemeClusterService.Object,
             _conversationThemeTrendService.Object,
             _logger,
-            localization ?? EnglishResources.Create(),
+            localization ?? ReswLocalization.For(),
             _operationsDrillInService.Object);
 
     private void SetupDefaultLoadDataDependencies()
@@ -134,8 +135,8 @@ public sealed class AnalyticsViewModelTests
             .Setup(service => service.GetDailyWorkflowRunMetricsAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(
             [
-                new DailyMetric { Date = DateTime.UtcNow.Date.AddDays(-1), Count = 1, Label = "Apr 22" },
-                new DailyMetric { Date = DateTime.UtcNow.Date, Count = 2, Label = "Apr 23" }
+                new DailyMetric { Date = DateTime.UtcNow.Date.AddDays(-1), Count = 1 },
+                new DailyMetric { Date = DateTime.UtcNow.Date, Count = 2 }
             ]);
         _analyticsService
             .Setup(service => service.GetConversationIntelligenceAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()))
@@ -243,38 +244,34 @@ public sealed class AnalyticsViewModelTests
             service => service.RefreshRecentClusterTrendsAsync(4, 30, It.IsAny<CancellationToken>()),
             Times.Once);
 
+        viewModel.HasError.Should().BeFalse();
+        viewModel.HasConversationSummaries.Should().BeTrue();
         viewModel.SummarizedConversations.Should().Be("2");
-        viewModel.CurrentSummarySnapshots.Should().Be("3");
-        viewModel.EmbeddedMessages.Should().Be("8");
-        viewModel.PendingMessageEmbeddings.Should().Be("2");
-        viewModel.ActiveThemeClusters.Should().Be("2");
-        viewModel.ClusteredThemeConversations.Should().Be("3");
-        viewModel.WorkflowRunsTotal.Should().Be("3");
-        viewModel.WorkflowSuccessRate.Should().Be("66.7%");
-        viewModel.WorkflowAverageRunDuration.Should().Be("45.00 s");
-        viewModel.WorkflowActiveRecently.Should().Be("2");
-        viewModel.HasWorkflowIntelligence.Should().BeTrue();
-        viewModel.HasWorkflowTrendData.Should().BeTrue();
-        viewModel.HasConversationThemeClusters.Should().BeTrue();
-        viewModel.ConversationThemeClusters.Should().ContainSingle();
-        viewModel.ConversationThemeClusters[0].Label.Should().Be("Analytics dashboard");
-        viewModel.ConversationThemeClusters[0].RecentConversationsPreview.Should().Contain("Analytics roadmap");
-        viewModel.TrendingThemes.Should().Be("1");
-        viewModel.NewThemeEntries7d.Should().Be("2");
-        viewModel.MostActiveTheme.Should().Be("Analytics dashboard");
-        viewModel.HasConversationThemeTrends.Should().BeTrue();
-        viewModel.ConversationThemeTrends.Should().ContainSingle();
-        viewModel.ConversationThemeTrends[0].MomentumLabel.Should().Be("+3 vs prior 7d");
-        viewModel.ConversationThemeTrends[0].HasNewEntries.Should().BeTrue();
-        viewModel.HasRecentConversationSummaries.Should().BeTrue();
+        viewModel.StaleConversationSummaries.Should().Be("1");
+        viewModel.PendingSummaryRefreshes.Should().Be("1");
         viewModel.RecentConversationSummaries.Should().ContainSingle();
         viewModel.RecentConversationSummaries[0].Title.Should().Be("Persistent memory rollout");
-        viewModel.RecentConversationSummaries[0].KeyPointsPreview.Should().Contain("Analytics is the inspection surface.");
-        viewModel.RecentConversationSummaries[0].StatusLabel.Should().Be("Current");
+        viewModel.RecentConversationSummaries[0].KeyPoints.Should().Contain("Analytics is the inspection surface.");
+        viewModel.RecentConversationSummaries[0].StatusLabel.Should().Be("Up to date");
+        viewModel.RecentConversationSummaries[0].CoverageLabel.Should().Be("Messages covered: 6");
+
+        viewModel.HasSearchableMessages.Should().BeTrue();
+        viewModel.RecallCoverage.Should().Be("Searchable messages: 8 of 10");
+
+        viewModel.HasThemes.Should().BeTrue();
+        viewModel.ThemeCount.Should().Be("2");
+        viewModel.ThemedConversations.Should().Be("3");
+        viewModel.NewThemes.Should().Be("1");
+        viewModel.Themes.Should().ContainSingle();
+        viewModel.Themes[0].Name.Should().Be("Analytics dashboard");
+        viewModel.Themes[0].DetailLabel.Should().Be("Conversations: 3, active in 7 days: 3");
+        viewModel.Themes[0].ConversationsLabel.Should().Be("Latest: Persistent memory rollout, Analytics roadmap");
+        viewModel.Themes[0].Strip!.Total.Should().Be("5");
+        viewModel.Themes[0].Strip!.Days.Should().HaveCount(30);
     }
 
     [Fact]
-    public async Task RunConversationRecallAsync_maps_recall_results_and_status_message()
+    public async Task RunConversationRecallAsync_maps_recall_results()
     {
         SetupDefaultLoadDataDependencies();
 
@@ -316,11 +313,61 @@ public sealed class AnalyticsViewModelTests
 
         await viewModel.RunConversationRecallCommand.ExecuteAsync(null);
 
-        viewModel.HasConversationRecallResults.Should().BeTrue();
         viewModel.ConversationRecallResults.Should().ContainSingle();
+        viewModel.ConversationRecallResults[0].ConversationId.Should().Be(7);
         viewModel.ConversationRecallResults[0].ConversationTitle.Should().Be("Analytics roadmap");
-        viewModel.ConversationRecallResults[0].RoleLabel.Should().Be("Assistant");
-        viewModel.RecallStatusMessage.Should().Be("1 durable recall match found.");
+        viewModel.ConversationRecallResults[0].SourceLabel.Should().StartWith("Assistant, ");
+        viewModel.RecallStatusMessage.Should().BeEmpty("the results speak for themselves");
+        viewModel.RecallCoverage.Should().Be("Searchable messages: 9 of 10");
+    }
+
+    [Fact]
+    public async Task LoadDataAsync_shows_the_stored_figures_before_the_summaries_are_refreshed()
+    {
+        SetupDefaultLoadDataDependencies();
+        _analyticsService.Setup(service => service.GetSummaryAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new AnalyticsSummary { TotalConversations = 4, TotalDocuments = 12, DocumentsIndexedCount = 9 });
+        var refresh = new TaskCompletionSource<int>();
+        _conversationSummaryService
+            .Setup(service => service.RefreshStaleSummariesAsync(4, It.IsAny<CancellationToken>()))
+            .Returns(refresh.Task);
+        var viewModel = CreateViewModel();
+
+        var loading = viewModel.LoadDataAsync();
+
+        // The model is still at work, and the page already has its figures.
+        viewModel.IsLoading.Should().BeFalse();
+        viewModel.IsRefreshingConversations.Should().BeTrue();
+        viewModel.TotalConversations.Should().Be("4");
+        viewModel.DocumentsIndexed.Should().Be("Indexed: 9 of 12");
+        viewModel.RefreshCommand.CanExecute(null).Should().BeFalse();
+
+        refresh.SetResult(0);
+        await loading;
+
+        viewModel.IsRefreshingConversations.Should().BeFalse();
+        viewModel.RefreshCommand.CanExecute(null).Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task Coming_back_while_the_summaries_are_refreshed_does_not_start_a_second_refresh()
+    {
+        var refresh = new TaskCompletionSource<int>();
+        _conversationSummaryService
+            .Setup(service => service.RefreshStaleSummariesAsync(4, It.IsAny<CancellationToken>()))
+            .Returns(refresh.Task);
+        var viewModel = CreateViewModel();
+
+        var firstVisit = viewModel.LoadDataAsync();
+        await viewModel.LoadDataAsync().WaitAsync(TimeSpan.FromSeconds(5));
+
+        _conversationSummaryService.Verify(
+            service => service.RefreshStaleSummariesAsync(4, It.IsAny<CancellationToken>()), Times.Once);
+        viewModel.IsRefreshingConversations.Should().BeTrue();
+
+        refresh.SetResult(0);
+        await firstVisit;
+        viewModel.IsRefreshingConversations.Should().BeFalse();
     }
 
     [Fact]
@@ -371,8 +418,8 @@ public sealed class AnalyticsViewModelTests
             .Setup(service => service.GetDailyWorkflowRunMetricsAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(
             [
-                new DailyMetric { Date = DateTime.UtcNow.Date.AddDays(-1), Count = 1, Label = "Apr 22" },
-                new DailyMetric { Date = DateTime.UtcNow.Date, Count = 2, Label = "Apr 23" }
+                new DailyMetric { Date = DateTime.UtcNow.Date.AddDays(-1), Count = 1 },
+                new DailyMetric { Date = DateTime.UtcNow.Date, Count = 2 }
             ]);
 
         var viewModel = CreateViewModel();
@@ -380,18 +427,16 @@ public sealed class AnalyticsViewModelTests
         await viewModel.LoadDataAsync();
 
         viewModel.WorkflowRunsTotal.Should().Be("4");
-        viewModel.WorkflowSuccessRate.Should().Be("75.0%");
-        viewModel.WorkflowAverageRunDuration.Should().Be("45.00 s");
-        viewModel.WorkflowActiveRecently.Should().Be("2");
-        viewModel.HasWorkflowIntelligence.Should().BeTrue();
-        viewModel.HasWorkflowTrendData.Should().BeTrue();
-        viewModel.HasTopWorkflows.Should().BeTrue();
-        viewModel.HasRecentWorkflowRuns.Should().BeTrue();
+        viewModel.WorkflowSuccessRate.Should().Be("75%");
+        viewModel.WorkflowAverageRunDuration.Should().Be("45 s");
+        viewModel.WorkflowsUsedRecently.Should().Be("2");
+        viewModel.HasWorkflowRuns.Should().BeTrue();
         viewModel.TopWorkflows.Should().ContainSingle();
         viewModel.TopWorkflows[0].WorkflowName.Should().Be("Research Brief");
-        viewModel.TopWorkflows[0].SuccessRateLabel.Should().Be("66.7% success");
+        viewModel.TopWorkflows[0].UseLabel.Should().Be("Runs: 3, succeeded: 67%");
         viewModel.RecentWorkflowRuns.Should().ContainSingle();
         viewModel.RecentWorkflowRuns[0].StatusLabel.Should().Be("Failed");
+        viewModel.RecentWorkflowRuns[0].TimeLabel.Should().EndWith(", 30 s");
         viewModel.RecentWorkflowRuns[0].PreviewText.Should().Contain("timed out");
     }
 
@@ -438,18 +483,13 @@ public sealed class AnalyticsViewModelTests
 
         viewModel.RecentConversationSummaries.Should().HaveCount(2);
         viewModel.FocusedConversationSummaryId.Should().Be(9);
-        viewModel.HasFocusedConversationLanding.Should().BeTrue();
         viewModel.FocusedConversationSourceLabel.Should().Contain("Analytics roadmap");
         viewModel.RecentConversationSummaries[0].ConversationId.Should().Be(9);
-        viewModel.RecentConversationSummaries[0].IsFocused.Should().BeTrue();
-        viewModel.RecentConversationSummaries[0].HasSourceLabel.Should().BeTrue();
-        viewModel.RecentConversationSummaries[0].SourceLabel.Should().Contain("Analytics roadmap");
         viewModel.RecentConversationSummaries[1].ConversationId.Should().Be(4);
-        viewModel.RecentConversationSummaries[1].IsFocused.Should().BeFalse();
     }
 
     [Fact]
-    public async Task DismissFocusedConversationLandingCommand_clears_banner_and_row_focus()
+    public async Task DismissFocusedConversationLandingCommand_clears_the_landing()
     {
         SetupDefaultLoadDataDependencies();
 
@@ -491,9 +531,8 @@ public sealed class AnalyticsViewModelTests
         viewModel.DismissFocusedConversationLandingCommand.Execute(null);
 
         viewModel.FocusedConversationSummaryId.Should().Be(0);
-        viewModel.HasFocusedConversationLanding.Should().BeFalse();
         viewModel.FocusedConversationSourceLabel.Should().BeEmpty();
-        viewModel.RecentConversationSummaries.Should().OnlyContain(item => !item.IsFocused && !item.HasSourceLabel);
+        viewModel.RefreshFocusedConversationSummaryCommand.CanExecute(null).Should().BeFalse();
     }
 
     [Fact]
@@ -539,10 +578,9 @@ public sealed class AnalyticsViewModelTests
         await viewModel.LoadDataAsync();
         await viewModel.RefreshCommand.ExecuteAsync(null);
 
-        viewModel.HasFocusedConversationLanding.Should().BeTrue();
         viewModel.FocusedConversationSummaryId.Should().Be(9);
+        viewModel.FocusedConversationSourceLabel.Should().Contain("Analytics roadmap");
         viewModel.RecentConversationSummaries[0].ConversationId.Should().Be(9);
-        viewModel.RecentConversationSummaries[0].IsFocused.Should().BeTrue();
     }
 
     [Fact]
@@ -554,67 +592,72 @@ public sealed class AnalyticsViewModelTests
             .SetupSequence(service => service.ConsumePendingConversationRequest())
             .Returns(new OperationsConversationDrillInRequest(9, "Opened conversation summary \"Analytics roadmap\" from Operations"))
             .Returns((OperationsConversationDrillInRequest?)null);
+        var staleOverview = new ConversationIntelligenceOverview
+        {
+            SummarizedConversations = 2,
+            CurrentSnapshots = 2,
+            StaleConversations = 1,
+            PendingRefreshes = 1,
+            RecentSummaries =
+            [
+                new ConversationSummaryMetric
+                {
+                    ConversationId = 4,
+                    Title = "Persistent memory rollout",
+                    PreviewText = "Durable summaries are now visible in chat and analytics.",
+                    KeyPoints = ["Persistent memory", "Analytics surface"],
+                    GeneratedAt = DateTime.UtcNow.AddMinutes(-30),
+                    CoveredMessageCount = 5
+                },
+                new ConversationSummaryMetric
+                {
+                    ConversationId = 9,
+                    Title = "Analytics roadmap",
+                    PreviewText = "Operations should deep-link the relevant summary card.",
+                    KeyPoints = ["Operations drill-in", "Focused summary"],
+                    GeneratedAt = DateTime.UtcNow.AddMinutes(-10),
+                    CoveredMessageCount = 6,
+                    PendingMessageCount = 2,
+                    IsStale = true
+                }
+            ]
+        };
+        var refreshedOverview = new ConversationIntelligenceOverview
+        {
+            SummarizedConversations = 2,
+            CurrentSnapshots = 3,
+            RecentSummaries =
+            [
+                new ConversationSummaryMetric
+                {
+                    ConversationId = 4,
+                    Title = "Persistent memory rollout",
+                    PreviewText = "Durable summaries are now visible in chat and analytics.",
+                    KeyPoints = ["Persistent memory", "Analytics surface"],
+                    GeneratedAt = DateTime.UtcNow.AddMinutes(-30),
+                    CoveredMessageCount = 5
+                },
+                new ConversationSummaryMetric
+                {
+                    ConversationId = 9,
+                    Title = "Analytics roadmap",
+                    PreviewText = "The durable summary was refreshed from the latest thread tail.",
+                    KeyPoints = ["Operations drill-in", "Refreshed summary"],
+                    GeneratedAt = DateTime.UtcNow.AddMinutes(-1),
+                    CoveredMessageCount = 8
+                }
+            ]
+        };
+
+        // The page reads this more than once, so the answer follows the refresh, not a count.
+        var isRefreshed = false;
         _conversationSummaryService
             .Setup(service => service.RefreshConversationSummaryAsync(9, It.IsAny<CancellationToken>()))
+            .Callback(() => isRefreshed = true)
             .ReturnsAsync(true);
         _analyticsService
-            .SetupSequence(service => service.GetConversationIntelligenceAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new ConversationIntelligenceOverview
-            {
-                SummarizedConversations = 2,
-                CurrentSnapshots = 2,
-                StaleConversations = 1,
-                PendingRefreshes = 1,
-                RecentSummaries =
-                [
-                    new ConversationSummaryMetric
-                    {
-                        ConversationId = 4,
-                        Title = "Persistent memory rollout",
-                        PreviewText = "Durable summaries are now visible in chat and analytics.",
-                        KeyPoints = ["Persistent memory", "Analytics surface"],
-                        GeneratedAt = DateTime.UtcNow.AddMinutes(-30),
-                        CoveredMessageCount = 5
-                    },
-                    new ConversationSummaryMetric
-                    {
-                        ConversationId = 9,
-                        Title = "Analytics roadmap",
-                        PreviewText = "Operations should deep-link the relevant summary card.",
-                        KeyPoints = ["Operations drill-in", "Focused summary"],
-                        GeneratedAt = DateTime.UtcNow.AddMinutes(-10),
-                        CoveredMessageCount = 6,
-                        PendingMessageCount = 2,
-                        IsStale = true
-                    }
-                ]
-            })
-            .ReturnsAsync(new ConversationIntelligenceOverview
-            {
-                SummarizedConversations = 2,
-                CurrentSnapshots = 3,
-                RecentSummaries =
-                [
-                    new ConversationSummaryMetric
-                    {
-                        ConversationId = 4,
-                        Title = "Persistent memory rollout",
-                        PreviewText = "Durable summaries are now visible in chat and analytics.",
-                        KeyPoints = ["Persistent memory", "Analytics surface"],
-                        GeneratedAt = DateTime.UtcNow.AddMinutes(-30),
-                        CoveredMessageCount = 5
-                    },
-                    new ConversationSummaryMetric
-                    {
-                        ConversationId = 9,
-                        Title = "Analytics roadmap",
-                        PreviewText = "The durable summary was refreshed from the latest thread tail.",
-                        KeyPoints = ["Operations drill-in", "Refreshed summary"],
-                        GeneratedAt = DateTime.UtcNow.AddMinutes(-1),
-                        CoveredMessageCount = 8
-                    }
-                ]
-            });
+            .Setup(service => service.GetConversationIntelligenceAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(() => isRefreshed ? refreshedOverview : staleOverview);
 
         var viewModel = CreateViewModel();
 
@@ -624,33 +667,106 @@ public sealed class AnalyticsViewModelTests
         _conversationSummaryService.Verify(
             service => service.RefreshConversationSummaryAsync(9, It.IsAny<CancellationToken>()),
             Times.Once);
-        viewModel.HasFocusedConversationLanding.Should().BeFalse();
         viewModel.FocusedConversationSummaryId.Should().Be(0);
         viewModel.FocusedConversationSourceLabel.Should().BeEmpty();
-        viewModel.HasConversationIntelligenceStatusMessage.Should().BeTrue();
-        viewModel.ConversationIntelligenceStatusMessage.Should().Be(
-            "Resolved \"Analytics roadmap\" by refreshing its durable summary.");
-        viewModel.RecentConversationSummaries.Should().OnlyContain(item => !item.IsFocused && !item.HasSourceLabel);
+        viewModel.SummaryResultMessage.Should().Be("Summary updated: Analytics roadmap");
+        viewModel.SummaryResultStatus.Should().Be("success");
     }
 
     [Fact]
-    public async Task LoadDataAsync_leaves_workflow_section_in_empty_state_when_no_runs_exist()
+    public async Task LoadDataAsync_leaves_out_every_section_with_nothing_in_it()
     {
         SetupDefaultLoadDataDependencies();
-
         var viewModel = CreateViewModel();
 
         await viewModel.LoadDataAsync();
 
-        viewModel.HasWorkflowIntelligence.Should().BeFalse();
-        viewModel.HasWorkflowTrendData.Should().BeFalse();
-        viewModel.HasTopWorkflows.Should().BeFalse();
-        viewModel.HasRecentWorkflowRuns.Should().BeFalse();
-        viewModel.WorkflowIntelligenceStatusMessage.Should().Be("No workflow runs yet. Run a workflow to seed reliability, trend, and result analytics.");
+        viewModel.HasError.Should().BeFalse();
+        viewModel.HasTotals.Should().BeTrue("a count of nothing is still a count");
+        viewModel.HasActivity.Should().BeFalse();
+        viewModel.HasWorkflowRuns.Should().BeFalse();
+        viewModel.HasPerformanceData.Should().BeFalse();
+        viewModel.ModelUsage.Should().BeEmpty();
+        viewModel.FileTypes.Should().BeEmpty();
+        viewModel.HasConversationSummaries.Should().BeFalse();
+        viewModel.HasThemes.Should().BeFalse();
+        viewModel.HasSearchableMessages.Should().BeFalse();
     }
 
     [Fact]
-    public async Task LoadDataAsync_shows_labels_and_empty_states_in_the_users_language()
+    public async Task LoadDataAsync_leaves_out_a_section_that_cannot_be_read_and_says_so()
+    {
+        SetupDefaultLoadDataDependencies();
+        _analyticsService.Setup(service => service.GetSummaryAsync(It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new InvalidOperationException("database is locked"));
+        _analyticsService.Setup(service => service.GetPerformanceMetricsAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new PerformanceMetrics { AverageResponseTimeMs = 1500 });
+        var viewModel = CreateViewModel();
+
+        await viewModel.LoadDataAsync();
+
+        viewModel.HasError.Should().BeTrue();
+        viewModel.HasTotals.Should().BeFalse("zeros nobody counted would read as facts");
+        viewModel.HasPerformanceData.Should().BeTrue("one failed section does not take the others with it");
+        viewModel.PerfAverage.Should().Be("1.5 s");
+    }
+
+    [Fact]
+    public async Task LoadDataAsync_puts_each_activity_strip_in_words()
+    {
+        SetupDefaultLoadDataDependencies();
+        _analyticsService
+            .Setup(service => service.GetDailyConversationMetricsAsync(30, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(
+            [
+                new DailyMetric { Date = new DateTime(2026, 4, 21), Count = 3 },
+                new DailyMetric { Date = new DateTime(2026, 4, 22), Count = 0 },
+                new DailyMetric { Date = new DateTime(2026, 4, 23), Count = 2 }
+            ]);
+        var viewModel = CreateViewModel();
+
+        await viewModel.LoadDataAsync();
+
+        viewModel.HasActivity.Should().BeTrue();
+        viewModel.Activity.Select(strip => strip.Name)
+            .Should().Equal("Conversations", "Documents imported", "Searches", "Workflow runs");
+        var conversations = viewModel.Activity[0];
+        conversations.Total.Should().Be("5");
+        conversations.Peak.Should().Be("Busiest day: 3");
+        conversations.Summary.Should().Be("Conversations, last 30 days: 5. Busiest day: Apr 21, 3.");
+        conversations.Days.Select(day => day.Tooltip).Should().Equal("Apr 21: 3", "Apr 22: 0", "Apr 23: 2");
+        viewModel.Activity[2].Peak.Should().BeEmpty();
+        viewModel.Activity[2].Summary.Should().Be("Searches, last 30 days: none.");
+        viewModel.FirstActivityDay.Should().Be("Apr 21");
+        viewModel.LastActivityDay.Should().Be("Apr 23");
+    }
+
+    [Fact]
+    public async Task LoadDataAsync_lists_the_largest_document_types_and_adds_up_the_rest()
+    {
+        SetupDefaultLoadDataDependencies();
+        _analyticsService
+            .Setup(service => service.GetFileTypeDistributionAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[] { ("pdf", 6), ("md", 5), ("txt", 4), ("docx", 2), ("png", 1), ("cs", 1), ("csv", 1) }
+                .Select(type => new FileTypeMetric
+                {
+                    FileType = type.Item1,
+                    Count = type.Item2,
+                    TotalSizeBytes = 1024,
+                    Percentage = type.Item2 * 5
+                }).ToList());
+        var viewModel = CreateViewModel();
+
+        await viewModel.LoadDataAsync();
+
+        viewModel.FileTypes.Select(type => type.Name).Should().Equal("PDF", "MD", "TXT", "DOCX", "PNG", "Other");
+        viewModel.FileTypes[^1].Detail.Should().StartWith("Files: 2, 2");
+        viewModel.FileTypes[^1].PercentageLabel.Should().Be("10%");
+        viewModel.FileTypes.Sum(type => type.Percentage).Should().Be(100);
+    }
+
+    [Fact]
+    public async Task LoadDataAsync_shows_labels_in_the_users_language()
     {
         SetupDefaultLoadDataDependencies();
         _analyticsService
@@ -658,8 +774,6 @@ public sealed class AnalyticsViewModelTests
             .ReturnsAsync(new WorkflowIntelligenceOverview
             {
                 TotalRuns = 1,
-                SuccessfulRuns = 1,
-                SuccessRate = 100,
                 RecentRuns =
                 [
                     new WorkflowRecentRunMetric
@@ -676,17 +790,13 @@ public sealed class AnalyticsViewModelTests
         var german = ReswLocalization.For("de");
         var viewModel = CreateViewModel(german);
 
-        viewModel.RecallStatusMessage.Should().Be(german.GetString("Ana_RecallIntro"));
-
         await viewModel.LoadDataAsync();
 
-        viewModel.AverageResponseTime.Should().Be(german.GetString("Ana_NotAvailable")).And.NotBe("N/A");
+        viewModel.WorkflowSuccessRate.Should().Be(german.GetString("Ana_NotAvailable")).And.NotBe("N/A");
         viewModel.PerfTokensPerSecond.Should().Be(german.GetString("Ana_NotAvailable"));
-        viewModel.LastThemeMaterialized.Should().Be(german.GetString("Ana_NoClustersYet"));
-        viewModel.MostActiveTheme.Should().Be(german.GetString("Ana_NoTrendDataYet"));
         viewModel.RecentWorkflowRuns.Should().ContainSingle();
         viewModel.RecentWorkflowRuns[0].StatusLabel.Should().Be(german.GetString("Ana_RunStatusCompleted"));
-        viewModel.RecentWorkflowRuns[0].StartedAtLabel.Should().Be(german.GetString("Ana_TimeHoursAgo", 3));
-        viewModel.RecentWorkflowRuns[0].DurationLabel.Should().Be(german.GetString("Ana_DurationSeconds", 1.5.ToString("F2")));
+        viewModel.RecentWorkflowRuns[0].TimeLabel.Should()
+            .EndWith($", {FormatHelper.FormatDuration(1500)}");
     }
 }

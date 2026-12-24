@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
 using AgentX.App.Services;
+using AgentX.Core.Data.Entities;
 using AgentX.Core.Documents;
 using AgentX.Core.Helpers;
 using AgentX.Core.Services.Collections;
@@ -11,62 +12,52 @@ using Serilog;
 
 namespace AgentX.App.ViewModels;
 
-// ===========================================================================
-// COLLECTION MANAGER VIEW MODEL
+// Collection manager view model
 //
 // Comprehensive ViewModel for the Collection Manager experience.
 // Handles collection CRUD, document assignment, and tree navigation.
 //
 // Accepts ICollectionService and IDocumentService via DI and calls real
 // services with graceful error handling.
-// ===========================================================================
 
-public partial class CollectionManagerViewModel : ObservableObject, IDisposable
+public partial class CollectionManagerViewModel : ObservableObject
 {
     // -- Services ----------------------------------------------
     private readonly ICollectionService _collectionService;
     private readonly IDocumentService _documentService;
     private readonly ILocalizationService _localization;
-    private readonly INotificationService? _notifications;
+
+    // Whether the rows on screen came from a read that succeeded.
+    private bool _collectionsWereRead;
 
     // -- Page State ---------------------------------------------
-    [ObservableProperty] private bool _isLoading;
-    [ObservableProperty] private string _errorMessage = string.Empty;
-    [ObservableProperty] private bool _hasError;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasNoCollections))]
+    private bool _isLoading;
+
+    /// <summary>
+    /// How the last thing done with the list went, when there is something to say about it. What
+    /// was done with the open collection is in its own <see cref="CollectionDisplayItem.Outcome"/>.
+    /// </summary>
+    [ObservableProperty] private Outcome? _listOutcome;
 
     // -- Selected Collection ----------------------------------
-    [ObservableProperty] private CollectionDisplayItem? _selectedCollection;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowPickHint))]
+    private CollectionDisplayItem? _selectedCollection;
+
+    /// <summary>True once the open collection's documents have been read and there are none.</summary>
+    [ObservableProperty] private bool _isOpenCollectionEmpty;
 
     // -- New Collection Input ---------------------------------
     [ObservableProperty] private string _newCollectionName = string.Empty;
     [ObservableProperty] private string _newCollectionDescription = string.Empty;
 
     // -- Multi-Select State -----------------------------------
-    // -- Rename Editor --------------------------------------------
-    [ObservableProperty] private bool _isRenaming;
-    [ObservableProperty] private CollectionDisplayItem? _renameTarget;
-    [ObservableProperty] private string _renameName = string.Empty;
-
     [ObservableProperty] private bool _isMultiSelectMode;
     [ObservableProperty] private int _selectedCount;
 
     public ObservableCollection<long> SelectedCollectionIds { get; } = new();
-
-    // -- Move Editor ("Move into...") --
-    [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(MoveCollectionCommand))]
-    private bool _isMoving;
-
-    [ObservableProperty] private CollectionDisplayItem? _moveTarget;
-
-    [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(MoveCollectionCommand))]
-    private CollectionMoveDestination? _selectedMoveDestination;
-
-    [ObservableProperty] private bool _hasMoveDestinations;
-
-    /// <summary>Where the collection in the move editor can go.</summary>
-    public ObservableCollection<CollectionMoveDestination> MoveDestinations { get; } = new();
 
     // -- Stats ------------------------------------------------
     [ObservableProperty] private int _totalCollections;
@@ -76,15 +67,13 @@ public partial class CollectionManagerViewModel : ObservableObject, IDisposable
     public ObservableCollection<DocumentDisplayItem> SelectedCollectionDocuments { get; } = new();
 
     // -- Computed Properties ----------------------------------
-    public bool HasCollections => Collections.Count > 0;
-    public bool HasSelectedCollection => SelectedCollection is not null;
-    public bool HasSelectedCollectionDocuments => SelectedCollectionDocuments.Count > 0;
-    public bool CanCreateCollection => !string.IsNullOrWhiteSpace(NewCollectionName);
+    /// <summary>True once the list has been read and holds nothing; a list that could not be read is not an empty one.</summary>
+    public bool HasNoCollections => !IsLoading && _collectionsWereRead && Collections.Count == 0;
 
-    /// <summary>
-    /// What the last "Add Documents" did, or null when it did not get as far as a result.
-    /// </summary>
-    public CollectionAddOutcome? LastAddOutcome { get; private set; }
+    /// <summary>True while there are collections and none of them is open.</summary>
+    public bool ShowPickHint => SelectedCollection is null && Collections.Count > 0;
+
+    public bool CanCreateCollection => !string.IsNullOrWhiteSpace(NewCollectionName);
 
     /// <summary>
     /// Asks the user to confirm a delete and answers true when they do. The page supplies it (a
@@ -92,92 +81,110 @@ public partial class CollectionManagerViewModel : ObservableObject, IDisposable
     /// </summary>
     public Func<ConfirmationRequest, Task<bool>>? ConfirmDestructiveActionAsync { get; set; }
 
+    /// <summary>
+    /// Asks for a collection's name, given the present one, and answers null when the user
+    /// cancels. The page supplies it.
+    /// </summary>
+    public Func<string, Task<string?>>? AskForNameAsync { get; set; }
+
+    /// <summary>
+    /// Asks where a collection should go and answers null when the user cancels or there is
+    /// nowhere to go. The page supplies it.
+    /// </summary>
+    public Func<CollectionMoveRequest, Task<CollectionMoveDestination?>>? AskForDestinationAsync { get; set; }
+
     /// <param name="collectionService">Collection reads and writes.</param>
     /// <param name="documentService">Imports the files picked for "Add Documents".</param>
     /// <param name="localization">Every text the page shows: errors, dates, the delete confirmations and the "Add Documents" summary.</param>
-    /// <param name="notifications">Shows the "Add Documents" summary; no summary without it.</param>
     public CollectionManagerViewModel(
         ICollectionService collectionService,
         IDocumentService documentService,
-        ILocalizationService localization,
-        INotificationService? notifications = null)
+        ILocalizationService localization)
     {
         _collectionService = collectionService;
         _documentService = documentService;
         _localization = localization;
-        _notifications = notifications;
         Log.Debug("CollectionManagerViewModel created with services");
     }
 
-    // ===============================================================
-    // INITIALIZATION
-    // ===============================================================
+    // -- Initialization --
 
     public async Task InitializeAsync()
     {
-        Log.Information("CollectionManagerViewModel initializing...");
+        IsLoading = true;
+        ListOutcome = null;
 
         try
         {
-            IsLoading = true;
-            ClearError();
-
             await LoadCollectionsAsync();
-        }
-        catch (Exception ex)
-        {
-            Log.Error(ex, "Failed to initialize CollectionManagerViewModel");
-            SetError(_localization.GetString("CollMgr_LoadFailed"));
         }
         finally
         {
             IsLoading = false;
         }
-
-        Log.Information("CollectionManagerViewModel initialized");
     }
 
+    /// <summary>
+    /// Reads the list and opens again what was open. When it cannot be read, the rows on screen
+    /// stay and <see cref="ListOutcome"/> says so.
+    /// </summary>
     private async Task LoadCollectionsAsync()
     {
-        Collections.Clear();
-        SelectedCollectionDocuments.Clear();
-        SelectedCollection = null;
-
+        IReadOnlyList<CollectionEntity> roots;
+        int total;
         try
         {
-            var rootCollections = await _collectionService.GetRootCollectionsAsync();
-            foreach (var entity in rootCollections)
-            {
-                var display = MapCollectionToDisplay(entity);
-                Collections.Add(display);
-            }
-
-            TotalCollections = await _collectionService.GetCollectionCountAsync();
+            roots = await _collectionService.GetRootCollectionsAsync();
+            total = await _collectionService.GetCollectionCountAsync();
         }
         catch (Exception ex)
         {
-            Log.Warning(ex, "Failed to load collections from service");
+            Log.Error(ex, "Failed to read the collections");
+            ListOutcome = Outcome.Failed(_localization.GetString("CollMgr_LoadFailed"));
+            return;
         }
 
-        OnPropertyChanged(nameof(HasCollections));
-        OnPropertyChanged(nameof(HasSelectedCollection));
+        var open = SelectedCollection;
+        Collections.Clear();
+        foreach (var entity in roots)
+        {
+            Collections.Add(MapCollectionToDisplay(entity));
+        }
+
+        // The new rows are not ticked
+        ClearSelection();
+        TotalCollections = total;
+        _collectionsWereRead = true;
+        NotifyCollectionsChanged();
+
+        var openAgain = open is null ? null : FindCollectionById(open.Id);
+        if (openAgain is not null && open!.Outcome is { IsWorking: true })
+        {
+            openAgain.Outcome = open.Outcome;
+        }
+
+        await OpenAsync(openAgain);
     }
 
-    private CollectionDisplayItem MapCollectionToDisplay(AgentX.Core.Data.Entities.CollectionEntity entity)
+    private void NotifyCollectionsChanged()
+    {
+        OnPropertyChanged(nameof(HasNoCollections));
+        OnPropertyChanged(nameof(ShowPickHint));
+    }
+
+    private CollectionDisplayItem MapCollectionToDisplay(CollectionEntity entity)
     {
         var item = new CollectionDisplayItem
         {
             Id = entity.Id,
             Name = entity.Name,
             Description = entity.Description,
-            IconGlyph = entity.IconGlyph ?? "\uF168",
-            ColorHex = entity.ColorHex ?? "#AA2024",
             ParentCollectionId = entity.ParentCollectionId,
             // The stored count, which the collection service keeps correct on every read.
             // The document links are not loaded with the tree, so counting them showed 0
             // (or whatever links happened to be tracked already).
             DocumentCount = entity.DocumentCount,
-            CreatedAtFormatted = FormatDate(entity.CreatedAt),
+            CreatedAtFormatted = FormatHelper.Date(entity.CreatedAt),
             UpdatedAtFormatted = FormatHelper.TimeAgoWithMonths(entity.UpdatedAt)
         };
 
@@ -193,14 +200,28 @@ public partial class CollectionManagerViewModel : ObservableObject, IDisposable
         return item;
     }
 
-    // ===============================================================
-    // PROPERTY CHANGE HOOKS
-    // ===============================================================
+    // -- Property change hooks --
 
-    partial void OnSelectedCollectionChanged(CollectionDisplayItem? value)
+    partial void OnSelectedCollectionChanged(CollectionDisplayItem? oldValue, CollectionDisplayItem? newValue)
     {
-        OnPropertyChanged(nameof(HasSelectedCollection));
-        OnPropertyChanged(nameof(HasSelectedCollectionDocuments));
+        // A result has been seen once its collection is left; work still going on is not over.
+        if (oldValue?.Outcome is { IsWorking: false })
+        {
+            oldValue.Outcome = null;
+        }
+
+        MarkCurrentCollection(Collections, newValue);
+    }
+
+    /// <summary>Lights the row of the collection that is open, and no other.</summary>
+    private static void MarkCurrentCollection(
+        IEnumerable<CollectionDisplayItem> items, CollectionDisplayItem? current)
+    {
+        foreach (var item in items)
+        {
+            item.IsCurrent = ReferenceEquals(item, current);
+            MarkCurrentCollection(item.Children, current);
+        }
     }
 
     partial void OnNewCollectionNameChanged(string value)
@@ -209,9 +230,7 @@ public partial class CollectionManagerViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(CanCreateCollection));
     }
 
-    // ===============================================================
-    // COMMANDS
-    // ===============================================================
+    // -- Commands --
 
     [RelayCommand(CanExecute = nameof(CanCreateCollection))]
     private async Task CreateCollectionAsync()
@@ -222,7 +241,7 @@ public partial class CollectionManagerViewModel : ObservableObject, IDisposable
         var description = NewCollectionDescription.Trim();
 
         Log.Information("Creating collection: {Name}", name);
-        ClearError();
+        ListOutcome = null;
 
         try
         {
@@ -236,7 +255,7 @@ public partial class CollectionManagerViewModel : ObservableObject, IDisposable
 
             Collections.Add(newCollection);
             TotalCollections = await _collectionService.GetCollectionCountAsync();
-            OnPropertyChanged(nameof(HasCollections));
+            NotifyCollectionsChanged();
 
             // Clear the input fields
             NewCollectionName = string.Empty;
@@ -247,144 +266,70 @@ public partial class CollectionManagerViewModel : ObservableObject, IDisposable
         catch (Exception ex)
         {
             Log.Error(ex, "Failed to create collection: {Name}", name);
-            SetError(_localization.GetString("CollMgr_CreateFailed", ex.Message));
+            ListOutcome = Outcome.Failed(_localization.GetString("CollMgr_CreateFailed"));
         }
     }
 
-    /// <summary>
-    /// Opens the rename editor on a collection, seeded with its current name.
-    /// </summary>
-    [RelayCommand]
-    private void BeginRenameCollection(CollectionDisplayItem? item)
+    /// <summary>Asks for a collection's new name and stores it.</summary>
+    [RelayCommand(AllowConcurrentExecutions = true)]
+    private async Task RenameCollectionAsync(CollectionDisplayItem? item)
     {
-        if (item is null)
+        if (item is null || AskForNameAsync is null)
         {
             return;
         }
 
-        RenameTarget = item;
-        RenameName = item.Name;
-        IsRenaming = true;
-    }
-
-    /// <summary>
-    /// Commits the rename to the database and reflects it in the list.
-    /// </summary>
-    [RelayCommand]
-    private async Task RenameCollectionAsync()
-    {
-        var target = RenameTarget;
-        var newName = RenameName?.Trim();
-
-        if (target is null || string.IsNullOrEmpty(newName))
+        var name = (await AskForNameAsync(item.Name))?.Trim();
+        if (string.IsNullOrEmpty(name) || name == item.Name)
         {
             return;
         }
 
-        ClearError();
+        ListOutcome = null;
 
         try
         {
-            await _collectionService.UpdateCollectionAsync(target.Id, newName, target.Description);
-            target.Name = newName;
-            Log.Information("Renamed collection {CollectionId} to {Name}", target.Id, newName);
+            await _collectionService.UpdateCollectionAsync(item.Id, name, item.Description);
+            item.Name = name;
+            Log.Information("Renamed collection {CollectionId}", item.Id);
         }
         catch (Exception ex)
         {
-            Log.Error(ex, "Failed to rename collection {CollectionId}", target.Id);
-            SetError(_localization.GetString("CollMgr_RenameFailed", ex.Message));
-            return;
-        }
-        finally
-        {
-            IsRenaming = false;
-            RenameTarget = null;
+            Log.Error(ex, "Failed to rename collection {CollectionId}", item.Id);
+            ListOutcome = Outcome.Failed(_localization.GetString("CollMgr_RenameFailed"));
         }
     }
 
     /// <summary>
-    /// Closes the rename editor without writing anything.
+    /// Asks where a collection should go and moves it there, to the end of its new siblings,
+    /// where the collection service puts it too.
     /// </summary>
-    [RelayCommand]
-    private void CancelRename()
+    [RelayCommand(AllowConcurrentExecutions = true)]
+    private async Task MoveCollectionAsync(CollectionDisplayItem? item)
     {
-        IsRenaming = false;
-        RenameTarget = null;
-        RenameName = string.Empty;
-    }
-
-    /// <summary>
-    /// Opens the move editor ("Move into...") on a collection with the places it can go. The
-    /// list shows two levels, top-level collections and their sub-collections, so a collection
-    /// can move to the top level or into another top-level collection, and only one without
-    /// sub-collections of its own can become a sub-collection (its children would otherwise
-    /// sink to a third level the list does not show).
-    /// </summary>
-    [RelayCommand]
-    private void BeginMoveCollection(CollectionDisplayItem? item)
-    {
-        if (item is null)
+        if (item is null || AskForDestinationAsync is null ||
+            await AskForDestinationAsync(new CollectionMoveRequest(item.Name, DestinationsFor(item))) is not { } destination)
         {
             return;
         }
 
-        MoveDestinations.Clear();
-
-        if (item.ParentCollectionId is not null)
-        {
-            MoveDestinations.Add(new CollectionMoveDestination(null, _localization.GetString("CollMgr_MoveToTopLevel")));
-        }
-
-        if (item.Children.Count == 0)
-        {
-            foreach (var candidate in Collections)
-            {
-                if (candidate.Id != item.Id && candidate.Id != item.ParentCollectionId)
-                {
-                    MoveDestinations.Add(new CollectionMoveDestination(candidate.Id, candidate.Name));
-                }
-            }
-        }
-
-        MoveTarget = item;
-        HasMoveDestinations = MoveDestinations.Count > 0;
-        SelectedMoveDestination = MoveDestinations.FirstOrDefault();
-        IsMoving = true;
-    }
-
-    private bool CanMoveCollection() => IsMoving && MoveTarget is not null && SelectedMoveDestination is not null;
-
-    /// <summary>
-    /// Moves the collection in the move editor to the chosen place and shows it there, at the
-    /// end of its new siblings, where the collection service puts it too.
-    /// </summary>
-    [RelayCommand(CanExecute = nameof(CanMoveCollection))]
-    private async Task MoveCollectionAsync()
-    {
-        var target = MoveTarget;
-        var destination = SelectedMoveDestination;
-        if (target is null || destination is null)
-        {
-            return;
-        }
-
-        ClearError();
+        item.Outcome = null;
 
         try
         {
-            await _collectionService.MoveCollectionAsync(target.Id, destination.ParentId);
+            await _collectionService.MoveCollectionAsync(item.Id, destination.ParentId);
 
-            var oldSiblings = FindParentCollection(target.Id)?.Children ?? Collections;
-            oldSiblings.Remove(target);
-            target.ParentCollectionId = destination.ParentId;
+            var oldSiblings = FindParentCollection(item.Id)?.Children ?? Collections;
+            oldSiblings.Remove(item);
+            item.ParentCollectionId = destination.ParentId;
 
             if (destination.ParentId is null)
             {
-                Collections.Add(target);
+                Collections.Add(item);
             }
             else if (FindCollectionById(destination.ParentId.Value) is { } parent)
             {
-                parent.Children.Add(target);
+                parent.Children.Add(item);
             }
             else
             {
@@ -392,34 +337,39 @@ public partial class CollectionManagerViewModel : ObservableObject, IDisposable
                 await LoadCollectionsAsync();
             }
 
-            OnPropertyChanged(nameof(HasCollections));
+            NotifyCollectionsChanged();
             Log.Information("Moved collection {CollectionId} under {ParentId}",
-                target.Id, destination.ParentId?.ToString() ?? "the top level");
+                item.Id, destination.ParentId?.ToString() ?? "the top level");
         }
         catch (Exception ex)
         {
-            Log.Error(ex, "Failed to move collection {CollectionId}", target.Id);
-            SetError(_localization.GetString("CollMgr_MoveFailed", ex.Message));
-        }
-        finally
-        {
-            CloseMoveEditor();
+            Log.Error(ex, "Failed to move collection {CollectionId}", item.Id);
+            item.Outcome = Outcome.Failed(_localization.GetString("CollMgr_MoveFailed"));
         }
     }
 
     /// <summary>
-    /// Closes the move editor without moving anything.
+    /// The places a collection can move to. The list shows two levels, so it can go to the top
+    /// level or into another top-level collection, and only one without sub-collections of its
+    /// own can become a sub-collection: its children would otherwise sink to a third level the
+    /// list does not show.
     /// </summary>
-    [RelayCommand]
-    private void CancelMove() => CloseMoveEditor();
-
-    private void CloseMoveEditor()
+    private List<CollectionMoveDestination> DestinationsFor(CollectionDisplayItem item)
     {
-        IsMoving = false;
-        MoveTarget = null;
-        SelectedMoveDestination = null;
-        MoveDestinations.Clear();
-        HasMoveDestinations = false;
+        var destinations = new List<CollectionMoveDestination>();
+        if (item.ParentCollectionId is not null)
+        {
+            destinations.Add(new CollectionMoveDestination(null, _localization.GetString("CollMgr_MoveToTopLevel")));
+        }
+
+        if (item.Children.Count == 0)
+        {
+            destinations.AddRange(Collections
+                .Where(candidate => candidate.Id != item.Id && candidate.Id != item.ParentCollectionId)
+                .Select(candidate => new CollectionMoveDestination(candidate.Id, candidate.Name)));
+        }
+
+        return destinations;
     }
 
     /// <summary>
@@ -432,18 +382,18 @@ public partial class CollectionManagerViewModel : ObservableObject, IDisposable
         Log.Information("Delete collection requested: {CollectionId}", id);
 
         var name = FindCollectionById(id)?.Name ?? string.Empty;
-        var confirmed = await IsConfirmedAsync(new ConfirmationRequest(
+        var confirmed = await new ConfirmationRequest(
             _localization.GetString("CollMgr_DeleteConfirmTitle"),
             _localization.GetString("CollMgr_DeleteConfirmMessage", name),
             _localization.GetString("CollMgr_DeleteConfirmButton"),
-            _localization.GetString("CollMgr_ConfirmCancelButton")));
+            _localization.GetString("CollMgr_ConfirmCancelButton")).IsConfirmedByAsync(ConfirmDestructiveActionAsync);
         if (!confirmed)
         {
             Log.Information("Delete of collection {CollectionId} was not confirmed", id);
             return;
         }
 
-        ClearError();
+        ListOutcome = null;
 
         try
         {
@@ -477,14 +427,12 @@ public partial class CollectionManagerViewModel : ObservableObject, IDisposable
                 item.Children.Clear();
 
                 TotalCollections = await _collectionService.GetCollectionCountAsync();
-                OnPropertyChanged(nameof(HasCollections));
+                NotifyCollectionsChanged();
 
                 // If the deleted collection was selected, clear selection
                 if (SelectedCollection?.Id == id)
                 {
-                    SelectedCollection = null;
-                    SelectedCollectionDocuments.Clear();
-                    OnPropertyChanged(nameof(HasSelectedCollectionDocuments));
+                    await OpenAsync(null);
                 }
 
                 Log.Information("Collection deleted: {CollectionId}", id);
@@ -493,152 +441,145 @@ public partial class CollectionManagerViewModel : ObservableObject, IDisposable
         catch (Exception ex)
         {
             Log.Error(ex, "Failed to delete collection: {CollectionId}", id);
-            SetError(_localization.GetString("CollMgr_DeleteFailed", ex.Message));
+            ListOutcome = Outcome.Failed(_localization.GetString("CollMgr_DeleteFailed"));
         }
     }
 
-    [RelayCommand]
+    /// <summary>Opens a collection; one opened while the last is still being read takes its place.</summary>
+    [RelayCommand(AllowConcurrentExecutions = true)]
     private async Task SelectCollectionAsync(CollectionDisplayItem? collection)
     {
-        if (collection is null) return;
-
-        Log.Debug("Select collection: {CollectionId} ({Name})", collection.Id, collection.Name);
-
-        SelectedCollection = collection;
-        await LoadCollectionDocumentsAsync(collection.Id);
+        if (collection is not null)
+        {
+            await OpenAsync(collection);
+        }
     }
 
+    private async Task OpenAsync(CollectionDisplayItem? collection)
+    {
+        SelectedCollection = collection;
+        SelectedCollectionDocuments.Clear();
+        IsOpenCollectionEmpty = false;
+        if (collection is not null)
+        {
+            await LoadCollectionDocumentsAsync(collection);
+        }
+    }
+
+    /// <summary>The file types the Add Documents picker offers, the same as the Knowledge Vault's.</summary>
+    public IReadOnlyList<string> GetImportFileTypes() =>
+        KnowledgeVaultViewModel.ToPickerFileTypes(_documentService.GetSupportedExtensions());
+
     /// <summary>
-    /// Adds files to the selected collection. The file picker lives in the code-behind, which
-    /// passes the picked paths here. Files new to the vault are imported and added; a file
-    /// whose content is already in the vault adds that existing document, where it used to be
-    /// skipped without a word. <see cref="LastAddOutcome"/> records how many files were added,
-    /// were already in the collection, or failed, and the same counts are shown to the user.
+    /// Adds files to the open collection. The file picker lives in the code-behind, which passes
+    /// the picked paths here. Files new to the vault are imported and added; for a file whose
+    /// content is already in the vault that document is added.
     /// </summary>
     [RelayCommand]
     private async Task AddFilesToCollectionAsync(IReadOnlyList<string>? filePaths)
     {
-        LastAddOutcome = null;
-        var collection = SelectedCollection;
-        if (collection is null || filePaths is null || filePaths.Count == 0) return;
+        if (SelectedCollection is not { } collection || filePaths is null || filePaths.Count == 0)
+        {
+            return;
+        }
 
         Log.Information("Adding {Count} file(s) to collection: {CollectionId}", filePaths.Count, collection.Id);
-        ClearError();
+        collection.Outcome = Outcome.Working(_localization.GetString("CollMgr_AddingDocuments"));
 
-        var added = 0;
-        var alreadyInCollection = 0;
-        var failures = new List<CollectionAddFailure>();
-
+        Outcome result;
         try
         {
-            var report = await _documentService.ImportFilesWithReportAsync(filePaths);
-            failures.AddRange(report.Failed.Select(failure => new CollectionAddFailure(failure.FilePath, failure.Reason)));
-
-            // New documents and the existing documents duplicates matched both go into the
-            // collection; the service says which of them were members already.
-            var documents = report.Imported
-                .Select(document => (FilePath: document.FilePath, DocumentId: document.Id))
-                .Concat(report.Duplicates.Select(duplicate => (duplicate.FilePath, DocumentId: duplicate.ExistingDocumentId)));
-
-            foreach (var (filePath, documentId) in documents)
-            {
-                try
-                {
-                    if (await _collectionService.AddDocumentToCollectionAsync(documentId, collection.Id))
-                    {
-                        added++;
-                    }
-                    else
-                    {
-                        alreadyInCollection++;
-                    }
-                }
-                catch (Exception ex)
-                {
-                    Log.Warning(ex, "Failed to add document {DocumentId} to collection {CollectionId}", documentId, collection.Id);
-                    failures.Add(new CollectionAddFailure(filePath, ex.Message));
-                }
-            }
+            result = await AddFilesAsync(collection.Id, filePaths);
         }
         catch (Exception ex)
         {
-            Log.Error(ex, "Failed to add documents to collection");
-            SetError(_localization.GetString("CollMgr_AddDocumentsFailed", ex.Message));
-            return;
+            Log.Error(ex, "Failed to add documents to collection {CollectionId}", collection.Id);
+            result = Outcome.Failed(_localization.GetString("CollMgr_AddDocumentsFailed"));
         }
 
-        if (SelectedCollection?.Id == collection.Id)
-        {
-            await LoadCollectionDocumentsAsync(collection.Id);
-            collection.DocumentCount = SelectedCollectionDocuments.Count;
-        }
-        else
-        {
-            collection.DocumentCount += added;
-        }
-
-        LastAddOutcome = new CollectionAddOutcome(added, alreadyInCollection, failures);
-        Log.Information(
-            "Add to collection {CollectionId}: {Added} added, {AlreadyInCollection} already in it, {Failed} failed",
-            collection.Id, added, alreadyInCollection, failures.Count);
-
-        ReportAddOutcome(LastAddOutcome);
+        // Reading the list again in the meantime has replaced its rows
+        (FindCollectionById(collection.Id) ?? collection).Outcome = result;
     }
 
-    /// <summary>
-    /// Shows what "Add Documents" did. A failure names the first file that failed and why.
-    /// </summary>
-    private void ReportAddOutcome(CollectionAddOutcome outcome)
+    private async Task<Outcome> AddFilesAsync(long collectionId, IReadOnlyList<string> filePaths)
     {
-        if (_notifications is null)
+        var report = await _documentService.ImportFilesWithReportAsync(filePaths);
+        var problems = report.Failed.Select(failure => DocumentImportText.Problem(_localization, failure)).ToList();
+        var added = 0;
+        var alreadyThere = 0;
+
+        // New documents and the existing documents duplicates matched both go into the
+        // collection; the service says which of them were members already.
+        var documents = report.Imported
+            .Select(document => (document.FilePath, DocumentId: document.Id))
+            .Concat(report.Duplicates.Select(duplicate => (duplicate.FilePath, DocumentId: duplicate.ExistingDocumentId)));
+
+        foreach (var (filePath, documentId) in documents)
         {
-            return;
+            try
+            {
+                if (await _collectionService.AddDocumentToCollectionAsync(documentId, collectionId))
+                {
+                    added++;
+                }
+                else
+                {
+                    alreadyThere++;
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Warning(ex, "Failed to add document {DocumentId} to collection {CollectionId}", documentId, collectionId);
+                problems.Add(DocumentImportText.Problem(
+                    _localization, filePath, _localization.GetString("CollMgr_NotAddedReason")));
+            }
         }
 
-        var counts = _localization.GetString(
-            "CollMgr_AddDocumentsCounts", outcome.Added, outcome.AlreadyInCollection, outcome.Failures.Count);
+        Log.Information(
+            "Add to collection {CollectionId}: {Added} added, {AlreadyThere} already in it, {Failed} failed",
+            collectionId, added, alreadyThere, problems.Count);
 
-        if (outcome.Failures.Count == 0)
+        if (SelectedCollection is { } open && open.Id == collectionId && await LoadCollectionDocumentsAsync(open))
         {
-            _notifications.ShowSuccess(_localization.GetString("CollMgr_AddDocumentsDone"), counts, durationMs: 6000);
-            return;
+            open.DocumentCount = SelectedCollectionDocuments.Count;
+        }
+        else if (FindCollectionById(collectionId) is { } listed)
+        {
+            listed.DocumentCount += added;
         }
 
-        var first = outcome.Failures[0];
-        var fileName = Path.GetFileName(first.FilePath);
-        _notifications.ShowError(
-            _localization.GetString("CollMgr_AddDocumentsIncomplete"),
-            _localization.GetString("CollMgr_AddDocumentsFirstFailure", counts, fileName, first.Reason),
-            durationMs: 10000);
+        return DocumentImportText.Describe(
+            _localization,
+            done: added > 0 ? _localization.GetString("CollMgr_DocumentsAdded", added) : null,
+            alreadyThere: alreadyThere > 0 ? _localization.GetString("CollMgr_AlreadyThereCount", alreadyThere) : null,
+            withoutText: report.ExtractionFailedCount,
+            notDone: _localization.GetString("CollMgr_NotAdded", problems.Count),
+            problems);
     }
 
     [RelayCommand]
     private async Task RemoveDocumentFromCollectionAsync(long docId)
     {
-        if (SelectedCollection is null) return;
+        if (SelectedCollection is not { } collection) return;
 
-        Log.Information("Remove document {DocumentId} from collection {CollectionId}",
-            docId, SelectedCollection.Id);
-        ClearError();
+        Log.Information("Remove document {DocumentId} from collection {CollectionId}", docId, collection.Id);
+        collection.Outcome = null;
 
         try
         {
-            await _collectionService.RemoveDocumentFromCollectionAsync(docId, SelectedCollection.Id);
-
-            var doc = SelectedCollectionDocuments.FirstOrDefault(d => d.Id == docId);
-            if (doc is not null)
+            await _collectionService.RemoveDocumentFromCollectionAsync(docId, collection.Id);
+            collection.DocumentCount = Math.Max(0, collection.DocumentCount - 1);
+            if (ReferenceEquals(collection, SelectedCollection) &&
+                SelectedCollectionDocuments.FirstOrDefault(document => document.Id == docId) is { } row)
             {
-                SelectedCollectionDocuments.Remove(doc);
-                SelectedCollection.DocumentCount = Math.Max(0, SelectedCollection.DocumentCount - 1);
-                OnPropertyChanged(nameof(HasSelectedCollectionDocuments));
+                SelectedCollectionDocuments.Remove(row);
+                IsOpenCollectionEmpty = SelectedCollectionDocuments.Count == 0;
             }
-
-            Log.Information("Document removed from collection");
         }
         catch (Exception ex)
         {
-            Log.Error(ex, "Failed to remove document from collection");
-            SetError(_localization.GetString("CollMgr_RemoveDocumentFailed", ex.Message));
+            Log.Error(ex, "Failed to remove document {DocumentId} from collection {CollectionId}", docId, collection.Id);
+            collection.Outcome = Outcome.Failed(_localization.GetString("CollMgr_RemoveDocumentFailed"));
         }
     }
 
@@ -649,9 +590,7 @@ public partial class CollectionManagerViewModel : ObservableObject, IDisposable
         await InitializeAsync();
     }
 
-    // ===============================================================
-    // MULTI-SELECT / BATCH COMMANDS
-    // ===============================================================
+    // -- Multi-select / batch commands --
 
     /// <summary>
     /// Toggles multi-select mode on or off. When toggled off, all selections are cleared.
@@ -662,10 +601,9 @@ public partial class CollectionManagerViewModel : ObservableObject, IDisposable
         IsMultiSelectMode = !IsMultiSelectMode;
         if (!IsMultiSelectMode)
         {
-            SelectedCollectionIds.Clear();
-            SetSelectionFlags(Collections, isSelected: false);
-            SelectedCount = 0;
+            ClearSelection();
         }
+
         Log.Debug("Collection multi-select mode toggled: {IsActive}", IsMultiSelectMode);
     }
 
@@ -701,6 +639,13 @@ public partial class CollectionManagerViewModel : ObservableObject, IDisposable
         SetSelectionFlags(Collections, isSelected: true);
         SelectedCount = SelectedCollectionIds.Count;
         Log.Debug("Selected all {Count} collections", SelectedCount);
+    }
+
+    private void ClearSelection()
+    {
+        SelectedCollectionIds.Clear();
+        SetSelectionFlags(Collections, isSelected: false);
+        SelectedCount = 0;
     }
 
     /// <summary>
@@ -746,11 +691,11 @@ public partial class CollectionManagerViewModel : ObservableObject, IDisposable
         if (SelectedCollectionIds.Count == 0) return;
 
         var count = SelectedCollectionIds.Count;
-        var confirmed = await IsConfirmedAsync(new ConfirmationRequest(
+        var confirmed = await new ConfirmationRequest(
             _localization.GetString("CollMgr_BulkDeleteConfirmTitle"),
             _localization.GetString("CollMgr_BulkDeleteConfirmMessage", count),
             _localization.GetString("CollMgr_DeleteConfirmButton"),
-            _localization.GetString("CollMgr_ConfirmCancelButton")));
+            _localization.GetString("CollMgr_ConfirmCancelButton")).IsConfirmedByAsync(ConfirmDestructiveActionAsync);
         if (!confirmed)
         {
             Log.Information("Bulk delete of {Count} collections was not confirmed", count);
@@ -758,7 +703,7 @@ public partial class CollectionManagerViewModel : ObservableObject, IDisposable
         }
 
         Log.Information("Bulk deleting {Count} collections", count);
-        ClearError();
+        ListOutcome = null;
         IsLoading = true;
 
         try
@@ -768,106 +713,59 @@ public partial class CollectionManagerViewModel : ObservableObject, IDisposable
                 await _collectionService.DeleteCollectionAsync(id);
             }
 
-            await LoadCollectionsAsync();
-            TotalCollections = await _collectionService.GetCollectionCountAsync();
-            OnPropertyChanged(nameof(HasCollections));
-
             Log.Information("Bulk deleted {Count} collections", count);
         }
         catch (Exception ex)
         {
             Log.Error(ex, "Bulk delete collections failed");
-            SetError(_localization.GetString("CollMgr_BulkDeleteFailed", ex.Message));
+            ListOutcome = Outcome.Failed(_localization.GetString("CollMgr_BulkDeleteFailed"));
         }
-        finally
-        {
-            SelectedCollectionIds.Clear();
-            SetSelectionFlags(Collections, isSelected: false);
-            SelectedCount = 0;
-            IsMultiSelectMode = false;
-            IsLoading = false;
-        }
+
+        // Those deleted before one failed are gone as well, so the list is read again either way
+        await LoadCollectionsAsync();
+        ClearSelection();
+        IsMultiSelectMode = false;
+        IsLoading = false;
     }
 
-    // ===============================================================
-    // PRIVATE HELPERS
-    // ===============================================================
+    // -- Private helpers --
 
-    private async Task LoadCollectionDocumentsAsync(long collectionId)
+    /// <summary>
+    /// Reads the open collection's documents. When they cannot be read, the rows on screen stay
+    /// and the collection says so.
+    /// </summary>
+    /// <returns>Whether the rows on screen are this collection's documents.</returns>
+    private async Task<bool> LoadCollectionDocumentsAsync(CollectionDisplayItem collection)
     {
-        SelectedCollectionDocuments.Clear();
-
+        IReadOnlyList<DocumentEntity> documents;
         try
         {
-            var documents = await _collectionService.GetDocumentsInCollectionAsync(collectionId);
-            foreach (var doc in documents)
-            {
-                SelectedCollectionDocuments.Add(new DocumentDisplayItem
-                {
-                    Id = doc.Id,
-                    FileName = doc.FileName,
-                    FilePath = doc.FilePath,
-                    FileType = doc.FileType,
-                    FileSizeFormatted = FormatHelper.FormatBytes(doc.FileSizeBytes),
-                    ImportedAtFormatted = FormatHelper.TimeAgoWithMonths(doc.ImportedAt),
-                    ChunkCount = doc.ChunkCount,
-                    WordCount = doc.WordCount,
-                    PageCount = doc.PageCount,
-                    IndexingStatus = doc.IndexingStatus,
-                    FileTypeIcon = GetFileTypeIcon(doc.FileType),
-                    StatusColor = GetStatusColor(doc.IndexingStatus),
-                    Tags = new ObservableCollection<string>()
-                });
-            }
+            documents = await _collectionService.GetDocumentsInCollectionAsync(collection.Id);
         }
         catch (Exception ex)
         {
-            Log.Warning(ex, "Failed to load documents for collection {CollectionId}", collectionId);
+            Log.Error(ex, "Failed to load the documents of collection {CollectionId}", collection.Id);
+            collection.Outcome = Outcome.Failed(_localization.GetString("CollMgr_DocumentsLoadFailed"));
+            return false;
         }
 
-        OnPropertyChanged(nameof(HasSelectedCollectionDocuments));
+        // Another collection was opened in the meantime
+        if (!ReferenceEquals(collection, SelectedCollection))
+        {
+            return false;
+        }
+
+        SelectedCollectionDocuments.Clear();
+        foreach (var document in documents)
+        {
+            var row = new DocumentDisplayItem { Localization = _localization, Id = document.Id };
+            row.Show(document);
+            SelectedCollectionDocuments.Add(row);
+        }
+
+        IsOpenCollectionEmpty = documents.Count == 0;
+        return true;
     }
-
-    /// <summary>
-    /// A date in the order the user's language writes one ("Sep 27, 2026" in English), from the
-    /// pattern relative times use once they show the date itself.
-    /// </summary>
-    private string FormatDate(DateTime date)
-    {
-        const string EnglishPattern = "MMM d, yyyy";
-        var pattern = _localization.GetString("TimeAgo_DateFormat");
-        if (string.IsNullOrWhiteSpace(pattern) || pattern == "TimeAgo_DateFormat")
-        {
-            pattern = EnglishPattern;
-        }
-
-        try
-        {
-            return date.ToString(pattern, CultureInfo.CurrentCulture);
-        }
-        catch (FormatException)
-        {
-            return date.ToString(EnglishPattern, CultureInfo.CurrentCulture);
-        }
-    }
-
-    private static string GetFileTypeIcon(string fileType) => fileType.ToLowerInvariant() switch
-    {
-        "pdf" => "\uEA90",
-        "docx" or "doc" => "\uE8E5",
-        "txt" => "\uE8D2",
-        "md" => "\uE8A5",
-        _ => "\uE8F1"
-    };
-
-    private static string GetStatusColor(string status) => status switch
-    {
-        "completed" => "#41E25E",
-        "processing" => "#FFB000",
-        "pending" => "#58C4BC",
-        "failed" => "#C8453E",
-        _ => "#6B7280"
-    };
 
     /// <summary>
     /// Recursively finds a collection by ID in the tree.
@@ -927,69 +825,23 @@ public partial class CollectionManagerViewModel : ObservableObject, IDisposable
         return null;
     }
 
-    /// <summary>
-    /// Asks <see cref="ConfirmDestructiveActionAsync"/>. No handler, or a dialog that fails to
-    /// open, counts as "not confirmed": nothing is deleted without an answer.
-    /// </summary>
-    private async Task<bool> IsConfirmedAsync(ConfirmationRequest request)
-    {
-        if (ConfirmDestructiveActionAsync is not { } confirm)
-        {
-            Log.Warning("No confirmation handler is attached; '{Title}' was not carried out", request.Title);
-            return false;
-        }
-
-        try
-        {
-            return await confirm(request);
-        }
-        catch (Exception ex)
-        {
-            Log.Error(ex, "The confirmation '{Title}' could not be shown", request.Title);
-            return false;
-        }
-    }
-
-    private void SetError(string message)
-    {
-        ErrorMessage = message;
-        HasError = true;
-    }
-
-    private void ClearError()
-    {
-        ErrorMessage = string.Empty;
-        HasError = false;
-    }
-
-    // ===============================================================
-    // DISPOSAL
-    // ===============================================================
-
-    public void Dispose()
-    {
-        Log.Debug("CollectionManagerViewModel disposed");
-    }
+    // -- Disposal --
 }
 
-/// <summary>
-/// Outcome of "Add Documents": files whose document was added to the collection, files whose
-/// document was a member already, and files that did not end up in it.
-/// </summary>
-public sealed record CollectionAddOutcome(int Added, int AlreadyInCollection, IReadOnlyList<CollectionAddFailure> Failures);
-
-/// <summary>A file "Add Documents" could not put in the collection, and why.</summary>
-public sealed record CollectionAddFailure(string FilePath, string Reason);
+/// <summary>A collection that is to be moved, by name, and the places it can go. There may be none.</summary>
+public sealed record CollectionMoveRequest(string Name, IReadOnlyList<CollectionMoveDestination> Destinations);
 
 /// <summary>
-/// A place "Move into..." offers: a top-level collection (its id), or the top level itself
+/// A place a collection can move to: a top-level collection (its id), or the top level itself
 /// (<paramref name="ParentId"/> null).
 /// </summary>
-public sealed record CollectionMoveDestination(long? ParentId, string Name);
+public sealed record CollectionMoveDestination(long? ParentId, string Name)
+{
+    /// <summary>What a screen reader says for this choice.</summary>
+    public override string ToString() => Name;
+}
 
-// ===========================================================================
-// COLLECTION DISPLAY ITEM
-// ===========================================================================
+// -- Collection display item --
 
 /// <summary>
 /// Represents a collection displayed in the Collection Manager UI.
@@ -1002,6 +854,8 @@ public class CollectionDisplayItem : ObservableObject
     private int _documentCount;
     private bool _isExpanded;
     private bool _isSelected;
+    private bool _isCurrent;
+    private Outcome? _outcome;
 
     public long Id { get; set; }
 
@@ -1017,8 +871,6 @@ public class CollectionDisplayItem : ObservableObject
         set => SetProperty(ref _description, value);
     }
 
-    public string? IconGlyph { get; set; }
-    public string? ColorHex { get; set; }
     public long? ParentCollectionId { get; set; }
 
     public int DocumentCount
@@ -1047,10 +899,19 @@ public class CollectionDisplayItem : ObservableObject
         set => SetProperty(ref _isSelected, value);
     }
 
-    public ObservableCollection<CollectionDisplayItem> Children { get; set; } = new();
+    /// <summary>How the last thing done with this collection went, when there is something to say about it.</summary>
+    public Outcome? Outcome
+    {
+        get => _outcome;
+        set => SetProperty(ref _outcome, value);
+    }
 
-    /// <summary>
-    /// Whether this collection has child collections.
-    /// </summary>
-    public bool HasChildren => Children.Count > 0;
+    /// <summary>Whether this is the collection open beside the tree.</summary>
+    public bool IsCurrent
+    {
+        get => _isCurrent;
+        set => SetProperty(ref _isCurrent, value);
+    }
+
+    public ObservableCollection<CollectionDisplayItem> Children { get; set; } = new();
 }

@@ -1,0 +1,56 @@
+<UserControl
+    x:Class="AgentX.App.Controls.FileTypeKeys"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:AgentX.App.Controls"
+    xmlns:helpers="using:AgentX.App.Helpers"
+    IsTabStop="False">
+
+    <!-- The Tags are the values DocumentFileTypeFilter understands. The keys belong together because
+         they stand on one panel: a group name would join the banks of two pages. -->
+    <StackPanel Spacing="8">
+        <controls:EngravedLabel x:Uid="FileTypeKeys_Label" Text="File Type" Style="{StaticResource PlateLabelStyle}" />
+        <controls:FlowPanel ColumnSpacing="4" RowSpacing="4">
+            <RadioButton x:Uid="FileTypeKeys_All" Content="All" Tag=""
+                         Style="{StaticResource FilterKeyStyle}"
+                         IsChecked="{x:Bind helpers:FilterKey.IsOpen(Filter), Mode=OneWay}"
+                         Checked="OnKeyChecked" />
+            <RadioButton Content="PDF" Tag="pdf"
+                         Style="{StaticResource FilterKeyStyle}"
+                         IsChecked="{x:Bind helpers:FilterKey.IsLit(Filter, 'pdf'), Mode=OneWay}"
+                         Checked="OnKeyChecked" />
+            <RadioButton Content="Word" Tag="word"
+                         Style="{StaticResource FilterKeyStyle}"
+                         IsChecked="{x:Bind helpers:FilterKey.IsLit(Filter, 'word'), Mode=OneWay}"
+                         Checked="OnKeyChecked" />
+            <RadioButton x:Uid="FileTypeKeys_Text" Content="Text" Tag="text"
+                         Style="{StaticResource FilterKeyStyle}"
+                         IsChecked="{x:Bind helpers:FilterKey.IsLit(Filter, 'text'), Mode=OneWay}"
+                         Checked="OnKeyChecked" />
+            <RadioButton x:Uid="FileTypeKeys_Code" Content="Code" Tag="code"
+                         Style="{StaticResource FilterKeyStyle}"
+                         IsChecked="{x:Bind helpers:FilterKey.IsLit(Filter, 'code'), Mode=OneWay}"
+                         Checked="OnKeyChecked" />
+            <RadioButton x:Uid="FileTypeKeys_Images" Content="Images" Tag="image"
+                         Style="{StaticResource FilterKeyStyle}"
+                         IsChecked="{x:Bind helpers:FilterKey.IsLit(Filter, 'image'), Mode=OneWay}"
+                         Checked="OnKeyChecked" />
+            <RadioButton x:Uid="FileTypeKeys_Audio" Content="Audio" Tag="audio"
+                         Style="{StaticResource FilterKeyStyle}"
+                         IsChecked="{x:Bind helpers:FilterKey.IsLit(Filter, 'audio'), Mode=OneWay}"
+                         Checked="OnKeyChecked" />
+            <RadioButton x:Uid="FileTypeKeys_WebPages" Content="Web Pages" Tag="web"
+                         Style="{StaticResource FilterKeyStyle}"
+                         IsChecked="{x:Bind helpers:FilterKey.IsLit(Filter, 'web'), Mode=OneWay}"
+                         Checked="OnKeyChecked" />
+            <RadioButton x:Uid="FileTypeKeys_Calendar" Content="Calendar" Tag="CalendarEvent"
+                         Style="{StaticResource FilterKeyStyle}"
+                         IsChecked="{x:Bind helpers:FilterKey.IsLit(Filter, 'CalendarEvent'), Mode=OneWay}"
+                         Checked="OnKeyChecked" />
+            <RadioButton x:Uid="FileTypeKeys_Email" Content="Email" Tag="EmailMessage"
+                         Style="{StaticResource FilterKeyStyle}"
+                         IsChecked="{x:Bind helpers:FilterKey.IsLit(Filter, 'EmailMessage'), Mode=OneWay}"
+                         Checked="OnKeyChecked" />
+        </controls:FlowPanel>
+    </StackPanel>
+</UserControl>

@@ -4,6 +4,7 @@ using AgentX.Core.Data.Entities;
 using AgentX.Core.Data.VectorDb;
 using AgentX.Core.Documents;
 using AgentX.Core.Documents.Models;
+using AgentX.Core.Documents.Processors;
 using AgentX.Core.Helpers;
 using AgentX.Core.Search;
 using AgentX.Core.Services.Plugins;
@@ -195,9 +196,7 @@ public sealed class DocumentServiceTests : IDisposable
         };
     }
 
-    // ===========================================================================
-    //  Constructor guards
-    // ===========================================================================
+    // -- Constructor guards --
 
     [Fact]
     public void Ctor_NullDb_Throws()
@@ -244,9 +243,7 @@ public sealed class DocumentServiceTests : IDisposable
         act.Should().Throw<ArgumentNullException>().WithParameterName("logger");
     }
 
-    // ===========================================================================
-    //  ImportFileAsync
-    // ===========================================================================
+    // -- ImportFileAsync --
 
     [Fact]
     public async Task ImportFileAsync_FileMissing_ThrowsFileNotFound()
@@ -585,9 +582,7 @@ public sealed class DocumentServiceTests : IDisposable
         h.Db.ChangeTracker.Entries().Should().BeEmpty();
     }
 
-    // ===========================================================================
-    //  ImportExternalContentAsync
-    // ===========================================================================
+    // -- ImportExternalContentAsync --
 
     [Theory]
     [InlineData("", "CalendarEvent", "My Event")]
@@ -697,9 +692,7 @@ public sealed class DocumentServiceTests : IDisposable
         (await fresh.DocumentCollections.CountAsync()).Should().Be(0);
     }
 
-    // ===========================================================================
-    //  ImportFilesAsync (batch)
-    // ===========================================================================
+    // -- ImportFilesAsync (batch) --
 
     [Fact]
     public async Task ImportFilesAsync_NullList_ReturnsEmpty()
@@ -805,10 +798,22 @@ public sealed class DocumentServiceTests : IDisposable
         // The duplicate names the document it matched, so a caller can use that document
         // (Collections adds it to the collection instead of skipping the file).
         report.Duplicates.Should().Equal(new DocumentImportDuplicate(copy, existingDocument.Id, "existing.txt"));
-        report.Failed.Select(f => f.FilePath).Should().BeEquivalentTo(new[] { unsupported, missing });
-        report.Failed.Single(f => f.FilePath == unsupported).Reason.Should().Contain("No processor found");
+        report.Failed.Should().Equal(
+            new DocumentImportFailure(unsupported, DocumentImportProblem.UnsupportedType),
+            new DocumentImportFailure(missing, DocumentImportProblem.FileMissing));
         progress.Should().Equal(1, 2, 3, 4, 5);
     }
+
+    [Theory]
+    [InlineData(typeof(FileNotFoundException), DocumentImportProblem.FileMissing)]
+    [InlineData(typeof(DirectoryNotFoundException), DocumentImportProblem.FileMissing)]
+    [InlineData(typeof(NotSupportedException), DocumentImportProblem.UnsupportedType)]
+    [InlineData(typeof(UnauthorizedAccessException), DocumentImportProblem.Unreadable)]
+    [InlineData(typeof(IOException), DocumentImportProblem.Unreadable)]
+    [InlineData(typeof(InvalidOperationException), DocumentImportProblem.Other)]
+    public void DocumentImportFailure_TellsWhatTheUserCanDoSomethingAbout(Type exception, DocumentImportProblem problem) =>
+        DocumentImportFailure.From("a.pdf", (Exception)Activator.CreateInstance(exception)!)
+            .Should().Be(new DocumentImportFailure("a.pdf", problem));
 
     [Fact]
     public async Task ImportFilesWithReportAsync_AllowDuplicates_ImportsTheCopyAsASeparateDocument()
@@ -844,9 +849,7 @@ public sealed class DocumentServiceTests : IDisposable
         thrown.ExistingFileName.Should().Be("first.txt");
     }
 
-    // ===========================================================================
-    //  GetDocumentAsync / GetDocumentByHashAsync
-    // ===========================================================================
+    // -- GetDocumentAsync / GetDocumentByHashAsync --
 
     [Fact]
     public async Task GetDocumentAsync_Existing_ReturnsWithIncludes()
@@ -902,9 +905,7 @@ public sealed class DocumentServiceTests : IDisposable
         (await h.Service.GetDocumentByHashAsync("nomatch")).Should().BeNull();
     }
 
-    // ===========================================================================
-    //  GetDocumentPreviewTextAsync
-    // ===========================================================================
+    // -- GetDocumentPreviewTextAsync --
 
     [Fact]
     public async Task GetDocumentPreviewTextAsync_ShortSummary_ReturnsTrimmed()
@@ -1024,9 +1025,7 @@ public sealed class DocumentServiceTests : IDisposable
         (await h.Service.GetDocumentPreviewTextAsync(id)).Should().BeNull();
     }
 
-    // ===========================================================================
-    //  GetAllDocumentsAsync (filters + sorting)
-    // ===========================================================================
+    // -- GetAllDocumentsAsync (filters + sorting) --
 
     [Fact]
     public async Task GetAllDocumentsAsync_NoFilters_ReturnsAllNewestFirst()
@@ -1066,14 +1065,21 @@ public sealed class DocumentServiceTests : IDisposable
     }
 
     [Theory]
+    [InlineData("word", new[] { "letter.docx" })]
+    [InlineData("text", new[] { "notes.md", "log.txt" })]
     [InlineData("code", new[] { "Program.cs", "script.py", "page.html" })]
     [InlineData("image", new[] { "photo.jpg", "scan.png" })]
+    [InlineData("audio", new[] { "memo.mp3" })]
     [InlineData("pdf", new[] { "report.pdf" })]
-    public async Task GetAllDocumentsAsync_FileTypeFilter_MatchesTheCategoryChipsByExtension(
+    [InlineData("web", new[] { "An article" })]
+    [InlineData("CalendarEvent", new[] { "Planning meeting" })]
+    [InlineData("EmailMessage", new[] { "Re: Budget" })]
+    public async Task GetAllDocumentsAsync_FileTypeFilter_MatchesTheFamilyOfEachKey(
         string filter, string[] expected)
     {
-        // The Code and Images chips filtered on FileType "code" and "image", but FileType is
-        // the extension without the dot, so both chips always showed an empty vault.
+        // The Code and Images keys filtered on FileType "code" and "image", but FileType is
+        // the extension without the dot, so both always showed an empty vault. The connectors
+        // store their types with capitals, which the lower-case filter never matched.
         var h = NewHarness();
         h.Seed(ctx =>
         {
@@ -1084,12 +1090,38 @@ public sealed class DocumentServiceTests : IDisposable
             ctx.Documents.Add(NewDoc(fileName: "scan.png", fileType: "png"));
             ctx.Documents.Add(NewDoc(fileName: "report.pdf", fileType: "pdf"));
             ctx.Documents.Add(NewDoc(fileName: "notes.md", fileType: "md"));
+            ctx.Documents.Add(NewDoc(fileName: "log.txt", fileType: "txt"));
+            ctx.Documents.Add(NewDoc(fileName: "letter.docx", fileType: "docx"));
+            ctx.Documents.Add(NewDoc(fileName: "memo.mp3", fileType: "mp3"));
+            ctx.Documents.Add(NewDoc(fileName: "An article", fileType: "web"));
+            ctx.Documents.Add(NewDoc(fileName: "Planning meeting", fileType: "CalendarEvent"));
+            ctx.Documents.Add(NewDoc(fileName: "Re: Budget", fileType: "EmailMessage"));
             ctx.SaveChanges();
         });
 
         var result = await h.Service.GetAllDocumentsAsync(fileTypeFilter: filter, sortBy: null);
 
         result.Select(d => d.FileName).Should().BeEquivalentTo(expected);
+    }
+
+    [Fact]
+    public async Task GetAllDocumentsAsync_NotIndexed_ListsEverythingSearchDoesNotReach()
+    {
+        var h = NewHarness();
+        h.Seed(ctx =>
+        {
+            foreach (var status in new[] { "pending", "processing", "failed", "completed" })
+            {
+                ctx.Documents.Add(NewDoc(fileName: status, status: status));
+            }
+
+            ctx.SaveChanges();
+        });
+
+        var result = await h.Service.GetAllDocumentsAsync(
+            statusFilter: DocumentStatusFilter.NotIndexed, sortBy: null);
+
+        result.Select(d => d.FileName).Should().BeEquivalentTo("pending", "processing", "failed");
     }
 
     [Fact]
@@ -1210,9 +1242,7 @@ public sealed class DocumentServiceTests : IDisposable
         result[0].FileName.Should().Be(expectedFirst);
     }
 
-    // ===========================================================================
-    //  GetRecentDocumentsAsync
-    // ===========================================================================
+    // -- GetRecentDocumentsAsync --
 
     [Fact]
     public async Task GetRecentDocumentsAsync_RespectsLimitAndOrder()
@@ -1251,9 +1281,7 @@ public sealed class DocumentServiceTests : IDisposable
         result.Should().ContainSingle();
     }
 
-    // ===========================================================================
-    //  DeleteDocumentAsync
-    // ===========================================================================
+    // -- DeleteDocumentAsync --
 
     [Fact]
     public async Task DeleteDocumentAsync_Missing_NoThrow()
@@ -1336,25 +1364,30 @@ public sealed class DocumentServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task DeleteDocumentAsync_ChunksNotEmbedded_NoVectorCall()
+    public async Task DeleteDocumentAsync_RemovesTheVectorsOfEveryChunk_AlsoOfThoseNotStampedYet()
     {
+        // The indexer stores a chunk's vector before it marks the chunk as embedded, so the
+        // mark cannot decide which vectors exist.
         var h = NewHarness();
-        long id = 0;
+        long id = 0, chunkId = 0;
         h.Seed(ctx =>
         {
             var d = NewDoc();
             ctx.Documents.Add(d);
             ctx.SaveChanges();
             id = d.Id;
-            ctx.DocumentChunks.Add(new DocumentChunkEntity { DocumentId = id, ChunkIndex = 0, Content = "c0", IsEmbedded = false });
+            var chunk = new DocumentChunkEntity { DocumentId = id, ChunkIndex = 0, Content = "c0", IsEmbedded = false };
+            ctx.DocumentChunks.Add(chunk);
             ctx.SaveChanges();
+            chunkId = chunk.Id;
         });
 
         await h.Service.DeleteDocumentAsync(id);
 
         h.VectorStore.Verify(
-            v => v.DeleteEmbeddingsForDocumentAsync(It.IsAny<long>(), It.IsAny<IReadOnlyList<long>>(), It.IsAny<CancellationToken>()),
-            Times.Never);
+            v => v.DeleteEmbeddingsForDocumentAsync(
+                id, It.Is<IReadOnlyList<long>>(ids => ids.SequenceEqual(new[] { chunkId })), It.IsAny<CancellationToken>()),
+            Times.Once);
     }
 
     [Fact]
@@ -1476,9 +1509,7 @@ public sealed class DocumentServiceTests : IDisposable
         (await fresh.Collections.CountAsync()).Should().Be(1, "only the document goes, not the collection");
     }
 
-    // ===========================================================================
-    //  ReindexDocumentAsync
-    // ===========================================================================
+    // -- ReindexDocumentAsync --
 
     [Fact]
     public async Task ReindexDocumentAsync_Missing_ThrowsInvalidOperation()
@@ -1564,6 +1595,155 @@ public sealed class DocumentServiceTests : IDisposable
         doc.ChunkCount.Should().Be(0);
         (await fresh.DocumentChunks.CountAsync()).Should().Be(0);
         h.Processor.ProcessedPaths.Should().Contain(path);
+    }
+
+    [Fact]
+    public async Task ReindexDocumentAsync_KeepsTheNameAndSourceTheImportRecorded()
+    {
+        // An email is stored as a text file with a hashed name. Its subject and address exist
+        // only on the document, so the file cannot give them back.
+        var h = NewHarness();
+        var path = h.WriteFile("3f9a.txt", "first version");
+        var imported = await h.Service.ImportExternalContentAsync(
+            path, "EmailMessage", "Quarterly numbers", sourceUrl: "https://mail.example.com/42");
+        var originalHash = imported.ContentHash;
+        File.WriteAllText(path, "second version, a little longer");
+
+        await h.Service.ReindexDocumentAsync(imported.Id);
+
+        using var fresh = h.Fresh();
+        var doc = await fresh.Documents.SingleAsync();
+        doc.ExtractedTitle.Should().Be("Quarterly numbers");
+        doc.MetadataJson.Should().Contain("https://mail.example.com/42");
+        doc.ContentHash.Should().NotBe(originalHash, "the hash describes the file, which changed");
+        doc.FileSizeBytes.Should().Be(new FileInfo(path).Length);
+    }
+
+    [Fact]
+    public async Task ReindexDocumentAsync_KeepsATitleTheUserSet()
+    {
+        var h = NewHarness();
+        var imported = await h.Service.ImportFileAsync(h.WriteFile("titled.txt"));
+        await h.Service.SetExtractedTitleAsync(imported.Id, "The title I chose");
+
+        await h.Service.ReindexDocumentAsync(imported.Id);
+
+        using var fresh = h.Fresh();
+        (await fresh.Documents.SingleAsync()).ExtractedTitle.Should().Be("The title I chose");
+    }
+
+    [Fact]
+    public async Task ReindexDocumentAsync_FillsATitleThatWasMissing()
+    {
+        var h = NewHarness();
+        var path = h.WriteFile("untitled.txt");
+        long id = 0;
+        h.Seed(ctx =>
+        {
+            var d = NewDoc(fileName: "untitled.txt", filePath: path, status: "failed");
+            d.ExtractedTitle = null;
+            ctx.Documents.Add(d);
+            ctx.SaveChanges();
+            id = d.Id;
+        });
+
+        await h.Service.ReindexDocumentAsync(id);
+
+        using var fresh = h.Fresh();
+        (await fresh.Documents.SingleAsync()).ExtractedTitle.Should().Be("Stub Title");
+    }
+
+    [Theory]
+    [InlineData("changed text", null)]
+    [InlineData("the text", "A summary of the text.")]
+    public async Task ReindexDocumentAsync_DropsTheSummaryOfATextThatChanged(string newText, string? expected)
+    {
+        var h = NewHarness();
+        var path = h.WriteFile("summarized.txt", "the text");
+        var imported = await h.Service.ImportFileAsync(path);
+        imported.Summary = "A summary of the text.";
+        await h.Db.SaveChangesAsync();
+        File.WriteAllText(path, newText);
+
+        await h.Service.ReindexDocumentAsync(imported.Id);
+
+        using var fresh = h.Fresh();
+        (await fresh.Documents.SingleAsync()).Summary.Should().Be(expected);
+    }
+
+    [Fact]
+    public async Task ImportFileAsync_SameContentImportedWhileItsTextIsRead_IsADuplicate()
+    {
+        // The folder watcher and the user import at the same time, and reading the text of a
+        // large file takes a while.
+        DocHarness h = null!;
+        var processor = new StubProcessor([".txt"], path =>
+        {
+            if (Path.GetFileName(path) == "slow.txt")
+            {
+                h.Service.ImportFileAsync(h.WriteFile("quick.txt")).GetAwaiter().GetResult();
+            }
+
+            return new ProcessedDocument { FilePath = path, ExtractedText = "text" };
+        });
+        h = NewHarness(processor);
+
+        var act = () => h.Service.ImportFileAsync(h.WriteFile("slow.txt"));
+
+        (await act.Should().ThrowAsync<DuplicateDocumentException>()).Which.ExistingFileName.Should().Be("quick.txt");
+        using var fresh = h.Fresh();
+        (await fresh.Documents.SingleAsync()).FileName.Should().Be("quick.txt");
+    }
+
+    [Fact]
+    public async Task FileSavedWhileItsTextIsRead_IsRecordedWithTheSizeThatWasRead()
+    {
+        // With the size of the newer version on the document, the folder watcher would take the
+        // file for unchanged and the newer text would never be indexed.
+        var growWhileReading = false;
+        var processor = new StubProcessor([".txt"], path =>
+        {
+            if (growWhileReading)
+            {
+                File.AppendAllText(path, " and more");
+            }
+
+            return new ProcessedDocument { FilePath = path, ExtractedText = "text" };
+        });
+        var h = NewHarness(processor);
+
+        var path = h.WriteFile("growing.txt", "12345");
+        growWhileReading = true;
+        var imported = await h.Service.ImportFileAsync(path);
+        imported.FileSizeBytes.Should().Be(5);
+
+        var sizeBefore = new FileInfo(path).Length;
+        await h.Service.ReindexDocumentAsync(imported.Id);
+
+        using var fresh = h.Fresh();
+        (await fresh.Documents.SingleAsync()).FileSizeBytes.Should().Be(sizeBefore);
+    }
+
+    [Fact]
+    public async Task ReindexDocumentAsync_DropsTheTranscriptionErrorOfAnEarlierVersion()
+    {
+        // Left in place, the error would select the recording again after every model download.
+        var h = NewHarness();
+        var path = h.WriteFile("talk.txt");
+        long id = 0;
+        h.Seed(ctx =>
+        {
+            var d = NewDoc(fileName: "talk.txt", filePath: path);
+            d.MetadataJson = "{\"custom\":{" + AudioProcessor.LegacyTranscriptionErrorMarker + "\"ModelMissing\"}}";
+            ctx.Documents.Add(d);
+            ctx.SaveChanges();
+            id = d.Id;
+        });
+
+        await h.Service.ReindexDocumentAsync(id);
+
+        using var fresh = h.Fresh();
+        ((await fresh.Documents.SingleAsync()).MetadataJson ?? "").Should().NotContain(AudioProcessor.LegacyTranscriptionErrorMarker);
     }
 
     [Fact]
@@ -1657,9 +1837,7 @@ public sealed class DocumentServiceTests : IDisposable
         (await fresh.Documents.FindAsync(id))!.IndexingStatus.Should().Be("pending");
     }
 
-    // ===========================================================================
-    //  Statistics
-    // ===========================================================================
+    // -- Statistics --
 
     [Fact]
     public async Task GetTotalDocumentCountAsync_ReturnsCount()
@@ -1714,9 +1892,7 @@ public sealed class DocumentServiceTests : IDisposable
         dist["txt"].Should().Be(1);
     }
 
-    // ===========================================================================
-    //  CanProcess / GetSupportedExtensions
-    // ===========================================================================
+    // -- CanProcess / GetSupportedExtensions --
 
     [Theory]
     [InlineData(null)]
@@ -1756,9 +1932,7 @@ public sealed class DocumentServiceTests : IDisposable
         h.Service.GetSupportedExtensions().Should().BeSameAs(exts);
     }
 
-    // ===========================================================================
-    //  CheckForDuplicateAsync
-    // ===========================================================================
+    // -- CheckForDuplicateAsync --
 
     [Fact]
     public async Task CheckForDuplicateAsync_FileMissing_NotDuplicate()
@@ -1816,9 +1990,7 @@ public sealed class DocumentServiceTests : IDisposable
         result.IsDuplicate.Should().BeFalse();
     }
 
-    // ===========================================================================
-    //  Bulk operations
-    // ===========================================================================
+    // -- Bulk operations --
 
     [Fact]
     public async Task BulkDeleteAsync_NullOrEmpty_NoOp()
@@ -1845,7 +2017,7 @@ public sealed class DocumentServiceTests : IDisposable
             }
         });
 
-        await h.Service.BulkDeleteAsync(ids);
+        (await h.Service.BulkDeleteAsync(ids)).Should().BeEmpty();
 
         using var fresh = h.Fresh();
         (await fresh.Documents.CountAsync()).Should().Be(0);
@@ -1887,7 +2059,7 @@ public sealed class DocumentServiceTests : IDisposable
 
         // 999 does not exist -> ReindexDocumentAsync throws, caught by the bulk loop;
         // goodId still gets reset to pending.
-        await h.Service.BulkReindexAsync(new[] { 999L, goodId });
+        (await h.Service.BulkReindexAsync(new[] { 999L, goodId })).Should().Equal(999L);
 
         using var fresh = h.Fresh();
         (await fresh.Documents.FindAsync(goodId))!.IndexingStatus.Should().Be("pending");
@@ -2077,6 +2249,23 @@ public sealed class DocumentServiceTests : IDisposable
         docs["queued.ogg"].MetadataJson.Should().Be(legacyPlaceholderMetadata);
 
         (await h.Service.RequeueAudioAwaitingSpeechModelAsync()).Should().Be(0, "nothing is waiting any more");
+    }
+
+    [Fact]
+    public async Task SetExtractedTitle_StoresTheTrimmedTitleAndReportsAMissingDocument()
+    {
+        var h = NewHarness();
+        h.Seed(ctx => ctx.Documents.Add(NewDoc(fileName: "minutes.md", fileType: "md")));
+        await using var read = h.Fresh();
+        var id = read.Documents.Single().Id;
+
+        (await h.Service.SetExtractedTitleAsync(id, "  Board Budget Meeting ")).Should().BeTrue();
+        (await h.Service.SetExtractedTitleAsync(id + 1, "Nobody")).Should().BeFalse();
+
+        await using var after = h.Fresh();
+        var stored = after.Documents.Single();
+        stored.ExtractedTitle.Should().Be("Board Budget Meeting");
+        stored.FileName.Should().Be("minutes.md");
     }
 
     [Fact]

@@ -1,3 +1,4 @@
+using AgentX.Tests.Helpers;
 using FluentAssertions;
 using Xunit;
 
@@ -21,7 +22,7 @@ public sealed class LoggerIsFlushedOnlyAtShutdownTests
     [Fact]
     public void CloseAndFlush_IsCalledOnlyFromTheAppShutdownPaths()
     {
-        var appRoot = Path.Combine(ResolveSourceRoot(), "AgentX.App");
+        var appRoot = Path.Combine(RepositoryFiles.Source, "AgentX.App");
 
         var offenders = Directory
             .EnumerateFiles(appRoot, "*.cs", SearchOption.AllDirectories)
@@ -42,24 +43,5 @@ public sealed class LoggerIsFlushedOnlyAtShutdownTests
             "keeps the app running silences all logging for the rest of the session. Log the " +
             "failure and let App.xaml.cs flush once at shutdown. Offenders:\n  " +
             string.Join("\n  ", offenders));
-    }
-
-    private static string ResolveSourceRoot()
-    {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        while (directory is not null)
-        {
-            var candidate = Path.Combine(directory.FullName, "src");
-            if (Directory.Exists(Path.Combine(candidate, "AgentX.App")) &&
-                Directory.Exists(Path.Combine(candidate, "AgentX.Core")))
-            {
-                return candidate;
-            }
-
-            directory = directory.Parent;
-        }
-
-        throw new DirectoryNotFoundException(
-            "Could not locate the src directory from " + AppContext.BaseDirectory);
     }
 }

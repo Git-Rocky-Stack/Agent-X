@@ -1,5 +1,6 @@
 using AgentX.App.Models;
 using AgentX.App.ViewModels;
+using AgentX.Tests.Helpers;
 using FluentAssertions;
 using Xunit;
 
@@ -8,11 +9,11 @@ namespace AgentX.Tests.ViewModels;
 public class UserGuideViewModelTests
 {
     [Fact]
-    public void Initial_state_populates_all_46_sections()
+    public void Initial_state_populates_every_section()
     {
         var sut = new UserGuideViewModel();
 
-        sut.Sections.Should().HaveCount(46);
+        sut.Sections.Should().HaveCount(43);
     }
 
     [Fact]
@@ -60,11 +61,8 @@ public class UserGuideViewModelTests
             "InboxTemplate",
             "AnnotationsTemplate",
             "AudioTranscriptionTemplate",
-            // Temporal Identity
-            "TemporalIdentityTemplate",
+            // Past Self and reports
             "PastSelfTemplate",
-            "GenerativeIdentityTemplate",
-            "InsightHarvestingTemplate",
             "WeeklyDigestTemplate",
             "AnalyticsTemplate",
             // Automation (on-demand pipelines only - no scheduler/rule engine exists)
@@ -111,13 +109,16 @@ public class UserGuideViewModelTests
     }
 
     [Fact]
-    public void Each_section_has_icon_glyph()
+    public void Each_title_key_is_the_title_the_section_shows()
     {
-        var sut = new UserGuideViewModel();
+        // The contents list reads the titles through these keys, and two of them named texts
+        // that do not exist.
+        var titles = ReswLocalization.For();
 
-        foreach (var section in sut.Sections)
+        foreach (var section in new UserGuideViewModel().Sections)
         {
-            section.IconGlyph.Should().NotBeNullOrEmpty();
+            var key = section.TitleKey + ".Text";
+            titles.GetString(key).Should().NotBe(key, "the section of {0} has a title", section.TemplateKey);
         }
     }
 
@@ -136,6 +137,6 @@ public class UserGuideViewModelTests
         var sut = new UserGuideViewModel();
 
         sut.Sections.Last().TemplateKey.Should().Be("GettingHelpTemplate");
-        sut.Sections.Last().DisplayOrder.Should().Be(46);
+        sut.Sections.Last().DisplayOrder.Should().Be(43);
     }
 }

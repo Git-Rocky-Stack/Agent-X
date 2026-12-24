@@ -84,7 +84,7 @@ public interface ISyncService
 
     /// <summary>
     /// Runs one complete sync pass right now: exports local changes made since the
-    /// persisted export watermark, then imports every peer file in the sync folder.
+    /// persisted export watermark, then imports the peer files not read here before.
     /// Waits for a pass already in progress (for example the auto-sync loop) instead of
     /// running concurrently with it.
     /// </summary>
@@ -93,42 +93,14 @@ public interface ISyncService
     Task<SyncRunResult> SyncNowAsync(CancellationToken ct = default);
 
     /// <summary>
-    /// Imports every peer file currently in the sync folder without exporting.
-    /// A file is renamed to <c>.imported</c> only when all of its changes were applied
-    /// (or deliberately discarded); files with failed changes stay in place and are
-    /// retried on the next pass.
+    /// Imports the peer files in the sync folder that were not read here before, without
+    /// exporting. A file counts as read only when all of its changes were applied (or
+    /// deliberately discarded); one with failed changes is retried on the next pass. The
+    /// files stay in the folder for the other computers.
     /// </summary>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>What was imported, retried and rejected.</returns>
     Task<SyncRunResult> ImportNowAsync(CancellationToken ct = default);
-
-    // -- Conflict handling -----------------------------------------------------
-
-    /// <summary>
-    /// Compares the changes in <paramref name="incoming"/> against the local
-    /// database and returns the ones an import would discard because the local copy
-    /// of the same entity (matched by natural key) was modified more recently.
-    /// </summary>
-    /// <param name="incoming">A remote change set to compare against local state.</param>
-    /// <returns>
-    /// A list of <see cref="SyncConflict"/> instances, each resolved as
-    /// <see cref="SyncResolution.KeepLocal"/> by last writer wins.  Empty when there
-    /// are no conflicts.
-    /// </returns>
-    Task<IReadOnlyList<SyncConflict>> DetectConflictsAsync(SyncChangeSet incoming);
-
-    /// <summary>
-    /// Applies the chosen <paramref name="resolution"/> strategy to the given
-    /// <paramref name="conflict"/>, updating the local database accordingly.
-    /// <see cref="SyncResolution.KeepRemote"/> overwrites the local copy (matched by
-    /// natural key) even though it is newer.
-    /// </summary>
-    /// <param name="conflict">The conflict to resolve.</param>
-    /// <param name="resolution">
-    /// How the conflict should be settled.  Must not be
-    /// <see cref="SyncResolution.Pending"/>.
-    /// </param>
-    Task ResolveConflictAsync(SyncConflict conflict, SyncResolution resolution);
 
     // -- History ---------------------------------------------------------------
 

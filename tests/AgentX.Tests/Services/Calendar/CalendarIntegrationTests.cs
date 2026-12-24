@@ -369,72 +369,58 @@ public sealed class CalendarIntegrationTests : IDisposable
     }
 
     [Fact]
-    public void Processor_ContentIncludesAttendeeStatusSymbols()
+    public void Processor_ContentSaysWhatEachAttendeeAnswered()
     {
         var evt = CreateEvent();
         var (_, _, _, _, _, _, _, _, contentText) = _processor.ConvertToInboxParameters(evt);
 
-        contentText.Should().Contain("[+]");
-        contentText.Should().Contain("[-]");
+        contentText.Should().Contain(": accepted");
+        contentText.Should().Contain(": declined");
     }
 
     // -- CalendarPlugin integration tests -----------------------------------------
 
     [Fact]
-    public async Task CalendarPlugin_SyncCycle_WithInboxService_ProcessesEvents()
+    public async Task CalendarPlugin_WithAnInbox_SendsTheEventsToIt()
     {
-        // Arrange
-        var plugin = new CalendarPlugin();
-
-        var mockInbox = new Mock<IInboxService>(MockBehavior.Loose);
-        mockInbox
+        SetupGoogleProvider(CreateEvent());
+        _inboxService
             .Setup(i => i.UpsertExternalAsync(
                 It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(),
                 It.IsAny<string?>(), It.IsAny<string>(), It.IsAny<string?>(),
-                It.IsAny<string>(), It.IsAny<string?>(), It.IsAny<string>()))
-            .ReturnsAsync(Created(new InboxItemEntity
-            {
-                Id = 1,
-                FilePath = @"C:\Temp\test.txt",
-                Status = "accepted",
-                AddedAt = DateTime.UtcNow,
-                ProcessedAt = DateTime.UtcNow,
-            }));
+                "google:cal-primary:evt-1", It.IsAny<string?>(), It.IsAny<string>()))
+            .ReturnsAsync(Created(CreateInboxItem()));
 
-        var services = new ServiceCollection();
-        services.AddSingleton(_oauthService.Object);
-        services.AddSingleton(mockInbox.Object);
-
+        using var services = new ServiceCollection()
+            .AddSingleton(_oauthService.Object)
+            .AddSingleton(_inboxService.Object)
+            .BuildServiceProvider();
         var context = new Mock<IPluginContext>();
-        context.SetupGet(c => c.Services).Returns(services.BuildServiceProvider());
+        context.SetupGet(c => c.Services).Returns(services);
         context.SetupGet(c => c.PluginDataPath).Returns(_tempDir);
         context.SetupGet(c => c.Logger).Returns(_logger);
 
-        _oauthService
-            .Setup(o => o.GetCredentialAsync("google"))
-            .ReturnsAsync((OAuthCredential?)null);
-        _oauthService
-            .Setup(o => o.GetCredentialAsync("microsoft"))
-            .ReturnsAsync((OAuthCredential?)null);
-
-        // Act - should not throw
+        using var plugin = new CalendarPlugin();
         await plugin.InitializeAsync(context.Object);
-        await plugin.ActivateAsync();
+        plugin.AddProvider(_googleProvider.Object);
+        await plugin.UpdateSettingsAsync(DefaultSettings("cal-primary"));
 
-        // Cleanup
-        await plugin.DeactivateAsync();
-        plugin.Dispose();
+        var result = await plugin.TriggerSyncAsync();
+
+        result!.ItemsAdded.Should().Be(1);
+        result.ItemsFailed.Should().Be(0);
+        _inboxService.VerifyAll();
     }
 
     [Fact]
-    public async Task CalendarPlugin_FetchOnlyFallback_WorksWhenNoInboxService()
+    public async Task CalendarPlugin_WithoutAnInbox_StartsAndSyncsNothing()
     {
         // Arrange
         var plugin = new CalendarPlugin();
         var context = new Mock<IPluginContext>();
         var services = new ServiceCollection();
         services.AddSingleton(_oauthService.Object);
-        // No IInboxService registered - should trigger fetch-only fallback
+        // No IInboxService registered: there is nowhere to put events.
 
         context.SetupGet(c => c.Services).Returns(services.BuildServiceProvider());
         context.SetupGet(c => c.PluginDataPath).Returns(_tempDir);
@@ -450,6 +436,7 @@ public sealed class CalendarIntegrationTests : IDisposable
         // Act - should not throw
         await plugin.InitializeAsync(context.Object);
         await plugin.ActivateAsync();
+        (await plugin.TriggerSyncAsync())!.ItemsFailed.Should().Be(0);
 
         await plugin.DeactivateAsync();
         plugin.Dispose();
@@ -519,17 +506,23 @@ public sealed class CalendarIntegrationTests : IDisposable
 
     private string DeltaTokenPath => Path.Combine(_tempDir, "calendar-delta-tokens.json");
 
-    private Task WriteStoredTokenAsync(string key, string token) =>
-        File.WriteAllTextAsync(DeltaTokenPath, $"{{ \"{key}\": \"{token}\" }}");
+    /// <summary>Stores a token as a sync earlier today would have, or one made <paramref name="daysAgo"/>.</summary>
+    private Task WriteStoredTokenAsync(string key, string token, int daysAgo = 0)
+    {
+        var settings = DefaultSettings();
+        var made = DateTime.UtcNow.AddDays(-daysAgo);
+        var range = $"{made.AddDays(-settings.DaysPastToSync):yyyy-MM-dd}/{made.AddDays(settings.DaysFutureToSync):yyyy-MM-dd}";
+        return File.WriteAllTextAsync(DeltaTokenPath, $$"""{ "{{key}}": { "token": "{{token}}", "range": "{{range}}" } }""");
+    }
 
     private async Task<Dictionary<string, string>> ReadStoredTokensAsync()
     {
         if (!File.Exists(DeltaTokenPath))
-            return new Dictionary<string, string>();
+            return [];
 
-        var json = await File.ReadAllTextAsync(DeltaTokenPath);
-        return System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, string>>(json)
-            ?? new Dictionary<string, string>();
+        using var stored = System.Text.Json.JsonDocument.Parse(await File.ReadAllTextAsync(DeltaTokenPath));
+        return stored.RootElement.EnumerateObject()
+            .ToDictionary(entry => entry.Name, entry => entry.Value.GetProperty("token").GetString()!);
     }
 
     private void SetupUpsertSucceeds() =>
@@ -604,6 +597,48 @@ public sealed class CalendarIntegrationTests : IDisposable
         await _syncService.SyncAsync([_googleProvider.Object], DefaultSettings("cal-primary"));
 
         (await ReadStoredTokensAsync()).Should().Contain("google:cal-primary", "tok-2");
+    }
+
+    [Theory]
+    [InlineData(1, 0)]
+    [InlineData(0, 60)]
+    public async Task SyncAsync_WhenTheRangeHasMoved_ReadsTheCalendarInFull(int daysAgo, int moreDaysAhead)
+    {
+        // A token reports changes only. A meeting planned long ago came into the range as the days
+        // went by, or because the range was made longer, and was never delivered.
+        await WriteStoredTokenAsync("google:cal-primary", "tok-1", daysAgo);
+        _googleProvider.SetupGet(p => p.ProviderId).Returns("google");
+        _googleProvider
+            .Setup(p => p.ListCalendarsAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new List<CalendarInfo> { new() { Id = "cal-primary", Name = "Primary" } });
+        SetupGoogleEvents("cal-primary", null, "tok-2", CreateEvent());
+        SetupUpsertSucceeds();
+        var settings = DefaultSettings("cal-primary");
+        settings.DaysFutureToSync += moreDaysAhead;
+
+        var first = await _syncService.SyncAsync([_googleProvider.Object], settings);
+
+        first.ItemsAdded.Should().Be(1);
+        (await ReadStoredTokensAsync()).Should().Contain("google:cal-primary", "tok-2");
+
+        await _syncService.SyncAsync([_googleProvider.Object], settings);
+
+        _googleProvider.Verify(p => p.GetEventsAsync("cal-primary", It.IsAny<DateTime>(), It.IsAny<DateTime>(),
+            "tok-2", It.IsAny<CancellationToken>()), Times.Once, "later syncs of the day ask for changes only");
+    }
+
+    [Fact]
+    public async Task SyncAsync_ATokenFileOfAnEarlierVersion_StartsWithAFullRead()
+    {
+        await File.WriteAllTextAsync(DeltaTokenPath, """{ "google:cal-primary": "tok-1" }""");
+        _googleProvider.SetupGet(p => p.ProviderId).Returns("google");
+        _googleProvider
+            .Setup(p => p.ListCalendarsAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new List<CalendarInfo> { new() { Id = "cal-primary", Name = "Primary" } });
+        SetupGoogleEvents("cal-primary", null, "tok-2", CreateEvent());
+        SetupUpsertSucceeds();
+
+        (await _syncService.SyncAsync([_googleProvider.Object], DefaultSettings("cal-primary"))).ItemsAdded.Should().Be(1);
     }
 
     [Fact]

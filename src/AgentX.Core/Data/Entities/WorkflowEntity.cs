@@ -16,7 +16,7 @@ public class WorkflowEntity
     /// <summary>Optional description explaining what the workflow does.</summary>
     public string? Description { get; set; }
 
-    /// <summary>Optional Segoe MDL2 Assets glyph for the workflow icon.</summary>
+    /// <summary>Not shown; kept for workflows exported by older versions.</summary>
     public string? Icon { get; set; }
 
     /// <summary>Category for grouping: Custom, Research, Writing, Analysis.</summary>

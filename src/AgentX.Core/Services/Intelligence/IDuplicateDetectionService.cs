@@ -28,13 +28,13 @@ public interface IDuplicateDetectionService
     /// minor edits, or different file formats of the same content).
     /// </summary>
     /// <param name="similarityThreshold">
-    /// The minimum cosine similarity (0.0 to 1.0) required to consider two documents
-    /// as near-duplicates. Defaults to 0.9 (90% similarity).
+    /// The minimum cosine similarity (0.0 to 1.0) of two chunks that say the same thing.
+    /// Defaults to 0.9.
     /// </param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>
-    /// A list of near-duplicate groups. Each group contains documents whose embeddings
-    /// exceed the similarity threshold. Returns an empty list if no near-duplicates are found.
+    /// A list of near-duplicate groups. In each, at least half of the longer document is
+    /// similar to the other. Returns an empty list if no near-duplicates are found.
     /// </returns>
     /// <remarks>
     /// This operation is more expensive than exact-hash detection as it requires loading

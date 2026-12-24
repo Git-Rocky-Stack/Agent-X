@@ -170,6 +170,157 @@ public sealed class ConversationSummaryServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task RefreshConversationSummaryAsync_keeps_messages_that_arrive_while_the_model_writes_pending()
+    {
+        using var db = _dbFactory.CreateContext();
+        var conversation = await SeedConversationAsync(db, "Release planning");
+        await SeedMessageAsync(db, conversation.Id, 0, "user", "We need a release plan.");
+        await SeedMessageAsync(db, conversation.Id, 1, "assistant", "Let's define milestones first.");
+
+        var sut = new ConversationSummaryService(db, _aiService.Object, _logger);
+        await sut.MarkConversationStaleAsync(conversation.Id);
+        SetupModel(async () =>
+        {
+            await SeedMessageAsync(db, conversation.Id, 2, "user", "The release moves to March.");
+            await sut.MarkConversationStaleAsync(conversation.Id);
+        });
+
+        (await sut.RefreshConversationSummaryAsync(conversation.Id)).Should().BeTrue();
+
+        var state = await ReadStateAsync(conversation.Id);
+        state.LatestSnapshot!.CoveredMessageCount.Should().Be(2);
+        state.LastCoveredMessageCount.Should().Be(2);
+        state.PendingMessageCount.Should().Be(1);
+        state.IsStale.Should().BeTrue("the message about March is not in the summary yet");
+    }
+
+    [Fact]
+    public async Task RefreshConversationSummaryAsync_drops_a_summary_of_messages_deleted_while_it_was_written()
+    {
+        using var db = _dbFactory.CreateContext();
+        var conversation = await SeedConversationAsync(db, "Release planning");
+        await SeedMessageAsync(db, conversation.Id, 0, "user", "We need a release plan.");
+        await SeedMessageAsync(db, conversation.Id, 1, "user", "The password is swordfish.");
+
+        var sut = new ConversationSummaryService(db, _aiService.Object, _logger);
+        await sut.MarkConversationStaleAsync(conversation.Id);
+        SetupModel(async () =>
+        {
+            var chat = new ConversationService(db, _logger, conversationSummaryService: sut);
+            var secret = await db.Messages.SingleAsync(m => m.ConversationId == conversation.Id && m.SortOrder == 1);
+            await chat.DeleteMessageAsync(secret.Id);
+        });
+
+        (await sut.RefreshConversationSummaryAsync(conversation.Id)).Should().BeFalse();
+
+        var state = await ReadStateAsync(conversation.Id);
+        state.LatestSnapshotId.Should().BeNull();
+        state.IsStale.Should().BeTrue();
+        state.LastError.Should().BeNull("nothing went wrong, the text was only out of date");
+    }
+
+    [Fact]
+    public async Task RefreshConversationSummaryAsync_survives_a_conversation_deleted_while_it_was_written()
+    {
+        using var db = _dbFactory.CreateContext();
+        var conversation = await SeedConversationAsync(db, "Release planning");
+        await SeedMessageAsync(db, conversation.Id, 0, "user", "We need a release plan.");
+
+        var sut = new ConversationSummaryService(db, _aiService.Object, _logger);
+        SetupModel(() => new ConversationService(db, _logger).DeleteConversationAsync(conversation.Id));
+
+        (await sut.RefreshConversationSummaryAsync(conversation.Id)).Should().BeFalse();
+
+        db.ChangeTracker.HasChanges().Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task RefreshConversationSummaryAsync_does_not_count_a_cancel_as_a_failure()
+    {
+        using var db = _dbFactory.CreateContext();
+        using var cancellation = new CancellationTokenSource();
+        var conversation = await SeedConversationAsync(db, "Release planning");
+        await SeedMessageAsync(db, conversation.Id, 0, "user", "We need a release plan.");
+
+        var sut = new ConversationSummaryService(db, _aiService.Object, _logger);
+        await sut.MarkConversationStaleAsync(conversation.Id);
+        SetupModel(() =>
+        {
+            cancellation.Cancel();
+            throw new OperationCanceledException(cancellation.Token);
+        });
+
+        await sut.Invoking(s => s.RefreshConversationSummaryAsync(conversation.Id, cancellation.Token))
+            .Should().ThrowAsync<OperationCanceledException>();
+
+        (await ReadStateAsync(conversation.Id)).ConsecutiveFailureCount.Should().Be(0);
+    }
+
+    [Fact]
+    public async Task RefreshConversationSummaryAsync_counts_a_request_that_timed_out_as_a_failure()
+    {
+        using var db = _dbFactory.CreateContext();
+        var conversation = await SeedConversationAsync(db, "Release planning");
+        await SeedMessageAsync(db, conversation.Id, 0, "user", "We need a release plan.");
+
+        var sut = new ConversationSummaryService(db, _aiService.Object, _logger);
+        SetupModel(() => throw new TaskCanceledException("The request timed out."));
+
+        (await sut.RefreshConversationSummaryAsync(conversation.Id)).Should().BeFalse();
+
+        var state = await ReadStateAsync(conversation.Id);
+        state.IsStale.Should().BeTrue();
+        state.ConsecutiveFailureCount.Should().Be(1);
+    }
+
+    [Fact]
+    public async Task RefreshConversationSummaryAsync_numbers_a_snapshot_after_the_newest_one_stored()
+    {
+        using var db = _dbFactory.CreateContext();
+        var conversation = await SeedConversationAsync(db, "Release planning");
+        await SeedMessageAsync(db, conversation.Id, 0, "user", "We need a release plan.");
+        db.ConversationSummarySnapshots.Add(new ConversationSummarySnapshotEntity
+        {
+            ConversationId = conversation.Id,
+            SnapshotVersion = 1,
+            SummaryText = "Stored, but its state row was never written.",
+            PreviewText = "Orphan.",
+            KeyPointsJson = "[]"
+        });
+        await db.SaveChangesAsync();
+
+        var sut = new ConversationSummaryService(db, _aiService.Object, _logger);
+        SetupModel(() => Task.CompletedTask);
+
+        (await sut.RefreshConversationSummaryAsync(conversation.Id)).Should().BeTrue();
+
+        (await ReadStateAsync(conversation.Id)).LatestSnapshot!.SnapshotVersion.Should().Be(2);
+    }
+
+    private void SetupModel(Func<Task> whileWriting)
+    {
+        _aiService
+            .Setup(service => service.ChatAsync(
+                It.IsAny<IReadOnlyList<ChatMessage>>(),
+                It.IsAny<string?>(),
+                It.IsAny<ChatOptions?>(),
+                It.IsAny<CancellationToken>()))
+            .Returns(async () =>
+            {
+                await whileWriting();
+                return """{"summary": "A release plan is being made.", "preview": "Release plan.", "keyPoints": []}""";
+            });
+    }
+
+    private async Task<ConversationSummaryStateEntity> ReadStateAsync(long conversationId)
+    {
+        using var db = _dbFactory.CreateContext();
+        return await db.ConversationSummaryStates
+            .Include(item => item.LatestSnapshot)
+            .SingleAsync(item => item.ConversationId == conversationId);
+    }
+
+    [Fact]
     public async Task GetConversationSummaryContextAsync_returns_summary_key_points_and_stale_note()
     {
         using var db = _dbFactory.CreateContext();

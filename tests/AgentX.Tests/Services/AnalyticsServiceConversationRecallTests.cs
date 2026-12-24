@@ -3,7 +3,6 @@ using AgentX.Core.Services.Analytics;
 using AgentX.Tests.Helpers;
 using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
-using Serilog;
 using Xunit;
 
 namespace AgentX.Tests.Services;
@@ -11,7 +10,6 @@ namespace AgentX.Tests.Services;
 public sealed class AnalyticsServiceConversationRecallTests : IDisposable
 {
     private readonly TestDbContextFactory _dbFactory = new();
-    private readonly ILogger _logger = Log.ForContext<AnalyticsServiceConversationRecallTests>();
 
     public void Dispose()
     {
@@ -31,7 +29,7 @@ public sealed class AnalyticsServiceConversationRecallTests : IDisposable
         await SeedMessageAsync(db, beta.Id, 0, "assistant", "Beta assistant");
         await SeedMessageAsync(db, beta.Id, 1, "system", "System event");
 
-        var sut = new AnalyticsService(db, _logger);
+        var sut = new AnalyticsService(db);
 
         var overview = await sut.GetConversationRecallOverviewAsync();
 

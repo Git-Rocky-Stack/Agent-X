@@ -33,7 +33,7 @@ The output is written to `bin/x64/Debug/net8.0-windows10.0.22621.0/` (or `bin/x6
    cd bin/x64/Release/net8.0-windows10.0.22621.0
    zip sample-plugin.agentx-plugin manifest.json SamplePlugin.dll SamplePlugin.deps.json SamplePlugin.pdb
    ```
-   Or, in PowerShell (the Plugin Manager accepts the `.zip` as it is):
+   Or, in PowerShell (the Plugins page accepts the `.zip` as it is):
    ```powershell
    cd bin\x64\Release\net8.0-windows10.0.22621.0
    Compress-Archive -Path manifest.json, SamplePlugin.dll, SamplePlugin.deps.json, SamplePlugin.pdb -DestinationPath sample-plugin.zip
@@ -44,15 +44,15 @@ The output is written to `bin/x64/Debug/net8.0-windows10.0.22621.0/` (or `bin/x6
 ## Install
 
 1. Open Agent-X.
-2. Open **Plugin Manager** (SYSTEM section of the navigation pane).
-3. Click **+** ("Install plugin from file"), or **Install Plugin** while no plugin is installed, and select the `.agentx-plugin` or `.zip` file.
-4. The Plugin Manager validates the manifest (including `minAppVersion` and `dependencies`), extracts the files to `%LocalAppData%\AgentX\Plugins\com.agentx.sample-plugin\`, and records the plugin as **Disabled**. Nothing is loaded yet.
-5. Select the plugin and turn its switch to **Active**. The host loads the assembly, then calls `InitializeAsync` and `ActivateAsync`. An enabled plugin is activated again on every application start.
+2. Open **Plugins** (SYSTEM section of the navigation rail).
+3. Click **Install Plugin** and select the `.agentx-plugin` or `.zip` file.
+4. Agent-X validates the manifest (including `minAppVersion` and `dependencies`), extracts the files to `%LocalAppData%\AgentX\Plugins\com.agentx.sample-plugin\`, and records the plugin as **Disabled**. Nothing is loaded yet.
+5. Open the plugin in the list and turn its switch to **Active**. The host loads the assembly, then calls `InitializeAsync` and `ActivateAsync`. An enabled plugin is activated again on every application start.
 
 ## Try It
 
 1. Create a text file with the extension `.text`, for example `meeting-notes.text`.
-2. Drag it onto the Knowledge Vault page, or put it in a folder and use **Import Folder**. The **Import Files** dialog lists only built-in file types, so it does not show `.text` files.
+2. On the Knowledge Vault page, click **Import Files** and pick it, or put it in a folder and use **Import Folder**. Both offer `.text` files only while the plugin is active.
 3. The document is imported with the sample's word count and metadata, then indexed like any other document.
 
 ## Plugin API Overview
@@ -82,7 +82,7 @@ Plugins declare a `PluginType`. Two kinds of plugin have a host integration toda
 - **DocumentProcessor**: adds support for new file formats. Implement `IDocumentProcessorPlugin`; while the plugin is active the host offers it every file no built-in processor claims.
 - **DataConnector**: pushes external items into the Smart Inbox through the inbox service in `IPluginContext.Services`.
 
-The remaining types (**AiProvider**, **QuickAction**, **WorkflowStep**, **Theme**, **Custom**) are labels for the Plugin Manager; the host does not yet call such plugins.
+The remaining types (**AiProvider**, **QuickAction**, **WorkflowStep**, **Theme**, **Custom**) are labels for the Plugins page; the host does not yet call such plugins.
 
 ### Permissions
 

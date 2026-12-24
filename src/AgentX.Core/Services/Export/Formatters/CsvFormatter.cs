@@ -63,9 +63,7 @@ public sealed class CsvFormatter : IExportFormatter
         return Task.FromResult(sb.ToString());
     }
 
-    // ----------------------------------------------------------------
-    //  Core formatting (extracted from ExportService.BuildConversationCsv)
-    // ----------------------------------------------------------------
+    // -- Core formatting (extracted from ExportService.BuildConversationCsv) --
 
     private static string BuildConversationCsv(ConversationEntity conversation)
     {
@@ -95,9 +93,7 @@ public sealed class CsvFormatter : IExportFormatter
         return sb.ToString();
     }
 
-    // ----------------------------------------------------------------
-    //  Helpers
-    // ----------------------------------------------------------------
+    // -- Helpers --
 
     /// <summary>
     /// The shared CSV cell escaping, which also neutralizes spreadsheet formulas in message

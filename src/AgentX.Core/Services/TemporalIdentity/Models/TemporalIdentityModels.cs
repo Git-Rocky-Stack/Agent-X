@@ -401,23 +401,10 @@ public class PastSelfResponse
 }
 
 /// <summary>
-/// A topic the user has stated a view on recently: the wording it was recorded under, and when
-/// it was first and most recently recorded.
+/// A topic the user has stated a view on: the wording it was recorded under, and when a view on it
+/// was first and most recently recorded.
 /// </summary>
-public sealed record ActiveTopic(string Topic, DateTime FirstRecordedAt, DateTime LastRecordedAt);
-
-/// <summary>
-/// Response for temporal queries about problem-solving patterns.
-/// "How did I solve similar problems before?"
-/// </summary>
-public class ProblemSolvingPattern
-{
-    public required string ProblemType { get; set; }
-    public DateTime[] SolvedAt { get; set; } = [];
-    public required string[] Solutions { get; set; }
-    public required string[] Outcomes { get; set; }
-    public double SuccessRate { get; set; }
-}
+public sealed record RecordedTopic(string Topic, DateTime FirstRecordedAt, DateTime LastRecordedAt);
 
 /// <summary>
 /// Insight that should be resurfaced based on current context.

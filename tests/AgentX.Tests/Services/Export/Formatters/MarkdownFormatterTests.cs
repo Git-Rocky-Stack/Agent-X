@@ -72,9 +72,7 @@ public sealed class MarkdownFormatterTests
         };
     }
 
-    // ======================================================================
-    //  Properties
-    // ======================================================================
+    // -- Properties --
 
     [Fact]
     public void Format_ShouldBeMarkdown()
@@ -94,9 +92,7 @@ public sealed class MarkdownFormatterTests
         _sut.MimeType.Should().Be("text/markdown");
     }
 
-    // ======================================================================
-    //  ExportConversationAsync
-    // ======================================================================
+    // -- ExportConversationAsync --
 
     [Fact]
     public async Task ExportConversationAsync_WithMetadata_IncludesHeaderAndMeta()
@@ -249,9 +245,9 @@ public sealed class MarkdownFormatterTests
             ResearchConversation.Create(), new ExportOptions { IncludeCitations = true });
 
         var second = result.IndexOf(ResearchConversation.SecondAnswer, StringComparison.Ordinal);
-        result[..second].Should().Contain("1. Release notes - https://example.org/notes")
-            .And.Contain("2. Migration <guide> - https://example.org/migrate?a=1&b=2");
-        result[second..].Should().Contain("1. Blog - https://blog.example.org/v2")
+        result[..second].Should().Contain("1. Release notes: https://example.org/notes")
+            .And.Contain("2. Migration <guide>: https://example.org/migrate?a=1&b=2");
+        result[second..].Should().Contain("1. Blog: https://blog.example.org/v2")
             .And.NotContain("Release notes");
     }
 
@@ -330,9 +326,7 @@ public sealed class MarkdownFormatterTests
         await act.Should().ThrowAsync<OperationCanceledException>();
     }
 
-    // ======================================================================
-    //  ExportConversationsAsync (batch)
-    // ======================================================================
+    // -- ExportConversationsAsync (batch) --
 
     [Fact]
     public async Task ExportConversationsAsync_WithMultipleConversations_IncludesBatchHeader()

@@ -20,7 +20,8 @@ namespace AgentX.Core.Data.VectorDb;
 ///   - SQLite (vec_embeddings table) is the source of truth for all embeddings
 ///   - HNSW index is an in-memory acceleration structure rebuilt from SQLite on demand
 ///   - Hybrid search: HNSW for large collections (>10K), linear scan fallback for small
-///   - Index state is persisted to disk via ExportStateAsync/ImportStateAsync
+///   - Disposal writes the index to disk so the next start can load it. The first change of a
+///     session removes those files, so an index file always describes the database next to it
 ///
 /// Performance characteristics:
 ///   - Insert: O(log N) per embedding (HNSW graph traversal + SQLite write)
@@ -28,10 +29,8 @@ namespace AgentX.Core.Data.VectorDb;
 ///   - At 100K embeddings: ~5-20ms search vs ~500ms linear scan
 ///   - Memory: ~(vector_count * dimensions * 4 bytes) + (vector_count * M * ~32 bytes)
 ///
-/// Thread safety:
-///   - HnswLite claims thread-safe operations
-///   - SQLite connection uses WAL mode for concurrent reads
-///   - Critical sections use SemaphoreSlim for insert/delete/search coordination
+/// Thread safety: one operation runs at a time (<see cref="VectorStoreSuspension"/>). The SQLite
+/// connection, the index and the id mappings are only touched from inside an operation.
 /// </summary>
 public sealed class HnswVectorStore : IVectorStore
 {
@@ -54,6 +53,10 @@ public sealed class HnswVectorStore : IVectorStore
     // Largest search breadth (ef) HnswLite accepts.
     private const int MaxHnswEf = 10_000;
 
+    // How long disposal waits for the running operation. The app gives its whole shutdown
+    // 20 seconds.
+    private static readonly TimeSpan DisposalTimeout = TimeSpan.FromSeconds(10);
+
     // -- Fields ----------------------------------------------------------
 
     private readonly ISettingsService _settingsService;
@@ -67,12 +70,17 @@ public sealed class HnswVectorStore : IVectorStore
     private SqliteConnection? _connection;
     private HnswIndex? _hnswIndex;
     private string? _storagePath;
-    private bool _disposed;
-    private bool _initialized;
+    private volatile bool _disposed;
+    private volatile bool _initialized;
+
+    /// <summary>True when the index holds changes that no index file on disk has.</summary>
     private bool _indexDirty;
     private bool _reopenOnResume;
 
-    /// <summary>Closes the connection while the database file is replaced or re-encrypted.</summary>
+    /// <summary>
+    /// Admits one operation at a time, and none while the database file is replaced or
+    /// re-encrypted.
+    /// </summary>
     private readonly VectorStoreSuspension _suspension = new();
 
     /// <summary>
@@ -93,18 +101,12 @@ public sealed class HnswVectorStore : IVectorStore
     /// Maps chunk IDs (long) to Guids used by HnswLite for vector identification.
     /// Deterministic mapping ensures consistency across index rebuilds.
     /// </summary>
-    private readonly Dictionary<long, Guid> _chunkIdToGuid = [];
+    private Dictionary<long, Guid> _chunkIdToGuid = [];
 
     /// <summary>
     /// Reverse mapping from HnswLite Guid back to chunk IDs for search result translation.
     /// </summary>
-    private readonly Dictionary<Guid, long> _guidToChunkId = [];
-
-    /// <summary>
-    /// Semaphore to serialize index mutations (insert, delete, rebuild) to prevent
-    /// concurrent modification of the HNSW graph and stale set.
-    /// </summary>
-    private readonly SemaphoreSlim _mutationLock = new(1, 1);
+    private Dictionary<Guid, long> _guidToChunkId = [];
 
     // -- Constructors ----------------------------------------------------
 
@@ -229,6 +231,10 @@ public sealed class HnswVectorStore : IVectorStore
 
             // Attempt to load existing HNSW index from disk.
             var indexLoaded = await TryLoadIndexAsync(embeddingCount, dimensions, ct).ConfigureAwait(false);
+            if (!indexLoaded)
+            {
+                DeleteIndexFiles(_storagePath, "they do not match the database", _logger);
+            }
 
             if (!indexLoaded && embeddingCount > 0)
             {
@@ -243,7 +249,8 @@ public sealed class HnswVectorStore : IVectorStore
             else
             {
                 // Empty store - create a fresh index ready for inserts.
-                CreateEmptyIndex(dimensions);
+                _activeDimensions = dimensions;
+                _hnswIndex = NewIndex(dimensions);
                 _logger.Information("HnswVectorStore initialized with empty index");
             }
 
@@ -260,10 +267,7 @@ public sealed class HnswVectorStore : IVectorStore
     /// <inheritdoc />
     public async Task<long> InsertEmbeddingAsync(long chunkId, float[] embedding, CancellationToken ct = default)
     {
-        ThrowIfDisposed();
-        using var operation = await _suspension.EnterAsync(ct).ConfigureAwait(false);
-        ThrowIfDisposed();
-        EnsureInitialized();
+        using var operation = await EnterAsync(ct).ConfigureAwait(false);
         ArgumentNullException.ThrowIfNull(embedding);
 
         if (embedding.Length == 0)
@@ -272,68 +276,61 @@ public sealed class HnswVectorStore : IVectorStore
         var blob = SqliteVecStore.SerializeEmbedding(embedding);
         var magnitude = SqliteVecStore.ComputeMagnitude(embedding);
 
-        await _mutationLock.WaitAsync(ct).ConfigureAwait(false);
-        try
+        // A vector of another size means the embedding model changed: the index is rebuilt
+        // for the new embedding space before anything is written, so the row can never be
+        // stored while the index insert is bound to fail on a dimension mismatch.
+        if (embedding.Length != _activeDimensions)
         {
-            // A vector of another size means the embedding model changed: the index is rebuilt
-            // for the new embedding space before anything is written, so the row can never be
-            // stored while the index insert is bound to fail on a dimension mismatch.
-            if (embedding.Length != _activeDimensions)
-            {
-                _logger.Warning(
-                    "Embedding size changed from {Previous} to {Current} dimensions (chunk {ChunkId}); rebuilding the HNSW index for the new embedding space",
-                    _activeDimensions, embedding.Length, chunkId);
-                await RebuildIndexAsync(embedding.Length, ct).ConfigureAwait(false);
-            }
-
-            // Persist to SQLite first (source of truth).
-            const string sql = """
-                INSERT OR REPLACE INTO vec_embeddings (chunk_id, embedding, magnitude)
-                VALUES (@chunkId, @embedding, @magnitude);
-                """;
-
-            await using (var cmd = _connection!.CreateCommand())
-            {
-                cmd.CommandText = sql;
-                cmd.Parameters.AddWithValue("@chunkId", chunkId);
-                cmd.Parameters.AddWithValue("@embedding", blob);
-                cmd.Parameters.AddWithValue("@magnitude", magnitude);
-
-                await cmd.ExecuteNonQueryAsync(ct).ConfigureAwait(false);
-            }
-
-            // Add to HNSW index if it exists and we're above fallback threshold.
-            if (_hnswIndex is not null)
-            {
-                // If this chunk was previously deleted, clean up stale tracking.
-                _staleChunkIds.Remove(chunkId);
-
-                var guid = ChunkIdToGuid(chunkId);
-                try
-                {
-                    var vector = new List<float>(embedding);
-                    await _hnswIndex.AddAsync(guid, vector, CancellationToken.None).ConfigureAwait(false);
-                }
-                catch (Exception ex)
-                {
-                    // Keep SQLite and the index consistent: a row the index could not take is
-                    // removed again and the insert reported as failed, instead of leaving a row
-                    // that breaks the next rebuild.
-                    _logger.Error(ex, "HNSW insert failed for chunk {ChunkId}; removing its row", chunkId);
-                    await DeleteRowAsync(chunkId).ConfigureAwait(false);
-                    throw;
-                }
-
-                _chunkIdToGuid[chunkId] = guid;
-                _guidToChunkId[guid] = chunkId;
-                _indexDirty = true;
-
-                _logger.Debug("Inserted chunk {ChunkId} into HNSW index (guid={Guid})", chunkId, guid);
-            }
+            _logger.Warning(
+                "Embedding size changed from {Previous} to {Current} dimensions (chunk {ChunkId}); rebuilding the HNSW index for the new embedding space",
+                _activeDimensions, embedding.Length, chunkId);
+            await RebuildIndexAsync(embedding.Length, ct).ConfigureAwait(false);
         }
-        finally
+
+        MarkIndexChanged();
+
+        // Persist to SQLite first (source of truth).
+        const string sql = """
+            INSERT OR REPLACE INTO vec_embeddings (chunk_id, embedding, magnitude)
+            VALUES (@chunkId, @embedding, @magnitude);
+            """;
+
+        await using (var cmd = _connection!.CreateCommand())
         {
-            _mutationLock.Release();
+            cmd.CommandText = sql;
+            cmd.Parameters.AddWithValue("@chunkId", chunkId);
+            cmd.Parameters.AddWithValue("@embedding", blob);
+            cmd.Parameters.AddWithValue("@magnitude", magnitude);
+
+            await cmd.ExecuteNonQueryAsync(ct).ConfigureAwait(false);
+        }
+
+        // Add to the HNSW index when there is one for this vector size.
+        if (_hnswIndex is not null)
+        {
+            // If this chunk was previously deleted, clean up stale tracking.
+            _staleChunkIds.Remove(chunkId);
+
+            var guid = ChunkIdToGuid(chunkId);
+            try
+            {
+                var vector = new List<float>(embedding);
+                await _hnswIndex.AddAsync(guid, vector, CancellationToken.None).ConfigureAwait(false);
+            }
+            catch (Exception ex)
+            {
+                // Keep SQLite and the index consistent: a row the index could not take is
+                // removed again and the insert reported as failed, instead of leaving a row
+                // that breaks the next rebuild.
+                _logger.Error(ex, "HNSW insert failed for chunk {ChunkId}; removing its row", chunkId);
+                await DeleteRowAsync(chunkId).ConfigureAwait(false);
+                throw;
+            }
+
+            _chunkIdToGuid[chunkId] = guid;
+            _guidToChunkId[guid] = chunkId;
+
+            _logger.Debug("Inserted chunk {ChunkId} into HNSW index (guid={Guid})", chunkId, guid);
         }
 
         _logger.Debug("Inserted embedding for chunk {ChunkId} ({Dimensions} dims, magnitude={Magnitude:F4})",
@@ -349,10 +346,7 @@ public sealed class HnswVectorStore : IVectorStore
         double minSimilarity = 0.3,
         CancellationToken ct = default)
     {
-        ThrowIfDisposed();
-        using var operation = await _suspension.EnterAsync(ct).ConfigureAwait(false);
-        ThrowIfDisposed();
-        EnsureInitialized();
+        using var operation = await EnterAsync(ct).ConfigureAwait(false);
         ArgumentNullException.ThrowIfNull(queryEmbedding);
 
         if (queryEmbedding.Length == 0)
@@ -367,22 +361,12 @@ public sealed class HnswVectorStore : IVectorStore
         await CheckStaleRebuildAsync(embeddingCount, ct).ConfigureAwait(false);
 
         // Hybrid search: use HNSW for large collections, linear scan fallback for small.
-        // Acquire mutation lock during search to prevent concurrent modifications to
-        // stale set and GUID mappings, which could cause race conditions.
         // A query from another embedding space than the index (different size) can only be
         // compared by the linear scan, which skips rows of other sizes.
         if (embeddingCount > _fallbackThreshold && _hnswIndex is not null &&
             queryEmbedding.Length == _activeDimensions)
         {
-            await _mutationLock.WaitAsync(ct).ConfigureAwait(false);
-            try
-            {
-                return await SearchHnswAsync(queryEmbedding, topK, minSimilarity, ct).ConfigureAwait(false);
-            }
-            finally
-            {
-                _mutationLock.Release();
-            }
+            return await SearchHnswAsync(queryEmbedding, topK, minSimilarity, ct).ConfigureAwait(false);
         }
 
         return await SearchLinearAsync(queryEmbedding, topK, minSimilarity, ct).ConfigureAwait(false);
@@ -391,52 +375,9 @@ public sealed class HnswVectorStore : IVectorStore
     /// <inheritdoc />
     public async Task DeleteEmbeddingAsync(long chunkId, CancellationToken ct = default)
     {
-        ThrowIfDisposed();
-        using var operation = await _suspension.EnterAsync(ct).ConfigureAwait(false);
-        ThrowIfDisposed();
-        EnsureInitialized();
+        using var operation = await EnterAsync(ct).ConfigureAwait(false);
 
-        // Delete from SQLite (source of truth).
-        const string sql = "DELETE FROM vec_embeddings WHERE chunk_id = @chunkId;";
-
-        await using var cmd = _connection!.CreateCommand();
-        cmd.CommandText = sql;
-        cmd.Parameters.AddWithValue("@chunkId", chunkId);
-
-        var deleted = await cmd.ExecuteNonQueryAsync(ct).ConfigureAwait(false);
-
-        // Remove from HNSW index.
-        if (_hnswIndex is not null && deleted > 0)
-        {
-            await _mutationLock.WaitAsync(ct).ConfigureAwait(false);
-            try
-            {
-                if (_chunkIdToGuid.TryGetValue(chunkId, out var guid))
-                {
-                    try
-                    {
-                        await _hnswIndex.RemoveAsync(guid, ct).ConfigureAwait(false);
-                        _logger.Debug("Removed chunk {ChunkId} (guid={Guid}) from HNSW index", chunkId, guid);
-                    }
-                    catch (Exception ex)
-                    {
-                        // HnswLite RemoveAsync may fail for nodes not properly connected.
-                        // Track as stale and let rebuild clean it up.
-                        _logger.Warning(ex, "Failed to remove chunk {ChunkId} from HNSW index; tracking as stale", chunkId);
-                        _staleChunkIds.Add(chunkId);
-                    }
-
-                    _chunkIdToGuid.Remove(chunkId);
-                    _guidToChunkId.Remove(guid);
-                }
-
-                _indexDirty = true;
-            }
-            finally
-            {
-                _mutationLock.Release();
-            }
-        }
+        var deleted = await DeleteVectorsAsync([chunkId], ct).ConfigureAwait(false);
 
         _logger.Debug("Deleted embedding for chunk {ChunkId} (rows affected: {Deleted})", chunkId, deleted);
     }
@@ -447,10 +388,7 @@ public sealed class HnswVectorStore : IVectorStore
         IReadOnlyList<long> chunkIds,
         CancellationToken ct = default)
     {
-        ThrowIfDisposed();
-        using var operation = await _suspension.EnterAsync(ct).ConfigureAwait(false);
-        ThrowIfDisposed();
-        EnsureInitialized();
+        using var operation = await EnterAsync(ct).ConfigureAwait(false);
         ArgumentNullException.ThrowIfNull(chunkIds);
 
         if (chunkIds.Count == 0)
@@ -459,100 +397,61 @@ public sealed class HnswVectorStore : IVectorStore
             return;
         }
 
-        _logger.Information("Deleting {Count} embeddings for document {DocumentId}", chunkIds.Count, documentId);
-
-        // Build parameterized IN clause for SQLite deletion.
-        var paramNames = new string[chunkIds.Count];
-        for (var i = 0; i < chunkIds.Count; i++)
-        {
-            paramNames[i] = $"@id{i}";
-        }
-
-        var sql = $"DELETE FROM vec_embeddings WHERE chunk_id IN ({string.Join(", ", paramNames)});";
-
-        await using var cmd = _connection!.CreateCommand();
-        cmd.CommandText = sql;
-
-        for (var i = 0; i < chunkIds.Count; i++)
-        {
-            cmd.Parameters.AddWithValue(paramNames[i], chunkIds[i]);
-        }
-
-        var deleted = await cmd.ExecuteNonQueryAsync(ct).ConfigureAwait(false);
-
-        // Remove from HNSW index.
-        if (_hnswIndex is not null)
-        {
-            await _mutationLock.WaitAsync(ct).ConfigureAwait(false);
-            try
-            {
-                var removeCount = 0;
-                foreach (var chunkId in chunkIds)
-                {
-                    if (_chunkIdToGuid.TryGetValue(chunkId, out var guid))
-                    {
-                        try
-                        {
-                            await _hnswIndex.RemoveAsync(guid, ct).ConfigureAwait(false);
-                            removeCount++;
-                        }
-                        catch (Exception ex)
-                        {
-                            _logger.Warning(ex, "Failed to remove chunk {ChunkId} from HNSW index; tracking as stale", chunkId);
-                            _staleChunkIds.Add(chunkId);
-                        }
-
-                        _chunkIdToGuid.Remove(chunkId);
-                        _guidToChunkId.Remove(guid);
-                    }
-                }
-
-                _indexDirty = true;
-                _logger.Debug("Removed {Removed}/{Total} chunks from HNSW index for document {DocumentId}",
-                    removeCount, chunkIds.Count, documentId);
-            }
-            finally
-            {
-                _mutationLock.Release();
-            }
-        }
+        var deleted = await DeleteVectorsAsync(chunkIds, ct).ConfigureAwait(false);
 
         _logger.Information(
             "Deleted {Deleted} embeddings for document {DocumentId} (requested: {Requested})",
             deleted, documentId, chunkIds.Count);
     }
 
-    /// <inheritdoc />
-    public async Task<long> GetEmbeddingCountAsync(CancellationToken ct = default)
+    /// <summary>Removes vectors from the database and then from the index.</summary>
+    private async Task<int> DeleteVectorsAsync(IReadOnlyList<long> chunkIds, CancellationToken ct)
     {
-        ThrowIfDisposed();
-        using var operation = await _suspension.EnterAsync(ct).ConfigureAwait(false);
-        ThrowIfDisposed();
+        MarkIndexChanged();
 
-        return await CountEmbeddingsAsync(ct).ConfigureAwait(false);
+        int deleted;
+        await using (var cmd = SqliteVecStore.CreateDeleteCommand(_connection!, chunkIds))
+        {
+            deleted = await cmd.ExecuteNonQueryAsync(ct).ConfigureAwait(false);
+        }
+
+        if (_hnswIndex is null)
+        {
+            return deleted;
+        }
+
+        foreach (var chunkId in chunkIds)
+        {
+            if (!_chunkIdToGuid.Remove(chunkId, out var guid))
+            {
+                continue;
+            }
+
+            _guidToChunkId.Remove(guid);
+
+            try
+            {
+                // Not cancellable: the rows are gone, so the index has to follow.
+                await _hnswIndex.RemoveAsync(guid, CancellationToken.None).ConfigureAwait(false);
+            }
+            catch (Exception ex)
+            {
+                // HnswLite RemoveAsync may fail for nodes not properly connected.
+                // Track as stale and let rebuild clean it up.
+                _logger.Warning(ex, "Failed to remove chunk {ChunkId} from HNSW index; tracking as stale", chunkId);
+                _staleChunkIds.Add(chunkId);
+            }
+        }
+
+        return deleted;
     }
 
     /// <inheritdoc />
-    public async Task OptimizeAsync(CancellationToken ct = default)
+    public async Task<long> GetEmbeddingCountAsync(CancellationToken ct = default)
     {
-        ThrowIfDisposed();
-        using var operation = await _suspension.EnterAsync(ct).ConfigureAwait(false);
-        ThrowIfDisposed();
-        EnsureInitialized();
+        using var operation = await EnterAsync(ct).ConfigureAwait(false);
 
-        _logger.Information("Optimizing HnswVectorStore (persist index + VACUUM)...");
-
-        // Persist the HNSW index to disk if it's dirty.
-        if (_indexDirty && _hnswIndex is not null)
-        {
-            await PersistIndexAsync(ct).ConfigureAwait(false);
-            _logger.Information("HNSW index persisted to disk");
-        }
-
-        // VACUUM SQLite to reclaim space.
-        await ExecuteNonQueryAsync("VACUUM;", ct).ConfigureAwait(false);
-
-        _logger.Information("HnswVectorStore optimization complete");
+        return await CountEmbeddingsAsync(ct).ConfigureAwait(false);
     }
 
     /// <inheritdoc />
@@ -565,7 +464,7 @@ public sealed class HnswVectorStore : IVectorStore
     {
         ThrowIfDisposed();
 
-        // The close runs once no operation is running; new ones wait for the last resume.
+        // The close runs once the running operation has left; later ones wait for the last resume.
         return _suspension.SuspendAsync(
             () =>
             {
@@ -589,6 +488,13 @@ public sealed class HnswVectorStore : IVectorStore
     /// </summary>
     private async Task ReopenAsync(bool reload, CancellationToken ct)
     {
+        if (reload)
+        {
+            // Also when the store was never initialized: the files would be loaded next time.
+            _storagePath ??= (await _settingsService.GetSettingsAsync().ConfigureAwait(false)).StoragePath;
+            DeleteIndexFiles(_storagePath, "the database was replaced", _logger);
+        }
+
         if (!_reopenOnResume || _disposed)
             return;
 
@@ -597,16 +503,7 @@ public sealed class HnswVectorStore : IVectorStore
 
         if (reload)
         {
-            DeleteIndexFiles("the database was replaced");
-            await _mutationLock.WaitAsync(ct).ConfigureAwait(false);
-            try
-            {
-                await RebuildIndexAsync(ResolveCurrentDimensions(), ct).ConfigureAwait(false);
-            }
-            finally
-            {
-                _mutationLock.Release();
-            }
+            await RebuildIndexAsync(ResolveCurrentDimensions(), ct).ConfigureAwait(false);
 
             _logger.Information(
                 "HnswVectorStore resumed and rebuilt its index from the database ({Count} embeddings)",
@@ -615,7 +512,7 @@ public sealed class HnswVectorStore : IVectorStore
         else
         {
             if (IsDatabaseEncrypted())
-                DeleteIndexFiles("the database is encrypted");
+                DeleteIndexFiles(_storagePath!, "the database is encrypted", _logger);
 
             _logger.Information("HnswVectorStore resumed");
         }
@@ -629,11 +526,14 @@ public sealed class HnswVectorStore : IVectorStore
 
         _disposed = true;
 
-        // Operations waiting on a suspension wake up and report the disposal.
-        _suspension.Abandon();
-
-        // Persist dirty index before disposal.
-        if (_indexDirty && _hnswIndex is not null && _storagePath is not null)
+        // Operations still waiting get their turn afterwards and report the disposal.
+        using var last = await _suspension.EnterForDisposalAsync(DisposalTimeout).ConfigureAwait(false);
+        if (last is null)
+        {
+            // Without files on disk the index is rebuilt from the database on the next start.
+            _logger.Warning("A vector store operation is still running at shutdown; the HNSW index is not saved");
+        }
+        else if (_indexDirty && _connection is not null)
         {
             try
             {
@@ -646,29 +546,8 @@ public sealed class HnswVectorStore : IVectorStore
             }
         }
 
-        // Dispose HNSW index.
         _hnswIndex = null;
-
-        // Close SQLite connection.
-        if (_connection is not null)
-        {
-            _logger.Debug("Closing HnswVectorStore SQLite connection...");
-
-            try
-            {
-                await _connection.CloseAsync().ConfigureAwait(false);
-                await _connection.DisposeAsync().ConfigureAwait(false);
-            }
-            catch (Exception ex)
-            {
-                _logger.Warning(ex, "Error closing SQLite connection during disposal");
-            }
-
-            _connection = null;
-        }
-
-        // Dispose mutation lock.
-        _mutationLock.Dispose();
+        CloseConnection();
 
         _logger.Information("HnswVectorStore disposed");
     }
@@ -836,100 +715,114 @@ public sealed class HnswVectorStore : IVectorStore
     // -- Index lifecycle -------------------------------------------------
 
     /// <summary>
-    /// Creates an empty HNSW index for vectors of <paramref name="dimensions"/> and makes that the
-    /// active embedding space. Sizes HnswLite cannot index leave the store on the linear scan.
+    /// Creates an empty HNSW index for vectors of <paramref name="dimensions"/>, or returns null
+    /// for a size HnswLite cannot index, which leaves the store on the linear scan.
     /// </summary>
-    private void CreateEmptyIndex(int dimensions)
+    private HnswIndex? NewIndex(int dimensions)
     {
-        _activeDimensions = dimensions;
-
         if (dimensions < 1 || dimensions > MaxHnswDimensions)
         {
-            _hnswIndex = null;
             _logger.Warning(
                 "Embeddings have {Dimensions} dimensions; the HNSW index supports 1 to {Max}, so searches use the linear scan",
                 dimensions, MaxHnswDimensions);
-            return;
+            return null;
         }
 
-        _hnswIndex = new HnswIndex(dimensions, new RamHnswStorage(), new RamHnswLayerStorage());
-        _hnswIndex.M = _m;
-        _hnswIndex.EfConstruction = _efConstruction;
-        _hnswIndex.DistanceFunction = new CosineDistance();
+        return new HnswIndex(dimensions, new RamHnswStorage(), new RamHnswLayerStorage())
+        {
+            M = _m,
+            EfConstruction = _efConstruction,
+            DistanceFunction = new CosineDistance(),
+        };
     }
 
     /// <summary>
-    /// Rebuilds the HNSW index from the SQLite embeddings of the given size. Rows of any other
-    /// size belong to a previous embedding model: they are skipped (they would make the whole
-    /// rebuild fail) and stay in SQLite for the linear scan until they are re-embedded.
+    /// Rebuilds the HNSW index from the SQLite embeddings of the given size and makes that the
+    /// active embedding space. Rows of any other size belong to a previous embedding model: they
+    /// are skipped (they would make the whole rebuild fail) and stay in SQLite for the linear
+    /// scan until they are re-embedded. The new index replaces the current one only when it is
+    /// complete: a search can be cancelled in the middle of the rebuild it triggered.
     /// </summary>
     private async Task RebuildIndexAsync(int dimensions, CancellationToken ct)
     {
-        CreateEmptyIndex(dimensions);
-        _chunkIdToGuid.Clear();
-        _guidToChunkId.Clear();
+        var index = NewIndex(dimensions);
+        var chunkIdToGuid = new Dictionary<long, Guid>();
+        var guidToChunkId = new Dictionary<Guid, long>();
+
+        if (index is not null)
+        {
+            const string sql = "SELECT chunk_id, embedding FROM vec_embeddings;";
+
+            await using var cmd = _connection!.CreateCommand();
+            cmd.CommandText = sql;
+
+            await using var reader = await cmd.ExecuteReaderAsync(ct).ConfigureAwait(false);
+
+            var batch = new Dictionary<Guid, List<float>>();
+            var skipped = 0;
+            const int BatchLimit = 1000;
+
+            while (await reader.ReadAsync(ct).ConfigureAwait(false))
+            {
+                ct.ThrowIfCancellationRequested();
+
+                var chunkId = reader.GetInt64(0);
+                var blob = (byte[])reader.GetValue(1);
+                var embedding = SqliteVecStore.DeserializeEmbedding(blob);
+
+                if (embedding.Length != dimensions)
+                {
+                    skipped++;
+                    continue;
+                }
+
+                var guid = ChunkIdToGuid(chunkId);
+                chunkIdToGuid[chunkId] = guid;
+                guidToChunkId[guid] = chunkId;
+
+                batch[guid] = new List<float>(embedding);
+
+                if (batch.Count >= BatchLimit)
+                {
+                    await index.AddNodesAsync(batch, ct).ConfigureAwait(false);
+                    batch.Clear();
+                }
+            }
+
+            // Flush remaining batch.
+            if (batch.Count > 0)
+            {
+                await index.AddNodesAsync(batch, ct).ConfigureAwait(false);
+            }
+
+            if (skipped > 0)
+            {
+                _logger.Warning(
+                    "HNSW index rebuilt for {Dimensions}-dimension embeddings; {Skipped} stored embeddings of another size were left out (re-index those documents)",
+                    dimensions, skipped);
+            }
+        }
+
+        MarkIndexChanged();
+        _activeDimensions = dimensions;
+        _hnswIndex = index;
+        _chunkIdToGuid = chunkIdToGuid;
+        _guidToChunkId = guidToChunkId;
         _staleChunkIds.Clear();
+    }
 
-        if (_hnswIndex is null)
-        {
-            _indexDirty = false;
+    /// <summary>
+    /// Call before changing the vectors or the index. The files on disk describe the state they
+    /// were written in, and a loaded index is only compared with the database by its count. They
+    /// are removed before the first change, so a session that ends without a disposal leaves no
+    /// index behind that the next start would mistake for the current one.
+    /// </summary>
+    private void MarkIndexChanged()
+    {
+        if (_indexDirty)
             return;
-        }
 
-        const string sql = "SELECT chunk_id, embedding FROM vec_embeddings;";
-
-        await using var cmd = _connection!.CreateCommand();
-        cmd.CommandText = sql;
-
-        await using var reader = await cmd.ExecuteReaderAsync(ct).ConfigureAwait(false);
-
-        var batch = new Dictionary<Guid, List<float>>();
-        var batchSize = 0;
-        var skipped = 0;
-        const int BatchLimit = 1000;
-
-        while (await reader.ReadAsync(ct).ConfigureAwait(false))
-        {
-            ct.ThrowIfCancellationRequested();
-
-            var chunkId = reader.GetInt64(0);
-            var blob = (byte[])reader.GetValue(1);
-            var embedding = SqliteVecStore.DeserializeEmbedding(blob);
-
-            if (embedding.Length != dimensions)
-            {
-                skipped++;
-                continue;
-            }
-
-            var guid = ChunkIdToGuid(chunkId);
-            _chunkIdToGuid[chunkId] = guid;
-            _guidToChunkId[guid] = chunkId;
-
-            batch[guid] = new List<float>(embedding);
-            batchSize++;
-
-            if (batchSize >= BatchLimit)
-            {
-                await _hnswIndex.AddNodesAsync(batch, ct).ConfigureAwait(false);
-                batch.Clear();
-                batchSize = 0;
-            }
-        }
-
-        // Flush remaining batch.
-        if (batch.Count > 0)
-        {
-            await _hnswIndex.AddNodesAsync(batch, ct).ConfigureAwait(false);
-        }
-
-        if (skipped > 0)
-        {
-            _logger.Warning(
-                "HNSW index rebuilt for {Dimensions}-dimension embeddings; {Skipped} stored embeddings of another size were left out (re-index those documents)",
-                dimensions, skipped);
-        }
-
+        DeleteIndexFiles(_storagePath!, "the vectors are changing", _logger);
         _indexDirty = true;
     }
 
@@ -949,7 +842,7 @@ public sealed class HnswVectorStore : IVectorStore
         // trust (or keep) index files next to it, rebuild from the database instead.
         if (IsDatabaseEncrypted())
         {
-            DeleteIndexFiles("the database is encrypted");
+            _logger.Debug("The database is encrypted; the HNSW index is rebuilt from it");
             return false;
         }
 
@@ -1006,7 +899,8 @@ public sealed class HnswVectorStore : IVectorStore
             }
 
             // Load the index binary.
-            CreateEmptyIndex(dimensions);
+            _activeDimensions = dimensions;
+            _hnswIndex = NewIndex(dimensions);
 
             var indexBytes = await File.ReadAllBytesAsync(indexPath, ct).ConfigureAwait(false);
 
@@ -1100,7 +994,7 @@ public sealed class HnswVectorStore : IVectorStore
 
         if (IsDatabaseEncrypted())
         {
-            DeleteIndexFiles("the database is encrypted");
+            DeleteIndexFiles(_storagePath, "the database is encrypted", _logger);
             _indexDirty = false;
             _logger.Debug("Database is encrypted; the HNSW index stays in memory and is rebuilt from the database on start");
             return;
@@ -1137,7 +1031,8 @@ public sealed class HnswVectorStore : IVectorStore
                 File.Delete(stalePath);
             }
 
-            // Serialize and write metadata.
+            // Serialize and write metadata. It comes last: index files without it are ignored, so
+            // a crash while writing cannot leave half an index that is loaded.
             var embeddingCount = await CountEmbeddingsAsync(ct).ConfigureAwait(false);
             var metadata = new HnswIndexMetadata
             {
@@ -1184,15 +1079,7 @@ public sealed class HnswVectorStore : IVectorStore
                 "Stale entries ({Stale}/{Total} = {Percent:F1}%) exceed {ThresholdPercent:F0}% threshold; rebuilding HNSW index",
                 _staleChunkIds.Count, embeddingCount, staleFraction * 100, StaleRebuildFraction * 100);
 
-            await _mutationLock.WaitAsync(ct).ConfigureAwait(false);
-            try
-            {
-                await RebuildIndexAsync(_activeDimensions, ct).ConfigureAwait(false);
-            }
-            finally
-            {
-                _mutationLock.Release();
-            }
+            await RebuildIndexAsync(_activeDimensions, ct).ConfigureAwait(false);
         }
     }
 
@@ -1243,26 +1130,27 @@ public sealed class HnswVectorStore : IVectorStore
         }
     }
 
-    /// <summary>Removes persisted index files (best effort); <paramref name="reason"/> is logged.</summary>
-    private void DeleteIndexFiles(string reason)
+    /// <summary>
+    /// Removes the index files in <paramref name="storagePath"/> (best effort);
+    /// <paramref name="reason"/> is logged.
+    /// </summary>
+    internal static void DeleteIndexFiles(string storagePath, string reason, ILogger logger)
     {
-        if (_storagePath is null)
-            return;
-
-        foreach (var name in new[] { IndexFileName, MetadataFileName, StaleIdsFileName })
+        // Metadata first: the other files are not loaded without it.
+        foreach (var name in new[] { MetadataFileName, IndexFileName, StaleIdsFileName })
         {
-            var path = Path.Combine(_storagePath, name);
+            var path = Path.Combine(storagePath, name);
             try
             {
                 if (File.Exists(path))
                 {
                     File.Delete(path);
-                    _logger.Information("Removed HNSW index file {File} because {Reason}", name, reason);
+                    logger.Information("Removed HNSW index file {File} because {Reason}", name, reason);
                 }
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
-                _logger.Warning(ex, "Could not remove HNSW index file {File}", name);
+                logger.Warning(ex, "Could not remove HNSW index file {File}", name);
             }
         }
     }
@@ -1389,6 +1277,33 @@ public sealed class HnswVectorStore : IVectorStore
         catch (Exception ex)
         {
             _logger.Warning(ex, "Error closing the HnswVectorStore connection");
+        }
+    }
+
+    /// <summary>
+    /// Waits for this operation's turn. A store that is still being initialized fails at once
+    /// instead: building the index of a large vault takes minutes, and a search falls back to
+    /// keywords meanwhile.
+    /// </summary>
+    private async ValueTask<IDisposable> EnterAsync(CancellationToken ct)
+    {
+        ThrowIfDisposed();
+        if (!_initialized)
+        {
+            EnsureInitialized();
+        }
+
+        var turn = await _suspension.EnterAsync(ct).ConfigureAwait(false);
+        try
+        {
+            ThrowIfDisposed();
+            EnsureInitialized();
+            return turn;
+        }
+        catch
+        {
+            turn.Dispose();
+            throw;
         }
     }
 

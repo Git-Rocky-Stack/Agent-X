@@ -30,7 +30,13 @@ module.exports = {
         { from: 'manifest.json', to: 'manifest.json' },
         { from: 'src/popup/popup.html', to: 'popup.html' },
         { from: 'src/popup/popup.css', to: 'popup.css' },
-        { from: 'icons', to: 'icons', noErrorOnMissing: true },
+        { from: 'icons', to: 'icons' },
+        // The popup is drawn with the desktop app's own art, so the two cannot drift apart.
+        ...['grain-*', 'screw-*', 'led-{housing,green,amber,red}'].map((name) => ({
+          from: `${name}.png`,
+          context: path.resolve(__dirname, '../src/AgentX.App/Assets/Hardware'),
+          to: 'art/[name][ext]',
+        })),
       ],
     }),
   ],

@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using AgentX.Core.Data.Entities;
 using AgentX.Core.Helpers;
+using AgentX.Core.Services.Collections;
 using AgentX.Core.Services.Localization;
 using AgentX.Core.Services.Workspace;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -9,523 +10,469 @@ using Serilog;
 
 namespace AgentX.App.ViewModels;
 
-// =====================================================================
-// WORKSPACE PROFILE VIEW MODEL
-//
-// Manages workspace profiles: saved presets recording a model identifier,
-// collection IDs and custom settings. Profiles are not applied to the
-// running app (selecting one or marking it as the default changes nothing
-// else), so the page must not claim otherwise.
-// Two-panel master/detail layout: profile list on the left, editor on
-// the right.
-//
-// Depends on IWorkspaceProfileService for all persistence operations.
-// =====================================================================
-
-public partial class WorkspaceProfileViewModel : ObservableObject, IDisposable
+/// <summary>
+/// The Workspace Profiles page: a list of profiles and the one that is open. A profile is a
+/// record of the model, the collections and the notes that belong to one piece of work. Nothing
+/// applies it to the running app, so the page must not claim otherwise.
+/// </summary>
+public partial class WorkspaceProfileViewModel : ObservableObject
 {
-    // -- Services -----------------------------------------------------
     private readonly IWorkspaceProfileService _profileService;
+    private readonly ICollectionService _collectionService;
     private readonly ILocalizationService _localization;
 
-    // -- Page State ----------------------------------------------------
-    [ObservableProperty] private bool _isLoading;
-    [ObservableProperty] private string _statusMessage = string.Empty;
-    [ObservableProperty] private bool _hasStatusMessage;
-    [ObservableProperty] private string _errorMessage = string.Empty;
-    [ObservableProperty] private bool _hasError;
+    /// <summary>Whether the fields are being filled from a profile, and not by the user.</summary>
+    private bool _isFilling;
 
-    // -- Selection -----------------------------------------------------
-    [ObservableProperty] private ProfileDisplayItem? _selectedProfile;
-
-    // -- Create-New Inputs ---------------------------------------------
-    [ObservableProperty] private string _newProfileName = string.Empty;
-    [ObservableProperty] private string _newProfileDescription = string.Empty;
-
-    // -- Editor Fields (bound when a profile is selected) ---------------
-    [ObservableProperty] private string _editName = string.Empty;
-    [ObservableProperty] private string _editDescription = string.Empty;
-    [ObservableProperty] private string _editActiveModelId = string.Empty;
-    [ObservableProperty] private string _editActiveCollectionIds = string.Empty;
-    [ObservableProperty] private string _editCustomSettings = string.Empty;
-    [ObservableProperty] private bool _editIsDefault;
-
-    // -- Collections ---------------------------------------------------
-    public ObservableCollection<ProfileDisplayItem> Profiles { get; } = new();
-
-    // -- Computed Properties -------------------------------------------
-    public bool HasProfiles => Profiles.Count > 0;
-    public bool HasSelectedProfile => SelectedProfile is not null;
-    public bool CanCreateProfile => !string.IsNullOrWhiteSpace(NewProfileName);
-
-    // -- Constructor ---------------------------------------------------
-    public WorkspaceProfileViewModel(IWorkspaceProfileService profileService, ILocalizationService localization)
+    public WorkspaceProfileViewModel(
+        IWorkspaceProfileService profileService,
+        ICollectionService collectionService,
+        ILocalizationService localization)
     {
         _profileService = profileService;
+        _collectionService = collectionService;
         _localization = localization;
-        Log.Debug("WorkspaceProfileViewModel created with services");
     }
 
-    // =================================================================
-    // INITIALIZATION
-    // =================================================================
+    // --- The list --------------------------------------------------------------------
 
+    public ObservableCollection<ProfileDisplayItem> Profiles { get; } = [];
+
+    [ObservableProperty]
+    private bool _isLoading;
+
+    /// <summary>Why the list was not read or a profile was not created, or empty.</summary>
+    [ObservableProperty]
+    private string _listError = string.Empty;
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(CreateProfileCommand))]
+    private string _newProfileName = string.Empty;
+
+    [ObservableProperty]
+    private string _newProfileDescription = string.Empty;
+
+    // --- The open profile ------------------------------------------------------------
+
+    [ObservableProperty]
+    private ProfileDisplayItem? _selectedProfile;
+
+    [ObservableProperty]
+    private string _editName = string.Empty;
+
+    [ObservableProperty]
+    private string _editDescription = string.Empty;
+
+    [ObservableProperty]
+    private string _editModel = string.Empty;
+
+    [ObservableProperty]
+    private string _editNotes = string.Empty;
+
+    [ObservableProperty]
+    private bool _editIsDefault;
+
+    /// <summary>Every collection, checked when it belongs to the open profile.</summary>
+    public ObservableCollection<ProfileCollectionChoice> Collections { get; } = [];
+
+    /// <summary>What stands in place of the collections: that there are none, or that they were not read.</summary>
+    [ObservableProperty]
+    private string _collectionsNote = string.Empty;
+
+    /// <summary>Why the open profile was not saved, copied or deleted, or empty.</summary>
+    [ObservableProperty]
+    private string _errorMessage = string.Empty;
+
+    /// <summary>Whether the profile stands as it was last saved here.</summary>
+    [ObservableProperty]
+    private bool _isSaved;
+
+    /// <summary>Asks the user before a profile is deleted. Set by the page.</summary>
+    public Func<ConfirmationRequest, Task<bool>>? ConfirmDestructiveActionAsync { get; set; }
+
+    // --- Loading ---------------------------------------------------------------------
+
+    /// <summary>
+    /// Reads the profiles and the collections. The page calls this each time it is shown; changes
+    /// that are not saved yet stay as they are.
+    /// </summary>
     public async Task InitializeAsync()
     {
-        Log.Information("WorkspaceProfileViewModel initializing...");
+        if (Profiles.Any(profile => profile.HasUnsavedEdits))
+        {
+            return;
+        }
+
+        IsLoading = Profiles.Count == 0;
+        ListError = string.Empty;
 
         try
         {
-            IsLoading = true;
-            ClearError();
-            ClearStatus();
+            await LoadCollectionsAsync();
 
-            await LoadProfilesInternalAsync();
+            var openId = SelectedProfile?.Id;
+            var entities = await _profileService.GetAllProfilesAsync();
+
+            Profiles.Clear();
+            foreach (var entity in entities)
+            {
+                Profiles.Add(ProfileDisplayItem.From(entity));
+            }
+
+            SelectedProfile = Profiles.FirstOrDefault(profile => profile.Id == openId);
         }
         catch (Exception ex)
         {
-            Log.Error(ex, "Failed to initialize WorkspaceProfileViewModel");
-            SetError(_localization.GetString("Workspace_LoadFailed"));
+            Log.Error(ex, "Failed to load the workspace profiles");
+            ListError = _localization.GetString("Workspace_LoadFailed");
         }
         finally
         {
             IsLoading = false;
         }
-
-        Log.Information("WorkspaceProfileViewModel initialized with {Count} profiles", Profiles.Count);
     }
 
-    // =================================================================
-    // PROPERTY CHANGE HOOKS
-    // =================================================================
+    private async Task LoadCollectionsAsync()
+    {
+        try
+        {
+            var entities = await _collectionService.GetAllCollectionsAsync();
 
+            Collections.Clear();
+            foreach (var (collection, name) in CollectionPicker.Named(entities))
+            {
+                var choice = new ProfileCollectionChoice(collection.Id, name);
+                choice.PropertyChanged += (_, _) => NoteEdits();
+                Collections.Add(choice);
+            }
+
+            CollectionsNote = Collections.Count == 0 ? _localization.GetString("Workspace_NoCollections") : string.Empty;
+        }
+        catch (Exception ex)
+        {
+            Log.Error(ex, "Failed to load the collections for the workspace profiles");
+            Collections.Clear();
+            CollectionsNote = _localization.GetString("Workspace_CollectionsFailed");
+        }
+    }
+
+    // --- Editing ---------------------------------------------------------------------
+
+    /// <summary>
+    /// Fills the fields. Changes that were not saved are kept with their profile, so opening another
+    /// one in between loses nothing.
+    /// </summary>
     partial void OnSelectedProfileChanged(ProfileDisplayItem? value)
     {
-        OnPropertyChanged(nameof(HasSelectedProfile));
+        var fields = value?.Unsaved ?? value?.Stored ?? ProfileFields.None;
 
-        if (value is not null)
+        _isFilling = true;
+        EditName = fields.Name;
+        EditDescription = fields.Description ?? string.Empty;
+        EditModel = fields.Model ?? string.Empty;
+        EditNotes = fields.Notes ?? string.Empty;
+        EditIsDefault = fields.IsDefault;
+
+        var chosen = ProfileFields.SplitIds(fields.CollectionIds);
+        foreach (var collection in Collections)
         {
-            // Populate the editor fields with the selected profile's data
-            EditName = value.Name;
-            EditDescription = value.Description ?? string.Empty;
-            EditActiveModelId = value.ActiveModelId ?? string.Empty;
-            EditActiveCollectionIds = value.ActiveCollectionIds ?? string.Empty;
-            EditCustomSettings = value.CustomSettings ?? string.Empty;
-            EditIsDefault = value.IsDefault;
+            collection.IsChosen = chosen.Contains(collection.StoredId);
         }
-        else
-        {
-            // Clear the editor when nothing is selected
-            EditName = string.Empty;
-            EditDescription = string.Empty;
-            EditActiveModelId = string.Empty;
-            EditActiveCollectionIds = string.Empty;
-            EditCustomSettings = string.Empty;
-            EditIsDefault = false;
-        }
+
+        _isFilling = false;
+        ErrorMessage = string.Empty;
+        NoteEdits();
     }
 
-    partial void OnNewProfileNameChanged(string value)
+    partial void OnEditNameChanged(string value) => NoteEdits();
+
+    partial void OnEditDescriptionChanged(string value) => NoteEdits();
+
+    partial void OnEditModelChanged(string value) => NoteEdits();
+
+    partial void OnEditNotesChanged(string value) => NoteEdits();
+
+    partial void OnEditIsDefaultChanged(bool value) => NoteEdits();
+
+    private void NoteEdits()
     {
-        CreateProfileCommand.NotifyCanExecuteChanged();
-        OnPropertyChanged(nameof(CanCreateProfile));
+        if (_isFilling)
+        {
+            return;
+        }
+
+        if (SelectedProfile is { } profile)
+        {
+            profile.Unsaved = CurrentFields(profile) is var fields && fields != profile.Stored ? fields : null;
+        }
+
+        IsSaved = false;
+        SaveProfileCommand.NotifyCanExecuteChanged();
     }
 
-    // =================================================================
-    // COMMANDS
-    // =================================================================
+    /// <summary>What the fields hold, in the form it is compared and stored.</summary>
+    private ProfileFields CurrentFields(ProfileDisplayItem profile) => new(
+        EditName.Trim(),
+        NullIfBlank(EditDescription),
+        NullIfBlank(EditModel),
+        NullIfBlank(EditNotes),
+        ChosenIds(profile.Stored.CollectionIds),
+        EditIsDefault);
 
     /// <summary>
-    /// Reloads the full profile list from the service.
+    /// The checked collections, as they are stored. An entry that is not in the list (a collection
+    /// that was deleted, or any of them while the list could not be read) is kept.
     /// </summary>
-    [RelayCommand]
-    private async Task LoadProfilesAsync()
+    private string? ChosenIds(string? storedIds)
     {
-        Log.Debug("Load profiles requested");
+        var listed = Collections.Select(collection => collection.StoredId).ToHashSet();
+        var ids = Collections
+            .Where(collection => collection.IsChosen)
+            .Select(collection => collection.StoredId)
+            .Concat(ProfileFields.SplitIds(storedIds).Where(id => !listed.Contains(id)));
 
-        try
-        {
-            IsLoading = true;
-            ClearError();
-
-            await LoadProfilesInternalAsync();
-        }
-        catch (Exception ex)
-        {
-            Log.Error(ex, "Failed to reload profiles");
-            SetError(_localization.GetString("Workspace_RefreshFailed"));
-        }
-        finally
-        {
-            IsLoading = false;
-        }
+        return ProfileFields.JoinIds(ids);
     }
 
-    /// <summary>
-    /// Creates a new workspace profile from the create-new input fields.
-    /// </summary>
+    private static string? NullIfBlank(string text) => string.IsNullOrWhiteSpace(text) ? null : text.Trim();
+
+    // --- Commands --------------------------------------------------------------------
+
+    private bool CanCreateProfile() => !string.IsNullOrWhiteSpace(NewProfileName);
+
+    /// <summary>Creates a profile and opens it.</summary>
     [RelayCommand(CanExecute = nameof(CanCreateProfile))]
     private async Task CreateProfileAsync()
     {
-        if (string.IsNullOrWhiteSpace(NewProfileName)) return;
-
-        var name = NewProfileName.Trim();
-        var description = string.IsNullOrWhiteSpace(NewProfileDescription)
-            ? null
-            : NewProfileDescription.Trim();
-
-        Log.Information("Creating workspace profile: {Name}", name);
-        ClearError();
-        ClearStatus();
+        ListError = string.Empty;
 
         try
         {
-            var entity = await _profileService.CreateProfileAsync(name, description);
+            var entity = await _profileService.CreateProfileAsync(
+                NewProfileName.Trim(), NullIfBlank(NewProfileDescription));
 
-            var newItem = MapEntityToDisplay(entity);
-            Profiles.Add(newItem);
-            OnPropertyChanged(nameof(HasProfiles));
-
-            // Clear input fields
             NewProfileName = string.Empty;
             NewProfileDescription = string.Empty;
-
-            // Select the newly created profile
-            SelectedProfile = newItem;
-
-            SetStatus(_localization.GetString("Workspace_ProfileCreated", name));
-            Log.Information("Workspace profile created: {Name} (ID: {Id})", name, entity.Id);
+            Open(entity);
         }
         catch (Exception ex)
         {
-            Log.Error(ex, "Failed to create workspace profile: {Name}", name);
-            SetError(_localization.GetString("Workspace_CreateFailed", ex.Message));
+            Log.Error(ex, "Failed to create a workspace profile");
+            ListError = _localization.GetString("Workspace_CreateFailed");
         }
     }
 
-    /// <summary>
-    /// Saves the editor fields back to the currently selected profile.
-    /// </summary>
-    [RelayCommand]
+    private bool CanSaveProfile() => SelectedProfile?.Unsaved is { Name.Length: > 0 };
+
+    /// <summary>Stores the fields, the checked collections and the default mark.</summary>
+    [RelayCommand(CanExecute = nameof(CanSaveProfile))]
     private async Task SaveProfileAsync()
     {
-        if (SelectedProfile is null) return;
+        // Read before the first await: another profile may be opened while this one is saved.
+        if (SelectedProfile is not { Unsaved: { } fields } profile)
+        {
+            return;
+        }
 
-        Log.Information("Saving workspace profile: {ProfileId}", SelectedProfile.Id);
-        ClearError();
-        ClearStatus();
+        ErrorMessage = string.Empty;
+        IsSaved = false;
 
         try
         {
-            // Fetch the full entity so we can update it
-            var entity = await _profileService.GetProfileAsync(SelectedProfile.Id);
+            var entity = await _profileService.GetProfileAsync(profile.Id);
             if (entity is null)
             {
-                SetError(_localization.GetString("Workspace_ProfileMissing"));
+                ErrorMessage = _localization.GetString("Workspace_ProfileMissing");
                 return;
             }
 
-            // Apply editor values to the entity
-            entity.Name = EditName.Trim();
-            entity.Description = string.IsNullOrWhiteSpace(EditDescription) ? null : EditDescription.Trim();
-            entity.ActiveModelId = string.IsNullOrWhiteSpace(EditActiveModelId) ? null : EditActiveModelId.Trim();
-            entity.ActiveCollectionIds = string.IsNullOrWhiteSpace(EditActiveCollectionIds) ? null : EditActiveCollectionIds.Trim();
-            entity.CustomSettings = string.IsNullOrWhiteSpace(EditCustomSettings) ? null : EditCustomSettings.Trim();
-
+            entity.Name = fields.Name;
+            entity.Description = fields.Description;
+            entity.ActiveModelId = fields.Model;
+            entity.ActiveCollectionIds = fields.CollectionIds;
+            entity.CustomSettings = fields.Notes;
             await _profileService.UpdateProfileAsync(entity);
 
-            // Update the display item in-place
-            SelectedProfile.Name = entity.Name;
-            SelectedProfile.Description = entity.Description;
-            SelectedProfile.ActiveModelId = entity.ActiveModelId;
-            SelectedProfile.ActiveCollectionIds = entity.ActiveCollectionIds;
-            SelectedProfile.CustomSettings = entity.CustomSettings;
-            SelectedProfile.UpdatedAt = entity.UpdatedAt;
-            SelectedProfile.UpdatedAtFormatted = FormatHelper.TimeAgoWithMonths(entity.UpdatedAt);
-
-            // Handle default status change in both directions: turning the Default Profile
-            // switch off and saving used to be ignored.
-            if (EditIsDefault && !SelectedProfile.IsDefault)
+            if (fields.IsDefault && !profile.IsDefault)
             {
-                await _profileService.SetDefaultProfileAsync(SelectedProfile.Id);
-
-                // Clear all other defaults in the UI
-                foreach (var profile in Profiles)
+                await _profileService.SetDefaultProfileAsync(profile.Id);
+                foreach (var other in Profiles)
                 {
-                    profile.IsDefault = profile.Id == SelectedProfile.Id;
+                    other.IsDefault = ReferenceEquals(other, profile);
                 }
             }
-            else if (!EditIsDefault && SelectedProfile.IsDefault)
+            else if (!fields.IsDefault && profile.IsDefault)
             {
-                await _profileService.ClearDefaultProfileAsync(SelectedProfile.Id);
-                SelectedProfile.IsDefault = false;
+                await _profileService.ClearDefaultProfileAsync(profile.Id);
+                profile.IsDefault = false;
             }
 
-            // Force the list to re-render the updated item
-            RefreshProfileInList(SelectedProfile);
+            profile.ReadFrom(entity);
+            if (profile.Unsaved == fields)
+            {
+                profile.Unsaved = null;
+            }
 
-            SetStatus(_localization.GetString("Workspace_ProfileSaved", entity.Name));
-            Log.Information("Workspace profile saved: {ProfileId}", SelectedProfile.Id);
+            SaveProfileCommand.NotifyCanExecuteChanged();
+            IsSaved = ReferenceEquals(SelectedProfile, profile) && !profile.HasUnsavedEdits;
         }
         catch (Exception ex)
         {
-            Log.Error(ex, "Failed to save workspace profile: {ProfileId}", SelectedProfile?.Id);
-            SetError(_localization.GetString("Workspace_SaveFailed", ex.Message));
+            Log.Error(ex, "Failed to save workspace profile {ProfileId}", profile.Id);
+            ErrorMessage = _localization.GetString("Workspace_SaveFailed");
         }
     }
 
-    /// <summary>
-    /// Deletes the currently selected profile.
-    /// </summary>
-    [RelayCommand]
-    private async Task DeleteProfileAsync()
-    {
-        if (SelectedProfile is null) return;
-
-        var profileId = SelectedProfile.Id;
-        var profileName = SelectedProfile.Name;
-
-        Log.Information("Deleting workspace profile: {ProfileId} ({Name})", profileId, profileName);
-        ClearError();
-        ClearStatus();
-
-        try
-        {
-            await _profileService.DeleteProfileAsync(profileId);
-
-            // Remove from local collection
-            var toRemove = Profiles.FirstOrDefault(p => p.Id == profileId);
-            if (toRemove is not null)
-            {
-                Profiles.Remove(toRemove);
-            }
-
-            SelectedProfile = null;
-            OnPropertyChanged(nameof(HasProfiles));
-
-            SetStatus(_localization.GetString("Workspace_ProfileDeleted", profileName));
-            Log.Information("Workspace profile deleted: {ProfileId}", profileId);
-        }
-        catch (Exception ex)
-        {
-            Log.Error(ex, "Failed to delete workspace profile: {ProfileId}", profileId);
-            SetError(_localization.GetString("Workspace_DeleteFailed", ex.Message));
-        }
-    }
-
-    /// <summary>
-    /// Sets the currently selected profile as the default workspace profile.
-    /// </summary>
-    [RelayCommand]
-    private async Task SetDefaultAsync()
-    {
-        if (SelectedProfile is null) return;
-
-        Log.Information("Setting default workspace profile: {ProfileId}", SelectedProfile.Id);
-        ClearError();
-        ClearStatus();
-
-        try
-        {
-            await _profileService.SetDefaultProfileAsync(SelectedProfile.Id);
-
-            // Update all items: only the selected one is default
-            foreach (var profile in Profiles)
-            {
-                profile.IsDefault = profile.Id == SelectedProfile.Id;
-            }
-
-            EditIsDefault = true;
-
-            // Force re-render of the list to update badges
-            var items = Profiles.ToList();
-            Profiles.Clear();
-            foreach (var item in items)
-            {
-                Profiles.Add(item);
-            }
-            OnPropertyChanged(nameof(HasProfiles));
-
-            // Restore selection
-            SelectedProfile = Profiles.FirstOrDefault(p => p.Id == SelectedProfile?.Id);
-
-            SetStatus(_localization.GetString("Workspace_ProfileIsDefault", SelectedProfile?.Name ?? string.Empty));
-            Log.Information("Default workspace profile set: {ProfileId}", SelectedProfile?.Id);
-        }
-        catch (Exception ex)
-        {
-            Log.Error(ex, "Failed to set default workspace profile");
-            SetError(_localization.GetString("Workspace_SetDefaultFailed", ex.Message));
-        }
-    }
-
-    /// <summary>
-    /// Duplicates the currently selected profile with a new name.
-    /// </summary>
+    /// <summary>Copies the open profile, as it was last saved, and opens the copy.</summary>
     [RelayCommand]
     private async Task DuplicateProfileAsync()
     {
-        if (SelectedProfile is null) return;
+        if (SelectedProfile is not { } profile)
+        {
+            return;
+        }
 
-        var sourceId = SelectedProfile.Id;
-        var newName = _localization.GetString("Workspace_CopyName", SelectedProfile.Name);
-
-        Log.Information("Duplicating workspace profile: {SourceId} as \"{NewName}\"", sourceId, newName);
-        ClearError();
-        ClearStatus();
+        ErrorMessage = string.Empty;
 
         try
         {
-            var duplicated = await _profileService.DuplicateProfileAsync(sourceId, newName);
-
-            var newItem = MapEntityToDisplay(duplicated);
-            Profiles.Add(newItem);
-            OnPropertyChanged(nameof(HasProfiles));
-
-            // Select the duplicated profile
-            SelectedProfile = newItem;
-
-            SetStatus(_localization.GetString("Workspace_ProfileDuplicated", newName));
-            Log.Information("Workspace profile duplicated: {SourceId} -> {NewId}", sourceId, duplicated.Id);
+            var copyName = _localization.GetString("Workspace_CopyName", profile.Name);
+            Open(await _profileService.DuplicateProfileAsync(profile.Id, copyName));
         }
         catch (Exception ex)
         {
-            Log.Error(ex, "Failed to duplicate workspace profile: {SourceId}", sourceId);
-            SetError(_localization.GetString("Workspace_DuplicateFailed", ex.Message));
+            Log.Error(ex, "Failed to duplicate workspace profile {ProfileId}", profile.Id);
+            ErrorMessage = _localization.GetString("Workspace_DuplicateFailed");
         }
     }
 
-    /// <summary>
-    /// Selects a profile from the sidebar list.
-    /// Called from code-behind click handlers.
-    /// </summary>
+    /// <summary>Deletes the open profile once the user has confirmed it.</summary>
     [RelayCommand]
-    private void SelectProfile(ProfileDisplayItem? profile)
+    private async Task DeleteProfileAsync()
     {
-        if (profile is null) return;
-
-        Log.Debug("Profile selected: {ProfileId} ({Name})", profile.Id, profile.Name);
-        SelectedProfile = profile;
-    }
-
-    // =================================================================
-    // PRIVATE HELPERS
-    // =================================================================
-
-    private async Task LoadProfilesInternalAsync()
-    {
-        Profiles.Clear();
-        SelectedProfile = null;
-
-        var entities = await _profileService.GetAllProfilesAsync();
-
-        foreach (var entity in entities)
+        if (SelectedProfile is not { } profile)
         {
-            Profiles.Add(MapEntityToDisplay(entity));
+            return;
         }
 
-        OnPropertyChanged(nameof(HasProfiles));
-        OnPropertyChanged(nameof(HasSelectedProfile));
-    }
-
-    private static ProfileDisplayItem MapEntityToDisplay(WorkspaceProfileEntity entity)
-    {
-        return new ProfileDisplayItem
+        var confirmed = await new ConfirmationRequest(
+            _localization.GetString("Workspace_DeleteConfirmTitle"),
+            _localization.GetString("Workspace_DeleteConfirmMessage", profile.Name),
+            _localization.GetString("Workspace_DeleteConfirmButton"),
+            _localization.GetString("Workspace_ConfirmCancelButton")).IsConfirmedByAsync(ConfirmDestructiveActionAsync);
+        if (!confirmed)
         {
-            Id = entity.Id,
-            Name = entity.Name,
-            Description = entity.Description,
-            ActiveModelId = entity.ActiveModelId,
-            ActiveCollectionIds = entity.ActiveCollectionIds,
-            CustomSettings = entity.CustomSettings,
-            IsDefault = entity.IsDefault,
-            CreatedAt = entity.CreatedAt,
-            UpdatedAt = entity.UpdatedAt,
-            CreatedAtFormatted = entity.CreatedAt.ToString("MMM d, yyyy"),
-            UpdatedAtFormatted = FormatHelper.TimeAgoWithMonths(entity.UpdatedAt)
-        };
-    }
-
-    /// <summary>
-    /// Replaces a profile in the ObservableCollection so bindings refresh.
-    /// </summary>
-    private void RefreshProfileInList(ProfileDisplayItem updatedItem)
-    {
-        var index = -1;
-        for (var i = 0; i < Profiles.Count; i++)
-        {
-            if (Profiles[i].Id == updatedItem.Id)
-            {
-                index = i;
-                break;
-            }
+            return;
         }
 
-        if (index >= 0)
-        {
-            Profiles[index] = updatedItem;
-        }
-    }
-
-    private void SetError(string message)
-    {
-        ErrorMessage = message;
-        HasError = true;
-    }
-
-    private void ClearError()
-    {
         ErrorMessage = string.Empty;
-        HasError = false;
+
+        try
+        {
+            await _profileService.DeleteProfileAsync(profile.Id);
+            SelectedProfile = null;
+            Profiles.Remove(profile);
+        }
+        catch (Exception ex)
+        {
+            Log.Error(ex, "Failed to delete workspace profile {ProfileId}", profile.Id);
+            ErrorMessage = _localization.GetString("Workspace_DeleteFailed");
+        }
     }
 
-    private void SetStatus(string message)
+    private void Open(WorkspaceProfileEntity entity)
     {
-        StatusMessage = message;
-        HasStatusMessage = true;
-    }
-
-    private void ClearStatus()
-    {
-        StatusMessage = string.Empty;
-        HasStatusMessage = false;
-    }
-
-    // =================================================================
-    // DISPOSAL
-    // =================================================================
-
-    public void Dispose()
-    {
-        Log.Debug("WorkspaceProfileViewModel disposed");
+        var item = ProfileDisplayItem.From(entity);
+        Profiles.Add(item);
+        SelectedProfile = item;
     }
 }
 
-// =====================================================================
-// PROFILE DISPLAY ITEM
-//
-// Lightweight observable sub-ViewModel that wraps a WorkspaceProfileEntity
-// for display in the two-panel Workspace Profiles UI.
-// =====================================================================
-
-public partial class ProfileDisplayItem : ObservableObject
+/// <summary>A profile as it is stored: a row of the list, and what the fields start from.</summary>
+public sealed partial class ProfileDisplayItem : ObservableObject
 {
-    [ObservableProperty] private long _id;
-    [ObservableProperty] private string _name = string.Empty;
-    [ObservableProperty] private string? _description;
-    [ObservableProperty] private string? _activeModelId;
-    [ObservableProperty] private string? _activeCollectionIds;
-    [ObservableProperty] private string? _customSettings;
-    [ObservableProperty] private bool _isDefault;
-    [ObservableProperty] private DateTime _createdAt;
-    [ObservableProperty] private DateTime _updatedAt;
-    [ObservableProperty] private string _createdAtFormatted = string.Empty;
-    [ObservableProperty] private string _updatedAtFormatted = string.Empty;
+    public long Id { get; private init; }
 
-    /// <summary>
-    /// A short summary line for the sidebar: shows active model or a fallback.
-    /// </summary>
-    public string SummaryLine => string.IsNullOrWhiteSpace(ActiveModelId)
-        ? "No model configured"
-        : $"Model: {ActiveModelId}";
+    [ObservableProperty]
+    private string _name = string.Empty;
+
+    [ObservableProperty]
+    private string? _description;
+
+    [ObservableProperty]
+    private bool _isDefault;
+
+    [ObservableProperty]
+    private string _created = string.Empty;
+
+    [ObservableProperty]
+    private string _updated = string.Empty;
+
+    /// <summary>What the user changed and has not saved, or null.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasUnsavedEdits))]
+    private ProfileFields? _unsaved;
+
+    private string? _model;
+    private string? _collectionIds;
+    private string? _notes;
+
+    public bool HasUnsavedEdits => Unsaved is not null;
+
+    /// <summary>What the profile holds in the database.</summary>
+    public ProfileFields Stored => new(Name, Description, _model, _notes, _collectionIds, IsDefault);
+
+    public static ProfileDisplayItem From(WorkspaceProfileEntity entity)
+    {
+        var item = new ProfileDisplayItem { Id = entity.Id, IsDefault = entity.IsDefault };
+        item.ReadFrom(entity);
+        return item;
+    }
+
+    /// <summary>Takes over what was stored, except for the default mark, which is stored on its own.</summary>
+    public void ReadFrom(WorkspaceProfileEntity entity)
+    {
+        Name = entity.Name;
+        Description = entity.Description;
+        _model = entity.ActiveModelId;
+        _collectionIds = ProfileFields.JoinIds(ProfileFields.SplitIds(entity.ActiveCollectionIds));
+        _notes = entity.CustomSettings;
+        Created = FormatHelper.Date(entity.CreatedAt);
+        Updated = FormatHelper.TimeAgoWithMonths(entity.UpdatedAt);
+    }
+
+    /// <summary>What a screen reader calls the row.</summary>
+    public override string ToString() => Name;
+}
+
+/// <summary>Everything the user can change about a profile.</summary>
+/// <param name="CollectionIds">The ids of its collections, sorted and separated by commas.</param>
+public sealed record ProfileFields(
+    string Name, string? Description, string? Model, string? Notes, string? CollectionIds, bool IsDefault)
+{
+    public static ProfileFields None { get; } = new(string.Empty, null, null, null, null, false);
+
+    public static string[] SplitIds(string? ids) =>
+        ids?.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries) ?? [];
+
+    /// <summary>In one order, so that the same collections always compare as equal.</summary>
+    public static string? JoinIds(IEnumerable<string> ids)
+    {
+        var joined = string.Join(',', ids.Order(StringComparer.Ordinal));
+        return joined.Length > 0 ? joined : null;
+    }
+}
+
+/// <summary>A collection the open profile may name.</summary>
+public sealed partial class ProfileCollectionChoice(long id, string name) : ObservableObject
+{
+    /// <summary>The id as a profile stores it.</summary>
+    public string StoredId { get; } = id.ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+    public string Name { get; } = name;
+
+    [ObservableProperty]
+    private bool _isChosen;
+
+    public override string ToString() => Name;
 }

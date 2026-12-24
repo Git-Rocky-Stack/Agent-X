@@ -17,11 +17,13 @@ public sealed partial class MainWindow
     {
         var localization = App.GetService<ILocalizationService>();
         var items = new List<JumpToItem>();
-        foreach (var page in PageMap.OrderBy(p => p.Key))
+        foreach (var (page, name) in PageMap
+            .Select(page => (Page: page, Name: PageDisplayName(page.Key, localization)))
+            .OrderBy(page => page.Name, StringComparer.CurrentCulture))
         {
             items.Add(new JumpToItem(
                 $"page.{page.Key}",
-                PageDisplayName(page.Key, localization),
+                name,
                 localization.GetString("Main_JumpToKindPage"),
                 JumpToItemKind.Page,
                 _ =>
@@ -33,8 +35,9 @@ public sealed partial class MainWindow
 
         try
         {
-            var docs = await App.GetService<IDocumentService>().GetAllDocumentsAsync(ct: ct);
-            foreach (var document in docs.Take(50))
+            // SQLite reads on the thread that asks; the dialog is already open and has to stay usable
+            var docs = await Task.Run(() => App.GetService<IDocumentService>().GetAllDocumentsAsync(ct: ct), ct);
+            foreach (var document in docs)
             {
                 var label = string.IsNullOrWhiteSpace(document.ExtractedTitle)
                     ? document.FileName
@@ -55,13 +58,13 @@ public sealed partial class MainWindow
         }
         catch (Exception ex)
         {
-            Log.Debug(ex, "Unable to load documents for Jump-To candidates");
+            Log.Warning(ex, "Jump To lists no documents: they could not be read");
         }
 
         try
         {
-            var conversations = await App.GetService<IConversationService>().GetAllConversationsAsync();
-            foreach (var conversation in conversations.Take(50))
+            var conversations = await Task.Run(() => App.GetService<IConversationService>().GetAllConversationsAsync(), ct);
+            foreach (var conversation in conversations)
             {
                 items.Add(new JumpToItem(
                     $"conversation.{conversation.Id}",
@@ -81,7 +84,7 @@ public sealed partial class MainWindow
         }
         catch (Exception ex)
         {
-            Log.Debug(ex, "Unable to load conversations for Jump-To candidates");
+            Log.Warning(ex, "Jump To lists no conversations: they could not be read");
         }
 
         return items;
@@ -108,16 +111,4 @@ public sealed partial class MainWindow
     private static string ToDisplayName(string value) =>
         string.IsNullOrWhiteSpace(value) ? value
             : string.Concat(value.Select((c, i) => i > 0 && char.IsUpper(c) && !char.IsUpper(value[i - 1]) ? " " + c : c.ToString()));
-
-    private ElementTheme GetDialogTheme()
-    {
-        try
-        {
-            return App.GetService<IThemeService>().CurrentTheme;
-        }
-        catch
-        {
-            return ElementTheme.Dark;
-        }
-    }
 }

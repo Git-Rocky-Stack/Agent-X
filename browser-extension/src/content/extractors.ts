@@ -1,7 +1,7 @@
 /**
  * Page Content Extractors
  *
- * Three extraction modes for the AgentX web clipper.
+ * Three extraction modes for the Agent-X Web Clipper.
  * All content extraction reads text nodes only (never innerHTML or outerHTML) for security.
  */
 
@@ -65,7 +65,7 @@ function toIsoDate(year: number, month: number, day: number): string | null {
 /**
  * Normalizes a page's published-date string to an ISO 8601 calendar date (YYYY-MM-DD), or null
  * when it cannot be read. Pages publish dates in many shapes ("+0000" offsets,
- * "2024-03-05 10:00:00", "2024-03", "20240305"), and AgentX builds before the lenient server-side
+ * "2024-03-05 10:00:00", "2024-03", "20240305"), and Agent-X builds before the lenient server-side
  * parser rejected the whole clip for anything but strict ISO. The date is kept as the page states
  * it: an ISO-style date prefix is used as written instead of being shifted into UTC.
  */
@@ -104,9 +104,8 @@ function countWords(text: string): number {
 // -- Extractors -------------------------------------------------------------
 
 /**
- * Extract the whole page body as markdown text. This used to send
- * document.documentElement.outerHTML, which saved and indexed scripts, styles, hidden inputs
- * (CSRF tokens) and serialized app state; the page text is converted the same way as reader mode.
+ * Extract the whole page body as markdown text, converted the same way as reader mode. Never its
+ * HTML, which holds scripts, styles, hidden inputs (CSRF tokens) and serialized app state.
  */
 export function extractFullPage(): ExtractedPage {
   const content = document.body ? nodeToMarkdown(document.body) : '';
@@ -169,8 +168,6 @@ export function extractReaderMode(): ExtractedPage {
     };
   }
 
-  // Convert textContent to markdown-like structure
-  // Using textContent (NOT innerHTML) per security requirement
   const markdown = nodeToMarkdown(article);
 
   return {
@@ -196,124 +193,128 @@ function isSkipped(el: Element): boolean {
   return style?.display === 'none' || style?.visibility === 'hidden';
 }
 
-/**
- * The text of an element without the text of skipped descendants. Plain textContent would also
- * return the source of a script or style nested inside a paragraph or list item.
- */
-function textOf(el: Element): string {
-  const walker = document.createTreeWalker(el, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, {
-    acceptNode(node: Node): number {
-      if (node.nodeType === Node.ELEMENT_NODE) {
-        return isSkipped(node as Element) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_SKIP;
-      }
-      return NodeFilter.FILTER_ACCEPT;
-    },
-  });
-
-  const parts: string[] = [];
-  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-    parts.push(node.textContent ?? '');
-  }
-  return parts.join('').trim();
+/** The text of an element as it is written, without that of skipped descendants. */
+function writtenText(node: Node): string {
+  if (node.nodeType === Node.TEXT_NODE) return node.textContent ?? '';
+  if (node.nodeType !== Node.ELEMENT_NODE || isSkipped(node as Element)) return '';
+  if ((node as Element).tagName.toLowerCase() === 'br') return '\n';
+  return Array.from(node.childNodes, writtenText).join('');
 }
 
 /**
- * Walks the DOM tree and produces a simple markdown representation
- * using only text nodes (never innerHTML or outerHTML).
+ * Walks the DOM tree and produces simple markdown from its text nodes only (never innerHTML or
+ * outerHTML). Which texts share a line follows from how the page displays their elements, as in
+ * innerText: inline text runs on, and everything else starts a line of its own. Tag names alone
+ * would not do, because a style sheet can set two spans apart without a blank between them.
  */
 function nodeToMarkdown(root: Node): string {
-  const lines: string[] = [];
-  let lastWasBlank = false;
+  let markdown = '';
+  let line = ''; // the text read since the last block ended; only <br> puts a line break in it
+  let marker = ''; // what the next block starts with: a heading's or a list item's
+  let listDepth = 0;
+  let afterListItem = false;
+  let betweenCells = false;
 
-  function walk(node: Node, depth: number): void {
+  function add(block: string, isListItem: boolean): void {
+    if (markdown) markdown += isListItem && afterListItem ? '\n' : '\n\n';
+    markdown += block;
+    afterListItem = isListItem;
+  }
+
+  function endBlock(): void {
+    const text = line
+      .replace(/[^\S\n]+/g, ' ')
+      .replace(/ ?\n ?/g, '\n')
+      .replace(/\n{3,}/g, '\n\n')
+      .trim();
+    line = '';
+    betweenCells = false;
+    if (!text) return;
+
+    if (listDepth > 0) {
+      const indent = '  '.repeat(listDepth);
+      add((marker ? indent.slice(2) + marker : indent) + text.replace(/\n/g, `\n${indent}`), true);
+    } else {
+      add(marker + text, false);
+    }
+    marker = '';
+  }
+
+  function walkChildren(el: Element): void {
+    for (const child of Array.from(el.childNodes)) {
+      walk(child);
+    }
+  }
+
+  function walk(node: Node): void {
     if (node.nodeType === Node.TEXT_NODE) {
-      const text = node.textContent?.trim() ?? '';
-      if (text) {
-        lines.push(text);
-        lastWasBlank = false;
+      const text = (node.textContent ?? '').replace(/\s+/g, ' ');
+      if (betweenCells && text.trim()) {
+        line = `${line.trimEnd()} | `;
+        betweenCells = false;
       }
+      line += text;
       return;
     }
 
     if (node.nodeType !== Node.ELEMENT_NODE) return;
 
     const el = node as Element;
-    const tag = el.tagName.toLowerCase();
-
-    // Skip hidden elements, scripts, styles, templates and navigation chrome
     if (isSkipped(el)) return;
 
-    // Headings
-    const headingMatch = tag.match(/^h([1-6])$/);
-    if (headingMatch) {
-      const level = parseInt(headingMatch[1], 10);
-      const prefix = '#'.repeat(level);
-      const text = textOf(el);
-      if (text) {
-        lines.push('');
-        lines.push(`${prefix} ${text}`);
-        lines.push('');
-        lastWasBlank = true;
-      }
+    const tag = el.tagName.toLowerCase();
+    const heading = /^h([1-6])$/.exec(tag);
+    if (heading) {
+      endBlock();
+      line = writtenText(el).replace(/\s+/g, ' ');
+      marker = `${'#'.repeat(Number(heading[1]))} `;
+      endBlock();
+      marker = '';
       return;
     }
 
-    // Paragraphs - add blank line separation
-    if (tag === 'p') {
-      const text = textOf(el);
-      if (text) {
-        if (!lastWasBlank) lines.push('');
-        lines.push(text);
-        lines.push('');
-        lastWasBlank = true;
-      }
-      return;
-    }
-
-    // List items
     if (tag === 'li') {
-      const text = textOf(el);
-      if (text) {
-        lines.push(`- ${text}`);
-        lastWasBlank = false;
-      }
+      endBlock();
+      listDepth++;
+      marker = '- ';
+      walkChildren(el);
+      endBlock();
+      marker = '';
+      listDepth--;
       return;
     }
 
-    // Line breaks
+    if (tag === 'pre') {
+      endBlock();
+      const code = writtenText(el).replace(/^\n|\s+$/g, '');
+      const fence = code.includes('```') ? '````' : '```';
+      if (code.trim()) add(`${fence}\n${code}\n${fence}`, false);
+      return;
+    }
+
     if (tag === 'br') {
-      lines.push('');
-      lastWasBlank = true;
+      line += '\n';
       return;
     }
 
-    // Block-level elements get separation
-    const blockTags = ['div', 'section', 'blockquote', 'pre', 'figure', 'figcaption', 'aside', 'details', 'summary'];
-    if (blockTags.includes(tag)) {
-      const text = textOf(el);
-      if (text) {
-        if (!lastWasBlank) lines.push('');
-        // Recurse into children for better structure
-        for (const child of Array.from(el.childNodes)) {
-          walk(child, depth + 1);
-        }
-        if (!lastWasBlank) lines.push('');
-        lastWasBlank = true;
-      }
-      return;
-    }
-
-    // For all other elements, recurse into children
-    for (const child of Array.from(el.childNodes)) {
-      walk(child, depth + 1);
+    const display = getComputedStyle(el).display;
+    if (display === 'inline' || display === 'contents') {
+      walkChildren(el);
+    } else if (display === 'table-cell') {
+      betweenCells = line.trim().length > 0;
+      walkChildren(el);
+    } else if (display.startsWith('inline')) {
+      line += ' ';
+      walkChildren(el);
+      line += ' ';
+    } else {
+      endBlock();
+      walkChildren(el);
+      endBlock();
     }
   }
 
-  walk(root, 0);
-
-  // Collapse excessive blank lines and trim
-  return lines
-    .join('\n')
-    .replace(/\n{3,}/g, '\n\n')
-    .trim();
+  walk(root);
+  endBlock();
+  return markdown;
 }

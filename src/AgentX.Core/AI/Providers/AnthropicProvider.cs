@@ -102,9 +102,9 @@ public sealed class AnthropicProvider : IAiProvider
         if (!endpoint.EndsWith('/'))
             endpoint += "/";
 
-        _http = handler is null ? new HttpClient() : new HttpClient(handler);
+        _http = ResponseTimeoutHandler.CreateClient(
+            handler ?? new HttpClientHandler(), AppConstants.StreamingResponseTimeout);
         _http.BaseAddress = new Uri(endpoint);
-        _http.Timeout = AppConstants.StreamingResponseTimeout; // Long timeout for streaming responses
         _http.DefaultRequestHeaders.Add("x-api-key", apiKey);
         _http.DefaultRequestHeaders.Add("anthropic-version", AnthropicApiVersion);
 

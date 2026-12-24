@@ -1,21 +1,13 @@
 using System.Globalization;
 using System.Net;
-using System.Net.Http.Headers;
-using System.Net.Sockets;
 using System.Text;
 using System.Text.Json;
 using AgentX.Core;
 using AgentX.Core.Data.Entities;
-using AgentX.Core.Documents;
-using AgentX.Core.Helpers;
-using AgentX.Core.Search;
 using AgentX.Core.Search.Models;
 using AgentX.Core.Services.Api;
 using AgentX.Core.Services.Api.Models;
-using AgentX.Core.Services.Chat;
-using AgentX.Core.Services.Collections;
 using AgentX.Core.Services.Inbox;
-using AgentX.Core.Services.Settings;
 using FluentAssertions;
 using Moq;
 using Xunit;
@@ -32,13 +24,11 @@ namespace AgentX.Tests.Services.Api;
 /// </summary>
 public sealed class ApiHostServiceTests
 {
-    private const string DefaultToken = "TEST-TOKEN-0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF01234567";
+    private const string DefaultToken = ApiHostHarness.Token;
 
     private static readonly JsonSerializerOptions ReadOptions = new() { PropertyNameCaseInsensitive = true };
 
-    // ======================================================================
-    //  Lifecycle
-    // ======================================================================
+    // -- Lifecycle --
 
     [Fact]
     public async Task StartAsync_SetsRunningStatePortAndBaseUrl()
@@ -114,9 +104,7 @@ public sealed class ApiHostServiceTests
         second.Service.Port.Should().Be(freePort);
     }
 
-    // ======================================================================
-    //  Authentication
-    // ======================================================================
+    // -- Authentication --
 
     [Fact]
     public async Task ProtectedRoute_WithoutAuthorizationHeader_Returns401WithBearerChallenge()
@@ -210,9 +198,7 @@ public sealed class ApiHostServiceTests
         response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
     }
 
-    // ----------------------------------------------------------------------
-    //  GET /api/auth/check
-    // ----------------------------------------------------------------------
+    // -- GET /api/auth/check --
 
     [Fact]
     public async Task GetAuthCheck_WithValidToken_ConfirmsAuthentication()
@@ -244,9 +230,7 @@ public sealed class ApiHostServiceTests
         response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
     }
 
-    // ======================================================================
-    //  CORS
-    // ======================================================================
+    // -- CORS --
 
     [Fact]
     public async Task OptionsPreflight_FromExtensionOrigin_Returns204WithCorsGrant()
@@ -307,9 +291,7 @@ public sealed class ApiHostServiceTests
             .Should().BeFalse("a non-extension web origin must never receive a CORS grant");
     }
 
-    // ======================================================================
-    //  GET /api/health
-    // ======================================================================
+    // -- GET /api/health --
 
     [Fact]
     public async Task GetHealth_ReturnsOkStatusAndCountsFromServices()
@@ -382,9 +364,7 @@ public sealed class ApiHostServiceTests
         response.StatusCode.Should().Be(HttpStatusCode.OK);
     }
 
-    // ======================================================================
-    //  GET /api/documents
-    // ======================================================================
+    // -- GET /api/documents --
 
     [Fact]
     public async Task GetDocuments_MapsEntitiesToDtos()
@@ -469,9 +449,7 @@ public sealed class ApiHostServiceTests
         body.Error.Should().Contain("internal server error");
     }
 
-    // ======================================================================
-    //  GET /api/conversations
-    // ======================================================================
+    // -- GET /api/conversations --
 
     [Fact]
     public async Task GetConversations_MapsEntitiesToDtos()
@@ -535,9 +513,7 @@ public sealed class ApiHostServiceTests
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
 
-    // ======================================================================
-    //  GET /api/collections
-    // ======================================================================
+    // -- GET /api/collections --
 
     [Fact]
     public async Task GetCollections_MapsEntitiesToDtos()
@@ -560,9 +536,7 @@ public sealed class ApiHostServiceTests
         body.Data[0].DocumentCount.Should().Be(4);
     }
 
-    // ======================================================================
-    //  POST /api/search
-    // ======================================================================
+    // -- POST /api/search --
 
     [Fact]
     public async Task PostSearch_WithValidQuery_ReturnsMappedResults()
@@ -646,9 +620,7 @@ public sealed class ApiHostServiceTests
         harness.Search.Verify(s => s.SearchAsync(It.IsAny<SearchQuery>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
-    // ======================================================================
-    //  POST /api/inbox/clip
-    // ======================================================================
+    // -- POST /api/inbox/clip --
 
     [Fact]
     public async Task PostClip_WithValidPayload_Returns201AndWritesFrontmatterFileToInbox()
@@ -1076,9 +1048,7 @@ public sealed class ApiHostServiceTests
     public void ParsePublishedDate_ReturnsNullForValuesThatAreNotDates(string? raw)
         => ApiHostService.ParsePublishedDate(raw).Should().BeNull();
 
-    // ======================================================================
-    //  GET /api/extension/health
-    // ======================================================================
+    // -- GET /api/extension/health --
 
     [Fact]
     public async Task GetExtensionHealth_ReturnsConnectedPayload()
@@ -1111,9 +1081,7 @@ public sealed class ApiHostServiceTests
         body.Data.Provider.Should().Be("ollama");
     }
 
-    // ======================================================================
-    //  Routing fallbacks
-    // ======================================================================
+    // -- Routing fallbacks --
 
     [Fact]
     public async Task UnknownRoute_Returns404()
@@ -1139,9 +1107,7 @@ public sealed class ApiHostServiceTests
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
 
-    // ======================================================================
-    //  Helpers
-    // ======================================================================
+    // -- Helpers --
 
     private static async Task<ApiResponse<T>?> ReadAsync<T>(HttpResponseMessage response)
     {
@@ -1149,125 +1115,5 @@ public sealed class ApiHostServiceTests
         return string.IsNullOrEmpty(json)
             ? null
             : JsonSerializer.Deserialize<ApiResponse<T>>(json, ReadOptions);
-    }
-
-    /// <summary>
-    /// Owns a live <see cref="ApiHostService"/> bound to a free localhost port plus an
-    /// <see cref="HttpClient"/> pre-authorized with the host's bearer token. Disposing the harness
-    /// stops the listener and releases the client.
-    /// </summary>
-    private sealed class ApiHostHarness : IAsyncDisposable
-    {
-        public Mock<IConversationService> Conversations { get; } = new();
-        public Mock<IDocumentService> Documents { get; } = new();
-        public Mock<ICollectionService> Collections { get; } = new();
-        public Mock<ISemanticSearchService> Search { get; } = new();
-        public Mock<IInboxService> Inbox { get; } = new();
-        public Mock<ISettingsService> Settings { get; } = new();
-        public AppSettings CurrentSettings { get; } = new();
-        public TempAppPathService AppPaths { get; } = new();
-
-        public ApiHostService Service { get; }
-        public HttpClient Client { get; private set; } = null!;
-        public int Port { get; private set; }
-
-        private ApiHostHarness()
-        {
-            Settings.Setup(s => s.GetSettingsAsync()).ReturnsAsync(() => CurrentSettings);
-            Service = new ApiHostService(
-                Conversations.Object, Documents.Object, Collections.Object, Search.Object, Inbox.Object,
-                Settings.Object, AppPaths);
-        }
-
-        /// <summary>Creates a harness whose host has not been started.</summary>
-        public static ApiHostHarness CreateStopped() => new();
-
-        public static async Task<ApiHostHarness> StartAsync(string? token = DefaultToken)
-        {
-            var harness = new ApiHostHarness();
-            harness.Port = GetFreeTcpPort();
-            await harness.Service.StartAsync(harness.Port, token);
-
-            harness.Client = new HttpClient { BaseAddress = new Uri(harness.Service.BaseUrl) };
-            if (!string.IsNullOrEmpty(token))
-                harness.Client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
-
-            return harness;
-        }
-
-        public Task<HttpResponseMessage> PostJsonAsync(string path, object payload)
-        {
-            var json = JsonSerializer.Serialize(payload);
-            var content = new StringContent(json, Encoding.UTF8, "application/json");
-            return Client.PostAsync(path, content);
-        }
-
-        /// <summary>
-        /// Makes inbox ingestion succeed and records the clip file path it was handed; the returned
-        /// accessor yields the most recent path.
-        /// </summary>
-        public Func<string?> CaptureClipPath()
-        {
-            string? captured = null;
-            Inbox
-                .Setup(i => i.AddToInboxAsync(It.IsAny<string>(), It.IsAny<long?>(), It.IsAny<string?>(), It.IsAny<string?>()))
-                .Callback<string, long?, string?, string?>((path, _, _, _) => captured = path)
-                .ReturnsAsync(new InboxItemEntity { Id = 1 });
-            return () => captured;
-        }
-
-        public void RemoveAuthHeader() => Client.DefaultRequestHeaders.Authorization = null;
-
-        public void SetAuthToken(string token) =>
-            Client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
-
-        public static int GetFreeTcpPort()
-        {
-            var listener = new TcpListener(IPAddress.Loopback, 0);
-            listener.Start();
-            try
-            {
-                return ((IPEndPoint)listener.LocalEndpoint).Port;
-            }
-            finally
-            {
-                listener.Stop();
-            }
-        }
-
-        public async ValueTask DisposeAsync()
-        {
-            Client?.Dispose();
-            await Service.StopAsync();
-            AppPaths.Dispose();
-        }
-    }
-
-    /// <summary>
-    /// <see cref="IAppPathService"/> rooted at a disposable per-harness directory, so clip files
-    /// never land in the real user profile (AX-QA-011).
-    /// </summary>
-    private sealed class TempAppPathService : IAppPathService, IDisposable
-    {
-        public string Root { get; } = Path.Combine(Path.GetTempPath(), "agentx-api-tests-" + Guid.NewGuid().ToString("N"));
-
-        public string ClipsDirectory => Path.Combine(Root, ApiHostService.ClipsFolderName);
-
-        public string GetAppDataPath() => Directory.CreateDirectory(Root).FullName;
-
-        public string GetTempPath() => Directory.CreateDirectory(Path.Combine(Root, "Temp")).FullName;
-
-        public void Dispose()
-        {
-            try
-            {
-                if (Directory.Exists(Root))
-                    Directory.Delete(Root, recursive: true);
-            }
-            catch (IOException)
-            {
-                // Best effort: a file still held open must not fail the test run.
-            }
-        }
     }
 }

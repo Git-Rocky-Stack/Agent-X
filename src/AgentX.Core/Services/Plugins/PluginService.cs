@@ -63,6 +63,10 @@ public sealed class PluginService : IPluginService, IPluginDocumentProcessorSour
     private readonly AgentXDbContext _dbContext;
     private readonly IServiceProvider _rootServiceProvider;
     private readonly IValidator<PluginManifest> _manifestValidator;
+
+    /// <summary>Where every plugin is installed: <c>Plugins</c> in the app data folder.</summary>
+    private readonly string _pluginBaseDirectory;
+
     private readonly ILogger _log;
     private readonly Version _hostVersion;
 
@@ -121,8 +125,9 @@ public sealed class PluginService : IPluginService, IPluginDocumentProcessorSour
         AgentXDbContext dbContext,
         IServiceProvider rootServiceProvider,
         IValidator<PluginManifest> manifestValidator,
+        IAppPathService appPaths,
         ILogger logger)
-        : this(dbContext, rootServiceProvider, manifestValidator, logger, AppVersionInfo.Display)
+        : this(dbContext, rootServiceProvider, manifestValidator, appPaths, logger, AppVersionInfo.Display)
     {
     }
 
@@ -133,17 +138,20 @@ public sealed class PluginService : IPluginService, IPluginDocumentProcessorSour
         AgentXDbContext dbContext,
         IServiceProvider rootServiceProvider,
         IValidator<PluginManifest> manifestValidator,
+        IAppPathService appPaths,
         ILogger logger,
         string hostVersion)
     {
         _dbContext = dbContext ?? throw new ArgumentNullException(nameof(dbContext));
         _rootServiceProvider = rootServiceProvider ?? throw new ArgumentNullException(nameof(rootServiceProvider));
         _manifestValidator = manifestValidator ?? throw new ArgumentNullException(nameof(manifestValidator));
+        ArgumentNullException.ThrowIfNull(appPaths);
         _log = logger?.ForContext<PluginService>()
                ?? throw new ArgumentNullException(nameof(logger));
+        _pluginBaseDirectory = Path.Combine(appPaths.GetAppDataPath(), PluginsSubDirectory);
         _hostVersion = TryParseVersionCore(hostVersion, out var parsed) ? parsed : new Version(0, 0, 0);
 
-        _log.Information("PluginService initialized. PluginBaseDir={PluginBaseDir}", GetPluginBaseDirectory());
+        _log.Information("PluginService initialized. PluginBaseDir={PluginBaseDir}", _pluginBaseDirectory);
     }
 
     // -- IPluginService: GetInstalledPluginsAsync -----------------------------
@@ -176,13 +184,25 @@ public sealed class PluginService : IPluginService, IPluginDocumentProcessorSour
             throw new FileNotFoundException($"Plugin package not found: {packagePath}", packagePath);
 
         // Step 1: read and strictly validate manifest from the archive.
-        var manifest = await ReadManifestFromPackageAsync(packagePath).ConfigureAwait(false);
+        PluginManifest manifest;
+        try
+        {
+            manifest = await ReadManifestFromPackageAsync(packagePath).ConfigureAwait(false);
+        }
+        catch (Exception ex) when (ex is InvalidDataException or JsonException)
+        {
+            // Not a zip archive, or a manifest that is not JSON.
+            throw new PluginException(
+                PluginProblem.InvalidPackage,
+                string.Empty,
+                $"'{Path.GetFileName(packagePath)}' is not a plugin package: {ex.Message}", ex);
+        }
 
         var validation = _manifestValidator.Validate(manifest);
         if (!validation.IsValid)
         {
             var details = string.Join(" ", validation.Errors.Select(e => $"{e.FieldName}: {e.Message}"));
-            throw new InvalidOperationException($"Plugin manifest is invalid: {details}");
+            throw new PluginException(PluginProblem.InvalidPackage, string.Empty, $"Plugin manifest is invalid: {details}");
         }
 
         _log.Information(
@@ -202,7 +222,9 @@ public sealed class PluginService : IPluginService, IPluginDocumentProcessorSour
 
         if (existing is not null)
         {
-            throw new InvalidOperationException(
+            throw new PluginException(
+                PluginProblem.AlreadyInstalled,
+                existing.Name,
                 $"Plugin '{manifest.Id}' (version {existing.Version}) is already installed. " +
                 $"Uninstall the existing plugin before installing a new version.");
         }
@@ -326,7 +348,7 @@ public sealed class PluginService : IPluginService, IPluginDocumentProcessorSour
         string? leftoverDirectory = null;
         if (!string.IsNullOrEmpty(entity.InstallPath) && Directory.Exists(entity.InstallPath))
         {
-            if (PathHelper.IsPathContained(GetPluginBaseDirectory(), entity.InstallPath))
+            if (PathHelper.IsPathContained(_pluginBaseDirectory, entity.InstallPath))
             {
                 _log.Information("Deleting plugin directory {InstallPath}", entity.InstallPath);
                 if (!await DeleteDirectoryWithRetryAsync(entity.InstallPath).ConfigureAwait(false))
@@ -586,6 +608,12 @@ public sealed class PluginService : IPluginService, IPluginDocumentProcessorSour
     /// </summary>
     private async Task ActivateCoreAsync(PluginEntity entity)
     {
+        // The stored path comes from the database, which a restored backup can bring along from
+        // anywhere. Code is only ever loaded from the folder plugins are installed into.
+        if (!PathHelper.IsPathContained(_pluginBaseDirectory, entity.InstallPath))
+            throw new InvalidOperationException(
+                $"Refusing to load plugin '{entity.PluginId}' from outside the plugin directory: '{entity.InstallPath}'.");
+
         var manifest = ReadInstalledManifest(entity);
         if (manifest is not null)
         {
@@ -785,14 +813,18 @@ public sealed class PluginService : IPluginService, IPluginDocumentProcessorSour
 
         if (!TryParseVersionCore(minAppVersion, out var required))
         {
-            throw new InvalidOperationException(
+            throw new PluginException(
+                PluginProblem.InvalidPackage,
+                string.Empty,
                 $"Plugin '{pluginId}' declares an invalid minAppVersion '{minAppVersion}'. " +
                 "Use a version such as '2.1.0'.");
         }
 
         if (_hostVersion < required)
         {
-            throw new InvalidOperationException(
+            throw new PluginException(
+                PluginProblem.NeedsNewerApp,
+                minAppVersion,
                 $"Plugin '{pluginId}' requires Agent-X {minAppVersion} or later; " +
                 $"this is Agent-X {_hostVersion.ToString(3)}. Update Agent-X to use this plugin.");
         }
@@ -815,7 +847,9 @@ public sealed class PluginService : IPluginService, IPluginDocumentProcessorSour
         var missing = dependencies.Except(installed, StringComparer.Ordinal).ToList();
         if (missing.Count > 0)
         {
-            throw new InvalidOperationException(
+            throw new PluginException(
+                PluginProblem.NeedsOtherPlugins,
+                string.Join(", ", missing),
                 $"Plugin '{manifest.Id}' depends on plugin(s) that are not installed: " +
                 $"{string.Join(", ", missing)}. Install them first.");
         }
@@ -830,7 +864,9 @@ public sealed class PluginService : IPluginService, IPluginDocumentProcessorSour
 
         if (missing.Count > 0)
         {
-            throw new InvalidOperationException(
+            throw new PluginException(
+                PluginProblem.NeedsOtherPlugins,
+                string.Join(", ", missing),
                 $"Plugin '{pluginId}' depends on plugin(s) that are not installed and enabled: " +
                 $"{string.Join(", ", missing)}. Enable them first.");
         }
@@ -998,7 +1034,9 @@ public sealed class PluginService : IPluginService, IPluginDocumentProcessorSour
         using var archive = new ZipArchive(stream, ZipArchiveMode.Read, leaveOpen: false);
 
         var manifestEntry = archive.GetEntry(ManifestFileName)
-            ?? throw new InvalidOperationException(
+            ?? throw new PluginException(
+                PluginProblem.InvalidPackage,
+                string.Empty,
                 $"Plugin package does not contain a '{ManifestFileName}' at the archive root. " +
                 $"Ensure the file is packed directly at the root of the .agentx-plugin archive.");
 
@@ -1008,7 +1046,9 @@ public sealed class PluginService : IPluginService, IPluginDocumentProcessorSour
         var json = await reader.ReadToEndAsync().ConfigureAwait(false);
 
         var manifest = JsonSerializer.Deserialize<PluginManifest>(json, ManifestJsonOptions)
-            ?? throw new InvalidOperationException(
+            ?? throw new PluginException(
+                PluginProblem.InvalidPackage,
+                string.Empty,
                 $"'{ManifestFileName}' deserialized to null - the file may be empty or malformed.");
 
         return manifest;
@@ -1172,22 +1212,12 @@ public sealed class PluginService : IPluginService, IPluginDocumentProcessorSour
     // -- Private: path helpers ------------------------------------------------
 
     /// <summary>
-    /// Returns the base directory for all plugin installations:
-    /// <c>%LocalAppData%\AgentX\Plugins\</c>.
-    /// </summary>
-    private static string GetPluginBaseDirectory() =>
-        Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "AgentX",
-            PluginsSubDirectory);
-
-    /// <summary>
     /// Returns the absolute install path for a specific plugin:
     /// <c>%LocalAppData%\AgentX\Plugins\{pluginId}\</c>.
     /// The plugin ID is sanitized to replace characters invalid in directory names.
     /// </summary>
-    private static string GetPluginInstallPath(string pluginId) =>
-        PathHelper.ResolveContainedPath(GetPluginBaseDirectory(), SanitizeDirectorySegment(pluginId));
+    private string GetPluginInstallPath(string pluginId) =>
+        PathHelper.ResolveContainedPath(_pluginBaseDirectory, SanitizeDirectorySegment(pluginId));
 
     /// <summary>
     /// Returns the absolute path to the plugin's private data directory:
@@ -1195,7 +1225,7 @@ public sealed class PluginService : IPluginService, IPluginDocumentProcessorSour
     /// Kept inside the install directory so that uninstalling a plugin removes everything in
     /// a single recursive directory deletion.
     /// </summary>
-    private static string GetPluginDataPath(string pluginId) =>
+    private string GetPluginDataPath(string pluginId) =>
         Path.Combine(GetPluginInstallPath(pluginId), PluginDataSubDirectory);
 
     /// <summary>

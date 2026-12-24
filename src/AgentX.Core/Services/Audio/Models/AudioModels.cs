@@ -117,9 +117,20 @@ public sealed class TranscriptionOptions
     public bool EnableSpeakerDiarization { get; init; } = false;
 }
 
+/// <summary>The steps of a transcription pass, in their order. The app words them.</summary>
+public enum TranscriptionPhase
+{
+    ValidatingFile,
+    CheckingModel,
+    PreparingAudio,
+    LoadingModel,
+    Transcribing,
+    Finalizing,
+    Complete
+}
+
 /// <summary>
 /// A progress update emitted during a transcription pass.
-/// The phase string describes the current pipeline stage in human-readable form.
 /// </summary>
 public sealed class TranscriptionProgress
 {
@@ -129,12 +140,8 @@ public sealed class TranscriptionProgress
     /// </summary>
     public double PercentComplete { get; init; }
 
-    /// <summary>
-    /// Human-readable label for the current pipeline phase.
-    /// Example values: "Validating file...", "Loading model...",
-    /// "Transcribing...", "Generating segments...", "Complete".
-    /// </summary>
-    public string CurrentPhase { get; init; } = string.Empty;
+    /// <summary>The step the pass is in.</summary>
+    public TranscriptionPhase CurrentPhase { get; init; }
 
     /// <summary>
     /// The most recently decoded segment, or <see langword="null"/> when the current

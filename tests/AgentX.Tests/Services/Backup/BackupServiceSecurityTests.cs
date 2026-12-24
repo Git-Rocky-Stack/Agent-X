@@ -45,6 +45,16 @@ public sealed class BackupServiceSecurityTests
         reason.Should().NotBeNullOrEmpty();
     }
 
+    [Theory]
+    [InlineData("WebImports/page.md", true)]
+    [InlineData("WebImports/2026/page.md", true)]
+    [InlineData("settings.json", false)]
+    [InlineData("WebImports/../settings.json", false)]
+    [InlineData("WebImports\\..\\settings.json", false)]
+    [InlineData("WebImports/a/../../settings.json", false)]
+    public void Only_files_that_stay_in_a_document_folder_are_restored(string path, bool restored) =>
+        BackupService.IsDocumentPath(path).Should().Be(restored);
+
     // --- AES-256-GCM authenticated encryption (V3, streamed) ---
 
     [Fact]

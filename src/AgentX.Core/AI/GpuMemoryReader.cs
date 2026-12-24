@@ -9,8 +9,9 @@ namespace AgentX.Core.AI;
 /// WMI <c>Win32_VideoController.AdapterRAM</c> is a uint32, so it saturates at 4 GB and reports
 /// every modern GPU as a 4 GB card (or less). The display driver also publishes the real size
 /// as a 64-bit <c>HardwareInformation.qwMemorySize</c> value under the display adapter class key
-/// in the registry, which is what this helper prefers; AdapterRAM remains the fallback for
-/// drivers that do not publish it.
+/// in the registry, but for graphics built into the processor that is borrowed RAM. DXGI knows the
+/// difference and is asked first (<see cref="DxgiAdapters"/>); the registry, then AdapterRAM, stand
+/// in for an adapter it does not list.
 /// </para>
 /// </summary>
 public static class GpuMemoryReader
@@ -41,6 +42,7 @@ public static class GpuMemoryReader
         if (!OperatingSystem.IsWindows())
             return Array.Empty<VideoAdapter>();
 
+        var graphicsAdapters = DxgiAdapters.Read(logger);
         var registryAdapters = ReadRegistryAdapters(logger);
         var adapters = new List<VideoAdapter>();
 
@@ -52,10 +54,11 @@ public static class GpuMemoryReader
         {
             try
             {
-                var name = gpu["Name"]?.ToString() ?? "Unknown GPU";
+                var name = gpu["Name"]?.ToString()?.Trim() ?? string.Empty;
                 var pnpDeviceId = gpu["PNPDeviceID"]?.ToString();
                 var adapterRamBytes = ParseAdapterRam(gpu["AdapterRAM"]);
-                var vram = SelectVramBytes(name, pnpDeviceId, adapterRamBytes, registryAdapters);
+                var vram = FindOwnMemory(name, pnpDeviceId, graphicsAdapters)
+                    ?? SelectVramBytes(name, pnpDeviceId, adapterRamBytes, registryAdapters);
                 adapters.Add(new VideoAdapter(name, vram));
             }
             finally
@@ -65,6 +68,21 @@ public static class GpuMemoryReader
         }
 
         return adapters;
+    }
+
+    /// <summary>
+    /// The memory DXGI reports for a WMI adapter, matched by the vendor and device number in its
+    /// PnP hardware id, then by name; null when DXGI does not list it.
+    /// </summary>
+    internal static long? FindOwnMemory(
+        string adapterName, string? pnpDeviceId, IReadOnlyList<DxgiAdapters.Adapter> graphicsAdapters)
+    {
+        var match = graphicsAdapters.FirstOrDefault(adapter => pnpDeviceId?.Contains(
+                $"VEN_{adapter.VendorId:X4}&DEV_{adapter.DeviceId:X4}", StringComparison.OrdinalIgnoreCase) == true)
+            ?? graphicsAdapters.FirstOrDefault(adapter =>
+                string.Equals(adapter.Name, adapterName, StringComparison.OrdinalIgnoreCase));
+
+        return match?.OwnMemoryBytes;
     }
 
     /// <summary>

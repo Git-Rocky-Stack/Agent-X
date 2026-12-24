@@ -25,11 +25,9 @@ public sealed class RagConfigurationTests
         configuration.RetrievalMultiplier.Should().Be(3);
 
         configuration.DefaultChunkSize.Should().Be(512);
-        configuration.DefaultChunkOverlap.Should().Be(50);
         configuration.MaxChunkSize.Should().Be(768);
         configuration.MinChunkSize.Should().Be(128);
 
-        configuration.DefaultEmbeddingModel.Should().Be("all-minilm");
         configuration.DefaultEmbeddingDimensions.Should().Be(384);
         configuration.EmbeddingCacheExpirationMinutes.Should().Be(10080);
         configuration.EmbeddingBatchSize.Should().Be(32);
@@ -40,20 +38,10 @@ public sealed class RagConfigurationTests
 
         configuration.MemoryDecayRate.Should().Be(0.01);
         configuration.MemoryDaysBeforeFullDecay.Should().Be(90);
-        configuration.AssociativeLinkThreshold.Should().Be(0.85f);
-        configuration.MaxMemoriesPerQuery.Should().Be(10);
-
-        configuration.VectorStoreFallbackThreshold.Should().Be(10000);
-        configuration.StaleRebuildFraction.Should().Be(0.05);
-        configuration.HnswM.Should().Be(16);
-        configuration.HnswEfConstruction.Should().Be(200);
 
         configuration.EnableLlmReranking.Should().BeTrue();
         configuration.RerankerMaxTokens.Should().Be(800);
         configuration.HydeMaxTokens.Should().Be(256);
-
-        configuration.EnableResearchMode.Should().BeFalse();
-        configuration.ResearchMaxWebResults.Should().Be(10);
     }
 
     [Fact]
@@ -66,8 +54,6 @@ public sealed class RagConfigurationTests
             DefaultMinScore = 0.3f,
             MaxTopK = 100,
             DefaultChunkSize = 256,
-            DefaultChunkOverlap = 25,
-            DefaultEmbeddingModel = "nomic-embed-text",
             DefaultEmbeddingDimensions = 768
         };
         var mockOptionsMonitor = new Mock<IOptionsMonitor<RagConfigurationOptions>>();
@@ -78,8 +64,6 @@ public sealed class RagConfigurationTests
         configuration.DefaultTopK.Should().Be(15);
         configuration.DefaultMinScore.Should().Be(0.3f);
         configuration.DefaultChunkSize.Should().Be(256);
-        configuration.DefaultChunkOverlap.Should().Be(25);
-        configuration.DefaultEmbeddingModel.Should().Be("nomic-embed-text");
         configuration.DefaultEmbeddingDimensions.Should().Be(768);
     }
 
@@ -91,8 +75,7 @@ public sealed class RagConfigurationTests
         {
             DefaultTopK = 10,
             DefaultMinScore = 0.3f,
-            DefaultChunkSize = 256,
-            DefaultChunkOverlap = 30
+            DefaultChunkSize = 256
         };
         var mockOptionsMonitor = new Mock<IOptionsMonitor<RagConfigurationOptions>>();
         mockOptionsMonitor.Setup(x => x.CurrentValue).Returns(options);
@@ -134,25 +117,6 @@ public sealed class RagConfigurationTests
     {
         // Arrange
         var options = new RagConfigurationOptions { DefaultChunkSize = 0 };
-        var mockOptionsMonitor = new Mock<IOptionsMonitor<RagConfigurationOptions>>();
-        mockOptionsMonitor.Setup(x => x.CurrentValue).Returns(options);
-        var configuration = new RagConfiguration(mockOptionsMonitor.Object);
-
-        // Act & Assert
-        Assert.Throws<InvalidOperationException>(() => configuration.Validate());
-    }
-
-    [Fact]
-    public void Validate_WithOverlapGreaterThanChunkSize_Throws()
-    {
-        // Arrange
-        var options = new RagConfigurationOptions
-        {
-            MinChunkSize = 50,
-            MaxChunkSize = 200,
-            DefaultChunkSize = 100,
-            DefaultChunkOverlap = 150
-        };
         var mockOptionsMonitor = new Mock<IOptionsMonitor<RagConfigurationOptions>>();
         mockOptionsMonitor.Setup(x => x.CurrentValue).Returns(options);
         var configuration = new RagConfiguration(mockOptionsMonitor.Object);

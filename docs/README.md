@@ -14,7 +14,7 @@ The default AI model runs inside Agent-X on your computer. Text leaves the compu
 - **29 pages on the navigation rail and six UI languages**, a Command Palette and Jump To, and a local REST API for the browser extension and the Android companion.
 - **Optional NVIDIA GPU offload** of the built-in model, sized from the GPU's video memory. It needs the NVIDIA CUDA 12 Toolkit on the computer (`src/AgentX.Core/AI/Providers/LocalLlmProvider.cs`).
 
-> **Version:** 2.2.0 "Command Console" (`Directory.Build.props`); see the [CHANGELOG](../CHANGELOG.md)
+> **Version:** 2.3.0 "Solid State", December 23, 2026; see the [CHANGELOG](../CHANGELOG.md)
 > **Scope:** 29 navigation pages (`src/AgentX.App/MainWindow.xaml`), 37 database tables (`src/AgentX.Core/Data/AgentXDbContext.cs`), 6 UI languages (`src/AgentX.App/Strings/`)
 > **Publisher:** Rocky Elsalaymeh (Strategia-X)
 > **Platform:** Windows 10 version 2004 (build 19041) or later, x64
@@ -49,9 +49,9 @@ The default AI model runs inside Agent-X on your computer. Text leaves the compu
 
 ## Release Status
 
-Version 2.2.0 "Command Console" is the version in this source tree. It applied the Command Console design system ([DESIGN.md](../DESIGN.md)) to every page, completed the six UI languages, and connected features that were finished but could not be reached from the UI. The [CHANGELOG](../CHANGELOG.md) has the details.
+Version 2.3.0 "Solid State" is the version in this source tree. It rebuilt every page in the Solid State design ([DESIGN.md](../DESIGN.md)) and repaired most of what is behind the pages. The [release notes](v2.3.0-RELEASE-NOTES.md) say what to do before an upgrade, and the [CHANGELOG](../CHANGELOG.md) has the details.
 
-The v2.1.2 and v2.2.0 GitHub releases carry source code and release notes only; their installers wait for a code-signing certificate. The most recent release with installers attached is [v2.1.1](https://github.com/Git-Rocky-Stack/Agent-X/releases/tag/v2.1.1). To run 2.2.0, build it from this source tree ([Build from Source](#build-from-source)).
+Versions 2.1.2, 2.2.0 and 2.3.0 are source code and release notes only; their installers wait for a code-signing certificate. The most recent release with installers attached is [v2.1.1](https://github.com/Git-Rocky-Stack/Agent-X/releases/tag/v2.1.1). To run 2.3.0, build it from this source tree ([Build from Source](#build-from-source)).
 
 ---
 
@@ -63,74 +63,75 @@ Every feature is free and available to every user. The built-in model and Ollama
 
 | Feature | What it does |
 |---|---|
-| **Import** | Import Files (a file picker), Import Folder (every supported file in a folder and its subfolders), drag and drop onto the Knowledge Vault, watch folders, Web Import, and pages clipped with the browser extension. A file whose SHA-256 hash matches a document already in the vault is reported as a duplicate before it is processed. |
+| **Import** | Import Files (a file picker), Import Folder (every supported file in a folder and its subfolders), drag and drop onto the Knowledge Vault while it is empty, watch folders, Web Import, and pages clipped with the browser extension. A file whose SHA-256 hash matches a document already in the vault is reported as a duplicate before it is processed. |
 | **File formats** | PDF (text layer), Word `.docx`, text and data files, Markdown, source code, images (text read with Windows OCR), audio (transcribed on the computer) and web shortcuts (`.url`, `.webloc`). See [Document Processing Pipeline](#document-processing-pipeline). |
-| **Indexing** | Each document is split into passages (Chunk Size 512 tokens and Chunk Overlap 50 by default), embedded, and added to the keyword index. The AI then proposes tags from the first 2,000 characters. |
-| **Knowledge Vault** | Filters for file type, status, tags, Collection and import date, sorting, a box that filters by file name or tag, multi-select to re-index or delete, and a Document Preview with details, tags, the reason a file could not be read, **Generate Title** (an AI title), the indexed text under DOCUMENT TEXT and the document's annotations. Deleting asks first and never deletes the file on disk. |
+| **Indexing** | Each document is split into passages (Passage Length 512 tokens and Passage Overlap 50 by default), embedded, and added to the keyword index. The AI then proposes tags from the first 2,000 characters. |
+| **Knowledge Vault** | Filters for file type and status, and under **Advanced** for Collection, tag and import date; sorting, a box that filters by file name or tag, **Select** to re-index or delete several documents, and a Document Preview with details, tags, the reason a file could not be read, **Generate Title** (an AI title), the indexed text under Document Text and the document's annotations. Deleting asks first and never deletes the file on disk. |
 | **Annotations** | In the Document Preview, select text in a passage, add an optional note and click **Save Annotation**. The Annotations page lists every annotation, filters by color, edits notes and colors, and exports them with **Export as Markdown**. Annotations are not highlighted inside the passage text. |
-| **Collections** | Groups of documents that nest one level deep, with **Add Documents**, rename, **Move into...**, multi-select delete (the documents stay in the vault) and **Export collection**, a ZIP with a manifest and a README listing the documents (not the files themselves). |
+| **Collections** | Groups of documents that nest one level deep, with **Add Documents**, **Rename**, **Move**, deletion of one or several (the documents stay in the vault) and **Export**, a ZIP with a manifest and a README listing the documents (not the files themselves). |
 | **Watch folders** | Settings > Knowledge Vault > Watch Folders: Agent-X imports the supported files in each folder (with **Include subfolders**, its subfolders too) and keeps importing new and changed files while it runs. |
 | **Web Import** | Web pages and YouTube transcripts from a list of URLs, every item of an RSS or Atom feed (read once, at import), or up to 100 pages from a sitemap. A page built by scripts is rendered in a headless Chromium when Playwright's browser is installed. |
-| **Knowledge Graph** | Documents, Collections and tags drawn as a force-directed graph with node search, type filters, cluster highlighting, node details and zoom. The graph shows memberships and shared tags; it does not extract entities from the text. |
+| **Knowledge Graph** | Documents, Collections and tags drawn as a force-directed graph with a search for its items, filters for the three kinds, a list of the most connected items, details of the picked item and zoom. The graph shows memberships and shared tags; it does not extract entities from the text. |
 | **Compare Documents** | Two or more documents compared by the AI, with an optional focus topic and a detail level: similarities, differences, contradictions, unique points and a summary, saved with **Export Report** as Markdown. |
 
 ### Search and Answers
 
 | Feature | What it does |
 |---|---|
-| **Semantic Search** | Semantic (the default), Keyword (BM25) and Hybrid modes; a Collection filter; advanced filters for file type, minimum relevance (30% by default), maximum results (20 by default, up to 100), creation dates and sort order; Saved Filters and Search History. Results are cached for five minutes, and the cache is cleared when documents change. |
+| **Semantic Search** | Semantic (the default), Keyword (BM25) and Hybrid modes; filters for Collection and file type, and under **Advanced** for minimum relevance (30% by default), maximum results (20 by default, up to 100) and import dates; four sort orders; Search History; and Saved Searches: **Save Search** keeps the words, the mode, the filters and the sort order. Results are cached for five minutes, and the cache is cleared when documents change. |
 | **Hybrid search** | Semantic and keyword search run in parallel, each asked for three times as many results (at most 500), and are merged with Reciprocal Rank Fusion (k = 60). |
-| **Ask Your Files** | Answers from your indexed documents with numbered citations and a Sources panel, optionally limited to one Collection. **Top-K Results** in Settings (default 5) sets how many passages an answer keeps. |
-| **Research Mode** | With **Enable Research Mode** on in Settings and the globe button on in AI Chat, the message is also sent to a web search provider (Brave, Serper or a SearXNG instance), and the results are added to the answer with their sources. |
+| **Ask Your Files** | Answers from your indexed documents with numbered citations and a Sources panel, optionally limited to one Collection. **Passages per Answer** in Settings (default 5) sets how many passages an answer keeps. |
+| **Research Mode** | With **Web search in chat** on in Settings and the **Research** button on in AI Chat, the message is also sent to a web search provider (Brave, Serper or a SearXNG instance), and the results are added to the answer with their sources. |
 
 ### Conversation and AI
 
 | Feature | What it does |
 |---|---|
-| **AI Chat** | Streaming chat with the active provider: pinning, folders (Work, Research, Personal, Archive or a name of your own), search over titles and message text, ten built-in system prompts, a model picker, branching with **Branch from here**, three suggested follow-up questions, voice input, and **Export conversation** as Markdown, HTML, PDF, JSON, plain text, CSV, Word or PowerPoint. |
-| **Message actions** | Copy, delete, **Good response** / **Poor response**, **Regenerate response** (the latest answer only) and **Edit message** with **Save & Resend**, which removes the edited message and everything after it and sends the new text. |
-| **Chat modes** | Solo (one model call), Multi (a researcher, a critic and a synthesizer answer in parallel) and Debate (agents challenge each other's positions before a final synthesis). |
-| **Memories** | After each reply Agent-X asks the model, in the background, to note facts worth keeping. Up to eight stored memories whose meaning is close to a new message (similarity 0.65 or more) are added to its context, whichever conversation they came from. The **Memories** card in Context Inspection lists them, deletes one, or deletes all after a confirmation. |
-| **Context Inspection** | **Inspect Context** shows what was assembled for a reply: the context story, the conversation's durable summary, messages recalled from earlier conversations, and the Memories card. |
-| **Quick Actions** | Summarize, Key Points, Translate (ten languages; long text is translated in parts), Duplicates (exact and semantic), Organize (suggestions for up to 20 documents) and Recommended For This Context. |
-| **Workflows** | Multi-step pipelines built from five step types (AI prompt, document lookup, text transform, conditional branch, output format), four templates, JSON import and export. A workflow runs when you start it. |
-| **Past Self** | Temporal Identity keeps a local record of the beliefs you state in chat, insights and your writing voice. Past Self searches it by topic and time period, shows how a belief changed, lists active topics, and **Draft as Me** writes in your measured voice. Belief tracking recognizes English phrasing only. |
+| **AI Chat** | Streaming chat with the active provider: pinning, folders (Work, Research, Personal, Archive or a name of your own), search over titles and message text, ten built-in system prompts, a model picker, branching with **Branch**, three suggested follow-up questions under Ask next, voice input, and **Export** as Markdown, HTML, PDF, JSON, plain text, CSV, Word or PowerPoint. |
+| **Message actions** | **Copy**, **Delete**, **Good** / **Poor**, **Regenerate** (the latest answer only) and **Edit** with **Save and resend**, which removes the edited message and everything after it and sends the new text. |
+| **Answer modes** | Solo (one model call), Multi (facts and objections, then a closing answer that draws on both; three calls) and Debate (facts, objections and ideas answer each other over two rounds before the closing answer; seven calls). |
+| **Memories** | After each reply Agent-X asks the model, in the background, to note facts worth keeping. Up to eight stored memories whose meaning is close to a new message (similarity 0.65 or more) are added to its context, whichever conversation they came from. The Memories part of the Context panel lists them, deletes one, or deletes all after a confirmation. |
+| **Context** | The **Context** button shows what an answer was built from: how messages were chosen, the conversation summary, messages from other conversations, and the stored memories. |
+| **Quick Actions** | Summarize, Key Points, Translate (ten languages; long text is translated in parts), Duplicates (**Find Identical Files** and **Find Similar Documents**; nothing is deleted) and Organize (a collection and tags suggested for up to 20 documents that are in no collection). |
+| **Workflows** | Multi-step pipelines built from five step types (AI prompt, Document lookup, Text transform, Condition, Output format), four templates, import and export as JSON. A workflow runs when you start it. |
+| **Past Self** | Temporal Identity keeps a local record of the beliefs you state in chat, insights and your writing voice. Past Self lists the topics, shows what you thought about one when it was first recorded or at a time you choose, and what you think today when that changed; **Draft as Me** writes in your measured voice. Belief tracking recognizes English phrasing only. |
 | **Quick Chat** | `Win+Shift+A` opens a small always-on-top window for a one-off question to the active provider, also while the main window is hidden. |
 | **Multi-Model Routing** | Optional (Settings > Multi-Model Routing): picks a provider and model for each reply by task type, with the Cost Optimized, Quality Optimized or Balanced profile. With a cloud API key saved, it can send prompts to that provider. |
-| **Cost tracking** | Estimated spend for OpenAI and Anthropic from a built-in price list (local models count as free), shown as TOTAL SPEND, TODAY and TOTAL TOKENS in Settings. The records are kept in `usage-history.json` for 90 days, at most 20,000 of them, so the figures survive a restart. |
+| **Cost tracking** | Estimated spend for OpenAI and Anthropic from a built-in price list (local models count as free), shown in Settings as Total spend, Today and Tokens, all requests. The records are kept in `usage-history.json` for 90 days, at most 20,000 of them, so the figures survive a restart. |
 
 ### Interface
 
 | Feature | What it does |
 |---|---|
-| **Navigation** | A navigation rail with 29 pages (28 in five groups, and Settings in the footer), a Command Palette (`Ctrl+K`), Jump To (`Ctrl+P`) for pages, documents and conversations, and a Keyboard Shortcuts dialog (`F1`). |
-| **Status strip** | Readouts for the model, indexing and the vault, the version, and lamps for the model (MDL), the Smart Inbox (INBOX), sync (SYNC), jobs (JOBS), backups (BAK) and privacy (LOCAL or NET). Clicking a lamp opens its page. The strip is refreshed a few seconds after start and every 30 seconds after that. |
+| **Navigation** | A navigation rail with 29 pages (28 in four groups, and Settings in the footer), a Command Palette (`Ctrl+K`), Jump To (`Ctrl+P`) for pages, documents and conversations, and a Keyboard Shortcuts dialog (`F1`). |
+| **Instrument strip** | The strip along the bottom of the window: **Menu**, which shows or hides the navigation rail; the model in use; the counts Queue (documents waiting to be indexed) and Vault (documents in the vault); the lamps Model, Inbox, Sync, Jobs, Backup, and Local or Network; and the version. A click on a lamp opens its page. The strip is refreshed a few seconds after start and every 30 seconds after that. |
+| **Window size** | The smallest window is 960 x 600. In a window narrower than 1222 the navigation rail folds away by itself; **Menu** brings it back. |
 | **Themes** | Dark (the default), Light and System Default. A Windows contrast theme switches the app to the system contrast colors. |
-| **Display language** | Settings > Appearance > Language: Windows default, or English, Spanish, German, French, Japanese or Chinese (Simplified), each listed under its own name. The choice is saved at once; restart Agent-X to see every page in the new language. |
+| **Display language** | Settings > Appearance > Language: Windows default, or English, Spanish, German, French, Japanese or Chinese (Simplified), each listed under its own name. The choice is saved at once; **Restart Agent-X**, which appears below it, shows every page in the new language. |
 | **Notification area** | Closing the window hides Agent-X in the notification area; the icon's menu has Open Agent-X, Quick Chat, Settings and Exit. |
 
 ---
 
 ## Privacy: What Leaves the Computer and When
 
-Agent-X keeps its database, settings, models and logs in `%LOCALAPPDATA%\AgentX`. Nothing is sent anywhere until you set up one of the services below, and Agent-X has no telemetry, crash reporting or update check. Speech-to-text, OCR, the built-in model, the search indexes and backups stay on the computer.
+Agent-X keeps its database, settings, models and logs in `%LOCALAPPDATA%\AgentX`. Nothing is sent anywhere until you set up one of the services below, and Agent-X has no telemetry, crash reporting or update check. The log files hold the length of a search, a question or a title, not its text; names of files, folders and collections do appear in them. Speech-to-text, OCR, the built-in model, the search indexes and backups stay on the computer.
 
 | When | What leaves the computer | Where it goes |
 |---|---|---|
-| The active provider is OpenAI or Anthropic Claude | The text of every AI request: chat messages with the context Agent-X adds (passages from your documents, memories, summaries), and the text the other AI features send: auto-tagging (the first 2,000 characters of each newly indexed document), AI titles, Quick Actions, Compare Documents, Workflows, Smart Inbox previews, Draft as Me, conversation summaries (opening Analytics can refresh up to four), memory extraction after each reply, and follow-up questions | The provider's API (`api.openai.com`, `api.anthropic.com`, or the Endpoint you set) |
-| The active provider is Ollama and its Endpoint is not this computer | The same request text | That Ollama server |
+| The active provider is OpenAI or Anthropic Claude | The text of every AI request: chat messages with the context Agent-X adds (passages from your documents, memories, summaries), and the text the other AI features send: auto-tagging (the first 2,000 characters of each newly indexed document), AI titles, Quick Actions, Compare Documents, Workflows, Smart Inbox previews, Draft as Me, conversation summaries (opening Analytics can refresh up to four), memory extraction after each reply, and follow-up questions | The provider's API (`api.openai.com`, `api.anthropic.com`, or the API address you set) |
+| The active provider is Ollama and its Ollama address is not this computer | The same request text | That Ollama server |
 | The Embedding Model setting names an OpenAI model (`text-embedding-...`) | Every passage that is indexed, and every search query and question | OpenAI |
-| **Enable Auto-Routing** is on and an OpenAI or Anthropic key is saved | Prompts the router assigns to a cloud model | That provider |
-| Research Mode is on (the Settings switch and the globe button in AI Chat) | The chat message | Brave Search, Serper, or your SearXNG instance, which forwards it to public search engines |
-| You connect an account on the Calendar or Email page | Sign-in through your own OAuth app; with Calendar sync or Email sync on (or after **Sync Now**), Agent-X reads events or mail (read-only) | Google or Microsoft |
+| **Automatic routing** is on and an OpenAI or Anthropic key is saved | Prompts the router assigns to a cloud model | That provider |
+| Research Mode is on (**Web search in chat** in Settings and the **Research** button in AI Chat) | The chat message | Brave Search, Serper, or your SearXNG instance, which forwards it to public search engines |
+| You connect an account on the Calendar or Email page | Sign-in through your own OAuth app; with **Sync on a schedule** on (or after **Sync Now**), Agent-X reads events or mail (read-only) | Google or Microsoft |
 | You use Web Import or import a `.url` / `.webloc` file | Requests for the pages, feeds and sitemaps you name | Those web sites (YouTube for transcripts) |
-| You download a model | The download request | Hugging Face (the built-in models and the speech-to-text model); with Ollama active, **Pull Model** asks your Ollama server to fetch from the Ollama library |
+| You download a model | The download request | Hugging Face (the built-in models and the speech-to-text model); with Ollama active, **Download** in the Model Manager asks your Ollama server to fetch from the Ollama library |
 | You install and enable a plugin | Whatever the plugin does: plugins run with the same rights as Agent-X and are not sandboxed | Plugin-dependent |
 | Collaborative Sync is configured | Encrypted `.axs` packages written to the sync folder you choose; if a cloud service syncs that folder, the packages travel with it | Your sync folder |
 
 With **Screen awareness in Quick Chat** turned on in Settings (Research Mode section; off by default), Quick Chat adds text read by OCR from the window in front to its question, and that text goes to the active provider.
 
-The Dashboard's privacy line and the LOCAL/NET lamp report a cloud or remote AI provider, model routing with a cloud key, a configured web search provider, and calendar or email sync. They do not report an OpenAI embedding model.
+The Dashboard's privacy line and the Local/Network lamp report a cloud or remote AI provider, an embedding model that runs at OpenAI or on another machine, model routing with a cloud key, a configured web search provider, and calendar or email sync.
 
 The local REST API listens on `http://localhost:9846`, the loopback name, and is deliberately not opened to the network ([MOBILE-TRANSPORT.md](MOBILE-TRANSPORT.md)); every route except the extension's health probe requires the API token. Database encryption at rest (SQLCipher) is optional and off until you turn it on in Settings; API keys and other secrets in `settings.json` are always encrypted with Windows DPAPI for your account. Nothing is stored in Windows Credential Manager.
 
@@ -180,13 +181,13 @@ The installers attached to the [v2.1.1 release](https://github.com/Git-Rocky-Sta
 - **SLIM**: `AgentX-Setup-2.1.1-x64.exe` (228 MiB), attached to the release. It does not contain the model; the onboarding wizard downloads it on first run.
 - **OFFLINE**: `AgentX-Setup-2.1.1-x64-offline.exe` (2.07 GiB), hosted at `downloads.strategia-x.com` and linked from the release notes, because it exceeds GitHub's size limit for a release file. It contains the model, so the computer never needs a connection.
 
-They are not code-signed, so Windows SmartScreen asks you to confirm, and they predate the security fixes of 2.1.2, among them the token that now protects the local REST API. For 2.2.0, build the installers yourself ([Build from Source](#build-from-source)).
+They are not code-signed, so Windows SmartScreen asks you to confirm, and they predate the security fixes of 2.1.2, among them the token that now protects the local REST API. For 2.3.0, build the installers yourself ([Build from Source](#build-from-source)).
 
 ### Setup
 
 1. Run the installer. By default it installs for the current user, without administrator rights, to `%LocalAppData%\Programs\Agent-X`; the installer also offers an install for all users, which needs administrator rights.
 2. The installer closes a running Agent-X, creates `%LOCALAPPDATA%\AgentX\Logs` and `%LOCALAPPDATA%\AgentX\Models`, and (OFFLINE only) places the model in `Models`. A Start Menu entry is always created; a desktop icon only when you tick it.
-3. On first launch the onboarding wizard runs: Welcome, Connect to Ollama, Choose Your Models, Your AI is Ready (with **Download built-in model**, or fields for OpenAI and Anthropic keys), and You're All Set. Leaving it any other way counts as skipping it; `Ctrl+P` > Onboarding opens it again.
+3. On first launch the setup wizard runs, in five steps: Overview, Built-in Model (with **Download Model**), Ollama, Cloud Providers (fields for OpenAI and Anthropic keys) and Summary. **Finish Setup** saves the choices. Leaving the wizard any other way counts as skipping it; `Ctrl+P` > Onboarding opens it again.
 
 ### Uninstall
 
@@ -239,12 +240,12 @@ The project also lists the `win-x86` and `win-arm64` runtime identifiers (`src/A
 ```powershell
 ./scripts/build-installers.ps1                    # publish, then SLIM and OFFLINE
 ./scripts/build-installers.ps1 -Profiles slim     # SLIM only
-./scripts/build-installers.ps1 -SkipPublish       # reuse publish/win-x64
+./scripts/build-installers.ps1 -SkipPublish       # reuse publish/win-x64 (not for a release)
 ```
 
 - The OFFLINE profile needs `models\llama-3.2-3b-instruct-q4_k_m.gguf`; `scripts/download-model.ps1` fetches it.
-- The output is `installer-output\AgentX-Setup-2.2.0-x64.exe` and `installer-output\AgentX-Setup-2.2.0-x64-offline.exe`, plus `SHA256SUMS.txt`.
-- The script stops if the published `AgentX.Core.dll` lacks the security types of the audit fixes (a provenance check). Signing is optional: pass `-CertificateThumbprint` or `-CertificatePath` (with `-CertificatePassword`), and `-RequireSign` to fail without a certificate. See [RELEASE-SIGNING.md](RELEASE-SIGNING.md).
+- The output is `installer-output\AgentX-Setup-2.3.0-x64.exe` and `installer-output\AgentX-Setup-2.3.0-x64-offline.exe`, plus `SHA256SUMS.txt`.
+- The script stops if the published `AgentX.Core.dll` lacks the security types of the audit fixes (a provenance check). Signing is optional: pass `-CertificateThumbprint` or `-CertificatePath` (with `-CertificatePassword`), and `-RequireSign` to fail without a certificate (it refuses `-SkipPublish`). See [RELEASE-SIGNING.md](RELEASE-SIGNING.md).
 
 ---
 
@@ -252,42 +253,43 @@ The project also lists the `win-x86` and `win-arm64` runtime identifiers (`src/A
 
 ### Settings Page
 
-Changes on the Settings page are saved with **Save Settings** (`Ctrl+S`), except where the table says otherwise. **Reset to Defaults** asks first; it clears the OpenAI, Anthropic and web search keys and keeps the API token, the theme, the language and the watch folders.
+Changes on the Settings page are saved with **Save Settings** (`Ctrl+S`), except where the table says otherwise. **Reset to Defaults** asks first; it clears the OpenAI, Anthropic and web search keys and keeps the API token, the theme, the language, the watch folders and the database encryption.
 
 | Section | Setting | Default | Notes |
 |---|---|---|---|
-| AI Providers | Active Provider | Built-in LLM (Local) | Built-in LLM (Local), Ollama (Local), OpenAI or Anthropic Claude. The **API Keys Secured** bar says keys are encrypted with DPAPI |
-| AI Providers > Built-in LLM (Local) | Automatic GPU layers | On | Gives an NVIDIA GPU 16, 28 or 33 layers by its video memory (none below 2 GB) |
+| AI Providers | Active Provider | Built-in model | Built-in model, Ollama, OpenAI or Anthropic Claude. API keys are stored encrypted with DPAPI |
+| AI Providers > Built-in model | Automatic GPU layers | On | Gives an NVIDIA GPU 16, 28 or 33 layers by its video memory (none below 2 GB) |
 | | GPU Layers | - | 0 to 999 with Automatic off; 0 keeps the model on the CPU. Saving reloads the built-in model. Layers reach the GPU only with the CUDA 12 Toolkit |
-| AI Providers > Ollama (Local) | Endpoint | `http://localhost:11434` | **Test Connection** checks it |
+| AI Providers > Ollama | Ollama address | `http://localhost:11434` | **Test Connection** checks it |
 | | Default Chat Model | `llama3.2` | |
 | | Embedding Model | `all-minilm` | Also decides where passages are embedded ([Embeddings](#embeddings)) |
-| AI Providers > OpenAI | API Key, Endpoint, Default Model | -, `https://api.openai.com/v1/`, `gpt-4o-mini` | An OpenAI-compatible server can be set as Endpoint |
-| AI Providers > Anthropic Claude | API Key, Endpoint, Default Model | -, `https://api.anthropic.com/v1/`, `claude-sonnet-5` | Anthropic has no embedding API |
+| AI Providers > OpenAI | API Key, API address, Default Model | -, `https://api.openai.com/v1/`, `gpt-4o-mini` | An OpenAI-compatible server can be set as API address |
+| AI Providers > Anthropic Claude | API Key, API address, Default Model | -, `https://api.anthropic.com/v1/`, `claude-sonnet-5` | Anthropic has no embedding API |
 | Appearance | Theme | Dark | Dark, Light, System Default; applies at once |
-| | Language | Windows default | Saved at once; restart to see every page in the new language |
-| Multi-Model Routing | Enable Auto-Routing | Off | |
+| | Language | Windows default | Saved at once; **Restart Agent-X** shows every page in the new language |
+| Multi-Model Routing | Automatic routing | Off | |
 | | Routing Profile | Balanced | Cost Optimized, Quality Optimized, Balanced |
-| Cost Tracking | TOTAL SPEND, TODAY, TOTAL TOKENS | - | Read-only; TODAY starts at local midnight |
-| Inference | Temperature | 0.7 | 0 to 2 |
+| Cost Tracking | Total spend, Today, Tokens, all requests | - | Read-only; Today starts at local midnight |
+| Answers | Temperature | 0.7 | 0 to 2 |
 | | Max Tokens | 4096 | 256 to 32768 |
 | | Context Window | 8192 | 2048 to 131072 |
-| Knowledge Vault | Chunk Size (tokens) | 512 | 128 to 2048 |
-| | Chunk Overlap | 50 | 0 to 256, and less than the chunk size |
-| | Top-K Results | 5 | 1 to 20; passages Ask Your Files keeps for an answer |
+| Knowledge Vault | Passage Length (tokens) | 512 | 128 to 2048. A new value applies to documents indexed after it; re-index the others |
+| | Passage Overlap | 50 | 0 to 256, and less than the passage length |
+| | Passages per Answer | 5 | 1 to 20; passages Ask Your Files keeps for an answer |
 | | Auto-index watch folders | On | |
 | | Watch Folders | None | **Add Folder** and **Include subfolders**; adding or removing a folder takes effect at once |
-| Research Mode | Enable Research Mode | Off ("No web search") | On reads "Chat can add web results" |
-| | Search Provider | Brave | Brave, Serper or SearXng |
+| Research Mode | Web search in chat | Off | Lets the **Research** button in AI Chat search the web |
+| | Search Provider | Brave | Brave, Serper or SearXNG |
 | | API Key or Instance URL | - | A Brave or Serper API key, or the SearXNG URL |
 | | Max Search Results | 10 | 1 to 20 |
 | | Cache Duration (minutes) | 60 | 5 to 1440 |
+| | Screen awareness in Quick Chat | Off | Quick Chat adds the text of the window in front to its question |
 | Storage | Data Location | `%LOCALAPPDATA%\AgentX` | Read-only |
 | Database Encryption | Encrypted / Not encrypted | Not encrypted | Turning it on encrypts the database at once. It cannot be turned off |
-| Connections | Enable Local API | On ("Enabled (authenticated)") | Takes effect when you save |
+| Connections | Local API | On | Takes effect when you save |
 | | API Token | Generated on first start | Masked; **Show**, **Copy** and **Regenerate** (which revokes the old token at once) |
 
-The version appears at the bottom of the page ("Agent-X v2.2.0") and in the status strip.
+The version appears at the bottom of the page ("Agent-X v2.3.0") and in the instrument strip.
 
 ### settings.json
 
@@ -302,10 +304,10 @@ The version appears at the bottom of the page ("Agent-X v2.2.0") and in the stat
 | `localModelFileName` | `"llama-3.2-3b-instruct-q4_k_m.gguf"` | File only: the GGUF file in `Models` |
 | `localContextSize` | `8192` | File only: the built-in model's context size |
 | `localGpuLayers` | `0` | `0` Automatic, a positive number of layers, or a negative number for CPU only (Automatic GPU layers and GPU Layers) |
-| `ollamaEndpoint`, `defaultModel`, `embeddingModel` | `"http://localhost:11434"`, `"llama3.2"`, `"all-minilm"` | Ollama (Local) |
+| `ollamaEndpoint`, `defaultModel`, `embeddingModel` | `"http://localhost:11434"`, `"llama3.2"`, `"all-minilm"` | Ollama |
 | `openAiApiKey`, `openAiEndpoint`, `openAiDefaultModel` | none, `"https://api.openai.com/v1/"`, `"gpt-4o-mini"` | OpenAI |
 | `anthropicApiKey`, `anthropicEndpoint`, `anthropicDefaultModel` | none, `"https://api.anthropic.com/v1/"`, `"claude-sonnet-5"` | Anthropic Claude |
-| `temperature`, `maxTokens`, `contextWindow` | `0.7`, `4096`, `8192` | Inference |
+| `temperature`, `maxTokens`, `contextWindow` | `0.7`, `4096`, `8192` | Answers |
 | `chunkSize`, `chunkOverlap`, `topKResults` | `512`, `50`, `5` | Knowledge Vault |
 | `autoIndexWatchFolders` | `true` | Auto-index watch folders (the folders themselves are kept in the database) |
 | `enableModelRouting`, `activeRoutingProfileId` | `false`, `"balanced"` | Multi-Model Routing |
@@ -313,7 +315,7 @@ The version appears at the bottom of the page ("Agent-X v2.2.0") and in the stat
 | `enableScreenAwareness` | `false` | Screen awareness in Quick Chat: lets Quick Chat add OCR text from the window in front |
 | `localApiEnabled`, `localApiToken` | `true`, generated | Connections |
 | `enableHnswIndex`, `hnswM`, `hnswEfConstruction`, `hnswEfSearch`, `hnswFallbackThreshold` | `true`, `16`, `200`, `50`, `10000` | File only: the vector index |
-| `oAuth` | Empty Google and Microsoft client IDs and secrets; redirect URIs `http://localhost:8400/oauth/callback` (Google) and `http://localhost:8401/oauth/callback` (Microsoft); Microsoft `tenantId` `"common"`; `tokenRefreshBufferMinutes` `5`; `authTimeoutSeconds` `300` | OAuth App Credentials on the Calendar and Email pages (client IDs and secret); the rest file only |
+| `oAuth` | Empty Google and Microsoft client IDs and secrets; redirect URIs `http://localhost:8400/oauth/callback` (Google) and `http://localhost:8401/oauth/callback` (Microsoft); Microsoft `tenantId` `"common"`; `tokenRefreshBufferMinutes` `5`; `authTimeoutSeconds` `300` | Credentials beside the account on the Calendar and Email pages (client IDs and secret); the rest file only |
 | `calendarConnector` | `enableCalendarSync` `false`, `syncIntervalMinutes` `15`, `daysPastToSync` `90`, `daysFutureToSync` `30`, `conflictResolution` `"RemoteWins"`, `includeAttendeeDetails` `true`, `includeDescriptions` `true` | Calendar page (`conflictResolution` is saved but not used) |
 | `emailConnector` | `enableEmailSync` `false`, `syncIntervalMinutes` `10`, `messagesPerSync` `50`, `daysBackToSync` `30`, `includeAttachmentMetadata` `false`, `enableAiCategorization` `true`, `includeBodyContent` `true` | Email page (`enableAiCategorization` and `includeBodyContent` are not used) |
 | `backupSchedule` | `enabled` `false`, `intervalHours` `168`, `maxBackupsToKeep` `5`, `destinationPath` `""` (the data folder), `encryptionPassword` none | Backup & Restore > Scheduled Backups |
@@ -323,7 +325,7 @@ The version appears at the bottom of the page ("Agent-X v2.2.0") and in the stat
 
 Both files ship next to `AgentX.App.exe`.
 
-- `appsettings.json` has a `Rag` section, read when Agent-X starts (a change needs a restart), that tunes retrieval, for example `DefaultSearchMode` (`Hybrid`), `RetrievalMultiplier` (`3`), `RetrievalCap` (`500`), `EnableLlmReranking` (`true`), `EnableHyde` (`true`), `HydeMinQueryLength` (`80`), `EnablePiiRedaction` (`true`) and `PiiRedactionMask` (`***`). A few keys in the file are not read by this version: `AssociativeLinkThreshold`, `MaxMemoriesPerQuery`, `VectorStoreFallbackThreshold`, `ResearchMaxWebResults` and `EnableResearchMode` (the vector index threshold and Research Mode come from `settings.json`).
+- `appsettings.json` has a `Rag` section, read when Agent-X starts (a change needs a restart), that tunes retrieval, for example `DefaultSearchMode` (`Hybrid`), `RetrievalMultiplier` (`3`), `RetrievalCap` (`500`), `EnableLlmReranking` (`true`), `EnableHyde` (`true`), `HydeMinQueryLength` (`80`), `EnablePiiRedaction` (`true`) and `PiiRedactionMask` (`***`). Passage overlap, the embedding model and Research Mode are not set here: they come from `settings.json`, as does everything about the vector index.
 - `RagPrompts.json` holds the prompt templates of the retrieval pipeline; changes to it apply without a restart.
 
 ### Environment Variables
@@ -338,7 +340,7 @@ Logs are written to `%LOCALAPPDATA%\AgentX\Logs\agentx-YYYYMMDD.log`, one file p
 2026-09-27 14:32:01.123 [INF] Generated a new local REST API token
 ```
 
-The logs help with indexing failures, provider connection problems and database errors. The Operations page shows the state of indexing, sync, workflows and connectors without opening them.
+A search, a question, a title or a branch name appears in a line as its length, for example `[42 characters]`. The logs help with indexing failures, provider connection problems and database errors. The Operations page shows the state of indexing, sync, workflows and connectors without opening them.
 
 ---
 
@@ -354,14 +356,14 @@ AgentX.sln
   tools/LocaleAudit        Translation key parity checker (with tests/LocaleAudit.Tests)
 ```
 
-Outside the solution: `src/AgentX.Mobile` (the MAUI Android companion), `browser-extension/` (the AgentX Web Clipper) and `plugins/sample-plugin/`.
+Outside the solution: `src/AgentX.Mobile` (the MAUI Android companion), `browser-extension/` (the Agent-X Web Clipper) and `plugins/sample-plugin/`.
 
 ### AgentX.App
 
 - **Composition root.** `App.xaml.cs` builds the host with `Microsoft.Extensions.Hosting`, registers the services, loads `appsettings.json` and `RagPrompts.json`, and configures Serilog.
-- **Shell.** `MainWindow` hosts the `NavigationView` rail and the page `Frame`, the Command Palette, Jump To (`MainWindow.JumpTo.cs`), keyboard shortcut routing (`ShortcutCatalog`, `ShortcutInputRouter`), the status strip, the notification-area icon and the onboarding flow (`MainWindow.StatusTrayOnboarding.cs`), and the window backdrop (Mica Alt, then Desktop Acrylic, then a solid background, in `ChromeService`).
-- **Views and view models.** Pages in `Views/`, view models in `ViewModels/` built with `CommunityToolkit.Mvvm` (`ObservableObject`, `[ObservableProperty]`, `[RelayCommand]`). Pages keep their instance in the `Frame` cache (`NavigationCacheMode="Enabled"`), except the Knowledge Graph and Onboarding, which are rebuilt on each visit. Some pages create their view model with `PageViewModelFactory.Create<T>()`, which uses `ActivatorUtilities` so the root container does not hold a disposable view model after its page is gone; the others, and code outside constructors, resolve services with `App.GetService<T>()`.
-- **Resources.** UI text comes from `Strings/<locale>/Resources.resw` through `x:Uid`; styles and theme dictionaries follow the Command Console design system in [DESIGN.md](../DESIGN.md).
+- **Shell.** `MainWindow` hosts the `NavigationView` rail and the page `Frame`, the Command Palette, Jump To (`MainWindow.JumpTo.cs`), keyboard shortcut routing (`ShortcutCatalog`, `ShortcutInputRouter`), the folding of the rail (`MainWindow.Rail.cs`), the instrument strip, the notification-area icon and the onboarding flow (`MainWindow.StatusTrayOnboarding.cs`), and the window backdrop (Mica Alt, then Desktop Acrylic, then a solid background, in `ChromeService`).
+- **Views and view models.** Pages in `Views/`, view models in `ViewModels/` built with `CommunityToolkit.Mvvm` (`ObservableObject`, `[ObservableProperty]`, `[RelayCommand]`). Pages keep their instance in the `Frame` cache (`NavigationCacheMode="Enabled"`), except the Knowledge Graph and Onboarding, which are rebuilt on each visit. Pages create their view model with `PageViewModelFactory.Create<T>()`, which uses `ActivatorUtilities` so the root container does not hold a view model after its page is gone; code outside constructors resolves services with `App.GetService<T>()`.
+- **Resources.** UI text comes from `Strings/<locale>/Resources.resw` through `x:Uid`; styles and theme dictionaries follow the Solid State design system in [DESIGN.md](../DESIGN.md).
 
 ### AgentX.Core
 
@@ -373,7 +375,7 @@ Outside the solution: `src/AgentX.Mobile` (the MAUI Android companion), `browser
 | `Documents/` | `DocumentService`, file processors, chunking |
 | `Search/` | Semantic, keyword and hybrid search, and the stages of the retrieval pipeline |
 | `Services/` | Analytics, Annotations, Api, Audio, Backup, Chat, Collections, Export, FeatureFlags, Feedback, Inbox, Indexing, Intelligence, Localization, OAuth, Plugins, Privacy, Screen, Search (web search), Security, Settings, Shortcuts, Sync, Tagging, TemporalIdentity, Web, Workflows, Workspace |
-| Other | `Constants/`, `DTOs/`, `Exceptions/`, `Helpers/`, `Math/`, `Observability/`, `Validation/` |
+| Other | `Constants/`, `Exceptions/`, `Helpers/`, `Math/`, `Observability/`, `Validation/` |
 
 ### Startup Sequence
 
@@ -385,41 +387,41 @@ Outside the solution: `src/AgentX.Mobile` (the MAUI Android companion), `browser
 6. The AI service creates the active provider and checks its connection (this loads the built-in model when it is the active provider), then feature flags, the theme, enabled plugins, scheduled backups, the indexing pipeline and the watch folders start.
 7. If onboarding has not been completed, the shell hides the navigation rail and opens the onboarding wizard.
 
-There is no single-instance check: starting Agent-X a second time opens a second copy.
+One copy runs for each data folder. Starting Agent-X a second time shows the window of the copy that is running, also when it was closed to the notification area.
 
 ---
 
 ## Pages and Navigation
 
-The rail in `MainWindow.xaml` has 29 pages: 28 in five groups and Settings in its footer. The tag is the page's navigation key. Onboarding is not on the rail; it opens from Jump To.
+The rail in `MainWindow.xaml` has 29 pages: 28 in four groups and Settings in its footer. The tag is the page's navigation key. Onboarding is not on the rail; it opens from Jump To.
 
 | Group | Page | Tag | What it shows |
 |---|---|---|---|
-| INTELLIGENCE | Dashboard | `Dashboard` | Counts of documents, collections, storage, AI sessions and tokens; the privacy line; Operations overview cards; recent documents and conversations; file type distribution; top collections; Your Belief Evolution; Recommended Next Steps; a search box that opens Semantic Search with the query |
-| | Operations | `Operations` | One view of conversation summaries (**Refresh Summaries**), sync (**Sync Now**), the ingestion backlog (**Retry Index**, **Generate Previews**), workflow runs and connectors (**Enable Connector**), with Suggested Fixes |
-| | Weekly Digest | `Digest` | **Generate New Digest** builds a report of the last seven days: new documents, conversations, searches, tokens used and the storage change. Reports are kept; there is no schedule |
-| | Analytics | `Analytics` | Usage counters, Workflow Intelligence, Conversation Intelligence (durable summaries and their freshness), the Semantic Recall Probe and Conversation Themes |
-| | Past Self | `PastSelf` | Search Past Self, Get Relevant Insights, Show Belief Evolution and Get Active Topics for a time period (All time, Past week, Past month, Past year or a custom date), and Draft as Me |
+| INTELLIGENCE | Dashboard | `Dashboard` | Documents, storage, conversations and the system; the privacy line; Next Steps; Operations Overview; recent documents and conversations; Document Types; Top Collections; Your Belief Evolution; a search box that opens Semantic Search with the query |
+| | Operations | `Operations` | One view of conversation summaries, workflow runs, the Smart Inbox and recently imported documents, sync, and connectors and plugins. Next Steps offers what needs doing: **Refresh Summaries**, **Run Sync Now**, **Retry Index**, **Generate Previews**, **Enable Connector** |
+| | Weekly Digest | `Digest` | **Generate Digest** builds a report of the last seven days: new documents, conversations, searches, tokens used and the storage change. Reports are kept; there is no schedule |
+| | Analytics | `Analytics` | Totals, Activity over the last 30 days, Workflows, Response time, Models, Document Types, Conversation summaries, Conversation Themes and Find past messages |
+| | Past Self | `PastSelf` | The recorded topics, the view held on the picked one (First recorded, A week ago, A month ago, A year ago or On a date), and Draft as Me |
 | | AI Chat | `Chat` | Conversations with the active provider (see [Conversation and AI](#conversation-and-ai)) |
 | | Ask Your Files | `AskFiles` | Questions answered from indexed documents, with citations and a Sources panel |
-| | Quick Actions | `QuickActions` | Summarize, Key Points, Translate, Duplicates, Organize, Recommended For This Context |
-| | Workflows | `Workflows` | New Workflow, Import Workflow, templates, Run Workflow, Export JSON, and saving a result to the Knowledge Vault |
+| | Quick Actions | `QuickActions` | Summarize, Key Points, Translate, Duplicates, Organize |
+| | Workflows | `Workflows` | New Workflow, Import Workflow, templates, Run, Copy as JSON, Recent Runs, and saving a result to the Knowledge Vault |
 | KNOWLEDGE | Knowledge Vault | `KnowledgeVault` | The document library, its filters and the Document Preview with passages and annotations |
 | | Web Import | `WebImport` | URLs, RSS or Atom feeds, and sitemaps |
+| | Smart Inbox | `Inbox` | Pages clipped with the browser extension, to **Accept**, **Defer** or **Reject** one at a time or with **Accept All Waiting**; **Generate AI Previews** and **Delete Accepted and Rejected**. Calendar and email items are accepted into the vault automatically; a plugin connector can add items for review or as already accepted |
 | | Collections | `Collections` | Create, rename, move, delete and export Collections; add and remove documents |
-| | Semantic Search | `Search` | Semantic, Keyword and Hybrid search with filters, Saved Filters and Search History |
+| | Semantic Search | `Search` | Semantic, Keyword and Hybrid search with filters, Saved Searches and Search History |
 | | Knowledge Graph | `KnowledgeGraph` | The force-directed graph of documents, Collections and tags |
 | | Compare Documents | `Comparison` | AI comparison of two or more documents |
 | | Annotations | `Annotations` | Every annotation, with search, color filter, editing and Export as Markdown |
-| TRIAGE | Smart Inbox | `Inbox` | Pages clipped with the browser extension, to **Accept**, **Defer** or **Reject** one at a time or with **Accept All Pending**; **Generate AI Previews** and **Clean Up Processed**. Calendar and email items are accepted into the vault automatically; a plugin connector can add items for review or as already accepted |
-| SYSTEM | Model Manager | `ModelManager` | The active provider's installed models (Set Active, copy the name, delete without confirmation); **Pull Model** by name (an Ollama library model, or with the built-in provider one of its two catalog files); and the **Speech-to-Text Model** section (Download, Cancel download, Remove) |
-| | Hardware Advisor | `HardwareAdvisor` | Detected GPU, CPU, memory and NPU, a performance tier, advice, and recommended Ollama models to install |
-| | Backup & Restore | `BackupRestore` | Create Backup, Restore from Backup, Backup History and Scheduled Backups |
-| | Workspace Profiles | `WorkspaceProfiles` | Named records (a description, an Ollama model name, Collection IDs and free-form settings), one of them marked as the default. Profiles are not applied: all of them share one vault, one set of conversations and one set of settings |
-| | Plugin Manager | `PluginManager` | Install, enable, disable and uninstall plugins |
-| | Collaborative Sync | `SyncSettings` | Sync Folder, Encryption Key, Auto-Sync, Sync Scope, Sync Now and Sync History |
-| | Calendar | `CalendarSettings` | OAuth App Credentials, Google Calendar and Outlook Calendar accounts, and sync settings |
-| | Email | `EmailSettings` | OAuth App Credentials, Gmail and Outlook accounts, sync settings and Folders to sync |
+| SYSTEM | Model Manager | `ModelManager` | The active provider's installed models (**Set Active**, **Copy** the name, **Delete** after a confirmation); **Download** by name (an Ollama library model, or with the built-in provider one of its two catalog files); and the **Speech-to-Text Model** section (Download, Cancel download, Remove) |
+| | Hardware Advisor | `HardwareAdvisor` | Graphics card, processor, memory and neural processor, how large a model may be, and Ollama models that fit, to download |
+| | Backup & Restore | `BackupRestore` | Create Backup, Scheduled Backups and Restore from Backup, with the backups made so far |
+| | Profiles | `WorkspaceProfiles` | Named records (a description, a model name, collections and notes), one of them marked as the default. Profiles are not applied: all of them share one vault, one set of conversations and one set of settings |
+| | Plugins | `PluginManager` | Install, enable, disable and uninstall plugins |
+| | Collaborative Sync | `SyncSettings` | Sync Folder, Encryption Key, Sync Interval, Sync Scope, Sync automatically, Sync Now and Sync History |
+| | Calendar | `CalendarSettings` | Google Calendar and Outlook Calendar accounts with their credentials, and sync settings |
+| | Email | `EmailSettings` | Gmail and Outlook accounts with their credentials, sync settings and Folders to sync |
 | SUPPORT | User Guide | `UserGuide` | The in-app guide, in all six languages |
 | | Privacy Policy | `PrivacyPolicy` | The privacy policy |
 | | Terms of Service | `TermsOfService` | The terms of service |
@@ -455,7 +457,7 @@ public interface IAiProvider : IDisposable
 | Id | Class | Transport and behavior |
 |---|---|---|
 | `local` | `LocalLlmProvider` | LLamaSharp 0.19.0 inside the app, loading a GGUF file from `Models` with an 8,192-token context. Two catalog models: Llama 3.2 3B Instruct Q4_K_M (the default) and Llama 3.2 1B Instruct Q4_K_M, both from Hugging Face. A downloaded file is checked for its announced size and the GGUF format; no SHA-256 is pinned. Picking a model with Set Active in Model Manager lasts for the session only |
-| `ollama` | `OllamaProvider` | OllamaSharp 4.0.6 over HTTP to the Endpoint. The connection check gives up after 3 seconds, so a missing Ollama server is reported quickly |
+| `ollama` | `OllamaProvider` | OllamaSharp 4.0.6 over HTTP to the Ollama address. The connection check gives up after 3 seconds, so a missing Ollama server is reported quickly |
 | `openai` | `OpenAiProvider` | `HttpClient` to the Chat Completions API, streamed with server-sent events. Reasoning models (o1, o3, o4 and gpt-5 families) get `max_completion_tokens` and no sampling parameters |
 | `anthropic` | `AnthropicProvider` | `HttpClient` to the Messages API, streamed with server-sent events. The model list comes from the Models API, with a fallback list (Claude Opus 5.5, Claude Sonnet 5, Claude Haiku 4.5). Temperature is sent only to older model families, clamped to 0 to 1. No embeddings |
 
@@ -497,16 +499,16 @@ The database uses WAL journal mode, so searches can run while documents are inde
 
 ### Document Processing Pipeline
 
-1. `DocumentService.ImportDocumentAsync` computes the file's SHA-256 hash. A match with a document in the vault stops the import as a duplicate, unless you chose **Import All** in the duplicate warning.
+1. `DocumentService.ImportFileAsync` computes the file's SHA-256 hash. A match with a document in the vault stops the import as a duplicate, unless you chose **Import All** in the duplicate warning.
 2. The processor for the file's extension extracts the text and metadata. A file that cannot be read (encrypted, damaged, no text) is still saved, as Failed, with the reason.
 3. The document is saved as pending. It keeps the path to the original file, which is not copied; pages from Web Import, the browser extension and the connectors are saved under the data folder.
 4. `IndexingService` receives the `DocumentPendingIndexing` event and queues the document. It indexes one document at a time, records each run in `indexing_jobs`, and at startup queues the documents still pending from an earlier session.
-5. Indexing splits the text with `IChunkingService` (Chunk Size, Chunk Overlap), saves the passages, embeds them in batches through `IEmbeddingService`, writes the vectors through `IVectorStore`, and adds the passages to `fts_chunks`.
+5. Indexing splits the text with `IChunkingService` (Passage Length, Passage Overlap), saves the passages, embeds them in batches through `IEmbeddingService`, writes the vectors through `IVectorStore`, and adds the passages to `fts_chunks`.
 6. `IAutoTagService` asks the AI for tags from the first 2,000 characters (the `ai.auto_tagging` feature flag, on by default). A failure here does not affect the index.
 
 | Extensions | Processor | Notes |
 |---|---|---|
-| `.pdf` | `PdfProcessor` | PDFsharp; reads the text layer (no OCR for scanned PDFs) |
+| `.pdf` | `PdfProcessor` | PdfPig; reads the text layer (no OCR for scanned PDFs) |
 | `.docx` | `DocxProcessor` | DocumentFormat.OpenXml |
 | `.txt`, `.csv`, `.log`, `.json`, `.xml`, `.yaml`, `.yml`, `.toml`, `.ini`, `.cfg` | `TextProcessor` | |
 | `.md`, `.markdown`, `.mdx` | `MarkdownProcessor` | Markdig |
@@ -526,14 +528,14 @@ Plugins can add formats that no built-in processor handles. The Import Files pic
 3. **Hybrid search** for every query, and the results are merged.
 4. **PII redaction:** email addresses, phone numbers, social security numbers, credit card numbers, API keys and IP addresses in the passages are masked before any text is sent to the model (again after parent retrieval).
 5. **Reranking:** a heuristic pass (duplicates, diversity, query terms), then a model pass when more than two passages remain.
-6. **Parent retrieval** widens passages with their neighbors, and **compression** trims them to what answers the question.
-7. The model writes the answer from the numbered passages, and the citations are extracted from it.
+6. **Parent retrieval** widens passages with their neighbors, and **compression** trims them to what answers the question when they do not fit the context window.
+7. The model writes the answer from the numbered passages. Each citation is checked against the passages, moved when another passage contains the words and figures of its sentence, and then resolved to the document and page.
 
-The number of passages kept is Top-K Results (Settings, default 5). The prompts are in `RagPrompts.json`.
+The number of passages kept is Passages per Answer (Settings, default 5). The prompts are in `RagPrompts.json`.
 
 ### Conversation Memory
 
-The desktop app uses `SemanticMemoryService`. After each completed reply it extracts memories with a background model call, in categories such as `user_preference`, `project_context` and `technical_preference`, each with a confidence. For every new message it retrieves up to 8 memories whose embedding similarity to the message is 0.65 or more and adds them to the context. `ConversationMemoryService` reads and deletes the stored memories for the Memories card, asks the model for the three suggested follow-up questions after a reply, and extracts memories itself only when no semantic memory service is registered. Long conversations also get durable summaries (`ConversationSummaryService`), which are part of the context and appear in Context Inspection and on the Analytics page.
+The desktop app uses `SemanticMemoryService`. After each completed reply it extracts memories with a background model call, in categories such as `user_preference`, `project_context` and `technical_preference`, each with a confidence. For every new message it retrieves up to 8 memories whose embedding similarity to the message is 0.65 or more and adds them to the context. `ConversationMemoryService` reads and deletes the stored memories for the Context panel, asks the model for the three suggested follow-up questions after a reply, and extracts memories itself only when no semantic memory service is registered. Long conversations also get durable summaries (`ConversationSummaryService`), which are part of the context and appear in the Context panel and on the Analytics page.
 
 ### Knowledge Graph Construction
 
@@ -541,15 +543,15 @@ The desktop app uses `SemanticMemoryService`. After each completed reply it extr
 
 1. Loads the documents with their Collections and tags, all Collections and all tags.
 2. Creates nodes: a document node grows with its passage count (14 + 2 per passage, at most 40), Collection nodes are 32 and tag nodes 16.
-3. Creates edges from documents to their Collections and tags, and between documents that share a Collection or tag, weighted by how many they share.
+3. Creates edges from documents to their Collections and tags, and between documents that share a Collection or tag of at most 50 documents, weighted by how many they share.
 4. Places the nodes at random positions from a fixed seed (42), so the layout is the same each time.
 5. Runs 100 iterations of a force-directed layout: repulsion between all nodes (strength 5000), attraction along edges (strength 0.01, ideal length 100), gravity toward the center (0.01) and damping (0.85).
 
-The page draws the result on a `Canvas` and zooms from 0.25x to 4x; it does not pan.
+The page draws the result on a `Canvas`, scaled to the window, and zooms in from the whole graph up to 4 times; zoomed in, it scrolls.
 
 ### Local REST API
 
-`ApiHostService` listens on `http://localhost:9846/` while **Enable Local API** is on. Every route except `GET /api/extension/health` needs the header `Authorization: Bearer <API Token>`.
+`ApiHostService` listens on `http://localhost:9846/` while **Local API** is on. Every route except `GET /api/extension/health` needs the header `Authorization: Bearer <API Token>`.
 
 | Method and path | Purpose |
 |---|---|
@@ -585,7 +587,7 @@ All data lives under `%LOCALAPPDATA%\AgentX\`:
     Plugins\<plugin id>\            Installed plugins and their data
     WebImports\                     Pages saved by Web Import
     Clips\                          Pages clipped with the browser extension
-    Inbox\External, Inbox\Accepted  Connector items
+    Inbox\External, Inbox\Accepted  Connector items, and the files of accepted items
     Exports\                        Exported conversations, collections and reports
     Temp\                           Audio conversion files
 ```
@@ -619,23 +621,26 @@ Settings > Database Encryption turns on SQLCipher (AES-256) encryption of `agent
 
 ### Backup & Restore
 
-- **Create Backup** writes `agentx-backup-<date>.agentxbak`, a ZIP archive with the database (`database/agentx.db`), a `manifest.json` and, with **Include indexed documents**, the pages saved by Web Import. **Destination Folder** defaults to `%LOCALAPPDATA%\AgentX`; **Encrypt backup (AES-256)** protects the file with a password (AES-256-GCM, PBKDF2 with 600,000 iterations); **Notes (optional)** are stored with it. Settings, API keys, models and plugins are not included.
-- **Restore from Backup** checks the file, stages the restore and rolls back if it fails. Restart Agent-X afterwards.
-- **Scheduled Backups** (**Back up automatically**, **Interval (hours)** 1 to 720, default 168; **Scheduled backups to keep**, default 5, 0 keeps all; **Destination Folder**; **Encrypt scheduled backups (AES-256)**; **Save Schedule**) run while Agent-X is running. Manual backups are never deleted by the schedule.
+- **Create Backup** writes `agentx-backup-<date>.agentxbak`, a ZIP archive with the database (`database/agentx.db`), a `manifest.json` and, with **Include pages saved by Web Import**, the pages saved by Web Import. **Destination Folder** defaults to `%LOCALAPPDATA%\AgentX`; **Encrypt backup (AES-256)** protects the file with a password (AES-256-GCM, PBKDF2 with 600,000 iterations); **Notes (optional)** are stored with it. Settings, API keys, models and plugins are not included.
+- **Restore from Backup** checks the file, stages the restore and rolls back if it fails. Restart Agent-X afterwards with the key that appears.
+- **Scheduled Backups** (**Back up automatically**, **Interval (hours)** 1 to 720, default 168; **Scheduled backups to keep**, default 5, 0 keeps all; **Destination Folder**; **Encrypt scheduled backups (AES-256)**; **Save Schedule**) run while Agent-X is running. Manual backups are never deleted by the schedule. A scheduled backup that fails turns the Backup lamp red and is tried again within the hour.
 
 ### Collaborative Sync
 
-The Collaborative Sync page exchanges encrypted `.axs` packages (AES-256-GCM, key derived with PBKDF2-SHA256, 100,000 iterations) through a shared **Sync Folder**, with the same **Encryption Key** on every installation. **Auto-Sync** repeats every **Sync Interval** (30 minutes by default); **Sync Scope** takes everything or only the **Collections to Sync**.
+The Collaborative Sync page exchanges encrypted `.axs` packages (AES-256-GCM, key derived with PBKDF2-SHA256, 100,000 iterations) through a shared **Sync Folder**, with the same **Encryption Key** on every installation. **Sync automatically** repeats every **Sync Interval** (30 minutes by default); **Sync Scope** takes everything or only the **Collections to Sync**, their documents and the annotations on those.
 
-A package carries document records, Collections, tags, conversations, annotations and system prompts. It does not carry document files, passages or embeddings, chat messages or settings. A document arrives pending when its file exists at the same path on the receiving computer. The sync configuration, including the key, is stored in the database (`user_settings`).
+Every installation reads every package once and remembers which it has read; packages are not renamed. When the same record changed in two places, the later change wins. Changing the folder, the key or the scope writes everything again. All installations need the same version of Agent-X: 2.2 renamed the packages it read, which hid them from the others.
+
+A package carries document records, Collections, tags, conversations, annotations and system prompts. It does not carry document files, passages or embeddings, chat messages, settings, deletions, or which Collections a document is in. A document arrives pending when its file exists at the same path on the receiving computer. The sync configuration, including the key, is stored in the database (`user_settings`).
 
 ### Calendar and Email Connectors
 
 The Calendar page connects Google Calendar or Outlook Calendar, and the Email page connects Gmail or Outlook mail. Both read only.
 
-1. Agent-X ships no OAuth client credentials. Under **OAuth App Credentials** on either page, enter your own: for Google a **Client ID** and **Client secret** of an OAuth client of type Desktop app; for Microsoft the **Application (client) ID** of an app registration (the **Redirect URI** is shown to copy into it). **Save Credentials** applies them at once. Disconnect an account before changing its client ID.
-2. **Connect** opens the provider's sign-in in the browser; the consent must be completed within 300 seconds. Tokens are stored encrypted with DPAPI in `oauth_credentials`. An account whose token cannot be refreshed shows "Reconnect required".
-3. Sync settings: on the Calendar page **Calendar sync**, **Sync interval (minutes)** (15), **Sync range: past days** (90), **Sync range: future days** (30), **Include attendee details** and **Include event descriptions**; on the Email page **Email sync**, **Sync interval (minutes)** (10), **Max messages per sync** (50), **Sync days back** (30), **Include attachment names in search index** and **Folders to sync** (the inbox by default; with no folder selected nothing is synced). **Save Settings** and **Sync Now** are on both pages.
+1. Agent-X ships no OAuth client credentials. On either page, open **Credentials** beside the account and enter your own: for Google a **Client ID** and **Client secret** of an OAuth client of type Desktop app; for Microsoft the **Application (client) ID** of an app registration (the **Redirect URI** is shown to copy into it). **Save Credentials** applies them at once. Disconnect an account before changing its client ID.
+2. **Connect** opens the provider's sign-in in the browser; the consent must be completed within 300 seconds, and **Cancel** stops waiting for it. The two pages share one sign-in per provider. Tokens are stored encrypted with DPAPI in `oauth_credentials`. An account whose token cannot be refreshed shows "Reconnect required".
+3. Sync settings: on both pages **Sync on a schedule** and **Interval (minutes)** (15 for the calendar, 10 for email); on the Calendar page **Days back** (90), **Days ahead** (30), **Include attendee details** and **Include event descriptions**; on the Email page **Messages per sync, at most** (50), **Days back** (30), **Include attachment names in search index** and **Folders to sync** (the inbox by default; with no folder selected nothing is synced). **Save Settings** and **Sync Now** are on both pages.
+4. The first calendar sync of a day, and the first after **Days back** or **Days ahead** changed, reads the whole range; the others read only what changed.
 
 Synced events and messages are accepted into the vault automatically as documents. Only Google and Microsoft are supported; there is no IMAP, CalDAV or Exchange Web Services.
 
@@ -645,15 +650,15 @@ Synced events and messages are accepted into the vault automatically as document
 
 ### Browser Extension
 
-`browser-extension/` holds the AgentX Web Clipper, a Manifest V3 extension written in TypeScript. Paste the API Token from Settings > Connections into its popup to pair it ("Paired with AgentX."); it then sends pages to `POST /api/inbox/clip`, and they wait in the Smart Inbox. The popup reads "Not paired" without a token and "Offline" when Agent-X or its local API is not running.
+`browser-extension/` holds the Agent-X Web Clipper, a Manifest V3 extension written in TypeScript. Paste the API Token from Settings > Connections into its popup and choose **Pair**; it then sends pages to `POST /api/inbox/clip`, and they wait in the Smart Inbox. **All Tabs** asks the browser for access to all sites, reads the tabs of the window and gives the access back. The popup reads "Connected" when paired, "Not paired" without an accepted token and "Not running" when Agent-X or its local API is off.
 
 ### Android Companion
 
-`src/AgentX.Mobile` is a .NET MAUI app for Android with Documents, Conversations, Search and Settings pages. It only reads. Because the local API answers on the PC's loopback address only, the phone reaches it through the Android emulator (`http://10.0.2.2:9846`) or over USB with `adb reverse tcp:9846 tcp:9846`; there is no connection over the local network. See [MOBILE-TRANSPORT.md](MOBILE-TRANSPORT.md).
+`src/AgentX.Mobile` is a .NET MAUI app for Android with Documents, Search, Chats and Settings pages. It only reads. Paste the API Token from Settings > Connections into its Settings page and tap **Connect**. Because the local API answers on the PC's loopback address only, the phone reaches it through the Android emulator (`http://10.0.2.2:9846`) or over USB with `adb reverse tcp:9846 tcp:9846`; there is no connection over the local network. See [MOBILE-TRANSPORT.md](MOBILE-TRANSPORT.md).
 
 ### Plugins
 
-A plugin is a `.agentx-plugin` package (a ZIP archive with `manifest.json` at its root), installed on the Plugin Manager page into `%LOCALAPPDATA%\AgentX\Plugins\<plugin id>`. A new plugin is disabled until you enable it. Plugins load into a collectible `AssemblyLoadContext`, and initializing or activating one may take at most 30 seconds. They are not sandboxed: a plugin runs with the same rights as Agent-X. The host uses two plugin types today, document processors (formats no built-in processor reads) and data connectors (items for the Smart Inbox); the other declared types (AI provider, quick action, workflow step, theme, custom) load but nothing calls them. Uninstalling asks first and deletes the plugin's folder with its data. See [PLUGIN-DEVELOPMENT-GUIDE.md](PLUGIN-DEVELOPMENT-GUIDE.md) and `plugins/sample-plugin/`.
+A plugin is a `.agentx-plugin` package (a ZIP archive with `manifest.json` at its root), installed on the Plugins page into `%LOCALAPPDATA%\AgentX\Plugins\<plugin id>`. A new plugin is disabled until you enable it. Plugins load into a collectible `AssemblyLoadContext`, and initializing or activating one may take at most 30 seconds. They are not sandboxed: a plugin runs with the same rights as Agent-X. The host uses two plugin types today, document processors (formats no built-in processor reads) and data connectors (items for the Smart Inbox); the other declared types (AI provider, quick action, workflow step, theme, custom) load but nothing calls them. Uninstalling asks first and deletes the plugin's folder with its data. See [PLUGIN-DEVELOPMENT-GUIDE.md](PLUGIN-DEVELOPMENT-GUIDE.md) and `plugins/sample-plugin/`.
 
 ---
 
@@ -689,36 +694,38 @@ Agent-X is free and open-source under the MIT License ([LICENSE](../LICENSE)). T
 ```
 Agent-X/
     AgentX.sln                  Desktop app, core library, tests, LocaleAudit
-    Directory.Build.props       Version 2.2.0, C# 12, shared build settings
+    Directory.Build.props       Version, C# 12, shared build settings
     global.json                 .NET SDK 8.0.421, rollForward latestFeature
     src/
         AgentX.App/             WinUI 3 desktop app
             App.xaml.cs         Host, service registration, startup, logging
-            MainWindow.*        Shell: navigation, Jump To, status strip, tray, onboarding
-            Assets/             Icon and bundled fonts
-            Controls/           Command Palette, faceplate, lamp tiles, chat messages,
-                                notifications, OAuth App Credentials panel
+            MainWindow.*        Shell: navigation, Command Palette, Jump To, instrument strip,
+                                tray, onboarding
+            Assets/             Icon and the images of the hardware look
+            Controls/           Plates, displays, lamps, readouts, chat messages, notifications,
+                                connector accounts
             Converters/, Helpers/, Models/, Selectors/
-            Services/           Shortcuts, localization, theme, tray, status strip, Operations
+            Services/           Shortcuts, localization, theme, tray, instrument strip, Operations
             Strings/<locale>/   Resources.resw for en-US, de, es, fr, ja, zh-CN
-            Styles/, Themes/    Resource dictionaries (Command Console design system)
+            Styles/, Themes/    Resource dictionaries (Solid State design system)
             ViewModels/         Page and dialog view models
             Views/              Pages, dialogs, Quick Chat window
             appsettings.json    Rag section
             RagPrompts.json     Retrieval prompts
         AgentX.Core/            Services, AI, search, data (no WinUI)
-            AI/, Configuration/, Constants/, Data/, Documents/, DTOs/, Exceptions/,
+            AI/, Configuration/, Constants/, Data/, Documents/, Exceptions/,
             Helpers/, Math/, Observability/, Search/, Services/, Validation/
         AgentX.Mobile/          MAUI Android companion (not in AgentX.sln)
     tests/
         AgentX.Tests/           xUnit tests
         LocaleAudit.Tests/      Tests for the locale audit tool
     tools/LocaleAudit/          Translation key parity checker (CI gate)
-    browser-extension/          AgentX Web Clipper (Manifest V3, TypeScript)
+    browser-extension/          Agent-X Web Clipper (Manifest V3, TypeScript)
     plugins/sample-plugin/      Sample document processor plugin
     installer/AgentX-Setup.iss  Inno Setup 6 script (SLIM and OFFLINE profiles)
-    scripts/                    build-installers.ps1, download-model.ps1, check-coverage.ps1,
-                                uia-nav-smoke.ps1 and localization helpers
+    scripts/                    build-installers.ps1, publish-offline-installer.ps1,
+                                download-model.ps1, check-coverage.ps1, uia-nav-smoke.ps1
+                                and localization helpers
     models/                     The GGUF file the OFFLINE installer bundles (empty in git)
     docs/                       Documentation
 ```
@@ -738,11 +745,11 @@ Agent-X/
 | SQLite with encryption | SQLitePCLRaw.bundle_e_sqlcipher | 2.1.7 |
 | Vector index | HnswLite | 1.0.6 |
 | AI abstractions | Microsoft.Extensions.AI.Abstractions | 9.0.0-preview.9.24525.1 |
-| Built-in model runtime | LLamaSharp, LLamaSharp.Backend.Cpu, LLamaSharp.Backend.Cuda12 | 0.19.0 |
+| Built-in model runtime | LLamaSharp, LLamaSharp.Backend.Cpu, LLamaSharp.Backend.Cuda12.Windows | 0.19.0 |
 | Ollama client | OllamaSharp | 4.0.6 |
 | Speech-to-text | Whisper.Net, Whisper.Net.Runtime | 1.5.0 |
 | Audio | NAudio | 2.2.1 |
-| PDF reading | PDFsharp | 6.1.1 |
+| PDF reading | PdfPig | 0.1.16 |
 | PDF export | QuestPDF | 2024.12.2 |
 | Word and PowerPoint | DocumentFormat.OpenXml | 3.2.0 |
 | Markdown | Markdig | 0.37.0 |
@@ -751,6 +758,7 @@ Agent-X/
 | Logging | Serilog, Serilog.Sinks.File | 4.0.2, 6.0.0 |
 | System information | System.Management | 8.0.0 |
 | Notification-area icon | H.NotifyIcon.WinUI | 2.1.3 |
+| One copy per data folder | System.Threading.AccessControl | 8.0.0 |
 | Tests | xunit, Moq, FluentAssertions | 2.9.2, 4.20.72, 6.12.2 |
 | Installer | Inno Setup | 6 |
 | Language | C# 12 | .NET 8 |
@@ -770,7 +778,7 @@ Agent-X/
 | [API-REFERENCE.md](API-REFERENCE.md), [MOBILE-TRANSPORT.md](MOBILE-TRANSPORT.md) | Local REST API and the Android connection |
 | [PLUGIN-DEVELOPMENT-GUIDE.md](PLUGIN-DEVELOPMENT-GUIDE.md) | Writing plugins |
 | [CI.md](CI.md), [RELEASE-SIGNING.md](RELEASE-SIGNING.md) | CI workflows and signing releases |
-| [DESIGN.md](../DESIGN.md) | The Command Console design system |
+| [DESIGN.md](../DESIGN.md) | The Solid State design system |
 
 ---
 

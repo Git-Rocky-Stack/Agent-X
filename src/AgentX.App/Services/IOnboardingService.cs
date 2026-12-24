@@ -8,6 +8,9 @@ namespace AgentX.App.Services;
 /// </summary>
 public interface IOnboardingService
 {
+    /// <summary>Raised when the user finishes the wizard; the shell then opens the Dashboard.</summary>
+    event Action? OnboardingCompleted;
+
     /// <summary>
     /// True from <see cref="BeginOnboarding"/> until the wizard is finished or left.
     /// While it is true the wizard owns the shell and rail selections are suppressed.
@@ -40,8 +43,8 @@ public interface IOnboardingService
     Task SkipOnboardingAsync();
 
     /// <summary>
-    /// Marks onboarding as complete in persistent settings and restores the nav pane.
-    /// Called by the OnboardingViewModel when the user finishes the wizard.
+    /// Marks onboarding as complete in persistent settings, restores the nav pane and raises
+    /// <see cref="OnboardingCompleted"/>. Called when the user finishes the wizard.
     /// </summary>
     Task CompleteOnboardingAsync();
 }

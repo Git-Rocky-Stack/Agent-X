@@ -54,6 +54,21 @@ public sealed class VaultAnnotationPathTests : IDisposable
     }
 
     [Fact]
+    public async Task SearchAnnotationsAsync_LooksForThePercentSignAndTheUnderscoreAsTyped()
+    {
+        using var db = _factory.CreateContext();
+        var (documentId, chunkIds) = await SeedDocumentAsync(db, "Margin rose 5% in file_name, not 50 filename.");
+        var sut = new AnnotationService(db, _logger);
+        await sut.CreateAnnotationAsync(documentId, chunkIds[0], 0, 1, "rose 5% in", "yellow", null);
+        await sut.CreateAnnotationAsync(documentId, chunkIds[0], 2, 3, "not 50 in", "yellow", "a file_name");
+        await sut.CreateAnnotationAsync(documentId, chunkIds[0], 4, 5, "filename", "yellow", null);
+
+        (await sut.SearchAnnotationsAsync("5% IN")).Select(a => a.HighlightedText).Should().Equal("rose 5% in");
+        (await sut.SearchAnnotationsAsync("file_name")).Select(a => a.HighlightedText).Should().Equal("not 50 in");
+        (await sut.SearchAnnotationsAsync("%%")).Should().BeEmpty();
+    }
+
+    [Fact]
     public async Task CreateAnnotationAsync_StoresABlankNoteAsNoNote()
     {
         // A whitespace note was stored as an empty string, which UpdateAnnotationAsync already
@@ -74,7 +89,7 @@ public sealed class VaultAnnotationPathTests : IDisposable
         using var db = _factory.CreateContext();
         var (documentId, chunkIds) = await SeedDocumentAsync(db, "Latency budgets matter.", "Budgets beat heroics.");
         var service = new AnnotationService(db, _logger, new TemporalIdentityService(db));
-        var preview = new DocumentNotesViewModel(service);
+        var preview = new DocumentNotesViewModel(service, ReswLocalization.For());
 
         await preview.ShowDocumentAsync(documentId);
         await preview.NextPassageCommand.ExecuteAsync(null);
@@ -92,7 +107,7 @@ public sealed class VaultAnnotationPathTests : IDisposable
         stored.Color.Should().Be("yellow");
         preview.Annotations.Should().ContainSingle().Which.Id.Should().Be(stored.Id);
 
-        var annotationsPage = new AnnotationsViewModel(service, EnglishResources.Create());
+        var annotationsPage = new AnnotationsViewModel(service, ReswLocalization.For());
         await annotationsPage.InitializeAsync();
 
         annotationsPage.TotalCount.Should().Be(1);

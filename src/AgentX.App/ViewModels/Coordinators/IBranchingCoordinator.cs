@@ -11,12 +11,6 @@ namespace AgentX.App.ViewModels.Coordinators;
 public interface IBranchingCoordinator
 {
     /// <summary>
-    /// Raised when the branch tree has changed (branch created, deleted, or merged).
-    /// The event argument is the conversation ID whose tree changed.
-    /// </summary>
-    event EventHandler<long>? BranchTreeChanged;
-
-    /// <summary>
     /// Raised when a notification should be shown to the user.
     /// </summary>
     event EventHandler<NotificationRequestEventArgs>? NotificationRequested;
@@ -27,8 +21,8 @@ public interface IBranchingCoordinator
     /// <param name="conversationId">The source conversation to branch from.</param>
     /// <param name="messageId">The message ID at which to fork.</param>
     /// <param name="label">Optional label for the branch.</param>
-    /// <returns>A <see cref="BranchResult"/> describing the newly created branch, or null on failure.</returns>
-    Task<BranchResult?> BranchFromMessageAsync(long conversationId, long messageId, string? label);
+    /// <returns>The id of the conversation that is the new branch, or null on failure.</returns>
+    Task<long?> BranchFromMessageAsync(long conversationId, long messageId, string? label);
 
     /// <summary>
     /// Loads the full branch tree for a conversation.
@@ -38,35 +32,14 @@ public interface IBranchingCoordinator
     Task<ConversationBranchTree?> LoadBranchTreeAsync(long conversationId);
 
     /// <summary>
-    /// Merges messages from a source branch into a target conversation.
+    /// Adds what a branch says beyond the conversation it was made from to the end of that one.
     /// </summary>
-    /// <param name="request">The merge request details.</param>
-    Task MergeToMainAsync(MergeBranchRequest request);
+    /// <returns>False when nothing was added, because there was nothing to add or it failed; the user has been told.</returns>
+    Task<bool> MergeToMainAsync(long branchConversationId, long mainConversationId);
 
     /// <summary>
-    /// Deletes a branch conversation.
+    /// Deletes a branch with its messages and every branch made from it.
     /// </summary>
-    /// <param name="branchConversationId">The branch conversation to delete.</param>
-    Task DeleteBranchAsync(long branchConversationId);
+    /// <returns>False when it could not be deleted; the user has been told.</returns>
+    Task<bool> DeleteBranchAsync(long branchConversationId);
 }
-
-/// <summary>
-/// Result of a branch-from-message operation.
-/// </summary>
-public sealed class BranchResult
-{
-    /// <summary>The newly created branch conversation ID.</summary>
-    public long BranchConversationId { get; init; }
-
-    /// <summary>The title/label of the new branch.</summary>
-    public string Title { get; init; } = string.Empty;
-}
-
-/// <summary>
-/// Parameter object for the merge-branch command, since [RelayCommand]
-/// only supports a single parameter.
-/// </summary>
-public record MergeBranchRequest(
-    long SourceConversationId,
-    long TargetConversationId,
-    IReadOnlyList<long>? MessageIds = null);

@@ -14,56 +14,39 @@ public partial class AnnotationsViewModel : ObservableObject
     private readonly ILocalizationService _localization;
 
     // -- Page State -------------------------------------------
-    [ObservableProperty] private bool _isLoading;
-    [ObservableProperty] private string _statusMessage = string.Empty;
+    /// <summary>What became of the last export, or what could not be read or deleted.</summary>
+    [ObservableProperty] private Outcome? _outcome;
     [ObservableProperty] private string _searchQuery = string.Empty;
 
     // -- Filters ----------------------------------------------
     [ObservableProperty] private string _selectedColorFilter = "All";
 
     /// <summary>
-    /// The FILTER BY COLOR list: the "All" sentinel and the five colors, each with the value
-    /// the filter uses and the name shown for it in the user's language.
+    /// The colors the list can be filtered by, after the "All" sentinel, each with the number of
+    /// annotations that have it.
     /// </summary>
-    public IReadOnlyList<AnnotationColorOption> ColorOptions { get; }
+    public IReadOnlyList<FilterChoice> ColorOptions { get; }
 
     /// <summary>
-    /// Colors an annotation can actually be. This is <see cref="ColorOptions"/> without
+    /// The colors an annotation can have. This is <see cref="ColorOptions"/> without
     /// the "All" filter sentinel, which is a query term rather than a color and must
     /// never be offered when editing.
     /// </summary>
-    public IReadOnlyList<AnnotationColorOption> EditColorOptions { get; }
+    public IReadOnlyList<FilterChoice> EditColorOptions { get; }
 
     // -- Annotation List --------------------------------------
     public ObservableCollection<AnnotationDisplayItem> Annotations { get; } = new();
-    [ObservableProperty] private AnnotationDisplayItem? _selectedAnnotation;
     [ObservableProperty] private bool _hasAnnotations;
-    [ObservableProperty] private int _totalCount;
 
-    // -- Stats ------------------------------------------------
-    public ObservableCollection<ColorStatItem> ColorStats { get; } = new();
+    /// <summary>True when there is nothing to show because of what was searched or filtered for.</summary>
+    [ObservableProperty] private bool _hasNoMatch;
 
-    // -- Editor State -----------------------------------------
-    [ObservableProperty] private bool _isEditing;
-    [ObservableProperty] private string _editNoteText = string.Empty;
-    [ObservableProperty] private string _editColor = "yellow";
+    /// <summary>True when nothing has been annotated yet.</summary>
+    [ObservableProperty] private bool _isEmpty;
 
-    /// <summary>
-    /// The edit picker's choice: the option for <see cref="EditColor"/>, which stays the stored
-    /// color value. Choosing an option sets <see cref="EditColor"/>; clearing the choice does not.
-    /// </summary>
-    public AnnotationColorOption? EditColorOption
-    {
-        get => EditColorOptions.FirstOrDefault(
-            option => string.Equals(option.Value, EditColor, StringComparison.OrdinalIgnoreCase));
-        set
-        {
-            if (value is not null)
-            {
-                EditColor = value.Value;
-            }
-        }
-    }
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(ExportAnnotationsCommand))]
+    private int _totalCount;
 
     public Func<AnnotationMarkdownExportRequest, Task<AnnotationMarkdownExportResult>>? SaveMarkdownExportAsync { get; set; }
 
@@ -73,36 +56,41 @@ public partial class AnnotationsViewModel : ObservableObject
     /// </summary>
     public Func<ConfirmationRequest, Task<bool>>? ConfirmDestructiveActionAsync { get; set; }
 
+    /// <summary>
+    /// Shows an annotation's note and color for editing and answers with both as they are to be
+    /// stored, or null when the user cancels. The second argument says why the last attempt was
+    /// not saved, null on the first. The page supplies it.
+    /// </summary>
+    public Func<AnnotationEdit, string?, Task<AnnotationEdit?>>? AskForEditAsync { get; set; }
+
     public AnnotationsViewModel(IAnnotationService annotationService, ILocalizationService localization)
     {
         _annotationService = annotationService;
         _localization = localization ?? throw new ArgumentNullException(nameof(localization));
 
         EditColorOptions = new[] { "yellow", "green", "blue", "red", "purple" }
-            .Select(color => new AnnotationColorOption(color, DescribeColor(color)))
+            .Select(color => new FilterChoice(color, DescribeColor(color)))
             .ToList();
         ColorOptions = EditColorOptions
-            .Prepend(new AnnotationColorOption("All", DescribeColor("All")))
+            .Prepend(new FilterChoice("All", DescribeColor("All")))
             .ToList();
+        MarkSelectedColor();
+    }
+
+    partial void OnSelectedColorFilterChanged(string value) => MarkSelectedColor();
+
+    private void MarkSelectedColor()
+    {
+        foreach (var option in ColorOptions)
+        {
+            option.IsSelected = option.Value == SelectedColorFilter;
+        }
     }
 
     public async Task InitializeAsync()
     {
-        IsLoading = true;
-        try
-        {
-            await LoadAnnotationsAsync();
-            await LoadColorStatsAsync();
-        }
-        catch (Exception ex)
-        {
-            Log.Error(ex, "Failed to initialize AnnotationsViewModel");
-            StatusMessage = _localization.GetString("Annot_LoadFailed");
-        }
-        finally
-        {
-            IsLoading = false;
-        }
+        await LoadAnnotationsAsync();
+        await CountByColorAsync();
     }
 
     private async Task LoadAnnotationsAsync()
@@ -113,7 +101,10 @@ public partial class AnnotationsViewModel : ObservableObject
 
             if (!string.IsNullOrWhiteSpace(SearchQuery))
             {
-                annotations = await _annotationService.SearchAnnotationsAsync(SearchQuery);
+                annotations = (await _annotationService.SearchAnnotationsAsync(SearchQuery))
+                    .Where(annotation => SelectedColorFilter == "All" ||
+                        string.Equals(annotation.Color, SelectedColorFilter, StringComparison.OrdinalIgnoreCase))
+                    .ToList();
             }
             else if (SelectedColorFilter != "All")
             {
@@ -121,7 +112,7 @@ public partial class AnnotationsViewModel : ObservableObject
             }
             else
             {
-                annotations = await _annotationService.GetAllAnnotationsAsync(0, 200);
+                annotations = await _annotationService.GetAllAnnotationsAsync(take: int.MaxValue);
             }
 
             Annotations.Clear();
@@ -135,34 +126,41 @@ public partial class AnnotationsViewModel : ObservableObject
                     HighlightedText = a.HighlightedText,
                     NoteText = a.NoteText ?? string.Empty,
                     Color = a.Color,
-                    CreatedAt = a.CreatedAt,
-                    UpdatedAt = a.UpdatedAt
+                    CreatedAt = a.CreatedAt
                 });
             }
 
-            HasAnnotations = Annotations.Count > 0;
             TotalCount = await _annotationService.GetAnnotationCountAsync();
+            Outcome = null;
+            DescribeList();
         }
         catch (Exception ex)
         {
             Log.Error(ex, "Failed to load annotations");
+            Outcome = Outcome.Failed(_localization.GetString("Annot_LoadFailed"));
         }
     }
 
-    private async Task LoadColorStatsAsync()
+    private void DescribeList()
+    {
+        HasAnnotations = Annotations.Count > 0;
+        HasNoMatch = !HasAnnotations && TotalCount > 0;
+        IsEmpty = TotalCount == 0;
+    }
+
+    private async Task CountByColorAsync()
     {
         try
         {
-            var distribution = await _annotationService.GetColorDistributionAsync();
-            ColorStats.Clear();
-            foreach (var kvp in distribution)
+            var counts = await _annotationService.GetColorDistributionAsync();
+            foreach (var option in ColorOptions)
             {
-                ColorStats.Add(new ColorStatItem { Color = kvp.Key, ColorLabel = DescribeColor(kvp.Key), Count = kvp.Value });
+                option.Count = option.Value == "All" ? counts.Values.Sum() : counts.GetValueOrDefault(option.Value);
             }
         }
         catch (Exception ex)
         {
-            Log.Warning(ex, "Failed to load color stats");
+            Log.Warning(ex, "Failed to count the annotations by color");
         }
     }
 
@@ -179,44 +177,39 @@ public partial class AnnotationsViewModel : ObservableObject
         await LoadAnnotationsAsync();
     }
 
-    [RelayCommand]
-    private void EditAnnotation(AnnotationDisplayItem item)
+    /// <summary>
+    /// Has an annotation's note and color edited and stores them. When that fails, what was
+    /// written is offered again with the reason instead of being lost.
+    /// </summary>
+    [RelayCommand(AllowConcurrentExecutions = true)]
+    private async Task EditAnnotationAsync(AnnotationDisplayItem? item)
     {
-        SelectedAnnotation = item;
-        EditNoteText = item.NoteText;
-        EditColor = item.Color;
-        IsEditing = true;
-    }
-
-    [RelayCommand]
-    private async Task SaveAnnotationAsync()
-    {
-        if (SelectedAnnotation is null) return;
-
-        try
+        if (item is null || AskForEditAsync is null)
         {
-            await _annotationService.UpdateAnnotationAsync(
-                SelectedAnnotation.Id,
-                noteText: EditNoteText,
-                color: EditColor);
-
-            SelectedAnnotation.NoteText = EditNoteText;
-            SelectedAnnotation.Color = EditColor;
-            IsEditing = false;
-            StatusMessage = _localization.GetString("Annot_Updated");
-            await LoadColorStatsAsync();
+            return;
         }
-        catch (Exception ex)
+
+        var edit = new AnnotationEdit(item.NoteText, item.Color);
+        string? problem = null;
+        while (await AskForEditAsync(edit, problem) is { } changed)
         {
-            Log.Error(ex, "Failed to update annotation");
-            StatusMessage = _localization.GetString("Annot_UpdateFailed");
-        }
-    }
+            edit = changed;
+            try
+            {
+                await _annotationService.UpdateAnnotationAsync(item.Id, noteText: edit.NoteText, color: edit.Color);
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "Failed to update annotation {Id}", item.Id);
+                problem = _localization.GetString("Annot_UpdateFailed");
+                continue;
+            }
 
-    [RelayCommand]
-    private void CancelEdit()
-    {
-        IsEditing = false;
+            item.NoteText = edit.NoteText;
+            item.Color = edit.Color;
+            await CountByColorAsync();
+            return;
+        }
     }
 
     /// <summary>
@@ -228,11 +221,11 @@ public partial class AnnotationsViewModel : ObservableObject
     {
         var documentName = Annotations.FirstOrDefault(a => a.Id == annotationId)?.DocumentName
             ?? _localization.GetString("Annot_UnknownDocument");
-        var confirmed = await IsConfirmedAsync(new ConfirmationRequest(
+        var confirmed = await new ConfirmationRequest(
             _localization.GetString("Annot_DeleteConfirmTitle"),
             _localization.GetString("Annot_DeleteConfirmMessage", documentName),
             _localization.GetString("Annot_DeleteConfirmButton"),
-            _localization.GetString("Annot_ConfirmCancelButton")));
+            _localization.GetString("Annot_ConfirmCancelButton")).IsConfirmedByAsync(ConfirmDestructiveActionAsync);
         if (!confirmed)
         {
             Log.Information("Delete of annotation {Id} was not confirmed", annotationId);
@@ -247,52 +240,49 @@ public partial class AnnotationsViewModel : ObservableObject
             {
                 Annotations.Remove(item);
             }
-            HasAnnotations = Annotations.Count > 0;
             TotalCount--;
-            StatusMessage = _localization.GetString("Annot_Deleted");
-            await LoadColorStatsAsync();
+            DescribeList();
+            await CountByColorAsync();
         }
         catch (Exception ex)
         {
             Log.Error(ex, "Failed to delete annotation {Id}", annotationId);
-            StatusMessage = _localization.GetString("Annot_DeleteFailed");
+            Outcome = Outcome.Failed(_localization.GetString("Annot_DeleteFailed"));
         }
     }
 
-    [RelayCommand]
+    private bool CanExport() => TotalCount > 0;
+
+    [RelayCommand(CanExecute = nameof(CanExport))]
     private async Task ExportAnnotationsAsync()
     {
+        if (SaveMarkdownExportAsync is null)
+        {
+            return;
+        }
+
+        Outcome = null;
         try
         {
             var markdown = await _annotationService.ExportAnnotationsAsMarkdownAsync();
-
-            if (SaveMarkdownExportAsync is null)
-            {
-                StatusMessage = _localization.GetString("Annot_ExportUnavailable");
-                return;
-            }
-
             var result = await SaveMarkdownExportAsync(new AnnotationMarkdownExportRequest(
                 CreateSuggestedExportFileName(),
                 markdown));
 
             if (!result.IsSaved)
             {
-                StatusMessage = _localization.GetString("Annot_ExportCancelled");
                 return;
             }
 
             var fileName = string.IsNullOrWhiteSpace(result.FilePath)
                 ? _localization.GetString("Annot_MarkdownFile")
                 : Path.GetFileName(result.FilePath);
-            StatusMessage = TotalCount == 1
-                ? _localization.GetString("Annot_ExportedOne", fileName)
-                : _localization.GetString("Annot_ExportedMany", TotalCount, fileName);
+            Outcome = Outcome.Done(_localization.GetString("Annot_Exported", TotalCount, fileName));
         }
         catch (Exception ex)
         {
             Log.Error(ex, "Failed to export annotations");
-            StatusMessage = _localization.GetString("Annot_ExportFailed");
+            Outcome = Outcome.Failed(_localization.GetString("Annot_ExportFailed"));
         }
     }
 
@@ -316,38 +306,10 @@ public partial class AnnotationsViewModel : ObservableObject
         "purple" => _localization.GetString("Annot_ColorPurple"),
         _ => color,
     };
-
-    partial void OnEditColorChanged(string value) => OnPropertyChanged(nameof(EditColorOption));
-
-    /// <summary>
-    /// Asks <see cref="ConfirmDestructiveActionAsync"/>. No handler, or a dialog that fails to
-    /// open, counts as "not confirmed": nothing is deleted without an answer.
-    /// </summary>
-    private async Task<bool> IsConfirmedAsync(ConfirmationRequest request)
-    {
-        if (ConfirmDestructiveActionAsync is not { } confirm)
-        {
-            Log.Warning("No confirmation handler is attached; '{Title}' was not carried out", request.Title);
-            return false;
-        }
-
-        try
-        {
-            return await confirm(request);
-        }
-        catch (Exception ex)
-        {
-            Log.Error(ex, "The confirmation '{Title}' could not be shown", request.Title);
-            return false;
-        }
-    }
 }
 
-/// <summary>An annotation color choice: the stored color value and the name shown for it.</summary>
-public sealed record AnnotationColorOption(string Value, string Label)
-{
-    public override string ToString() => Label;
-}
+/// <summary>The part of an annotation the user can change.</summary>
+public sealed record AnnotationEdit(string NoteText, string Color);
 
 public sealed record AnnotationMarkdownExportRequest(string SuggestedFileName, string Markdown);
 
@@ -366,12 +328,4 @@ public partial class AnnotationDisplayItem : ObservableObject
     [ObservableProperty] private string _noteText = string.Empty;
     [ObservableProperty] private string _color = "yellow";
     [ObservableProperty] private DateTime _createdAt;
-    [ObservableProperty] private DateTime _updatedAt;
-}
-
-public partial class ColorStatItem : ObservableObject
-{
-    [ObservableProperty] private string _color = string.Empty;
-    [ObservableProperty] private string _colorLabel = string.Empty;
-    [ObservableProperty] private int _count;
 }

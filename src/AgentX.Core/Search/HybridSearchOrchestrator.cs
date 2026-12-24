@@ -19,6 +19,8 @@ public interface IHybridSearchOrchestrator
     ///   <item><see cref="SearchMode.Keyword"/>: delegates to FTS5 keyword search.</item>
     ///   <item><see cref="SearchMode.Hybrid"/>: runs both in parallel and merges via Reciprocal Rank Fusion (RRF).</item>
     /// </list>
+    /// In Hybrid mode the results of one backend are returned when the other one fails. Throws
+    /// when no backend could search.
     /// </summary>
     /// <param name="query">The search query with mode, text, and optional filters.</param>
     /// <param name="ct">Cancellation token.</param>
@@ -82,26 +84,27 @@ public sealed class HybridSearchOrchestrator : IHybridSearchOrchestrator
             if (cached is not null)
             {
                 stopwatch.Stop();
-                _logger.Debug("Cache hit for {Mode} search query: {Query}", query.Mode, TruncateForLog(query.QueryText));
+                _logger.Debug("Cache hit for {Mode} search query: {Query}", query.Mode, query.QueryText);
                 _metrics?.RecordSearch(MapSearchType(query.Mode), cached.Count, cacheHits: 1, cacheMisses: 0, stopwatch);
                 return cached;
             }
         }
 
-        var results = query.Mode switch
+        var (results, isComplete) = query.Mode switch
         {
-            SearchMode.Semantic => await ExecuteSemanticSearchAsync(query, ct).ConfigureAwait(false),
-            SearchMode.Keyword => await ExecuteKeywordSearchAsync(query, ct).ConfigureAwait(false),
+            SearchMode.Semantic => (await ExecuteSemanticSearchAsync(query, ct).ConfigureAwait(false), true),
+            SearchMode.Keyword => (await ExecuteKeywordSearchAsync(query, ct).ConfigureAwait(false), true),
             SearchMode.Hybrid => await ExecuteHybridSearchAsync(query, ct).ConfigureAwait(false),
             _ => throw new ArgumentOutOfRangeException(nameof(query), $"Unknown search mode: {query.Mode}")
         };
 
-        // Cache the results (when available)
-        if (_searchCacheService is not null && results.Count > 0)
+        // Cache the results (when available), but not those of one backend alone: they would hide
+        // the matches of the other one for as long as the entry lives.
+        if (_searchCacheService is not null && isComplete && results.Count > 0)
         {
             _searchCacheService.Cache(query, results);
             _logger.Debug("Cached {Count} results for {Mode} search query: {Query}",
-                results.Count, query.Mode, TruncateForLog(query.QueryText));
+                results.Count, query.Mode, query.QueryText);
         }
 
         stopwatch.Stop();
@@ -119,25 +122,27 @@ public sealed class HybridSearchOrchestrator : IHybridSearchOrchestrator
         _ => SearchType.Hybrid
     };
 
-    // ===================================================================
-    //  Mode-specific execution
-    // ===================================================================
+    // -- Mode-specific execution --
 
     private async Task<IReadOnlyList<SearchResult>> ExecuteSemanticSearchAsync(SearchQuery query, CancellationToken ct)
     {
-        _logger.Debug("Delegating to semantic search for query: {Query}", TruncateForLog(query.QueryText));
+        _logger.Debug("Delegating to semantic search for query: {Query}", query.QueryText);
         return await _semanticSearch.SearchAsync(query, ct);
     }
 
     private async Task<IReadOnlyList<SearchResult>> ExecuteKeywordSearchAsync(SearchQuery query, CancellationToken ct)
     {
-        _logger.Debug("Delegating to keyword search for query: {Query}", TruncateForLog(query.QueryText));
+        _logger.Debug("Delegating to keyword search for query: {Query}", query.QueryText);
         return await _keywordSearch.SearchAsync(query, ct);
     }
 
-    private async Task<IReadOnlyList<SearchResult>> ExecuteHybridSearchAsync(SearchQuery query, CancellationToken ct)
+    /// <summary>
+    /// Runs both searches and merges them. IsComplete is false when one of them failed and the
+    /// results are those of the other.
+    /// </summary>
+    private async Task<(IReadOnlyList<SearchResult> Results, bool IsComplete)> ExecuteHybridSearchAsync(SearchQuery query, CancellationToken ct)
     {
-        _logger.Information("Executing hybrid search (semantic + keyword) for query: {Query}", TruncateForLog(query.QueryText));
+        _logger.Information("Executing hybrid search (semantic + keyword) for query: {Query}", query.QueryText);
 
         var stopwatch = System.Diagnostics.Stopwatch.StartNew();
 
@@ -167,57 +172,25 @@ public sealed class HybridSearchOrchestrator : IHybridSearchOrchestrator
         var semanticTask = _semanticSearch.SearchAsync(expandedQuery, ct);
         var keywordTask = _keywordSearch.SearchAsync(expandedQuery, ct);
 
-        // Await both, handling partial failures gracefully
-        IReadOnlyList<SearchResult> semanticHits;
-        IReadOnlyList<SearchResult> keywordHits;
-
         try
         {
-            // FU-2: switched from Task.Result (VSTHRD103) to awaiting each task
-            // individually after Task.WhenAll. The tasks have already completed
-            // by the time WhenAll returns, so the awaits are no-ops in the happy
-            // path, but the analyzer is satisfied and there's no risk of a
-            // hidden deadlock if a future caller introduces a sync context.
             await Task.WhenAll(semanticTask, keywordTask).ConfigureAwait(false);
-            semanticHits = await semanticTask.ConfigureAwait(false);
-            keywordHits = await keywordTask.ConfigureAwait(false);
         }
-        catch (OperationCanceledException)
+        catch (Exception ex) when (!ct.IsCancellationRequested
+            && (semanticTask.IsCompletedSuccessfully || keywordTask.IsCompletedSuccessfully))
         {
-            throw;
+            // One backend is enough for an answer
+            var (failed, remaining) = semanticTask.IsCompletedSuccessfully
+                ? ("keyword", semanticTask)
+                : ("semantic", keywordTask);
+            _logger.Error(ex, "The {Backend} part of the hybrid search failed; returning the results of the other part", failed);
+
+            var partialResults = await remaining.ConfigureAwait(false);
+            return (partialResults.Take(query.TopK).ToList(), false);
         }
-        catch (Exception ex)
-        {
-            _logger.Error(ex, "One or both search backends failed during hybrid search");
 
-            // Graceful degradation: recover results from whichever backend succeeded.
-            // Using await on a completed task surfaces the result without blocking;
-            // for non-completed (faulted) tasks we substitute empty.
-            semanticHits = semanticTask.Status == TaskStatus.RanToCompletion
-                ? await semanticTask.ConfigureAwait(false)
-                : Array.Empty<SearchResult>();
-
-            keywordHits = keywordTask.Status == TaskStatus.RanToCompletion
-                ? await keywordTask.ConfigureAwait(false)
-                : Array.Empty<SearchResult>();
-
-            // If both failed, return empty
-            if (semanticHits.Count == 0 && keywordHits.Count == 0)
-            {
-                return Array.Empty<SearchResult>();
-            }
-
-            // If only one succeeded, return its results directly
-            if (semanticHits.Count > 0 && keywordHits.Count == 0)
-            {
-                return semanticHits.Take(query.TopK).ToList();
-            }
-
-            if (keywordHits.Count > 0 && semanticHits.Count == 0)
-            {
-                return keywordHits.Take(query.TopK).ToList();
-            }
-        }
+        var semanticHits = await semanticTask.ConfigureAwait(false);
+        var keywordHits = await keywordTask.ConfigureAwait(false);
 
         _logger.Debug("Hybrid search backends returned: semantic={SemanticCount}, keyword={KeywordCount}",
             semanticHits.Count, keywordHits.Count);
@@ -232,12 +205,10 @@ public sealed class HybridSearchOrchestrator : IHybridSearchOrchestrator
             "(semantic={SemanticCount}, keyword={KeywordCount})",
             merged.Count, stopwatch.ElapsedMilliseconds, semanticHits.Count, keywordHits.Count);
 
-        return merged;
+        return (merged, true);
     }
 
-    // ===================================================================
-    //  Reciprocal Rank Fusion (RRF)
-    // ===================================================================
+    // -- Reciprocal Rank Fusion (RRF) --
 
     /// <summary>
     /// Merges two ranked result lists using Reciprocal Rank Fusion.
@@ -313,18 +284,5 @@ public sealed class HybridSearchOrchestrator : IHybridSearchOrchestrator
             .ToList();
 
         return merged;
-    }
-
-    /// <summary>
-    /// Truncates a string for safe inclusion in log messages.
-    /// </summary>
-    private static string TruncateForLog(string text, int maxLength = 80)
-    {
-        if (string.IsNullOrEmpty(text))
-        {
-            return string.Empty;
-        }
-
-        return text.Length <= maxLength ? text : text[..maxLength] + "...";
     }
 }

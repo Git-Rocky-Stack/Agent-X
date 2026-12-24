@@ -32,9 +32,9 @@ public sealed class PluginManagerViewModelTests
 
         viewModel.PluginCount.Should().Be(2);
         viewModel.Plugins.Should().HaveCount(2);
-        viewModel.StatusMessage.Should().Be("2 plugins installed");
+        viewModel.ListOutcome.Should().BeNull("the count stands beside the title");
         viewModel.Plugins[0].Name.Should().Be("Calendar Connector");
-        viewModel.Plugins[1].StatusLabel.Should().Be("DISABLED");
+        viewModel.Plugins[1].IsEnabled.Should().BeFalse();
     }
 
     [Fact]
@@ -68,9 +68,9 @@ public sealed class PluginManagerViewModelTests
         _pluginService.Verify(service => service.EnablePluginAsync(12L), Times.Once);
 
         viewModel.SelectedCount.Should().Be(0);
-        viewModel.SelectedPluginIds.Should().BeEmpty();
+        viewModel.Plugins.Should().OnlyContain(plugin => !plugin.IsSelected);
         viewModel.Plugins.Should().OnlyContain(plugin => plugin.IsEnabled);
-        viewModel.StatusMessage.Should().Be("Successfully enabled 2 plugins");
+        viewModel.ListOutcome.Should().Be(Outcome.Done("Plugins enabled: 2"));
         viewModel.IsLoading.Should().BeFalse();
     }
 
@@ -92,7 +92,7 @@ public sealed class PluginManagerViewModelTests
 
         viewModel.FocusedPluginId.Should().Be(12);
         viewModel.FocusedPluginSourceLabel.Should().Contain("Email Connector");
-        viewModel.StatusMessage.Should().Contain("Email Connector");
+        viewModel.ListOutcome.Should().BeNull("the note says it once");
         viewModel.Plugins[0].Id.Should().Be(12);
         viewModel.Plugins[0].IsFocused.Should().BeTrue();
         viewModel.Plugins[1].IsFocused.Should().BeFalse();
@@ -123,7 +123,7 @@ public sealed class PluginManagerViewModelTests
 
         viewModel.FocusedPluginId.Should().Be(12);
         viewModel.FocusedPluginSourceLabel.Should().Contain("Email Connector");
-        viewModel.StatusMessage.Should().Contain("Email Connector");
+        viewModel.ListOutcome.Should().BeNull("the note says it once");
         viewModel.Plugins[0].Id.Should().Be(12);
         viewModel.Plugins[0].IsFocused.Should().BeTrue();
         viewModel.Plugins[1].IsFocused.Should().BeFalse();
@@ -148,7 +148,7 @@ public sealed class PluginManagerViewModelTests
 
         viewModel.FocusedPluginId.Should().Be(0);
         viewModel.FocusedPluginSourceLabel.Should().BeEmpty();
-        viewModel.StatusMessage.Should().Be("2 plugins installed");
+        viewModel.ListOutcome.Should().BeNull("the count stands beside the title");
         viewModel.Plugins.Should().OnlyContain(plugin => !plugin.IsFocused);
     }
 
@@ -174,7 +174,7 @@ public sealed class PluginManagerViewModelTests
         _pluginService.Verify(service => service.EnablePluginAsync(12), Times.Once);
         viewModel.FocusedPluginId.Should().Be(0);
         viewModel.FocusedPluginSourceLabel.Should().BeEmpty();
-        viewModel.StatusMessage.Should().Be("Resolved \"Email Connector\" by enabling it.");
+        viewModel.SwitchOutcome.Should().BeNull("the switch shows that it worked");
         viewModel.Plugins.Should().OnlyContain(plugin => !plugin.IsFocused);
         viewModel.Plugins.Single(plugin => plugin.Id == 12).IsEnabled.Should().BeTrue();
     }
@@ -212,15 +212,14 @@ public sealed class PluginManagerViewModelTests
         _pluginService.Verify(service => service.EnablePluginAsync(12L), Times.Once);
         viewModel.FocusedPluginId.Should().Be(0);
         viewModel.FocusedPluginSourceLabel.Should().BeEmpty();
-        viewModel.StatusMessage.Should().Be("Resolved \"Email Connector\" by enabling it.");
-        viewModel.SelectedPluginIds.Should().BeEmpty();
+        viewModel.ListOutcome.Should().Be(Outcome.Done("Plugins enabled: 2"));
+        viewModel.Plugins.Should().OnlyContain(plugin => !plugin.IsSelected);
         viewModel.SelectedCount.Should().Be(0);
         viewModel.Plugins.Should().OnlyContain(plugin => !plugin.IsFocused && plugin.IsEnabled);
     }
 
     // -- Selection state ------------------------------------------------------
-    // The bulk commands tracked selection in an id list only, which no per-row control
-    // can bind to. The flag has to live on the item for a checkbox to reflect it.
+    // The ticks on the rows are the selection the bulk commands act on.
 
     [Fact]
     public async Task TogglePluginSelectionCommand_MarksTheItemSelected()
@@ -268,9 +267,117 @@ public sealed class PluginManagerViewModelTests
         viewModel.SelectedCount.Should().Be(0);
     }
 
+    [Fact]
+    public async Task ReadingTheListAgain_KeepsTheTicks()
+    {
+        SetupTwoPlugins();
+        var viewModel = CreateViewModel();
+        await viewModel.InitializeAsync();
+        viewModel.ToggleMultiSelectCommand.Execute(null);
+        viewModel.TogglePluginSelectionCommand.Execute(11L);
+
+        await viewModel.RefreshPluginsCommand.ExecuteAsync(null);
+
+        viewModel.Plugins.Where(plugin => plugin.IsSelected).Select(plugin => plugin.Id).Should().Equal(11);
+        viewModel.SelectedCount.Should().Be(1, "Uninstall must not act on a plugin whose box is empty");
+    }
+
+    [Fact]
+    public async Task APluginThatIsGone_IsNoLongerAmongTheSelected()
+    {
+        SetupTwoPlugins();
+        var viewModel = CreateViewModel();
+        await viewModel.InitializeAsync();
+        viewModel.ToggleMultiSelectCommand.Execute(null);
+        viewModel.SelectAllPluginsCommand.Execute(null);
+
+        _pluginService.Setup(service => service.UninstallPluginAsync(11))
+            .ReturnsAsync(new PluginUninstallResult(Found: true, LeftoverDirectory: null));
+        await viewModel.UninstallPluginCommand.ExecuteAsync(11L);
+        viewModel.SelectedCount.Should().Be(1);
+
+        _pluginService.Setup(service => service.GetInstalledPluginsAsync()).ReturnsAsync([]);
+        await viewModel.RefreshPluginsCommand.ExecuteAsync(null);
+        viewModel.SelectedCount.Should().Be(0);
+    }
+
+    // -- The open plugin --
+
+    [Fact]
+    public async Task TheOpenPlugin_StaysOpenWhenTheListIsReadAgain_UntilItIsGone()
+    {
+        SetupTwoPlugins();
+        var viewModel = CreateViewModel();
+        await viewModel.InitializeAsync();
+        viewModel.ShowPluginCommand.Execute(viewModel.Plugins[1]);
+
+        await viewModel.RefreshPluginsCommand.ExecuteAsync(null);
+
+        viewModel.OpenPlugin.Should().BeSameAs(viewModel.Plugins[1]);
+        viewModel.Plugins.Select(plugin => plugin.IsCurrent).Should().Equal(false, true);
+
+        _pluginService.Setup(service => service.GetInstalledPluginsAsync())
+            .ReturnsAsync([CreatePlugin(11, "Calendar Connector", enabled: true)]);
+        await viewModel.RefreshPluginsCommand.ExecuteAsync(null);
+
+        viewModel.OpenPlugin.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task UninstallingTheOpenPlugin_ClosesIt()
+    {
+        SetupTwoPlugins();
+        _pluginService.Setup(service => service.UninstallPluginAsync(It.IsAny<long>()))
+            .ReturnsAsync(new PluginUninstallResult(Found: true, LeftoverDirectory: null));
+        var viewModel = CreateViewModel();
+        await viewModel.InitializeAsync();
+        viewModel.ShowPluginCommand.Execute(viewModel.Plugins[0]);
+
+        await viewModel.UninstallPluginCommand.ExecuteAsync(12L);
+        viewModel.OpenPlugin!.Id.Should().Be(11);
+
+        await viewModel.UninstallPluginCommand.ExecuteAsync(11L);
+        viewModel.OpenPlugin.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task ThePluginOperationsPointedAt_Opens_AndLeavingItEndsTheNote()
+    {
+        SetupTwoPlugins();
+        _operationsDrillInService.Setup(service => service.ConsumePendingPluginRequest())
+            .Returns(new OperationsPluginDrillInRequest(12, "Opened from Operations"));
+        _pluginService.Setup(service => service.DisablePluginAsync(12)).ThrowsAsync(new InvalidOperationException("busy"));
+        var viewModel = CreateViewModel();
+        await viewModel.InitializeAsync();
+        viewModel.OpenPlugin!.Id.Should().Be(12);
+        await viewModel.DisablePluginCommand.ExecuteAsync(12L);
+        viewModel.SwitchOutcome.Should().NotBeNull();
+
+        viewModel.ShowPluginCommand.Execute(viewModel.Plugins.Single(plugin => plugin.Id == 11));
+
+        viewModel.FocusedPluginId.Should().Be(0);
+        viewModel.FocusedPluginSourceLabel.Should().BeEmpty();
+        viewModel.SwitchOutcome.Should().BeNull("it was about the plugin that was left");
+    }
+
+    [Fact]
+    public async Task TheNextPluginOperationsPointsAt_TakesTheNoteOver()
+    {
+        SetupTwoPlugins();
+        _operationsDrillInService.SetupSequence(service => service.ConsumePendingPluginRequest())
+            .Returns(new OperationsPluginDrillInRequest(12, "Opened from Operations"))
+            .Returns(new OperationsPluginDrillInRequest(11, "Opened from Operations again"));
+        var viewModel = CreateViewModel();
+        await viewModel.InitializeAsync();
+
+        await viewModel.InitializeAsync();
+
+        viewModel.OpenPlugin!.Id.Should().Be(11);
+        viewModel.OpenPlugin.IsFocused.Should().BeTrue();
+        viewModel.FocusedPluginSourceLabel.Should().Be("Opened from Operations again");
+    }
+
     // -- Uninstall asks first --
-    // Uninstalling one plugin deleted its folder on a single click, while uninstalling several
-    // asked first. Both now ask through the same page-supplied confirmation.
 
     [Fact]
     public async Task UninstallPluginCommand_AsksWithThePluginsName_AndUninstallsOnlyOnConfirm()
@@ -311,7 +418,7 @@ public sealed class PluginManagerViewModelTests
 
         _pluginService.Verify(service => service.UninstallPluginAsync(It.IsAny<long>()), Times.Never);
         viewModel.Plugins.Should().HaveCount(2);
-        viewModel.HasError.Should().BeFalse();
+        viewModel.ListOutcome.Should().BeNull();
     }
 
     [Fact]
@@ -377,7 +484,7 @@ public sealed class PluginManagerViewModelTests
     // The status line, errors, "Never" and the type fallback were English literals.
 
     [Fact]
-    public async Task InitializeAsync_ShowsTheStatusAndNeverActivatedInTheUsersLanguage()
+    public async Task InitializeAsync_SaysNeverActivatedInTheUsersLanguage()
     {
         _pluginService.Setup(service => service.GetInstalledPluginsAsync())
             .ReturnsAsync(
@@ -389,12 +496,11 @@ public sealed class PluginManagerViewModelTests
 
         await viewModel.InitializeAsync();
 
-        viewModel.StatusMessage.Should().Be("2 Plugins installiert");
         viewModel.Plugins.Should().OnlyContain(plugin => plugin.LastActivatedAtFormatted == "Nie");
     }
 
     [Fact]
-    public async Task InitializeAsync_WithOnePlugin_SaysPluginInTheSingular()
+    public async Task InitializeAsync_LeavesTheCountToTheTitle()
     {
         _pluginService.Setup(service => service.GetInstalledPluginsAsync())
             .ReturnsAsync([CreatePlugin(11, "Calendar Connector", enabled: true)]);
@@ -402,39 +508,117 @@ public sealed class PluginManagerViewModelTests
 
         await viewModel.InitializeAsync();
 
-        viewModel.StatusMessage.Should().Be("1 plugin installed");
+        viewModel.ListOutcome.Should().BeNull("the count stands beside the title");
     }
 
-    [Fact]
-    public async Task InitializeAsync_NamesAPluginWithoutATypeAnExtension()
+    [Theory]
+    [InlineData("DataConnector", "Connecteur de données")]
+    [InlineData("quickaction", "Quick Action")]
+    [InlineData("Other", "Extension")]
+    [InlineData("SomethingNewer", "Extension")]
+    [InlineData("", "Extension")]
+    public async Task InitializeAsync_NamesThePluginTypeInTheUsersLanguage(string stored, string shown)
     {
-        var untyped = CreatePlugin(11, "Calendar Connector", enabled: true);
-        untyped.PluginType = string.Empty;
-        _pluginService.Setup(service => service.GetInstalledPluginsAsync())
-            .ReturnsAsync([untyped, CreatePlugin(12, "Email Connector", enabled: true)]);
+        var plugin = CreatePlugin(11, "Calendar Connector", enabled: true);
+        plugin.PluginType = stored;
+        _pluginService.Setup(service => service.GetInstalledPluginsAsync()).ReturnsAsync([plugin]);
         var viewModel = CreateViewModel(ReswLocalization.For("fr"));
 
         await viewModel.InitializeAsync();
 
-        viewModel.Plugins.Single(plugin => plugin.Id == 11).TypeLabel.Should().Be("Extension");
-        viewModel.Plugins.Single(plugin => plugin.Id == 12).TypeLabel.Should().Be("Connector");
+        viewModel.Plugins.Single().TypeLabel.Should().Be(shown);
     }
+
+    [Theory]
+    [InlineData(null, false)]
+    [InlineData(" {} ", false)]
+    [InlineData("""{"folder":"C:/Notes"}""", true)]
+    public void HasSettings_IsFalseForAnEmptyObject(string? stored, bool expected) =>
+        new PluginDisplayItem { SettingsJson = stored }.HasSettings.Should().Be(expected);
 
     [Fact]
     public async Task InstallPluginCommand_WhenInstallFails_ExplainsInTheUsersLanguage()
     {
         SetupTwoPlugins();
         _pluginService.Setup(service => service.InstallPluginAsync(It.IsAny<string>()))
-            .ThrowsAsync(new InvalidOperationException("manifest.json is missing"));
+            .ThrowsAsync(new IOException("The disk is full."));
         var viewModel = CreateViewModel(ReswLocalization.For("es"));
         viewModel.FilePickerRequested += () => Task.FromResult<string?>(@"C:\Downloads\broken.zip");
         await viewModel.InitializeAsync();
 
         await viewModel.InstallPluginCommand.ExecuteAsync(null);
 
-        viewModel.HasError.Should().BeTrue();
-        viewModel.ErrorMessage.Should().Be("Error en la instalación: manifest.json is missing");
-        viewModel.StatusMessage.Should().Be("Error en la instalación");
+        viewModel.InstallOutcome.Should().Be(Outcome.Failed(
+            "No se instaló el plugin. Inténtelo de nuevo; el motivo está en el registro."));
+    }
+
+    [Theory]
+    [InlineData(PluginProblem.InvalidPackage, "", "This file is not a complete Agent-X plugin.*")]
+    [InlineData(PluginProblem.AlreadyInstalled, "Notes", "Notes is already installed. To install another version, uninstall it first.")]
+    [InlineData(PluginProblem.NeedsNewerApp, "9.1.0", "This plugin needs Agent-X 9.1.0 or later. Update Agent-X first.")]
+    [InlineData(PluginProblem.NeedsOtherPlugins, "base-kit", "This plugin needs others to be installed and switched on first: base-kit")]
+    public async Task InstallPluginCommand_SaysWhatToDoAboutAKnownProblem(PluginProblem problem, string subject, string shown)
+    {
+        SetupTwoPlugins();
+        _pluginService.Setup(service => service.InstallPluginAsync(It.IsAny<string>()))
+            .ThrowsAsync(new PluginException(problem, subject, "internal words"));
+        var viewModel = CreateViewModel();
+        viewModel.FilePickerRequested += () => Task.FromResult<string?>(@"C:\Downloads\notes.zip");
+        await viewModel.InitializeAsync();
+
+        await viewModel.InstallPluginCommand.ExecuteAsync(null);
+
+        viewModel.InstallOutcome!.IsFailure.Should().BeTrue();
+        viewModel.InstallOutcome.Text.Should().Match(shown);
+    }
+
+    [Fact]
+    public async Task BulkEnableCommand_CarriesOnPastAPluginThatFails_AndNamesIt()
+    {
+        SetupTwoPlugins();
+        _pluginService.Setup(service => service.EnablePluginAsync(11)).ThrowsAsync(new InvalidOperationException("entry assembly missing"));
+        _pluginService.Setup(service => service.EnablePluginAsync(12)).Returns(Task.CompletedTask);
+        var viewModel = CreateViewModel();
+        await viewModel.InitializeAsync();
+        viewModel.SelectAllPluginsCommand.Execute(null);
+
+        await viewModel.BulkEnableCommand.ExecuteAsync(null);
+
+        _pluginService.Verify(service => service.EnablePluginAsync(12), Times.Once);
+        viewModel.ListOutcome.Should().Be(Outcome.Partly(
+            "Plugins enabled: 1",
+            "Not done for: Calendar Connector. Try again; the log has the reason."));
+        viewModel.SelectedCount.Should().Be(0);
+    }
+
+    [Fact]
+    public async Task BulkUninstallCommand_SaysWhichFilesAreLeft()
+    {
+        SetupTwoPlugins();
+        _pluginService.Setup(service => service.UninstallPluginAsync(It.IsAny<long>()))
+            .ReturnsAsync((long id) => new PluginUninstallResult(Found: true, LeftoverDirectory: id == 11 ? @"C:\Plugins\calendar" : null));
+        var viewModel = CreateViewModel();
+        viewModel.ConfirmDestructiveActionAsync = _ => Task.FromResult(true);
+        await viewModel.InitializeAsync();
+        viewModel.SelectAllPluginsCommand.Execute(null);
+
+        await viewModel.BulkUninstallCommand.ExecuteAsync(null);
+
+        viewModel.ListOutcome.Should().Be(Outcome.Partly(
+            "Plugins uninstalled: 2",
+            @"Some files could not be deleted. After restarting Agent-X, delete: C:\Plugins\calendar"));
+    }
+
+    [Fact]
+    public async Task InitializeAsync_WhenTheListCannotBeRead_SaysSo()
+    {
+        _pluginService.Setup(service => service.GetInstalledPluginsAsync()).ThrowsAsync(new InvalidOperationException("locked"));
+        var viewModel = CreateViewModel();
+
+        await viewModel.InitializeAsync();
+
+        viewModel.ListOutcome.Should().Be(Outcome.Failed(
+            "The plugins could not be listed. Choose Refresh to try again; the log has the reason."));
     }
 
     // -- Activation time --
@@ -457,7 +641,7 @@ public sealed class PluginManagerViewModelTests
         plugin.LastActivatedAt!.Value.Kind.Should().Be(DateTimeKind.Utc);
         plugin.LastActivatedAt.Value.Should().BeCloseTo(DateTime.UtcNow, TimeSpan.FromMinutes(1));
         plugin.LastActivatedAtFormatted.Should().Be(FormatHelper.TimeAgoWithMonths(plugin.LastActivatedAt.Value));
-        viewModel.StatusMessage.Should().Be("Enabled Calendar Connector");
+        viewModel.SwitchOutcome.Should().BeNull("the switch shows that it worked");
     }
 
     // -- A change that fails --
@@ -480,7 +664,7 @@ public sealed class PluginManagerViewModelTests
         var plugin = viewModel.Plugins.Single();
         plugin.IsEnabled.Should().BeFalse();
         plugin.LastActivatedAt.Should().BeNull();
-        viewModel.ErrorMessage.Should().Contain("entry assembly missing");
+        viewModel.SwitchOutcome.Should().Be(Outcome.Failed("Calendar Connector did not start. Try again; the log has the reason."));
     }
 
     [Fact]
@@ -496,7 +680,7 @@ public sealed class PluginManagerViewModelTests
         await viewModel.DisablePluginCommand.ExecuteAsync(11L);
 
         viewModel.Plugins.Single().IsEnabled.Should().BeTrue();
-        viewModel.ErrorMessage.Should().Contain("still in use");
+        viewModel.SwitchOutcome.Should().Be(Outcome.Failed("Calendar Connector was not switched off. Try again; the log has the reason."));
     }
 
     private void SetupTwoPlugins() =>
@@ -513,7 +697,7 @@ public sealed class PluginManagerViewModelTests
     /// reads the en-US resources the app ships.
     /// </summary>
     private PluginManagerViewModel CreateViewModel(ILocalizationService? localization = null) =>
-        new(_pluginService.Object, localization ?? EnglishResources.Create(), _operationsDrillInService.Object)
+        new(_pluginService.Object, localization ?? ReswLocalization.For(), _operationsDrillInService.Object)
         {
             ConfirmDestructiveActionAsync = _ => Task.FromResult(true)
         };

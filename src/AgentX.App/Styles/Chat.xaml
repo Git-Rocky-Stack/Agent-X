@@ -1,258 +1,270 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:controls="using:AgentX.App.Controls">
 
-    <!--
-    +==================================================================+
-    |                  AGENT-X CHAT STYLE SYSTEM                      |
-    |                                                                  |
-    |  Chat-specific styles: message bubbles, conversation items,      |
-    |  streaming indicators, code blocks, and action buttons.          |
-    |  Designed for premium dark theme with red accent system.         |
-    +==================================================================+
-    -->
+    <!-- Conversation
+         What you wrote is on an amber display, what the machine answered is on
+         a cyan one: the same rule as every other field and reading (DESIGN.md). -->
 
-    <!-- ===============================================================
-         USER MESSAGE BUBBLE
-         Right-aligned, Surface3 background, speech-bubble radius
-         =============================================================== -->
-
-    <Style x:Key="UserMessageStyle" TargetType="Border">
-        <Setter Property="Background" Value="{ThemeResource CardHighBrush}" />
-        <Setter Property="BorderBrush" Value="{ThemeResource BorderSubtleBrush}" />
-        <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="4,4,2,4" />
-        <Setter Property="Padding" Value="16,12,16,12" />
-        <Setter Property="MaxWidth" Value="680" />
+    <Style x:Key="UserMessageStyle" TargetType="controls:Display" BasedOn="{StaticResource AmberDisplayStyle}">
+        <Setter Property="MaxWidth" Value="640" />
+        <Setter Property="Padding" Value="20,16,20,16" />
         <Setter Property="HorizontalAlignment" Value="Right" />
     </Style>
 
-    <!-- ===============================================================
-         ASSISTANT MESSAGE BUBBLE
-         Left-aligned, card surface, red accent left border
-         =============================================================== -->
-
-    <Style x:Key="AssistantMessageStyle" TargetType="Border">
-        <Setter Property="Background" Value="{ThemeResource CardBrush}" />
-        <Setter Property="BorderBrush" Value="{ThemeResource BorderSubtleBrush}" />
-        <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="2,4,4,4" />
-        <Setter Property="Padding" Value="16,12,16,12" />
-        <Setter Property="MaxWidth" Value="720" />
+    <Style x:Key="AssistantMessageStyle" TargetType="controls:Display">
+        <Setter Property="Background" Value="{ThemeResource ScreenCyanBrush}" />
+        <Setter Property="Foreground" Value="{ThemeResource WellTextBrush}" />
+        <Setter Property="MaxWidth" Value="760" />
+        <Setter Property="Padding" Value="20,16,20,16" />
         <Setter Property="HorizontalAlignment" Value="Left" />
     </Style>
 
-    <!-- ===============================================================
-         SYSTEM MESSAGE
-         Centered, muted appearance, italic
-         =============================================================== -->
-
-    <!-- ===============================================================
-         ASSISTANT MESSAGE ACCENT BORDER (red left line)
-         Applied as an inner element for the accent feel
-         =============================================================== -->
-
-    <Style x:Key="AssistantAccentBorderStyle" TargetType="Border">
-        <Setter Property="Background" Value="{ThemeResource AccentPrimaryBrush}" />
-        <Setter Property="Width" Value="2" />
-        <Setter Property="CornerRadius" Value="1" />
-        <Setter Property="VerticalAlignment" Value="Stretch" />
-        <Setter Property="Margin" Value="0,0,12,0" />
-        <Setter Property="Opacity" Value="0.6" />
-    </Style>
-
-    <!-- ===============================================================
-         STREAMING CURSOR (blinking red indicator)
-         =============================================================== -->
-
+    <!-- The block cursor under an answer that is still arriving -->
     <Style x:Key="StreamingCursorStyle" TargetType="Border">
-        <Setter Property="Background" Value="{ThemeResource AccentPrimaryBrush}" />
-        <Setter Property="Width" Value="3" />
+        <Setter Property="Background" Value="{ThemeResource LcdPhosphorBrush}" />
+        <Setter Property="Width" Value="8" />
         <Setter Property="Height" Value="16" />
-        <Setter Property="CornerRadius" Value="1" />
         <Setter Property="VerticalAlignment" Value="Bottom" />
-        <Setter Property="Margin" Value="2,0,0,2" />
+        <Setter Property="Margin" Value="0,0,0,2" />
     </Style>
 
-    <!-- ===============================================================
-         CHAT TIMESTAMP
-         =============================================================== -->
-
-    <Style x:Key="ChatTimestampStyle" TargetType="TextBlock">
-        <Setter Property="FontFamily" Value="{StaticResource FontTelemetry}" />
-        <Setter Property="FontSize" Value="10" />
-        <Setter Property="FontWeight" Value="Normal" />
-        <Setter Property="LineHeight" Value="14" />
+    <!-- Time, tokens and speed, printed on the plate under a message -->
+    <Style x:Key="ChatTimestampStyle" TargetType="TextBlock" BasedOn="{StaticResource TelemetrySmallStyle}">
         <Setter Property="Foreground" Value="{ThemeResource TextTertiaryBrush}" />
-        <Setter Property="Opacity" Value="0.7" />
     </Style>
 
-    <!-- ===============================================================
-         MESSAGE META INFO (tokens, speed, time)
-         =============================================================== -->
-
-    <Style x:Key="MessageMetaStyle" TargetType="TextBlock">
-        <Setter Property="FontFamily" Value="{StaticResource FontTelemetry}" />
-        <Setter Property="FontSize" Value="10" />
-        <Setter Property="FontWeight" Value="Normal" />
-        <Setter Property="LineHeight" Value="14" />
+    <Style x:Key="MessageMetaStyle" TargetType="TextBlock" BasedOn="{StaticResource TelemetrySmallStyle}">
         <Setter Property="Foreground" Value="{ThemeResource TextTertiaryBrush}" />
-        <Setter Property="Opacity" Value="0.6" />
     </Style>
 
-    <!-- ===============================================================
-         CODE BLOCK
-         Recessed area with mono font, scrollable
-         =============================================================== -->
+    <Style x:Key="MessageActionButtonStyle" TargetType="Button" BasedOn="{StaticResource ToolbarButtonStyle}" />
 
-    <!-- ===============================================================
-         MESSAGE ACTION BUTTONS (copy, regenerate, etc.)
-         Small ghost-style buttons that appear on hover
-         =============================================================== -->
+    <!-- Bars that divide a pane: a milled line, no second colour -->
+    <Style x:Key="ChatTopBarStyle" TargetType="Border">
+        <Setter Property="BorderBrush" Value="{ThemeResource MilledLineLowBrush}" />
+        <Setter Property="BorderThickness" Value="0,0,0,1" />
+        <Setter Property="Padding" Value="0,0,0,16" />
+    </Style>
 
-    <Style x:Key="MessageActionButtonStyle" TargetType="Button">
+    <Style x:Key="ChatInputBarStyle" TargetType="Border">
+        <Setter Property="BorderBrush" Value="{ThemeResource MilledLineLowBrush}" />
+        <Setter Property="BorderThickness" Value="0,1,0,0" />
+        <Setter Property="Padding" Value="0,16,0,0" />
+    </Style>
+
+    <!-- Nothing here yet: the words stand where the first row will be -->
+    <Style x:Key="WelcomeCardStyle" TargetType="Border">
+        <Setter Property="MaxWidth" Value="640" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="VerticalAlignment" Value="Top" />
+    </Style>
+
+    <!-- Rows in a list that answer the pointer -->
+    <Style x:Key="ConversationItemStyle" TargetType="Border">
         <Setter Property="Background" Value="Transparent" />
-        <Setter Property="Foreground" Value="{ThemeResource TextTertiaryBrush}" />
-        <Setter Property="BorderThickness" Value="0" />
-        <Setter Property="CornerRadius" Value="{StaticResource RControl}" />
-        <Setter Property="Padding" Value="6,4,6,4" />
-        <Setter Property="MinWidth" Value="28" />
-        <Setter Property="MinHeight" Value="28" />
-        <Setter Property="Width" Value="28" />
-        <Setter Property="Height" Value="28" />
-        <Setter Property="Opacity" Value="0.5" />
+        <Setter Property="CornerRadius" Value="{StaticResource RCard}" />
+        <Setter Property="Padding" Value="12,8,12,8" />
+    </Style>
+
+    <!-- The container of a row on a side plate: the row brings its own padding -->
+    <Style x:Key="PlateListItemStyle" TargetType="ListViewItem">
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Margin" Value="0" />
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="FocusVisualMargin" Value="1" />
         <Setter Property="Template">
             <Setter.Value>
-                <ControlTemplate TargetType="Button">
-                    <Grid>
-                        <Border x:Name="BackgroundBorder"
-                                Background="{TemplateBinding Background}"
-                                CornerRadius="{TemplateBinding CornerRadius}"
-                                Padding="{TemplateBinding Padding}">
-                            <ContentPresenter x:Name="ContentPresenter"
-                                              Content="{TemplateBinding Content}"
-                                              ContentTemplate="{TemplateBinding ContentTemplate}"
-                                              HorizontalAlignment="Center"
-                                              VerticalAlignment="Center" />
-                        </Border>
+                <ControlTemplate TargetType="ListViewItem">
+                    <!-- Not Fluent's presenter: it shows a chosen row by its fill alone, which HighContrast
+                         cannot have behind words that keep their own colour, and in a locked list it does
+                         not show it at all -->
+                    <Grid Background="Transparent">
                         <VisualStateManager.VisualStateGroups>
                             <VisualStateGroup x:Name="CommonStates">
                                 <VisualState x:Name="Normal" />
                                 <VisualState x:Name="PointerOver">
-                                    <Storyboard>
-                                        <ObjectAnimationUsingKeyFrames Storyboard.TargetName="BackgroundBorder"
-                                                                       Storyboard.TargetProperty="Background">
-                                            <DiscreteObjectKeyFrame KeyTime="0"
-                                                                     Value="{ThemeResource CardHoverBrush}" />
-                                        </ObjectAnimationUsingKeyFrames>
-                                        <DoubleAnimation Storyboard.TargetName="BackgroundBorder"
-                                                         Storyboard.TargetProperty="Opacity"
-                                                         To="1.0" Duration="0:0:0.15" />
-                                    </Storyboard>
+                                    <VisualState.Setters>
+                                        <Setter Target="Hover.Opacity" Value="1" />
+                                    </VisualState.Setters>
                                 </VisualState>
                                 <VisualState x:Name="Pressed">
-                                    <Storyboard>
-                                        <ObjectAnimationUsingKeyFrames Storyboard.TargetName="BackgroundBorder"
-                                                                       Storyboard.TargetProperty="Background">
-                                            <DiscreteObjectKeyFrame KeyTime="0"
-                                                                     Value="{ThemeResource CardPressedBrush}" />
-                                        </ObjectAnimationUsingKeyFrames>
-                                    </Storyboard>
+                                    <VisualState.Setters>
+                                        <Setter Target="Press.Opacity" Value="1" />
+                                    </VisualState.Setters>
                                 </VisualState>
+                                <VisualState x:Name="Selected">
+                                    <VisualState.Setters>
+                                        <Setter Target="Lit.Opacity" Value="1" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="PointerOverSelected">
+                                    <VisualState.Setters>
+                                        <Setter Target="Lit.Opacity" Value="1" />
+                                        <Setter Target="Hover.Opacity" Value="1" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="PressedSelected">
+                                    <VisualState.Setters>
+                                        <Setter Target="Lit.Opacity" Value="1" />
+                                        <Setter Target="Press.Opacity" Value="1" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                            <VisualStateGroup x:Name="DisabledStates">
+                                <VisualState x:Name="Enabled" />
                                 <VisualState x:Name="Disabled">
-                                    <Storyboard>
-                                        <DoubleAnimation Storyboard.TargetName="BackgroundBorder"
-                                                         Storyboard.TargetProperty="Opacity"
-                                                         To="0.3" Duration="0" />
-                                    </Storyboard>
+                                    <VisualState.Setters>
+                                        <Setter Target="Row.Opacity" Value="{ThemeResource ListViewItemDisabledThemeOpacity}" />
+                                    </VisualState.Setters>
                                 </VisualState>
                             </VisualStateGroup>
                         </VisualStateManager.VisualStateGroups>
+                        <Border x:Name="Lit" Background="{ThemeResource ListViewItemBackgroundSelected}" BorderBrush="{ThemeResource SelectedEdgeBrush}" BorderThickness="2" CornerRadius="{StaticResource RControl}" Margin="4,2,4,2" Opacity="0" />
+                        <Border x:Name="Hover" Background="{ThemeResource ListViewItemBackgroundPointerOver}" BorderBrush="{ThemeResource HoverEdgeBrush}" BorderThickness="1" CornerRadius="{StaticResource RControl}" Margin="4,2,4,2" Opacity="0" />
+                        <Border x:Name="Press" Background="{ThemeResource ListViewItemBackgroundPressed}" CornerRadius="{StaticResource RControl}" Margin="4,2,4,2" Opacity="0" />
+                        <ContentPresenter x:Name="Row"
+                                          Padding="{TemplateBinding Padding}"
+                                          Content="{TemplateBinding Content}"
+                                          ContentTemplate="{TemplateBinding ContentTemplate}"
+                                          HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
                     </Grid>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
     </Style>
 
-    <!-- ===============================================================
-         CONVERSATION LIST ITEM STYLE
-         Hover-interactive item for the sidebar conversation list
-         =============================================================== -->
-
-    <Style x:Key="ConversationItemStyle" TargetType="Border">
-        <Setter Property="Background" Value="Transparent" />
-        <Setter Property="CornerRadius" Value="{StaticResource RControl}" />
-        <Setter Property="Padding" Value="12,10,12,10" />
-        <Setter Property="Margin" Value="0,1,0,1" />
+    <!-- The container of a row in a list on a display: the chosen one is lit solid and its lettering
+         goes dark, as in the rail -->
+    <Style x:Key="DisplayListItemStyle" TargetType="ListViewItem">
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="Foreground" Value="{ThemeResource LcdPhosphorBrush}" />
+        <Setter Property="Padding" Value="12,0,12,0" />
+        <!-- The scroll bar stands beside the rows, not on them -->
+        <Setter Property="Margin" Value="0,0,12,0" />
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="Height" Value="32" />
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="FocusVisualPrimaryBrush" Value="{ThemeResource GlassRingBrush}" />
+        <Setter Property="FocusVisualMargin" Value="1" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ListViewItem">
+                    <Grid Background="Transparent">
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="PointerOver">
+                                    <VisualState.Setters>
+                                        <Setter Target="Lit.Opacity" Value="0.16" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Pressed">
+                                    <VisualState.Setters>
+                                        <Setter Target="Lit.Opacity" Value="0.28" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Selected">
+                                    <VisualState.Setters>
+                                        <Setter Target="Lit.Opacity" Value="1" />
+                                        <Setter Target="Row.Foreground" Value="{ThemeResource VoidBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="PointerOverSelected">
+                                    <VisualState.Setters>
+                                        <Setter Target="Lit.Opacity" Value="1" />
+                                        <Setter Target="Row.Foreground" Value="{ThemeResource VoidBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="PressedSelected">
+                                    <VisualState.Setters>
+                                        <Setter Target="Lit.Opacity" Value="1" />
+                                        <Setter Target="Row.Foreground" Value="{ThemeResource VoidBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                        <Border x:Name="Lit" Background="{ThemeResource LcdPhosphorBrush}" Opacity="0" />
+                        <ContentPresenter x:Name="Row"
+                                          Padding="{TemplateBinding Padding}"
+                                          Foreground="{TemplateBinding Foreground}"
+                                          Content="{TemplateBinding Content}"
+                                          ContentTemplate="{TemplateBinding ContentTemplate}"
+                                          HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalContentAlignment="Center" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
     </Style>
 
-    <!-- ===============================================================
-         CONVERSATION ITEM SELECTED STATE
-         =============================================================== -->
-
-    <!-- ===============================================================
-         CHAT TOP BAR STYLE
-         =============================================================== -->
-
-    <Style x:Key="ChatTopBarStyle" TargetType="Border">
-        <Setter Property="Background" Value="{ThemeResource StripeBrush}" />
-        <Setter Property="BorderBrush" Value="{ThemeResource StripeRuleBrush}" />
-        <Setter Property="BorderThickness" Value="0,0,0,1" />
-        <Setter Property="Padding" Value="16,8,16,8" />
+    <!-- The heading over a group of such rows, as the rail writes its own -->
+    <Style x:Key="DisplayListHeaderStyle" TargetType="ListViewHeaderItem">
+        <Setter Property="Padding" Value="12,12,12,4" />
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ListViewHeaderItem">
+                    <ContentPresenter Content="{TemplateBinding Content}"
+                                      ContentTemplate="{TemplateBinding ContentTemplate}"
+                                      Padding="{TemplateBinding Padding}" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
     </Style>
 
-    <!-- ===============================================================
-         CHAT INPUT BAR STYLE (bottom bar container)
-         =============================================================== -->
-
-    <Style x:Key="ChatInputBarStyle" TargetType="Border">
-        <Setter Property="Background" Value="{ThemeResource CardGradientVerticalBrush}" />
-        <Setter Property="BorderBrush" Value="{ThemeResource BorderSubtleBrush}" />
-        <Setter Property="BorderThickness" Value="0,1,0,0" />
-        <Setter Property="Padding" Value="16,12,16,12" />
-    </Style>
-
-    <!-- ===============================================================
-         SIDEBAR HEADER STYLE
-         =============================================================== -->
-
-    <Style x:Key="SidebarHeaderStyle" TargetType="Border">
-        <Setter Property="Background" Value="Transparent" />
-        <Setter Property="Padding" Value="16,12,16,12" />
-        <Setter Property="BorderBrush" Value="{ThemeResource BorderSubtleBrush}" />
-        <Setter Property="BorderThickness" Value="0,0,0,1" />
-    </Style>
-
-    <!-- ===============================================================
-         PINNED INDICATOR BADGE
-         =============================================================== -->
-
-    <!-- ===============================================================
-         WELCOME CARD (empty state)
-         =============================================================== -->
-
-    <Style x:Key="WelcomeCardStyle" TargetType="Border">
-        <Setter Property="Background" Value="{ThemeResource CardGradientSubtleBrush}" />
-        <Setter Property="BorderBrush" Value="{ThemeResource BorderSubtleBrush}" />
-        <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="{StaticResource ROverlay}" />
-        <Setter Property="Padding" Value="48,40,48,40" />
-        <Setter Property="MaxWidth" Value="520" />
-        <Setter Property="HorizontalAlignment" Value="Center" />
-        <Setter Property="VerticalAlignment" Value="Center" />
-    </Style>
-
-    <!-- ===============================================================
-         CONNECTION STATUS DOT
-         =============================================================== -->
-
-    <!-- ===============================================================
-         SYSTEM PROMPT PICKER ITEM
-         =============================================================== -->
-
-    <Style x:Key="PromptPickerItemStyle" TargetType="Border">
-        <Setter Property="Background" Value="Transparent" />
-        <Setter Property="CornerRadius" Value="{StaticResource RControl}" />
-        <Setter Property="Padding" Value="12,8,12,8" />
+    <!-- A row on a side plate that holds keys of its own: this is the plate, and the texts and keys lie
+         on it (the texts are not hit-testable, so a press anywhere else opens the row). -->
+    <Style x:Key="PlateRowStyle" TargetType="RadioButton">
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="VerticalAlignment" Value="Stretch" />
+        <Setter Property="MinWidth" Value="0" />
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="FocusVisualPrimaryBrush" Value="{ThemeResource RingBrush}" />
+        <Setter Property="FocusVisualPrimaryThickness" Value="2" />
+        <Setter Property="FocusVisualSecondaryThickness" Value="0" />
+        <Setter Property="FocusVisualMargin" Value="1" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RadioButton">
+                    <Grid Background="Transparent">
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="PointerOver">
+                                    <VisualState.Setters>
+                                        <Setter Target="Hover.Opacity" Value="1" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Pressed">
+                                    <VisualState.Setters>
+                                        <Setter Target="Press.Opacity" Value="1" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Disabled" />
+                            </VisualStateGroup>
+                            <VisualStateGroup x:Name="CheckStates">
+                                <VisualState x:Name="Checked">
+                                    <VisualState.Setters>
+                                        <Setter Target="Lit.Opacity" Value="1" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Unchecked" />
+                                <VisualState x:Name="Indeterminate" />
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                        <Border x:Name="Lit" Background="{ThemeResource ListViewItemBackgroundSelected}" BorderBrush="{ThemeResource SelectedEdgeBrush}" BorderThickness="2" CornerRadius="{StaticResource RControl}" Margin="4,2,4,2" Opacity="0" />
+                        <Border x:Name="Hover" Background="{ThemeResource ListViewItemBackgroundPointerOver}" BorderBrush="{ThemeResource HoverEdgeBrush}" BorderThickness="1" CornerRadius="{StaticResource RControl}" Margin="4,2,4,2" Opacity="0" />
+                        <Border x:Name="Press" Background="{ThemeResource ListViewItemBackgroundPressed}" CornerRadius="{StaticResource RControl}" Margin="4,2,4,2" Opacity="0" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
     </Style>
 
 </ResourceDictionary>

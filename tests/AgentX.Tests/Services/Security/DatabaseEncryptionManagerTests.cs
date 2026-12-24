@@ -32,7 +32,7 @@ public sealed class DatabaseEncryptionManagerTests : IDisposable
         _stateFile = new EncryptionStateFile(Path.Combine(_dir, "encryption.info.json"));
 
         // Mirrors the app: the context opens its own connection through EnsureKeyApplied and keeps it.
-        var options = new DbContextOptionsBuilder<AgentXDbContext>().UseSqlite($"Data Source={_dbPath}").Options;
+        var options = new DbContextOptionsBuilder<AgentXDbContext>().UseSqlite($"Data Source={_dbPath};Pooling=False").Options;
         _db = new AgentXDbContext(options, new EncryptedConnectionFactory(_keyProvider));
         _db.EnsureKeyApplied();
         _db.Database.EnsureCreated();

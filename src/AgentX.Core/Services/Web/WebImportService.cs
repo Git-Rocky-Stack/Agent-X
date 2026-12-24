@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using System.Text.Json;
 using AgentX.Core.Data;
 using AgentX.Core.Data.Entities;
@@ -27,45 +28,43 @@ public interface IWebImportService
     /// <param name="collectionId">Optional collection to associate the imported document with.</param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>The created <see cref="DocumentEntity"/>.</returns>
-    /// <exception cref="InvalidOperationException">
-    /// Thrown when the URL is invalid, content extraction fails, the content is a duplicate,
-    /// or the requested collection does not exist.
+    /// <exception cref="WebImportException">
+    /// Thrown when the URL is invalid, the page cannot be read, or the requested collection
+    /// does not exist.
     /// </exception>
+    /// <exception cref="DuplicateDocumentException">Thrown when the vault already has this content.</exception>
     Task<DocumentEntity> ImportFromUrlAsync(string url, long? collectionId = null, CancellationToken ct = default);
 
     /// <summary>
-    /// Imports multiple URLs sequentially, reporting progress after each URL.
-    /// Individual failures do not abort the batch; each is reported in its own result.
+    /// Imports URLs one after the other and yields each result as soon as it is known, so what was
+    /// imported before a cancellation is known too. A page that cannot be imported is a result
+    /// with its <see cref="WebImportResult.Problem"/>; it does not end the batch.
     /// </summary>
-    /// <param name="urls">The list of URLs to import.</param>
+    /// <param name="urls">The URLs to import.</param>
     /// <param name="collectionId">Optional collection to associate all imported documents with.</param>
-    /// <param name="progress">Optional progress reporter (number of URLs completed).</param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>One <see cref="WebImportResult"/> per requested URL, in request order.</returns>
-    Task<IReadOnlyList<WebImportResult>> ImportFromUrlsAsync(
+    IAsyncEnumerable<WebImportResult> ImportFromUrlsAsync(
         IReadOnlyList<string> urls,
         long? collectionId = null,
-        IProgress<int>? progress = null,
         CancellationToken ct = default);
 
     /// <summary>
     /// Imports URLs read from a feed or sitemap. Works like <see cref="ImportFromUrlsAsync"/>,
     /// except that these URLs come from remote content: a URL that points to this computer or
-    /// a private network address is not fetched, and its result says why, unless
+    /// a private network address is not fetched, and its result says so, unless
     /// <paramref name="sourceUrl"/> (the feed or sitemap itself) is on such a network too.
     /// This keeps a public feed or sitemap from making Agent-X call local services.
     /// </summary>
     /// <param name="sourceUrl">The feed or sitemap URL the user entered.</param>
     /// <param name="urls">The URLs listed by that feed or sitemap.</param>
     /// <param name="collectionId">Optional collection to associate all imported documents with.</param>
-    /// <param name="progress">Optional progress reporter (number of URLs completed).</param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>One <see cref="WebImportResult"/> per requested URL, in request order.</returns>
-    Task<IReadOnlyList<WebImportResult>> ImportDiscoveredUrlsAsync(
+    IAsyncEnumerable<WebImportResult> ImportDiscoveredUrlsAsync(
         string sourceUrl,
         IReadOnlyList<string> urls,
         long? collectionId = null,
-        IProgress<int>? progress = null,
         CancellationToken ct = default);
 }
 
@@ -146,7 +145,8 @@ public class WebImportService : IWebImportService
 
         if (!_webScraper.IsValidUrl(url))
         {
-            throw new InvalidOperationException(
+            throw new WebImportException(
+                WebImportProblem.InvalidAddress,
                 $"Invalid URL: '{url}'. Only HTTP and HTTPS URLs are supported.");
         }
 
@@ -155,7 +155,8 @@ public class WebImportService : IWebImportService
         if (collectionId.HasValue
             && !await _db.Collections.AsNoTracking().AnyAsync(c => c.Id == collectionId.Value, ct))
         {
-            throw new InvalidOperationException(
+            throw new WebImportException(
+                WebImportProblem.CollectionMissing,
                 $"Collection {collectionId.Value} was not found, so '{url}' was not imported.");
         }
 
@@ -166,13 +167,15 @@ public class WebImportService : IWebImportService
 
         if (!webContent.Success)
         {
-            throw new InvalidOperationException(
+            throw new WebImportException(
+                webContent.Problem ?? WebImportProblem.Other,
                 $"Failed to extract content from '{url}': {webContent.ErrorMessage}");
         }
 
         if (string.IsNullOrWhiteSpace(webContent.Content))
         {
-            throw new InvalidOperationException(
+            throw new WebImportException(
+                WebImportProblem.NothingToRead,
                 $"No content could be extracted from '{url}'.");
         }
 
@@ -254,111 +257,92 @@ public class WebImportService : IWebImportService
     }
 
     /// <inheritdoc />
-    public Task<IReadOnlyList<WebImportResult>> ImportFromUrlsAsync(
+    public IAsyncEnumerable<WebImportResult> ImportFromUrlsAsync(
         IReadOnlyList<string> urls,
         long? collectionId = null,
-        IProgress<int>? progress = null,
         CancellationToken ct = default) =>
-        ImportBatchAsync(urls, collectionId, progress, screen: null, ct);
+        ImportEachAsync(urls, collectionId, isAllowed: null, ct);
 
     /// <inheritdoc />
-    public Task<IReadOnlyList<WebImportResult>> ImportDiscoveredUrlsAsync(
+    public IAsyncEnumerable<WebImportResult> ImportDiscoveredUrlsAsync(
         string sourceUrl,
         IReadOnlyList<string> urls,
         long? collectionId = null,
-        IProgress<int>? progress = null,
         CancellationToken ct = default)
     {
         // Looked up once, and only if some listed URL turns out to be private
         Task<bool>? sourceIsPrivate = null;
 
-        return ImportBatchAsync(urls, collectionId, progress, async (url, token) =>
+        return ImportEachAsync(urls, collectionId, async (url, token) =>
         {
             if (!Uri.TryCreate(url, UriKind.Absolute, out var target)
                 || !await PrivateNetworkGuard.IsPrivateOrLocalHostAsync(target, token))
             {
-                return null;
+                return true;
             }
 
             sourceIsPrivate ??= Uri.TryCreate(sourceUrl, UriKind.Absolute, out var source)
                 ? PrivateNetworkGuard.IsPrivateOrLocalHostAsync(source, token)
                 : Task.FromResult(false);
 
-            return await sourceIsPrivate
-                ? null
-                : $"Skipped: '{url}' points to this computer or a private network address, which a public feed or sitemap may not do.";
+            return await sourceIsPrivate;
         }, ct);
     }
 
     /// <summary>
-    /// Imports each URL in turn. <paramref name="screen"/>, when given, may refuse a URL before
-    /// it is fetched by returning the reason, which becomes that URL's failed result.
+    /// Imports each URL in turn. <paramref name="isAllowed"/>, when given, may refuse a URL that
+    /// leads to a private address before it is fetched.
     /// </summary>
-    private async Task<IReadOnlyList<WebImportResult>> ImportBatchAsync(
+    private async IAsyncEnumerable<WebImportResult> ImportEachAsync(
         IReadOnlyList<string> urls,
         long? collectionId,
-        IProgress<int>? progress,
-        Func<string, CancellationToken, Task<string?>>? screen,
-        CancellationToken ct)
+        Func<string, CancellationToken, Task<bool>>? isAllowed,
+        [EnumeratorCancellation] CancellationToken ct)
     {
-        if (urls is null || urls.Count == 0)
-        {
-            return Array.Empty<WebImportResult>();
-        }
-
-        _log.Information("Starting batch web import of {Count} URLs", urls.Count);
-
-        var results = new List<WebImportResult>(urls.Count);
+        _log.Information("Starting web import of {Count} URLs", urls.Count);
+        var imported = 0;
 
         foreach (var url in urls)
         {
             ct.ThrowIfCancellationRequested();
-
-            try
-            {
-                var refusal = screen is null ? null : await screen(url, ct);
-                if (refusal is not null)
-                {
-                    _log.Warning("Did not import {Url}: {Reason}", url, refusal);
-                    results.Add(new WebImportResult { Url = url, ErrorMessage = refusal });
-                }
-                else
-                {
-                    var entity = await ImportFromUrlAsync(url, collectionId, ct);
-                    results.Add(new WebImportResult { Url = url, Document = entity });
-                }
-            }
-            catch (OperationCanceledException) when (ct.IsCancellationRequested)
-            {
-                throw;
-            }
-            catch (DuplicateDocumentException ex)
-            {
-                // Already in the vault. The result names that document, so the page can say so
-                // in the user's language rather than show the exception's English message.
-                results.Add(new WebImportResult
-                {
-                    Url = url,
-                    ErrorMessage = ex.Message,
-                    ExistingDocumentId = ex.ExistingDocumentId,
-                    ExistingFileName = ex.ExistingFileName,
-                });
-            }
-            catch (Exception ex)
-            {
-                // The failure is reported in this URL's own result; the batch continues.
-                _log.Warning(ex, "Failed to import URL: {Url}", url);
-                results.Add(new WebImportResult { Url = url, ErrorMessage = ex.Message });
-            }
-
-            progress?.Report(results.Count);
+            var result = await ImportOneAsync(url, collectionId, isAllowed, ct);
+            imported += result.Success ? 1 : 0;
+            yield return result;
         }
 
-        _log.Information(
-            "Batch web import completed: {Imported}/{Total} URLs imported",
-            results.Count(r => r.Success), urls.Count);
+        _log.Information("Web import completed: {Imported}/{Total} URLs imported", imported, urls.Count);
+    }
 
-        return results.AsReadOnly();
+    private async Task<WebImportResult> ImportOneAsync(
+        string url,
+        long? collectionId,
+        Func<string, CancellationToken, Task<bool>>? isAllowed,
+        CancellationToken ct)
+    {
+        try
+        {
+            if (isAllowed is not null && !await isAllowed(url, ct))
+            {
+                _log.Warning("Did not import {Url}: a public feed or sitemap may not point to a private address", url);
+                return new WebImportResult { Url = url, Problem = WebImportProblem.PrivateAddress };
+            }
+
+            return new WebImportResult { Url = url, Document = await ImportFromUrlAsync(url, collectionId, ct) };
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            _log.Warning(ex, "Failed to import URL: {Url}", url);
+            return new WebImportResult
+            {
+                Url = url,
+                Problem = WebImportException.ProblemOf(ex),
+                ExistingFileName = (ex as DuplicateDocumentException)?.ExistingFileName,
+            };
+        }
     }
 
     // --- Private Helpers ----------------------------------------------------

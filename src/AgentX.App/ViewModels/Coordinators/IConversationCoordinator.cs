@@ -3,37 +3,18 @@ using AgentX.Core.Search.Models;
 namespace AgentX.App.ViewModels.Coordinators;
 
 /// <summary>
-/// Coordinates conversation management operations: CRUD, pinning, folder organization,
-/// and search/filter. The coordinator owns the business logic; the ChatViewModel retains
-/// UI state collections and subscribes to coordinator events for synchronization.
+/// What the chat page does with stored conversations: listing, opening, pinning, filing and
+/// deleting them. Nothing here throws: a failure goes to the log, and the return value says that
+/// there was one, so the page can tell the user.
 /// </summary>
 public interface IConversationCoordinator
 {
     /// <summary>
-    /// Raised when the conversation list has changed and the ViewModel should refresh.
+    /// The conversations, pinned ones first and then the latest.
     /// </summary>
-    event EventHandler? ConversationsChanged;
-
-    /// <summary>
-    /// Raised when folder names have changed and the ViewModel should refresh.
-    /// </summary>
-    event EventHandler? FolderNamesChanged;
-
-    /// <summary>
-    /// Creates a new conversation and returns its summary.
-    /// The caller (ChatViewModel) is responsible for updating its own UI state.
-    /// </summary>
-    /// <param name="title">Conversation title (typically derived from the first message).</param>
-    /// <param name="systemPrompt">Optional system prompt content.</param>
-    /// <param name="modelId">The active AI model identifier.</param>
-    /// <returns>The newly created conversation summary, or null on failure.</returns>
-    Task<ConversationSummary?> CreateConversationAsync(string title, string? systemPrompt, string? modelId);
-
-    /// <summary>
-    /// Deletes a conversation by ID. Its branches are kept and promoted in its place.
-    /// </summary>
-    /// <returns>True when the conversation was deleted; false when the delete failed.</returns>
-    Task<bool> DeleteConversationAsync(long conversationId);
+    /// <param name="search">Words to find in titles and messages; null or blank for every conversation.</param>
+    /// <returns>The conversations, or null when they could not be read.</returns>
+    Task<IReadOnlyList<ConversationSummary>?> LoadConversationsAsync(string? search = null);
 
     /// <summary>
     /// Loads one conversation's summary by ID, whether or not it is in the loaded list.
@@ -42,9 +23,19 @@ public interface IConversationCoordinator
     Task<ConversationSummary?> LoadConversationSummaryAsync(long conversationId);
 
     /// <summary>
-    /// Loads all conversations from the service and returns them as summary objects.
+    /// The messages of a conversation in their order, with the rating given to each answer.
     /// </summary>
-    Task<IReadOnlyList<ConversationSummary>> LoadConversationsAsync();
+    /// <returns>The messages, or null when they could not be read.</returns>
+    Task<IReadOnlyList<MessageSummary>?> LoadMessagesAsync(long conversationId);
+
+    /// <summary>The names of the folders conversations are in.</summary>
+    Task<IReadOnlyList<string>> LoadFolderNamesAsync();
+
+    /// <summary>
+    /// Moves a conversation to a folder; null takes it out of the one it is in.
+    /// </summary>
+    /// <returns>True when it was moved.</returns>
+    Task<bool> SetConversationFolderAsync(long conversationId, string? folder);
 
     /// <summary>
     /// Toggles the pinned state of a conversation.
@@ -53,29 +44,16 @@ public interface IConversationCoordinator
     Task<bool> TogglePinAsync(long conversationId);
 
     /// <summary>
-    /// Sets the folder for a conversation.
+    /// Stores the instructions the model follows in a conversation; null removes them.
     /// </summary>
-    Task SetConversationFolderAsync(long conversationId, string? folder);
+    /// <returns>True when they were stored.</returns>
+    Task<bool> SetSystemPromptAsync(long conversationId, string? systemPrompt);
 
     /// <summary>
-    /// Loads conversations filtered by folder.
+    /// Deletes a conversation by ID. Its branches are kept and promoted in its place.
     /// </summary>
-    Task<IReadOnlyList<ConversationSummary>> LoadConversationsByFolderAsync(string folder);
-
-    /// <summary>
-    /// Loads all folder names in use.
-    /// </summary>
-    Task<IReadOnlyList<string>> LoadFolderNamesAsync();
-
-    /// <summary>
-    /// Searches conversations by query string.
-    /// </summary>
-    Task<IReadOnlyList<ConversationSummary>> SearchConversationsAsync(string query);
-
-    /// <summary>
-    /// Updates the content of an existing message.
-    /// </summary>
-    Task UpdateMessageContentAsync(long messageId, string newContent);
+    /// <returns>True when the conversation was deleted; false when the delete failed.</returns>
+    Task<bool> DeleteConversationAsync(long conversationId);
 
     /// <summary>
     /// Deletes a persisted message and every message after it. Used before an edited prompt
@@ -84,12 +62,6 @@ public interface IConversationCoordinator
     /// <returns>True when the messages were deleted; false when the id is not persisted in
     /// the conversation or the delete failed, in which case nothing was removed.</returns>
     Task<bool> DeleteMessageAndFollowingAsync(long conversationId, long messageId);
-
-    /// <summary>
-    /// Loads messages for a specific conversation, including feedback ratings
-    /// for assistant messages. Returns coordinator-level DTOs (not UI items).
-    /// </summary>
-    Task<IReadOnlyList<MessageSummary>> LoadMessagesAsync(long conversationId);
 }
 
 /// <summary>
@@ -100,11 +72,13 @@ public sealed class ConversationSummary
 {
     public long Id { get; init; }
     public string Title { get; init; } = string.Empty;
-    public string LastMessage { get; init; } = string.Empty;
     public DateTime UpdatedAt { get; init; }
     public bool IsPinned { get; init; }
     public int MessageCount { get; init; }
     public string? FolderName { get; init; }
+
+    /// <summary>The instructions the model follows in this conversation, or null for none.</summary>
+    public string? SystemPrompt { get; init; }
 }
 
 /// <summary>

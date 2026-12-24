@@ -48,14 +48,40 @@ public class BackupResult
     /// <summary>Wall-clock milliseconds elapsed during the operation.</summary>
     public double DurationMs { get; init; }
 
-    /// <summary>Human-readable error message populated when <see cref="Success"/> is false.</summary>
+    /// <summary>What went wrong, in English for the log; populated when <see cref="Success"/> is false.</summary>
     public string? ErrorMessage { get; init; }
 
     /// <summary>The database ID of the <see cref="AgentX.Core.Data.Entities.BackupEntity"/> row. Zero on failure.</summary>
     public long BackupId { get; init; }
 
-    /// <summary>Non-fatal problems, for example a document file that could not be read and was skipped.</summary>
-    public List<string> WarningMessages { get; init; } = new();
+    /// <summary>The document files that could not be read and are not in the archive, by their path in the data folder.</summary>
+    public List<string> SkippedFiles { get; init; } = new();
+}
+
+/// <summary>Why a restore did not happen, as far as it matters for what to do next.</summary>
+public enum RestoreProblem
+{
+    None,
+
+    /// <summary>Anything else; the log has the reason.</summary>
+    Other,
+
+    Cancelled,
+
+    /// <summary>The password is missing or wrong, or the encrypted archive was altered.</summary>
+    WrongPassword,
+
+    /// <summary>The file is not an Agent-X backup, or it is damaged.</summary>
+    NotABackup,
+
+    /// <summary>The database in the backup is encrypted with the key of another installation or Windows account.</summary>
+    MadeElsewhere,
+
+    /// <summary>Another program has the current database open.</summary>
+    DatabaseInUse,
+
+    /// <summary>The restore failed halfway and the previous database could not be put back.</summary>
+    PreviousDatabaseNotPutBack
 }
 
 /// <summary>
@@ -78,18 +104,17 @@ public class RestoreResult
     /// <summary>Wall-clock milliseconds elapsed during the operation.</summary>
     public double DurationMs { get; init; }
 
-    /// <summary>Human-readable error message populated when <see cref="Success"/> is false.</summary>
+    /// <summary>What went wrong, in English for the log; populated when <see cref="Success"/> is false.</summary>
     public string? ErrorMessage { get; init; }
 
-    /// <summary>Non-fatal warnings generated during the restore (e.g. missing optional files).</summary>
-    public List<string> WarningMessages { get; init; } = new();
+    /// <summary>What stopped the restore; <see cref="RestoreProblem.None"/> after a successful one.</summary>
+    public RestoreProblem Problem { get; init; }
 
-    /// <summary>
-    /// True after a successful restore: services that cached data from the replaced database
-    /// (search caches, vector indexes, open pages) only see the restored data after Agent-X
-    /// restarts, and the restored database's schema is upgraded at startup.
-    /// </summary>
-    public bool RequiresRestart { get; init; }
+    /// <summary>Where the previous database is kept when it could not be put back.</summary>
+    public string? PreviousDatabasePath { get; init; }
+
+    /// <summary>What the restore left out or could not do on the side, in English. Also written to the log.</summary>
+    public List<string> WarningMessages { get; init; } = new();
 }
 
 /// <summary>

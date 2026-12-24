@@ -319,14 +319,14 @@ public sealed class EmailCategoryClassificationTests
     }
 
     /// <summary>
-    /// <c>OperationsOverviewService.BuildInboxSourceLabel</c> is a private static
+    /// <c>OperationsOverviewService.DescribeSource</c> is a private static
     /// helper on the live service; reflection lets the test assert the rendered
     /// label without standing up the whole overview pipeline.
     /// </summary>
     private static string BuildInboxSourceLabel(InboxItemEntity item)
     {
         var method = typeof(OperationsOverviewService).GetMethod(
-            "BuildInboxSourceLabel",
+            "DescribeSource",
             BindingFlags.NonPublic | BindingFlags.Static);
         method.Should().NotBeNull("OperationsOverviewService must still derive the inbox source label");
         return (string)method!.Invoke(null, [item])!;

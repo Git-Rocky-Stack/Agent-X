@@ -21,7 +21,7 @@ public sealed class LocalizationServiceInitializationTests
         var loader = new RecordingResourceLoader(("Palette_Actions", "ACTIONS"));
         var settings = new Mock<ISettingsService>();
         settings.Setup(s => s.GetSettingsAsync()).ThrowsAsync(new IOException("settings unavailable"));
-        var sut = new LocalizationService(settings.Object, new CldrPluralRuleProvider(), loader);
+        var sut = new LocalizationService(settings.Object, loader);
 
         await sut.InitializeAsync();
 
@@ -34,7 +34,7 @@ public sealed class LocalizationServiceInitializationTests
     public async Task InitializeAsync_WhenTheOverrideCannotBeApplied_StillBuildsTheLoader()
     {
         var loader = new RecordingResourceLoader(("Palette_Actions", "AKTIONEN")) { ThrowOnOverride = true };
-        var sut = new LocalizationService(SettingsWithOverride("de"), new CldrPluralRuleProvider(), loader);
+        var sut = new LocalizationService(SettingsWithOverride("de"), loader);
 
         await sut.InitializeAsync();
 
@@ -46,7 +46,7 @@ public sealed class LocalizationServiceInitializationTests
     public async Task InitializeAsync_AppliesThePersistedOverrideBeforeBuildingTheLoader()
     {
         var loader = new RecordingResourceLoader();
-        var sut = new LocalizationService(SettingsWithOverride("ja"), new CldrPluralRuleProvider(), loader);
+        var sut = new LocalizationService(SettingsWithOverride("ja"), loader);
 
         await sut.InitializeAsync();
 
@@ -58,7 +58,7 @@ public sealed class LocalizationServiceInitializationTests
     public async Task InitializeAsync_WithoutAnOverride_ReportsTheActiveLanguage()
     {
         var loader = new RecordingResourceLoader { ActiveLanguage = "fr-FR" };
-        var sut = new LocalizationService(SettingsWithOverride(null), new CldrPluralRuleProvider(), loader);
+        var sut = new LocalizationService(SettingsWithOverride(null), loader);
 
         await sut.InitializeAsync();
 
@@ -70,7 +70,7 @@ public sealed class LocalizationServiceInitializationTests
     public async Task InitializeAsync_WhenTheLoaderItselfFails_DoesNotThrowAndFallsBackToKeys()
     {
         var loader = new RecordingResourceLoader { ThrowOnInitialize = true };
-        var sut = new LocalizationService(SettingsWithOverride(null), new CldrPluralRuleProvider(), loader);
+        var sut = new LocalizationService(SettingsWithOverride(null), loader);
 
         var act = () => sut.InitializeAsync();
 
@@ -87,14 +87,14 @@ public sealed class LocalizationServiceInitializationTests
         var settings = new Mock<ISettingsService>();
         settings.Setup(s => s.GetSettingsAsync()).ReturnsAsync(saved);
         var loader = new RecordingResourceLoader();
-        var sut = new LocalizationService(settings.Object, new CldrPluralRuleProvider(), loader);
+        var sut = new LocalizationService(settings.Object, loader);
 
         await sut.SetLanguageAsync("de");
 
         settings.Verify(s => s.SaveSettingsAsync(It.Is<AppSettings>(a => a.LanguageOverride == "de")), Times.Once);
         sut.CurrentLanguage.Should().Be("de");
 
-        var nextLaunch = new LocalizationService(SettingsWithOverride(saved.LanguageOverride), new CldrPluralRuleProvider(), new RecordingResourceLoader());
+        var nextLaunch = new LocalizationService(SettingsWithOverride(saved.LanguageOverride), new RecordingResourceLoader());
         await nextLaunch.InitializeAsync();
         nextLaunch.CurrentLanguage.Should().Be("de");
     }
@@ -105,7 +105,7 @@ public sealed class LocalizationServiceInitializationTests
         var saved = new AppSettings { LanguageOverride = "ja" };
         var settings = new Mock<ISettingsService>();
         settings.Setup(s => s.GetSettingsAsync()).ReturnsAsync(saved);
-        var sut = new LocalizationService(settings.Object, new CldrPluralRuleProvider(), new RecordingResourceLoader());
+        var sut = new LocalizationService(settings.Object, new RecordingResourceLoader());
 
         await sut.SetLanguageAsync(null);
 

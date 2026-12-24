@@ -5,6 +5,7 @@ using AgentX.Core.AI;
 using AgentX.Core.AI.Agents;
 using AgentX.Core.AI.Models;
 using AgentX.Core.Data.Entities;
+using AgentX.Core.Helpers;
 using AgentX.Core.Search.Models;
 using AgentX.Core.Services.Chat;
 using AgentX.Core.Services.Chat.Models;
@@ -33,17 +34,17 @@ public sealed class MessagingCoordinator : IMessagingCoordinator
     private readonly IConversationService _conversationService;
     private readonly IAiService _aiService;
     private readonly IFeedbackService _feedbackService;
-    private readonly IMultiAgentOrchestrator? _multiAgentOrchestrator;
-    private readonly IWebSearchService? _webSearchService;
-    private readonly ISettingsService? _settingsService;
-    private readonly ILocalizationService? _localization;
+    private readonly IMultiAgentOrchestrator _multiAgentOrchestrator;
+    private readonly IWebSearchService _webSearchService;
+    private readonly ISettingsService _settingsService;
+    private readonly ILocalizationService _localization;
 
     // The source of the generation currently running. Every generation owns its own source,
     // so a newer one never shares or disposes an older one's, and Stop reaches the newest.
     private CancellationTokenSource? _generationCts;
 
-    // Why Research Mode last could not run at all (web search unavailable, switched off in
-    // Settings, or no provider configured). That lasts until the configuration changes, so the
+    // Why Research Mode last could not run at all (switched off in Settings, or no provider
+    // configured). That lasts until the configuration changes, so the
     // notice is shown once instead of on every send; a send with Research Mode off, or a
     // configuration that lets the search run, arms it again.
     private ResearchUnavailableReason? _researchUnavailableNotice;
@@ -60,10 +61,10 @@ public sealed class MessagingCoordinator : IMessagingCoordinator
         IConversationService conversationService,
         IAiService aiService,
         IFeedbackService feedbackService,
-        IMultiAgentOrchestrator? multiAgentOrchestrator = null,
-        IWebSearchService? webSearchService = null,
-        ISettingsService? settingsService = null,
-        ILocalizationService? localization = null)
+        ILocalizationService localization,
+        IMultiAgentOrchestrator multiAgentOrchestrator,
+        IWebSearchService webSearchService,
+        ISettingsService settingsService)
     {
         _chatService = chatService;
         _conversationService = conversationService;
@@ -112,9 +113,7 @@ public sealed class MessagingCoordinator : IMessagingCoordinator
             {
                 try
                 {
-                    var title = userContent.Length > 60
-                        ? userContent[..60] + "..."
-                        : userContent;
+                    var title = Excerpt.Cut(Excerpt.OnOneLine(userContent), 60);
                     var newConv = await _conversationService.CreateConversationAsync(
                         title: title,
                         systemPrompt: systemPrompt,
@@ -145,7 +144,7 @@ public sealed class MessagingCoordinator : IMessagingCoordinator
 
             if (orchestrated)
             {
-                // The new message is saved after its answer, so every saved message is earlier.
+                // Read before the new message is saved, so every message read is earlier.
                 var earlierMessages = await ReadEarlierMessagesAsync(exchange.ConversationId, promptMessageId: null);
                 exchange.TokenCount = await RunOrchestratedAsync(
                     exchange,
@@ -201,15 +200,8 @@ public sealed class MessagingCoordinator : IMessagingCoordinator
                 exchange,
                 knownUserMessageId: null,
                 ex,
-                ProviderStatusText.Resolve(
-                    _localization?.GetString("Chat_GenerationFailedHint", hint),
-                    "Chat_GenerationFailedHint",
-                    "An error occurred while generating a response. {0}",
-                    hint),
-                ProviderStatusText.Resolve(
-                    _localization?.GetString("Chat_GenerationFailedToast"),
-                    "Chat_GenerationFailedToast",
-                    "Could not generate a response. Check your AI connection in Settings."),
+                _localization.GetString("Chat_GenerationFailedHint", hint),
+                _localization.GetString("Chat_GenerationFailedToast"),
                 generation);
         }
         finally
@@ -280,14 +272,8 @@ public sealed class MessagingCoordinator : IMessagingCoordinator
                 exchange,
                 userMessageId,
                 ex,
-                ProviderStatusText.Resolve(
-                    _localization?.GetString("Chat_RegenerateFailedHint"),
-                    "Chat_RegenerateFailedHint",
-                    "An error occurred while generating a new response. The previous response was kept."),
-                ProviderStatusText.Resolve(
-                    _localization?.GetString("Chat_RegenerateFailedToast"),
-                    "Chat_RegenerateFailedToast",
-                    "Could not generate a new response, so the previous one was kept. Check your AI connection in Settings."),
+                _localization.GetString("Chat_RegenerateFailedHint"),
+                _localization.GetString("Chat_RegenerateFailedToast"),
                 generation);
         }
         finally
@@ -377,23 +363,21 @@ public sealed class MessagingCoordinator : IMessagingCoordinator
         }
 
         // The prompt is saved before the answer streams, so a stopped send has usually persisted
-        // it. Reporting its id lets the chat act on that row instead of treating it as unsaved.
-        var (user, _) = await ResolvePersistedExchangeAsync(exchange);
-        var partial = exchange.Response.ToString();
-        var stopMarker = ProviderStatusText.Resolve(
-            _localization?.GetString("Chat_GenerationStopped"),
-            "Chat_GenerationStopped",
-            "[Generation stopped]");
+        // it, and with it what was written until then. Reporting their ids lets the chat act on
+        // those rows instead of treating them as unsaved.
+        var (user, assistant) = await ResolvePersistedExchangeAsync(exchange);
 
         return new SendMessageResult
         {
             ConversationId = exchange.ConversationId,
-            ResponseContent = partial.Length == 0 ? stopMarker : partial + "\n\n" + stopMarker,
+            ResponseContent = exchange.Response.ToString(),
             TokenCount = exchange.TokenCount,
             GenerationTimeMs = exchange.Stopwatch.Elapsed.TotalMilliseconds,
             WasCancelled = true,
             ConversationTitle = exchange.ConversationTitle,
             ContextInspection = exchange.ContextInspection,
+            AssistantMessageId = assistant?.Id,
+            AssistantMessageSortOrder = assistant?.SortOrder,
             UserMessageId = knownUserMessageId ?? user?.Id,
             UserMessageSortOrder = knownUserMessageId.HasValue ? null : user?.SortOrder
         };
@@ -418,10 +402,7 @@ public sealed class MessagingCoordinator : IMessagingCoordinator
         NotificationRequested?.Invoke(this, new NotificationRequestEventArgs
         {
             Level = "error",
-            Title = ProviderStatusText.Resolve(
-                _localization?.GetString("Chat_GenerationFailedTitle"),
-                "Chat_GenerationFailedTitle",
-                "Generation Failed"),
+            Title = _localization.GetString("Chat_GenerationFailedTitle"),
             Message = notificationMessage
         });
 
@@ -439,7 +420,6 @@ public sealed class MessagingCoordinator : IMessagingCoordinator
             TokenCount = exchange.TokenCount,
             GenerationTimeMs = exchange.Stopwatch.Elapsed.TotalMilliseconds,
             HadError = true,
-            ErrorMessage = errorMessage,
             ConversationTitle = exchange.ConversationTitle,
             ContextInspection = exchange.ContextInspection,
             UserMessageId = knownUserMessageId ?? user?.Id,
@@ -519,6 +499,11 @@ public sealed class MessagingCoordinator : IMessagingCoordinator
         }
     }
 
+    /// <summary>
+    /// Lets the agents answer. Each passage is shown as soon as it is written. The message is
+    /// saved before them, as in the normal chat; a reply stopped halfway is saved with what is
+    /// there, unless it was to replace an answer that exists.
+    /// </summary>
     private async Task<int> RunOrchestratedAsync(
         Exchange exchange,
         string userContent,
@@ -530,17 +515,60 @@ public sealed class MessagingCoordinator : IMessagingCoordinator
         long? replacedMessageId,
         CancellationTokenSource generation)
     {
-        if (_multiAgentOrchestrator is null)
+        if (!isRegeneration && exchange.ConversationId is long conversationId)
         {
-            throw new InvalidOperationException("Multi-agent orchestration is not available in this app session.");
+            await _conversationService.AddMessageAsync(conversationId, "user", userContent, null, null);
         }
 
-        var strategy = orchestrationMode == ChatOrchestrationMode.MultiAgentDebate
-            ? OrchestratorStrategy.Debate
-            : OrchestratorStrategy.Parallel;
+        var isDebate = orchestrationMode == ChatOrchestrationMode.MultiAgentDebate;
+        var task = BuildAgentTask(userContent, systemPrompt, researchContext, earlierMessages);
+        var strategy = isDebate ? OrchestratorStrategy.Debate : OrchestratorStrategy.Parallel;
+        var round = 0;
+        var hasText = false;
 
-        // Each agent gets this text and its role, nothing else from the chat, so the text carries
-        // the recent conversation too: without it a follow-up question had nothing to refer to.
+        try
+        {
+            await foreach (var passage in _multiAgentOrchestrator.RunAsync(task, strategy, generation.Token))
+            {
+                hasText |= passage.Text is not null;
+                var opensRound = isDebate && passage.Round > round;
+                round = Math.Max(round, passage.Round);
+
+                var section = AgentPassageText.Section(passage, opensRound, _localization);
+                if (exchange.Response.Length > 0)
+                {
+                    section = "\n\n" + section;
+                }
+
+                exchange.Response.Append(section);
+                RaiseToken(generation, section);
+            }
+        }
+        catch (Exception) when (generation.IsCancellationRequested && hasText && replacedMessageId is null)
+        {
+            await SaveAgentReplyAsync(exchange, replacedMessageId: null);
+            throw;
+        }
+
+        if (!hasText)
+        {
+            throw new InvalidOperationException("None of the agents wrote anything.");
+        }
+
+        return await SaveAgentReplyAsync(exchange, replacedMessageId);
+    }
+
+    /// <summary>
+    /// What every agent reads: the recent conversation, the new message, the system prompt and
+    /// the web results. An agent knows nothing else of the chat, so a follow-up question needs
+    /// the conversation to refer to.
+    /// </summary>
+    private static string BuildAgentTask(
+        string userContent,
+        string? systemPrompt,
+        string? researchContext,
+        IReadOnlyList<MessageEntity> earlierMessages)
+    {
         var conversation = FormatRecentConversation(earlierMessages);
         var task = conversation is null
             ? userContent
@@ -550,64 +578,41 @@ public sealed class MessagingCoordinator : IMessagingCoordinator
             task = $"{task}\n\nActive system prompt:\n{systemPrompt}";
         }
 
-        if (!string.IsNullOrWhiteSpace(researchContext))
+        return string.IsNullOrWhiteSpace(researchContext) ? task : $"{task}\n\n{researchContext}";
+    }
+
+    /// <summary>
+    /// Saves the agents' reply with the active model, which wrote all of it, and the web sources
+    /// it was given. The answer it replaces goes once the new one is saved; when that fails both
+    /// stay. Returns the estimated token count.
+    /// </summary>
+    private async Task<int> SaveAgentReplyAsync(Exchange exchange, long? replacedMessageId)
+    {
+        var content = exchange.Response.ToString();
+        var tokenCount = EstimateTokenCount(content);
+        if (exchange.ConversationId is not long conversationId)
         {
-            task = $"{task}\n\n{researchContext}";
+            return tokenCount;
         }
 
-        var orchestration = await _multiAgentOrchestrator.RunAsync(
-            task,
-            BuildDefaultAgentRoles(orchestrationMode),
-            strategy,
-            generation.Token);
+        await _conversationService.AddMessageAsync(
+            conversationId,
+            "assistant",
+            content,
+            tokenCount,
+            exchange.Stopwatch.Elapsed.TotalMilliseconds,
+            modelId: ActiveModelIdOrNull(),
+            citationsJson: MessageCitations.Serialize(exchange.WebCitations));
 
-        var succeeded = orchestration.IsSuccess && !string.IsNullOrWhiteSpace(orchestration.FinalAnswer);
-        if (!succeeded && isRegeneration)
+        if (replacedMessageId is long replaced)
         {
-            // A failure notice must not replace an answer that exists.
-            throw new InvalidOperationException(BuildOrchestrationFailureMessage(orchestration));
-        }
-
-        // The orchestrator repeats its task at the top of the answer ("Task: ..." or "Topic: ...").
-        // Besides the message, the task holds what the agents were given to work with (the recent
-        // conversation, the system prompt, web results), so the answer names only the message.
-        var finalContent = succeeded
-            ? orchestration.FinalAnswer.Replace(task, userContent, StringComparison.Ordinal)
-            : BuildOrchestrationFailureMessage(orchestration);
-
-        exchange.Response.Append(finalContent);
-        RaiseToken(generation, finalContent);
-
-        var tokenCount = EstimateTokenCount(finalContent);
-        if (exchange.ConversationId is long conversationId)
-        {
-            if (!isRegeneration)
+            try
             {
-                await _conversationService.AddMessageAsync(conversationId, "user", userContent, null, null);
+                await _conversationService.DeleteMessageAsync(replaced);
             }
-
-            // A usable answer is saved with the model that wrote it (the orchestrator's agents all
-            // run on the active model) and the web sources it was given.
-            await _conversationService.AddMessageAsync(
-                conversationId,
-                "assistant",
-                finalContent,
-                tokenCount,
-                exchange.Stopwatch.Elapsed.TotalMilliseconds,
-                modelId: succeeded ? ActiveModelIdOrNull() : null,
-                citationsJson: succeeded ? MessageCitations.Serialize(exchange.WebCitations) : null);
-
-            if (replacedMessageId is long replaced)
+            catch (Exception ex)
             {
-                // The new answer is saved, so the old one goes now; if that fails both stay.
-                try
-                {
-                    await _conversationService.DeleteMessageAsync(replaced);
-                }
-                catch (Exception ex)
-                {
-                    Log.Warning(ex, "Regenerated response saved, but replaced response {MessageId} could not be removed", replaced);
-                }
+                Log.Warning(ex, "Regenerated response saved, but replaced response {MessageId} could not be removed", replaced);
             }
         }
 
@@ -712,41 +717,6 @@ public sealed class MessagingCoordinator : IMessagingCoordinator
         return "Conversation so far (oldest first):\n\n" + string.Join("\n\n", kept);
     }
 
-    private static IReadOnlyList<AgentRole> BuildDefaultAgentRoles(ChatOrchestrationMode orchestrationMode)
-    {
-        return orchestrationMode == ChatOrchestrationMode.MultiAgentDebate
-            ?
-            [
-                AgentRole.Researcher(),
-                AgentRole.Critic(),
-                AgentRole.Creative()
-            ]
-            :
-            [
-                AgentRole.Researcher(),
-                AgentRole.Critic(),
-                AgentRole.Synthesizer()
-            ];
-    }
-
-    private string BuildOrchestrationFailureMessage(OrchestrationResult orchestration)
-    {
-        if (orchestration.Errors.Count == 0)
-        {
-            return ProviderStatusText.Resolve(
-                _localization?.GetString("Chat_OrchestrationNoAnswerRetry"),
-                "Chat_OrchestrationNoAnswerRetry",
-                "Multi-agent orchestration did not return a usable answer. Check the active AI provider and try again.");
-        }
-
-        var noAnswer = ProviderStatusText.Resolve(
-            _localization?.GetString("Chat_OrchestrationNoAnswer"),
-            "Chat_OrchestrationNoAnswer",
-            "Multi-agent orchestration did not return a usable answer.");
-        return noAnswer + "\n\n" +
-               string.Join("\n", orchestration.Errors.Select(error => $"- {error}"));
-    }
-
     private static int EstimateTokenCount(string content)
     {
         var wordCount = content.Split(
@@ -815,12 +785,6 @@ public sealed class MessagingCoordinator : IMessagingCoordinator
     /// </summary>
     private async Task<SupplementalContext?> BuildResearchContextAsync(string query, CancellationToken ct)
     {
-        if (_webSearchService is null)
-        {
-            NotifyResearchUnavailable(ResearchUnavailableReason.WebSearchUnavailable);
-            return null;
-        }
-
         var settings = await ReadResearchSettingsAsync();
         if (settings is not { EnableResearchMode: true })
         {
@@ -853,10 +817,7 @@ public sealed class MessagingCoordinator : IMessagingCoordinator
 
             if (results.Count == 0)
             {
-                NotifyNoWebSources(ProviderStatusText.Resolve(
-                    _localization?.GetString("Chat_ResearchNoResults"),
-                    "Chat_ResearchNoResults",
-                    "The web search returned no results, so this answer comes from the AI model and the conversation only."));
+                NotifyNoWebSources(_localization.GetString("Chat_ResearchNoResults"));
                 return null;
             }
 
@@ -874,19 +835,13 @@ public sealed class MessagingCoordinator : IMessagingCoordinator
         }
         catch (OperationCanceledException) when (!ct.IsCancellationRequested)
         {
-            NotifyNoWebSources(ProviderStatusText.Resolve(
-                _localization?.GetString("Chat_ResearchTimedOut"),
-                "Chat_ResearchTimedOut",
-                "The web search timed out, so this answer comes from the AI model and the conversation only."));
+            NotifyNoWebSources(_localization.GetString("Chat_ResearchTimedOut"));
             return null;
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
             Log.Warning(ex, "Research Mode web search failed");
-            NotifyNoWebSources(ProviderStatusText.Resolve(
-                _localization?.GetString("Chat_ResearchFailed"),
-                "Chat_ResearchFailed",
-                "The web search failed, so this answer comes from the AI model and the conversation only."));
+            NotifyNoWebSources(_localization.GetString("Chat_ResearchFailed"));
             return null;
         }
     }
@@ -919,11 +874,6 @@ public sealed class MessagingCoordinator : IMessagingCoordinator
     /// </summary>
     private async Task<AppSettings?> ReadResearchSettingsAsync()
     {
-        if (_settingsService is null)
-        {
-            return null;
-        }
-
         try
         {
             return await _settingsService.GetSettingsAsync();
@@ -946,38 +896,22 @@ public sealed class MessagingCoordinator : IMessagingCoordinator
         }
 
         _researchUnavailableNotice = reason;
-        NotifyNoWebSources(reason switch
-        {
-            ResearchUnavailableReason.TurnedOff => ProviderStatusText.Resolve(
-                _localization?.GetString("Chat_ResearchTurnedOff"),
-                "Chat_ResearchTurnedOff",
-                "Research Mode is turned off in Settings, so no web search was made. Turn it on in Settings to add web sources to answers."),
-            ResearchUnavailableReason.NoProvider => ProviderStatusText.Resolve(
-                _localization?.GetString("Chat_ResearchNoProvider"),
-                "Chat_ResearchNoProvider",
-                "No web search provider is configured. Add a Brave or Serper API key, or a SearXNG address, in Settings to add web sources to answers."),
-            _ => ProviderStatusText.Resolve(
-                _localization?.GetString("Chat_ResearchNoWebSearch"),
-                "Chat_ResearchNoWebSearch",
-                "Web search is not available in this session, so answers come from the AI model and the conversation only.")
-        });
+        NotifyNoWebSources(reason == ResearchUnavailableReason.TurnedOff
+            ? _localization.GetString("Chat_ResearchTurnedOff")
+            : _localization.GetString("Chat_ResearchNoProvider"));
     }
 
     private void NotifyNoWebSources(string message) =>
         NotificationRequested?.Invoke(this, new NotificationRequestEventArgs
         {
             Level = "info",
-            Title = ProviderStatusText.Resolve(
-                _localization?.GetString("Chat_NoWebSourcesTitle"),
-                "Chat_NoWebSourcesTitle",
-                "No web sources"),
+            Title = _localization.GetString("Chat_NoWebSourcesTitle"),
             Message = message
         });
 
     /// <summary>Why Research Mode cannot run at all, until the configuration changes.</summary>
     private enum ResearchUnavailableReason
     {
-        WebSearchUnavailable,
         TurnedOff,
         NoProvider
     }
@@ -1040,35 +974,13 @@ public sealed class MessagingCoordinator : IMessagingCoordinator
         }
     }
 
-    /// <summary>
-    /// What to check when no reply could be generated, for the provider that is active. The
-    /// advice used to name Ollama whatever the provider was, so someone on the built-in model or
-    /// a cloud provider was told to start Ollama.
-    /// </summary>
-    private string ActiveProviderCheckHint()
-    {
-        var (providerId, providerName) = ActiveProviderIdentity();
-        return ProviderStatusText.CheckHint(_localization, providerId, providerName);
-    }
+    /// <summary>What to check when no reply could be generated, for the provider that is active.</summary>
+    private string ActiveProviderCheckHint() => ProviderStatusText.CheckHint(_localization, _aiService);
 
     private string? ActiveModelIdOrNull()
     {
         var modelId = _aiService.ActiveModelId;
         return string.IsNullOrWhiteSpace(modelId) ? null : modelId;
-    }
-
-    /// <summary>The active provider's id and display name, or nulls before the AI service is ready.</summary>
-    private (string? ProviderId, string? DisplayName) ActiveProviderIdentity()
-    {
-        try
-        {
-            var provider = _aiService.ActiveProvider;
-            return (provider?.ProviderId, string.IsNullOrWhiteSpace(provider?.DisplayName) ? null : provider.DisplayName);
-        }
-        catch (InvalidOperationException)
-        {
-            return (null, null); // not initialized yet
-        }
     }
 
     /// <summary>
@@ -1098,17 +1010,13 @@ public sealed class MessagingCoordinator : IMessagingCoordinator
         {
             if (responseBuilder.Length == 0)
             {
-                var (_, providerName) = ActiveProviderIdentity();
+                var (providerId, displayName) = ProviderStatusText.IdentityOf(_aiService);
+                var providerName = displayName is null
+                    ? null
+                    : ProviderStatusText.NameOf(_localization, providerId, displayName);
                 responseBuilder.AppendLine(providerName is null
-                    ? ProviderStatusText.Resolve(
-                        _localization?.GetString("Chat_OfflineNoProvider"),
-                        "Chat_OfflineNoProvider",
-                        "Unable to generate a response: the AI provider is not available.")
-                    : ProviderStatusText.Resolve(
-                        _localization?.GetString("Chat_OfflineProviderUnavailable", providerName),
-                        "Chat_OfflineProviderUnavailable",
-                        "Unable to generate a response: {0} is not available.",
-                        providerName));
+                    ? _localization.GetString("Chat_OfflineNoProvider")
+                    : _localization.GetString("Chat_OfflineProviderUnavailable", providerName));
                 responseBuilder.AppendLine();
                 responseBuilder.AppendLine(ActiveProviderCheckHint());
             }

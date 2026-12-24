@@ -361,9 +361,9 @@ Ask Your Files, such as "List the action items from the March meetings", easier 
 - **Ask Your Files** answers questions across your notes and cites them; pick a collection to
   search only one kind of note.
 - **Quick Actions > Summarize** and **Key Points** work on one indexed document at a time.
-- The **Workflow** button on a document in the Knowledge Vault opens the Workflows page with
-  the document's name, title and the start of its text as input, for example for the
-  **Document Review** template. For a long document, paste its full text into **Input**
-  instead.
+- The **Workflow** key in a document's **Document Preview** opens the Workflows page with the
+  document's name, title, AI summary (if it has one) and the start of its text filled in, for
+  example for **Document Review**. For a long document, paste its full text under
+  **Run Workflow** instead.
 - If you edit an imported file outside Agent-X, **Re-index** it in the Knowledge Vault (a file
   in a watch folder is picked up again while Agent-X runs).

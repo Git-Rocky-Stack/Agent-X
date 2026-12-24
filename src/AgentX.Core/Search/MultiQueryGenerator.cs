@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using AgentX.Core.AI;
 using AgentX.Core.AI.Models;
 using AgentX.Core.Configuration;
@@ -11,7 +12,7 @@ namespace AgentX.Core.Search;
 /// Each variation captures a different perspective, improving overall retrieval recall
 /// when used across parallel search requests.
 /// </summary>
-public sealed class MultiQueryGenerator : IMultiQueryGenerator
+public sealed partial class MultiQueryGenerator : IMultiQueryGenerator
 {
     private readonly IAiService _aiService;
     private readonly IRagPromptCatalog? _promptCatalog;
@@ -69,7 +70,7 @@ public sealed class MultiQueryGenerator : IMultiQueryGenerator
             var variations = response
                 .Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
                 .Where(line => line.Length > 5 && !line.StartsWith('#'))
-                .Select(line => line.TrimStart('-', '*', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '.', ')').Trim())
+                .Select(line => ListMarker().Replace(line, string.Empty))
                 .Where(line => !string.IsNullOrWhiteSpace(line))
                 .Take(count)
                 .ToList();
@@ -78,11 +79,15 @@ public sealed class MultiQueryGenerator : IMultiQueryGenerator
 
             _logger.Debug("Generated {Count} query variations for: {Query}", variations.Count, query);
         }
-        catch (Exception ex)
+        catch (Exception ex) when (!ct.IsCancellationRequested)
         {
             _logger.Warning(ex, "Multi-query generation failed; using original query only");
         }
 
         return queries.AsReadOnly();
     }
+
+    /// <summary>The bullet or number of a list line. A number that belongs to the query, such as a year, stays.</summary>
+    [GeneratedRegex(@"^(?:[-*]|\d{1,2}[.)])\s+")]
+    private static partial Regex ListMarker();
 }

@@ -1,9 +1,4 @@
-using System.Linq;
-using System.Threading.Tasks;
-using AgentX.App.Services;
 using AgentX.App.ViewModels;
-using AgentX.Core.Services.Shortcuts;
-using AgentX.Tests.Helpers;
 using FluentAssertions;
 using Xunit;
 
@@ -12,102 +7,62 @@ namespace AgentX.Tests.ViewModels;
 public class CommandPaletteViewModelTests
 {
     [Fact]
-    public void Initial_state_lists_all_global_and_active_scope_descriptors()
+    public void Before_anything_is_typed_the_entries_stand_under_their_headings_in_the_order_given()
     {
-        var registry = new ShortcutRegistry();
-        registry.Register(Desc("g.one", "Global one", ShortcutScope.Global));
-        registry.Register(Desc("d.one", "Docs one", new ShortcutScope("DocumentsPage")));
-        registry.Register(Desc("c.one", "Chat one", new ShortcutScope("ChatPage")));
+        var sut = new CommandPaletteViewModel(
+        [
+            Entry("Dashboard", "Intelligence"),
+            Entry("Search", "Knowledge"),
+            Entry("Settings", "System"),
+            Entry("AI Chat", "Intelligence"),
+        ]);
 
-        var sut = new CommandPaletteViewModel(registry, activeScopeName: "DocumentsPage");
-
-        sut.Results.Select(r => r.Id).Should().BeEquivalentTo("g.one", "d.one");
+        sut.Groups.Select(group => group.Name).Should().Equal("Intelligence", "Knowledge", "System");
+        sut.Groups[0].Select(entry => entry.Name).Should().Equal("Dashboard", "AI Chat");
+        sut.HasNoMatch.Should().BeFalse();
     }
 
     [Fact]
-    public void Filter_narrows_results_fuzzy_by_label()
+    public void Letters_may_be_left_out_and_the_rest_is_not_shown()
     {
-        var registry = new ShortcutRegistry();
-        registry.Register(Desc("imp", "Import Document", ShortcutScope.Global));
-        registry.Register(Desc("exp", "Export Document", ShortcutScope.Global));
-        registry.Register(Desc("set", "Settings", ShortcutScope.Global));
+        var sut = new CommandPaletteViewModel(
+            [Entry("Knowledge Vault", "Knowledge"), Entry("Web Import", "Knowledge"), Entry("Settings", "System")])
+        {
+            Query = "knv",
+        };
 
-        var sut = new CommandPaletteViewModel(registry, activeScopeName: null);
-        sut.Query = "doc";
-
-        sut.Results.Select(r => r.Id).Should().BeEquivalentTo("imp", "exp");
+        sut.Groups.Should().ContainSingle().Which.Should().ContainSingle().Which.Name.Should().Be("Knowledge Vault");
     }
 
     [Fact]
-    public async Task Execute_invokes_descriptor_handler()
+    public void The_best_match_is_the_first_row_whatever_its_heading()
     {
-        var handlerFired = false;
-        var descriptor = new ShortcutDescriptor(
-            "x", "X action", ShortcutScope.Global,
-            new[] { new KeyChord(KeyModifiers.Ctrl, VirtualKeyCode.X) },
-            _ => { handlerFired = true; return Task.CompletedTask; });
+        var sut = new CommandPaletteViewModel(
+        [
+            Entry("Semantic things", "Intelligence"),
+            Entry("Settings", "System"),
+        ])
+        {
+            Query = "set",
+        };
 
-        var registry = new ShortcutRegistry();
-        registry.Register(descriptor);
-        var sut = new CommandPaletteViewModel(registry, activeScopeName: null);
-
-        await sut.ExecuteAsync(descriptor);
-
-        handlerFired.Should().BeTrue();
+        sut.Groups[0][0].Name.Should().Be("Settings", "Enter opens the first row");
     }
 
     [Fact]
-    public void Results_refresh_when_registry_changes()
+    public void A_name_nothing_has_is_said_and_taken_back_when_the_field_is_cleared()
     {
-        var registry = new ShortcutRegistry();
-        var sut = new CommandPaletteViewModel(registry, activeScopeName: null);
+        var sut = new CommandPaletteViewModel([Entry("Settings", "System")]) { Query = "zzz" };
+        sut.HasNoMatch.Should().BeTrue();
 
-        sut.Results.Should().BeEmpty();
+        sut.Query = "  ";
 
-        registry.Register(Desc("new", "New", ShortcutScope.Global));
-
-        sut.Results.Should().ContainSingle(r => r.Id == "new");
+        sut.HasNoMatch.Should().BeFalse();
+        sut.Groups.Should().ContainSingle();
     }
 
     [Fact]
-    public void Seeded_global_navigation_entries_include_analytics_in_command_palette_results()
-    {
-        var registry = new ShortcutRegistry();
-        var catalog = new ShortcutCatalog(registry, EnglishResources.Create());
-        catalog.SeedDefaults(new ShortcutCatalogActions(
-            (_, _, _) => Task.CompletedTask,
-            _ => Task.CompletedTask,
-            _ => Task.CompletedTask,
-            _ => Task.CompletedTask));
+    public void A_row_is_read_out_by_its_name() => Entry("Settings", "System").ToString().Should().Be("Settings");
 
-        var sut = new CommandPaletteViewModel(registry, activeScopeName: null);
-
-        sut.Results.Should().Contain(result => result.Id == "nav.analytics" && result.Label == "Analytics");
-        sut.Results.Should().Contain(result => result.Id == "nav.operations" && result.Label == "Operations");
-        sut.Results.Should().Contain(result => result.Id == "nav.dashboard");
-        sut.Results.Should().Contain(result => result.Id == "nav.workflows");
-    }
-
-    [Fact]
-    public void Changing_the_active_scope_refreshes_results_to_that_page()
-    {
-        var registry = new ShortcutRegistry();
-        registry.Register(Desc("g.one", "Global one", ShortcutScope.Global));
-        registry.Register(Desc("d.one", "Docs one", new ShortcutScope("DocumentsPage")));
-        registry.Register(Desc("c.one", "Chat one", new ShortcutScope("ChatPage")));
-
-        var sut = new CommandPaletteViewModel(registry, activeScopeName: "DocumentsPage");
-        sut.Results.Select(r => r.Id).Should().BeEquivalentTo("g.one", "d.one");
-
-        sut.ActiveScopeName = "ChatPage";
-        sut.Results.Select(r => r.Id).Should().BeEquivalentTo("g.one", "c.one");
-
-        sut.ActiveScopeName = null;
-        sut.Results.Select(r => r.Id).Should().BeEquivalentTo("g.one");
-    }
-
-    private static ShortcutDescriptor Desc(string id, string label, ShortcutScope scope)
-        => new(id, label, scope,
-               new[] { new KeyChord(KeyModifiers.Ctrl, VirtualKeyCode.A) },
-               _ => Task.CompletedTask);
+    private static PaletteEntry Entry(string name, string group) => new(name, group, null, () => Task.CompletedTask);
 }

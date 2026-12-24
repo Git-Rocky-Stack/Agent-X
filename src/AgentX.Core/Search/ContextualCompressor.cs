@@ -168,6 +168,18 @@ public sealed class ContextualCompressor : IContextualCompressor
                         return;
                     }
 
+                    if (!IsTakenFrom(parsed.Extracted, chunk.ChunkText))
+                    {
+                        // Small models paraphrase, or return the question itself. The extract
+                        // stands for the passage in the prompt and among the sources, so text the
+                        // passage does not contain must not take its place.
+                        _logger.Debug(
+                            "Chunk {ChunkId}: the extract is not text of the passage; keeping original",
+                            chunk.ChunkId);
+                        outcomes[i] = chunk;
+                        return;
+                    }
+
                     outcomes[i] = new RagContextChunk
                     {
                         ChunkId = chunk.ChunkId,
@@ -208,6 +220,28 @@ public sealed class ContextualCompressor : IContextualCompressor
         _logger.Debug("Compression complete: {Input} -> {Output} chunks", chunks.Count, compressed.Count);
         return compressed;
     }
+
+    /// <summary>
+    /// Whether every sentence of the extract occurs in the passage. Only letters and digits count:
+    /// a model joins lines and changes quotation marks when it copies.
+    /// </summary>
+    private static bool IsTakenFrom(string extracted, string passage)
+    {
+        var source = LettersAndDigits(passage);
+        var sentences = extracted
+            .Split(SentenceEnds, StringSplitOptions.RemoveEmptyEntries)
+            .Select(LettersAndDigits)
+            .Where(sentence => sentence.Length > 0)
+            .ToList();
+
+        return sentences.Count > 0
+            && sentences.TrueForAll(sentence => source.Contains(sentence, StringComparison.Ordinal));
+    }
+
+    private static readonly char[] SentenceEnds = ['.', '!', '?', '\n', '\u2026', '\u3002', '\uFF01', '\uFF1F'];
+
+    private static string LettersAndDigits(string text) =>
+        string.Concat(text.Where(char.IsLetterOrDigit).Select(char.ToLowerInvariant));
 
     /// <summary>
     /// P2-7: parses the structured-output JSON. Returns null on any parse failure

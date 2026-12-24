@@ -1,11 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <!-- iOS is excluded on Linux so the Android CI job (which can only install the maui-android
-         workload - the full `maui` workload is unsupported on Linux) restores cleanly without a
-         -p:TargetFrameworks override, which would disable the MAUI SDK's implicit framework
-         references (UseMaui() etc.). iOS still builds on Windows/macOS. AX-QA-004. -->
+    <!-- Android only: there is no Platforms/iOS, so an iOS target could never build an app, and on
+         Windows it made every build ask for the iOS workload. -->
     <TargetFrameworks>net8.0-android</TargetFrameworks>
-    <TargetFrameworks Condition="!$([MSBuild]::IsOSPlatform('linux'))">$(TargetFrameworks);net8.0-ios</TargetFrameworks>
     <OutputType>Exe</OutputType>
     <RootNamespace>AgentX.Mobile</RootNamespace>
     <UseMaui>true</UseMaui>
@@ -16,8 +13,7 @@
     <!-- Track the single product version from Directory.Build.props instead of a stale
          hardcoded string, so the mobile "About" version matches the product line (AX-QA-014). -->
     <ApplicationDisplayVersion>$(Version)</ApplicationDisplayVersion>
-    <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">24.0</SupportedOSPlatformVersion>
-    <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">15.0</SupportedOSPlatformVersion>
+    <SupportedOSPlatformVersion>24.0</SupportedOSPlatformVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
@@ -43,14 +39,19 @@
   <!-- App icon + splash screen (single-project resizetizer assets). Required so the Android
        build can generate @mipmap/appicon referenced by AndroidManifest.xml (AX-QA-004). -->
   <ItemGroup>
-    <MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#6366F1" />
-    <MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#FFFFFF" BaseSize="128,128" />
+    <MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.png" Color="#08090A" />
+    <MauiSplashScreen Include="Resources\Splash\splash.png" Color="#08090A" BaseSize="160,160" />
   </ItemGroup>
 
-  <!-- Tab bar icons referenced by AppShell.xaml (tab_*.png). MAUI has no default glob for images:
-       each single-color 24x24 SVG here is rendered by the resizetizer to a PNG of the same name. -->
+  <!-- The hardware is the desktop app's own art, so the two apps cannot drift apart. The LEDs are
+       Android images, whose names may not hold a hyphen; the grain and screws are read by
+       Controls/Plate.cs, which tiles them. -->
   <ItemGroup>
-    <MauiImage Include="Resources\Images\*.svg" />
+    <MauiImage Include="..\AgentX.App\Assets\Hardware\led-housing.png" Link="led_housing.png" Resize="False" />
+    <MauiImage Include="..\AgentX.App\Assets\Hardware\led-green.png" Link="led_green.png" Resize="False" />
+    <MauiImage Include="..\AgentX.App\Assets\Hardware\led-amber.png" Link="led_amber.png" Resize="False" />
+    <MauiImage Include="..\AgentX.App\Assets\Hardware\led-red.png" Link="led_red.png" Resize="False" />
+    <EmbeddedResource Include="..\AgentX.App\Assets\Hardware\grain-*.png;..\AgentX.App\Assets\Hardware\screw-*.png" LogicalName="%(Filename)%(Extension)" />
   </ItemGroup>
 
   <!-- MAUI resource inclusions -->
@@ -67,7 +68,7 @@
     <MauiXaml Update="Views\SearchPage.xaml">
       <Generator>MSBuild:Compile</Generator>
     </MauiXaml>
-    <MauiXaml Update="Views\ConversationsPage.xaml">
+    <MauiXaml Update="Views\ChatsPage.xaml">
       <Generator>MSBuild:Compile</Generator>
     </MauiXaml>
     <MauiXaml Update="Views\SettingsPage.xaml">

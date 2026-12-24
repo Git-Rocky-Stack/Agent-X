@@ -8,87 +8,109 @@ using Xunit;
 
 namespace AgentX.Tests.ViewModels;
 
-/// <summary>
-/// The export dialog tells a failed export from a finished one by
-/// <see cref="ExportViewModel.LastExportSucceeded"/>. It used to look for an English
-/// "Export failed" prefix in the message, which a translated message does not have.
-/// </summary>
+/// <summary>What the export dialog and the pages say after an export.</summary>
 public sealed class ExportViewModelTests
 {
+    private static readonly string SavedPath = Path.Combine(Path.GetTempPath(), "chat.md");
+
     private readonly Mock<IExportService> _exportService = new();
 
     [Fact]
-    public async Task ExportConversation_reports_a_written_file_as_succeeded()
+    public async Task A_saved_conversation_names_its_file()
     {
-        _exportService
-            .Setup(service => service.ExportConversationAsync(7, It.IsAny<ExportOptions>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(ExportResult.Ok(Path.Combine(Path.GetTempPath(), "chat.md"), 12));
+        SetUpConversation(ExportResult.Ok(SavedPath, 12));
         var viewModel = CreateViewModel();
 
-        await viewModel.ExportConversationCommand.ExecuteAsync(new ExportConversationRequest(7));
+        await viewModel.ExportConversationAsync(7);
 
-        viewModel.LastExportSucceeded.Should().BeTrue();
-        viewModel.StatusMessage.Should().Be("Exported to chat.md");
+        viewModel.ResultMessage.Should().Be("Exported to chat.md");
+        viewModel.LastExportPath.Should().Be(SavedPath);
+        viewModel.ErrorMessage.Should().BeEmpty();
     }
 
     [Fact]
-    public async Task ExportConversation_reports_a_failed_export_as_failed()
+    public async Task A_failure_says_that_nothing_was_saved_and_leaves_the_reason_to_the_log()
     {
-        _exportService
-            .Setup(service => service.ExportConversationAsync(7, It.IsAny<ExportOptions>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(ExportResult.Fail("disk full"));
+        // It read "Export failed: Export failed: disk full", in English in every language
+        SetUpConversation(ExportResult.Ok(SavedPath, 12));
         var viewModel = CreateViewModel();
+        await viewModel.ExportConversationAsync(7);
 
-        await viewModel.ExportConversationCommand.ExecuteAsync(new ExportConversationRequest(7));
+        SetUpConversation(ExportResult.Fail("disk full"));
+        await viewModel.ExportConversationAsync(7);
 
-        viewModel.LastExportSucceeded.Should().BeFalse();
-        viewModel.StatusMessage.Should().Be("Export failed: disk full");
+        viewModel.ErrorMessage.Should().Be("Nothing was saved. Try again; the log has the reason.");
+        viewModel.ResultMessage.Should().BeEmpty("the earlier success is no longer what happened last");
+        viewModel.LastExportPath.Should().BeNull();
     }
 
     [Fact]
-    public async Task ExportConversation_reports_a_thrown_export_as_failed()
-    {
-        _exportService
-            .Setup(service => service.ExportConversationAsync(7, It.IsAny<ExportOptions>(), It.IsAny<CancellationToken>()))
-            .ThrowsAsync(new IOException("locked"));
-        var viewModel = CreateViewModel();
-
-        await viewModel.ExportConversationCommand.ExecuteAsync(new ExportConversationRequest(7));
-
-        viewModel.LastExportSucceeded.Should().BeFalse();
-        viewModel.StatusMessage.Should().Be("Export failed: locked");
-    }
-
-    [Theory]
-    [InlineData(1, "Exported 1 conversation")]
-    [InlineData(3, "Exported 3 conversations")]
-    public async Task ExportConversations_names_the_count_with_one_and_many_wording(int count, string expected)
-    {
-        var ids = Enumerable.Range(1, count).Select(id => (long)id).ToList();
-        _exportService
-            .Setup(service => service.ExportConversationsAsync(It.IsAny<IReadOnlyList<long>>(), It.IsAny<ExportOptions>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(ExportResult.Ok(Path.Combine(Path.GetTempPath(), "all.md"), 12));
-        var viewModel = CreateViewModel();
-
-        await viewModel.ExportConversationsCommand.ExecuteAsync(new ExportBatchRequest(ids));
-
-        viewModel.LastExportSucceeded.Should().BeTrue();
-        viewModel.StatusMessage.Should().Be(expected);
-    }
-
-    [Fact]
-    public async Task ExportCollection_names_the_file_it_wrote()
+    public async Task An_export_that_throws_is_a_failure_too()
     {
         _exportService
             .Setup(service => service.ExportCollectionAsync(4, It.IsAny<ExportOptions>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(ExportResult.Ok(Path.Combine(Path.GetTempPath(), "research.md"), 12));
+            .ThrowsAsync(new IOException("locked"));
         var viewModel = CreateViewModel();
 
-        await viewModel.ExportCollectionCommand.ExecuteAsync(new ExportCollectionRequest(4));
+        (await viewModel.ExportCollectionAsync(4)).IsFailure.Should().BeTrue();
 
-        viewModel.LastExportSucceeded.Should().BeTrue();
-        viewModel.StatusMessage.Should().Be("Collection exported to research.md");
+        viewModel.ErrorMessage.Should().NotBeEmpty().And.NotContain("locked");
     }
 
-    private ExportViewModel CreateViewModel() => new(_exportService.Object, EnglishResources.Create());
+    [Theory]
+    [InlineData(ExportFormat.Markdown, ExportTemplateId.ResearchReport)]
+    [InlineData(ExportFormat.Pdf, null)]
+    public async Task A_template_goes_with_Markdown_only(ExportFormat format, ExportTemplateId? expected)
+    {
+        ExportOptions? used = null;
+        _exportService
+            .Setup(service => service.ExportConversationAsync(7, It.IsAny<ExportOptions>(), It.IsAny<CancellationToken>()))
+            .Callback((long _, ExportOptions options, CancellationToken _) => used = options)
+            .ReturnsAsync(ExportResult.Ok(SavedPath, 12));
+        var viewModel = CreateViewModel();
+        viewModel.SelectedTemplate = ExportTemplateId.ResearchReport;
+        viewModel.SelectedFormat = format;
+        viewModel.IncludeCitations = false;
+
+        await viewModel.ExportConversationAsync(7);
+
+        used!.TemplateId.Should().Be(expected);
+        used.Format.Should().Be(format);
+        used.IncludeCitations.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task Several_conversations_go_into_one_titled_file()
+    {
+        _exportService
+            .Setup(service => service.ExportConversationsAsync(
+                It.IsAny<IReadOnlyList<long>>(),
+                It.Is<ExportOptions>(options => options.Title == "Alle Unterhaltungen"),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(ExportResult.Ok(SavedPath, 12));
+
+        var path = await new ExportViewModel(_exportService.Object, ReswLocalization.For("de")).ExportConversationsAsync([1, 2, 3]);
+
+        path.Should().Be(SavedPath);
+    }
+
+    [Fact]
+    public async Task Copying_a_conversation_that_is_gone_is_not_reported_as_a_copy()
+    {
+        _exportService
+            .Setup(service => service.FormatConversationAsMarkdownAsync(7, true))
+            .ReturnsAsync(string.Empty);
+        var viewModel = CreateViewModel();
+
+        await viewModel.CopyConversationAsync(7);
+
+        viewModel.ErrorMessage.Should().Be("Nothing was copied: this conversation no longer exists.");
+        viewModel.ResultMessage.Should().BeEmpty();
+    }
+
+    private void SetUpConversation(ExportResult result) => _exportService
+        .Setup(service => service.ExportConversationAsync(7, It.IsAny<ExportOptions>(), It.IsAny<CancellationToken>()))
+        .ReturnsAsync(result);
+
+    private ExportViewModel CreateViewModel() => new(_exportService.Object, ReswLocalization.For());
 }

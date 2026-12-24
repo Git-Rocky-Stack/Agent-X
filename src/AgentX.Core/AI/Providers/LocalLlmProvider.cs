@@ -80,7 +80,7 @@ public sealed class LocalLlmProvider : IAiProvider
     public string ProviderId => "local";
 
     /// <inheritdoc />
-    public string DisplayName => "Built-in LLM";
+    public string DisplayName => "Built-in model";
 
     /// <inheritdoc />
     public bool IsAvailable => _isAvailable;
@@ -349,9 +349,9 @@ public sealed class LocalLlmProvider : IAiProvider
                 if (jsonMode)
                     yield return "{";
 
-                await foreach (var token in tokenStream.ConfigureAwait(false))
+                await foreach (var token in tokenStream.OnThreadPoolAsync(ct).ConfigureAwait(false))
                 {
-                    if (ct.IsCancellationRequested) yield break;
+                    ct.ThrowIfCancellationRequested();
                     emittedTokens++;
 
                     var text = token;
@@ -361,6 +361,10 @@ public sealed class LocalLlmProvider : IAiProvider
                     if (text.Length > 0)
                         yield return text;
                 }
+
+                // The executor ends its stream without a word when it is cancelled; a caller
+                // would take the part that arrived for the whole answer.
+                ct.ThrowIfCancellationRequested();
             }
             finally
             {
@@ -462,9 +466,7 @@ public sealed class LocalLlmProvider : IAiProvider
         _logger.Information("LocalLlmProvider disposed");
     }
 
-    // ===================================================================
-    //  Model Lifecycle
-    // ===================================================================
+    // -- Model Lifecycle --
 
     /// <summary>Loaded weights for one GGUF file plus the chat parameters built for it.</summary>
     private sealed class LoadedModel : IDisposable
@@ -824,9 +826,7 @@ public sealed class LocalLlmProvider : IAiProvider
         _embeddingLock.Dispose();
     }
 
-    // ===================================================================
-    //  Prompt Formatting (Llama 3 Instruct Template)
-    // ===================================================================
+    // -- Prompt Formatting (Llama 3 Instruct Template) --
 
     /// <summary>
     /// Formats the messages and, when the prompt would not leave room for the answer inside the

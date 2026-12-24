@@ -1,7 +1,11 @@
 using System.Collections.ObjectModel;
+using System.Globalization;
 using System.Text.Json;
+using AgentX.App.Helpers;
 using AgentX.Core.Data.Entities;
+using AgentX.Core.Helpers;
 using AgentX.Core.Services.Intelligence;
+using AgentX.Core.Services.Intelligence.Models;
 using AgentX.Core.Services.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -9,12 +13,10 @@ using Serilog;
 
 namespace AgentX.App.ViewModels;
 
-// ===========================================================================
-// DIGEST VIEW MODEL
+// Digest view model
 //
 // Manages the weekly digest report page. Loads existing reports, generates
 // new ones on demand, and presents parsed report data for display.
-// ===========================================================================
 
 public partial class DigestViewModel : ObservableObject
 {
@@ -35,33 +37,17 @@ public partial class DigestViewModel : ObservableObject
     {
         _digestService = digestService ?? throw new ArgumentNullException(nameof(digestService));
         _localization = localization ?? throw new ArgumentNullException(nameof(localization));
-        StatusMessage = _localization.GetString("Digest_NoReportsYet");
     }
 
-    // ===============================================================
-    // INITIALIZATION
-    // ===============================================================
+    // -- Initialization --
 
     public async Task InitializeAsync()
     {
         IsLoading = true;
+        StatusMessage = _localization.GetString("Digest_LoadingReports");
         try
         {
-            // Load the latest report
             var latest = await _digestService.GetLatestReportAsync();
-            if (latest is not null)
-            {
-                CurrentReport = MapToDisplay(latest);
-                HasReport = true;
-
-                // Mark as read when viewed
-                if (!latest.IsRead)
-                {
-                    await _digestService.MarkAsReadAsync(latest.Id);
-                }
-            }
-
-            // Load report history
             var history = await _digestService.GetReportHistoryAsync(10);
             ReportHistory.Clear();
             foreach (var report in history)
@@ -69,9 +55,19 @@ public partial class DigestViewModel : ObservableObject
                 ReportHistory.Add(MapToDisplay(report));
             }
 
-            StatusMessage = HasReport
-                ? _localization.GetString("Digest_LastGenerated", CurrentReport!.GeneratedAtFormatted)
-                : _localization.GetString("Digest_NoReportsYetGenerateOne");
+            if (latest is null)
+            {
+                StatusMessage = _localization.GetString("Digest_NoReportsYetGenerateOne");
+                return;
+            }
+
+            // The open report is the one in the history, so the list can mark it.
+            Show(ReportHistory.FirstOrDefault(report => report.Id == latest.Id) ?? MapToDisplay(latest));
+
+            if (!latest.IsRead)
+            {
+                await _digestService.MarkAsReadAsync(latest.Id);
+            }
         }
         catch (Exception ex)
         {
@@ -84,9 +80,7 @@ public partial class DigestViewModel : ObservableObject
         }
     }
 
-    // ===============================================================
-    // COMMANDS
-    // ===============================================================
+    // -- Commands --
 
     /// <summary>
     /// Generates a new weekly digest report covering the past 7 days.
@@ -101,13 +95,8 @@ public partial class DigestViewModel : ObservableObject
         {
             var report = await _digestService.GenerateDigestAsync();
             var display = MapToDisplay(report);
-            CurrentReport = display;
-            HasReport = true;
-
-            // Insert at the top of the history
             ReportHistory.Insert(0, display);
-
-            StatusMessage = _localization.GetString("Digest_DigestGenerated");
+            Show(display);
             Log.Information("Digest report generated via UI");
         }
         catch (Exception ex)
@@ -129,14 +118,19 @@ public partial class DigestViewModel : ObservableObject
     {
         if (report is not null)
         {
-            CurrentReport = report;
-            HasReport = true;
+            Show(report);
         }
     }
 
-    // ===============================================================
-    // MAPPING
-    // ===============================================================
+    /// <summary>Opens a report and says when it was made.</summary>
+    private void Show(DigestReportDisplay report)
+    {
+        CurrentReport = report;
+        HasReport = true;
+        StatusMessage = _localization.GetString("Digest_GeneratedAt", report.GeneratedAt);
+    }
+
+    // -- Mapping --
 
     private static readonly JsonSerializerOptions _jsonOptions = new()
     {
@@ -145,192 +139,106 @@ public partial class DigestViewModel : ObservableObject
 
     private DigestReportDisplay MapToDisplay(DigestReportEntity entity)
     {
-        var display = new DigestReportDisplay
+        var start = entity.PeriodStart.ToLocalTime();
+        var end = entity.PeriodEnd.ToLocalTime();
+
+        // The date patterns are in the resources, so each language orders the date and
+        // time its own way (en-US: "MMM d, yyyy 'at' h:mm tt").
+        return new DigestReportDisplay
         {
             Id = entity.Id,
-            GeneratedAt = entity.GeneratedAt,
-            // The date patterns are in the resources, so each language orders the date and
-            // time its own way (en-US: "MMM d, yyyy 'at' h:mm tt").
-            GeneratedAtFormatted = _localization.GetString("Digest_GeneratedAtFormat", entity.GeneratedAt.ToLocalTime()),
-            PeriodStart = entity.PeriodStart,
-            PeriodEnd = entity.PeriodEnd,
-            PeriodFormatted = _localization.GetString(
-                "Digest_PeriodFormat", entity.PeriodStart.ToLocalTime(), entity.PeriodEnd.ToLocalTime()),
-            ShortPeriodFormatted = _localization.GetString(
-                "Digest_ShortPeriodFormat", entity.PeriodStart.ToLocalTime(), entity.PeriodEnd.ToLocalTime()),
-            NewDocumentsCount = entity.NewDocumentsCount,
-            NewConversationsCount = entity.NewConversationsCount,
-            TotalSearches = entity.TotalSearches,
-            TotalTokensUsed = entity.TotalTokensUsed,
-            StorageDelta = FormatStorageDelta(entity.StorageDeltaBytes),
-            IsRead = entity.IsRead
+            GeneratedAt = _localization.GetString("Digest_GeneratedAtFormat", entity.GeneratedAt.ToLocalTime()),
+            Period = _localization.GetString("Digest_PeriodFormat", start, end),
+            ShortPeriod = _localization.GetString("Digest_ShortPeriodFormat", start, end),
+            NewDocuments = Figures.Grouped(entity.NewDocumentsCount),
+            NewConversations = Figures.Grouped(entity.NewConversationsCount),
+            Searches = Figures.Grouped(entity.TotalSearches),
+            Tokens = Figures.Grouped(entity.TotalTokensUsed),
+            StorageAdded = FormatHelper.FormatBytes(entity.StorageDeltaBytes),
+            TopSearches = Rows<DigestSearchTrend>(entity.Id, entity.TopSearchesJson, search => search.Query),
+            TopCollections = Rows<DigestCollectionTrend>(entity.Id, entity.TopCollectionsJson, collection => collection.Name),
+            FileTypes = Rows<DigestFileTypeTrend>(
+                entity.Id, entity.FileTypeBreakdownJson, type => FileTypeHelper.GetLabel(type.Type)),
+            Conversations = Stored<StoredConversation>(entity.Id, entity.HighlightsJson)
+                .Select(conversation => new DigestConversationRow(
+                    conversation.Title,
+                    Figures.Grouped(conversation.MessageCount),
+                    Figures.Grouped(conversation.TokensUsed)))
+                .ToList()
         };
+    }
 
-        // Parse JSON detail fields with graceful degradation
+    private List<DigestRow> Rows<TTrend>(long reportId, string? json, Func<TTrend, string> name)
+        where TTrend : DigestTrendItem =>
+        Stored<TTrend>(reportId, json)
+            .Select(trend => new DigestRow(name(trend), Figures.Grouped(trend.Count), Change(trend)))
+            .ToList();
+
+    /// <summary>What changed since the period before; empty when there was nothing then to compare with.</summary>
+    private string Change(DigestTrendItem trend)
+    {
+        if (trend.PreviousCount == 0)
+        {
+            return string.Empty;
+        }
+
+        return trend.DeltaCount == 0
+            ? _localization.GetString("Digest_TrendFlat")
+            : _localization.GetString("Digest_TrendChange", trend.DeltaCount.ToString("+#;-#", CultureInfo.CurrentCulture));
+    }
+
+    /// <summary>Reads one list of a stored report. A list that cannot be read is left out; the rest is still shown.</summary>
+    private static List<T> Stored<T>(long reportId, string? json)
+    {
+        if (string.IsNullOrEmpty(json))
+        {
+            return [];
+        }
+
         try
         {
-            if (!string.IsNullOrEmpty(entity.TopSearchesJson))
-            {
-                display.TopSearches = JsonSerializer.Deserialize<List<TopSearchItem>>(
-                    entity.TopSearchesJson, _jsonOptions) ?? new();
-            }
-
-            if (!string.IsNullOrEmpty(entity.TopCollectionsJson))
-            {
-                display.TopCollections = JsonSerializer.Deserialize<List<TopCollectionItem>>(
-                    entity.TopCollectionsJson, _jsonOptions) ?? new();
-            }
-
-            if (!string.IsNullOrEmpty(entity.FileTypeBreakdownJson))
-            {
-                display.FileTypeBreakdown = JsonSerializer.Deserialize<List<FileTypeItem>>(
-                    entity.FileTypeBreakdownJson, _jsonOptions) ?? new();
-            }
-
-            if (!string.IsNullOrEmpty(entity.HighlightsJson))
-            {
-                display.Highlights = JsonSerializer.Deserialize<List<HighlightItem>>(
-                    entity.HighlightsJson, _jsonOptions) ?? new();
-            }
+            return JsonSerializer.Deserialize<List<T>>(json, _jsonOptions) ?? [];
         }
         catch (JsonException ex)
         {
-            Log.Warning(ex, "Failed to parse JSON detail fields for digest report {ReportId}", entity.Id);
+            Log.Warning(ex, "Could not read the {List} of digest report {ReportId}", typeof(T).Name, reportId);
+            return [];
         }
-
-        foreach (var item in display.TopSearches)
-        {
-            item.TrendLabel = DigestTrendFormatter.FormatTrendLabel(_localization, item.Trend, item.DeltaCount, item.PreviousCount);
-        }
-
-        foreach (var item in display.TopCollections)
-        {
-            item.TrendLabel = DigestTrendFormatter.FormatTrendLabel(_localization, item.Trend, item.DeltaCount, item.PreviousCount);
-        }
-
-        foreach (var item in display.FileTypeBreakdown)
-        {
-            item.TrendLabel = DigestTrendFormatter.FormatTrendLabel(_localization, item.Trend, item.DeltaCount, item.PreviousCount);
-        }
-
-        return display;
     }
 
-    private static string FormatStorageDelta(long bytes)
-    {
-        var prefix = bytes >= 0 ? "+" : "";
-        var abs = Math.Abs(bytes);
-
-        return abs switch
-        {
-            0 => "0 B",
-            < 1024 => $"{prefix}{bytes} B",
-            < 1_048_576 => $"{prefix}{bytes / 1024.0:F1} KB",
-            _ => $"{prefix}{bytes / 1_048_576.0:F1} MB"
-        };
-    }
+    /// <summary>A conversation as DigestService stores it in a report.</summary>
+    private sealed record StoredConversation(string Title, int MessageCount, int TokensUsed);
 }
 
-// ===========================================================================
-// DISPLAY MODELS
-//
-// Presentation-layer models for binding digest report data to the UI.
-// Separate from the entity to provide formatted strings and parsed JSON data.
-// ===========================================================================
-
-public class DigestReportDisplay
+/// <summary>A digest report as the page shows it: every figure and date already in the reader's language.</summary>
+public sealed class DigestReportDisplay
 {
-    public long Id { get; set; }
-    public DateTime GeneratedAt { get; set; }
-    public DateTime PeriodStart { get; set; }
-    public DateTime PeriodEnd { get; set; }
-    public int NewDocumentsCount { get; set; }
-    public int NewConversationsCount { get; set; }
-    public int TotalSearches { get; set; }
-    public int TotalTokensUsed { get; set; }
-    public string StorageDelta { get; set; } = string.Empty;
-    public bool IsRead { get; set; }
-
-    // Parsed JSON detail data
-    public List<TopSearchItem> TopSearches { get; set; } = new();
-    public List<TopCollectionItem> TopCollections { get; set; } = new();
-    public List<FileTypeItem> FileTypeBreakdown { get; set; } = new();
-    public List<HighlightItem> Highlights { get; set; } = new();
-
-    // -- Formatted Properties for Display ------------------------
-
-    // The date texts are set by the view model, in local time and the UI language.
-
-    /// <summary>When the report was generated.</summary>
-    public string GeneratedAtFormatted { get; set; } = string.Empty;
+    public required long Id { get; init; }
+    public required string GeneratedAt { get; init; }
 
     /// <summary>The period the report covers, with the year.</summary>
-    public string PeriodFormatted { get; set; } = string.Empty;
-
-    public string TokensFormatted =>
-        TotalTokensUsed > 1000 ? $"{TotalTokensUsed / 1000.0:F1}K" : TotalTokensUsed.ToString();
+    public required string Period { get; init; }
 
     /// <summary>The period the report covers, without the year.</summary>
-    public string ShortPeriodFormatted { get; set; } = string.Empty;
+    public required string ShortPeriod { get; init; }
+
+    public required string NewDocuments { get; init; }
+    public required string NewConversations { get; init; }
+    public required string Searches { get; init; }
+    public required string Tokens { get; init; }
+    public required string StorageAdded { get; init; }
+
+    public required IReadOnlyList<DigestRow> TopSearches { get; init; }
+    public required IReadOnlyList<DigestRow> TopCollections { get; init; }
+    public required IReadOnlyList<DigestRow> FileTypes { get; init; }
+    public required IReadOnlyList<DigestConversationRow> Conversations { get; init; }
+
+    /// <summary>What a screen reader says for the report's row in the history.</summary>
+    public override string ToString() => ShortPeriod;
 }
 
-// -- JSON Deserialization Models ----------------------------------
+/// <summary>One counted thing in a report, and how the count changed since the period before.</summary>
+public sealed record DigestRow(string Name, string Count, string Change);
 
-public class TopSearchItem
-{
-    public string Query { get; set; } = string.Empty;
-    public int Count { get; set; }
-    public int PreviousCount { get; set; }
-    public int DeltaCount { get; set; }
-    public string Trend { get; set; } = string.Empty;
-
-    /// <summary>The trend in words, set by the view model in the UI language.</summary>
-    public string TrendLabel { get; set; } = string.Empty;
-}
-
-public class TopCollectionItem
-{
-    public string Name { get; set; } = string.Empty;
-    public int Count { get; set; }
-    public int DocumentCount => Count;
-    public int PreviousCount { get; set; }
-    public int DeltaCount { get; set; }
-    public string Trend { get; set; } = string.Empty;
-
-    /// <summary>The trend in words, set by the view model in the UI language.</summary>
-    public string TrendLabel { get; set; } = string.Empty;
-}
-
-public class FileTypeItem
-{
-    public string Type { get; set; } = string.Empty;
-    public int Count { get; set; }
-    public int PreviousCount { get; set; }
-    public int DeltaCount { get; set; }
-    public string Trend { get; set; } = string.Empty;
-
-    /// <summary>The trend in words, set by the view model in the UI language.</summary>
-    public string TrendLabel { get; set; } = string.Empty;
-}
-
-internal static class DigestTrendFormatter
-{
-    public static string FormatTrendLabel(ILocalizationService localization, string trend, int deltaCount, int previousCount)
-    {
-        return trend switch
-        {
-            "new" => localization.GetString("Digest_TrendNew"),
-            "up" => localization.GetString("Digest_TrendChange", $"+{deltaCount}"),
-            "down" => localization.GetString("Digest_TrendChange", deltaCount),
-            _ when previousCount > 0 => localization.GetString("Digest_TrendFlat"),
-            _ => string.Empty
-        };
-    }
-}
-
-public class HighlightItem
-{
-    public string Title { get; set; } = string.Empty;
-    public int MessageCount { get; set; }
-    public int TokensUsed { get; set; }
-}
+/// <summary>One of the period's most active conversations.</summary>
+public sealed record DigestConversationRow(string Title, string Messages, string Tokens);

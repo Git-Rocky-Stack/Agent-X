@@ -39,55 +39,74 @@ public class WorkflowService : IWorkflowService
     }
 
     /// <inheritdoc />
-    public async Task<WorkflowEntity> CreateWorkflowAsync(
+    public async Task<WorkflowEntity> SaveWorkflowAsync(
+        long? workflowId,
         string name,
         string? description,
-        string category)
+        string category,
+        IReadOnlyList<WorkflowStepEntity> steps,
+        CancellationToken ct = default)
     {
+        ArgumentException.ThrowIfNullOrWhiteSpace(name);
+        ArgumentException.ThrowIfNullOrWhiteSpace(category);
+        ArgumentNullException.ThrowIfNull(steps);
+
+        // Held from the read to the save, so no other save on the shared context can write the
+        // workflow while its old steps are gone and the new ones are not there yet.
+        using var gate = _db.EnterDatabaseGate();
+
+        var now = DateTime.UtcNow;
+        WorkflowEntity workflow;
+        if (workflowId is { } id)
+        {
+            workflow = await _db.Workflows
+                .Include(w => w.Steps)
+                .FirstOrDefaultAsync(w => w.Id == id, ct)
+                .ConfigureAwait(false)
+                ?? throw new InvalidOperationException($"Workflow {id} not found.");
+        }
+        else
+        {
+            workflow = new WorkflowEntity { IsBuiltIn = false, IsEnabled = true, CreatedAt = now };
+            _db.Workflows.Add(workflow);
+        }
+
+        workflow.Name = name.Trim();
+        workflow.Description = description?.Trim();
+        workflow.Category = category.Trim();
+        workflow.UpdatedAt = now;
+
+        var previousSteps = workflow.Steps.ToList();
+        workflow.Steps.Clear();
+        for (var i = 0; i < steps.Count; i++)
+        {
+            steps[i].StepOrder = i + 1;
+            workflow.Steps.Add(steps[i]);
+        }
+
         try
         {
-            if (string.IsNullOrWhiteSpace(name))
-            {
-                throw new ArgumentException("Workflow name must not be empty.", nameof(name));
-            }
-
-            if (string.IsNullOrWhiteSpace(category))
-            {
-                throw new ArgumentException("Workflow category must not be empty.", nameof(category));
-            }
-
-            var now = DateTime.UtcNow;
-
-            var workflow = new WorkflowEntity
-            {
-                Name = name.Trim(),
-                Description = description?.Trim(),
-                Category = category.Trim(),
-                IsBuiltIn = false,
-                IsEnabled = true,
-                CreatedAt = now,
-                UpdatedAt = now,
-                RunCount = 0,
-            };
-
-            _db.Workflows.Add(workflow);
-            await _db.SaveChangesAsync();
-
-            _log.Information(
-                "Created workflow {WorkflowId} '{Name}' in category '{Category}'",
-                workflow.Id, workflow.Name, workflow.Category);
-
-            return workflow;
-        }
-        catch (ArgumentException)
-        {
-            throw;
+            await _db.SaveChangesAsync(ct).ConfigureAwait(false);
         }
         catch (Exception ex)
         {
-            _log.Error(ex, "Failed to create workflow '{Name}'", name);
+            // The context has undone its pending changes, but not the step list: left as it is, the
+            // next save on the shared context would write the rejected steps after all.
+            workflow.Steps.Clear();
+            foreach (var step in previousSteps)
+            {
+                workflow.Steps.Add(step);
+            }
+
+            _log.Error(ex, "Failed to save workflow {WorkflowId} '{Name}'", workflowId, name);
             throw;
         }
+
+        _log.Information(
+            "Saved workflow {WorkflowId} '{Name}' with {StepCount} steps",
+            workflow.Id, workflow.Name, steps.Count);
+
+        return workflow;
     }
 
     /// <inheritdoc />
@@ -196,85 +215,6 @@ public class WorkflowService : IWorkflowService
     }
 
     /// <inheritdoc />
-    public async Task<WorkflowEntity> CreateWorkflowFromTemplateAsync(
-        long sourceWorkflowId,
-        string? nameOverride = null,
-        CancellationToken ct = default)
-    {
-        if (sourceWorkflowId <= 0)
-        {
-            throw new ArgumentOutOfRangeException(nameof(sourceWorkflowId));
-        }
-
-        try
-        {
-            var source = await _db.Workflows
-                .AsNoTracking()
-                .Include(workflow => workflow.Steps.OrderBy(step => step.StepOrder))
-                .FirstOrDefaultAsync(workflow => workflow.Id == sourceWorkflowId, ct);
-
-            if (source is null)
-            {
-                throw new InvalidOperationException($"Workflow {sourceWorkflowId} not found.");
-            }
-
-            var clonedName = string.IsNullOrWhiteSpace(nameOverride)
-                ? await GenerateCopyNameAsync(source.Name, ct)
-                : nameOverride.Trim();
-            var now = DateTime.UtcNow;
-
-            var clonedWorkflow = new WorkflowEntity
-            {
-                Name = clonedName,
-                Description = source.Description,
-                Icon = source.Icon,
-                Category = source.Category,
-                IsBuiltIn = false,
-                IsEnabled = true,
-                CreatedAt = now,
-                UpdatedAt = now,
-                RunCount = 0
-            };
-
-            foreach (var step in source.Steps.OrderBy(step => step.StepOrder))
-            {
-                clonedWorkflow.Steps.Add(new WorkflowStepEntity
-                {
-                    StepOrder = step.StepOrder,
-                    Name = step.Name,
-                    StepType = step.StepType,
-                    PromptTemplate = step.PromptTemplate,
-                    ModelOverride = step.ModelOverride,
-                    TemperatureOverride = step.TemperatureOverride,
-                    MaxTokensOverride = step.MaxTokensOverride,
-                    ConfigJson = step.ConfigJson
-                });
-            }
-
-            _db.Workflows.Add(clonedWorkflow);
-            await _db.SaveChangesAsync(ct);
-
-            _log.Information(
-                "Cloned workflow {SourceWorkflowId} '{SourceName}' into {WorkflowId} '{ClonedName}'",
-                source.Id,
-                source.Name,
-                clonedWorkflow.Id,
-                clonedWorkflow.Name);
-
-            return clonedWorkflow;
-        }
-        catch (InvalidOperationException)
-        {
-            throw;
-        }
-        catch (Exception ex)
-        {
-            _log.Error(ex, "Failed to clone workflow {WorkflowId}", sourceWorkflowId);
-            throw;
-        }
-    }
-
-    /// <inheritdoc />
     public async Task UpdateWorkflowAsync(WorkflowEntity workflow)
     {
         try
@@ -359,226 +299,6 @@ public class WorkflowService : IWorkflowService
         catch (Exception ex)
         {
             _log.Error(ex, "Failed to delete workflow {WorkflowId}", workflowId);
-            throw;
-        }
-    }
-
-    /// <inheritdoc />
-    public async Task AddStepAsync(long workflowId, WorkflowStepEntity step)
-    {
-        try
-        {
-            if (step is null)
-            {
-                throw new ArgumentNullException(nameof(step));
-            }
-
-            var workflow = await _db.Workflows
-                .Include(w => w.Steps)
-                .FirstOrDefaultAsync(w => w.Id == workflowId);
-
-            if (workflow is null)
-            {
-                _log.Error(
-                    "Cannot add step: workflow {WorkflowId} not found",
-                    workflowId);
-                throw new InvalidOperationException(
-                    $"Workflow {workflowId} not found.");
-            }
-
-            // Auto-assign StepOrder to the end if not explicitly set
-            if (step.StepOrder == 0 && workflow.Steps.Count > 0)
-            {
-                step.StepOrder = workflow.Steps.Max(s => s.StepOrder) + 1;
-            }
-
-            step.WorkflowId = workflowId;
-            _db.WorkflowSteps.Add(step);
-
-            workflow.UpdatedAt = DateTime.UtcNow;
-
-            await _db.SaveChangesAsync();
-
-            _log.Information(
-                "Added step '{StepName}' (Order={StepOrder}, Type={StepType}) to workflow {WorkflowId}",
-                step.Name, step.StepOrder, step.StepType, workflowId);
-        }
-        catch (ArgumentNullException)
-        {
-            throw;
-        }
-        catch (InvalidOperationException)
-        {
-            throw;
-        }
-        catch (Exception ex)
-        {
-            _log.Error(ex, "Failed to add step to workflow {WorkflowId}", workflowId);
-            throw;
-        }
-    }
-
-    /// <inheritdoc />
-    public async Task UpdateStepAsync(WorkflowStepEntity step)
-    {
-        try
-        {
-            if (step is null)
-            {
-                throw new ArgumentNullException(nameof(step));
-            }
-
-            var existing = await _db.WorkflowSteps.FindAsync(step.Id);
-            if (existing is null)
-            {
-                _log.Warning(
-                    "Cannot update: workflow step {StepId} not found",
-                    step.Id);
-                throw new InvalidOperationException(
-                    $"Workflow step {step.Id} not found.");
-            }
-
-            existing.Name = step.Name;
-            existing.StepType = step.StepType;
-            existing.PromptTemplate = step.PromptTemplate;
-            existing.ModelOverride = step.ModelOverride;
-            existing.TemperatureOverride = step.TemperatureOverride;
-            existing.MaxTokensOverride = step.MaxTokensOverride;
-            existing.ConfigJson = step.ConfigJson;
-            existing.StepOrder = step.StepOrder;
-
-            // Update the parent workflow's timestamp
-            var workflow = await _db.Workflows.FindAsync(existing.WorkflowId);
-            if (workflow is not null)
-            {
-                workflow.UpdatedAt = DateTime.UtcNow;
-            }
-
-            await _db.SaveChangesAsync();
-
-            _log.Information(
-                "Updated workflow step {StepId} '{StepName}'",
-                existing.Id, existing.Name);
-        }
-        catch (ArgumentNullException)
-        {
-            throw;
-        }
-        catch (InvalidOperationException)
-        {
-            throw;
-        }
-        catch (Exception ex)
-        {
-            _log.Error(ex, "Failed to update workflow step {StepId}", step?.Id);
-            throw;
-        }
-    }
-
-    /// <inheritdoc />
-    public async Task RemoveStepAsync(long stepId)
-    {
-        try
-        {
-            var step = await _db.WorkflowSteps.FindAsync(stepId);
-            if (step is null)
-            {
-                _log.Warning(
-                    "Cannot remove: workflow step {StepId} not found",
-                    stepId);
-                return;
-            }
-
-            // Update the parent workflow's timestamp
-            var workflow = await _db.Workflows.FindAsync(step.WorkflowId);
-            if (workflow is not null)
-            {
-                workflow.UpdatedAt = DateTime.UtcNow;
-            }
-
-            _db.WorkflowSteps.Remove(step);
-            await _db.SaveChangesAsync();
-
-            _log.Information(
-                "Removed workflow step {StepId} '{StepName}' from workflow {WorkflowId}",
-                stepId, step.Name, step.WorkflowId);
-        }
-        catch (Exception ex)
-        {
-            _log.Error(ex, "Failed to remove workflow step {StepId}", stepId);
-            throw;
-        }
-    }
-
-    /// <inheritdoc />
-    public async Task ReorderStepsAsync(long workflowId, IReadOnlyList<long> stepIdsInOrder)
-    {
-        try
-        {
-            if (stepIdsInOrder is null || stepIdsInOrder.Count == 0)
-            {
-                throw new ArgumentException(
-                    "Step ID list must not be null or empty.",
-                    nameof(stepIdsInOrder));
-            }
-
-            var steps = await _db.WorkflowSteps
-                .Where(s => s.WorkflowId == workflowId)
-                .ToListAsync();
-
-            if (steps.Count == 0)
-            {
-                _log.Warning(
-                    "No steps found for workflow {WorkflowId} during reorder",
-                    workflowId);
-                return;
-            }
-
-            // Validate that all provided IDs belong to this workflow
-            var stepIds = steps.Select(s => s.Id).ToHashSet();
-            foreach (var id in stepIdsInOrder)
-            {
-                if (!stepIds.Contains(id))
-                {
-                    throw new InvalidOperationException(
-                        $"Step {id} does not belong to workflow {workflowId}.");
-                }
-            }
-
-            // Assign new order based on position in the provided list
-            for (var i = 0; i < stepIdsInOrder.Count; i++)
-            {
-                var step = steps.FirstOrDefault(s => s.Id == stepIdsInOrder[i]);
-                if (step is not null)
-                {
-                    step.StepOrder = i;
-                }
-            }
-
-            // Update the parent workflow's timestamp
-            var workflow = await _db.Workflows.FindAsync(workflowId);
-            if (workflow is not null)
-            {
-                workflow.UpdatedAt = DateTime.UtcNow;
-            }
-
-            await _db.SaveChangesAsync();
-
-            _log.Information(
-                "Reordered {Count} steps in workflow {WorkflowId}",
-                stepIdsInOrder.Count, workflowId);
-        }
-        catch (ArgumentException)
-        {
-            throw;
-        }
-        catch (InvalidOperationException)
-        {
-            throw;
-        }
-        catch (Exception ex)
-        {
-            _log.Error(ex, "Failed to reorder steps in workflow {WorkflowId}", workflowId);
             throw;
         }
     }
@@ -753,36 +473,6 @@ public class WorkflowService : IWorkflowService
         }
     }
 
-    private async Task<string> GenerateCopyNameAsync(string sourceName, CancellationToken ct)
-    {
-        var baseName = string.IsNullOrWhiteSpace(sourceName)
-            ? "Workflow Copy"
-            : $"{sourceName.Trim()} Copy";
-
-        var existingNames = await _db.Workflows
-            .AsNoTracking()
-            .Where(workflow => workflow.Name.StartsWith(baseName))
-            .Select(workflow => workflow.Name)
-            .ToListAsync(ct);
-
-        if (!existingNames.Contains(baseName, StringComparer.OrdinalIgnoreCase))
-        {
-            return baseName;
-        }
-
-        var index = 2;
-        while (true)
-        {
-            var candidate = $"{baseName} {index}";
-            if (!existingNames.Contains(candidate, StringComparer.OrdinalIgnoreCase))
-            {
-                return candidate;
-            }
-
-            index++;
-        }
-    }
-
     /// <summary>Error recorded on a run that a previous process left in the "running" state.</summary>
     internal const string InterruptedRunMessage =
         "Interrupted: Agent-X closed before this run finished.";
@@ -927,9 +617,7 @@ public class WorkflowService : IWorkflowService
         }
     }
 
-    // ---------------------------------------------------------------------
-    // Internal DTOs for JSON import/export (keep internal IDs out of JSON)
-    // ---------------------------------------------------------------------
+    // -- Internal DTOs for JSON import/export (keep internal IDs out of JSON) --
 
     private sealed class WorkflowExportDto
     {

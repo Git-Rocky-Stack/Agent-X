@@ -1,596 +1,432 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-    <!--
-    ====================================================================
-                     AGENT-X COLOR ARCHITECTURE
-                 Command Console (Carbon Pro chassis)
-    ====================================================================
+    <!-- Agent-x colour tokens - solid state console
 
-    Source of truth: DESIGN.md (repo root). Ported from Team-X's
-    Command Console system on 2026-07-05 and adapted for WinUI 3.
+         Source of truth: DESIGN.md. The same metals, displays and LEDs as
+         STX-Downloader, so the two apps read as one family.
 
-    Three-theme system:
-      Default (Night Ops)  - brushed black aluminum on AMOLED carbon,
-                             armed red #AA2024, LED lamp semantics.
-      Light  (Day Shift)   - silver anodized hardware, a deliberately
-                             designed variant, never an auto-invert.
-                             Displays (wells, LCDs, lamp caps) STAY DARK.
-      HighContrast         - fully exempt from the hardware skin. Binds
-                             to OS SystemColor* tokens. Untouchable.
+         Default       black anodized plates
+         Light         silver anodized plates. Displays, pads and LEDs stay
+         exactly as they are in the dark.
+         HighContrast  exempt from the hardware look. Bound to the system's
+         own SystemColor* tokens; do not restyle it.
 
-    Architecture (order matters in WinUI XAML - property elements
-    must come BEFORE content):
-      1. ThemeDictionaries (property element, must be first)
-      2. Raw Color tokens - SHARED across themes (gradient stops,
-         shadow colors, legacy consumers of colors-not-brushes)
-      3. Layout tokens - spacing, radius, padding, breakpoints
-
-    Migration state: token layer is Command Console (Tier 1). Screens
-    adopt the four-layer hardware recipes per-screen during the sweep
-    (Tiers 2-3). Legacy keys are preserved with re-pointed values so
-    every existing {ThemeResource}/{StaticResource} keeps resolving.
-    The old flat-elevation doctrine is superseded by DESIGN.md's
-    four-layer raised-hardware depth system.
-
-    LED semantics (the dual-form red rule, non-negotiable):
-      LedGo    #41E25E  steady   - running / healthy / phosphor
-      LedHold  #FFB000  steady   - caution / pending / queued
-      LedWarn  #FF4438  BLINK 1Hz - unacknowledged warning ONLY
-      LedNoGo  #C8453E  steady   - terminal fault (failed, dead)
-      LedScope #58C4BC  steady   - informational (rarest color)
-      Steady red = LIVE/armed. Blinking red = demands acknowledgment.
-      Never blink anything else; never show a steady LedWarn.
-    ====================================================================
-    -->
+         What the colours mean:
+         Blue   the lit pad and the current selection
+         Cyan   a display: what the machine reports
+         Amber  a field: what you typed or set. Also the "waiting" LED.
+         Green  the "on" and "healthy" LED
+         Red    the fault LED, and nothing else -->
 
     <ResourceDictionary.ThemeDictionaries>
 
-        <!-- ===========================================================
-             DEFAULT (NIGHT OPS) - carbon chassis, armed red
-             =========================================================== -->
         <ResourceDictionary x:Key="Default">
 
-            <!-- Window & Page Backgrounds (chassis) -->
-            <SolidColorBrush x:Key="WindowBackgroundBrush" Color="#FF000000" />
-            <SolidColorBrush x:Key="PageBackgroundBrush" Color="#FF050505" />
+            <!-- System accent. Fluent parts that are not re-templated paint with it, blue-green on a stock Windows install otherwise. HighContrast has no override. -->
+            <Color x:Key="SystemAccentColor">#FF49C8FF</Color>
+            <Color x:Key="SystemAccentColorLight1">#FF6BD3FF</Color>
+            <Color x:Key="SystemAccentColorLight2">#FF7FD4FF</Color>
+            <Color x:Key="SystemAccentColorLight3">#FFB4E7FF</Color>
+            <Color x:Key="SystemAccentColorDark1">#FF1A7BA3</Color>
+            <Color x:Key="SystemAccentColorDark2">#FF126285</Color>
+            <Color x:Key="SystemAccentColorDark3">#FF0A3A4F</Color>
 
-            <!-- Ambient surface brushes (legacy "Gradient" keys are solids) -->
-            <SolidColorBrush x:Key="SidebarGradientBrush" Color="#FF0D0D0D" />
+            <!-- The chassis the plates are screwed to. Dark in both modes; no text is ever set on it. -->
+            <SolidColorBrush x:Key="WindowBackgroundBrush" Color="#FF08090A" />
+            <SolidColorBrush x:Key="PageBackgroundBrush" Color="#FF08090A" />
 
-            <!-- Card Surface Brushes (carbon panel bases; faceplate
-                 gradients live in Hardware.xaml for swept screens) -->
-            <SolidColorBrush x:Key="CardBrush" Color="#FF141414" />
-            <SolidColorBrush x:Key="CardElevatedBrush" Color="#FF1A1A1A" />
-            <SolidColorBrush x:Key="CardHighBrush" Color="#FF1F1F1F" />
-            <SolidColorBrush x:Key="CardHoverBrush" Color="#FF2A2A2A" />
-            <SolidColorBrush x:Key="CardPressedBrush" Color="#FF303030" />
+            <!-- The window buttons are the only thing drawn on the chassis -->
+            <SolidColorBrush x:Key="ChassisTextBrush" Color="#FFA4ABB3" />
+            <SolidColorBrush x:Key="ChassisTextHoverBrush" Color="#FFDFE3E8" />
+            <SolidColorBrush x:Key="ChassisTextIdleBrush" Color="#FF737980" />
+            <SolidColorBrush x:Key="ChassisHoverBrush" Color="#1FFFFFFF" />
+            <SolidColorBrush x:Key="ChassisPressedBrush" Color="#3DFFFFFF" />
 
-            <!-- Legacy Card "Gradient" keys (flat solids) -->
-            <SolidColorBrush x:Key="CardGradientBrush" Color="#FF1A1A1A" />
-            <SolidColorBrush x:Key="CardGradientVerticalBrush" Color="#FF1F1F1F" />
-            <SolidColorBrush x:Key="CardGradientSubtleBrush" Color="#FF141414" />
+            <!-- Trays milled into a plate, and the caps that stand on it. Translucent, so the metal shows through. -->
+            <SolidColorBrush x:Key="CardBrush" Color="#2E000000" />
+            <SolidColorBrush x:Key="CardHoverBrush" Color="#1FFFFFFF" />
 
-            <!-- Accent Card (featured / highlighted elements) -->
-            <SolidColorBrush x:Key="AccentCardGradientBrush" Color="#FF141414" />
+            <!-- Lettering on the plate -->
+            <SolidColorBrush x:Key="TextPrimaryBrush" Color="#FFDFE3E8" />
+            <SolidColorBrush x:Key="TextSecondaryBrush" Color="#FFC2C8CF" />
+            <SolidColorBrush x:Key="TextTertiaryBrush" Color="#FFA4ABB3" />
+            <SolidColorBrush x:Key="TextLinkBrush" Color="#FF7FD4FF" />
 
-            <!-- Border Brushes (hairline discipline: 8% / 16% / 24%) -->
-            <SolidColorBrush x:Key="BorderSubtleBrush" Color="#14FFFFFF" />
-            <SolidColorBrush x:Key="BorderMediumBrush" Color="#29FFFFFF" />
+            <!-- Blue is the lit pad and the current selection -->
+            <SolidColorBrush x:Key="AccentPrimaryBrush" Color="#FF49C8FF" />
+            <SolidColorBrush x:Key="AccentSubtleBrush" Color="#2649C8FF" />
 
-            <!-- Legacy Border "Gradient" keys -->
-            <SolidColorBrush x:Key="BorderAccentGradientBrush" Color="#FFAA2024" />
+            <!-- State in words, on the plate -->
+            <SolidColorBrush x:Key="ErrorBrush" Color="#FFFF8A83" />
+            <SolidColorBrush x:Key="ErrorSubtleBrush" Color="#24FF4242" />
 
-            <!-- Text Brushes (silver ramp - engraved enamel) -->
-            <SolidColorBrush x:Key="TextPrimaryBrush" Color="#FFF5F5F5" />
-            <SolidColorBrush x:Key="TextSecondaryBrush" Color="#FFB3B3B3" />
-            <SolidColorBrush x:Key="TextTertiaryBrush" Color="#FF888888" />
-            <SolidColorBrush x:Key="TextDisabledBrush" Color="#FF5A5A5A" />
-            <SolidColorBrush x:Key="TextAccentBrush" Color="#FFE0252B" />
-            <SolidColorBrush x:Key="TextLinkBrush" Color="#FFF08A8E" />
+            <!-- The spinning LED of a ProgressRing. The other lamps are pictures: see Assets/Hardware. -->
+            <SolidColorBrush x:Key="LedScopeLampBrush" Color="#FF49C8FF" />
 
-            <!-- Accent Brushes (ARMED RED - steady means LIVE) -->
-            <SolidColorBrush x:Key="AccentPrimaryBrush" Color="#FFAA2024" />
-            <SolidColorBrush x:Key="AccentHoverBrush" Color="#FFC8333A" />
-            <SolidColorBrush x:Key="AccentSubtleBrush" Color="#1FAA2024" />
-            <SolidColorBrush x:Key="AccentGlowBrush" Color="#38E0252B" />
-            <SolidColorBrush x:Key="AccentLitBrush" Color="#FFE0252B" />
+            <!-- Bare metal and the focus ring -->
+            <SolidColorBrush x:Key="RingBrush" Color="#FF58C7FF" />
+            <!-- The ring on a display: glass is dark in both themes -->
+            <SolidColorBrush x:Key="GlassRingBrush" Color="#FF58C7FF" />
+            <!-- The ring of every control the app does not draw itself -->
+            <SolidColorBrush x:Key="SystemControlFocusVisualPrimaryBrush" Color="#FF58C7FF" />
+            <SolidColorBrush x:Key="SystemControlFocusVisualSecondaryBrush" Color="Transparent" />
 
-            <!-- Legacy Accent "Gradient" keys -->
-            <SolidColorBrush x:Key="AccentGradientBrush" Color="#FFAA2024" />
+            <!-- Displays. Dark glass with lit lettering in both modes: cyan is what the machine reports, amber is what you set. -->
+            <SolidColorBrush x:Key="WellBrush" Color="#FF072029" />
+            <SolidColorBrush x:Key="WellTextBrush" Color="#FF8AE8FF" />
+            <SolidColorBrush x:Key="WellTextSecondaryBrush" Color="#FF55B3D2" />
+            <SolidColorBrush x:Key="VoidBrush" Color="#FF04090C" />
+            <SolidColorBrush x:Key="LcdPhosphorBrush" Color="#FF8AE8FF" />
+            <SolidColorBrush x:Key="LcdBrightBrush" Color="#FFF2FBFF" />
+            <SolidColorBrush x:Key="LcdAmberBrush" Color="#FFFFC865" />
+            <SolidColorBrush x:Key="LcdHotBrush" Color="#FFFF8A83" />
+            <SolidColorBrush x:Key="DisplayHoverBrush" Color="#148AE8FF" />
 
-            <!-- Status Brushes (LED semantics - see the dual-form rule.
-                 ErrorBrush is the steady NO-GO terminal-fault tone; the
-                 blinking warn tone is LedWarnLampBrush, blink-only.) -->
-            <SolidColorBrush x:Key="SuccessBrush" Color="#FF41E25E" />
-            <SolidColorBrush x:Key="WarningBrush" Color="#FFFFB000" />
-            <SolidColorBrush x:Key="ErrorBrush" Color="#FFC8453E" />
-            <SolidColorBrush x:Key="InfoBrush" Color="#FF58C4BC" />
-            <SolidColorBrush x:Key="OfflineBrush" Color="#FF5A5A5A" />
-            <SolidColorBrush x:Key="SuccessSubtleBrush" Color="#2641E25E" />
-            <SolidColorBrush x:Key="WarningSubtleBrush" Color="#26FFB000" />
-            <SolidColorBrush x:Key="ErrorSubtleBrush" Color="#26C8453E" />
-            <SolidColorBrush x:Key="InfoSubtleBrush" Color="#2658C4BC" />
+            <!-- The graph is drawn on a display -->
+            <SolidColorBrush x:Key="GraphCollectionBrush" Color="#FFA4ABB3" />
 
-            <!-- LED lamp brushes (shift-invariant: lamps and dots keep
-                 night values in Day Shift; only LED TEXT darkens) -->
-            <SolidColorBrush x:Key="LedGoLampBrush" Color="#FF41E25E" />
-            <SolidColorBrush x:Key="LedHoldLampBrush" Color="#FFFFB000" />
-            <SolidColorBrush x:Key="LedWarnLampBrush" Color="#FFFF4438" />
-            <SolidColorBrush x:Key="LedNoGoLampBrush" Color="#FFC8453E" />
-            <SolidColorBrush x:Key="LedScopeLampBrush" Color="#FF58C4BC" />
-            <SolidColorBrush x:Key="LedGoTextBrush" Color="#FF41E25E" />
-            <SolidColorBrush x:Key="LedHoldTextBrush" Color="#FFFFB000" />
-            <SolidColorBrush x:Key="LedWarnTextBrush" Color="#FFFF4438" />
-            <SolidColorBrush x:Key="LedNoGoTextBrush" Color="#FFC8453E" />
-            <SolidColorBrush x:Key="LedScopeTextBrush" Color="#FF58C4BC" />
+            <!-- Fields are amber displays: the lettering in them is yours -->
+            <SolidColorBrush x:Key="InputBackgroundBrush" Color="#FF1E1303" />
+            <SolidColorBrush x:Key="InputPlaceholderBrush" Color="#FFBA8730" />
+            <SolidColorBrush x:Key="TextControlBackground" Color="#FF1E1303" />
+            <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="#FF241704" />
+            <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#FF1E1303" />
+            <SolidColorBrush x:Key="TextControlBackgroundDisabled" Color="#FF120B02" />
+            <SolidColorBrush x:Key="TextControlForeground" Color="#FFFFC865" />
+            <SolidColorBrush x:Key="TextControlForegroundPointerOver" Color="#FFFFC865" />
+            <SolidColorBrush x:Key="TextControlForegroundFocused" Color="#FFFFC865" />
+            <SolidColorBrush x:Key="TextControlForegroundDisabled" Color="#FF7A5A22" />
+            <SolidColorBrush x:Key="TextControlBorderBrush" Color="#FF000000" />
+            <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="#FF000000" />
+            <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="#FF58C7FF" />
+            <SolidColorBrush x:Key="TextControlBorderBrushDisabled" Color="#FF000000" />
+            <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="#FFBA8730" />
+            <SolidColorBrush x:Key="TextControlPlaceholderForegroundPointerOver" Color="#FFBA8730" />
+            <SolidColorBrush x:Key="TextControlPlaceholderForegroundFocused" Color="#FFBA8730" />
+            <SolidColorBrush x:Key="TextControlSelectionHighlightColor" Color="#FF8A5A10" />
+            <SolidColorBrush x:Key="ComboBoxBackground" Color="#FF1E1303" />
+            <SolidColorBrush x:Key="ComboBoxForeground" Color="#FFFFC865" />
+            <SolidColorBrush x:Key="ComboBoxPlaceHolderForeground" Color="#FFBA8730" />
+            <SolidColorBrush x:Key="ComboBoxDropDownBackground" Color="#FF1E1303" />
+            <SolidColorBrush x:Key="ComboBoxDropDownForeground" Color="#FFFFC865" />
+            <SolidColorBrush x:Key="ComboBoxDropDownBorderBrush" Color="#FF000000" />
 
-            <!-- Console hardware brushes -->
-            <SolidColorBrush x:Key="ChromeBrush" Color="#FFE6E6E6" />
-            <SolidColorBrush x:Key="RingBrush" Color="#FFE6E6E6" />
-            <SolidColorBrush x:Key="HairlineBrush" Color="#14FFFFFF" />
-            <SolidColorBrush x:Key="HairlineStrongBrush" Color="#29FFFFFF" />
+            <!-- The calendar a date field opens is the same amber display -->
+            <SolidColorBrush x:Key="CalendarViewBackground" Color="#FF1E1303" />
+            <SolidColorBrush x:Key="CalendarViewBorderBrush" Color="#FF000000" />
+            <SolidColorBrush x:Key="CalendarViewForeground" Color="#FFFFC865" />
+            <SolidColorBrush x:Key="CalendarViewCalendarItemForeground" Color="#FFFFC865" />
+            <SolidColorBrush x:Key="CalendarViewOutOfScopeForeground" Color="#FFBA8730" />
+            <SolidColorBrush x:Key="CalendarViewOutOfScopeBackground" Color="#00000000" />
+            <SolidColorBrush x:Key="CalendarViewCalendarItemBackground" Color="#00000000" />
+            <SolidColorBrush x:Key="CalendarViewWeekDayForegroundDisabled" Color="#FFBA8730" />
+            <SolidColorBrush x:Key="CalendarViewNavigationButtonForegroundPointerOver" Color="#FFFFC865" />
+            <SolidColorBrush x:Key="CalendarViewNavigationButtonForegroundPressed" Color="#FFBA8730" />
+            <SolidColorBrush x:Key="CalendarViewTodayForeground" Color="#FF1E1303" />
+            <SolidColorBrush x:Key="CalendarViewTodayBackground" Color="#FFFFC865" />
+            <SolidColorBrush x:Key="CalendarViewSelectedBorderBrush" Color="#FFFFC865" />
+            <SolidColorBrush x:Key="CalendarViewSelectedForeground" Color="#FFFFC865" />
 
-            <!-- Recessed wells (Layer 2 - ALWAYS dark, both shifts) -->
-            <SolidColorBrush x:Key="WellBrush" Color="#FF080808" />
-            <SolidColorBrush x:Key="WellBorderBrush" Color="#B3000000" />
-            <SolidColorBrush x:Key="WellTextBrush" Color="#FFF5F5F5" />
-            <SolidColorBrush x:Key="WellTextSecondaryBrush" Color="#FFB3B3B3" />
-            <SolidColorBrush x:Key="VoidBrush" Color="#FF000000" />
-            <SolidColorBrush x:Key="LcdPhosphorBrush" Color="#FF41E25E" />
-            <SolidColorBrush x:Key="LcdAmberBrush" Color="#FFFFB000" />
-            <SolidColorBrush x:Key="LcdHotBrush" Color="#FFE0252B" />
+            <!-- List rows. The chosen one is lit blue. -->
+            <SolidColorBrush x:Key="ListViewItemBackgroundPointerOver" Color="#1FFFFFFF" />
+            <SolidColorBrush x:Key="ListViewItemBackgroundPressed" Color="#47000000" />
+            <SolidColorBrush x:Key="ListViewItemBackgroundSelected" Color="#2649C8FF" />
 
-            <!-- Data-Visualization Brushes -->
-            <SolidColorBrush x:Key="GraphTagBrush" Color="#FFB3B3B3" />
-            <SolidColorBrush x:Key="GraphTagSubtleBrush" Color="#26B3B3B3" />
-            <SolidColorBrush x:Key="ChartSeriesBrush" Color="#FFAA2024" />
+            <!-- Message bars -->
+            <SolidColorBrush x:Key="InfoBarErrorSeverityBackgroundBrush" Color="#24FF4242" />
+            <SolidColorBrush x:Key="InfoBarWarningSeverityBackgroundBrush" Color="#1FFFB020" />
+            <SolidColorBrush x:Key="InfoBarSuccessSeverityBackgroundBrush" Color="#1F3BFF7A" />
+            <SolidColorBrush x:Key="InfoBarInformationalSeverityBackgroundBrush" Color="#1F49C8FF" />
+            <SolidColorBrush x:Key="InfoBarBorderBrush" Color="#1FFFFFFF" />
+            <SolidColorBrush x:Key="InfoBarTitleForeground" Color="#FFDFE3E8" />
+            <SolidColorBrush x:Key="InfoBarMessageForeground" Color="#FFDFE3E8" />
 
-            <!-- Input Field Brushes (console plate forms: recessed wells) -->
-            <SolidColorBrush x:Key="InputBackgroundBrush" Color="#FF0A0A0A" />
-            <SolidColorBrush x:Key="InputBorderBrush" Color="#14FFFFFF" />
-            <SolidColorBrush x:Key="InputPlaceholderBrush" Color="#FF5A5A5A" />
+            <!-- Menus, tooltips and dialogs are cut from the same plate -->
+            <SolidColorBrush x:Key="MenuFlyoutPresenterBackground" Color="#FF2A2C2F" />
+            <SolidColorBrush x:Key="MenuFlyoutPresenterBorderBrush" Color="#FF000000" />
+            <SolidColorBrush x:Key="FlyoutPresenterBackground" Color="#FF2A2C2F" />
+            <SolidColorBrush x:Key="FlyoutBorderThemeBrush" Color="#FF000000" />
+            <SolidColorBrush x:Key="MenuFlyoutItemForeground" Color="#FFDFE3E8" />
+            <SolidColorBrush x:Key="MenuFlyoutItemForegroundPointerOver" Color="#FFDFE3E8" />
+            <SolidColorBrush x:Key="MenuFlyoutItemForegroundPressed" Color="#FFC2C8CF" />
+            <SolidColorBrush x:Key="MenuFlyoutItemForegroundDisabled" Color="#FF6B7178" />
+            <SolidColorBrush x:Key="MenuFlyoutItemBackgroundPointerOver" Color="#1FFFFFFF" />
+            <SolidColorBrush x:Key="MenuFlyoutItemBackgroundPressed" Color="#47000000" />
+            <SolidColorBrush x:Key="ToolTipBackground" Color="#FF1D1F22" />
+            <SolidColorBrush x:Key="ToolTipForeground" Color="#FFDFE3E8" />
+            <SolidColorBrush x:Key="ToolTipBorderBrush" Color="#FF000000" />
+            <SolidColorBrush x:Key="ContentDialogBackground" Color="#FF2A2C2F" />
+            <SolidColorBrush x:Key="ContentDialogTopOverlay" Color="#00000000" />
+            <SolidColorBrush x:Key="ContentDialogForeground" Color="#FFDFE3E8" />
+            <SolidColorBrush x:Key="ContentDialogBorderBrush" Color="#FF000000" />
+            <SolidColorBrush x:Key="ContentDialogSeparatorBorderBrush" Color="#1FFFFFFF" />
+            <SolidColorBrush x:Key="OverlayBrush" Color="#B3000000" />
 
-            <!-- Fluent lightweight overrides: keep TextBox/PasswordBox/
-                 AutoSuggestBox template states inside the dark well in
-                 every interaction state (the template would otherwise
-                 swap its own Background/Foreground on hover and focus). -->
-            <SolidColorBrush x:Key="TextControlBackground" Color="#FF0A0A0A" />
-            <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="#FF0D0D0D" />
-            <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#FF080808" />
-            <SolidColorBrush x:Key="TextControlBackgroundDisabled" Color="#FF101010" />
-            <SolidColorBrush x:Key="TextControlForeground" Color="#FFF5F5F5" />
-            <SolidColorBrush x:Key="TextControlForegroundPointerOver" Color="#FFF5F5F5" />
-            <SolidColorBrush x:Key="TextControlForegroundFocused" Color="#FFF5F5F5" />
-            <SolidColorBrush x:Key="TextControlForegroundDisabled" Color="#FF5A5A5A" />
-            <SolidColorBrush x:Key="TextControlBorderBrush" Color="#14FFFFFF" />
-            <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="#29FFFFFF" />
-            <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="#FFAA2024" />
-            <SolidColorBrush x:Key="TextControlBorderBrushDisabled" Color="#0DFFFFFF" />
-            <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="#FF5A5A5A" />
-            <SolidColorBrush x:Key="TextControlPlaceholderForegroundPointerOver" Color="#FF6B6B6B" />
-            <SolidColorBrush x:Key="TextControlPlaceholderForegroundFocused" Color="#FF5A5A5A" />
-            <SolidColorBrush x:Key="TextControlSelectionHighlightColor" Color="#FFAA2024" />
-            <SolidColorBrush x:Key="ComboBoxBackground" Color="#FF0A0A0A" />
-            <SolidColorBrush x:Key="ComboBoxBackgroundPointerOver" Color="#FF0D0D0D" />
-            <SolidColorBrush x:Key="ComboBoxBackgroundPressed" Color="#FF080808" />
-            <SolidColorBrush x:Key="ComboBoxForeground" Color="#FFF5F5F5" />
-            <SolidColorBrush x:Key="ComboBoxForegroundPointerOver" Color="#FFF5F5F5" />
-            <SolidColorBrush x:Key="ComboBoxForegroundPressed" Color="#FFF5F5F5" />
-            <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="#14FFFFFF" />
-            <SolidColorBrush x:Key="ComboBoxBorderBrushPointerOver" Color="#29FFFFFF" />
-            <SolidColorBrush x:Key="ComboBoxBorderBrushPressed" Color="#FFAA2024" />
-            <SolidColorBrush x:Key="ComboBoxPlaceHolderForeground" Color="#FF5A5A5A" />
-
-            <!-- Bat-lever toggle (DESIGN.md): recessed dark track in both
-                 shifts, machined metal thumb, armed red when on -->
-            <SolidColorBrush x:Key="ToggleSwitchFillOff" Color="#FF0A0A0A" />
-            <SolidColorBrush x:Key="ToggleSwitchFillOffPointerOver" Color="#FF0D0D0D" />
-            <SolidColorBrush x:Key="ToggleSwitchFillOffPressed" Color="#FF080808" />
-            <SolidColorBrush x:Key="ToggleSwitchStrokeOff" Color="#29FFFFFF" />
-            <SolidColorBrush x:Key="ToggleSwitchStrokeOffPointerOver" Color="#3DFFFFFF" />
-            <SolidColorBrush x:Key="ToggleSwitchStrokeOffPressed" Color="#29FFFFFF" />
-            <SolidColorBrush x:Key="ToggleSwitchFillOn" Color="#FFAA2024" />
-            <SolidColorBrush x:Key="ToggleSwitchFillOnPointerOver" Color="#FFC8333A" />
-            <SolidColorBrush x:Key="ToggleSwitchFillOnPressed" Color="#FF7F171A" />
-            <SolidColorBrush x:Key="ToggleSwitchStrokeOn" Color="#FF7F171A" />
-            <SolidColorBrush x:Key="ToggleSwitchStrokeOnPointerOver" Color="#FF7F171A" />
-            <SolidColorBrush x:Key="ToggleSwitchStrokeOnPressed" Color="#FF5E1114" />
-            <SolidColorBrush x:Key="ToggleSwitchKnobFillOff" Color="#FFD1D1D1" />
-            <SolidColorBrush x:Key="ToggleSwitchKnobFillOffPointerOver" Color="#FFF5F5F5" />
-            <SolidColorBrush x:Key="ToggleSwitchKnobFillOn" Color="#FFF5F5F5" />
-            <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPointerOver" Color="#FFFFFFFF" />
-
-            <!-- Scrollbar Brushes -->
-
-            <!-- Shadow / Overlay -->
-            <SolidColorBrush x:Key="OverlayBrush" Color="#CC000000" />
-
+            <!-- Scroll bars keep their thumb and lose their arrows -->
+            <SolidColorBrush x:Key="ScrollBarButtonArrowForeground" Color="#00000000" />
+            <SolidColorBrush x:Key="ScrollBarButtonArrowForegroundPointerOver" Color="#00000000" />
+            <SolidColorBrush x:Key="ScrollBarButtonArrowForegroundPressed" Color="#00000000" />
+            <SolidColorBrush x:Key="ScrollBarButtonArrowForegroundDisabled" Color="#00000000" />
+            <SolidColorBrush x:Key="ScrollBarThumbFill" Color="#FF7C838B" />
+            <SolidColorBrush x:Key="ScrollBarThumbFillPointerOver" Color="#FFA4ABB3" />
+            <SolidColorBrush x:Key="ScrollBarThumbFillPressed" Color="#FFA4ABB3" />
+            <SolidColorBrush x:Key="ScrollBarPanningThumbBackground" Color="#FF7C838B" />
+            <SolidColorBrush x:Key="ScrollBarTrackFill" Color="#00000000" />
+            <SolidColorBrush x:Key="ScrollBarTrackFillPointerOver" Color="#2E000000" />
+            <SolidColorBrush x:Key="ScrollBarTrackStroke" Color="#00000000" />
+            <SolidColorBrush x:Key="ScrollBarTrackStrokePointerOver" Color="#00000000" />
         </ResourceDictionary>
 
-        <!-- ===========================================================
-             LIGHT (DAY SHIFT) - silver anodized hardware.
-             Designed variant, never an auto-invert. The chassis stays
-             darker than the raised plates so silver reads as raised.
-             Displays (wells, LCDs, lamp caps) STAY VOID-DARK.
-             =========================================================== -->
         <ResourceDictionary x:Key="Light">
 
-            <!-- Window & Page Backgrounds (chassis behind the plates) -->
-            <SolidColorBrush x:Key="WindowBackgroundBrush" Color="#FFC4C4BF" />
-            <SolidColorBrush x:Key="PageBackgroundBrush" Color="#FFCBCBC6" />
+            <!-- System accent. Fluent parts that are not re-templated paint with it, blue-green on a stock Windows install otherwise. HighContrast has no override. -->
+            <Color x:Key="SystemAccentColor">#FF0B5578</Color>
+            <Color x:Key="SystemAccentColorLight1">#FF0E6A95</Color>
+            <Color x:Key="SystemAccentColorLight2">#FF1280B3</Color>
+            <Color x:Key="SystemAccentColorLight3">#FF49C8FF</Color>
+            <Color x:Key="SystemAccentColorDark1">#FF0B5578</Color>
+            <Color x:Key="SystemAccentColorDark2">#FF0A3A4F</Color>
+            <Color x:Key="SystemAccentColorDark3">#FF062635</Color>
 
-            <!-- Ambient surface brushes -->
-            <SolidColorBrush x:Key="SidebarGradientBrush" Color="#FFC0C0BB" />
+            <!-- The chassis the plates are screwed to. Dark in both modes; no text is ever set on it. -->
+            <SolidColorBrush x:Key="WindowBackgroundBrush" Color="#FF26282B" />
+            <SolidColorBrush x:Key="PageBackgroundBrush" Color="#FF26282B" />
 
-            <!-- Card Surface Brushes (silver plates ascend brighter) -->
-            <SolidColorBrush x:Key="CardBrush" Color="#FFEAEAE7" />
-            <SolidColorBrush x:Key="CardElevatedBrush" Color="#FFF0F0ED" />
-            <SolidColorBrush x:Key="CardHighBrush" Color="#FFF5F5F3" />
-            <SolidColorBrush x:Key="CardHoverBrush" Color="#FFF7F7F5" />
-            <SolidColorBrush x:Key="CardPressedBrush" Color="#FFDEDEDA" />
+            <!-- The window buttons are the only thing drawn on the chassis -->
+            <SolidColorBrush x:Key="ChassisTextBrush" Color="#FFA4ABB3" />
+            <SolidColorBrush x:Key="ChassisTextHoverBrush" Color="#FFDFE3E8" />
+            <SolidColorBrush x:Key="ChassisTextIdleBrush" Color="#FF737980" />
+            <SolidColorBrush x:Key="ChassisHoverBrush" Color="#1FFFFFFF" />
+            <SolidColorBrush x:Key="ChassisPressedBrush" Color="#3DFFFFFF" />
 
-            <!-- Legacy Card "Gradient" keys (flat solids) -->
-            <SolidColorBrush x:Key="CardGradientBrush" Color="#FFF0F0ED" />
-            <SolidColorBrush x:Key="CardGradientVerticalBrush" Color="#FFF5F5F3" />
-            <SolidColorBrush x:Key="CardGradientSubtleBrush" Color="#FFEAEAE7" />
+            <!-- Trays milled into a plate, and the caps that stand on it. Translucent, so the metal shows through. -->
+            <SolidColorBrush x:Key="CardBrush" Color="#17000000" />
+            <SolidColorBrush x:Key="CardHoverBrush" Color="#66FFFFFF" />
 
-            <!-- Accent Card -->
-            <SolidColorBrush x:Key="AccentCardGradientBrush" Color="#FFEAEAE7" />
+            <!-- Lettering on the plate -->
+            <SolidColorBrush x:Key="TextPrimaryBrush" Color="#FF121417" />
+            <SolidColorBrush x:Key="TextSecondaryBrush" Color="#FF22262B" />
+            <SolidColorBrush x:Key="TextTertiaryBrush" Color="#FF33383E" />
+            <SolidColorBrush x:Key="TextLinkBrush" Color="#FF073457" />
 
-            <!-- Border Brushes (low-opacity black on silver) -->
-            <SolidColorBrush x:Key="BorderSubtleBrush" Color="#1F000000" />
-            <SolidColorBrush x:Key="BorderMediumBrush" Color="#2E000000" />
+            <!-- Blue is the lit pad and the current selection -->
+            <SolidColorBrush x:Key="AccentPrimaryBrush" Color="#FF0B5578" />
+            <SolidColorBrush x:Key="AccentSubtleBrush" Color="#2E0B5578" />
 
-            <!-- Legacy Border "Gradient" keys -->
-            <SolidColorBrush x:Key="BorderAccentGradientBrush" Color="#FFAA2024" />
+            <!-- State in words, on the plate -->
+            <SolidColorBrush x:Key="ErrorBrush" Color="#FF7A0E0E" />
+            <SolidColorBrush x:Key="ErrorSubtleBrush" Color="#2B7A0E0E" />
 
-            <!-- Text Brushes (day silver ramp - dark enamel on silver) -->
-            <SolidColorBrush x:Key="TextPrimaryBrush" Color="#FF1A1A1A" />
-            <SolidColorBrush x:Key="TextSecondaryBrush" Color="#FF44443F" />
-            <SolidColorBrush x:Key="TextTertiaryBrush" Color="#FF62625E" />
-            <SolidColorBrush x:Key="TextDisabledBrush" Color="#FF96968F" />
-            <SolidColorBrush x:Key="TextAccentBrush" Color="#FF941B1F" />
-            <SolidColorBrush x:Key="TextLinkBrush" Color="#FF7F171A" />
+            <!-- The spinning LED of a ProgressRing. The other lamps are pictures: see Assets/Hardware. -->
+            <SolidColorBrush x:Key="LedScopeLampBrush" Color="#FF49C8FF" />
 
-            <!-- Accent Brushes (armed red; hover darkens on silver) -->
-            <SolidColorBrush x:Key="AccentPrimaryBrush" Color="#FFAA2024" />
-            <SolidColorBrush x:Key="AccentHoverBrush" Color="#FF941B1F" />
-            <SolidColorBrush x:Key="AccentSubtleBrush" Color="#1FAA2024" />
-            <SolidColorBrush x:Key="AccentGlowBrush" Color="#26AA2024" />
-            <SolidColorBrush x:Key="AccentLitBrush" Color="#FFC8333A" />
+            <!-- Bare metal and the focus ring -->
+            <SolidColorBrush x:Key="RingBrush" Color="#FF0B3F66" />
+            <!-- The ring on a display: glass is dark in both themes -->
+            <SolidColorBrush x:Key="GlassRingBrush" Color="#FF58C7FF" />
+            <!-- The ring of every control the app does not draw itself -->
+            <SolidColorBrush x:Key="SystemControlFocusVisualPrimaryBrush" Color="#FF0B3F66" />
+            <SolidColorBrush x:Key="SystemControlFocusVisualSecondaryBrush" Color="Transparent" />
 
-            <!-- Legacy Accent "Gradient" keys -->
-            <SolidColorBrush x:Key="AccentGradientBrush" Color="#FFAA2024" />
+            <!-- Displays. Dark glass with lit lettering in both modes: cyan is what the machine reports, amber is what you set. -->
+            <SolidColorBrush x:Key="WellBrush" Color="#FF072029" />
+            <SolidColorBrush x:Key="WellTextBrush" Color="#FF8AE8FF" />
+            <SolidColorBrush x:Key="WellTextSecondaryBrush" Color="#FF55B3D2" />
+            <SolidColorBrush x:Key="VoidBrush" Color="#FF04090C" />
+            <SolidColorBrush x:Key="LcdPhosphorBrush" Color="#FF8AE8FF" />
+            <SolidColorBrush x:Key="LcdBrightBrush" Color="#FFF2FBFF" />
+            <SolidColorBrush x:Key="LcdAmberBrush" Color="#FFFFC865" />
+            <SolidColorBrush x:Key="LcdHotBrush" Color="#FFFF8A83" />
+            <SolidColorBrush x:Key="DisplayHoverBrush" Color="#148AE8FF" />
 
-            <!-- Status Brushes (LED TEXT tones darkened for silver
-                 surfaces; lamps and dots keep night values below) -->
-            <SolidColorBrush x:Key="SuccessBrush" Color="#FF177A3D" />
-            <SolidColorBrush x:Key="WarningBrush" Color="#FF996300" />
-            <SolidColorBrush x:Key="ErrorBrush" Color="#FFC81E13" />
-            <SolidColorBrush x:Key="InfoBrush" Color="#FF256F69" />
-            <SolidColorBrush x:Key="OfflineBrush" Color="#FF96968F" />
-            <SolidColorBrush x:Key="SuccessSubtleBrush" Color="#2641E25E" />
-            <SolidColorBrush x:Key="WarningSubtleBrush" Color="#26FFB000" />
-            <SolidColorBrush x:Key="ErrorSubtleBrush" Color="#26C8453E" />
-            <SolidColorBrush x:Key="InfoSubtleBrush" Color="#2658C4BC" />
+            <!-- The graph is drawn on a display -->
+            <SolidColorBrush x:Key="GraphCollectionBrush" Color="#FFA4ABB3" />
 
-            <!-- LED lamp brushes (night values - shift-invariant) -->
-            <SolidColorBrush x:Key="LedGoLampBrush" Color="#FF41E25E" />
-            <SolidColorBrush x:Key="LedHoldLampBrush" Color="#FFFFB000" />
-            <SolidColorBrush x:Key="LedWarnLampBrush" Color="#FFFF4438" />
-            <SolidColorBrush x:Key="LedNoGoLampBrush" Color="#FFC8453E" />
-            <SolidColorBrush x:Key="LedScopeLampBrush" Color="#FF58C4BC" />
-            <SolidColorBrush x:Key="LedGoTextBrush" Color="#FF177A3D" />
-            <SolidColorBrush x:Key="LedHoldTextBrush" Color="#FF996300" />
-            <SolidColorBrush x:Key="LedWarnTextBrush" Color="#FFC81E13" />
-            <SolidColorBrush x:Key="LedNoGoTextBrush" Color="#FFC81E13" />
-            <SolidColorBrush x:Key="LedScopeTextBrush" Color="#FF256F69" />
+            <!-- Fields are amber displays: the lettering in them is yours -->
+            <SolidColorBrush x:Key="InputBackgroundBrush" Color="#FF1E1303" />
+            <SolidColorBrush x:Key="InputPlaceholderBrush" Color="#FFBA8730" />
+            <SolidColorBrush x:Key="TextControlBackground" Color="#FF1E1303" />
+            <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="#FF241704" />
+            <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#FF1E1303" />
+            <SolidColorBrush x:Key="TextControlBackgroundDisabled" Color="#FF120B02" />
+            <SolidColorBrush x:Key="TextControlForeground" Color="#FFFFC865" />
+            <SolidColorBrush x:Key="TextControlForegroundPointerOver" Color="#FFFFC865" />
+            <SolidColorBrush x:Key="TextControlForegroundFocused" Color="#FFFFC865" />
+            <SolidColorBrush x:Key="TextControlForegroundDisabled" Color="#FF7A5A22" />
+            <SolidColorBrush x:Key="TextControlBorderBrush" Color="#FF000000" />
+            <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="#FF000000" />
+            <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="#FF0B3F66" />
+            <SolidColorBrush x:Key="TextControlBorderBrushDisabled" Color="#FF000000" />
+            <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="#FFBA8730" />
+            <SolidColorBrush x:Key="TextControlPlaceholderForegroundPointerOver" Color="#FFBA8730" />
+            <SolidColorBrush x:Key="TextControlPlaceholderForegroundFocused" Color="#FFBA8730" />
+            <SolidColorBrush x:Key="TextControlSelectionHighlightColor" Color="#FF8A5A10" />
+            <SolidColorBrush x:Key="ComboBoxBackground" Color="#FF1E1303" />
+            <SolidColorBrush x:Key="ComboBoxForeground" Color="#FFFFC865" />
+            <SolidColorBrush x:Key="ComboBoxPlaceHolderForeground" Color="#FFBA8730" />
+            <SolidColorBrush x:Key="ComboBoxDropDownBackground" Color="#FF1E1303" />
+            <SolidColorBrush x:Key="ComboBoxDropDownForeground" Color="#FFFFC865" />
+            <SolidColorBrush x:Key="ComboBoxDropDownBorderBrush" Color="#FF000000" />
 
-            <!-- Console hardware brushes (Ring goes dark graphite in Day) -->
-            <SolidColorBrush x:Key="ChromeBrush" Color="#FF2E2E2C" />
-            <SolidColorBrush x:Key="RingBrush" Color="#FF44443F" />
-            <SolidColorBrush x:Key="HairlineBrush" Color="#1A000000" />
-            <SolidColorBrush x:Key="HairlineStrongBrush" Color="#33000000" />
+            <!-- The calendar a date field opens is the same amber display -->
+            <SolidColorBrush x:Key="CalendarViewBackground" Color="#FF1E1303" />
+            <SolidColorBrush x:Key="CalendarViewBorderBrush" Color="#FF000000" />
+            <SolidColorBrush x:Key="CalendarViewForeground" Color="#FFFFC865" />
+            <SolidColorBrush x:Key="CalendarViewCalendarItemForeground" Color="#FFFFC865" />
+            <SolidColorBrush x:Key="CalendarViewOutOfScopeForeground" Color="#FFBA8730" />
+            <SolidColorBrush x:Key="CalendarViewOutOfScopeBackground" Color="#00000000" />
+            <SolidColorBrush x:Key="CalendarViewCalendarItemBackground" Color="#00000000" />
+            <SolidColorBrush x:Key="CalendarViewWeekDayForegroundDisabled" Color="#FFBA8730" />
+            <SolidColorBrush x:Key="CalendarViewNavigationButtonForegroundPointerOver" Color="#FFFFC865" />
+            <SolidColorBrush x:Key="CalendarViewNavigationButtonForegroundPressed" Color="#FFBA8730" />
+            <SolidColorBrush x:Key="CalendarViewTodayForeground" Color="#FF1E1303" />
+            <SolidColorBrush x:Key="CalendarViewTodayBackground" Color="#FFFFC865" />
+            <SolidColorBrush x:Key="CalendarViewSelectedBorderBrush" Color="#FFFFC865" />
+            <SolidColorBrush x:Key="CalendarViewSelectedForeground" Color="#FFFFC865" />
 
-            <!-- Recessed wells (displays-stay-dark rule: void in Day too) -->
-            <SolidColorBrush x:Key="WellBrush" Color="#FF080808" />
-            <SolidColorBrush x:Key="WellBorderBrush" Color="#B3000000" />
-            <SolidColorBrush x:Key="WellTextBrush" Color="#FFF5F5F5" />
-            <SolidColorBrush x:Key="WellTextSecondaryBrush" Color="#FFB3B3B3" />
-            <SolidColorBrush x:Key="VoidBrush" Color="#FF000000" />
-            <SolidColorBrush x:Key="LcdPhosphorBrush" Color="#FF41E25E" />
-            <SolidColorBrush x:Key="LcdAmberBrush" Color="#FFFFB000" />
-            <SolidColorBrush x:Key="LcdHotBrush" Color="#FFE0252B" />
+            <!-- List rows. The chosen one is lit blue. -->
+            <SolidColorBrush x:Key="ListViewItemBackgroundPointerOver" Color="#66FFFFFF" />
+            <SolidColorBrush x:Key="ListViewItemBackgroundPressed" Color="#2E000000" />
+            <SolidColorBrush x:Key="ListViewItemBackgroundSelected" Color="#2E0B5578" />
 
-            <!-- Data-Visualization Brushes -->
-            <SolidColorBrush x:Key="GraphTagBrush" Color="#FF44443F" />
-            <SolidColorBrush x:Key="GraphTagSubtleBrush" Color="#1A44443F" />
-            <SolidColorBrush x:Key="ChartSeriesBrush" Color="#FFAA2024" />
+            <!-- Message bars -->
+            <SolidColorBrush x:Key="InfoBarErrorSeverityBackgroundBrush" Color="#2B7A0E0E" />
+            <SolidColorBrush x:Key="InfoBarWarningSeverityBackgroundBrush" Color="#2B7F4B00" />
+            <SolidColorBrush x:Key="InfoBarSuccessSeverityBackgroundBrush" Color="#2B0E7A35" />
+            <SolidColorBrush x:Key="InfoBarInformationalSeverityBackgroundBrush" Color="#2B0B5578" />
+            <SolidColorBrush x:Key="InfoBarBorderBrush" Color="#33000000" />
+            <SolidColorBrush x:Key="InfoBarTitleForeground" Color="#FF121417" />
+            <SolidColorBrush x:Key="InfoBarMessageForeground" Color="#FF121417" />
 
-            <!-- Input Field Brushes (Tier 2 sweep: inputs are recessed
-                 dark wells with light text in Day Shift too - the
-                 displays-stay-dark rule, like black displays on silver
-                 studio hardware) -->
-            <SolidColorBrush x:Key="InputBackgroundBrush" Color="#FF0A0A0A" />
-            <SolidColorBrush x:Key="InputBorderBrush" Color="#66000000" />
-            <SolidColorBrush x:Key="InputPlaceholderBrush" Color="#FF5A5A5A" />
+            <!-- Menus, tooltips and dialogs are cut from the same plate -->
+            <SolidColorBrush x:Key="MenuFlyoutPresenterBackground" Color="#FFC4C7CB" />
+            <SolidColorBrush x:Key="MenuFlyoutPresenterBorderBrush" Color="#59000000" />
+            <SolidColorBrush x:Key="FlyoutPresenterBackground" Color="#FFC4C7CB" />
+            <SolidColorBrush x:Key="FlyoutBorderThemeBrush" Color="#59000000" />
+            <SolidColorBrush x:Key="MenuFlyoutItemForeground" Color="#FF121417" />
+            <SolidColorBrush x:Key="MenuFlyoutItemForegroundPointerOver" Color="#FF121417" />
+            <SolidColorBrush x:Key="MenuFlyoutItemForegroundPressed" Color="#FF22262B" />
+            <SolidColorBrush x:Key="MenuFlyoutItemForegroundDisabled" Color="#FF6E747B" />
+            <SolidColorBrush x:Key="MenuFlyoutItemBackgroundPointerOver" Color="#66FFFFFF" />
+            <SolidColorBrush x:Key="MenuFlyoutItemBackgroundPressed" Color="#2E000000" />
+            <SolidColorBrush x:Key="ToolTipBackground" Color="#FFE0E2E5" />
+            <SolidColorBrush x:Key="ToolTipForeground" Color="#FF121417" />
+            <SolidColorBrush x:Key="ToolTipBorderBrush" Color="#59000000" />
+            <SolidColorBrush x:Key="ContentDialogBackground" Color="#FFC4C7CB" />
+            <SolidColorBrush x:Key="ContentDialogTopOverlay" Color="#00000000" />
+            <SolidColorBrush x:Key="ContentDialogForeground" Color="#FF121417" />
+            <SolidColorBrush x:Key="ContentDialogBorderBrush" Color="#59000000" />
+            <SolidColorBrush x:Key="ContentDialogSeparatorBorderBrush" Color="#33000000" />
+            <SolidColorBrush x:Key="OverlayBrush" Color="#8C000000" />
 
-            <!-- Fluent lightweight overrides: same dark-well discipline
-                 in Day Shift; the well's edge carves into the silver
-                 plate with a dark border instead of a white hairline. -->
-            <SolidColorBrush x:Key="TextControlBackground" Color="#FF0A0A0A" />
-            <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="#FF0D0D0D" />
-            <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#FF080808" />
-            <SolidColorBrush x:Key="TextControlBackgroundDisabled" Color="#FF1A1A1A" />
-            <SolidColorBrush x:Key="TextControlForeground" Color="#FFF5F5F5" />
-            <SolidColorBrush x:Key="TextControlForegroundPointerOver" Color="#FFF5F5F5" />
-            <SolidColorBrush x:Key="TextControlForegroundFocused" Color="#FFF5F5F5" />
-            <SolidColorBrush x:Key="TextControlForegroundDisabled" Color="#FF62625E" />
-            <SolidColorBrush x:Key="TextControlBorderBrush" Color="#66000000" />
-            <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="#80000000" />
-            <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="#FFAA2024" />
-            <SolidColorBrush x:Key="TextControlBorderBrushDisabled" Color="#33000000" />
-            <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="#FF5A5A5A" />
-            <SolidColorBrush x:Key="TextControlPlaceholderForegroundPointerOver" Color="#FF6B6B6B" />
-            <SolidColorBrush x:Key="TextControlPlaceholderForegroundFocused" Color="#FF5A5A5A" />
-            <SolidColorBrush x:Key="TextControlSelectionHighlightColor" Color="#FFAA2024" />
-            <SolidColorBrush x:Key="ComboBoxBackground" Color="#FF0A0A0A" />
-            <SolidColorBrush x:Key="ComboBoxBackgroundPointerOver" Color="#FF0D0D0D" />
-            <SolidColorBrush x:Key="ComboBoxBackgroundPressed" Color="#FF080808" />
-            <SolidColorBrush x:Key="ComboBoxForeground" Color="#FFF5F5F5" />
-            <SolidColorBrush x:Key="ComboBoxForegroundPointerOver" Color="#FFF5F5F5" />
-            <SolidColorBrush x:Key="ComboBoxForegroundPressed" Color="#FFF5F5F5" />
-            <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="#66000000" />
-            <SolidColorBrush x:Key="ComboBoxBorderBrushPointerOver" Color="#80000000" />
-            <SolidColorBrush x:Key="ComboBoxBorderBrushPressed" Color="#FFAA2024" />
-            <SolidColorBrush x:Key="ComboBoxPlaceHolderForeground" Color="#FF5A5A5A" />
-
-            <!-- Bat-lever toggle: the recessed track stays dark on silver
-                 hardware (displays-stay-dark); hover darkens the armed fill -->
-            <SolidColorBrush x:Key="ToggleSwitchFillOff" Color="#FF0A0A0A" />
-            <SolidColorBrush x:Key="ToggleSwitchFillOffPointerOver" Color="#FF0D0D0D" />
-            <SolidColorBrush x:Key="ToggleSwitchFillOffPressed" Color="#FF080808" />
-            <SolidColorBrush x:Key="ToggleSwitchStrokeOff" Color="#66000000" />
-            <SolidColorBrush x:Key="ToggleSwitchStrokeOffPointerOver" Color="#80000000" />
-            <SolidColorBrush x:Key="ToggleSwitchStrokeOffPressed" Color="#66000000" />
-            <SolidColorBrush x:Key="ToggleSwitchFillOn" Color="#FFAA2024" />
-            <SolidColorBrush x:Key="ToggleSwitchFillOnPointerOver" Color="#FF941B1F" />
-            <SolidColorBrush x:Key="ToggleSwitchFillOnPressed" Color="#FF7F171A" />
-            <SolidColorBrush x:Key="ToggleSwitchStrokeOn" Color="#FF7F171A" />
-            <SolidColorBrush x:Key="ToggleSwitchStrokeOnPointerOver" Color="#FF7F171A" />
-            <SolidColorBrush x:Key="ToggleSwitchStrokeOnPressed" Color="#FF5E1114" />
-            <SolidColorBrush x:Key="ToggleSwitchKnobFillOff" Color="#FFD1D1D1" />
-            <SolidColorBrush x:Key="ToggleSwitchKnobFillOffPointerOver" Color="#FFF5F5F5" />
-            <SolidColorBrush x:Key="ToggleSwitchKnobFillOn" Color="#FFF5F5F5" />
-            <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPointerOver" Color="#FFFFFFFF" />
-
-            <!-- Scrollbar Brushes -->
-
-            <!-- Shadow / Overlay -->
-            <SolidColorBrush x:Key="OverlayBrush" Color="#80000000" />
-
+            <!-- Scroll bars keep their thumb and lose their arrows -->
+            <SolidColorBrush x:Key="ScrollBarButtonArrowForeground" Color="#00000000" />
+            <SolidColorBrush x:Key="ScrollBarButtonArrowForegroundPointerOver" Color="#00000000" />
+            <SolidColorBrush x:Key="ScrollBarButtonArrowForegroundPressed" Color="#00000000" />
+            <SolidColorBrush x:Key="ScrollBarButtonArrowForegroundDisabled" Color="#00000000" />
+            <SolidColorBrush x:Key="ScrollBarThumbFill" Color="#FF5A6067" />
+            <SolidColorBrush x:Key="ScrollBarThumbFillPointerOver" Color="#FF33383E" />
+            <SolidColorBrush x:Key="ScrollBarThumbFillPressed" Color="#FF33383E" />
+            <SolidColorBrush x:Key="ScrollBarPanningThumbBackground" Color="#FF5A6067" />
+            <SolidColorBrush x:Key="ScrollBarTrackFill" Color="#00000000" />
+            <SolidColorBrush x:Key="ScrollBarTrackFillPointerOver" Color="#17000000" />
+            <SolidColorBrush x:Key="ScrollBarTrackStroke" Color="#00000000" />
+            <SolidColorBrush x:Key="ScrollBarTrackStrokePointerOver" Color="#00000000" />
         </ResourceDictionary>
 
-        <!-- ===========================================================
-             HIGH CONTRAST - exempt from the hardware skin, by design.
-             All chrome, text, and borders bind to SystemColor* tokens
-             so users with HC schemes (HC Black, HC White, HC #1, HC #2)
-             see correct contrast. Brand red is replaced by the system
-             accent. Flat surfaces, full-opacity borders, system focus.
-             The aesthetic sweep must never touch this dictionary's
-             bindings - state is carried by stencil words, not color.
-             =========================================================== -->
         <ResourceDictionary x:Key="HighContrast">
 
             <!-- Window & Page Backgrounds -->
             <SolidColorBrush x:Key="WindowBackgroundBrush" Color="{ThemeResource SystemColorWindowColor}" />
             <SolidColorBrush x:Key="PageBackgroundBrush" Color="{ThemeResource SystemColorWindowColor}" />
 
-            <!-- Ambient surface brushes -->
-            <SolidColorBrush x:Key="SidebarGradientBrush" Color="{ThemeResource SystemColorWindowColor}" />
-
-            <!-- Card Surface Brushes (HC has no elevation system - flat window color) -->
+            <!-- Card Surface Brushes (no elevation: the flat window color) -->
             <SolidColorBrush x:Key="CardBrush" Color="{ThemeResource SystemColorWindowColor}" />
-            <SolidColorBrush x:Key="CardElevatedBrush" Color="{ThemeResource SystemColorWindowColor}" />
-            <SolidColorBrush x:Key="CardHighBrush" Color="{ThemeResource SystemColorWindowColor}" />
-            <SolidColorBrush x:Key="CardHoverBrush" Color="{ThemeResource SystemColorHighlightColor}" />
-            <SolidColorBrush x:Key="CardPressedBrush" Color="{ThemeResource SystemColorHighlightColor}" />
-
-            <!-- Legacy Card "Gradient" keys -->
-            <SolidColorBrush x:Key="CardGradientBrush" Color="{ThemeResource SystemColorWindowColor}" />
-            <SolidColorBrush x:Key="CardGradientVerticalBrush" Color="{ThemeResource SystemColorWindowColor}" />
-            <SolidColorBrush x:Key="CardGradientSubtleBrush" Color="{ThemeResource SystemColorWindowColor}" />
-
-            <!-- Accent Card -->
-            <SolidColorBrush x:Key="AccentCardGradientBrush" Color="{ThemeResource SystemColorWindowColor}" />
-
-            <!-- Border Brushes (HC requires full-opacity, no transparency) -->
-            <SolidColorBrush x:Key="BorderSubtleBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
-            <SolidColorBrush x:Key="BorderMediumBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
-
-            <!-- Legacy Border "Gradient" keys -->
-            <SolidColorBrush x:Key="BorderAccentGradientBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+            <SolidColorBrush x:Key="CardHoverBrush" Color="{ThemeResource SystemColorWindowColor}" />
 
             <!-- Text Brushes -->
             <SolidColorBrush x:Key="TextPrimaryBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
             <SolidColorBrush x:Key="TextSecondaryBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
             <SolidColorBrush x:Key="TextTertiaryBrush" Color="{ThemeResource SystemColorGrayTextColor}" />
-            <SolidColorBrush x:Key="TextDisabledBrush" Color="{ThemeResource SystemColorGrayTextColor}" />
-            <SolidColorBrush x:Key="TextAccentBrush" Color="{ThemeResource SystemColorHotlightColor}" />
             <SolidColorBrush x:Key="TextLinkBrush" Color="{ThemeResource SystemColorHotlightColor}" />
 
             <!-- Accent Brushes (system highlight - what the OS calls "accent") -->
             <SolidColorBrush x:Key="AccentPrimaryBrush" Color="{ThemeResource SystemColorHighlightColor}" />
-            <SolidColorBrush x:Key="AccentHoverBrush" Color="{ThemeResource SystemColorHighlightColor}" />
-            <SolidColorBrush x:Key="AccentSubtleBrush" Color="{ThemeResource SystemColorHighlightColor}" />
-            <SolidColorBrush x:Key="AccentGlowBrush" Color="{ThemeResource SystemColorHighlightColor}" />
-            <SolidColorBrush x:Key="AccentLitBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+            <SolidColorBrush x:Key="AccentSubtleBrush" Color="{ThemeResource SystemColorWindowColor}" />
 
-            <!-- Legacy Accent "Gradient" keys -->
-            <SolidColorBrush x:Key="AccentGradientBrush" Color="{ThemeResource SystemColorHighlightColor}" />
-
-            <!-- Status Brushes (system colors - HC does not distinguish status hues) -->
-            <SolidColorBrush x:Key="SuccessBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
-            <SolidColorBrush x:Key="WarningBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <!-- Status Brushes (the system's colors do not tell states apart) -->
             <SolidColorBrush x:Key="ErrorBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
-            <SolidColorBrush x:Key="InfoBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
-            <SolidColorBrush x:Key="OfflineBrush" Color="{ThemeResource SystemColorGrayTextColor}" />
-            <SolidColorBrush x:Key="SuccessSubtleBrush" Color="{ThemeResource SystemColorWindowColor}" />
-            <SolidColorBrush x:Key="WarningSubtleBrush" Color="{ThemeResource SystemColorWindowColor}" />
             <SolidColorBrush x:Key="ErrorSubtleBrush" Color="{ThemeResource SystemColorWindowColor}" />
-            <SolidColorBrush x:Key="InfoSubtleBrush" Color="{ThemeResource SystemColorWindowColor}" />
 
-            <!-- LED lamp brushes (HC: state is carried by the stencil
-                 word; lamps render as window text, no color semantics) -->
-            <SolidColorBrush x:Key="LedGoLampBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
-            <SolidColorBrush x:Key="LedHoldLampBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
-            <SolidColorBrush x:Key="LedWarnLampBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
-            <SolidColorBrush x:Key="LedNoGoLampBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <!-- Lamps have one colour here: their shape and the words beside them carry the state -->
             <SolidColorBrush x:Key="LedScopeLampBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
-            <SolidColorBrush x:Key="LedGoTextBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
-            <SolidColorBrush x:Key="LedHoldTextBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
-            <SolidColorBrush x:Key="LedWarnTextBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
-            <SolidColorBrush x:Key="LedNoGoTextBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
-            <SolidColorBrush x:Key="LedScopeTextBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
 
             <!-- Console hardware brushes -->
-            <SolidColorBrush x:Key="ChromeBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
             <SolidColorBrush x:Key="RingBrush" Color="{ThemeResource SystemColorHighlightColor}" />
-            <SolidColorBrush x:Key="HairlineBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
-            <SolidColorBrush x:Key="HairlineStrongBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <SolidColorBrush x:Key="GlassRingBrush" Color="{ThemeResource SystemColorHighlightColor}" />
 
             <!-- Recessed wells (HC: flat window surfaces) -->
             <SolidColorBrush x:Key="WellBrush" Color="{ThemeResource SystemColorWindowColor}" />
-            <SolidColorBrush x:Key="WellBorderBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
             <SolidColorBrush x:Key="WellTextBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
             <SolidColorBrush x:Key="WellTextSecondaryBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
             <SolidColorBrush x:Key="VoidBrush" Color="{ThemeResource SystemColorWindowColor}" />
             <SolidColorBrush x:Key="LcdPhosphorBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <SolidColorBrush x:Key="LcdBrightBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
             <SolidColorBrush x:Key="LcdAmberBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
             <SolidColorBrush x:Key="LcdHotBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
 
-            <!-- Data-Visualization Brushes -->
-            <SolidColorBrush x:Key="GraphTagBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
-            <SolidColorBrush x:Key="GraphTagSubtleBrush" Color="{ThemeResource SystemColorWindowColor}" />
-            <SolidColorBrush x:Key="ChartSeriesBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+            <!-- The graph -->
+            <SolidColorBrush x:Key="GraphCollectionBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
 
             <!-- Input Field Brushes -->
             <SolidColorBrush x:Key="InputBackgroundBrush" Color="{ThemeResource SystemColorWindowColor}" />
-            <SolidColorBrush x:Key="InputBorderBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
             <SolidColorBrush x:Key="InputPlaceholderBrush" Color="{ThemeResource SystemColorGrayTextColor}" />
-
-            <!-- Scrollbar Brushes -->
 
             <!-- Shadow / Overlay -->
             <SolidColorBrush x:Key="OverlayBrush" Color="{ThemeResource SystemColorWindowColor}" />
+
+            <!-- Rows inside a display -->
+            <SolidColorBrush x:Key="DisplayHoverBrush" Color="{ThemeResource SystemColorWindowColor}" />
+
+            <!-- Rows on a plate. Fluent fills them with the highlight colour, and the words on ours keep
+                 their own; the chosen row and the one under the pointer get an outline (HoverEdgeBrush). -->
+            <SolidColorBrush x:Key="ListViewItemBackgroundPointerOver" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="ListViewItemBackgroundPressed" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="ListViewItemBackgroundSelected" Color="{ThemeResource SystemColorWindowColor}" />
+
+            <!-- The window buttons. The system draws them itself here; these keep the key set whole. -->
+            <SolidColorBrush x:Key="ChassisTextBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <SolidColorBrush x:Key="ChassisTextHoverBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <SolidColorBrush x:Key="ChassisTextIdleBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <SolidColorBrush x:Key="ChassisHoverBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+            <SolidColorBrush x:Key="ChassisPressedBrush" Color="{ThemeResource SystemColorHighlightColor}" />
 
         </ResourceDictionary>
 
     </ResourceDictionary.ThemeDictionaries>
 
-    <!-- ===============================================================
-         RAW COLOR TOKENS - shared across themes
-         (Used by gradient stops, shadow colors, and legacy references.
-          These values do NOT swap on theme change - they describe the
-          Night Ops palette as the default pigment vocabulary. Theme-
-          aware consumers must use the brushes above, not these colors.)
-         =============================================================== -->
-
-    <!-- Carbon ramp (chassis) -->
-    <Color x:Key="Void">#FF000000</Color>
-    <Color x:Key="Carbon950">#FF050505</Color>
-    <Color x:Key="Carbon900">#FF0D0D0D</Color>
-    <Color x:Key="Carbon850">#FF101010</Color>
-    <Color x:Key="Carbon800">#FF141414</Color>
-    <Color x:Key="Carbon750">#FF1A1A1A</Color>
-    <Color x:Key="Carbon700">#FF262626</Color>
-
-    <Color x:Key="Black">#FF000000</Color>
-
-    <!-- Silver / Grey Scale (text ramp pigments) -->
-    <Color x:Key="Silver700">#FF6B6B6B</Color>
-    <Color x:Key="Silver600">#FF888888</Color>
-    <Color x:Key="Silver500">#FF999999</Color>
-    <Color x:Key="Silver400">#FFB3B3B3</Color>
-    <Color x:Key="Silver300">#FFD1D1D1</Color>
-
-    <!-- Red / Accent Scale (ARMED RED ramp - keys preserved, values
-         rebuilt around Strategia #AA2024 per DESIGN.md D1) -->
-
-    <!-- Red Opacity Variants (armed glow family) -->
-    <Color x:Key="RedGlow20">#33AA2024</Color>
-
-    <!-- Armed accents (machined-cap gradient stops) -->
-    <Color x:Key="Armed">#FFAA2024</Color>
-    <Color x:Key="ArmedLit">#FFE0252B</Color>
-    <Color x:Key="ArmedDeep">#FF7F171A</Color>
-    <Color x:Key="ArmedCapTop">#FFC8333A</Color>
-
-    <!-- LED semantics (lamp vocabulary - see the dual-form rule) -->
-    <Color x:Key="LedGo">#FF41E25E</Color>
-    <Color x:Key="LedHold">#FFFFB000</Color>
-    <Color x:Key="LedWarn">#FFFF4438</Color>
-    <Color x:Key="LedNoGo">#FFC8453E</Color>
-    <Color x:Key="LedScope">#FF58C4BC</Color>
-    <Color x:Key="ChromeAccent">#FFE6E6E6</Color>
-
-    <!-- Legacy status colour: the one key still consumed; the rest of the
-         Status* ramp retired 2026-09 with zero consumers. -->
-    <Color x:Key="StatusSuccess">#FF41E25E</Color>
-
-    <!-- ===============================================================
-         SPACING & SIZING TOKENS (theme-invariant)
-         Console scale (Sp1-Sp7) per DESIGN.md. The legacy Spacing*
-         tokens retired 2026-09 (zero consumers). Views carry literal
-         values on the base-4 grid; the grid is guarded by
-         SpacingIsOnTheFourPixelGridTests.
-         =============================================================== -->
-
-    <x:Double x:Key="Sp1">4</x:Double>
-    <x:Double x:Key="Sp2">8</x:Double>
-    <x:Double x:Key="Sp3">12</x:Double>
-    <x:Double x:Key="Sp4">20</x:Double>
-    <x:Double x:Key="Sp5">32</x:Double>
-    <x:Double x:Key="Sp6">52</x:Double>
-    <x:Double x:Key="Sp7">84</x:Double>
-
-    <!-- Machined radii (DESIGN.md): plates 2, caps 4, overlays 8,
-         true circles only for RPill. NEVER uniform radius across
-         surface types. The legacy Radius* keys retired 2026-09: every
-         consumer was re-pointed at the stop it already resolved to
-         (XS to RCard, SM/MD/Round to RControl, Full to RPill). -->
+    <!-- Four radii, one per kind of part. The step between them is what
+         makes a part read as itself: plates are cut square, tags and
+         screens are barely eased, displays and trays a little more, and
+         only the rubber pads are rounded. Nothing is pill shaped. -->
     <CornerRadius x:Key="RCard">2</CornerRadius>
     <CornerRadius x:Key="RControl">4</CornerRadius>
+    <CornerRadius x:Key="RPad">6</CornerRadius>
     <CornerRadius x:Key="ROverlay">8</CornerRadius>
-    <CornerRadius x:Key="RPill">9999</CornerRadius>
+
+    <!-- Fluent rounds menus, flyouts and open lists by this one: cut like a control here -->
+    <CornerRadius x:Key="OverlayCornerRadius">4</CornerRadius>
 
     <Thickness x:Key="PaddingCard">20</Thickness>
-    <Thickness x:Key="PaddingPage">32,24,32,24</Thickness>
+    <Thickness x:Key="PaddingPage">36,12,36,8</Thickness>
 
-    <!-- ===============================================================
-         ADAPTIVE BREAKPOINTS  (Tier 3 - adaptive layout)
-         ===============================================================
+    <!-- Plates stand 6 from the edge of a window and 6 from each other; the caption strip
+         above them takes the place of the upper edge. -->
+    <Thickness x:Key="ChassisEdge">6,0,6,6</Thickness>
+    <x:Double x:Key="PlateGap">6</x:Double>
 
-         These thresholds drive AdaptiveTrigger.MinWindowWidth across the
-         app. WinUI's AdaptiveTrigger requires literal numeric values, not
-         StaticResource references - these tokens are the single source
-         of truth for review, code search, and consistency. When a page
-         adds an AdaptiveTrigger, copy the numeric value from here and
-         leave a sibling XAML comment naming the token (e.g. the literal
-         text "BreakpointMedium") so the link to this table stays
-         greppable.
-
-         Tier     Min width   Use
-         Narrow      0         fallback / always matches (base state)
-         Medium    960         one collapse step - sidebar narrows; chat
-                               top-bar labels collapse to icons
-         Wide     1280         full layout - all labels visible, panes at
-                               their original design width
-         XWide    1600         wider gutters, broader cards (future use) -->
-
-    <x:Double x:Key="BreakpointMedium">960</x:Double>
-    <x:Double x:Key="BreakpointWide">1280</x:Double>
-    <x:Double x:Key="BreakpointXWide">1600</x:Double>
+    <!-- Side plates widen in two steps, at window widths of 960 and 1280. An AdaptiveTrigger takes
+         only a literal number, so the two are written out on each page. -->
 
 </ResourceDictionary>

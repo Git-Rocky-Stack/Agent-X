@@ -22,6 +22,10 @@ public static class MauiProgram
             .UseMauiApp<App>()
             .UseMauiCommunityToolkit();
 
+#if ANDROID
+        UseDrawnKeysAndFields();
+#endif
+
 #if DEBUG
         builder.Logging.AddDebug();
 #endif
@@ -38,21 +42,24 @@ public static class MauiProgram
 
             // The client awaits the persisted pairing token (secure storage) before its first
             // request, so a page that loads during startup is never sent unauthenticated.
-            return new AgentXApiClient(settings.ApiUrl, persistedTokenLoader: settings.GetApiTokenAsync);
+            return new AgentXApiClient(
+                settings.ApiUrl,
+                persistedTokenLoader: settings.GetApiTokenAsync,
+                logger: sp.GetRequiredService<ILogger<AgentXApiClient>>());
         });
 
         // -- View-Models -------------------------------------------------------
 
         builder.Services.AddTransient<DocumentsViewModel>();
         builder.Services.AddTransient<SearchViewModel>();
-        builder.Services.AddTransient<ConversationsViewModel>();
+        builder.Services.AddTransient<ChatsViewModel>();
         builder.Services.AddTransient<SettingsViewModel>();
 
         // -- Pages -------------------------------------------------------------
 
         builder.Services.AddTransient<DocumentsPage>();
         builder.Services.AddTransient<SearchPage>();
-        builder.Services.AddTransient<ConversationsPage>();
+        builder.Services.AddTransient<ChatsPage>();
         builder.Services.AddTransient<SettingsPage>();
 
         // -- Shell -------------------------------------------------------------
@@ -62,4 +69,19 @@ public static class MauiProgram
 
         return builder.Build();
     }
+
+#if ANDROID
+    /// <summary>
+    /// The keys and fields are drawn (Controls/KeyFace.cs, Controls/Glass.cs), so Android's own
+    /// ripple and underline would only be painted over them.
+    /// </summary>
+    private static void UseDrawnKeysAndFields()
+    {
+        Microsoft.Maui.Handlers.ButtonHandler.Mapper.AppendToMapping("NoRipple", (handler, _) =>
+            handler.PlatformView.RippleColor = Android.Content.Res.ColorStateList.ValueOf(Android.Graphics.Color.Transparent));
+
+        Microsoft.Maui.Handlers.EntryHandler.Mapper.AppendToMapping("NoUnderline", (handler, _) =>
+            handler.PlatformView.BackgroundTintList = Android.Content.Res.ColorStateList.ValueOf(Android.Graphics.Color.Transparent));
+    }
+#endif
 }

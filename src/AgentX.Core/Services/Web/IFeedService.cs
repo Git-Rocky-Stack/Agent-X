@@ -20,14 +20,4 @@ public interface IFeedService
     /// </returns>
     /// <exception cref="InvalidOperationException">Thrown when the feed format is not recognized.</exception>
     Task<FeedInfo> ParseFeedAsync(string feedUrl, CancellationToken ct = default);
-
-    /// <summary>
-    /// Fetches and parses a feed from the given URL, returning only items published
-    /// after the specified <paramref name="since"/> date.
-    /// </summary>
-    /// <param name="feedUrl">The absolute URL of the RSS or Atom feed.</param>
-    /// <param name="since">Only items published after this date are returned.</param>
-    /// <param name="ct">Cancellation token.</param>
-    /// <returns>A read-only list of <see cref="FeedItem"/>s published after <paramref name="since"/>.</returns>
-    Task<IReadOnlyList<FeedItem>> GetNewItemsAsync(string feedUrl, DateTime since, CancellationToken ct = default);
 }

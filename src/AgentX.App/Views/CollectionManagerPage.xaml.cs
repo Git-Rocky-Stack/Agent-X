@@ -1,9 +1,9 @@
 using AgentX.App.Helpers;
 using AgentX.App.ViewModels;
+using AgentX.App.Views.Dialogs;
 using AgentX.Core.Services.Localization;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Input;
 using Serilog;
 using Windows.Storage.Pickers;
 using WinRT.Interop;
@@ -22,21 +22,21 @@ public sealed partial class CollectionManagerPage : Page
     {
         ViewModel = PageViewModelFactory.Create<CollectionManagerViewModel>();
         ViewModel.ConfirmDestructiveActionAsync = request => ConfirmationDialog.ShowAsync(XamlRoot, request);
+        ViewModel.AskForNameAsync = AskForNameAsync;
+        ViewModel.AskForDestinationAsync = request => new MoveCollectionDialog(request).AskAsync(XamlRoot);
         InitializeComponent();
         Loaded += async (_, _) => await ViewModel.InitializeAsync();
     }
 
-    // ===============================================================
-    // COLLECTION TREE EVENT HANDLERS
-    // ===============================================================
+    // -- Collection tree event handlers --
 
     /// <summary>
     /// Handles click on a collection item in the tree.
     /// Selects the collection and loads its documents.
     /// </summary>
-    private void OnCollectionItemClick(object sender, PointerRoutedEventArgs e)
+    private void OnCollectionItemClick(object sender, RoutedEventArgs e)
     {
-        if (sender is Border border && border.Tag is CollectionDisplayItem collection)
+        if (sender is FrameworkElement { Tag: CollectionDisplayItem collection })
         {
             ViewModel.SelectCollectionCommand.Execute(collection);
         }
@@ -48,10 +48,32 @@ public sealed partial class CollectionManagerPage : Page
     /// </summary>
     private void OnDeleteCollectionClick(object sender, RoutedEventArgs e)
     {
-        if (sender is Button button && button.Tag is long id)
+        if (sender is FrameworkElement { Tag: long id })
         {
             ViewModel.DeleteCollectionCommand.Execute(id);
         }
+    }
+
+    private void OnRenameCollectionClick(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement { Tag: CollectionDisplayItem item })
+        {
+            ViewModel.RenameCollectionCommand.Execute(item);
+        }
+    }
+
+    private Task<string?> AskForNameAsync(string name)
+    {
+        var localization = App.GetService<ILocalizationService>();
+        return TextPromptDialog.ShowAsync(XamlRoot, new TextPrompt(
+            localization.GetString("CollMgr_RenameTitle"),
+            localization.GetString("CollMgr_RenameField"),
+            localization.GetString("CollMgr_RenameConfirm"),
+            localization.GetString("CollMgr_ConfirmCancelButton"))
+        {
+            Text = name,
+            IsRequired = true
+        });
     }
 
     /// <summary>
@@ -73,35 +95,11 @@ public sealed partial class CollectionManagerPage : Page
             return;
         }
 
-        var exportViewModel = App.GetService<ExportViewModel>();
-        await exportViewModel.ExportCollectionCommand.ExecuteAsync(
-            new ExportCollectionRequest(collectionId));
-
-        Log.Information("Collection {CollectionId} export finished: {Status}",
-            collectionId, exportViewModel.StatusMessage);
-
-        // The outcome used to reach only the log: tell the user where the file went, or why
-        // there is none. The success text is one sentence in the resources, so each language
-        // words the file name and the path together.
-        var notifications = App.GetService<AgentX.App.Services.INotificationService>();
-        var localization = App.GetService<ILocalizationService>();
-        if (exportViewModel.LastExportSucceeded)
-        {
-            var savedPath = exportViewModel.LastExportPath ?? string.Empty;
-            notifications.ShowSuccess(
-                localization.GetString("Export_CompleteTitle"),
-                localization.GetString("Export_CollectionSaved", Path.GetFileName(savedPath), savedPath),
-                durationMs: 8000);
-        }
-        else
-        {
-            notifications.ShowError(localization.GetString("Export_FailedTitle"), exportViewModel.StatusMessage);
-        }
+        ViewModel.ListOutcome = null;
+        ViewModel.ListOutcome = await PageViewModelFactory.Create<ExportViewModel>().ExportCollectionAsync(collectionId);
     }
 
-    // ===============================================================
-    // DOCUMENT MANAGEMENT HANDLERS
-    // ===============================================================
+    // -- Document management handlers --
 
     /// <summary>
     /// Opens a file picker and hands the picked files to the view model, which imports them,
@@ -116,14 +114,11 @@ public sealed partial class CollectionManagerPage : Page
             picker.ViewMode = PickerViewMode.List;
             picker.SuggestedStartLocation = PickerLocationId.DocumentsLibrary;
 
-            // No legacy binary Word files: the OpenXml reader behind DocxProcessor cannot open them.
-            picker.FileTypeFilter.Add(".pdf");
-            picker.FileTypeFilter.Add(".docx");
-            picker.FileTypeFilter.Add(".txt");
-            picker.FileTypeFilter.Add(".md");
-            picker.FileTypeFilter.Add(".csv");
-            picker.FileTypeFilter.Add(".json");
-            picker.FileTypeFilter.Add(".html");
+            // What the document processors read, so nothing is offered that the import would reject.
+            foreach (var fileType in ViewModel.GetImportFileTypes())
+            {
+                picker.FileTypeFilter.Add(fileType);
+            }
 
             var hwnd = WindowNative.GetWindowHandle(App.MainWindow);
             InitializeWithWindow.Initialize(picker, hwnd);
@@ -141,9 +136,15 @@ public sealed partial class CollectionManagerPage : Page
         }
     }
 
-    /// <summary>
-    /// Handles the remove document from collection button click.
-    /// </summary>
+    /// <summary>Opens the document of a row in the Knowledge Vault.</summary>
+    private void OnDocumentClick(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button { Tag: long documentId } && App.MainWindow is MainWindow window)
+        {
+            window.NavigateToPage("KnowledgeVault", documentId);
+        }
+    }
+
     private void OnRemoveDocumentFromCollectionClick(object sender, RoutedEventArgs e)
     {
         if (sender is Button button && button.Tag is long docId)

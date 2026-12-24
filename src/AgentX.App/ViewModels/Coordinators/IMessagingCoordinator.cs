@@ -135,9 +135,6 @@ public sealed class SendMessageResult
     /// <summary>Whether an error occurred.</summary>
     public bool HadError { get; init; }
 
-    /// <summary>Error message if <see cref="HadError"/> is true.</summary>
-    public string? ErrorMessage { get; init; }
-
     /// <summary>The conversation title (may be new/updated).</summary>
     public string? ConversationTitle { get; init; }
 

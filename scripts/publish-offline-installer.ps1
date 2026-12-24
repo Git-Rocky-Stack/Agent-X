@@ -10,7 +10,12 @@
     recommends an S3-compatible tool with multipart support. This script uses **rclone** (auto
     multipart, resumable) against R2's S3 endpoint.
 
-    Credentials are read from the environment - nothing secret is stored in the repo. Create an
+    Only a signed installer goes out, and only the very file that SHA256SUMS.txt beside it lists
+    for this version: the manifest is what users check their download against, and what the release
+    workflow signs. Build both with scripts/build-installers.ps1 -RequireSign.
+
+    Credentials are read from the environment - nothing secret is stored in the repo - and handed to
+    rclone in its environment, because every program on the computer can read a command line. Create an
     R2 API token in the dashboard (R2 -> Manage R2 API Tokens -> Create, Object Read & Write),
     which yields the S3 Access Key ID + Secret, then set:
       R2_ACCESS_KEY_ID        S3 Access Key ID from the R2 API token.
@@ -22,7 +27,7 @@
       wrangler r2 bucket dev-url enable agentx-releases   # public r2.dev URL
 
 .PARAMETER Version
-    Version string used in the object key. Defaults to 2.1.2.
+    Version string used in the object key. Defaults to the version in installer/AgentX-Setup.iss.
 
 .PARAMETER Bucket
     R2 bucket name. Defaults to env AGENTX_R2_BUCKET or "agentx-releases".
@@ -36,18 +41,18 @@
     Path to the offline installer. Defaults to the standard build output for this version.
 
 .PARAMETER DryRun
-    Print the planned action without uploading.
+    Check the installer and print the planned action without uploading.
 
 .EXAMPLE
     $env:R2_ACCESS_KEY_ID      = '...'
     $env:R2_SECRET_ACCESS_KEY  = '...'
-    $env:CLOUDFLARE_ACCOUNT_ID = '0d75974a4b80a0be4800c64715d4f1f5'
-    ./publish-offline-installer.ps1 -Version 2.1.2   # prints https://downloads.strategia-x.com/v2.1.2/...
+    $env:CLOUDFLARE_ACCOUNT_ID = '...'
+    ./publish-offline-installer.ps1   # prints https://downloads.strategia-x.com/v<version>/...
 #>
 
 [CmdletBinding()]
 param(
-    [string]$Version = "2.2.0",
+    [string]$Version,
     [string]$Bucket = $(if ($env:AGENTX_R2_BUCKET) { $env:AGENTX_R2_BUCKET } else { "agentx-releases" }),
     [string]$PublicBaseUrl = $(if ($env:AGENTX_R2_PUBLIC_BASE_URL) { $env:AGENTX_R2_PUBLIC_BASE_URL } else { "https://downloads.strategia-x.com" }),
     [string]$InstallerPath,
@@ -58,35 +63,46 @@ $ErrorActionPreference = "Stop"
 $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $projectRoot = Split-Path -Parent $scriptDir
 
-if (-not $InstallerPath) {
-    $InstallerPath = Join-Path $projectRoot "installer-output\AgentX-Setup-$Version-x64-offline.exe"
+if (-not $Version) {
+    $iss = Join-Path $projectRoot "installer\AgentX-Setup.iss"
+    $Version = [regex]::Match([IO.File]::ReadAllText($iss), '#define MyAppVersion "([^"]+)"').Groups[1].Value
+    if (-not $Version) { throw "Could not read MyAppVersion from $iss." }
+}
+$assetName = "AgentX-Setup-$Version-x64-offline.exe"
+if (-not $InstallerPath) { $InstallerPath = Join-Path $projectRoot "installer-output\$assetName" }
+
+if (-not (Test-Path -LiteralPath $InstallerPath)) {
+    throw "Offline installer not found: $InstallerPath`nBuild it first: scripts/build-installers.ps1 -Profiles both -RequireSign"
 }
 
-if (-not (Test-Path $InstallerPath)) {
-    Write-Error "Offline installer not found: $InstallerPath`nBuild it first: scripts/build-installers.ps1 -Profiles offline"
-    exit 1
+$signature = (Get-AuthenticodeSignature -LiteralPath $InstallerPath).Status
+if ($signature -ne 'Valid') {
+    throw "$InstallerPath has no valid signature ($signature) and must not be published. Build it with scripts/build-installers.ps1 -RequireSign."
+}
+
+$manifest = Join-Path (Split-Path -Parent $InstallerPath) "SHA256SUMS.txt"
+if (-not (Test-Path -LiteralPath $manifest)) { throw "$manifest not found. scripts/build-installers.ps1 writes it." }
+$hash = (Get-FileHash -LiteralPath $InstallerPath -Algorithm SHA256).Hash.ToLower()
+if (@(Get-Content -LiteralPath $manifest) -cnotcontains "$hash  $assetName") {
+    throw "$manifest does not list $assetName with the SHA-256 of $InstallerPath ($hash). Build the installers again, so the manifest and the files belong together."
 }
 
 if (-not (Get-Command rclone -ErrorAction SilentlyContinue)) {
-    Write-Error "rclone not found. Install it (https://rclone.org/downloads/ or 'winget install Rclone.Rclone')."
-    exit 1
+    throw "rclone not found. Install it (https://rclone.org/downloads/ or 'winget install Rclone.Rclone')."
 }
 
-$missing = @()
-foreach ($v in 'R2_ACCESS_KEY_ID', 'R2_SECRET_ACCESS_KEY', 'CLOUDFLARE_ACCOUNT_ID') {
-    if (-not (Get-Item "env:$v" -ErrorAction SilentlyContinue)) { $missing += $v }
-}
+$missing = @('R2_ACCESS_KEY_ID', 'R2_SECRET_ACCESS_KEY', 'CLOUDFLARE_ACCOUNT_ID' |
+    Where-Object { -not (Get-Item "env:$_" -ErrorAction SilentlyContinue) })
 if ($missing.Count -gt 0) {
-    Write-Error ("Set these env vars first (from an R2 API token): " + ($missing -join ', ') + @"
+    throw ("Set these env vars first (from an R2 API token): " + ($missing -join ', ') + @"
 
   Cloudflare dashboard -> R2 -> Manage R2 API Tokens -> Create API token (Object Read & Write).
   The token page shows the S3 Access Key ID + Secret Access Key and the endpoint.
 "@)
-    exit 1
 }
 
 $fileSizeGB = [math]::Round((Get-Item $InstallerPath).Length / 1GB, 2)
-$objectKey = "v$Version/AgentX-Setup-$Version-x64-offline.exe"
+$objectKey = "v$Version/$assetName"
 $endpoint = "https://$($env:CLOUDFLARE_ACCOUNT_ID).r2.cloudflarestorage.com"
 
 Write-Host ""
@@ -98,12 +114,10 @@ Write-Host "Object key:  $objectKey"
 Write-Host "Endpoint:    $endpoint"
 Write-Host ""
 
-# rclone on-the-fly :s3: remote - no config file, credentials passed as flags from env.
+# rclone on-the-fly :s3: remote - no config file; it reads the credentials from its RCLONE_S3_ variables.
 $rcloneArgs = @(
     'copyto', $InstallerPath, ":s3:$Bucket/$objectKey",
     '--s3-provider', 'Cloudflare',
-    '--s3-access-key-id', $env:R2_ACCESS_KEY_ID,
-    '--s3-secret-access-key', $env:R2_SECRET_ACCESS_KEY,
     '--s3-endpoint', $endpoint,
     '--s3-no-check-bucket',
     '--s3-upload-concurrency', '4',
@@ -115,11 +129,11 @@ if ($DryRun) {
     Write-Host "[DryRun] rclone copyto `"$InstallerPath`" :s3:$Bucket/$objectKey --s3-provider Cloudflare --s3-endpoint $endpoint ..."
 } else {
     Write-Host "Uploading (~$fileSizeGB GB via multipart)..."
-    & rclone @rcloneArgs
-    if ($LASTEXITCODE -ne 0) {
-        Write-Error "rclone upload failed (exit $LASTEXITCODE)."
-        exit $LASTEXITCODE
-    }
+    $env:RCLONE_S3_ACCESS_KEY_ID = $env:R2_ACCESS_KEY_ID
+    $env:RCLONE_S3_SECRET_ACCESS_KEY = $env:R2_SECRET_ACCESS_KEY
+    try { & rclone @rcloneArgs }
+    finally { Remove-Item Env:RCLONE_S3_ACCESS_KEY_ID, Env:RCLONE_S3_SECRET_ACCESS_KEY }
+    if ($LASTEXITCODE -ne 0) { throw "rclone upload failed (exit $LASTEXITCODE)." }
     Write-Host "Upload complete."
 }
 

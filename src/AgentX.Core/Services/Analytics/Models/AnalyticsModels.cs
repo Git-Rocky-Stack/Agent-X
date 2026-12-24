@@ -47,9 +47,6 @@ public sealed record DailyMetric
 
     /// <summary>The event count for this day.</summary>
     public int Count { get; init; }
-
-    /// <summary>Human-readable label for the X-axis (e.g., "Mar 1").</summary>
-    public string Label { get; init; } = string.Empty;
 }
 
 /// <summary>

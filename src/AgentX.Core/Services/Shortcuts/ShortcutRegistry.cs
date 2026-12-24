@@ -16,8 +16,6 @@ public sealed class ShortcutRegistry : IShortcutRegistry
     private readonly List<ShortcutDescriptor> _items = new();
     private readonly ReaderWriterLockSlim _lock = new();
 
-    public event EventHandler? Changed;
-
     public IDisposable Register(ShortcutDescriptor descriptor)
     {
         if (descriptor is null) throw new ArgumentNullException(nameof(descriptor));
@@ -26,7 +24,6 @@ public sealed class ShortcutRegistry : IShortcutRegistry
         try { _items.Add(descriptor); }
         finally { _lock.ExitWriteLock(); }
 
-        Changed?.Invoke(this, EventArgs.Empty);
         return new UnregisterToken(this, descriptor);
     }
 
@@ -67,12 +64,9 @@ public sealed class ShortcutRegistry : IShortcutRegistry
 
     private void Remove(ShortcutDescriptor descriptor)
     {
-        bool removed;
         _lock.EnterWriteLock();
-        try { removed = _items.Remove(descriptor); }
+        try { _items.Remove(descriptor); }
         finally { _lock.ExitWriteLock(); }
-
-        if (removed) Changed?.Invoke(this, EventArgs.Empty);
     }
 
     private sealed class UnregisterToken : IDisposable

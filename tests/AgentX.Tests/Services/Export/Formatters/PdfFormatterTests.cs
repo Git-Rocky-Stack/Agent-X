@@ -58,9 +58,7 @@ public sealed class PdfFormatterTests
         };
     }
 
-    // ====================================================================
-    //  Properties
-    // ====================================================================
+    // -- Properties --
 
     [Fact]
     public void Format_ShouldBePdf()
@@ -80,9 +78,7 @@ public sealed class PdfFormatterTests
         _sut.MimeType.Should().Be("application/pdf");
     }
 
-    // ====================================================================
-    //  ExportConversationAsync (single)
-    // ====================================================================
+    // -- ExportConversationAsync (single) --
 
     [Fact]
     public async Task ExportConversationAsync_ReturnsValidBase64()
@@ -163,9 +159,7 @@ public sealed class PdfFormatterTests
         bytes.Should().NotBeEmpty();
     }
 
-    // ====================================================================
-    //  ExportConversationsAsync (batch)
-    // ====================================================================
+    // -- ExportConversationsAsync (batch) --
 
     [Fact]
     public async Task ExportConversationsAsync_ReturnsValidBase64()
@@ -188,9 +182,7 @@ public sealed class PdfFormatterTests
         bytes[0].Should().Be((byte)'%');
     }
 
-    // ====================================================================
-    //  Empty conversation
-    // ====================================================================
+    // -- Empty conversation --
 
     [Fact]
     public async Task ExportConversationAsync_HandlesEmptyConversation()
@@ -208,9 +200,7 @@ public sealed class PdfFormatterTests
         bytes.Should().NotBeEmpty();
     }
 
-    // ====================================================================
-    //  Cancellation
-    // ====================================================================
+    // -- Cancellation --
 
     [Fact]
     public async Task ExportConversationAsync_CancelledToken_ThrowsOperationCanceledException()

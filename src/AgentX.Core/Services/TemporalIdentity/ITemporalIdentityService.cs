@@ -48,15 +48,6 @@ public interface ITemporalIdentityService
         CancellationToken ct = default);
 
     /// <summary>
-    /// Get belief evolution for a topic across all time.
-    /// Shows the journey from "believed X" to "now believes Y".
-    /// The topic matches regardless of case and surrounding spaces.
-    /// </summary>
-    Task<TemporalBeliefEntity?> GetBeliefEvolutionAsync(
-        string topic,
-        CancellationToken ct = default);
-
-    /// <summary>
     /// Find all topics where the user's beliefs have significantly changed.
     /// Returns detected conflicts for self-reflection.
     /// </summary>
@@ -105,12 +96,10 @@ public interface ITemporalIdentityService
         CancellationToken ct = default);
 
     /// <summary>
-    /// Get top insights by significance.
-    /// For "my greatest hits" views.
+    /// The saved insights about a recorded topic, the most significant first: those that share at
+    /// least two of the words that name it, or its only one.
     /// </summary>
-    Task<List<InsightMomentEntity>> GetTopInsightsAsync(
-        int count = 10,
-        CancellationToken ct = default);
+    Task<List<ResurfacedInsight>> GetInsightsOnTopicAsync(string topic, CancellationToken ct = default);
 
     // --- Engagement Tracking ---------------------------------------------------
 
@@ -122,24 +111,6 @@ public interface ITemporalIdentityService
         EngagementTargetType targetType,
         long targetId,
         int secondsSpent,
-        CancellationToken ct = default);
-
-    /// <summary>
-    /// Get what the user was most deeply engaged with in a time period.
-    /// "What was I most interested in last week/month?"
-    /// </summary>
-    Task<List<EngagementMetricsEntity>> GetMostEngagedContentAsync(
-        DateTime start,
-        DateTime end,
-        int count = 10,
-        CancellationToken ct = default);
-
-    /// <summary>
-    /// Get content related to a topic, ordered by engagement depth.
-    /// Shows what mattered most to the user in this area.
-    /// </summary>
-    Task<List<EngagementMetricsEntity>> GetEngagedContentForTopicAsync(
-        string topic,
         CancellationToken ct = default);
 
     // --- Voice Learning ---------------------------------------------------------
@@ -157,37 +128,11 @@ public interface ITemporalIdentityService
     /// </summary>
     Task<VoiceProfileEntity?> GetVoiceProfileAsync(CancellationToken ct = default);
 
-    // --- Pattern Recognition -----------------------------------------------------
+    // --- Recorded Topics ---------------------------------------------------------
 
     /// <summary>
-    /// Find similar problems the user has solved before.
-    /// "How did I handle situations like this in the past?"
+    /// Every topic the user has stated a view on, the most recently stated first, each in the
+    /// wording it was recorded under, which is the wording <see cref="GetPastSelfAsync"/> looks up.
     /// </summary>
-    Task<List<ProblemSolvingPattern>> FindSimilarProblemsAsync(
-        string currentProblem,
-        CancellationToken ct = default);
-
-    /// <summary>
-    /// Get the user's expertise level on a topic.
-    /// Based on engagement, recency, and depth of interaction.
-    /// </summary>
-    Task<double> GetExpertiseLevelAsync(
-        string topic,
-        CancellationToken ct = default);
-
-    /// <summary>
-    /// Get topics the user has been exploring recently.
-    /// Shows active curiosity areas.
-    /// </summary>
-    Task<List<string>> GetActiveTopicsAsync(
-        int days = 30,
-        CancellationToken ct = default);
-
-    /// <summary>
-    /// The topics <see cref="GetActiveTopicsAsync"/> lists, in the same order, each with when it
-    /// was first and most recently recorded.
-    /// </summary>
-    Task<List<ActiveTopic>> GetActiveTopicDetailsAsync(
-        int days = 30,
-        CancellationToken ct = default);
+    Task<List<RecordedTopic>> GetRecordedTopicsAsync(CancellationToken ct = default);
 }

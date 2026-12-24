@@ -5,23 +5,27 @@ name: Android Build
 # desktop build - so this dedicated job installs the maui-android workload and builds the
 # Android target. The mobile code (incl. the AX-QA-005 transport hardening) can no longer
 # drift compile-unverified.
-#
-# iOS is not built here: it requires a macOS runner toolchain (tracked under AX-QA-004).
 
 on:
   push:
     branches: [main]
     paths:
       - 'src/AgentX.Mobile/**'
+      - 'src/AgentX.App/Assets/Hardware/**'
       - 'Directory.Build.props'
       - 'global.json'
       - '.github/workflows/android-build.yml'
   pull_request:
     paths:
       - 'src/AgentX.Mobile/**'
+      - 'src/AgentX.App/Assets/Hardware/**'
       - 'Directory.Build.props'
       - 'global.json'
       - '.github/workflows/android-build.yml'
+
+# The token only reads the code.
+permissions:
+  contents: read
 
 jobs:
   android:
@@ -49,8 +53,5 @@ jobs:
       - name: Install MAUI Android workload
         run: dotnet workload install maui-android
 
-      # On Linux the csproj resolves TargetFrameworks to net8.0-android only (iOS is conditioned
-      # out there), so a plain build needs no TFM override and the MAUI SDK's implicit framework
-      # references stay intact. iOS build remains deferred (needs macOS).
       - name: Build (Release, net8.0-android)
         run: dotnet build src/AgentX.Mobile/AgentX.Mobile.csproj -c Release

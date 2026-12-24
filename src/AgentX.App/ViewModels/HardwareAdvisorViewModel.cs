@@ -1,4 +1,4 @@
-using System.Collections.ObjectModel;
+using AgentX.App.Services;
 using AgentX.Core.AI;
 using AgentX.Core.AI.Models;
 using AgentX.Core.Services.Localization;
@@ -9,574 +9,180 @@ using Serilog;
 namespace AgentX.App.ViewModels;
 
 /// <summary>
-/// The Hardware Advisor page. Every text it builds (tier names, fallbacks for values Windows did
-/// not report, the advisory, model descriptions and errors) comes from the localized resources.
-/// The hardware values start empty: the page keeps them hidden behind the scanning panel until
-/// detection has filled them in.
+/// The Hardware Advisor page: what this computer has for running models, how large a model may
+/// be, and the models of the Ollama library that fit.
 /// </summary>
-public partial class HardwareAdvisorViewModel : ObservableObject, IDisposable
+public sealed partial class HardwareAdvisorViewModel : ObservableObject
 {
-    // -- Services ----------------------------------------------
     private readonly IHardwareDetector _hardwareDetector;
     private readonly IModelManager _modelManager;
+    private readonly IAiService _aiService;
     private readonly ILocalizationService _localization;
 
-    // -- Page Properties ----------------------------------------
-    [ObservableProperty] private bool _isDetecting = true;
-
-    // -- GPU ----------------------------------------------------
-    [ObservableProperty] private string _gpuName = string.Empty;
-    [ObservableProperty] private string _gpuVram = string.Empty;
-    [ObservableProperty] private string _gpuTier = string.Empty;
-
-    // -- CPU ----------------------------------------------------
-    [ObservableProperty] private string _cpuName = string.Empty;
-    [ObservableProperty] private int _cpuCores;
-    [ObservableProperty] private string _cpuArchitecture = "x64";
-
-    // -- Memory -------------------------------------------------
-    [ObservableProperty] private string _totalRam = string.Empty;
-    [ObservableProperty] private string _availableRam = string.Empty;
-    [ObservableProperty] private double _ramUsagePercent;
-
-    // -- NPU ----------------------------------------------------
-    // The name is shown only while HasNpu is true.
-    [ObservableProperty] private bool _hasNpu;
-    [ObservableProperty] private string _npuName = string.Empty;
-
-    // -- Recommendations ----------------------------------------
-    [ObservableProperty] private string _recommendedModelSize = string.Empty;
-    [ObservableProperty] private string _advisoryMessage = string.Empty;
-    [ObservableProperty] private string _performanceTier = string.Empty;
-    [ObservableProperty] private string _errorMessage = string.Empty;
-    [ObservableProperty] private bool _hasError;
-
-    // -- Elevation / detection completeness ---------------------
-    // LibreHardwareMonitor / WMI sensor reads need admin privileges; unelevated
-    // they silently return blanks (no VRAM, placeholder GPU name). When that
-    // happens we surface an informational elevation hint rather than show empty
-    // fields with no explanation.
-    [ObservableProperty] private bool _isDetectionIncomplete;
-
-    public ObservableCollection<RecommendedModel> RecommendedModels { get; } = new();
-
-    // Filtered collections for section display
-    public ObservableCollection<RecommendedModel> ChatModels { get; } = new();
-    public ObservableCollection<RecommendedModel> CodeModels { get; } = new();
-    public ObservableCollection<RecommendedModel> EmbeddingModels { get; } = new();
-
-    // -- Constructor --------------------------------------------
     public HardwareAdvisorViewModel(
         IHardwareDetector hardwareDetector,
         IModelManager modelManager,
+        IAiService aiService,
         ILocalizationService localization)
     {
         _hardwareDetector = hardwareDetector;
         _modelManager = modelManager;
+        _aiService = aiService;
         _localization = localization;
-        Log.Debug("HardwareAdvisorViewModel created with services");
+        Groups = ListModels();
     }
 
-    // -- Initialization -----------------------------------------
-    public async Task InitializeAsync()
-    {
-        Log.Information("HardwareAdvisor initializing...");
-        IsDetecting = true;
-        IsDetectionIncomplete = false;
-        ClearError();
+    /// <summary>What was read, or null before the first reading.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasReadings))]
+    [NotifyPropertyChangedFor(nameof(IsFirstScan))]
+    private HardwareReadings? _readings;
 
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsFirstScan))]
+    private bool _isScanning;
+
+    /// <summary>Why the hardware could not be read.</summary>
+    [ObservableProperty] private Outcome? _outcome;
+
+    /// <summary>True while a provider other than Ollama is active, so that nothing can be installed here.</summary>
+    [ObservableProperty] private bool _needsOllama;
+
+    public bool HasReadings => Readings is not null;
+
+    /// <summary>A later scan leaves the last readings on the page until it has new ones.</summary>
+    public bool IsFirstScan => IsScanning && Readings is null;
+
+    public IReadOnlyList<RecommendedModelGroup> Groups { get; }
+
+    /// <summary>Reads the hardware and lists the models that fit; again on every visit and by Re-scan.</summary>
+    [RelayCommand]
+    private async Task ScanAsync()
+    {
+        IsScanning = true;
+        Outcome = null;
         try
         {
-            var capability = await _hardwareDetector.DetectAsync();
-
-            PopulateFromCapability(capability);
-            await BuildRecommendationsAsync(capability);
-
-            Log.Information("HardwareAdvisor initialized successfully");
+            var hardware = await _hardwareDetector.RescanAsync();
+            foreach (var group in Groups) group.OfferFor(hardware);
+            await MarkInstalledAsync();
+            Readings = Describe(hardware);
         }
         catch (Exception ex)
         {
-            Log.Error(ex, "Hardware detection failed");
-            SetError(_localization.GetString("HwAdvisor_DetectionFailedError"));
-            PopulateFallbackData();
+            Log.Error(ex, "The hardware could not be read");
+            Outcome = Outcome.Failed(_localization.GetString("HwAdvisor_DetectionFailedError"));
         }
         finally
         {
-            IsDetecting = false;
+            IsScanning = false;
         }
     }
 
-    // -- Populate from HardwareCapability -----------------------
-    private void PopulateFromCapability(HardwareCapability capability)
+    private async Task MarkInstalledAsync()
     {
-        // Coalesce placeholder/empty sensor values to friendly fallbacks so the
-        // UI never shows a blank field when a read returns nothing.
-        GpuName = Friendly(capability.GpuName, _localization.GetString("HwAdvisor_GpuNotDetected"));
-        GpuVram = capability.GpuVramBytes > 0
-            ? capability.GpuVramFormatted
-            : _localization.GetString("HwAdvisor_NoDedicatedGpu");
-        GpuTier = DetermineGpuTier(capability.GpuVramBytes);
+        NeedsOllama = ProviderStatusText.IdentityOf(_aiService).ProviderId is not (null or "ollama");
 
-        CpuName = Friendly(capability.CpuName, _localization.GetString("HwAdvisor_CpuNotDetected"));
-        CpuCores = capability.CpuCores;
-        CpuArchitecture = System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture.ToString();
-
-        var ramNotDetected = _localization.GetString("HwAdvisor_RamNotDetected");
-        TotalRam = capability.TotalRamBytes > 0 ? capability.TotalRamFormatted : ramNotDetected;
-        AvailableRam = capability.TotalRamBytes > 0 ? capability.AvailableRamFormatted : ramNotDetected;
-        RamUsagePercent = capability.TotalRamBytes > 0
-            ? (double)(capability.TotalRamBytes - capability.AvailableRamBytes) / capability.TotalRamBytes * 100.0
-            : 0;
-
-        HasNpu = capability.HasNpu;
-        NpuName = capability.HasNpu ? capability.NpuName : string.Empty;
-
-        RecommendedModelSize = _localization.GetString(
-            "HwAdvisor_UpToModelSize", capability.RecommendedMaxModelParameters);
-
-        // Detection is incomplete when core sensor reads came back empty or as a
-        // placeholder - the typical signature of running without elevation.
-        IsDetectionIncomplete =
-            IsPlaceholder(capability.GpuName) ||
-            IsPlaceholder(capability.CpuName) ||
-            capability.TotalRamBytes <= 0;
-    }
-
-    /// <summary>Returns the value when meaningful, otherwise a friendly fallback.</summary>
-    private static string Friendly(string? value, string fallback)
-        => IsPlaceholder(value) ? fallback : value!.Trim();
-
-    /// <summary>
-    /// True when a sensor field is empty or one of the known non-informative
-    /// placeholders that detection emits when a read fails or is blocked.
-    /// </summary>
-    private static bool IsPlaceholder(string? value)
-    {
-        if (string.IsNullOrWhiteSpace(value)) return true;
-
-        var v = value.Trim();
-        return v.Equals("Unknown", StringComparison.OrdinalIgnoreCase)
-            || v.Equals("Unknown GPU", StringComparison.OrdinalIgnoreCase)
-            || v.Equals("Unknown CPU", StringComparison.OrdinalIgnoreCase)
-            || v.Equals("Detection failed", StringComparison.OrdinalIgnoreCase)
-            || v.Contains("Microsoft Basic", StringComparison.OrdinalIgnoreCase);
-    }
-
-    // -- Build Recommendations ----------------------------------
-    private async Task BuildRecommendationsAsync(HardwareCapability capability)
-    {
-        RecommendedModels.Clear();
-        ChatModels.Clear();
-        CodeModels.Clear();
-        EmbeddingModels.Clear();
-
-        // Determine effective memory (use VRAM if available, else available RAM)
-        var effectiveMemoryGb = capability.GpuVramBytes > 0
-            ? capability.GpuVramBytes / 1_000_000_000.0
-            : capability.AvailableRamBytes / 1_000_000_000.0;
-
-        // Get installed model list (for showing "Installed" badges)
-        var installedModelNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        try
+        IReadOnlyList<AiModel> installed = [];
+        if (!NeedsOllama)
         {
-            var installed = await _modelManager.GetInstalledModelsAsync();
-            foreach (var m in installed)
+            try
             {
-                installedModelNames.Add(m.Name);
-                installedModelNames.Add(m.Id);
+                installed = await _modelManager.GetInstalledModelsAsync();
             }
-        }
-        catch (Exception ex)
-        {
-            Log.Warning(ex, "Could not retrieve installed models for recommendation badges");
-        }
-
-        var recommendations = BuildModelList(effectiveMemoryGb);
-
-        foreach (var rec in recommendations)
-        {
-            rec.IsInstalled = installedModelNames.Contains(rec.Name);
-            RecommendedModels.Add(rec);
-
-            switch (rec.Category)
+            catch (Exception ex)
             {
-                case "Chat":
-                    ChatModels.Add(rec);
-                    break;
-                case "Code":
-                    CodeModels.Add(rec);
-                    break;
-                case "Embedding":
-                    EmbeddingModels.Add(rec);
-                    break;
+                // The page is about the hardware; an install says it when Ollama does not answer.
+                Log.Warning(ex, "The installed models could not be listed");
             }
         }
 
-        // Build advisory message
-        AdvisoryMessage = BuildAdvisoryMessage(capability, effectiveMemoryGb);
-        PerformanceTier = DeterminePerformanceTier(effectiveMemoryGb);
+        foreach (var model in Groups.SelectMany(group => group.All))
+        {
+            model.CanInstall = !NeedsOllama;
+            model.IsInstalled = installed.Any(present => present.IsNamed(model.Name));
+        }
     }
 
-    // -- Model Recommendations by Memory Tier -------------------
-    private List<RecommendedModel> BuildModelList(double effectiveMemoryGb)
+    private HardwareReadings Describe(HardwareCapability hardware)
     {
-        var models = new List<RecommendedModel>();
+        var hasCard = hardware.GpuVramBytes > 0;
+        var ramKnown = hardware.TotalRamBytes > 0;
+        var notDetected = _localization.GetString("HwAdvisor_RamNotDetected");
 
-        if (effectiveMemoryGb < 4)
+        return new HardwareReadings
         {
-            // Ultra-light tier: < 4GB
-            models.Add(new RecommendedModel
-            {
-                Name = "phi3:mini",
-                Description = _localization.GetString("HwAdvisor_ModelPhi3Mini"),
-                Size = "2.3 GB",
-                Category = "Chat"
-            });
-            models.Add(new RecommendedModel
-            {
-                Name = "qwen2.5:0.5b",
-                Description = _localization.GetString("HwAdvisor_ModelQwen25Tiny"),
-                Size = "0.4 GB",
-                Category = "Chat"
-            });
-            models.Add(new RecommendedModel
-            {
-                Name = "qwen2.5-coder:1.5b",
-                Description = _localization.GetString("HwAdvisor_ModelQwen25Coder1_5b"),
-                Size = "1.0 GB",
-                Category = "Code"
-            });
-            models.Add(new RecommendedModel
-            {
-                Name = "all-minilm:l6-v2",
-                Description = _localization.GetString("HwAdvisor_ModelAllMiniLm"),
-                Size = "0.1 GB",
-                Category = "Embedding"
-            });
-        }
-        else if (effectiveMemoryGb < 8)
-        {
-            // Light tier: 4-8GB
-            models.Add(new RecommendedModel
-            {
-                Name = "llama3.2:3b",
-                Description = _localization.GetString("HwAdvisor_ModelLlama32"),
-                Size = "2.0 GB",
-                Category = "Chat"
-            });
-            models.Add(new RecommendedModel
-            {
-                Name = "mistral:7b",
-                Description = _localization.GetString("HwAdvisor_ModelMistral7b"),
-                Size = "4.1 GB",
-                Category = "Chat"
-            });
-            models.Add(new RecommendedModel
-            {
-                Name = "qwen2.5-coder:7b",
-                Description = _localization.GetString("HwAdvisor_ModelQwen25Coder7b"),
-                Size = "4.7 GB",
-                Category = "Code"
-            });
-            models.Add(new RecommendedModel
-            {
-                Name = "all-minilm:l6-v2",
-                Description = _localization.GetString("HwAdvisor_ModelAllMiniLm"),
-                Size = "0.1 GB",
-                Category = "Embedding"
-            });
-        }
-        else if (effectiveMemoryGb < 16)
-        {
-            // Standard tier: 8-16GB
-            models.Add(new RecommendedModel
-            {
-                Name = "llama3.1:8b",
-                Description = _localization.GetString("HwAdvisor_ModelLlama31_8b"),
-                Size = "4.9 GB",
-                Category = "Chat"
-            });
-            models.Add(new RecommendedModel
-            {
-                Name = "mistral:latest",
-                Description = _localization.GetString("HwAdvisor_ModelMistralLatest"),
-                Size = "4.1 GB",
-                Category = "Chat"
-            });
-            models.Add(new RecommendedModel
-            {
-                Name = "deepseek-r1:8b",
-                Description = _localization.GetString("HwAdvisor_ModelDeepSeekR1_8b"),
-                Size = "4.9 GB",
-                Category = "Chat"
-            });
-            models.Add(new RecommendedModel
-            {
-                Name = "phi3:medium",
-                Description = _localization.GetString("HwAdvisor_ModelPhi3Medium"),
-                Size = "7.9 GB",
-                Category = "Chat"
-            });
-            models.Add(new RecommendedModel
-            {
-                Name = "qwen2.5-coder:7b",
-                Description = _localization.GetString("HwAdvisor_ModelQwen25Coder7b"),
-                Size = "4.7 GB",
-                Category = "Code"
-            });
-            models.Add(new RecommendedModel
-            {
-                Name = "deepseek-coder-v2:16b",
-                Description = _localization.GetString("HwAdvisor_ModelDeepSeekCoderV2"),
-                Size = "8.9 GB",
-                Category = "Code"
-            });
-            models.Add(new RecommendedModel
-            {
-                Name = "nomic-embed-text",
-                Description = _localization.GetString("HwAdvisor_ModelNomicEmbed"),
-                Size = "0.3 GB",
-                Category = "Embedding"
-            });
-        }
-        else
-        {
-            // Power tier: 16GB+
-            models.Add(new RecommendedModel
-            {
-                Name = "llama3.1:70b-q4_0",
-                Description = _localization.GetString("HwAdvisor_ModelLlama31_70b"),
-                Size = "40 GB",
-                Category = "Chat"
-            });
-            models.Add(new RecommendedModel
-            {
-                Name = "qwen2.5:32b",
-                Description = _localization.GetString("HwAdvisor_ModelQwen25_32b"),
-                Size = "20 GB",
-                Category = "Chat"
-            });
-            models.Add(new RecommendedModel
-            {
-                Name = "mistral-large:latest",
-                Description = _localization.GetString("HwAdvisor_ModelMistralLarge"),
-                Size = "23 GB",
-                Category = "Chat"
-            });
-            models.Add(new RecommendedModel
-            {
-                Name = "llama3.2:latest",
-                Description = _localization.GetString("HwAdvisor_ModelLlama32Latest"),
-                Size = "2.0 GB",
-                Category = "Chat"
-            });
-            models.Add(new RecommendedModel
-            {
-                Name = "deepseek-coder-v2:16b",
-                Description = _localization.GetString("HwAdvisor_ModelDeepSeekCoderV2"),
-                Size = "8.9 GB",
-                Category = "Code"
-            });
-            models.Add(new RecommendedModel
-            {
-                Name = "qwen2.5-coder:32b",
-                Description = _localization.GetString("HwAdvisor_ModelQwen25Coder32b"),
-                Size = "20 GB",
-                Category = "Code"
-            });
-            models.Add(new RecommendedModel
-            {
-                Name = "nomic-embed-text",
-                Description = _localization.GetString("HwAdvisor_ModelNomicEmbed"),
-                Size = "0.3 GB",
-                Category = "Embedding"
-            });
-            models.Add(new RecommendedModel
-            {
-                Name = "mxbai-embed-large",
-                Description = _localization.GetString("HwAdvisor_ModelMxbaiEmbedLarge"),
-                Size = "0.7 GB",
-                Category = "Embedding"
-            });
-        }
-
-        return models;
-    }
-
-    // -- Advisory Message Builder -------------------------------
-    private string BuildAdvisoryMessage(HardwareCapability capability, double effectiveMemoryGb)
-    {
-        var lines = new List<string>();
-
-        if (capability.GpuVramBytes > 0)
-        {
-            lines.Add(_localization.GetString("HwAdvisor_AdviceGpu", capability.GpuName, capability.GpuVramFormatted));
-        }
-        else
-        {
-            lines.Add(_localization.GetString("HwAdvisor_AdviceNoGpu"));
-        }
-
-        if (effectiveMemoryGb < 4)
-        {
-            lines.Add(_localization.GetString("HwAdvisor_AdviceUnder4"));
-        }
-        else if (effectiveMemoryGb < 8)
-        {
-            lines.Add(_localization.GetString("HwAdvisor_AdviceUnder8"));
-        }
-        else if (effectiveMemoryGb < 16)
-        {
-            lines.Add(_localization.GetString("HwAdvisor_AdviceUnder16"));
-        }
-        else
-        {
-            lines.Add(_localization.GetString("HwAdvisor_AdviceOver16"));
-        }
-
-        if (capability.HasNpu)
-        {
-            lines.Add(_localization.GetString("HwAdvisor_AdviceNpu", capability.NpuName));
-        }
-
-        return string.Join(" ", lines);
-    }
-
-    // -- Tier Determination -------------------------------------
-    private string DetermineGpuTier(long gpuVramBytes)
-    {
-        return gpuVramBytes switch
-        {
-            0 => _localization.GetString("HwAdvisor_NoDedicatedGpu"),
-            < 4_000_000_000L => _localization.GetString("HwAdvisor_GpuTierEntry"),
-            < 8_000_000_000L => _localization.GetString("HwAdvisor_GpuTierMainstream"),
-            < 16_000_000_000L => _localization.GetString("HwAdvisor_GpuTierPerformance"),
-            < 24_000_000_000L => _localization.GetString("HwAdvisor_GpuTierEnthusiast"),
-            _ => _localization.GetString("HwAdvisor_GpuTierProfessional")
+            VideoMemory = hasCard ? hardware.GpuVramFormatted : _localization.GetString("HwAdvisor_NoVideoMemory"),
+            GpuName = hardware.IsGpuKnown ? hardware.GpuName : _localization.GetString("HwAdvisor_GpuNotDetected"),
+            GpuSharesRam = hardware.IsGpuKnown && !hasCard,
+            CpuCores = hardware.CpuCores > 0 ? hardware.CpuCores.ToString() : notDetected,
+            CpuName = hardware.CpuName.Length > 0 ? hardware.CpuName : _localization.GetString("HwAdvisor_CpuNotDetected"),
+            NeuralProcessor = hardware.HasNpu ? _localization.GetString("HwAdvisor_NpuFound", hardware.NpuName) : string.Empty,
+            TotalRam = ramKnown ? hardware.TotalRamFormatted : notDetected,
+            AvailableRam = ramKnown ? hardware.AvailableRamFormatted : notDetected,
+            RamInUsePercent = ramKnown ? 100.0 - 100.0 * hardware.AvailableRamBytes / hardware.TotalRamBytes : 0,
+            ModelMemory = hardware.ModelMemoryFormatted,
+            ModelMemoryPlace = hasCard
+                ? _localization.GetString("HwAdvisor_OnGraphicsCard")
+                : _localization.GetString("HwAdvisor_InRam"),
+            ModelSize = _localization.GetString("HwAdvisor_UpToModelSize", hardware.RecommendedMaxModelParameters),
+            Advice = hasCard
+                ? _localization.GetString("HwAdvisor_AdviceGpu")
+                : _localization.GetString("HwAdvisor_AdviceNoGpu"),
         };
     }
 
-    private string DeterminePerformanceTier(double effectiveMemoryGb)
-    {
-        return effectiveMemoryGb switch
-        {
-            < 4 => _localization.GetString("HwAdvisor_PerfTierBasic"),
-            < 8 => _localization.GetString("HwAdvisor_PerfTierStandard"),
-            < 16 => _localization.GetString("HwAdvisor_PerfTierPerformance"),
-            < 32 => _localization.GetString("HwAdvisor_PerfTierHighEnd"),
-            _ => _localization.GetString("HwAdvisor_PerfTierProfessional")
-        };
-    }
+    // The sizes are those in the Ollama registry's manifests, read on 2026-12-23.
+    private IReadOnlyList<RecommendedModelGroup> ListModels() =>
+    [
+        new(_localization.GetString("HwAdvisor_ChatModels"), most: 4,
+            Model("llama3.3:70b", 42_520_000_000, _localization.GetString("HwAdvisor_ModelLlama33_70b")),
+            Model("qwen2.5:32b", 19_850_000_000, _localization.GetString("HwAdvisor_ModelQwen25_32b")),
+            Model("qwen2.5:14b", 8_990_000_000, _localization.GetString("HwAdvisor_ModelQwen25_14b")),
+            Model("phi3:medium", 7_900_000_000, _localization.GetString("HwAdvisor_ModelPhi3Medium")),
+            Model("deepseek-r1:8b", 5_230_000_000, _localization.GetString("HwAdvisor_ModelDeepSeekR1_8b")),
+            Model("llama3.1:8b", 4_920_000_000, _localization.GetString("HwAdvisor_ModelLlama31_8b")),
+            Model("mistral:7b", 4_370_000_000, _localization.GetString("HwAdvisor_ModelMistral7b")),
+            Model("phi3:mini", 2_180_000_000, _localization.GetString("HwAdvisor_ModelPhi3Mini")),
+            Model("llama3.2:3b", 2_020_000_000, _localization.GetString("HwAdvisor_ModelLlama32")),
+            Model("qwen2.5:0.5b", 400_000_000, _localization.GetString("HwAdvisor_ModelQwen25Tiny"))),
+        new(_localization.GetString("HwAdvisor_CodeModels"), most: 2,
+            Model("qwen2.5-coder:32b", 19_850_000_000, _localization.GetString("HwAdvisor_ModelQwen25Coder32b")),
+            Model("deepseek-coder-v2:16b", 8_910_000_000, _localization.GetString("HwAdvisor_ModelDeepSeekCoderV2")),
+            Model("qwen2.5-coder:7b", 4_680_000_000, _localization.GetString("HwAdvisor_ModelQwen25Coder7b")),
+            Model("qwen2.5-coder:1.5b", 990_000_000, _localization.GetString("HwAdvisor_ModelQwen25Coder1_5b"))),
+        new(_localization.GetString("HwAdvisor_EmbeddingModels"), most: 4,
+            Model("bge-m3", 1_160_000_000, _localization.GetString("HwAdvisor_ModelBgeM3")),
+            Model("mxbai-embed-large", 670_000_000, _localization.GetString("HwAdvisor_ModelMxbaiEmbedLarge")),
+            Model("nomic-embed-text", 270_000_000, _localization.GetString("HwAdvisor_ModelNomicEmbed")),
+            Model("all-minilm:l6-v2", 46_000_000, _localization.GetString("HwAdvisor_ModelAllMiniLm"))),
+    ];
 
-    // -- Refresh Command ----------------------------------------
-    [RelayCommand]
-    private async Task RefreshHardwareAsync()
-    {
-        Log.Debug("Refresh hardware detection requested");
-        await InitializeAsync();
-    }
-
-    // -- Pull Recommended Model Command -------------------------
-    [RelayCommand]
-    private async Task PullRecommendedModelAsync(string? modelName)
-    {
-        if (string.IsNullOrWhiteSpace(modelName)) return;
-
-        Log.Information("Pulling recommended model: {ModelName}", modelName);
-
-        try
-        {
-            // Pull the model (progress is tracked on the Model Manager page;
-            // here we just await completion).
-            await _modelManager.PullModelAsync(modelName);
-
-            // Mark as installed
-            var installedModel = RecommendedModels.FirstOrDefault(m => m.Name == modelName);
-            if (installedModel is not null)
-            {
-                installedModel.IsInstalled = true;
-                RefreshModelInCollections(installedModel);
-            }
-        }
-        catch (Exception ex)
-        {
-            Log.Error(ex, "Failed to pull recommended model: {ModelName}", modelName);
-            SetError(_localization.GetString("HwAdvisor_InstallFailed", modelName));
-        }
-    }
-
-    // -- Helpers ------------------------------------------------
-
-    private void RefreshModelInCollections(RecommendedModel model)
-    {
-        // Force observable collection update
-        var index = RecommendedModels.IndexOf(model);
-        if (index >= 0)
-        {
-            RecommendedModels[index] = model;
-        }
-
-        var chatIndex = ChatModels.IndexOf(model);
-        if (chatIndex >= 0) ChatModels[chatIndex] = model;
-
-        var codeIndex = CodeModels.IndexOf(model);
-        if (codeIndex >= 0) CodeModels[codeIndex] = model;
-
-        var embedIndex = EmbeddingModels.IndexOf(model);
-        if (embedIndex >= 0) EmbeddingModels[embedIndex] = model;
-    }
-
-    private void SetError(string message)
-    {
-        ErrorMessage = message;
-        HasError = true;
-    }
-
-    private void ClearError()
-    {
-        ErrorMessage = string.Empty;
-        HasError = false;
-    }
-
-    private void PopulateFallbackData()
-    {
-        var unknown = _localization.GetString("HwAdvisor_Unknown");
-        GpuName = _localization.GetString("HwAdvisor_DetectionFailed");
-        GpuVram = unknown;
-        GpuTier = unknown;
-        CpuName = _localization.GetString("HwAdvisor_CpuCoreCount", Environment.ProcessorCount);
-        CpuCores = Environment.ProcessorCount;
-        TotalRam = unknown;
-        AvailableRam = unknown;
-        RecommendedModelSize = _localization.GetString("HwAdvisor_UnableToDetermine");
-        AdvisoryMessage = _localization.GetString("HwAdvisor_AdviceDetectionFailed");
-        PerformanceTier = unknown;
-        IsDetectionIncomplete = true;
-    }
-
-    public void Dispose()
-    {
-        Log.Debug("HardwareAdvisorViewModel disposed");
-    }
+    private RecommendedModel Model(string name, long sizeBytes, string description) =>
+        new(name, sizeBytes, description, new ModelDownload(_modelManager, _localization));
 }
 
-// -- Recommended Model Item -------------------------------------
-public partial class RecommendedModel : ObservableObject
+/// <summary>The hardware as the page words it.</summary>
+public sealed record HardwareReadings
 {
-    [ObservableProperty] private string _name = string.Empty;
-    [ObservableProperty] private string _description = string.Empty;
-    [ObservableProperty] private string _size = string.Empty;
-    [ObservableProperty] private string _category = "Chat"; // Chat, Code, Embedding
-    [ObservableProperty] private bool _isInstalled;
+    public required string VideoMemory { get; init; }
+    public required string GpuName { get; init; }
 
-    /// <summary>
-    /// Icon glyph based on category.
-    /// </summary>
-    public string CategoryIcon => Category switch
-    {
-        "Chat" => "\uE8BD",     // Chat bubble
-        "Code" => "\uE943",     // Code
-        "Embedding" => "\uF168", // Database/collection
-        _ => "\uE946"           // Generic
-    };
+    /// <summary>Graphics without a memory of their own, which borrow the computer's.</summary>
+    public required bool GpuSharesRam { get; init; }
+
+    public required string CpuCores { get; init; }
+    public required string CpuName { get; init; }
+
+    /// <summary>Empty when there is none: the models do not use it, so its absence is no news.</summary>
+    public required string NeuralProcessor { get; init; }
+
+    public required string TotalRam { get; init; }
+    public required string AvailableRam { get; init; }
+    public required double RamInUsePercent { get; init; }
+
+    public required string ModelMemory { get; init; }
+    public required string ModelMemoryPlace { get; init; }
+    public required string ModelSize { get; init; }
+    public required string Advice { get; init; }
 }

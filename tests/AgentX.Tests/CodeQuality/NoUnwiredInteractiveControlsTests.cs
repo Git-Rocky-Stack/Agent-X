@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using AgentX.Tests.Helpers;
 using FluentAssertions;
 using Xunit;
 
@@ -7,17 +8,22 @@ namespace AgentX.Tests.CodeQuality;
 /// <summary>
 /// Guards against interactive controls that render as actionable but do nothing.
 /// <para>
-/// A button that ships with an icon, a tooltip, and an AutomationProperties.Name but no
+/// A button that ships with a label, a tooltip, and an AutomationProperties.Name but no
 /// Click handler and no Command binding is indistinguishable from a working button until
 /// a user presses it. WinUI reports no error for this: the control simply absorbs the
 /// press. That failure mode is invisible to the compiler, invisible to XAML validation,
 /// and invisible to view-model unit tests, so it needs a structural guard.
 /// </para>
 /// <para>
+/// The named parts of a control template are exempt: the control that owns the template finds
+/// a part by its name and handles the press itself.
+/// </para>
+/// <para>
 /// A control counts as wired when it carries any of: a Click handler, a Command binding,
 /// a NavigateUri, a checked/toggled state binding, an explicit IsEnabled="False"
 /// (deliberately inert, e.g. a progress affordance), or a nested attached Flyout that the
-/// press opens.
+/// press opens. A CopyButton handles its own press, so what it needs is something to copy: its Text,
+/// or a FetchText from the code behind the page.
 /// </para>
 /// </summary>
 public sealed class NoUnwiredInteractiveControlsTests
@@ -28,6 +34,7 @@ public sealed class NoUnwiredInteractiveControlsTests
     private static readonly string[] InteractiveControls =
     {
         "Button",
+        "CopyButton",
         "HyperlinkButton",
         "AppBarButton",
         "SplitButton",
@@ -53,7 +60,7 @@ public sealed class NoUnwiredInteractiveControlsTests
     [Fact]
     public void InteractiveControls_AreAllWiredToAnAction()
     {
-        var appRoot = Path.Combine(ResolveSourceRoot(), "AgentX.App");
+        var appRoot = Path.Combine(RepositoryFiles.Source, "AgentX.App");
 
         var offenders = EnumerateXamlFiles(appRoot)
             .SelectMany(FindUnwiredControls)
@@ -85,7 +92,7 @@ public sealed class NoUnwiredInteractiveControlsTests
         {
             // Match an element instance only: the tag name must be followed by whitespace,
             // '/' or '>'. This excludes attached-property syntax such as <Button.Flyout>.
-            var pattern = $@"<{tag}(?<attrs>\s[^<]*?)?(?<close>/>|>)";
+            var pattern = $@"<(?:\w+:)?{tag}(?<attrs>\s[^<]*?)?(?<close>/>|>)";
 
             foreach (Match match in Regex.Matches(text, pattern, RegexOptions.Singleline))
             {
@@ -96,8 +103,18 @@ public sealed class NoUnwiredInteractiveControlsTests
                     continue;
                 }
 
+                if (tag == "CopyButton" && HasSomethingToCopy(path, attributes))
+                {
+                    continue;
+                }
+
                 // Deliberately inert controls (spinners, disabled affordances) are exempt.
                 if (Regex.IsMatch(attributes, @"IsEnabled\s*=\s*""False""", RegexOptions.IgnoreCase))
+                {
+                    continue;
+                }
+
+                if (attributes.Contains("x:Name=", StringComparison.Ordinal) && IsInsideATemplate(text, match.Index))
                 {
                     continue;
                 }
@@ -117,6 +134,13 @@ public sealed class NoUnwiredInteractiveControlsTests
         }
     }
 
+    private static bool HasSomethingToCopy(string path, string attributes)
+    {
+        var name = Regex.Match(attributes, @"x:Name\s*=\s*""(?<name>\w+)""").Groups["name"].Value;
+        return Regex.IsMatch(attributes, @"\bText\s*=\s*""") ||
+               (name.Length > 0 && File.ReadAllText(path + ".cs").Contains($"{name}.FetchText =", StringComparison.Ordinal));
+    }
+
     /// <summary>
     /// Returns true when the element starting at <paramref name="start"/> contains an
     /// attached Flyout (e.g. &lt;Button.Flyout&gt;) before its closing tag.
@@ -130,6 +154,10 @@ public sealed class NoUnwiredInteractiveControlsTests
         return body.Contains($"<{tag}.Flyout", StringComparison.Ordinal) ||
                body.Contains("FlyoutBase.AttachedFlyout", StringComparison.Ordinal);
     }
+
+    // Counted, not searched backwards: a template may hold a part that has a template of its own.
+    private static bool IsInsideATemplate(string text, int index) =>
+        Regex.Count(text[..index], "<ControlTemplate[ >]") > Regex.Count(text[..index], "</ControlTemplate>");
 
     private static int LineNumberAt(string text, int index) =>
         text.Take(index).Count(c => c == '\n') + 1;
@@ -147,24 +175,4 @@ public sealed class NoUnwiredInteractiveControlsTests
     }
 
     private readonly record struct UnwiredControl(string File, int Line, string Tag, string Hint);
-
-    // -- Shared helper --------------------------------------------------------
-
-    private static string ResolveSourceRoot()
-    {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        while (directory is not null)
-        {
-            var candidate = Path.Combine(directory.FullName, "src");
-            if (Directory.Exists(Path.Combine(candidate, "AgentX.App")) &&
-                Directory.Exists(Path.Combine(candidate, "AgentX.Core")))
-            {
-                return candidate;
-            }
-
-            directory = directory.Parent;
-        }
-
-        throw new DirectoryNotFoundException("Could not locate Agent-X source root from test output directory.");
-    }
 }

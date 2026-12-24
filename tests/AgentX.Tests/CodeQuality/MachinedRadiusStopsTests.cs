@@ -1,14 +1,16 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
+using AgentX.Tests.Helpers;
 using FluentAssertions;
 using Xunit;
 
 namespace AgentX.Tests.CodeQuality;
 
 /// <summary>
-/// Guards the machined radius scale in DESIGN.md: plates 2, caps 4, overlays 8,
-/// true circles 9999, and nothing else.
+/// Guards the machined radius scale in DESIGN.md: plates 2, trays and wells 4, pads 6,
+/// overlays 8, and nothing else. There is no pill stop: a lamp is a picture, and no
+/// control has round ends.
 /// <para>
 /// The rule that matters is the one underneath the numbers: "NEVER uniform radius
 /// across surface types". The hierarchy is the anti-slop signal, so the failure mode
@@ -22,19 +24,28 @@ namespace AgentX.Tests.CodeQuality;
 public sealed class MachinedRadiusStopsTests
 {
     /// <summary>The machined stops, plus 0 for a deliberately square edge.</summary>
-    private static readonly HashSet<double> MachinedStops = [0, 2, 4, 8, 9999];
+    private static readonly HashSet<double> MachinedStops = [0, 2, 4, 6, 8];
 
     private static readonly XNamespace XamlNamespace =
         "http://schemas.microsoft.com/winfx/2006/xaml";
 
+    /// <summary>A radius an element, a style or a visual state sets without a token.</summary>
     private static readonly Regex LiteralCornerRadius = new(
-        @"CornerRadius=""(?<value>[0-9][0-9,\s]*)""",
+        @"CornerRadius""?(?:\s+Value)?=""(?<value>[0-9][0-9.,\s]*)""",
         RegexOptions.Compiled);
+
+    [Theory]
+    [InlineData("<Border CornerRadius=\"1\" />", "1")]
+    [InlineData("<Border CornerRadius=\"4,4,0.5,0\" />", "4,4,0.5,0")]
+    [InlineData("<Setter Property=\"CornerRadius\" Value=\"1\" />", "1")]
+    [InlineData("<Setter Target=\"Root.CornerRadius\" Value=\"3 3 0 0\" />", "3 3 0 0")]
+    public void TheScan_RecognizesEverySpelling(string line, string value) =>
+        LiteralCornerRadius.Match(line).Groups["value"].Value.Should().Be(value);
 
     [Fact]
     public void EveryRadiusToken_ResolvesToAMachinedStop()
     {
-        var colors = Path.Combine(ResolveSourceRoot(), "AgentX.App", "Styles", "Colors.xaml");
+        var colors = Path.Combine(RepositoryFiles.Source, "AgentX.App", "Styles", "Colors.xaml");
         var document = XDocument.Load(colors);
 
         var tokens = document
@@ -56,15 +67,15 @@ public sealed class MachinedRadiusStopsTests
             .ToList();
 
         offGrid.Should().BeEmpty(
-            "DESIGN.md defines exactly four machined stops (2 plate, 4 cap, 8 overlay, " +
-            "9999 circle). A token resolving to anything else puts a surface on a radius " +
+            "DESIGN.md defines exactly four machined stops (2 plate, 4 tray and well, 6 pad, " +
+            "8 overlay). A token resolving to anything else puts a surface on a radius " +
             "the system does not have. Off-grid:\n  " + string.Join("\n  ", offGrid));
     }
 
     [Fact]
     public void NoView_HardcodesARadiusOffTheMachinedScale()
     {
-        var sourceRoot = ResolveSourceRoot();
+        var sourceRoot = RepositoryFiles.Source;
         var appRoot = Path.Combine(sourceRoot, "AgentX.App");
 
         var offenders = new List<string>();
@@ -91,7 +102,7 @@ public sealed class MachinedRadiusStopsTests
                 foreach (Match match in LiteralCornerRadius.Matches(lines[i]))
                 {
                     var parts = match.Groups["value"].Value
-                        .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+                        .Split([',', ' '], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
                     foreach (var part in parts)
                     {
@@ -110,8 +121,8 @@ public sealed class MachinedRadiusStopsTests
 
         offenders.Should().BeEmpty(
             "a literal radius off the machined scale bypasses the token layer, so it " +
-            "cannot be re-cut when the scale moves. Use RCard, RControl, ROverlay or " +
-            "RPill. Offenders:\n  " + string.Join("\n  ", offenders));
+            "cannot be re-cut when the scale moves. Use RCard, RControl, RPad or " +
+            "ROverlay. Offenders:\n  " + string.Join("\n  ", offenders));
     }
 
     private static readonly Regex CodeCornerRadius = new(
@@ -121,12 +132,12 @@ public sealed class MachinedRadiusStopsTests
     /// <summary>
     /// Code-behind builds elements too, and a literal there bypasses the token layer
     /// exactly as a XAML literal does. The first sweep only read XAML, and a 6 lived on
-    /// in BranchCompareWindow for that reason.
+    /// in a window built in code for that reason.
     /// </summary>
     [Fact]
     public void NoCodeBehind_ConstructsARadiusOffTheMachinedScale()
     {
-        var sourceRoot = ResolveSourceRoot();
+        var sourceRoot = RepositoryFiles.Source;
         var appRoot = Path.Combine(sourceRoot, "AgentX.App");
         var offenders = new List<string>();
         var scanned = 0;
@@ -165,24 +176,5 @@ public sealed class MachinedRadiusStopsTests
         offenders.Should().BeEmpty(
             "a code-behind radius off the machined scale is the same defect as a XAML one. " +
             "Offenders:\n  " + string.Join("\n  ", offenders));
-    }
-
-    private static string ResolveSourceRoot()
-    {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        while (directory is not null)
-        {
-            var candidate = Path.Combine(directory.FullName, "src");
-            if (Directory.Exists(Path.Combine(candidate, "AgentX.App")) &&
-                Directory.Exists(Path.Combine(candidate, "AgentX.Core")))
-            {
-                return candidate;
-            }
-
-            directory = directory.Parent;
-        }
-
-        throw new DirectoryNotFoundException(
-            "Could not locate the src directory from " + AppContext.BaseDirectory);
     }
 }

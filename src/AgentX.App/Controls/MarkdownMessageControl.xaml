@@ -5,5 +5,5 @@
 
     <!-- Segments are rendered programmatically in code-behind to support
          dynamic code blocks, inline formatting, and copy buttons. -->
-    <StackPanel x:Name="ContentPanel" Spacing="4" />
+    <StackPanel x:Name="ContentPanel" />
 </UserControl>

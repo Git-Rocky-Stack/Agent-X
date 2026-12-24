@@ -21,15 +21,41 @@ public sealed class DocumentImportReport
     /// </summary>
     public List<DocumentImportDuplicate> Duplicates { get; } = new();
 
-    /// <summary>Files that could not be imported at all, with the reason.</summary>
+    /// <summary>Files that could not be imported at all, with the kind of reason. The log has the exact one.</summary>
     public List<DocumentImportFailure> Failed { get; } = new();
 
     /// <summary>Imported documents whose text could not be extracted (status "failed").</summary>
     public int ExtractionFailedCount => Imported.Count(d => d.IndexingStatus == "failed");
 }
 
+/// <summary>Why a file could not be imported, as far as the user can do something about it.</summary>
+public enum DocumentImportProblem
+{
+    /// <summary>Anything the other kinds do not cover; the log has it.</summary>
+    Other,
+
+    /// <summary>The file, or the folder it was in, is gone.</summary>
+    FileMissing,
+
+    /// <summary>No document processor reads this type of file.</summary>
+    UnsupportedType,
+
+    /// <summary>The file is there but could not be opened: in use, or not allowed.</summary>
+    Unreadable,
+}
+
 /// <summary>A file that could not be imported, and why.</summary>
-public sealed record DocumentImportFailure(string FilePath, string Reason);
+public sealed record DocumentImportFailure(string FilePath, DocumentImportProblem Problem)
+{
+    /// <summary>The failure an import of <paramref name="filePath"/> ended with.</summary>
+    public static DocumentImportFailure From(string filePath, Exception exception) => new(filePath, exception switch
+    {
+        FileNotFoundException or DirectoryNotFoundException => DocumentImportProblem.FileMissing,
+        NotSupportedException => DocumentImportProblem.UnsupportedType,
+        UnauthorizedAccessException or IOException => DocumentImportProblem.Unreadable,
+        _ => DocumentImportProblem.Other,
+    });
+}
 
 /// <summary>A file that was not imported because an existing document has the same content.</summary>
 /// <param name="FilePath">The file that was skipped.</param>

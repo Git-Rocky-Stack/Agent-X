@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
+using AgentX.Tests.Helpers;
 using FluentAssertions;
 using Xunit;
 
@@ -28,7 +29,7 @@ public sealed class UnpackagedAppUsesMrtCoreResourcesTests
     [Fact]
     public void TheAppIsUnpackaged_SoThisGuardApplies()
     {
-        var csproj = XDocument.Load(Path.Combine(AppRoot(), "AgentX.App.csproj"));
+        var csproj = XDocument.Load(Path.Combine(RepositoryFiles.Source, "AgentX.App", "AgentX.App.csproj"));
         var packageType = csproj.Descendants()
             .FirstOrDefault(e => e.Name.LocalName == "WindowsPackageType")?.Value;
 
@@ -39,7 +40,7 @@ public sealed class UnpackagedAppUsesMrtCoreResourcesTests
     [Fact]
     public void AppCode_UsesMrtCoreForResourcesAndLanguage_NotTheUwpApis()
     {
-        var appRoot = AppRoot();
+        var appRoot = Path.Combine(RepositoryFiles.Source, "AgentX.App");
         var offenders = Directory
             .EnumerateFiles(appRoot, "*.cs", SearchOption.AllDirectories)
             .Where(path =>
@@ -58,22 +59,5 @@ public sealed class UnpackagedAppUsesMrtCoreResourcesTests
             "UWP resource APIs cannot see resources.pri in an unpackaged process, so every lookup " +
             "misses and the UI shows raw keys. Use Microsoft.Windows.ApplicationModel.Resources " +
             "and Microsoft.Windows.Globalization. Offenders:\n  " + string.Join("\n  ", offenders));
-    }
-
-    private static string AppRoot()
-    {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        while (directory is not null)
-        {
-            var candidate = Path.Combine(directory.FullName, "src", "AgentX.App");
-            if (File.Exists(Path.Combine(candidate, "AgentX.App.csproj")))
-            {
-                return candidate;
-            }
-
-            directory = directory.Parent;
-        }
-
-        throw new DirectoryNotFoundException("Could not locate src/AgentX.App from " + AppContext.BaseDirectory);
     }
 }

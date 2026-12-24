@@ -34,8 +34,10 @@ public sealed class AnnunciatorService : IAnnunciatorService
     private bool _syncConfigured;
     private SyncState _syncState = SyncState.Idle;
     private bool _jobsRunning;
-    private bool _jobsLastRunFailed;
+    private bool? _jobsLastRunFailed;
     private DateTime? _lastBackupUtc;
+    private bool _backupFilesMissing;
+    private bool _scheduledBackupFailed;
 
     public AnnunciatorService(IServiceProvider serviceProvider)
     {
@@ -46,15 +48,14 @@ public sealed class AnnunciatorService : IAnnunciatorService
     public event EventHandler<AnnunciatorState>? StateChanged;
 
     /// <inheritdoc />
-    public void StartPolling(int intervalMs = 30_000, int initialDelayMs = 6_000)
+    public void StartPolling(int intervalMs = 30_000)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
         ArgumentOutOfRangeException.ThrowIfNegative(intervalMs);
-        ArgumentOutOfRangeException.ThrowIfNegative(initialDelayMs);
 
         StopPolling();
         _pollingCts = new CancellationTokenSource();
-        _ = RunPollingLoopAsync(intervalMs, initialDelayMs, _pollingCts.Token);
+        _ = RunPollingLoopAsync(intervalMs, _pollingCts.Token);
     }
 
     /// <inheritdoc />
@@ -65,11 +66,10 @@ public sealed class AnnunciatorService : IAnnunciatorService
         _pollingCts = null;
     }
 
-    private async Task RunPollingLoopAsync(int intervalMs, int initialDelayMs, CancellationToken ct)
+    private async Task RunPollingLoopAsync(int intervalMs, CancellationToken ct)
     {
         try
         {
-            await Task.Delay(initialDelayMs, ct).ConfigureAwait(false);
             while (!ct.IsCancellationRequested)
             {
                 await PollOnceAsync(ct).ConfigureAwait(false);
@@ -119,10 +119,13 @@ public sealed class AnnunciatorService : IAnnunciatorService
             try
             {
                 var backup = scope.ServiceProvider.GetRequiredService<IBackupService>();
+                _scheduledBackupFailed = backup.LastScheduledBackupFailed;
                 var history = await backup.GetBackupHistoryAsync().ConfigureAwait(false);
-                _lastBackupUtc = history.Count > 0
-                    ? history.Max(b => b.CreatedAt)
-                    : null;
+
+                // Only a backup whose file is still there can be restored.
+                var restorable = history.Where(b => File.Exists(b.FilePath)).ToList();
+                _lastBackupUtc = restorable.Count > 0 ? restorable.Max(b => b.CreatedAt) : null;
+                _backupFilesMissing = history.Count > 0 && restorable.Count == 0;
             }
             catch (Exception ex)
             {
@@ -142,10 +145,8 @@ public sealed class AnnunciatorService : IAnnunciatorService
                 var latest = overview.RecentRuns
                     .OrderByDescending(r => r.StartedAt)
                     .FirstOrDefault();
-                _jobsLastRunFailed = latest is not null &&
-                    (latest.HasErrorPreview ||
-                     latest.Status.Contains("fail", StringComparison.OrdinalIgnoreCase) ||
-                     latest.Status.Contains("cancel", StringComparison.OrdinalIgnoreCase));
+                // A cancelled run is what the user asked for, not a fault.
+                _jobsLastRunFailed = string.Equals(latest?.Status, "failed", StringComparison.OrdinalIgnoreCase);
             }
             catch (Exception ex)
             {
@@ -161,7 +162,9 @@ public sealed class AnnunciatorService : IAnnunciatorService
             _syncState,
             _jobsRunning,
             _jobsLastRunFailed,
-            _lastBackupUtc));
+            _lastBackupUtc,
+            _backupFilesMissing,
+            _scheduledBackupFailed));
     }
 
     public void Dispose()

@@ -33,11 +33,10 @@ public interface IStatusBarService : IDisposable
     string ActiveModelName { get; }
 
     /// <summary>
-    /// Starts periodic polling at the given interval.
-    /// The first check is delayed by <paramref name="initialDelayMs"/> to allow
-    /// the UI to render before the first network call.
+    /// Reads the status now and then at the given interval. Startup calls it once the database and
+    /// the AI provider are ready.
     /// </summary>
-    void StartPolling(int intervalMs = 30_000, int initialDelayMs = 5_000);
+    void StartPolling(int intervalMs = 30_000);
 
     /// <summary>
     /// Stops polling and releases the timer.

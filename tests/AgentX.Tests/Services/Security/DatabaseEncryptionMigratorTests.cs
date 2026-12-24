@@ -2,9 +2,13 @@ using System;
 using System.IO;
 using System.Security.Cryptography;
 using System.Threading.Tasks;
+using AgentX.Core.Data;
+using AgentX.Core.Search;
+using AgentX.Core.Search.Models;
 using AgentX.Core.Services.Security;
 using FluentAssertions;
 using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
 using Xunit;
 
 namespace AgentX.Tests.Services.Security;
@@ -37,7 +41,7 @@ public class DatabaseEncryptionMigratorTests
         try
         {
             // Arrange: create plaintext DB with data
-            using (var plain = new SqliteConnection($"Data Source={dbPath}"))
+            using (var plain = new SqliteConnection($"Data Source={dbPath};Pooling=False"))
             {
                 plain.Open();
                 using var cmd = plain.CreateCommand();
@@ -54,7 +58,7 @@ public class DatabaseEncryptionMigratorTests
 
             // Assert 1: plaintext open of the converted file throws ErrorCode 26
             SqliteConnection.ClearAllPools();
-            using (var plainAfter = new SqliteConnection($"Data Source={dbPath}"))
+            using (var plainAfter = new SqliteConnection($"Data Source={dbPath};Pooling=False"))
             {
                 plainAfter.Open();
                 using var cmd = plainAfter.CreateCommand();
@@ -66,7 +70,7 @@ public class DatabaseEncryptionMigratorTests
             SqliteConnection.ClearAllPools();
 
             // Assert 2: opening with PRAGMA key returns the original rows
-            using (var encr = new SqliteConnection($"Data Source={dbPath}"))
+            using (var encr = new SqliteConnection($"Data Source={dbPath};Pooling=False"))
             {
                 encr.Open();
                 using var keyCmd = encr.CreateCommand();
@@ -92,12 +96,63 @@ public class DatabaseEncryptionMigratorTests
     }
 
     [Fact]
+    public async Task MigrateToEncryptedAsync_keeps_the_keyword_index_usable()
+    {
+        using var folder = new TempDirectory();
+        var dbPath = Path.Combine(folder.Path, "vault.db");
+        var key = DatabaseKeyMaterial.FromBytes(RandomNumberGenerator.GetBytes(32), KeyStorageMode.DpapiWrapped);
+
+        using (var plain = new SqliteConnection($"Data Source={dbPath};Pooling=False"))
+        {
+            await UseKeywordIndexAsync(plain, async (service, db) =>
+            {
+                await db.Database.EnsureCreatedAsync();
+                await service.InitializeFtsAsync();
+                await Execute(plain,
+                    "INSERT INTO fts_chunks (content, document_id, chunk_id, file_name, file_path, file_type, page_number, chunk_index) " +
+                    "VALUES ('alpha text', '1', '10', 'a', 'a', 'txt', '', '0'), ('alpha words', '2', '20', 'b', 'b', 'txt', '', '0');");
+            });
+        }
+
+        await new DatabaseEncryptionMigrator().MigrateToEncryptedAsync(dbPath, key);
+
+        using var encrypted = new SqliteConnection($"Data Source={dbPath};Pooling=False");
+        await encrypted.OpenAsync();
+        await Execute(encrypted, $@"PRAGMA key = ""x'{key.HexKey}'"";");
+        await UseKeywordIndexAsync(encrypted, async (service, db) =>
+        {
+            await db.Database.ExecuteSqlRawAsync(
+                "SELECT 1 FROM fts_chunks_content INDEXED BY idx_fts_chunks_document WHERE c1 = '1'");
+
+            await service.RemoveDocumentFromFtsAsync(1);
+
+            var left = await service.SearchAsync(new SearchQuery { QueryText = "alpha", MinScore = 0 });
+            left.Should().ContainSingle().Which.DocumentId.Should().Be(2);
+        });
+
+        static async Task UseKeywordIndexAsync(
+            SqliteConnection connection, Func<KeywordSearchService, AgentXDbContext, Task> use)
+        {
+            using var db = new AgentXDbContext(
+                new DbContextOptionsBuilder<AgentXDbContext>().UseSqlite(connection).Options);
+            await use(new KeywordSearchService(db, Serilog.Core.Logger.None), db);
+        }
+
+        static async Task Execute(SqliteConnection connection, string sql)
+        {
+            using var command = connection.CreateCommand();
+            command.CommandText = sql;
+            await command.ExecuteNonQueryAsync();
+        }
+    }
+
+    [Fact]
     public async Task MigrateToEncryptedAsync_preserves_original_file_on_failure()
     {
         var dbPath = Path.Combine(Path.GetTempPath(), $"agentx-mig-{Guid.NewGuid():N}.db");
         try
         {
-            using (var plain = new SqliteConnection($"Data Source={dbPath}"))
+            using (var plain = new SqliteConnection($"Data Source={dbPath};Pooling=False"))
             {
                 plain.Open();
                 using var cmd = plain.CreateCommand();
@@ -120,7 +175,7 @@ public class DatabaseEncryptionMigratorTests
             new FileInfo(dbPath).Length.Should().Be(originalSize);
 
             SqliteConnection.ClearAllPools();
-            using var plainAfter = new SqliteConnection($"Data Source={dbPath}");
+            using var plainAfter = new SqliteConnection($"Data Source={dbPath};Pooling=False");
             plainAfter.Open();
             using var readCmd = plainAfter.CreateCommand();
             readCmd.CommandText = "SELECT id FROM docs";
@@ -156,7 +211,7 @@ public class DatabaseEncryptionMigratorTests
         try
         {
             // Create DB in WAL mode, insert a row, deliberately skip checkpoint.
-            using (var conn = new SqliteConnection($"Data Source={dbPath}"))
+            using (var conn = new SqliteConnection($"Data Source={dbPath};Pooling=False"))
             {
                 await conn.OpenAsync();
                 using var walCmd = conn.CreateCommand();
@@ -178,7 +233,7 @@ public class DatabaseEncryptionMigratorTests
 
             // Verify encrypted DB has the WAL-originated row.
             SqliteConnection.ClearAllPools();
-            using (var verify = new SqliteConnection($"Data Source={dbPath}"))
+            using (var verify = new SqliteConnection($"Data Source={dbPath};Pooling=False"))
             {
                 await verify.OpenAsync();
                 using var k = verify.CreateCommand();

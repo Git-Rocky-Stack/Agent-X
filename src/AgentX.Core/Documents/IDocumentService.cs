@@ -119,10 +119,12 @@ public interface IDocumentService
     /// Results are ordered by ImportedAt descending (newest first).
     /// </summary>
     /// <param name="fileTypeFilter">
-    /// Optional file type to filter by (e.g., "pdf"), or a category: "code" or "image" match every
-    /// extension the code or image processor reads (see <see cref="DocumentFileTypeFilter"/>).
+    /// Optional file type to filter by (e.g., "pdf"), or a family such as "code" or "image" (see
+    /// <see cref="DocumentFileTypeFilter"/>).
     /// </param>
-    /// <param name="statusFilter">Optional indexing status to filter by (e.g., "completed").</param>
+    /// <param name="statusFilter">
+    /// Optional indexing status to filter by (e.g., "completed"), or <see cref="DocumentStatusFilter.NotIndexed"/>.
+    /// </param>
     /// <param name="tagFilter">Optional tag name to filter documents that have this tag assigned.</param>
     /// <param name="collectionId">Optional collection ID to filter documents belonging to a specific collection.</param>
     /// <param name="importedAfter">Optional lower bound (inclusive) for the ImportedAt date.</param>
@@ -201,20 +203,28 @@ public interface IDocumentService
     /// <returns>A <see cref="DuplicateCheckResult"/> indicating whether a duplicate exists.</returns>
     Task<DuplicateCheckResult> CheckForDuplicateAsync(string filePath, CancellationToken ct = default);
 
+    /// <summary>
+    /// Stores <paramref name="title"/> as the document's extracted title, without surrounding
+    /// white space. The file name does not change. Returns false when the document no longer exists.
+    /// </summary>
+    Task<bool> SetExtractedTitleAsync(long documentId, string title, CancellationToken ct = default);
+
     // -- Bulk Operations ------------------------------------------
 
     /// <summary>
-    /// Deletes multiple documents by their IDs. Failures for individual documents
-    /// are logged but do not abort the batch.
+    /// Deletes multiple documents by their IDs. A document that cannot be deleted is logged
+    /// and does not stop the others.
     /// </summary>
-    Task BulkDeleteAsync(IReadOnlyList<long> documentIds, CancellationToken ct = default);
+    /// <returns>The IDs of the documents that were not deleted; empty when all were.</returns>
+    Task<IReadOnlyList<long>> BulkDeleteAsync(IReadOnlyList<long> documentIds, CancellationToken ct = default);
 
     /// <summary>
     /// Re-indexes multiple documents by their IDs through <see cref="ReindexDocumentAsync"/>,
-    /// so each one is queued for the indexing pipeline. Failures for individual documents are
-    /// logged but do not abort the batch.
+    /// so each one is queued for the indexing pipeline. A document that cannot be re-indexed is
+    /// logged and does not stop the others.
     /// </summary>
-    Task BulkReindexAsync(IReadOnlyList<long> documentIds, CancellationToken ct = default);
+    /// <returns>The IDs of the documents that were not queued; empty when all were.</returns>
+    Task<IReadOnlyList<long>> BulkReindexAsync(IReadOnlyList<long> documentIds, CancellationToken ct = default);
 
     /// <summary>
     /// Queues the audio documents that have no transcript because the speech-to-text model was

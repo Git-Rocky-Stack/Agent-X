@@ -1,18 +1,24 @@
 name: Extension CI
 
-# AX-QA-006: the browser extension previously had no CI gate. This lints, type-checks, and builds the
-# extension and audits its whole dependency tree on every change under browser-extension/.
+# AX-QA-006: the browser extension previously had no CI gate. This lints, type-checks, tests and builds
+# the extension and audits its whole dependency tree on every change under browser-extension/.
 
 on:
   push:
     branches: [main]
     paths:
       - 'browser-extension/**'
+      - 'src/AgentX.App/Assets/Hardware/**'
       - '.github/workflows/extension-ci.yml'
   pull_request:
     paths:
       - 'browser-extension/**'
+      - 'src/AgentX.App/Assets/Hardware/**'
       - '.github/workflows/extension-ci.yml'
+
+# The token only reads the code.
+permissions:
+  contents: read
 
 defaults:
   run:
@@ -20,7 +26,7 @@ defaults:
 
 jobs:
   build:
-    name: Lint, typecheck, build, audit
+    name: Lint, typecheck, test, build, audit
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -41,6 +47,9 @@ jobs:
 
       - name: Typecheck
         run: npm run typecheck
+
+      - name: Test
+        run: npm test
 
       - name: Build (production)
         run: npm run build

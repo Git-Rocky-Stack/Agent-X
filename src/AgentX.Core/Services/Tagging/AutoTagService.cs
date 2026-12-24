@@ -5,6 +5,7 @@ using AgentX.Core.AI;
 using AgentX.Core.AI.Models;
 using AgentX.Core.Data;
 using AgentX.Core.Data.Entities;
+using AgentX.Core.Documents.Processors;
 using AgentX.Core.Services.FeatureFlags;
 using Microsoft.EntityFrameworkCore;
 using Serilog;
@@ -522,9 +523,7 @@ public class AutoTagService : IAutoTagService
         }
     }
 
-    // ----------------------------------------------------------------
-    // Private helpers
-    // ----------------------------------------------------------------
+    // -- Private helpers --
 
     /// <summary>
     /// Gathers document text content for tag generation. Prefers already-extracted
@@ -563,7 +562,7 @@ public class AutoTagService : IAutoTagService
             {
                 try
                 {
-                    var fileContent = await File.ReadAllTextAsync(document.FilePath, ct);
+                    var (fileContent, _) = await TextFileReader.ReadAsync(document.FilePath, ct);
                     _log.Debug(
                         "Read {Length} chars from file for document {DocumentId}",
                         fileContent.Length, document.Id);

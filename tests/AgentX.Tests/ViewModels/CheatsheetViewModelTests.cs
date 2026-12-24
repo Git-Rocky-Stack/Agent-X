@@ -11,84 +11,46 @@ namespace AgentX.Tests.ViewModels;
 public class CheatsheetViewModelTests
 {
     [Fact]
-    public void Groups_global_and_active_scope_shortcuts_by_category()
+    public void The_shortcuts_of_the_page_in_view_come_first()
     {
         var registry = new ShortcutRegistry();
-        registry.Register(Descriptor("settings.open", "Open Settings", ShortcutScope.Global, VirtualKeyCode.OemComma, KeyModifiers.Ctrl, "Global"));
-        registry.Register(Descriptor("docs.refresh", "Refresh Documents", new ShortcutScope("DocumentsPage"), VirtualKeyCode.F5, KeyModifiers.None, "Documents"));
-        registry.Register(Descriptor("chat.new", "New Chat", new ShortcutScope("ChatPage"), VirtualKeyCode.N, KeyModifiers.Ctrl, "Chat"));
+        registry.Register(Descriptor("cmd.open", "Open", ShortcutScope.Global, VirtualKeyCode.O, KeyModifiers.Ctrl, "Commands"));
+        registry.Register(Descriptor("nav.settings", "Settings", ShortcutScope.Global, VirtualKeyCode.OemComma, KeyModifiers.Ctrl, "All pages"));
+        registry.Register(Descriptor("docs.refresh", "Refresh", new ShortcutScope("DocumentsPage"), VirtualKeyCode.F5, KeyModifiers.None, "Documents"));
+        registry.Register(Descriptor("chat.new", "New Conversation", new ShortcutScope("ChatPage"), VirtualKeyCode.N, KeyModifiers.Ctrl, "Chat"));
 
-        var sut = new CheatsheetViewModel(registry, "DocumentsPage");
+        var sut = new CheatsheetViewModel(registry, "DocumentsPage", ReswLocalization.For());
 
-        sut.Groups.Select(g => g.Header).Should().Equal("Documents", "Global");
-        sut.Groups.SelectMany(g => g.Items).Select(i => i.Id)
-            .Should().BeEquivalentTo("settings.open", "docs.refresh");
+        sut.Groups.Select(g => (g.Header, g.CurrentScopeLabel)).Should().Equal(
+            ("Documents", "Current page"),
+            ("Commands", ""),
+            ("All pages", ""));
     }
 
     [Fact]
-    public void Uses_scope_name_when_category_is_missing()
+    public void Chords_that_do_the_same_thing_share_a_row()
     {
+        // The list named Command Palette and Semantic Search twice, one row under the other
         var registry = new ShortcutRegistry();
-        registry.Register(Descriptor("settings.open", "Open Settings", ShortcutScope.Global, VirtualKeyCode.OemComma, KeyModifiers.Ctrl));
-        registry.Register(Descriptor("docs.refresh", "Refresh Documents", new ShortcutScope("DocumentsPage"), VirtualKeyCode.F5, KeyModifiers.None));
+        registry.Register(Descriptor("search", "Search", ShortcutScope.Global, VirtualKeyCode.F, KeyModifiers.Ctrl, "Pages"));
+        registry.Register(Descriptor("graph", "Graph", ShortcutScope.Global, VirtualKeyCode.G, KeyModifiers.Ctrl, "Pages"));
+        registry.Register(Descriptor("search.alt", "Search", ShortcutScope.Global, VirtualKeyCode.F, KeyModifiers.Ctrl | KeyModifiers.Shift, "Pages"));
 
-        var sut = new CheatsheetViewModel(registry, "DocumentsPage");
+        var rows = new CheatsheetViewModel(registry, null, ReswLocalization.For()).Groups.Single().Rows;
 
-        sut.Groups.Select(g => g.Header).Should().Equal("DocumentsPage", "Global");
+        rows.Select(row => row.Label).Should().Equal("Search", "Graph");
+        rows[0].Chords.Should().Equal("Ctrl+F", "Ctrl+Shift+F");
     }
 
     [Fact]
-    public void Marks_groups_that_contain_current_scope_shortcuts()
+    public void Marks_the_current_page_group_in_the_users_language()
     {
         var registry = new ShortcutRegistry();
-        registry.Register(Descriptor("settings.open", "Open Settings", ShortcutScope.Global, VirtualKeyCode.OemComma, KeyModifiers.Ctrl, "Global"));
-        registry.Register(Descriptor("docs.refresh", "Refresh Documents", new ShortcutScope("DocumentsPage"), VirtualKeyCode.F5, KeyModifiers.None, "Documents"));
+        registry.Register(Descriptor("docs.refresh", "Refresh", new ShortcutScope("DocumentsPage"), VirtualKeyCode.F5, KeyModifiers.None, "Documents"));
 
-        var sut = new CheatsheetViewModel(registry, "DocumentsPage");
+        var sut = new CheatsheetViewModel(registry, "DocumentsPage", ReswLocalization.For("de"));
 
-        sut.Groups.Single(g => g.Header == "Documents").IsCurrentScope.Should().BeTrue();
-        sut.Groups.Single(g => g.Header == "Global").IsCurrentScope.Should().BeFalse();
-    }
-
-    [Theory]
-    [InlineData("en-US", "Current page")]
-    [InlineData("de", "Aktuelle Seite")]
-    public void Marks_the_current_page_group_in_the_users_language(string locale, string expected)
-    {
-        var registry = new ShortcutRegistry();
-        registry.Register(Descriptor("settings.open", "Open Settings", ShortcutScope.Global, VirtualKeyCode.OemComma, KeyModifiers.Ctrl, "Global"));
-        registry.Register(Descriptor("docs.refresh", "Refresh Documents", new ShortcutScope("DocumentsPage"), VirtualKeyCode.F5, KeyModifiers.None, "Documents"));
-
-        var sut = new CheatsheetViewModel(registry, "DocumentsPage", ReswLocalization.For(locale));
-
-        sut.Groups.Single(g => g.Header == "Documents").CurrentScopeLabel.Should().Be(expected);
-        sut.Groups.Single(g => g.Header == "Global").CurrentScopeLabel.Should().BeEmpty();
-    }
-
-    [Fact]
-    public void Marks_the_current_page_group_in_english_without_a_localization_service()
-    {
-        var registry = new ShortcutRegistry();
-        registry.Register(Descriptor("docs.refresh", "Refresh Documents", new ShortcutScope("DocumentsPage"), VirtualKeyCode.F5, KeyModifiers.None, "Documents"));
-
-        var sut = new CheatsheetViewModel(registry, "DocumentsPage");
-
-        sut.Groups.Single().CurrentScopeLabel.Should().Be("Current page");
-    }
-
-    [Fact]
-    public void Orders_groups_and_items_by_display_text()
-    {
-        var registry = new ShortcutRegistry();
-        registry.Register(Descriptor("docs.z", "Zoom Document", new ShortcutScope("DocumentsPage"), VirtualKeyCode.Z, KeyModifiers.Ctrl, "Documents"));
-        registry.Register(Descriptor("docs.a", "Archive Document", new ShortcutScope("DocumentsPage"), VirtualKeyCode.A, KeyModifiers.Ctrl, "Documents"));
-        registry.Register(Descriptor("global.find", "Find", ShortcutScope.Global, VirtualKeyCode.F, KeyModifiers.Ctrl, "Global"));
-
-        var sut = new CheatsheetViewModel(registry, "DocumentsPage");
-
-        sut.Groups.Select(g => g.Header).Should().Equal("Documents", "Global");
-        sut.Groups.Single(g => g.Header == "Documents").Items.Select(i => i.Label)
-            .Should().Equal("Archive Document", "Zoom Document");
+        sut.Groups.Single().CurrentScopeLabel.Should().Be("Aktuelle Seite");
     }
 
     private static ShortcutDescriptor Descriptor(

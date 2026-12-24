@@ -61,6 +61,19 @@ public sealed class AiServiceTests : IDisposable
         return service;
     }
 
+    [Fact]
+    public async Task FirstInitialization_completes_with_the_first_attempt_even_when_it_fails()
+    {
+        // Whoever waits for the start must not wait forever because the settings could not be read.
+        _settingsService.Setup(s => s.GetSettingsAsync()).ThrowsAsync(new IOException("settings.json is locked"));
+        var service = CreateService();
+        service.FirstInitialization.IsCompleted.Should().BeFalse();
+
+        await service.Invoking(s => s.InitializeAsync()).Should().ThrowAsync<IOException>();
+
+        service.FirstInitialization.IsCompletedSuccessfully.Should().BeTrue();
+    }
+
     [Theory]
     [InlineData("localhost")]
     [InlineData("localhost:11434")]

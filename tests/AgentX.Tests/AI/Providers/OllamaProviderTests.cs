@@ -58,6 +58,25 @@ public sealed class OllamaProviderTests
     }
 
     [Fact]
+    public async Task A_stopped_answer_is_reported_as_stopped_and_not_as_a_failure_of_the_model()
+    {
+        const string Line = "{\"model\":\"llama3.2\",\"created_at\":\"2026-09-26T00:00:00Z\",\"message\":{\"role\":\"assistant\",\"content\":\"Partial\"},\"done\":false}";
+        using var provider = StreamingProvider(Line, Line, Line);
+        using var stop = new CancellationTokenSource();
+
+        var act = async () =>
+        {
+            await foreach (var _ in provider.StreamChatAsync(
+                new List<AgentX.Core.AI.Models.ChatMessage> { AgentX.Core.AI.Models.ChatMessage.User("hi") }, null, stop.Token))
+            {
+                stop.Cancel();
+            }
+        };
+
+        await act.Should().ThrowAsync<OperationCanceledException>();
+    }
+
+    [Fact]
     public async Task Mid_stream_error_fails_the_response_instead_of_returning_a_partial_answer()
     {
         using var provider = StreamingProvider(
@@ -97,6 +116,43 @@ public sealed class OllamaProviderTests
 
         answer.Should().Be("Hello");
         tracker.Verify(t => t.RecordUsage("llama3.2", "ollama", 12, 3), Moq.Times.Once);
+    }
+
+    private const string ManifestLine = "{\"status\":\"pulling manifest\"}";
+    private const string LayerLine = "{\"status\":\"pulling 6a0746a1ec1a\",\"digest\":\"sha256:6a07\",\"total\":100,\"completed\":40}";
+
+    [Fact]
+    public async Task A_download_is_done_when_Ollama_says_so()
+    {
+        using var provider = StreamingProvider(ManifestLine, LayerLine, "{\"status\":\"success\"}");
+
+        await FluentActions.Awaiting(() => provider.PullModelAsync("llama3.2")).Should().NotThrowAsync();
+    }
+
+    [Theory]
+    [InlineData("{\"error\":\"pull model manifest: file does not exist\"}")]
+    [InlineData(LayerLine)]
+    public async Task A_download_that_ends_without_success_has_failed(string lastLine)
+    {
+        using var provider = StreamingProvider(ManifestLine, lastLine);
+
+        await FluentActions.Awaiting(() => provider.PullModelAsync("no-such-model"))
+            .Should().ThrowAsync<HttpRequestException>();
+    }
+
+    [Fact]
+    public async Task A_cancelled_download_is_reported_as_cancelled()
+    {
+        using var provider = StreamingProvider(ManifestLine, LayerLine, LayerLine, LayerLine);
+        using var stop = new CancellationTokenSource();
+
+        await FluentActions.Awaiting(() => provider.PullModelAsync("llama3.2", new StopAtTheFirstReport(stop), stop.Token))
+            .Should().ThrowAsync<OperationCanceledException>();
+    }
+
+    private sealed class StopAtTheFirstReport(CancellationTokenSource stop) : IProgress<AgentX.Core.AI.Models.ModelDownloadProgress>
+    {
+        public void Report(AgentX.Core.AI.Models.ModelDownloadProgress value) => stop.Cancel();
     }
 
     [Fact]

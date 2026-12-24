@@ -70,7 +70,6 @@ public sealed class CalendarRemovalEndToEndTests : IDisposable
 
         var inbox = new InboxService(
             _db,
-            Mock.Of<ISummaryService>(),
             Mock.Of<ICollectionService>(),
             Mock.Of<IAiService>(),
             _documents.Object,
@@ -195,11 +194,5 @@ public sealed class CalendarRemovalEndToEndTests : IDisposable
               "seriesMasterId": "master-1", "isAllDay": false, "isCancelled": false,
               "start": { "dateTime": "{{start}}", "timeZone": "UTC" }, "end": { "dateTime": "{{end}}", "timeZone": "UTC" } }
             """;
-    }
-
-    private sealed class TestAppPaths(string root) : IAppPathService
-    {
-        public string GetAppDataPath() => Directory.CreateDirectory(root).FullName;
-        public string GetTempPath() => Directory.CreateDirectory(Path.Combine(root, "Temp")).FullName;
     }
 }

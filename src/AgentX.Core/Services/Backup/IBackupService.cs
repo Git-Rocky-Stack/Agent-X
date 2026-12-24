@@ -53,8 +53,9 @@ public interface IBackupService
     /// archive is decrypted with <paramref name="password"/> before it is validated. The restored
     /// database is staged and verified with the current database key before the live file is
     /// replaced, the replaced file is kept until the swapped-in database passes verification,
-    /// and a failure at any step leaves the current data in place. Agent-X must be restarted
-    /// afterwards (<see cref="RestoreResult.RequiresRestart"/>).
+    /// and a failure at any step leaves the current data in place. Afterwards Agent-X
+    /// must be restarted: caches, vector indexes and open pages still hold the replaced data, and
+    /// the restored database is upgraded at startup.
     /// </summary>
     /// <param name="backupFilePath">Absolute path to the .agentxbak archive to restore from.</param>
     /// <param name="password">The archive password; ignored for an unencrypted archive.</param>
@@ -111,6 +112,12 @@ public interface IBackupService
     /// </summary>
     /// <param name="ct">Token that stops the scheduled loop when cancelled.</param>
     Task StartScheduledBackupsAsync(CancellationToken ct = default);
+
+    /// <summary>
+    /// Whether the latest scheduled backup since the schedule started could not be made. It is
+    /// tried again within the hour.
+    /// </summary>
+    bool LastScheduledBackupFailed { get; }
 
     /// <summary>
     /// Signals the currently running scheduled-backup loop to stop after the current cycle completes.

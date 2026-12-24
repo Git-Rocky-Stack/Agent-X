@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Net;
+using AgentX.Core.Services.Web.Models;
 using Serilog;
 
 namespace AgentX.Core.Services.Web;
@@ -179,7 +180,8 @@ public class WebContentFetcher : IWebContentFetcher, IDisposable
 
             if (declaredLength.HasValue && declaredLength.Value > MaxContentLengthBytes)
             {
-                throw new InvalidOperationException(
+                throw new WebImportException(
+                    WebImportProblem.TooLarge,
                     $"Page content too large ({declaredLength.Value / 1024d / 1024d:F1} MB). " +
                     $"Maximum is {MaxContentLengthBytes / 1024 / 1024} MB.");
             }

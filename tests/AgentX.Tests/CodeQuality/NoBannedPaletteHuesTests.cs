@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
+using AgentX.Tests.Helpers;
 using FluentAssertions;
 using Xunit;
 
@@ -24,8 +25,11 @@ namespace AgentX.Tests.CodeQuality;
 /// </summary>
 public sealed class NoBannedPaletteHuesTests
 {
-    /// <summary>Purple, violet, indigo and lavender occupy roughly 250-330 degrees.</summary>
-    private const double BannedHueStart = 250.0;
+    /// <summary>
+    /// Indigo, violet, purple and lavender. The indigo named above stands at 239 degrees and its
+    /// lighter tints from 234; the bluest colour of the palette is at 213.
+    /// </summary>
+    private const double BannedHueStart = 230.0;
     private const double BannedHueEnd = 330.0;
 
     /// <summary>
@@ -52,11 +56,11 @@ public sealed class NoBannedPaletteHuesTests
     [Fact]
     public void TheInkFile_HoldsOnlyTheSixPersistedInks()
     {
-        var sourceRoot = ResolveSourceRoot();
+        var sourceRoot = RepositoryFiles.Source;
         var inkFile = Path.Combine(sourceRoot, "AgentX.App", "Helpers", "AnnotationInk.cs");
         File.Exists(inkFile).Should().BeTrue("the exempt ink file must exist at the path the exemption names");
 
-        var literals = ColorLiterals(inkFile).ToList();
+        var literals = ColorLiterals(File.ReadAllLines(inkFile)).ToList();
 
         literals.Should().HaveCount(6,
             "five persisted inks plus the grey fallback are the whole contract; any other " +
@@ -64,18 +68,25 @@ public sealed class NoBannedPaletteHuesTests
             string.Join("\n  ", literals.Select(l => $"line {l.LineNumber}: {l.Literal}")));
     }
 
+    /// <summary>Eight, six, four or three digits. The short forms count only in quotes: "#123" is also a number.</summary>
     private static readonly Regex HexColor = new(
-        @"#(?<value>[0-9A-Fa-f]{8}|[0-9A-Fa-f]{6})\b",
+        @"#(?<value>[0-9A-Fa-f]{8}|[0-9A-Fa-f]{6})\b|""#(?<value>[0-9A-Fa-f]{3,4})""",
         RegexOptions.Compiled);
 
+    /// <summary>The alpha may be anything, a variable as well; the other three are the color.</summary>
     private static readonly Regex ArgbColor = new(
-        @"FromArgb\(\s*(?<a>\d+)\s*,\s*(?<r>\d+)\s*,\s*(?<g>\d+)\s*,\s*(?<b>\d+)\s*\)",
+        @"FromArgb\(\s*(?<a>[^,()]+?)\s*,\s*(?<r>0x[0-9A-Fa-f]+|\d+)\s*,\s*(?<g>0x[0-9A-Fa-f]+|\d+)\s*,\s*(?<b>0x[0-9A-Fa-f]+|\d+)\s*\)",
+        RegexOptions.Compiled);
+
+    /// <summary>A color by its name, in code or as the value of an attribute.</summary>
+    private static readonly Regex NamedColor = new(
+        @"\bColors\.(?<name>[A-Z]\w+)|(?:Color|Brush|Foreground|Background|Fill|Stroke|Value)=""(?<name>[A-Z][A-Za-z]+)""",
         RegexOptions.Compiled);
 
     [Fact]
     public void NoSourceFile_DeclaresAPurpleVioletOrIndigoColor()
     {
-        var sourceRoot = ResolveSourceRoot();
+        var sourceRoot = RepositoryFiles.Source;
         var appRoot = Path.Combine(sourceRoot, "AgentX.App");
 
         var offenders = new List<string>();
@@ -90,11 +101,11 @@ public sealed class NoBannedPaletteHuesTests
 
             scanned++;
 
-            foreach (var (line, number, color) in ColorLiterals(path))
+            foreach (var (line, number, color) in ColorLiterals(File.ReadAllLines(path)))
             {
-                var (hue, saturation) = HueAndSaturation(color);
-                if (saturation >= MinimumSaturation && hue >= BannedHueStart && hue <= BannedHueEnd)
+                if (IsBanned(color))
                 {
+                    var (hue, saturation) = HueAndSaturation(color);
                     offenders.Add(
                         $"{Path.GetRelativePath(sourceRoot, path)}:{number} -> {line} " +
                         $"(hue {hue:F0}, saturation {saturation:P0})");
@@ -113,7 +124,36 @@ public sealed class NoBannedPaletteHuesTests
             "instead. Offenders:\n  " + string.Join("\n  ", offenders));
     }
 
+    [Theory]
+    [InlineData("<SolidColorBrush Color=\"#6366F1\" />")]
+    [InlineData("<SolidColorBrush Color=\"#FF6366F1\" />")]
+    [InlineData("<Border Background=\"#63F\" />")]
+    [InlineData("<Border Background=\"#F63F\" />")]
+    [InlineData("<TextBlock Foreground=\"MediumPurple\" />")]
+    [InlineData("<Setter Property=\"Background\" Value=\"Indigo\" />")]
+    [InlineData("var brush = new SolidColorBrush(Colors.Violet);")]
+    [InlineData("Color.FromArgb(255, 99, 102, 241)")]
+    [InlineData("Color.FromArgb(0xFF, 0x63, 0x66, 0xF1)")]
+    [InlineData("Color.FromArgb(alpha, 0x63, 0x66, 0xF1)")]
+    public void TheScan_RecognizesEverySpelling(string line) =>
+        ColorLiterals([line]).Should().ContainSingle().Which.Color.Should().Match<(int, int, int)>(color => IsBanned(color));
+
+    [Theory]
+    [InlineData("<TextBlock Foreground=\"White\" HorizontalAlignment=\"Left\" />")]
+    [InlineData("<Setter Property=\"Background\" Value=\"Transparent\" />")]
+    [InlineData("<Border Background=\"#8AE8FF\" />")]
+    [InlineData("Color.FromArgb(0, 0x63, 0x66, 0xF1)")]
+    [InlineData("var issue = \"#1234567\";")]
+    public void TheScan_LeavesOtherColorsAlone(string line) =>
+        ColorLiterals([line]).Should().NotContain(literal => IsBanned(literal.Color));
+
     // -- Helpers --------------------------------------------------------------
+
+    private static bool IsBanned((int R, int G, int B) color)
+    {
+        var (hue, saturation) = HueAndSaturation(color);
+        return saturation >= MinimumSaturation && hue >= BannedHueStart && hue <= BannedHueEnd;
+    }
 
     /// <summary>
     /// Yields every color literal in the file, skipping commented lines. A hex inside
@@ -121,9 +161,8 @@ public sealed class NoBannedPaletteHuesTests
     /// would punish the very cleanup this guard exists to encourage.
     /// </summary>
     private static IEnumerable<(string Literal, int LineNumber, (int R, int G, int B) Color)>
-        ColorLiterals(string path)
+        ColorLiterals(string[] lines)
     {
-        var lines = File.ReadAllLines(path);
         var inBlockComment = false;
 
         for (var i = 0; i < lines.Length; i++)
@@ -168,6 +207,11 @@ public sealed class NoBannedPaletteHuesTests
             foreach (Match match in HexColor.Matches(line))
             {
                 var value = match.Groups["value"].Value;
+                if (value.Length <= 4)
+                {
+                    value = string.Concat(value.Select(digit => $"{digit}{digit}"));
+                }
+
                 if (value.Length == 8)
                 {
                     // Skip fully transparent values: an invisible color has no hue.
@@ -185,18 +229,32 @@ public sealed class NoBannedPaletteHuesTests
 
             foreach (Match match in ArgbColor.Matches(line))
             {
-                if (int.Parse(match.Groups["a"].Value, CultureInfo.InvariantCulture) == 0)
+                if (match.Groups["a"].Value is "0" or "0x00")
                 {
                     continue;
                 }
 
                 yield return (match.Value, i + 1, (
-                    int.Parse(match.Groups["r"].Value, CultureInfo.InvariantCulture),
-                    int.Parse(match.Groups["g"].Value, CultureInfo.InvariantCulture),
-                    int.Parse(match.Groups["b"].Value, CultureInfo.InvariantCulture)));
+                    ParseNumber(match.Groups["r"].Value),
+                    ParseNumber(match.Groups["g"].Value),
+                    ParseNumber(match.Groups["b"].Value)));
+            }
+
+            foreach (Match match in NamedColor.Matches(line))
+            {
+                // XAML and Windows use the web's color names, and so does System.Drawing.
+                var color = System.Drawing.Color.FromName(match.Groups["name"].Value);
+                if (color is { IsKnownColor: true, IsSystemColor: false, A: > 0 })
+                {
+                    yield return (match.Value, i + 1, (color.R, color.G, color.B));
+                }
             }
         }
     }
+
+    private static int ParseNumber(string number) => number.StartsWith("0x", StringComparison.OrdinalIgnoreCase)
+        ? ParseByte(number[2..])
+        : int.Parse(number, CultureInfo.InvariantCulture);
 
     private static int ParseByte(string hex) =>
         int.Parse(hex, NumberStyles.HexNumber, CultureInfo.InvariantCulture);
@@ -249,23 +307,4 @@ public sealed class NoBannedPaletteHuesTests
                  path.EndsWith(".xaml", StringComparison.OrdinalIgnoreCase)) &&
                 !path.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}") &&
                 !path.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}"));
-
-    private static string ResolveSourceRoot()
-    {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        while (directory is not null)
-        {
-            var candidate = Path.Combine(directory.FullName, "src");
-            if (Directory.Exists(Path.Combine(candidate, "AgentX.App")) &&
-                Directory.Exists(Path.Combine(candidate, "AgentX.Core")))
-            {
-                return candidate;
-            }
-
-            directory = directory.Parent;
-        }
-
-        throw new DirectoryNotFoundException(
-            "Could not locate the src directory from " + AppContext.BaseDirectory);
-    }
 }

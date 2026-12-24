@@ -1,7 +1,10 @@
 using System.Data;
 using System.Data.Common;
+using System.Text.Json;
 using AgentX.Core.Data;
 using AgentX.Core.Data.Entities;
+using AgentX.Core.Documents;
+using AgentX.Core.Helpers;
 using AgentX.Core.Search.Models;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
@@ -21,6 +24,14 @@ public sealed class KeywordSearchService : IKeywordSearchService
 {
     private readonly AgentXDbContext _db;
     private readonly ILogger _logger;
+
+    /// <summary>
+    /// Removes the rows of one document. FTS5 finds rows by a word or by their number only, and
+    /// reads the text of every document for any other condition. The numbers come from its
+    /// content table (id, and one column c0, c1, ... per column), which has an index for this.
+    /// </summary>
+    internal const string DeleteDocumentRowsSql =
+        "DELETE FROM fts_chunks WHERE rowid IN (SELECT id FROM fts_chunks_content WHERE c1 = @documentId);";
 
     /// <summary>
     /// Maximum character length for the generated excerpt text.
@@ -54,7 +65,8 @@ public sealed class KeywordSearchService : IKeywordSearchService
                 page_number UNINDEXED,
                 chunk_index UNINDEXED,
                 tokenize='porter unicode61'
-            );";
+            );
+            CREATE INDEX IF NOT EXISTS idx_fts_chunks_document ON fts_chunks_content(c1);";
 
         await cmd.ExecuteNonQueryAsync(ct).ConfigureAwait(false);
 
@@ -66,11 +78,16 @@ public sealed class KeywordSearchService : IKeywordSearchService
     {
         _logger.Debug("Indexing document {DocumentId} chunks into FTS5", documentId);
 
+        // The gate covers the read as well: a document deleted between the read and the insert
+        // would leave keyword rows that keep serving its text.
+        using var gate = EnterRawSqlSection();
+
         // Load the document with its chunks
         var document = await _db.Documents
             .AsNoTracking()
             .Include(d => d.Chunks)
-            .FirstOrDefaultAsync(d => d.Id == documentId, ct);
+            .FirstOrDefaultAsync(d => d.Id == documentId, ct)
+            .ConfigureAwait(false);
 
         if (document is null)
         {
@@ -78,7 +95,6 @@ public sealed class KeywordSearchService : IKeywordSearchService
             return;
         }
 
-        using var gate = EnterRawSqlSection();
         var connection = _db.Database.GetDbConnection();
         await EnsureConnectionOpenAsync(connection, ct).ConfigureAwait(false);
 
@@ -95,7 +111,7 @@ public sealed class KeywordSearchService : IKeywordSearchService
             using (var deleteCmd = connection.CreateCommand())
             {
                 deleteCmd.Transaction = transaction;
-                deleteCmd.CommandText = "DELETE FROM fts_chunks WHERE document_id = @documentId;";
+                deleteCmd.CommandText = DeleteDocumentRowsSql;
                 deleteCmd.Parameters.Add(CreateParameter(deleteCmd, "@documentId", documentId.ToString()));
                 await deleteCmd.ExecuteNonQueryAsync(ct).ConfigureAwait(false);
             }
@@ -153,7 +169,7 @@ public sealed class KeywordSearchService : IKeywordSearchService
         await EnsureConnectionOpenAsync(connection, ct).ConfigureAwait(false);
 
         using var cmd = connection.CreateCommand();
-        cmd.CommandText = "DELETE FROM fts_chunks WHERE document_id = @documentId;";
+        cmd.CommandText = DeleteDocumentRowsSql;
         cmd.Parameters.Add(CreateParameter(cmd, "@documentId", documentId.ToString()));
 
         var deleted = await cmd.ExecuteNonQueryAsync(ct).ConfigureAwait(false);
@@ -173,7 +189,7 @@ public sealed class KeywordSearchService : IKeywordSearchService
 
         _logger.Information(
             "Keyword search started: Query={QueryText}, TopK={TopK}, CollectionId={CollectionId}, FileType={FileType}",
-            TruncateForLog(query.QueryText), query.TopK, query.CollectionId, query.FileTypeFilter);
+            query.QueryText, query.TopK, query.CollectionId, query.FileTypeFilter);
 
         var stopwatch = System.Diagnostics.Stopwatch.StartNew();
 
@@ -205,8 +221,9 @@ public sealed class KeywordSearchService : IKeywordSearchService
 
         if (!string.IsNullOrWhiteSpace(query.FileTypeFilter))
         {
-            sql.Append(" AND lower(file_type) = @fileType");
-            cmd.Parameters.Add(CreateParameter(cmd, "@fileType", query.FileTypeFilter.Trim().ToLowerInvariant()));
+            sql.Append(" AND lower(file_type) IN (SELECT value FROM json_each(@fileTypes))");
+            cmd.Parameters.Add(CreateParameter(
+                cmd, "@fileTypes", JsonSerializer.Serialize(DocumentFileTypeFilter.Resolve(query.FileTypeFilter))));
         }
 
         if (query.CollectionId.HasValue)
@@ -258,7 +275,7 @@ public sealed class KeywordSearchService : IKeywordSearchService
                     FileName = reader.GetString(3),
                     FilePath = reader.GetString(4),
                     FileType = reader.GetString(5),
-                    PageNumber = ParseNullableInt(reader.GetString(6)),
+                    PageNumber = await reader.IsDBNullAsync(6) ? null : ParseNullableInt(reader.GetString(6)),
                     ChunkIndex = int.Parse(reader.GetString(7)),
                     Rank = reader.GetDouble(8)
                 });
@@ -293,7 +310,7 @@ public sealed class KeywordSearchService : IKeywordSearchService
         var bestRankMagnitude = rawResults.Max(r => Math.Abs(r.Rank));
 
         // Build query words for excerpt generation
-        var queryWords = ExtractQueryWords(query.QueryText);
+        var queryWords = QueryText.Words(query.QueryText);
 
         // Load collection names for enrichment
         var allDocIds = filteredResults.Select(r => r.DocumentId).Distinct().ToList();
@@ -327,7 +344,7 @@ public sealed class KeywordSearchService : IKeywordSearchService
                 continue;
             }
 
-            string excerpt = BuildExcerpt(raw.Content, queryWords);
+            string excerpt = Excerpt.Around(raw.Content, MaxExcerptLength, queryWords);
             collectionsByDocId.TryGetValue(raw.DocumentId, out var collectionNames);
 
             results.Add(new SearchResult
@@ -356,14 +373,12 @@ public sealed class KeywordSearchService : IKeywordSearchService
 
         _logger.Information(
             "Keyword search completed: {ResultCount} results returned in {ElapsedMs}ms for query \"{Query}\"",
-            finalResults.Count, stopwatch.ElapsedMilliseconds, TruncateForLog(query.QueryText));
+            finalResults.Count, stopwatch.ElapsedMilliseconds, query.QueryText);
 
         return finalResults;
     }
 
-    // ===================================================================
-    //  Private helpers
-    // ===================================================================
+    // -- Private helpers --
 
     /// <summary>
     /// Holds the shared context's database gate for a raw ADO.NET section. Commands created
@@ -476,164 +491,6 @@ public sealed class KeywordSearchService : IKeywordSearchService
         }
 
         return int.TryParse(value, out var result) ? result : null;
-    }
-
-    /// <summary>
-    /// Builds a concise excerpt from the chunk content, attempting to center
-    /// on the portion most relevant to the query keywords.
-    /// </summary>
-    private static string BuildExcerpt(string content, IReadOnlyList<string> queryWords)
-    {
-        if (string.IsNullOrWhiteSpace(content))
-        {
-            return string.Empty;
-        }
-
-        string normalized = NormalizeWhitespace(content);
-
-        if (normalized.Length <= MaxExcerptLength)
-        {
-            return normalized;
-        }
-
-        // Try to find the best position to center the excerpt around a query keyword match.
-        int bestMatchIndex = FindBestMatchPosition(normalized, queryWords);
-
-        if (bestMatchIndex >= 0)
-        {
-            return ExtractCenteredExcerpt(normalized, bestMatchIndex);
-        }
-
-        return normalized[..MaxExcerptLength].TrimEnd() + "...";
-    }
-
-    /// <summary>
-    /// Finds the character position of the best (first) keyword match in the text.
-    /// </summary>
-    private static int FindBestMatchPosition(string text, IReadOnlyList<string> queryWords)
-    {
-        if (queryWords.Count == 0)
-        {
-            return -1;
-        }
-
-        var sortedWords = queryWords.OrderByDescending(w => w.Length).ToList();
-
-        foreach (string word in sortedWords)
-        {
-            int index = text.IndexOf(word, StringComparison.OrdinalIgnoreCase);
-            if (index >= 0)
-            {
-                return index;
-            }
-        }
-
-        return -1;
-    }
-
-    /// <summary>
-    /// Extracts an excerpt centered on the given position with ellipsis indicators.
-    /// </summary>
-    private static string ExtractCenteredExcerpt(string text, int centerPosition)
-    {
-        int halfWindow = MaxExcerptLength / 2;
-        int start = Math.Max(0, centerPosition - halfWindow);
-        int end = Math.Min(text.Length, start + MaxExcerptLength);
-
-        if (end - start < MaxExcerptLength)
-        {
-            start = Math.Max(0, end - MaxExcerptLength);
-        }
-
-        // Snap to word boundaries
-        if (start > 0)
-        {
-            int wordBoundary = text.IndexOf(' ', start);
-            if (wordBoundary >= 0 && wordBoundary < start + 30)
-            {
-                start = wordBoundary + 1;
-            }
-        }
-
-        if (end < text.Length)
-        {
-            int wordBoundary = text.LastIndexOf(' ', end - 1, Math.Min(end, 30));
-            if (wordBoundary > start)
-            {
-                end = wordBoundary;
-            }
-        }
-
-        string excerpt = text[start..end].Trim();
-
-        if (start > 0) excerpt = "..." + excerpt;
-        if (end < text.Length) excerpt += "...";
-
-        return excerpt;
-    }
-
-    /// <summary>
-    /// Extracts meaningful words from the query text for keyword matching.
-    /// </summary>
-    private static IReadOnlyList<string> ExtractQueryWords(string queryText)
-    {
-        if (string.IsNullOrWhiteSpace(queryText))
-        {
-            return Array.Empty<string>();
-        }
-
-        return queryText
-            .Split(new[] { ' ', '\t', '\n', '\r', ',', '.', '!', '?', ';', ':', '"', '\'', '(', ')', '[', ']', '{', '}' },
-                StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-            .Where(w => w.Length >= 3)
-            .Distinct(StringComparer.OrdinalIgnoreCase)
-            .ToList();
-    }
-
-    /// <summary>
-    /// Collapses consecutive whitespace characters into single spaces and trims.
-    /// </summary>
-    private static string NormalizeWhitespace(string text)
-    {
-        if (string.IsNullOrEmpty(text))
-        {
-            return string.Empty;
-        }
-
-        var result = new System.Text.StringBuilder(text.Length);
-        bool previousWasWhitespace = false;
-
-        foreach (char c in text)
-        {
-            if (char.IsWhiteSpace(c))
-            {
-                if (!previousWasWhitespace)
-                {
-                    result.Append(' ');
-                    previousWasWhitespace = true;
-                }
-            }
-            else
-            {
-                result.Append(c);
-                previousWasWhitespace = false;
-            }
-        }
-
-        return result.ToString().Trim();
-    }
-
-    /// <summary>
-    /// Truncates a string for safe inclusion in log messages.
-    /// </summary>
-    private static string TruncateForLog(string text, int maxLength = 80)
-    {
-        if (string.IsNullOrEmpty(text))
-        {
-            return string.Empty;
-        }
-
-        return text.Length <= maxLength ? text : text[..maxLength] + "...";
     }
 
     /// <summary>
