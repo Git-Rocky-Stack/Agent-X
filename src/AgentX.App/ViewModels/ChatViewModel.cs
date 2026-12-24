@@ -981,8 +981,7 @@ public partial class ChatViewModel : ObservableObject, IDisposable
     /// </summary>
     private async Task SendContentAsync(string userContent)
     {
-        Log.Debug("Sending message: {MessagePreview}", userContent.Length > 50
-            ? userContent[..50] + "..." : userContent);
+        Log.Debug("Sending a message of {Length} characters", userContent.Length);
 
         // Add user message to UI
         var userMessage = new ChatMessageItem

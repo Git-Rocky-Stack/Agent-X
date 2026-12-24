@@ -189,7 +189,7 @@ public sealed class KeywordSearchService : IKeywordSearchService
 
         _logger.Information(
             "Keyword search started: Query={QueryText}, TopK={TopK}, CollectionId={CollectionId}, FileType={FileType}",
-            QueryText.ForLog(query.QueryText), query.TopK, query.CollectionId, query.FileTypeFilter);
+            query.QueryText, query.TopK, query.CollectionId, query.FileTypeFilter);
 
         var stopwatch = System.Diagnostics.Stopwatch.StartNew();
 
@@ -373,7 +373,7 @@ public sealed class KeywordSearchService : IKeywordSearchService
 
         _logger.Information(
             "Keyword search completed: {ResultCount} results returned in {ElapsedMs}ms for query \"{Query}\"",
-            finalResults.Count, stopwatch.ElapsedMilliseconds, QueryText.ForLog(query.QueryText));
+            finalResults.Count, stopwatch.ElapsedMilliseconds, query.QueryText);
 
         return finalResults;
     }

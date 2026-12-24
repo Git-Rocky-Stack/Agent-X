@@ -275,8 +275,7 @@ public class OrganizationSuggestionService : IOrganizationSuggestionService
             catch (JsonException ex)
             {
                 _log.Debug(
-                    ex, "Failed to parse JSON from line: {Line}",
-                    line.Length > 200 ? line[..200] + "..." : line);
+                    ex, "Failed to parse JSON from a line of {Length} characters", line.Length);
             }
         }
 
@@ -285,9 +284,8 @@ public class OrganizationSuggestionService : IOrganizationSuggestionService
         {
             _log.Warning(
                 "Failed to parse any organization suggestions from AI response. " +
-                "Response length: {ResponseLength} chars. First 500 chars: {ResponsePreview}",
-                response.Length,
-                response.Length > 500 ? response[..500] + "..." : response);
+                "Response length: {ResponseLength} chars.",
+                response.Length);
         }
 
         return suggestions;

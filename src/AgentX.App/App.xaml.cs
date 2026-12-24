@@ -957,6 +957,7 @@ public partial class App : Application
                 retainedFileCountLimit: 7,
                 outputTemplate: "{Timestamp:yyyy-MM-dd HH:mm:ss.fff} [{Level:u3}] {Message:lj}{NewLine}{Exception}")
             .Enrich.WithProperty("Application", "AgentX")
+            .Enrich.With<UserTextLogEnricher>()
             .CreateLogger();
 
         Log.Information("Agent-X logging initialized at {LogPath}", currentLogPath);

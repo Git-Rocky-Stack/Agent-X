@@ -84,7 +84,7 @@ public sealed class HybridSearchOrchestrator : IHybridSearchOrchestrator
             if (cached is not null)
             {
                 stopwatch.Stop();
-                _logger.Debug("Cache hit for {Mode} search query: {Query}", query.Mode, QueryText.ForLog(query.QueryText));
+                _logger.Debug("Cache hit for {Mode} search query: {Query}", query.Mode, query.QueryText);
                 _metrics?.RecordSearch(MapSearchType(query.Mode), cached.Count, cacheHits: 1, cacheMisses: 0, stopwatch);
                 return cached;
             }
@@ -104,7 +104,7 @@ public sealed class HybridSearchOrchestrator : IHybridSearchOrchestrator
         {
             _searchCacheService.Cache(query, results);
             _logger.Debug("Cached {Count} results for {Mode} search query: {Query}",
-                results.Count, query.Mode, QueryText.ForLog(query.QueryText));
+                results.Count, query.Mode, query.QueryText);
         }
 
         stopwatch.Stop();
@@ -126,13 +126,13 @@ public sealed class HybridSearchOrchestrator : IHybridSearchOrchestrator
 
     private async Task<IReadOnlyList<SearchResult>> ExecuteSemanticSearchAsync(SearchQuery query, CancellationToken ct)
     {
-        _logger.Debug("Delegating to semantic search for query: {Query}", QueryText.ForLog(query.QueryText));
+        _logger.Debug("Delegating to semantic search for query: {Query}", query.QueryText);
         return await _semanticSearch.SearchAsync(query, ct);
     }
 
     private async Task<IReadOnlyList<SearchResult>> ExecuteKeywordSearchAsync(SearchQuery query, CancellationToken ct)
     {
-        _logger.Debug("Delegating to keyword search for query: {Query}", QueryText.ForLog(query.QueryText));
+        _logger.Debug("Delegating to keyword search for query: {Query}", query.QueryText);
         return await _keywordSearch.SearchAsync(query, ct);
     }
 
@@ -142,7 +142,7 @@ public sealed class HybridSearchOrchestrator : IHybridSearchOrchestrator
     /// </summary>
     private async Task<(IReadOnlyList<SearchResult> Results, bool IsComplete)> ExecuteHybridSearchAsync(SearchQuery query, CancellationToken ct)
     {
-        _logger.Information("Executing hybrid search (semantic + keyword) for query: {Query}", QueryText.ForLog(query.QueryText));
+        _logger.Information("Executing hybrid search (semantic + keyword) for query: {Query}", query.QueryText);
 
         var stopwatch = System.Diagnostics.Stopwatch.StartNew();
 
