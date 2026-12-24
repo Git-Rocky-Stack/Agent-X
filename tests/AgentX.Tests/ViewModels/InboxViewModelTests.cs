@@ -51,7 +51,7 @@ public sealed class InboxViewModelTests
         _inboxService.Setup(service => service.GetStatusCountsAsync())
             .ReturnsAsync(new Dictionary<string, int> { ["pending"] = 4, ["accepted"] = 2, ["rejected"] = 1 });
         ConfirmationRequest? asked = null;
-        var viewModel = new InboxViewModel(_inboxService.Object, _collectionService.Object, ReswLocalization.For())
+        var viewModel = new InboxViewModel(_inboxService.Object, _collectionService.Object, ReswLocalization.For(), _operationsDrillInService.Object)
         {
             ConfirmDestructiveActionAsync = request =>
             {

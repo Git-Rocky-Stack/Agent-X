@@ -84,7 +84,7 @@ public class ConversationCoordinatorTests
 
         // Assert
         result.Should().HaveCount(2);
-        result[0].Id.Should().Be(1);
+        result![0].Id.Should().Be(1);
         result[0].IsPinned.Should().BeTrue();
         result[0].FolderName.Should().Be("Work");
         result[1].Id.Should().Be(2);
@@ -213,7 +213,7 @@ public class ConversationCoordinatorTests
 
         // Assert
         result.Should().HaveCount(2);
-        result[0].Role.Should().Be("user");
+        result![0].Role.Should().Be("user");
         result[0].MessageId.Should().Be(100);
         result[1].Role.Should().Be("assistant");
         result[1].MessageId.Should().Be(101);
@@ -236,7 +236,7 @@ public class ConversationCoordinatorTests
 
         var result = await _coordinator.LoadMessagesAsync(1);
 
-        result[0].WebCitations.Should().BeEmpty();
+        result![0].WebCitations.Should().BeEmpty();
         result[1].WebCitations.Should().ContainSingle().Which.Url.Should().Be("https://example.org/notes");
         result[2].WebCitations.Should().BeEmpty();
     }
@@ -277,6 +277,6 @@ public class ConversationCoordinatorTests
 
         // Assert
         result.Should().HaveCount(1);
-        result[0].FeedbackRating.Should().Be("positive");
+        result![0].FeedbackRating.Should().Be("positive");
     }
 }
