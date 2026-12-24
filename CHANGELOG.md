@@ -164,6 +164,8 @@ describe what the app does today, in plain ASCII punctuation.
   passage it read. Agent-X now compares each cited sentence with the passages and moves the citation to
   the one that contains its words and figures.
   Its instructions also named the wrong place for the passages; they are corrected.
+- The excerpt of a source was the top of the page, whatever the answer said. It now begins with the
+  sentence that supports the answer.
 - A document could stay on Processing until the next start when the indexer began while the app was
   reading a list from the database.
 

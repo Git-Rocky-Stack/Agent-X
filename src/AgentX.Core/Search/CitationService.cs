@@ -1,5 +1,4 @@
 using System.Text.RegularExpressions;
-using AgentX.Core.Helpers;
 using AgentX.Core.Search.Models;
 using Serilog;
 
@@ -84,7 +83,7 @@ public sealed partial class CitationService : ICitationService
             }
 
             var chunk = contextChunks[chunkIndex];
-            var excerpt = Excerpt.Cut(Excerpt.OnOneLine(chunk.SourceText ?? chunk.ChunkText), ExcerptMaxLength);
+            var excerpt = CitationCheck.Evidence(responseText, number, chunk.SourceText ?? chunk.ChunkText, ExcerptMaxLength);
 
             citations.Add(new Citation
             {

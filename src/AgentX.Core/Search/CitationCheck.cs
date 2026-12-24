@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
+using AgentX.Core.Helpers;
 
 namespace AgentX.Core.Search;
 
@@ -29,6 +30,29 @@ internal static partial class CitationCheck
 
         var passageTerms = passages.Select(p => Terms(p.ChunkText)).ToList();
         return Sentence().Replace(answer, sentence => CorrectSentence(sentence.Value, passageTerms));
+    }
+
+    /// <summary>
+    /// The part of a passage that a source shows: from the sentence that shares the most words and
+    /// figures with the statements citing it, or from the beginning when none shares any.
+    /// </summary>
+    public static string Evidence(string answer, int number, string passage, int maxLength)
+    {
+        var line = Excerpt.OnOneLine(passage);
+        if (line.Length <= maxLength)
+        {
+            return line;
+        }
+
+        var claim = Sentence().Matches(answer)
+            .Where(sentence => Citation().Matches(sentence.Value).Any(c => Number(c.Groups[1].Value) == number))
+            .SelectMany(sentence => Terms(Citation().Replace(sentence.Value, " ")))
+            .ToHashSet(StringComparer.Ordinal);
+        var best = Sentence().Matches(line)
+            .MaxBy(sentence => Terms(sentence.Value).Where(claim.Contains).Sum(Weight));
+        var start = best is null ? 0 : best.Index + best.Value.TakeWhile(char.IsWhiteSpace).Count();
+
+        return (start > 0 ? "..." : string.Empty) + Excerpt.Cut(line[start..], maxLength);
     }
 
     private static string CorrectSentence(string sentence, List<HashSet<string>> passages)
@@ -75,15 +99,16 @@ internal static partial class CitationCheck
 
         var scores = passages.Select(passage => Support(claim, passage)).ToList();
         var best = scores.Max();
-        var citedScore = int.TryParse(cited, NumberStyles.None, CultureInfo.InvariantCulture, out var number)
-            && number >= 1 && number <= passages.Count
-                ? scores[number - 1]
-                : double.NegativeInfinity;
+        var number = Number(cited);
+        var citedScore = number >= 1 && number <= passages.Count ? scores[number - 1] : double.NegativeInfinity;
 
         return best >= Supported && best - citedScore >= Margin
             ? (scores.IndexOf(best) + 1).ToString(CultureInfo.InvariantCulture)
             : cited;
     }
+
+    private static int Number(string digits) =>
+        int.TryParse(digits, NumberStyles.None, CultureInfo.InvariantCulture, out var number) ? number : 0;
 
     /// <summary>Share of the claim's terms in the passage. A figure or a date counts twice.</summary>
     private static double Support(HashSet<string> claim, HashSet<string> passage) =>

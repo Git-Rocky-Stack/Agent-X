@@ -383,7 +383,7 @@ Before passages go to a model, Agent-X masks the e-mail addresses, phone numbers
 
 ### Reading citations
 
-**Sources** holds a card for each cited passage, with its number, document name, page number when the format has pages, and an excerpt; the lines under the answer repeat the cited numbers with the document names. **Show in Folder** shows the file in File Explorer; it does not jump to the passage. Numbers with no matching passage are left out, and the [n] markers in the answer text are plain text. If a citation looks weak, rephrase the question, choose a collection, or re-index the document. Answers are not saved with your conversations and cannot be exported.
+**Sources** holds a card for each cited passage, with its number, document name, page number when the format has pages, and an excerpt that begins with the sentence behind the answer; the lines under the answer repeat the cited numbers with the document names. **Show in Folder** shows the file in File Explorer; it does not jump to the passage. Numbers with no matching passage are left out, and the [n] markers in the answer text are plain text. If a citation looks weak, rephrase the question, choose a collection, or re-index the document. Answers are not saved with your conversations and cannot be exported.
 
 ---
 
