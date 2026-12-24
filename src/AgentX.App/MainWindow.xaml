@@ -275,8 +275,8 @@
                 <Grid Margin="32,0,36,0" ColumnSpacing="8">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" />
-                        <!-- The model's name takes 240 where there is room and gives way where there is not -->
-                        <ColumnDefinition Width="1000*" MaxWidth="240" />
+                        <!-- 320 holds "Built-in model not available" in every language; a narrow window takes some of it -->
+                        <ColumnDefinition Width="1000*" MaxWidth="320" />
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
