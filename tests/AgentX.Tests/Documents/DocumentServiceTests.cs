@@ -1659,6 +1659,30 @@ public sealed class DocumentServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task ImportFileAsync_SameContentImportedWhileItsTextIsRead_IsADuplicate()
+    {
+        // The folder watcher and the user import at the same time, and reading the text of a
+        // large file takes a while.
+        DocHarness h = null!;
+        var processor = new StubProcessor([".txt"], path =>
+        {
+            if (Path.GetFileName(path) == "slow.txt")
+            {
+                h.Service.ImportFileAsync(h.WriteFile("quick.txt")).GetAwaiter().GetResult();
+            }
+
+            return new ProcessedDocument { FilePath = path, ExtractedText = "text" };
+        });
+        h = NewHarness(processor);
+
+        var act = () => h.Service.ImportFileAsync(h.WriteFile("slow.txt"));
+
+        (await act.Should().ThrowAsync<DuplicateDocumentException>()).Which.ExistingFileName.Should().Be("quick.txt");
+        using var fresh = h.Fresh();
+        (await fresh.Documents.SingleAsync()).FileName.Should().Be("quick.txt");
+    }
+
+    [Fact]
     public async Task FileSavedWhileItsTextIsRead_IsRecordedWithTheSizeThatWasRead()
     {
         // With the size of the newer version on the document, the folder watcher would take the

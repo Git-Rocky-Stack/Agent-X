@@ -84,7 +84,8 @@ public sealed class KeywordSearchService : IKeywordSearchService
         var document = await _db.Documents
             .AsNoTracking()
             .Include(d => d.Chunks)
-            .FirstOrDefaultAsync(d => d.Id == documentId, ct);
+            .FirstOrDefaultAsync(d => d.Id == documentId, ct)
+            .ConfigureAwait(false);
 
         if (document is null)
         {

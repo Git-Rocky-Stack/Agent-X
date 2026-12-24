@@ -112,20 +112,9 @@ public sealed class DocumentService : IDocumentService
         var file = await FileFingerprint.ReadAsync(filePath, ct);
 
         // 3. Check for duplicate by content hash
-        var existingDoc = await GetDocumentByHashAsync(file.ContentHash);
-        if (existingDoc is not null)
+        if (!allowDuplicate)
         {
-            if (!allowDuplicate)
-            {
-                _logger.Information(
-                    "Duplicate detected: {FilePath} matches existing document {DocumentId} ({FileName})",
-                    filePath, existingDoc.Id, existingDoc.FileName);
-                throw new DuplicateDocumentException(existingDoc.Id, existingDoc.FileName);
-            }
-
-            _logger.Information(
-                "Importing {FilePath} although it matches existing document {DocumentId} ({FileName}); duplicates were allowed",
-                filePath, existingDoc.Id, existingDoc.FileName);
+            await ThrowIfDuplicateAsync(file.ContentHash, filePath);
         }
 
         // 4. Find the appropriate processor
@@ -162,8 +151,17 @@ public sealed class DocumentService : IDocumentService
             MetadataJson = SerializeMetadata(processed?.Metadata)
         };
 
-        _db.Documents.Add(entity);
-        await _db.SaveChangesAsync(ct);
+        using (_db.EnterDatabaseGate())
+        {
+            // Another import of the same content can have finished while the text was read
+            if (!allowDuplicate)
+            {
+                await ThrowIfDuplicateAsync(file.ContentHash, filePath).ConfigureAwait(false);
+            }
+
+            _db.Documents.Add(entity);
+            await _db.SaveChangesAsync(ct).ConfigureAwait(false);
+        }
 
         if (extractionError is null)
         {
@@ -288,41 +286,39 @@ public sealed class DocumentService : IDocumentService
         ArgumentNullException.ThrowIfNull(document);
         ArgumentException.ThrowIfNullOrWhiteSpace(document.ContentHash);
 
-        // The same duplicate rule as file imports: identical content is one document.
-        var existing = await GetDocumentByHashAsync(document.ContentHash);
-        if (existing is not null)
-        {
-            _logger.Information(
-                "Duplicate detected: {FileName} matches existing document {DocumentId} ({ExistingFileName})",
-                document.FileName, existing.Id, existing.FileName);
-            throw new DuplicateDocumentException(existing.Id, existing.FileName);
-        }
-
         CollectionEntity? collection = null;
-        if (collectionId.HasValue)
-        {
-            collection = await _db.Collections.FirstOrDefaultAsync(c => c.Id == collectionId.Value, ct)
-                ?? throw new InvalidOperationException($"Collection {collectionId.Value} was not found.");
-        }
 
-        _db.Documents.Add(document);
-
-        if (collection is not null)
+        // One gate from the check to the save, so that no other import adds the same content
+        using (_db.EnterDatabaseGate())
         {
-            _db.DocumentCollections.Add(new DocumentCollectionEntity
+            // The same duplicate rule as file imports: identical content is one document.
+            await ThrowIfDuplicateAsync(document.ContentHash, document.FileName).ConfigureAwait(false);
+
+            if (collectionId.HasValue)
             {
-                Document = document,
-                CollectionId = collection.Id,
-                AddedAt = DateTime.UtcNow
-            });
+                collection = await _db.Collections.FirstOrDefaultAsync(c => c.Id == collectionId.Value, ct).ConfigureAwait(false)
+                    ?? throw new InvalidOperationException($"Collection {collectionId.Value} was not found.");
+            }
 
-            collection.DocumentCount += 1;
-            collection.UpdatedAt = DateTime.UtcNow;
+            _db.Documents.Add(document);
+
+            if (collection is not null)
+            {
+                _db.DocumentCollections.Add(new DocumentCollectionEntity
+                {
+                    Document = document,
+                    CollectionId = collection.Id,
+                    AddedAt = DateTime.UtcNow
+                });
+
+                collection.DocumentCount += 1;
+                collection.UpdatedAt = DateTime.UtcNow;
+            }
+
+            // One save for the document, its link and the count. A failed save is discarded by
+            // the context, so nothing of this import stays pending for a later save.
+            await _db.SaveChangesAsync(ct).ConfigureAwait(false);
         }
-
-        // One save for the document, its link and the count. A failed save is discarded by
-        // the context, so nothing of this import stays pending for a later save.
-        await _db.SaveChangesAsync(ct);
 
         _logger.Information(
             "Imported document {FileName} (ID {DocumentId}, {FileType}), collection {CollectionId}",
@@ -334,6 +330,18 @@ public sealed class DocumentService : IDocumentService
         }
 
         return document;
+    }
+
+    private async Task ThrowIfDuplicateAsync(string contentHash, string source)
+    {
+        var existing = await GetDocumentByHashAsync(contentHash).ConfigureAwait(false);
+        if (existing is not null)
+        {
+            _logger.Information(
+                "Duplicate detected: {Source} matches existing document {DocumentId} ({FileName})",
+                source, existing.Id, existing.FileName);
+            throw new DuplicateDocumentException(existing.Id, existing.FileName);
+        }
     }
 
     /// <summary>
@@ -595,24 +603,24 @@ public sealed class DocumentService : IDocumentService
         List<long> chunkIds;
         using (_db.EnterDatabaseGate())
         {
-            chunkIds = await GetChunkIdsAsync(documentId);
+            chunkIds = await GetChunkIdsAsync(documentId).ConfigureAwait(false);
 
             // Keyword hits carry their indexed text straight into search results and RAG
             // prompts, so FTS rows left behind would keep serving the deleted document's text.
-            await RemoveFromKeywordIndexAsync(documentId, "delete");
+            await RemoveFromKeywordIndexAsync(documentId, "delete").ConfigureAwait(false);
 
             // Keep the denormalized document count of every collection it belonged to in step.
             var collectionIds = await _db.DocumentCollections
                 .AsNoTracking()
                 .Where(dc => dc.DocumentId == documentId)
                 .Select(dc => dc.CollectionId)
-                .ToListAsync();
+                .ToListAsync().ConfigureAwait(false);
 
             if (collectionIds.Count > 0)
             {
                 var collections = await _db.Collections
                     .Where(c => collectionIds.Contains(c.Id))
-                    .ToListAsync();
+                    .ToListAsync().ConfigureAwait(false);
 
                 foreach (var collection in collections)
                 {
@@ -623,15 +631,15 @@ public sealed class DocumentService : IDocumentService
 
             // Tracked dependents are removed by EF, the rest by the database cascade.
             _db.Documents.Remove(document);
-            await _db.SaveChangesAsync();
+            await _db.SaveChangesAsync().ConfigureAwait(false);
 
             // The cascade only runs when the connection enforces foreign keys, so sweep up any
             // rows that survived. Tracked instances were already removed by SaveChanges above,
             // so these set-based deletes cannot conflict with the change tracker.
-            await _db.DocumentChunks.Where(c => c.DocumentId == documentId).ExecuteDeleteAsync();
-            await _db.DocumentCollections.Where(dc => dc.DocumentId == documentId).ExecuteDeleteAsync();
-            await _db.DocumentTags.Where(dt => dt.DocumentId == documentId).ExecuteDeleteAsync();
-            await _db.Annotations.Where(a => a.DocumentId == documentId).ExecuteDeleteAsync();
+            await _db.DocumentChunks.Where(c => c.DocumentId == documentId).ExecuteDeleteAsync().ConfigureAwait(false);
+            await _db.DocumentCollections.Where(dc => dc.DocumentId == documentId).ExecuteDeleteAsync().ConfigureAwait(false);
+            await _db.DocumentTags.Where(dt => dt.DocumentId == documentId).ExecuteDeleteAsync().ConfigureAwait(false);
+            await _db.Annotations.Where(a => a.DocumentId == documentId).ExecuteDeleteAsync().ConfigureAwait(false);
         }
 
         await RemoveVectorsAsync(documentId, chunkIds, "delete");
@@ -687,7 +695,7 @@ public sealed class DocumentService : IDocumentService
 
         try
         {
-            await _keywordSearchService.RemoveDocumentFromFtsAsync(documentId, ct);
+            await _keywordSearchService.RemoveDocumentFromFtsAsync(documentId, ct).ConfigureAwait(false);
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {
@@ -765,11 +773,11 @@ public sealed class DocumentService : IDocumentService
         List<long> chunkIds;
         using (_db.EnterDatabaseGate())
         {
-            await using var transaction = await _db.Database.BeginTransactionAsync(ct);
+            await using var transaction = await _db.Database.BeginTransactionAsync(ct).ConfigureAwait(false);
 
-            chunkIds = await GetChunkIdsAsync(documentId, ct);
-            await RemoveFromKeywordIndexAsync(documentId, "re-index", ct);
-            await _db.DocumentChunks.Where(c => c.DocumentId == documentId).ExecuteDeleteAsync(ct);
+            chunkIds = await GetChunkIdsAsync(documentId, ct).ConfigureAwait(false);
+            await RemoveFromKeywordIndexAsync(documentId, "re-index", ct).ConfigureAwait(false);
+            await _db.DocumentChunks.Where(c => c.DocumentId == documentId).ExecuteDeleteAsync(ct).ConfigureAwait(false);
 
             // A summary describes the text it was written from
             if (document.ContentHash != file.ContentHash)
@@ -802,8 +810,8 @@ public sealed class DocumentService : IDocumentService
             document.IndexingError = null;
             document.LastIndexedAt = null;
 
-            await _db.SaveChangesAsync(ct);
-            await transaction.CommitAsync(ct);
+            await _db.SaveChangesAsync(ct).ConfigureAwait(false);
+            await transaction.CommitAsync(ct).ConfigureAwait(false);
         }
 
         // Not cancellable: the rows that name these vectors are gone.
