@@ -940,7 +940,7 @@ Processors of active plugins are asked only for files that no built-in processor
 | Processor | Extensions | Notes |
 |-----------|-----------|-------|
 | `PdfProcessor` | `.pdf` | Pages are separated with a form feed, so chunks carry page numbers. A PDF without a text layer, or whose text cannot be decoded, is reported as a failure. |
-| `DocxProcessor` | `.docx` | Word documents. Legacy `.doc` files are not read. |
+| `DocxProcessor` | `.docx` | Word documents: the text Word shows, without deleted text of tracked changes and without field codes. Legacy `.doc` files are not read. |
 | `TextProcessor` | `.txt`, `.csv`, `.log`, `.json`, `.xml`, `.yaml`, `.yml`, `.toml`, `.ini`, `.cfg` | Plain and structured text. |
 | `MarkdownProcessor` | `.md`, `.mdx`, `.markdown` | Converted to plain text with Markdig. YAML front matter is stripped, and the first level-1 heading becomes the title. |
 | `CodeFileProcessor` | `.cs`, `.js`, `.ts`, `.py`, `.java`, `.cpp`, `.c`, `.h`, `.go`, `.rs`, `.swift`, `.kt`, `.rb`, `.php`, `.html`, `.htm`, `.css`, `.scss`, `.sql`, `.sh`, `.yaml`, `.yml`, `.toml`, `.ini`, `.cfg`, `.xaml` | `SupportedFileTypes.Code` (26 extensions). The configuration formats it lists are read by `TextProcessor`, which is registered first. |
@@ -982,7 +982,7 @@ IReadOnlyList<DocumentChunk> ChunkText(
 |-----------|------|---------|-------------|
 | `text` | `string` | -- | Text to split. Empty or whitespace text returns an empty list. |
 | `chunkSize` | `int` | `512` | Maximum tokens per chunk, counted with `ITokenCounter`. |
-| `chunkOverlap` | `int` | `50` | Tokens carried from the end of one chunk to the start of the next. Whole trailing segments are carried while they fit, and the segment that does not fit contributes only its last words, so the overlap never exceeds this size. |
+| `chunkOverlap` | `int` | `50` | Tokens carried from the end of one chunk to the start of the next: its last whole words, never more than this and never more than the next chunk has room for. |
 | `sectionTitle` | `string?` | `null` | Section title stored on every chunk. |
 | `pageNumber` | `int?` | `null` | Page number stored on every chunk. |
 
