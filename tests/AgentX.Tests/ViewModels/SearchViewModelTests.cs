@@ -17,7 +17,6 @@ public sealed class SearchViewModelTests
 {
     private readonly Mock<ISemanticSearchService> _searchService = new();
     private readonly Mock<IHybridSearchOrchestrator> _hybridSearch = new();
-    private readonly Mock<IDocumentService> _documentService = new();
     private readonly Mock<ICollectionService> _collectionService = new();
     private readonly Mock<ILogger> _logger = new();
     private readonly Mock<IWorkflowLaunchService> _workflowLaunchService = new();
@@ -56,7 +55,6 @@ public sealed class SearchViewModelTests
         var viewModel = new SearchViewModel(
             _searchService.Object,
             _hybridSearch.Object,
-            _documentService.Object,
             _collectionService.Object,
             _logger.Object,
             ReswLocalization.For(),
@@ -474,7 +472,7 @@ public sealed class SearchViewModelTests
     }
 
     [Fact]
-    public async Task Searching_and_looking_up_the_collections_leaves_the_ui_thread_free()
+    public async Task Searching_leaves_the_ui_thread_free()
     {
         using var ui = new SingleThreadSynchronizationContext();
         var readOn = new List<int>();
@@ -483,14 +481,12 @@ public sealed class SearchViewModelTests
             .Setup(service => service.SearchAsync(It.IsAny<SearchQuery>(), It.IsAny<CancellationToken>()))
             .Callback(Note)
             .ReturnsAsync([Result(1, "plan.md", 0.9f)]);
-        _documentService.Setup(service => service.GetDocumentAsync(1)).Callback(Note)
-            .ReturnsAsync((DocumentEntity?)null);
         var viewModel = CreateViewModel();
         viewModel.QueryText = "plan";
 
         await ui.RunAsync(() => viewModel.SearchCommand.ExecuteAsync(null));
 
-        readOn.Should().HaveCount(2).And.NotContain(ui.ThreadId);
+        readOn.Should().ContainSingle().Which.Should().NotBe(ui.ThreadId);
         viewModel.Results.Should().ContainSingle();
     }
 
@@ -509,6 +505,21 @@ public sealed class SearchViewModelTests
         viewModel.StatusMessage.Should().Be("The search history was not cleared. Try again; the log has the reason.");
     }
 
+    [Fact]
+    public async Task A_result_names_the_collections_its_document_is_in()
+    {
+        // The page looked the document up again, without its collections, and showed none.
+        _hybridSearch
+            .Setup(service => service.SearchAsync(It.IsAny<SearchQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync([new SearchResult { DocumentId = 1, FileName = "plan.md", CollectionNames = ["Research", "2026"] }]);
+        var viewModel = CreateViewModel();
+        viewModel.QueryText = "plan";
+
+        await viewModel.SearchCommand.ExecuteAsync(null);
+
+        viewModel.Results.Should().ContainSingle().Which.CollectionNames.Should().Equal("Research", "2026");
+    }
+
     private static SearchResult Result(long documentId, string fileName, float score, string fileType = "md") =>
         new()
         {
@@ -525,7 +536,6 @@ public sealed class SearchViewModelTests
         new(
             _searchService.Object,
             _hybridSearch.Object,
-            _documentService.Object,
             _collectionService.Object,
             _logger.Object,
             ReswLocalization.For(),

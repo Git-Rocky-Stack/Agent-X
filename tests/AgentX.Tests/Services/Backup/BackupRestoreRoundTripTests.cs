@@ -61,7 +61,6 @@ public sealed class BackupRestoreRoundTripTests : IDisposable
 
         result.Success.Should().BeTrue(result.ErrorMessage);
         result.RestoredConversationCount.Should().Be(1);
-        result.RequiresRestart.Should().BeTrue();
         (await h.Db.Conversations.Select(c => c.Title).ToListAsync()).Should().Equal("in the backup");
 
         // The live connection was reopened on the restored file and accepts writes.

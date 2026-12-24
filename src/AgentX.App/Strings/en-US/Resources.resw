@@ -3112,4 +3112,9 @@
   <data name="FileType_WebPage" xml:space="preserve"><value>Web page</value></data>
   <data name="Filters_AdvancedCount" xml:space="preserve"><value>Advanced ({0})</value></data>
   <data name="Filters_AdvancedBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Show or hide more filters</value></data>
+  <data name="OAuth_SignedInTitle" xml:space="preserve"><value>Signed in</value></data>
+  <data name="OAuth_SignedInBody" xml:space="preserve"><value>You can close this tab and go back to Agent-X.</value></data>
+  <data name="OAuth_NotSignedInTitle" xml:space="preserve"><value>Not signed in</value></data>
+  <data name="OAuth_RefusedBody" xml:space="preserve"><value>The provider answered: {0}. Go back to Agent-X to try again.</value></data>
+  <data name="OAuth_OldTabBody" xml:space="preserve"><value>This page belongs to an earlier sign-in. Go on in the newest tab, or start again in Agent-X.</value></data>
 </root>

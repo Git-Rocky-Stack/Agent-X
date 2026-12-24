@@ -10,7 +10,6 @@ public static class PathHelper
     private const string DatabaseFileName = "agentx.db";
     private const string LogsFolderName = "Logs";
     private const string SettingsFileName = "settings.json";
-    private const string ThumbnailsFolderName = "Thumbnails";
     private const string TempFolderName = "Temp";
 
     private static readonly string AppDataRoot = Path.Combine(
@@ -56,15 +55,6 @@ public static class PathHelper
     }
 
     /// <summary>
-    /// Gets the path to the thumbnails cache directory (%LOCALAPPDATA%/AgentX/Thumbnails/).
-    /// Creates the directory if it does not exist.
-    /// </summary>
-    public static string GetThumbnailsPath()
-    {
-        return EnsureDirectoryExists(Path.Combine(AppDataRoot, ThumbnailsFolderName));
-    }
-
-    /// <summary>
     /// Gets the path to the temporary files directory (%LOCALAPPDATA%/AgentX/Temp/).
     /// Creates the directory if it does not exist.
     /// </summary>
@@ -105,44 +95,6 @@ public static class PathHelper
             result = result[..maxFileNameLength];
 
         return result;
-    }
-
-    /// <summary>
-    /// Computes a safe relative path from <paramref name="basePath"/> to <paramref name="fullPath"/>.
-    /// Returns the original <paramref name="fullPath"/> if it is not rooted under <paramref name="basePath"/>.
-    /// </summary>
-    /// <param name="fullPath">The absolute path to make relative.</param>
-    /// <param name="basePath">The base directory path to compute relative to.</param>
-    /// <returns>A relative path string, or the original full path if it cannot be made relative.</returns>
-    public static string GetRelativePath(string fullPath, string basePath)
-    {
-        if (string.IsNullOrWhiteSpace(fullPath))
-            return string.Empty;
-
-        if (string.IsNullOrWhiteSpace(basePath))
-            return fullPath;
-
-        try
-        {
-            // Normalize both paths to ensure consistent comparison
-            var normalizedFull = Path.GetFullPath(fullPath);
-            var normalizedBase = Path.GetFullPath(basePath);
-
-            // Ensure base path ends with directory separator for correct relative path computation
-            if (!normalizedBase.EndsWith(Path.DirectorySeparatorChar))
-                normalizedBase += Path.DirectorySeparatorChar;
-
-            // Check that fullPath is actually under basePath
-            if (!normalizedFull.StartsWith(normalizedBase, StringComparison.OrdinalIgnoreCase))
-                return fullPath;
-
-            return Path.GetRelativePath(normalizedBase, normalizedFull);
-        }
-        catch (Exception)
-        {
-            // If path computation fails for any reason, return the original path
-            return fullPath;
-        }
     }
 
     // -- Path containment (security boundary) -------------------------------

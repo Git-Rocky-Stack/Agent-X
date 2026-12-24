@@ -104,27 +104,6 @@ public interface IInboxService
     /// <param name="itemId">Primary key of the inbox item to defer.</param>
     Task DeferItemAsync(long itemId);
 
-    // -- Batch triage ---------------------------------------------------------
-
-    /// <summary>
-    /// Accepts a set of items by their primary keys, each exactly as
-    /// <see cref="AcceptItemAsync"/> does. Unknown IDs are skipped; items that fail keep
-    /// their previous status and are reported in the result.
-    /// </summary>
-    /// <param name="itemIds">IDs of the items to accept.</param>
-    /// <param name="collectionId">
-    /// Optional collection override applied to every item in the batch.
-    /// When null each item retains its own <c>SuggestedCollectionId</c>.
-    /// </param>
-    Task<InboxBatchAcceptResult> AcceptSelectedAsync(IEnumerable<long> itemIds, long? collectionId = null);
-
-    /// <summary>
-    /// Rejects a set of items by their primary keys. Items not found or already
-    /// processed are silently skipped.
-    /// </summary>
-    /// <param name="itemIds">IDs of the items to reject.</param>
-    Task RejectSelectedAsync(IEnumerable<long> itemIds);
-
     // -- AI preview generation ------------------------------------------------
 
     /// <summary>

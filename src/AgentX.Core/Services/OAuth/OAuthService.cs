@@ -2,7 +2,6 @@ using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Net;
 using System.Net.Http.Json;
-using System.Security;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -85,19 +84,6 @@ public sealed class OAuthService : IOAuthService, IDisposable
     /// </summary>
     private readonly object _providerSettingsGate = new();
 
-    /// <summary>
-    /// Pending CSRF state values for in-progress authorization flows, keyed by provider ID.
-    /// Used to validate that callback requests originate from the same authorization request.
-    /// One-time use: removed immediately after validation.
-    /// </summary>
-    private readonly ConcurrentDictionary<string, string> _pendingStates = new(StringComparer.Ordinal);
-
-    /// <summary>
-    /// Pending PKCE code verifiers for in-progress authorization flows, keyed by provider ID.
-    /// Sent to the token endpoint during code exchange to prove the client owns the authorization code.
-    /// One-time use: removed after the token exchange is complete.
-    /// </summary>
-    private readonly ConcurrentDictionary<string, string> _pendingCodeVerifiers = new(StringComparer.Ordinal);
     private bool _isDisposed;
 
     /// <summary>
@@ -275,12 +261,10 @@ public sealed class OAuthService : IOAuthService, IDisposable
 
         // Generate CSRF state parameter (RFC 6749 Section 10.12)
         var state = GenerateState();
-        _pendingStates[provider] = state;
 
         // Generate PKCE code verifier and challenge (RFC 8252)
         var codeVerifier = GenerateCodeVerifier();
         var codeChallenge = ComputeCodeChallenge(codeVerifier);
-        _pendingCodeVerifiers[provider] = codeVerifier;
 
         // Build the authorization URL with state and PKCE
         var authUrl = BuildAuthorizationUrl(config, effectiveScopes, effectiveRedirectUri, state, codeChallenge);
@@ -289,98 +273,11 @@ public sealed class OAuthService : IOAuthService, IDisposable
         using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         timeoutCts.CancelAfter(_authTimeout);
 
-        // Start the local HTTP listener to receive the callback
         var callbackUri = new Uri(effectiveRedirectUri);
-        var listenerPrefix = $"{callbackUri.Scheme}://{callbackUri.Host}:{callbackUri.Port}/";
-
-        HttpListener? listener = null;
+        using var listener = new OAuthCallbackListener(callbackUri, _log);
         try
         {
-            listener = new HttpListener();
-            listener.Prefixes.Add(listenerPrefix);
             listener.Start();
-            _log.Debug("Listening for OAuth callback at {Prefix}", listenerPrefix);
-
-            // Open the system browser for user consent
-            Process.Start(new ProcessStartInfo(authUrl) { UseShellExecute = true });
-
-            // Wait for the callback with a timeout
-            HttpListenerContext context;
-            try
-            {
-                context = await listener.GetContextAsync().WaitAsync(timeoutCts.Token);
-            }
-            catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
-            {
-                var waited = (int)_authTimeout.TotalSeconds;
-                _log.Warning("OAuth authorization timed out for {Provider} after {Seconds} seconds", provider, waited);
-                throw new OperationCanceledException(
-                    $"OAuth authorization timed out for provider '{provider}'. " +
-                    $"The operation was cancelled after {waited} seconds of waiting for the browser callback.");
-            }
-
-            // Extract state, code, and error from the callback
-            var receivedState = context.Request.QueryString["state"];
-            var code = context.Request.QueryString["code"];
-            var error = context.Request.QueryString["error"];
-
-            // Validate CSRF state parameter (one-time use)
-            if (string.IsNullOrEmpty(receivedState) || !string.Equals(receivedState, state, StringComparison.Ordinal))
-            {
-                _log.Warning("OAuth state validation failed for {Provider}: received state does not match expected value", provider);
-
-                var errorHtml = "<html><body><h2>Authorization failed</h2><p>Security validation failed. Please try again.</p></body></html>";
-                var errorBytes = Encoding.UTF8.GetBytes(errorHtml);
-                context.Response.StatusCode = 400;
-                context.Response.ContentType = "text/html";
-                await context.Response.OutputStream.WriteAsync(errorBytes, cancellationToken);
-                context.Response.Close();
-
-                throw new SecurityException(
-                    $"OAuth state validation failed for provider '{provider}'. " +
-                    "The callback may have been tampered with or is from a different authorization request.");
-            }
-
-            // Remove state after successful validation (one-time use)
-            _pendingStates.TryRemove(provider, out _);
-
-            // Respond to the browser
-            var responseHtml = string.IsNullOrEmpty(error)
-                ? "<html><body><h2>Authorization successful!</h2><p>You can close this tab.</p></body></html>"
-                : $"<html><body><h2>Authorization denied</h2><p>Error: {WebUtility.HtmlEncode(error)}</p></body></html>";
-
-            var responseBytes = Encoding.UTF8.GetBytes(responseHtml);
-            context.Response.StatusCode = 200;
-            context.Response.ContentType = "text/html";
-            await context.Response.OutputStream.WriteAsync(responseBytes, cancellationToken);
-            context.Response.Close();
-
-            if (!string.IsNullOrEmpty(error))
-            {
-                _log.Warning("OAuth authorization denied for {Provider}: {Error}", provider, error);
-                throw new InvalidOperationException(
-                    $"OAuth authorization denied by user for provider '{provider}': {error}");
-            }
-
-            if (string.IsNullOrEmpty(code))
-            {
-                throw new InvalidOperationException(
-                    $"OAuth authorization callback for provider '{provider}' did not include an authorization code.");
-            }
-
-            _log.Debug("Received OAuth authorization code for {Provider}", provider);
-
-            // Exchange the authorization code for tokens (with PKCE code_verifier)
-            var tokenResponse = await ExchangeCodeForTokensAsync(config, code, effectiveRedirectUri, codeVerifier);
-
-            // Remove PKCE code verifier after successful exchange (one-time use)
-            _pendingCodeVerifiers.TryRemove(provider, out _);
-
-            // Encrypt and persist the credential
-            var credential = await PersistCredentialAsync(provider, tokenResponse, effectiveScopes);
-
-            _log.Information("OAuth authorization completed successfully for {Provider}", provider);
-            return credential;
         }
         catch (HttpListenerException ex)
         {
@@ -389,15 +286,47 @@ public sealed class OAuthService : IOAuthService, IDisposable
                 $"Could not start the local HTTP listener for OAuth callback. " +
                 $"Ensure port {callbackUri.Port} is available. Details: {ex.Message}", ex);
         }
-        finally
-        {
-            listener?.Stop();
-            listener?.Close();
 
-            // Clean up pending state and PKCE values regardless of outcome
-            _pendingStates.TryRemove(provider, out _);
-            _pendingCodeVerifiers.TryRemove(provider, out _);
+        // Open the system browser for user consent
+        Process.Start(new ProcessStartInfo(authUrl) { UseShellExecute = true });
+
+        string? code;
+        string? error;
+        try
+        {
+            (code, error) = await listener.WaitForRedirectAsync(state, timeoutCts.Token);
         }
+        catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+        {
+            var waited = (int)_authTimeout.TotalSeconds;
+            _log.Warning("OAuth authorization timed out for {Provider} after {Seconds} seconds", provider, waited);
+            throw new OperationCanceledException(
+                $"OAuth authorization timed out for provider '{provider}'. " +
+                $"The operation was cancelled after {waited} seconds of waiting for the browser callback.");
+        }
+
+        if (!string.IsNullOrEmpty(error))
+        {
+            _log.Warning("OAuth authorization denied for {Provider}: {Error}", provider, error);
+            throw new InvalidOperationException(
+                $"OAuth authorization denied by user for provider '{provider}': {error}");
+        }
+
+        if (string.IsNullOrEmpty(code))
+        {
+            throw new InvalidOperationException(
+                $"OAuth authorization callback for provider '{provider}' did not include an authorization code.");
+        }
+
+        _log.Debug("Received OAuth authorization code for {Provider}", provider);
+
+        // Exchange the authorization code for tokens (with PKCE code_verifier)
+        var tokenResponse = await ExchangeCodeForTokensAsync(config, code, effectiveRedirectUri, codeVerifier);
+
+        var credential = await PersistCredentialAsync(provider, tokenResponse, effectiveScopes);
+
+        _log.Information("OAuth authorization completed successfully for {Provider}", provider);
+        return credential;
     }
 
     /// <inheritdoc />

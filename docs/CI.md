@@ -182,7 +182,7 @@ floor. The full narrative of each round is in the comment block of
 | 2026-06-28 | `BackupService`, `DocumentService`, `InboxService`, `ConversationService`, `SemanticMemoryService`, `WorkflowService`, `AutoTagService`, `CollaborationService` (since removed from the code) | 55% / 46% |
 | 2026-06-30 | `ConversationBranchService`, `SemanticSearchService`, `ComparisonService` | 58% / 48% |
 | 2026-07-03 | `KeywordSearchService`, `TemporalIdentityService`, `LocalLlmProvider` | 62% / 51% |
-| 2026-08-24 | `ChunkingService`, `AdaptiveChunkingService`, `DocumentDisplayDto` | 65% / 55% |
+| 2026-08-24 | `ChunkingService`, `AdaptiveChunkingService`, `DocumentDisplayDto` (since removed) | 65% / 55% |
 
 Several rounds also fixed latent bugs the new tests exposed, among them an always-throwing
 `SemanticMemoryService.GetAllMemoriesAsync`, an inverted BM25 relevance order in

@@ -115,13 +115,6 @@ public class RestoreResult
 
     /// <summary>What the restore left out or could not do on the side, in English. Also written to the log.</summary>
     public List<string> WarningMessages { get; init; } = new();
-
-    /// <summary>
-    /// True after a successful restore: services that cached data from the replaced database
-    /// (search caches, vector indexes, open pages) only see the restored data after Agent-X
-    /// restarts, and the restored database's schema is upgraded at startup.
-    /// </summary>
-    public bool RequiresRestart { get; init; }
 }
 
 /// <summary>

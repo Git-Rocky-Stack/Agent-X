@@ -1614,7 +1614,7 @@ tests/AgentX.Tests/
                      workflows, Temporal Identity, localization, and more
     ViewModels/      Page view models and chat coordinators
     Views/           Page logic that can run without a window
-    Helpers/, Mathematics/, Observability/, Validation/, DTOs/
+    Helpers/, Mathematics/, Observability/, Validation/
     Stubs/, TestDoubles/, TestFixtures/   Fakes and fixtures
 ```
 

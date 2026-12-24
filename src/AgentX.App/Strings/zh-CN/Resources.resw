@@ -3002,4 +3002,9 @@
   <data name="FileType_WebPage" xml:space="preserve"><value>网页</value></data>
   <data name="Filters_AdvancedCount" xml:space="preserve"><value>高级 ({0})</value></data>
   <data name="Filters_AdvancedBtn.ToolTipService.ToolTip" xml:space="preserve"><value>显示或隐藏更多筛选器</value></data>
+  <data name="OAuth_SignedInTitle" xml:space="preserve"><value>已登录</value></data>
+  <data name="OAuth_SignedInBody" xml:space="preserve"><value>您可以关闭此标签页并返回 Agent-X。</value></data>
+  <data name="OAuth_NotSignedInTitle" xml:space="preserve"><value>未登录</value></data>
+  <data name="OAuth_RefusedBody" xml:space="preserve"><value>提供商的答复：{0}。请返回 Agent-X 重试。</value></data>
+  <data name="OAuth_OldTabBody" xml:space="preserve"><value>此页面属于之前的登录。请在最新的标签页中继续，或在 Agent-X 中重新开始。</value></data>
 </root>

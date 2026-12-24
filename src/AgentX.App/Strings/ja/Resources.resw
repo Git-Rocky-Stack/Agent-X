@@ -3002,4 +3002,9 @@
   <data name="FileType_WebPage" xml:space="preserve"><value>Web ページ</value></data>
   <data name="Filters_AdvancedCount" xml:space="preserve"><value>詳細 ({0})</value></data>
   <data name="Filters_AdvancedBtn.ToolTipService.ToolTip" xml:space="preserve"><value>その他のフィルターを表示または非表示にします</value></data>
+  <data name="OAuth_SignedInTitle" xml:space="preserve"><value>サインインしました</value></data>
+  <data name="OAuth_SignedInBody" xml:space="preserve"><value>このタブを閉じて Agent-X に戻ってください。</value></data>
+  <data name="OAuth_NotSignedInTitle" xml:space="preserve"><value>サインインしていません</value></data>
+  <data name="OAuth_RefusedBody" xml:space="preserve"><value>プロバイダーからの応答: {0}。Agent-X に戻って、もう一度お試しください。</value></data>
+  <data name="OAuth_OldTabBody" xml:space="preserve"><value>このページは以前のサインインのものです。最新のタブで続けるか、Agent-X でやり直してください。</value></data>
 </root>

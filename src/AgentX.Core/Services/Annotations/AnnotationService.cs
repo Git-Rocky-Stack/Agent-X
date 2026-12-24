@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text;
 using AgentX.Core.Data;
 using AgentX.Core.Data.Entities;
+using AgentX.Core.Helpers;
 using AgentX.Core.Services.TemporalIdentity;
 using Microsoft.EntityFrameworkCore;
 using Serilog;
@@ -273,13 +274,13 @@ public class AnnotationService : IAnnotationService
                 return await GetAllAnnotationsAsync();
             }
 
-            var searchPattern = $"%{query.Trim()}%";
+            var pattern = LikePattern.Containing(query.Trim());
 
             var annotations = await _db.Annotations
                 .Include(a => a.Document)
                 .Where(a =>
-                    EF.Functions.Like(a.HighlightedText, searchPattern) ||
-                    (a.NoteText != null && EF.Functions.Like(a.NoteText, searchPattern)))
+                    EF.Functions.Like(a.HighlightedText, pattern, LikePattern.Escape) ||
+                    (a.NoteText != null && EF.Functions.Like(a.NoteText, pattern, LikePattern.Escape)))
                 .OrderByDescending(a => a.CreatedAt)
                 .ToListAsync();
 

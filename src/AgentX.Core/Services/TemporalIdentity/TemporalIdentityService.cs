@@ -568,9 +568,9 @@ public class TemporalIdentityService : ITemporalIdentityService
         // title matches, then apply the +/-30-day window + proximity ordering in memory. LIKE
         // matches regardless of case, where Contains (instr) missed "AI safety notes" for the
         // stored topic "Ai safety".
-        var pattern = ContainsPattern(topic);
+        var pattern = LikePattern.Containing(topic);
         var candidates = await _db.Conversations
-            .Where(c => c.Title != null && EF.Functions.Like(c.Title, pattern, LikeEscape))
+            .Where(c => c.Title != null && EF.Functions.Like(c.Title, pattern, LikePattern.Escape))
             .Select(c => new { c.Title, c.CreatedAt })
             .ToListAsync(ct);
 
@@ -585,9 +585,9 @@ public class TemporalIdentityService : ITemporalIdentityService
     private async Task<string[]> GetRelatedDocumentsAsync(string topic, DateTime around, CancellationToken ct)
     {
         // Same untranslatable DateTime arithmetic as above; window in memory.
-        var pattern = ContainsPattern(topic);
+        var pattern = LikePattern.Containing(topic);
         var candidates = await _db.Documents
-            .Where(d => d.FileName != null && EF.Functions.Like(d.FileName, pattern, LikeEscape))
+            .Where(d => d.FileName != null && EF.Functions.Like(d.FileName, pattern, LikePattern.Escape))
             .Select(d => new { d.FileName, d.ImportedAt })
             .ToListAsync(ct);
 
@@ -685,13 +685,6 @@ public class TemporalIdentityService : ITemporalIdentityService
                 .FirstOrDefaultAsync(ct);
     }
 
-    /// <summary>The escape character of <see cref="ContainsPattern"/>.</summary>
-    private const string LikeEscape = "\\";
-
-    /// <summary>A LIKE pattern matching text that contains <paramref name="value"/> literally.</summary>
-    private static string ContainsPattern(string value) =>
-        "%" + value.Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_") + "%";
-
     public async Task DetectInsightsAsync(long conversationId, CancellationToken ct = default)
     {
         // Auto-detect insight moments from conversation spikes
@@ -780,5 +773,4 @@ public class TemporalIdentityService : ITemporalIdentityService
     private record BeliefAnalysis(List<string> Topics, double Sentiment, double Confidence);
     private record VoiceAnalysis(double AvgSentenceLength, double Formality);
     private record EvidenceItem(string type, long id, string excerpt);
-    private record TopicAnalysis(double Sentiment, double Confidence, List<string> Topics);
 }

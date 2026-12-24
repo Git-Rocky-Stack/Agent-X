@@ -415,7 +415,7 @@ public sealed class BackupRestoreViewModelTests : IDisposable
     [Fact]
     public async Task Restore_asks_for_the_password_again_when_it_was_wrong()
     {
-        SetupRestore(new RestoreResult { Success = true, RestoredDocumentCount = 12, RequiresRestart = true }, isEncrypted: true);
+        SetupRestore(new RestoreResult { Success = true, RestoredDocumentCount = 12 }, isEncrypted: true);
         _backup.Setup(b => b.RestoreFromBackupAsync(
                 It.IsAny<string>(), "wrong", It.IsAny<IProgress<BackupProgress>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new RestoreResult { Problem = RestoreProblem.WrongPassword });

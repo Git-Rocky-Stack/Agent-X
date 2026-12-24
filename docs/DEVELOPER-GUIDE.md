@@ -1565,8 +1565,10 @@ whose client id is empty, and connecting it then fails with `OAuthProviderNotCon
 
 Each sync fetches events per enabled calendar with the stored delta token, upserts them, retires
 deleted events (including the stored occurrences of a deleted recurring series), and saves the
-tokens per `provider:calendarId` in `calendar-delta-tokens.json`. The external id is
-`provider:calendarId:eventId`.
+tokens per `provider:calendarId` in `calendar-delta-tokens.json`, each with the range of days it
+was given for. A token reports changes only, so the first sync of a day, or after the day range
+was changed, reads the calendar in full and finds the events that have come into the range. The
+external id is `provider:calendarId:eventId`.
 
 The Calendar page offers Calendar sync, Sync interval (minutes), the past and future day range,
 Conflict resolution, Include attendee details, Include event descriptions, Save Settings and Sync

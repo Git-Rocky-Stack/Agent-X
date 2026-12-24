@@ -1,5 +1,6 @@
 using AgentX.Core.Data;
 using AgentX.Core.Data.Entities;
+using AgentX.Core.Helpers;
 using Microsoft.EntityFrameworkCore;
 using Serilog;
 
@@ -166,13 +167,12 @@ public class ConversationService : IConversationService
                 return await GetAllConversationsAsync();
             }
 
-            // The words are searched for as typed: % and _ are wildcards only to SQLite
-            var pattern = $"%{query.Trim().Replace(@"\", @"\\").Replace("%", @"\%").Replace("_", @"\_")}%";
+            var pattern = LikePattern.Containing(query.Trim());
 
             var conversations = await _db.Conversations.AsNoTracking()
                 .Where(c => !c.IsArchived)
-                .Where(c => EF.Functions.Like(c.Title, pattern, @"\")
-                            || _db.Messages.Any(m => m.ConversationId == c.Id && EF.Functions.Like(m.Content, pattern, @"\")))
+                .Where(c => EF.Functions.Like(c.Title, pattern, LikePattern.Escape)
+                            || _db.Messages.Any(m => m.ConversationId == c.Id && EF.Functions.Like(m.Content, pattern, LikePattern.Escape)))
                 .OrderByDescending(c => c.IsPinned)
                 .ThenByDescending(c => c.UpdatedAt)
                 .ToListAsync();

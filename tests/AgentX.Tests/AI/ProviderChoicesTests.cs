@@ -48,6 +48,5 @@ public sealed class ProviderChoicesTests
     {
         ProviderChoices.ResolveSelection(ProviderChoices.IndexOf("anthropic"), "local").Should().Be("anthropic");
         ProviderChoices.ResolveSelection(-1, null).Should().Be("local");
-        ProviderChoices.DisplayNames.Should().HaveCount(ProviderChoices.All.Count);
     }
 }

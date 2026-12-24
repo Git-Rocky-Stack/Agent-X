@@ -3002,4 +3002,9 @@
   <data name="FileType_WebPage" xml:space="preserve"><value>Webseite</value></data>
   <data name="Filters_AdvancedCount" xml:space="preserve"><value>Erweitert ({0})</value></data>
   <data name="Filters_AdvancedBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Weitere Filter ein- oder ausblenden</value></data>
+  <data name="OAuth_SignedInTitle" xml:space="preserve"><value>Angemeldet</value></data>
+  <data name="OAuth_SignedInBody" xml:space="preserve"><value>Sie können diesen Tab schließen und zu Agent-X zurückkehren.</value></data>
+  <data name="OAuth_NotSignedInTitle" xml:space="preserve"><value>Nicht angemeldet</value></data>
+  <data name="OAuth_RefusedBody" xml:space="preserve"><value>Der Anbieter antwortete: {0}. Kehren Sie zu Agent-X zurück, um es erneut zu versuchen.</value></data>
+  <data name="OAuth_OldTabBody" xml:space="preserve"><value>Diese Seite gehört zu einer früheren Anmeldung. Fahren Sie im neuesten Tab fort oder beginnen Sie in Agent-X von vorn.</value></data>
 </root>

@@ -143,8 +143,6 @@ public sealed class SitemapParser : ISitemapParser
     /// regular sitemap (<c>&lt;urlset&gt;</c>) or a sitemap index (<c>&lt;sitemapindex&gt;</c>).
     /// <para>
     /// For sitemap indexes, this method recursively fetches and parses each child sitemap.
-    /// Network calls are required for sitemap indexes - use <see cref="ParseFromXml"/>
-    /// for unit testing the local parsing logic without network calls.
     /// </para>
     /// </summary>
     /// <param name="doc">The parsed XML document.</param>
@@ -248,31 +246,6 @@ public sealed class SitemapParser : ISitemapParser
         throw new WebImportException(
             WebImportProblem.UnexpectedFormat,
             $"Unrecognized sitemap root element '{rootLocalName}'. Expected 'urlset' or 'sitemapindex'.");
-    }
-
-    /// <summary>
-    /// Parses a regular sitemap (<c>&lt;urlset&gt;</c>) from an <see cref="XDocument"/>,
-    /// extracting all <c>&lt;loc&gt;</c> values from <c>&lt;url&gt;</c> elements.
-    /// This method is testable without network calls.
-    /// </summary>
-    /// <param name="doc">The parsed XML document representing a sitemap.</param>
-    /// <returns>A list of URLs found in the sitemap.</returns>
-    internal IReadOnlyList<string> ParseFromXml(XDocument doc)
-    {
-        if (doc.Root is null)
-            return Array.Empty<string>();
-
-        var rootLocalName = doc.Root.Name.LocalName;
-
-        // Regular sitemap
-        if (rootLocalName == "urlset")
-            return ParseUrlset(doc);
-
-        // Sitemap index - return the child sitemap URLs themselves
-        if (rootLocalName == "sitemapindex")
-            return ParseSitemapIndex(doc);
-
-        return Array.Empty<string>();
     }
 
     /// <summary>

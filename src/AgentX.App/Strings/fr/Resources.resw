@@ -3002,4 +3002,9 @@
   <data name="FileType_WebPage" xml:space="preserve"><value>Page web</value></data>
   <data name="Filters_AdvancedCount" xml:space="preserve"><value>Avancé ({0})</value></data>
   <data name="Filters_AdvancedBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Afficher ou masquer d'autres filtres</value></data>
+  <data name="OAuth_SignedInTitle" xml:space="preserve"><value>Connexion établie</value></data>
+  <data name="OAuth_SignedInBody" xml:space="preserve"><value>Vous pouvez fermer cet onglet et revenir à Agent-X.</value></data>
+  <data name="OAuth_NotSignedInTitle" xml:space="preserve"><value>Connexion non établie</value></data>
+  <data name="OAuth_RefusedBody" xml:space="preserve"><value>Le fournisseur a répondu : {0}. Revenez à Agent-X pour réessayer.</value></data>
+  <data name="OAuth_OldTabBody" xml:space="preserve"><value>Cette page appartient à une connexion antérieure. Continuez dans l'onglet le plus récent ou recommencez dans Agent-X.</value></data>
 </root>

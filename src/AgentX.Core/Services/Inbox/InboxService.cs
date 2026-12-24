@@ -272,7 +272,7 @@ public sealed class InboxService : IInboxService
                 return InboxBatchAcceptResult.Empty;
             }
 
-            var result = await AcceptBatchAsync(pending, collectionId: null, overrideName: null).ConfigureAwait(false);
+            var result = await AcceptBatchAsync(pending).ConfigureAwait(false);
 
             Log.Information(
                 "InboxService: Accept-all finished. Imported={Imported} AlreadyInVault={Linked} Failed={Failed}",
@@ -329,85 +329,6 @@ public sealed class InboxService : IInboxService
         catch (Exception ex)
         {
             Log.Error(ex, "InboxService: Failed to defer inbox item {ItemId}", itemId);
-            throw;
-        }
-    }
-
-    // -- Batch triage ---------------------------------------------------------
-
-    /// <inheritdoc />
-    public async Task<InboxBatchAcceptResult> AcceptSelectedAsync(
-        IEnumerable<long> itemIds,
-        long? collectionId = null)
-    {
-        ArgumentNullException.ThrowIfNull(itemIds);
-
-        var idList = itemIds.Distinct().ToList();
-        if (idList.Count == 0) return InboxBatchAcceptResult.Empty;
-
-        try
-        {
-            // Resolve the override collection name once rather than per-row.
-            string? overrideName = null;
-            if (collectionId.HasValue)
-            {
-                var col = await _collectionService
-                    .GetCollectionAsync(collectionId.Value)
-                    .ConfigureAwait(false);
-                overrideName = col?.Name;
-            }
-
-            var items = await _db.InboxItems
-                .Where(i => idList.Contains(i.Id))
-                .ToListAsync()
-                .ConfigureAwait(false);
-
-            var result = await AcceptBatchAsync(items, collectionId, overrideName).ConfigureAwait(false);
-
-            Log.Information(
-                "InboxService: Batch-accepted {Accepted}/{Requested} inbox items (collection {CollectionId}, failed {Failed})",
-                result.Accepted, idList.Count, collectionId?.ToString() ?? "per-item", result.Failed);
-
-            return result;
-        }
-        catch (Exception ex)
-        {
-            Log.Error(ex, "InboxService: Failed to batch-accept inbox items");
-            throw;
-        }
-    }
-
-    /// <inheritdoc />
-    public async Task RejectSelectedAsync(IEnumerable<long> itemIds)
-    {
-        ArgumentNullException.ThrowIfNull(itemIds);
-
-        var idList = itemIds.Distinct().ToList();
-        if (idList.Count == 0) return;
-
-        try
-        {
-            var items = await _db.InboxItems
-                .Where(i => idList.Contains(i.Id))
-                .ToListAsync()
-                .ConfigureAwait(false);
-
-            var now = DateTime.UtcNow;
-            foreach (var item in items)
-            {
-                item.Status = "rejected";
-                item.ProcessedAt = now;
-            }
-
-            await _db.SaveChangesAsync().ConfigureAwait(false);
-
-            Log.Information(
-                "InboxService: Batch-rejected {Count}/{Requested} inbox items",
-                items.Count, idList.Count);
-        }
-        catch (Exception ex)
-        {
-            Log.Error(ex, "InboxService: Failed to batch-reject inbox items");
             throw;
         }
     }
@@ -976,8 +897,7 @@ public sealed class InboxService : IInboxService
             {
                 await _documentService.ReindexDocumentAsync(document.Id).ConfigureAwait(false);
 
-                // Re-extraction derives a title from the text; keep the connector's display
-                // name, as the original import did.
+                // The connector may have renamed the item; re-indexing keeps the title it finds
                 document.ExtractedTitle = item.FileName;
                 await _db.SaveChangesAsync().ConfigureAwait(false);
             }
@@ -1103,10 +1023,7 @@ public sealed class InboxService : IInboxService
     /// Accepts each item in turn. One failure does not stop the batch: the failed item keeps
     /// its status and the reason goes to the log.
     /// </summary>
-    private async Task<InboxBatchAcceptResult> AcceptBatchAsync(
-        IReadOnlyList<InboxItemEntity> items,
-        long? collectionId,
-        string? overrideName)
+    private async Task<InboxBatchAcceptResult> AcceptBatchAsync(IReadOnlyList<InboxItemEntity> items)
     {
         int imported = 0, linked = 0, alreadyAccepted = 0, failed = 0;
 
@@ -1114,7 +1031,7 @@ public sealed class InboxService : IInboxService
         {
             try
             {
-                var result = await AcceptIntoVaultAsync(item, collectionId, overrideName).ConfigureAwait(false);
+                var result = await AcceptIntoVaultAsync(item, collectionId: null, overrideName: null).ConfigureAwait(false);
                 switch (result.Outcome)
                 {
                     case InboxAcceptOutcome.Imported: imported++; break;

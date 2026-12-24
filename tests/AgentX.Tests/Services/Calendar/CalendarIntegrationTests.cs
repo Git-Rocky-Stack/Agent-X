@@ -506,17 +506,23 @@ public sealed class CalendarIntegrationTests : IDisposable
 
     private string DeltaTokenPath => Path.Combine(_tempDir, "calendar-delta-tokens.json");
 
-    private Task WriteStoredTokenAsync(string key, string token) =>
-        File.WriteAllTextAsync(DeltaTokenPath, $"{{ \"{key}\": \"{token}\" }}");
+    /// <summary>Stores a token as a sync earlier today would have, or one made <paramref name="daysAgo"/>.</summary>
+    private Task WriteStoredTokenAsync(string key, string token, int daysAgo = 0)
+    {
+        var settings = DefaultSettings();
+        var made = DateTime.UtcNow.AddDays(-daysAgo);
+        var range = $"{made.AddDays(-settings.DaysPastToSync):yyyy-MM-dd}/{made.AddDays(settings.DaysFutureToSync):yyyy-MM-dd}";
+        return File.WriteAllTextAsync(DeltaTokenPath, $$"""{ "{{key}}": { "token": "{{token}}", "range": "{{range}}" } }""");
+    }
 
     private async Task<Dictionary<string, string>> ReadStoredTokensAsync()
     {
         if (!File.Exists(DeltaTokenPath))
-            return new Dictionary<string, string>();
+            return [];
 
-        var json = await File.ReadAllTextAsync(DeltaTokenPath);
-        return System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, string>>(json)
-            ?? new Dictionary<string, string>();
+        using var stored = System.Text.Json.JsonDocument.Parse(await File.ReadAllTextAsync(DeltaTokenPath));
+        return stored.RootElement.EnumerateObject()
+            .ToDictionary(entry => entry.Name, entry => entry.Value.GetProperty("token").GetString()!);
     }
 
     private void SetupUpsertSucceeds() =>
@@ -591,6 +597,48 @@ public sealed class CalendarIntegrationTests : IDisposable
         await _syncService.SyncAsync([_googleProvider.Object], DefaultSettings("cal-primary"));
 
         (await ReadStoredTokensAsync()).Should().Contain("google:cal-primary", "tok-2");
+    }
+
+    [Theory]
+    [InlineData(1, 0)]
+    [InlineData(0, 60)]
+    public async Task SyncAsync_WhenTheRangeHasMoved_ReadsTheCalendarInFull(int daysAgo, int moreDaysAhead)
+    {
+        // A token reports changes only. A meeting planned long ago came into the range as the days
+        // went by, or because the range was made longer, and was never delivered.
+        await WriteStoredTokenAsync("google:cal-primary", "tok-1", daysAgo);
+        _googleProvider.SetupGet(p => p.ProviderId).Returns("google");
+        _googleProvider
+            .Setup(p => p.ListCalendarsAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new List<CalendarInfo> { new() { Id = "cal-primary", Name = "Primary" } });
+        SetupGoogleEvents("cal-primary", null, "tok-2", CreateEvent());
+        SetupUpsertSucceeds();
+        var settings = DefaultSettings("cal-primary");
+        settings.DaysFutureToSync += moreDaysAhead;
+
+        var first = await _syncService.SyncAsync([_googleProvider.Object], settings);
+
+        first.ItemsAdded.Should().Be(1);
+        (await ReadStoredTokensAsync()).Should().Contain("google:cal-primary", "tok-2");
+
+        await _syncService.SyncAsync([_googleProvider.Object], settings);
+
+        _googleProvider.Verify(p => p.GetEventsAsync("cal-primary", It.IsAny<DateTime>(), It.IsAny<DateTime>(),
+            "tok-2", It.IsAny<CancellationToken>()), Times.Once, "later syncs of the day ask for changes only");
+    }
+
+    [Fact]
+    public async Task SyncAsync_ATokenFileOfAnEarlierVersion_StartsWithAFullRead()
+    {
+        await File.WriteAllTextAsync(DeltaTokenPath, """{ "google:cal-primary": "tok-1" }""");
+        _googleProvider.SetupGet(p => p.ProviderId).Returns("google");
+        _googleProvider
+            .Setup(p => p.ListCalendarsAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new List<CalendarInfo> { new() { Id = "cal-primary", Name = "Primary" } });
+        SetupGoogleEvents("cal-primary", null, "tok-2", CreateEvent());
+        SetupUpsertSucceeds();
+
+        (await _syncService.SyncAsync([_googleProvider.Object], DefaultSettings("cal-primary"))).ItemsAdded.Should().Be(1);
     }
 
     [Fact]

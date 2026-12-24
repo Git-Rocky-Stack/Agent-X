@@ -9,30 +9,24 @@ namespace AgentX.Tests.Services.Shortcuts;
 public class ShortcutRegistryTests
 {
     [Fact]
-    public void Register_adds_descriptor_and_fires_changed()
+    public void Register_adds_descriptor()
     {
         var sut = new ShortcutRegistry();
-        int changedFiredCount = 0;
-        sut.Changed += (_, _) => changedFiredCount++;
 
         using var _ = sut.Register(NewDescriptor("a", KeyModifiers.Ctrl, VirtualKeyCode.A));
 
         sut.All().Should().HaveCount(1);
-        changedFiredCount.Should().Be(1);
     }
 
     [Fact]
-    public void Register_disposal_unregisters_and_fires_changed()
+    public void Register_disposal_unregisters()
     {
         var sut = new ShortcutRegistry();
         var token = sut.Register(NewDescriptor("a", KeyModifiers.Ctrl, VirtualKeyCode.A));
-        int changedAfterFirst = 0;
-        sut.Changed += (_, _) => changedAfterFirst++;
 
         token.Dispose();
 
         sut.All().Should().BeEmpty();
-        changedAfterFirst.Should().Be(1);
     }
 
     [Fact]

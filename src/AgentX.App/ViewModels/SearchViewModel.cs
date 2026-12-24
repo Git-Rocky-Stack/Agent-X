@@ -24,7 +24,6 @@ public partial class SearchViewModel : ObservableObject
 {
     private readonly ISemanticSearchService _searchService;
     private readonly IHybridSearchOrchestrator _hybridSearchOrchestrator;
-    private readonly IDocumentService _documentService;
     private readonly ICollectionService _collectionService;
     private readonly ILogger _logger;
     private readonly ILocalizationService _localization;
@@ -122,7 +121,6 @@ public partial class SearchViewModel : ObservableObject
     public SearchViewModel(
         ISemanticSearchService searchService,
         IHybridSearchOrchestrator hybridSearchOrchestrator,
-        IDocumentService documentService,
         ICollectionService collectionService,
         ILogger logger,
         ILocalizationService localization,
@@ -130,7 +128,6 @@ public partial class SearchViewModel : ObservableObject
     {
         _searchService = searchService;
         _hybridSearchOrchestrator = hybridSearchOrchestrator;
-        _documentService = documentService;
         _collectionService = collectionService;
         _logger = logger;
         _localization = localization;
@@ -335,29 +332,11 @@ public partial class SearchViewModel : ObservableObject
                 Excerpt = !string.IsNullOrEmpty(r.Excerpt) ? r.Excerpt : Excerpt.Cut(Excerpt.OnOneLine(r.MatchedText), 300),
                 RelevancePercent = r.RelevancePercent,
                 PageNumber = r.PageNumber,
-                CollectionNames = await CollectionNamesOfAsync(r.DocumentId).ConfigureAwait(false)
+                CollectionNames = r.CollectionNames
             });
         }
 
         return (items, stopwatch.Elapsed.TotalMilliseconds);
-    }
-
-    /// <summary>The collections a document is in; none when they cannot be read, the result still counts.</summary>
-    private async Task<List<string>> CollectionNamesOfAsync(long documentId)
-    {
-        try
-        {
-            var document = await _documentService.GetDocumentAsync(documentId).ConfigureAwait(false);
-            return document?.DocumentCollections?
-                .Where(link => link.Collection is not null)
-                .Select(link => link.Collection.Name)
-                .ToList() ?? [];
-        }
-        catch (Exception ex)
-        {
-            _logger.Debug(ex, "Could not read the collections of document {DocumentId}", documentId);
-            return [];
-        }
     }
 
     private static void CancelQuietly(CancellationTokenSource? cts)

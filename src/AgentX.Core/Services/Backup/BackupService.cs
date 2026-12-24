@@ -436,9 +436,6 @@ public sealed class BackupService : IBackupService
             paths.DiscardSafetyCopy();
             paths.DiscardDocumentRollback();
 
-            if (stagedDocuments.Count == 0)
-                warnings.Add("No document files were found in the archive. The archive may not have included documents.");
-
             foreach (var warning in warnings)
                 Log.Warning("Restore: {Warning}", warning);
 
@@ -457,7 +454,6 @@ public sealed class BackupService : IBackupService
                 RestoredWorkflowCount = restoredWorkflows,
                 DurationMs = sw.Elapsed.TotalMilliseconds,
                 WarningMessages = warnings,
-                RequiresRestart = true,
             };
         }
         catch (OperationCanceledException)

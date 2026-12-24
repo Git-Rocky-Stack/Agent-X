@@ -20,9 +20,6 @@ public static class ProviderChoices
         ("anthropic", "Anthropic Claude"),
     ];
 
-    /// <summary>Display names, in picker order.</summary>
-    public static IReadOnlyList<string> DisplayNames { get; } = All.Select(choice => choice.DisplayName).ToList();
-
     /// <summary>Index of <paramref name="providerId"/> in <see cref="All"/>, or -1 when it is not listed.</summary>
     public static int IndexOf(string? providerId)
     {
