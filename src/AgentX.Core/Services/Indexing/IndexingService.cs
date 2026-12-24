@@ -621,9 +621,18 @@ public sealed class IndexingService : IIndexingService
     /// shared context keeps what it adds for the whole session, and its change tracker is not
     /// safe to add to while another thread uses it. The caller holds the database gate for as
     /// long as it uses the writer.
+    /// <para>
+    /// The connection is attached afterwards. Given it in the options, EF registers its SQL
+    /// functions on it a second time, and SQLite refuses that while any statement is running on
+    /// the connection: a list another thread is reading does not hold the gate between its rows.
+    /// </para>
     /// </summary>
-    private AgentXDbContext OpenWriter() =>
-        new(new DbContextOptionsBuilder<AgentXDbContext>().UseSqlite(_db.Database.GetDbConnection()).Options);
+    private AgentXDbContext OpenWriter()
+    {
+        var writer = new AgentXDbContext(new DbContextOptionsBuilder<AgentXDbContext>().UseSqlite().Options);
+        writer.Database.SetDbConnection(_db.Database.GetDbConnection());
+        return writer;
+    }
 
     /// <summary>
     /// Replaces a document's chunks, and the vectors of the old ones, with the given chunks.

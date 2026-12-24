@@ -462,6 +462,26 @@ public sealed class IndexingServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task Document_IsIndexedWhileAnotherQueryIsHalfwayThroughItsRows()
+    {
+        // The app shares one context, and a list being read does not hold the gate between its
+        // rows. At startup the file watcher reads its folders while the indexer claims the first
+        // document. SQLite refuses to register a function on a connection in that state, which is
+        // what a new context did with it, and the document stayed on "processing".
+        SeedDocument("other.txt", WriteFile("other.txt", "another row to read"), "completed");
+        var documentId = SeedDocument("busy.txt", WriteFile("busy.txt", "indexed while the app reads"), "pending");
+        var shared = NewContext();
+        await using var reader = shared.Documents.AsNoTracking().AsAsyncEnumerable().GetAsyncEnumerator();
+        (await reader.MoveNextAsync()).Should().BeTrue();
+
+        var service = NewService(sharedContext: shared);
+        var indexed = WhenIndexed(service);
+        await service.InitializeAsync();
+
+        (await indexed.WaitAsync(WaitLimit)).Should().Be(documentId);
+    }
+
+    [Fact]
     public async Task IndexedDocument_InvalidatesEveryCachedSearch()
     {
         // Cached result sets computed before the document existed are stale too, not only
