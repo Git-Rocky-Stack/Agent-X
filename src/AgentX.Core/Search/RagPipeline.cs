@@ -58,7 +58,6 @@ public sealed class RagPipeline : IRagPipeline
     private readonly IParentDocumentRetriever? _parentRetriever;
     private readonly IContextualCompressor? _compressor;
     private readonly IRagEvaluator? _evaluator;
-    private readonly IWebSearchService? _webSearchService;
     private readonly IRagMetrics? _metrics;
     private readonly IPiiDetector? _piiDetector;
     private readonly IRagPromptCatalog? _promptCatalog;
@@ -78,7 +77,6 @@ public sealed class RagPipeline : IRagPipeline
         IParentDocumentRetriever? parentRetriever = null,
         IContextualCompressor? compressor = null,
         IRagEvaluator? evaluator = null,
-        IWebSearchService? webSearchService = null,
         IRagMetrics? metrics = null,
         IPiiDetector? piiDetector = null,
         IRagPromptCatalog? promptCatalog = null,
@@ -98,7 +96,6 @@ public sealed class RagPipeline : IRagPipeline
         _parentRetriever = parentRetriever;
         _compressor = compressor;
         _evaluator = evaluator;
-        _webSearchService = webSearchService;
         _metrics = metrics;
         _piiDetector = piiDetector;
         _promptCatalog = promptCatalog;
@@ -110,10 +107,10 @@ public sealed class RagPipeline : IRagPipeline
 
         _logger.Information(
             "RagPipeline initialized - enhancements: MultiQuery={MQ}, HyDE={HyDE}, LlmRerank={LR}, " +
-            "ParentDoc={PD}, Compression={C}, Eval={E}, WebSearch={WS}, Metrics={M}, PiiRedaction={PII}",
+            "ParentDoc={PD}, Compression={C}, Eval={E}, Metrics={M}, PiiRedaction={PII}",
             _multiQueryGenerator is not null, hydeActive, llmRerankActive,
             _parentRetriever is not null, _compressor is not null, _evaluator is not null,
-            _webSearchService is not null, _metrics is not null, piiActive);
+            _metrics is not null, piiActive);
     }
 
     /// <summary>
@@ -180,36 +177,11 @@ public sealed class RagPipeline : IRagPipeline
 
     private const int PromptReserveTokens = 1536;
 
-    /// <summary>
-    /// Number of web results Research mode asks for: the Max Search Results setting in its
-    /// validated range (1 to <see cref="WebSearchConfiguration.MaxAllowedResults"/>), or the
-    /// default when settings are unavailable. It used to be a fixed 10, which the web search
-    /// service caps at the setting, so the setting could lower the count but never raise it.
-    /// </summary>
-    private async Task<int> ResolveWebResultCountAsync()
-    {
-        if (_settingsService is not null)
-        {
-            try
-            {
-                var settings = await _settingsService.GetSettingsAsync().ConfigureAwait(false);
-                return WebSearchConfiguration.FromSettings(settings).MaxResults;
-            }
-            catch (Exception ex)
-            {
-                _logger.Warning(ex, "Could not read the web result count from settings; using the default");
-            }
-        }
-
-        return WebSearchConfiguration.DefaultMaxResults;
-    }
-
     /// <inheritdoc />
     public async Task<RagResponse> AskAsync(
         string question,
         CollectionSet? collections = null,
         Action<string>? onToken = null,
-        bool enableResearchMode = false,
         CancellationToken ct = default)
     {
         if (string.IsNullOrWhiteSpace(question))
@@ -417,44 +389,6 @@ public sealed class RagPipeline : IRagPipeline
             }
         }
 
-        // -- Step 8b: Deep Research Mode - Web Search Enrichment ----------
-        IReadOnlyList<WebCitation>? webCitations = null;
-        if (enableResearchMode && _webSearchService is not null && _webSearchService.IsConfigured)
-        {
-            try
-            {
-                var webResultCount = await ResolveWebResultCountAsync().ConfigureAwait(false);
-                var webResponse = await _webSearchService
-                    .SearchAsync(question, webResultCount, ct)
-                    .ConfigureAwait(false);
-
-                if (webResponse.Results.Count > 0)
-                {
-                    webCitations = webResponse.Results.Select(r => new WebCitation
-                    {
-                        Title = r.Title,
-                        Url = r.Url,
-                        Snippet = r.Snippet,
-                        Source = WebCitationSource.Web,
-                        DocumentName = null
-                    }).ToList();
-
-                    _logger.Information(
-                        "Research mode: added {Count} web citations (provider={Provider}, cached={FromCache})",
-                        webCitations.Count, webResponse.SearchProvider, webResponse.FromCache);
-                }
-                else
-                {
-                    _logger.Debug("Research mode: web search returned no results for '{Query}'", question);
-                }
-            }
-            catch (OperationCanceledException) { throw; }
-            catch (Exception ex)
-            {
-                _logger.Warning(ex, "Research mode: web search failed; continuing with vault context only");
-            }
-        }
-
         // -- Step 9: Build RAG Prompt -------------------------------------
         // Context text was redacted (when enabled) as soon as it was retrieved, and again
         // after parent retrieval; compression only removes text, so nothing new appears here.
@@ -549,7 +483,6 @@ public sealed class RagPipeline : IRagPipeline
         ragResponse.Citations = citations;
         ragResponse.IsStreaming = false;
         ragResponse.TotalLatencyMs = totalStopwatch.Elapsed.TotalMilliseconds;
-        ragResponse.WebCitations = webCitations;
 
         _logger.Information(
             "RAG pipeline completed: {CitationCount} citations, {ChunkCount} context chunks, " +

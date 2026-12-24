@@ -64,7 +64,6 @@ public sealed class WorkflowEngineTests
                     It.IsAny<string>(),
                     It.IsAny<CollectionSet?>(),
                     It.IsAny<Action<string>?>(),
-                    It.IsAny<bool>(),
                     It.IsAny<CancellationToken>()))
                 .ReturnsAsync(new RagResponse { AnswerText = "RAG_ANSWER" });
 
@@ -445,9 +444,8 @@ public sealed class WorkflowEngineTests
                 It.IsAny<string>(),
                 It.IsAny<CollectionSet?>(),
                 It.IsAny<Action<string>?>(),
-                It.IsAny<bool>(),
                 It.IsAny<CancellationToken>()))
-            .Callback((string q, CollectionSet? cid, Action<string>? _, bool _, CancellationToken _) =>
+            .Callback((string q, CollectionSet? cid, Action<string>? _, CancellationToken _) =>
             {
                 capturedQuery = q;
                 capturedCollection = cid;
@@ -464,6 +462,43 @@ public sealed class WorkflowEngineTests
     }
 
     [Fact]
+    public async Task DocumentLookup_finds_the_collection_by_its_name()
+    {
+        // The app shows a collection's name and never its ID, so an ID alone could not be used.
+        using var harness = new WorkflowEngineHarness();
+        harness.Db.Collections.AddRange(
+            new CollectionEntity { Id = 4, Name = "Vertr\u00E4ge" },
+            new CollectionEntity { Id = 5, Name = "Invoices" },
+            new CollectionEntity { Id = 6, Name = "VERTR\u00C4GE" });
+        await harness.Db.SaveChangesAsync();
+        var config = JsonSerializer.Serialize(new { collection = " vertr\u00E4ge" });
+        var id = harness.ConfigureWorkflow("wf", Step("DocumentLookup", template: "{{input}}", config: config));
+
+        var result = await harness.Engine.ExecuteWorkflowAsync(id, "q");
+
+        result.Success.Should().BeTrue();
+        var both = CollectionSet.Of(4, 6);
+        harness.RagPipeline.Verify(r => r.AskAsync(
+            "q", both, It.IsAny<Action<string>?>(), It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task DocumentLookup_with_an_unknown_collection_name_fails_instead_of_searching_everything()
+    {
+        using var harness = new WorkflowEngineHarness();
+        var config = JsonSerializer.Serialize(new { collection = "Contracts" });
+        var id = harness.ConfigureWorkflow("wf", Step("DocumentLookup", template: "{{input}}", config: config));
+
+        var result = await harness.Engine.ExecuteWorkflowAsync(id, "q");
+
+        result.Success.Should().BeFalse();
+        result.Steps[0].ErrorMessage.Should().Contain("Contracts");
+        harness.RagPipeline.Verify(r => r.AskAsync(
+            It.IsAny<string>(), It.IsAny<CollectionSet?>(), It.IsAny<Action<string>?>(),
+            It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
     public async Task DocumentLookup_without_config_passes_null_collection()
     {
         using var harness = new WorkflowEngineHarness();
@@ -476,9 +511,8 @@ public sealed class WorkflowEngineTests
                 It.IsAny<string>(),
                 It.IsAny<CollectionSet?>(),
                 It.IsAny<Action<string>?>(),
-                It.IsAny<bool>(),
                 It.IsAny<CancellationToken>()))
-            .Callback((string _, CollectionSet? cid, Action<string>? _, bool _, CancellationToken _) => capturedCollection = cid)
+            .Callback((string _, CollectionSet? cid, Action<string>? _, CancellationToken _) => capturedCollection = cid)
             .ReturnsAsync(new RagResponse { AnswerText = "A" });
 
         await harness.Engine.ExecuteWorkflowAsync(id, "q");
@@ -500,9 +534,8 @@ public sealed class WorkflowEngineTests
                 It.IsAny<string>(),
                 It.IsAny<CollectionSet?>(),
                 It.IsAny<Action<string>?>(),
-                It.IsAny<bool>(),
                 It.IsAny<CancellationToken>()))
-            .Callback((string _, CollectionSet? cid, Action<string>? _, bool _, CancellationToken _) => capturedCollection = cid)
+            .Callback((string _, CollectionSet? cid, Action<string>? _, CancellationToken _) => capturedCollection = cid)
             .ReturnsAsync(new RagResponse { AnswerText = "A" });
 
         await harness.Engine.ExecuteWorkflowAsync(id, "q");
@@ -536,7 +569,7 @@ public sealed class WorkflowEngineTests
         result.Steps[0].ErrorMessage.Should().Contain("query was empty");
         harness.RagPipeline.Verify(r => r.AskAsync(
             It.IsAny<string>(), It.IsAny<CollectionSet?>(), It.IsAny<Action<string>?>(),
-            It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Never);
+            It.IsAny<CancellationToken>()), Times.Never);
     }
 
     // -- TextTransform step --
@@ -1278,6 +1311,7 @@ public sealed class WorkflowEngineTests
     [Theory]
     [InlineData("DocumentLookup", "[1]")]
     [InlineData("DocumentLookup", "{\"collectionId\": \"3\"}")]
+    [InlineData("DocumentLookup", "{\"collection\": 3}")]
     [InlineData("TextTransform", "\"lowercase\"")]
     [InlineData("TextTransform", "{\"transform\": 5}")]
     [InlineData("TextTransform", "{\"transform\": \"rot13\"}")]

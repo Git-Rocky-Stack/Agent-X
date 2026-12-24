@@ -8,6 +8,7 @@ using AgentX.Core.Data.Entities;
 using AgentX.Core.Search;
 using AgentX.Core.Services.Collections;
 using AgentX.Core.Services.Workflows.Models;
+using Microsoft.EntityFrameworkCore;
 using Serilog;
 
 namespace AgentX.Core.Services.Workflows;
@@ -562,14 +563,32 @@ public class WorkflowEngine : IWorkflowEngine
             };
         }
 
-        // Parse optional collection ID from ConfigJson
+        // Parse the optional collection from ConfigJson: its name, or its ID
         CollectionSet? collections = null;
         if (!string.IsNullOrWhiteSpace(step.ConfigJson))
         {
             try
             {
                 using var configDoc = JsonDocument.Parse(step.ConfigJson);
-                if (configDoc.RootElement.TryGetProperty("collectionId", out var collectionIdElement)
+                if (configDoc.RootElement.TryGetProperty("collection", out var collectionElement)
+                    && collectionElement.GetString() is { } collectionName)
+                {
+                    collections = await FindCollectionsAsync(collectionName, ct);
+                    if (collections is null)
+                    {
+                        stopwatch.Stop();
+                        return new WorkflowStepResult
+                        {
+                            StepName = step.Name,
+                            StepOrder = step.StepOrder,
+                            Output = string.Empty,
+                            DurationMs = stopwatch.Elapsed.TotalMilliseconds,
+                            Success = false,
+                            ErrorMessage = $"There is no collection named \"{collectionName}\".",
+                        };
+                    }
+                }
+                else if (configDoc.RootElement.TryGetProperty("collectionId", out var collectionIdElement)
                     && collectionIdElement.TryGetInt64(out var parsedId))
                 {
                     collections = CollectionSet.Of(parsedId);
@@ -605,6 +624,23 @@ public class WorkflowEngine : IWorkflowEngine
     }
 
     // -- TextTransform step --
+
+    /// <summary>
+    /// The collections with this name, in any letter case. Names are not unique, so there can be
+    /// more than one. Null when there is none.
+    /// </summary>
+    private async Task<CollectionSet?> FindCollectionsAsync(string name, CancellationToken ct)
+    {
+        // Compared here because SQLite ignores the case of ASCII letters only.
+        var all = await _db.Collections
+            .AsNoTracking()
+            .Select(collection => new { collection.Id, collection.Name })
+            .ToListAsync(ct);
+
+        return CollectionSet.Of(all
+            .Where(collection => string.Equals(collection.Name.Trim(), name.Trim(), StringComparison.OrdinalIgnoreCase))
+            .Select(collection => collection.Id));
+    }
 
     /// <summary>
     /// Executes a text transform step by applying a deterministic text
