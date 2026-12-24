@@ -1601,7 +1601,6 @@ not a user message of the conversation, or anything other than its own answer fo
 
 | Member | Description |
 |--------|-------------|
-| `Task<string> SendMessageAndWaitAsync(long conversationId, string userMessage, CancellationToken ct = default)` | Runs `SendMessageAsync` and returns the whole reply. |
 | `ChatContextInspectionSnapshot? GetLatestContextInspection(long conversationId)` | The last context assembly captured for the conversation in this session (what went into the prompt and why), or `null`. |
 | `Task<ConversationSummaryRefreshResult> RefreshConversationSummaryInspectionAsync(long conversationId, CancellationToken ct = default)` | Refreshes the conversation's durable summary and the cached snapshot. The result has `Succeeded`, `Snapshot` and `ErrorMessage`; a failure keeps the previous summary. |
 | `Task StopGenerationAsync()` | Cancels the reply being generated. `IsGenerating` turns `false` when that reply's stream ends. |

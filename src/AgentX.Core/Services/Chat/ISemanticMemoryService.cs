@@ -19,15 +19,6 @@ public interface ISemanticMemoryService
         CancellationToken ct = default);
 
     /// <summary>
-    /// Retrieves associative memories transitively (memory -> linked memories).
-    /// Expands retrieval scope by following associative links.
-    /// </summary>
-    Task<IReadOnlyList<MemoryEntity>> RetrieveAssociativeMemoriesAsync(
-        long seedMemoryId,
-        int maxDepth = 2,
-        CancellationToken ct = default);
-
-    /// <summary>
     /// Extracts and stores memories from a conversation with embedding generation.
     /// Automatically creates associative links between semantically similar memories.
     /// </summary>

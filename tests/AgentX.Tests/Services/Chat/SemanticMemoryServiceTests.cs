@@ -184,48 +184,6 @@ public sealed class SemanticMemoryServiceTests : IDisposable
         await act.Should().ThrowAsync<OperationCanceledException>();
     }
 
-    // -- RetrieveAssociativeMemoriesAsync --
-
-    [Fact]
-    public async Task RetrieveAssociative_traverses_forward_and_reverse_links()
-    {
-        var a = Memory("seed A", "1,0,0,0");
-        var b = Memory("forward B", "0,1,0,0");
-        var c = Memory("reverse C", "0,0,1,0");
-        _db.Memories.AddRange(a, b, c);
-        await _db.SaveChangesAsync();
-
-        a.LinkedMemoryId = b.Id;   // forward edge A -> B
-        c.LinkedMemoryId = a.Id;   // reverse edge C -> A
-        await _db.SaveChangesAsync();
-
-        var result = await CreateSut().RetrieveAssociativeMemoriesAsync(a.Id, maxDepth: 2);
-
-        result.Select(m => m.Id).Should().BeEquivalentTo(new[] { a.Id, b.Id, c.Id });
-    }
-
-    [Fact]
-    public async Task RetrieveAssociative_respects_max_depth_zero()
-    {
-        var a = Memory("seed A", "1,0,0,0");
-        var b = Memory("forward B", "0,1,0,0");
-        _db.Memories.AddRange(a, b);
-        await _db.SaveChangesAsync();
-        a.LinkedMemoryId = b.Id;
-        await _db.SaveChangesAsync();
-
-        var result = await CreateSut().RetrieveAssociativeMemoriesAsync(a.Id, maxDepth: 0);
-
-        result.Should().ContainSingle().Which.Id.Should().Be(a.Id);
-    }
-
-    [Fact]
-    public async Task RetrieveAssociative_unknown_seed_returns_empty()
-    {
-        var result = await CreateSut().RetrieveAssociativeMemoriesAsync(99999);
-        result.Should().BeEmpty();
-    }
-
     // -- ExtractMemoriesAsync --
 
     private async Task<long> SeedConversationWithMessagesAsync(params string[] contents)
@@ -672,8 +630,6 @@ public sealed class SemanticMemoryServiceTests : IDisposable
         var sut = CreateSut(deadDb);
         SetupEmbedding(1, 0, 0, 0);
         SetupChat("fact|something|0.9");
-
-        (await sut.RetrieveAssociativeMemoriesAsync(1)).Should().BeEmpty();
 
         await ((Func<Task>)(() => sut.ExtractMemoriesAsync(1))).Should().NotThrowAsync();
         await ((Func<Task>)(() => sut.LinkMemoriesAsync(1, 2))).Should().NotThrowAsync();

@@ -25,7 +25,7 @@ public sealed class ChatServiceContextAssemblyTests
     private readonly ILogger _logger = Log.ForContext<AgentX.Core.Services.Chat.ChatService>();
 
     [Fact]
-    public async Task SendMessageAndWaitAsync_UsesAssembledMessagesAndPrompt()
+    public async Task SendMessageAsync_UsesAssembledMessagesAndPrompt()
     {
         _settingsService
             .Setup(service => service.GetSettingsAsync())
@@ -109,7 +109,7 @@ public sealed class ChatServiceContextAssemblyTests
             _logger,
             conversationSummaryService: _conversationSummaryService.Object);
 
-        var result = await sut.SendMessageAndWaitAsync(42, "Why is startup failing?");
+        var result = await SendAsync(sut, "Why is startup failing?");
 
         result.Should().Be("Hello world");
         _aiService.Verify(service => service.StreamChatAsync(
@@ -120,7 +120,7 @@ public sealed class ChatServiceContextAssemblyTests
     }
 
     [Fact]
-    public async Task SendMessageAndWaitAsync_CapturesLatestContextInspectionSnapshot()
+    public async Task SendMessageAsync_CapturesLatestContextInspectionSnapshot()
     {
         _settingsService
             .Setup(service => service.GetSettingsAsync())
@@ -242,7 +242,7 @@ public sealed class ChatServiceContextAssemblyTests
             _logger,
             conversationSummaryService: _conversationSummaryService.Object);
 
-        await sut.SendMessageAndWaitAsync(42, "Why is startup failing?");
+        await SendAsync(sut, "Why is startup failing?");
 
         var snapshot = sut.GetLatestContextInspection(42);
 
@@ -374,7 +374,7 @@ public sealed class ChatServiceContextAssemblyTests
             _logger,
             conversationSummaryService: _conversationSummaryService.Object);
 
-        await sut.SendMessageAndWaitAsync(42, "Why is startup failing?");
+        await SendAsync(sut, "Why is startup failing?");
 
         var result = await sut.RefreshConversationSummaryInspectionAsync(42);
 
@@ -485,7 +485,7 @@ public sealed class ChatServiceContextAssemblyTests
             _logger,
             conversationSummaryService: _conversationSummaryService.Object);
 
-        await sut.SendMessageAndWaitAsync(42, "Why is startup failing?");
+        await SendAsync(sut, "Why is startup failing?");
         var originalSnapshot = sut.GetLatestContextInspection(42);
 
         var result = await sut.RefreshConversationSummaryInspectionAsync(42);
@@ -740,6 +740,18 @@ public sealed class ChatServiceContextAssemblyTests
         await Task.Yield();
         yield return "partial";
         throw new OperationCanceledException();
+    }
+
+    /// <summary>Sends a message in conversation 42 and returns the whole answer.</summary>
+    private static async Task<string> SendAsync(AgentX.Core.Services.Chat.ChatService sut, string message)
+    {
+        var answer = string.Empty;
+        await foreach (var token in sut.SendMessageAsync(42, message))
+        {
+            answer += token;
+        }
+
+        return answer;
     }
 
     private static async IAsyncEnumerable<string> StreamTokens(

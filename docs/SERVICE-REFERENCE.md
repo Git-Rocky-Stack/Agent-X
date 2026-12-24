@@ -280,13 +280,11 @@ Reads the graphics adapters, the processor and the neural processor on a backgro
 
 **Namespace**: `AgentX.Core.AI` | **Implementation**: `TokenCounter`
 
-Estimates tokens for chunking. Latin-script text counts about 4 characters per token; CJK characters count separately at about 1.7 tokens each. Context window sizes come from a table of known model families, matched by exact id or longest prefix.
+Estimates tokens for chunking. Latin-script text counts about 4 characters per token; CJK characters count separately at about 1.7 tokens each.
 
 | Member | Description |
 |--------|-------------|
-| `int CountTokens(string text, string? modelId = null)` | Estimated tokens; `modelId` defaults to the configured embedding model. |
-| `IReadOnlyList<int> CountTokensBatch(IReadOnlyList<string> texts, string? modelId = null)` | Estimates for several texts, in order. |
-| `int GetRemainingCapacity(int usedTokens, string? modelId = null)` | The model's context window minus `usedTokens`, never below 0. |
+| `int CountTokens(string text)` | Estimated tokens; 0 for a blank text. |
 
 ---
 
@@ -415,7 +413,6 @@ Starting a new generation cancels one that is still running. An empty reply is n
 | `IAsyncEnumerable<string> SendMessageAsync(long conversationId, string userMessage, CancellationToken ct = default)` | Sends a message and streams the reply. An empty message yields nothing. |
 | `IAsyncEnumerable<string> SendMessageAsync(long conversationId, string userMessage, SupplementalContext? supplementalContext, CancellationToken ct)` | The same, adding `supplementalContext` for this reply only: its prompt text is not saved, its citations are saved with the answer. |
 | `IAsyncEnumerable<string> RegenerateResponseAsync(long conversationId, long userMessageId, CancellationToken ct = default)` | Streams a new answer to a saved user message without saving the message again. The message must close the conversation (optionally followed by its answer); the old answer is removed only after the new one is saved, so stopping or failing keeps it. Throws `InvalidOperationException` otherwise. |
-| `Task<string> SendMessageAndWaitAsync(long conversationId, string userMessage, CancellationToken ct = default)` | Sends a message and returns the complete reply. |
 | `ChatContextInspectionSnapshot? GetLatestContextInspection(long conversationId)` | The in-memory record of what the last assembled context contained (not persisted); shown by the chat's context inspector. |
 | `Task<ConversationSummaryRefreshResult> RefreshConversationSummaryInspectionAsync(long conversationId, CancellationToken ct = default)` | Refreshes the durable summary of one conversation and updates the cached inspection. |
 | `Task StopGenerationAsync()` | Cancels the running generation. |
@@ -501,7 +498,6 @@ Embedding-based memory used by [IChatService](#ichatservice). Extraction reads t
 | Member | Description |
 |--------|-------------|
 | `Task<IReadOnlyList<MemoryEntity>> RetrieveRelevantMemoriesAsync(string query, int maxMemories = 10, float minSimilarity = 0.7f, CancellationToken ct = default)` | Memories similar to the query, ranked by effective importance. |
-| `Task<IReadOnlyList<MemoryEntity>> RetrieveAssociativeMemoriesAsync(long seedMemoryId, int maxDepth = 2, CancellationToken ct = default)` | Memories reachable through associative links. |
 | `Task ExtractMemoriesAsync(long conversationId, CancellationToken ct = default)` | Extracts, embeds and links new memories. |
 | `Task LinkMemoriesAsync(long memoryId1, long memoryId2, CancellationToken ct = default)` | Links two memories. |
 | `Task ApplyFeedbackAsync(long memoryId, bool isPositive, CancellationToken ct = default)` | Raises or lowers a memory's importance. |

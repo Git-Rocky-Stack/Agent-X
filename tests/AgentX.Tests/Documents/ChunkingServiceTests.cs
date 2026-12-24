@@ -273,13 +273,13 @@ public sealed class ChunkingServiceTests
     public void ChunkText_WithATokenCounter_UsesItInsteadOfTheWordApproximation()
     {
         var counter = new Mock<ITokenCounter>();
-        counter.Setup(c => c.CountTokens(It.IsAny<string>(), It.IsAny<string?>()))
-               .Returns((string t, string? _) => t.Length);   // deliberately not word count
+        counter.Setup(c => c.CountTokens(It.IsAny<string>()))
+               .Returns((string t) => t.Length);   // deliberately not word count
 
         var chunks = new ChunkingService(counter.Object, Silent).ChunkText("one two three four", 512, 0);
 
         chunks[0].TokenCount.Should().Be("one two three four".Length);
-        counter.Verify(c => c.CountTokens(It.IsAny<string>(), It.IsAny<string?>()), Times.AtLeastOnce);
+        counter.Verify(c => c.CountTokens(It.IsAny<string>()), Times.AtLeastOnce);
     }
 
     // -- ChunkDocument --------------------------------------------------------

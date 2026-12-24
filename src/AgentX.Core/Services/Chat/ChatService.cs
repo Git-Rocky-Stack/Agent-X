@@ -566,22 +566,6 @@ public class ChatService : IChatService
     }
 
     /// <inheritdoc />
-    public async Task<string> SendMessageAndWaitAsync(
-        long conversationId,
-        string userMessage,
-        CancellationToken ct = default)
-    {
-        var responseBuilder = new StringBuilder();
-
-        await foreach (var token in SendMessageAsync(conversationId, userMessage, ct))
-        {
-            responseBuilder.Append(token);
-        }
-
-        return responseBuilder.ToString();
-    }
-
-    /// <inheritdoc />
     public async Task StopGenerationAsync()
     {
         await _generationLock.WaitAsync().ConfigureAwait(false);
