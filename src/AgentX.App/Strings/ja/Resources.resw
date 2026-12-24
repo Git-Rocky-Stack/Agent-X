@@ -1688,10 +1688,10 @@
   <data name="ExportDlg_TemplateOptional.Header" xml:space="preserve"><value>テンプレート (省略可)</value></data>
   <data name="JumpTo_JumpToPageDocumentPh.PlaceholderText" xml:space="preserve"><value>ページ、ドキュメント、会話の名前を入力</value></data>
   <data name="Privacy_PrivacyPolicy.Text" xml:space="preserve"><value>プライバシー ポリシー</value></data>
-  <data name="Privacy_EffectiveDateFebruary26.Text" xml:space="preserve"><value>発効日: 2026 年 2 月 26 日</value></data>
+  <data name="Privacy_EffectiveDate.Text" xml:space="preserve"><value>発効日: 2026 年 12 月 23 日</value></data>
   <data name="Privacy_StrategiaXWeUs.Text" xml:space="preserve"><value>Strategia-X(以下「当社」)は Agent-X を運営しています。本プライバシー ポリシーは、当社のデスクトップ アプリケーションをご利用いただく際の情報の取り扱いについて説明するものです。</value></data>
   <data name="Privacy_LocalFirstPrivacy.Text" xml:space="preserve"><value>ローカルファーストのプライバシー</value></data>
-  <data name="Privacy_YourDataNeverLeaves.Text" xml:space="preserve"><value>データがデバイスの外に出ることはありません。AI 処理、ドキュメント保存、会話はすべてお使いのマシン内で完結します。</value></data>
+  <data name="Privacy_WhereYourDataStays.Text" xml:space="preserve"><value>Agent-X はドキュメント、会話、設定をデバイスに保存し、AI も既定ではデバイス上で動作します。コンテンツがデバイスの外に出るのは、お客様が使用を選んだサービスを通じてのみです。該当するサービスは下の「サードパーティ サービス」に記載しています。</value></data>
   <data name="Privacy_OurCommitmentToPrivacy.Text" xml:space="preserve"><value>プライバシーへの取り組み</value></data>
   <data name="TimeAgo_JustNow" xml:space="preserve"><value>たった今</value></data>
   <data name="TimeAgo_MinuteAgo" xml:space="preserve"><value>1 分前</value></data>
@@ -1708,13 +1708,14 @@
   <data name="PastSelf_ViewSince" xml:space="preserve"><value>{0} 以降のあなたの見方</value></data>
   <data name="PastSelf_TopicRecorded" xml:space="preserve"><value>記録: {0}</value></data>
   <data name="Privacy_AgentXIsDesigned.Text" xml:space="preserve"><value>Agent-X はプライバシーを基本原則として設計されています。ドキュメント、会話、埋め込み、設定など、すべてのデータはデバイスにローカル保存されます。当社は、お客様の個人データを処理・保存するクラウド サーバーを運用していません。</value></data>
-  <data name="Privacy_OurLocalFirstArchitecture.Text" xml:space="preserve"><value>ローカルファーストのアーキテクチャにより、Agent-X で作成またはインポートしたすべての情報の所有権と管理権はお客様が完全に保持します。アカウント作成、データ同期、テレメトリ送信は一切ありません。</value></data>
+  <data name="Privacy_OurLocalFirstArchitecture.Text" xml:space="preserve"><value>ローカルファーストのアーキテクチャにより、Agent-X で作成またはインポートしたすべての情報の所有権と管理権はお客様が完全に保持します。アカウント作成もテレメトリもありません。お客様のコンピューター間の同期は任意の機能です。選択したフォルダーに暗号化されたパッケージを書き込み、当社を経由することはありません。</value></data>
   <data name="Privacy_InformationWeCollect.Text" xml:space="preserve"><value>収集する情報</value></data>
   <data name="Privacy_InformationYouProvide.Text" xml:space="preserve"><value>お客様が提供する情報</value></data>
   <data name="Privacy_WhenYouUseAgent.Text" xml:space="preserve"><value>Agent-X の利用時には、次の情報が作成され、デバイスにローカル保存されます:</value></data>
   <data name="Privacy_DocumentsYouImportInto.Text" xml:space="preserve"><value>Knowledge Vault にインポートしたドキュメント</value></data>
   <data name="Privacy_ConversationsWithAiModels.Text" xml:space="preserve"><value>AI モデルとの会話</value></data>
   <data name="Privacy_SettingsAndPreferencesYou.Text" xml:space="preserve"><value>設定した各種オプション</value></data>
+  <data name="Privacy_MailAndCalendarEntries.Text" xml:space="preserve"><value>接続したアカウントのメールとカレンダーの予定</value></data>
   <data name="Privacy_CollectionNamesAndOrganization.Text" xml:space="preserve"><value>コレクション名と整理用タグ</value></data>
   <data name="Privacy_AutomaticallyCollectedInformat.Text" xml:space="preserve"><value>自動的に収集される情報</value></data>
   <data name="Privacy_AgentXMayAutomatically.Text" xml:space="preserve"><value>Agent-X は次の情報を自動的に収集することがありますが、すべてローカルに保存され、外部に送信されることはありません:</value></data>
@@ -1723,24 +1724,34 @@
   <data name="Privacy_UsageStatisticsStoredLocally.Text" xml:space="preserve"><value>使用統計 (ローカル保存のみ、送信されません)</value></data>
   <data name="Privacy_InformationWeDoNot.Text" xml:space="preserve"><value>収集しない情報</value></data>
   <data name="Privacy_WeDoNotCollect.Text" xml:space="preserve"><value>個人識別情報を収集しません</value></data>
-  <data name="Privacy_WeDoNotTransmit.Text" xml:space="preserve"><value>外部サーバーにデータを送信しません</value></data>
+  <data name="Privacy_WeDoNotReceive.Text" xml:space="preserve"><value>お客様のドキュメント、質問、会話を当社が受け取ることはありません</value></data>
   <data name="Privacy_WeDoNotUse.Text" xml:space="preserve"><value>Cookie やトラッキング技術を使用しません</value></data>
   <data name="Privacy_WeDoNotCollect2.Text" xml:space="preserve"><value>アプリを通じて支払い情報を収集しません</value></data>
   <data name="Privacy_HowYourDataIs.Text" xml:space="preserve"><value>データの保存方法</value></data>
-  <data name="Privacy_AllDataGeneratedAnd.Text" xml:space="preserve"><value>Agent-X が生成・管理するすべてのデータは、デバイスにローカル保存されます。クラウド コンポーネントは存在しません。</value></data>
+  <data name="Privacy_AllDataGeneratedAnd.Text" xml:space="preserve"><value>Agent-X は、生成・管理するデータをデバイスに保存します。その背後で当社がクラウド サービスを運用することはありません。</value></data>
   <data name="Privacy_AllDataStoredIn.Text" xml:space="preserve"><value>すべてのデータはデバイス上のローカル SQLite データベースに保存</value></data>
-  <data name="Privacy_DocumentEmbeddingsStoredIn.Text" xml:space="preserve"><value>ドキュメントの埋め込みはローカル ベクトル データベース (sqlite-vec) に保存</value></data>
+  <data name="Privacy_DocumentEmbeddingsStoredIn.Text" xml:space="preserve"><value>ドキュメントの埋め込みはデバイスに保存</value></data>
   <data name="Privacy_ApplicationLogsStoredIn.Text" xml:space="preserve"><value>アプリケーション ログの保存先: </value></data>
-  <data name="Privacy_SettingsStoredLocallyNever.Text" xml:space="preserve"><value>設定はローカル保存: クラウドに同期されません</value></data>
-  <data name="Privacy_YouHaveFullControl.Text" xml:space="preserve"><value>完全な管理が可能: アプリケーション データ フォルダーを削除すれば、すべてのデータを消去できます</value></data>
+  <data name="Privacy_SettingsStoredLocally.Text" xml:space="preserve"><value>設定はデバイスに保存され、同期パッケージには含まれません</value></data>
+  <data name="Privacy_YouHaveFullControl.Text" xml:space="preserve"><value>完全な管理が可能: アプリケーション データ フォルダーを削除すると、Agent-X がそこに保存したすべてのデータが消去されます。バックアップ、エクスポート、同期パッケージは、お客様が削除するまで、選択したフォルダーに残ります</value></data>
   <data name="Privacy_ThirdPartyServices.Text" xml:space="preserve"><value>サードパーティ サービス</value></data>
-  <data name="Privacy_OllamaLocalAiRuntime.Text" xml:space="preserve"><value>Ollama (ローカル AI ランタイム)</value></data>
-  <data name="Privacy_AgentXConnectsTo.Text" xml:space="preserve"><value>Agent-X は、マシン上でローカルに動作する Ollama に接続します。Ollama は AI 推論をローカルで処理します。リモートの Ollama エンドポイントを明示的に設定しない限り、外部サーバーにデータが送信されることはありません。</value></data>
-  <data name="Privacy_IfYouConfigureA.Text" xml:space="preserve"><value>リモート エンドポイントを設定した場合、そこに送信されるデータはリモート サーバーのプライバシー ポリシーに従います。最大限のプライバシーのため、ローカル推論のご利用をおすすめします。</value></data>
+  <data name="Privacy_AiOnYourComputer.Text" xml:space="preserve"><value>お使いのコンピューター上の AI</value></data>
+  <data name="Privacy_BuiltInModelAndOllama.Text" xml:space="preserve"><value>内蔵モデルは Agent-X の中で動作します。Ollama を選んだ場合、Agent-X は「設定」のアドレスにある Ollama サーバーに接続します。既定ではお使いのコンピューターです。内蔵モデル、またはお客様自身の Ollama サーバーが実行するモデルを使う場合、リクエストのテキストはお使いのコンピューターに留まります。</value></data>
+  <data name="Privacy_RemoteOllama.Text" xml:space="preserve"><value>別のコンピューターにある Ollama サーバーのアドレスを入力した場合、または Ollama がクラウドで実行するモデルを選んだ場合、リクエストはそこに送信され、その運用者のプライバシー ポリシーに従います。最大限のプライバシーのため、ローカル AI のご利用をおすすめします。</value></data>
+  <data name="Privacy_ServicesYouChoose.Text" xml:space="preserve"><value>お客様が選んで使用するサービス</value></data>
+  <data name="Privacy_ServicesIntro.Text" xml:space="preserve"><value>Agent-X が他社にコンテンツやリクエストを送信するのは、次のいずれかを設定または使用した場合だけです。各提供元は受け取った内容を独自のプライバシー ポリシーに従って扱い、当社がそれを受け取ることはありません:</value></data>
+  <data name="Privacy_ServiceCloudAi.Text" xml:space="preserve"><value>OpenAI または Anthropic: 追加された文章やメモリを含むメッセージと、その他の AI 機能が処理するテキスト</value></data>
+  <data name="Privacy_ServiceEmbedding.Text" xml:space="preserve"><value>OpenAI の埋め込みモデル: インデックス化されるすべてのドキュメントのテキストと、お客様の検索内容</value></data>
+  <data name="Privacy_ServiceWebSearch.Text" xml:space="preserve"><value>リサーチ モード: Brave Search、Serper、または入力した SearXNG サーバーに送信されるメッセージ</value></data>
+  <data name="Privacy_ServiceMailCalendar.Text" xml:space="preserve"><value>Google または Microsoft: 接続したメールまたはカレンダーのサインインと読み取り専用のリクエスト</value></data>
+  <data name="Privacy_ServiceWebImport.Text" xml:space="preserve"><value>Web インポート: 指定した Web サイトへのリクエスト</value></data>
+  <data name="Privacy_ServiceModelDownloads.Text" xml:space="preserve"><value>モデルのダウンロード: Hugging Face または Ollama ライブラリへのリクエスト (お客様のコンテンツは含まれません)</value></data>
+  <data name="Privacy_ServiceSync.Text" xml:space="preserve"><value>Collaborative Sync: 選択したフォルダー内の暗号化されたパッケージ。クラウド サービスがそのフォルダーを同期している場合、パッケージも一緒に転送されます</value></data>
+  <data name="Privacy_ServicePlugins.Text" xml:space="preserve"><value>プラグイン: Agent-X と同じ権限で動作し、独自のサービスに接続することがあります。信頼できるプラグインだけをインストールしてください</value></data>
   <data name="Privacy_NoAnalyticsServices.Text" xml:space="preserve"><value>分析サービスなし</value></data>
   <data name="Privacy_WeDoNotUse2.Text" xml:space="preserve"><value>Google Analytics、Mixpanel などのサードパーティ分析サービスは使用していません。使用データの収集・送信は一切ありません。</value></data>
   <data name="Privacy_NoAdvertising.Text" xml:space="preserve"><value>広告なし</value></data>
-  <data name="Privacy_WeDoNotDisplay.Text" xml:space="preserve"><value>広告の表示や広告主とのデータ共有は行いません。Agent-X は有料製品であり、ユーザーは当社の顧客であって商品ではありません。</value></data>
+  <data name="Privacy_WeDoNotDisplay.Text" xml:space="preserve"><value>広告の表示や広告主とのデータ共有は行いません。Agent-X は無料のオープンソース ソフトウェアです。</value></data>
   <data name="Privacy_YourRightsUnderGdpr.Text" xml:space="preserve"><value>GDPR に基づく権利</value></data>
   <data name="Privacy_IfYouAreLocated.Text" xml:space="preserve"><value>欧州経済領域 (EEA) にお住まいの場合、一般データ保護規則 (GDPR) に基づく一定のデータ保護の権利を有します。</value></data>
   <data name="Privacy_RightToAccess.Text" xml:space="preserve"><value>アクセス権</value></data>
@@ -1750,18 +1761,18 @@
   <data name="Privacy_RightToErasureRight.Text" xml:space="preserve"><value>消去権 (「忘れられる権利」)</value></data>
   <data name="Privacy_DeleteDocumentsConversationsAn.Text" xml:space="preserve"><value>アプリ内の操作またはアプリケーション データ フォルダーの削除により、ドキュメント、会話、すべてのデータを削除できます。</value></data>
   <data name="Privacy_RightToDataPortability.Text" xml:space="preserve"><value>データ ポータビリティの権利</value></data>
-  <data name="Privacy_YourDataIsStored.Text" xml:space="preserve"><value>データは標準の SQLite 形式で保存されており、自由にエクスポートや移動ができます。</value></data>
+  <data name="Privacy_YourDataIsStored.Text" xml:space="preserve"><value>データは SQLite データベースに保存されており、自由にバックアップ、エクスポート、移動ができます。データベースの暗号化をオンにすると、データベースはそのキーでのみ開けます。</value></data>
   <data name="Privacy_RightToRestrictProcessing.Text" xml:space="preserve"><value>処理制限の権利</value></data>
-  <data name="Privacy_YouControlAllProcessing.Text" xml:space="preserve"><value>すべての処理はお客様の管理下にあります: アプリケーションを終了するだけで、あらゆるデータ処理が停止します。</value></data>
+  <data name="Privacy_YouControlAllProcessing.Text" xml:space="preserve"><value>すべての処理はお客様の管理下にあります。ウィンドウを閉じても、Agent-X は通知領域で動作を続けます。通知領域のメニューで「終了」を選ぶと、すべてのデータ処理が停止します。</value></data>
   <data name="Privacy_RightToObject.Text" xml:space="preserve"><value>異議申し立ての権利</value></data>
   <data name="Privacy_YouCanStopUsing.Text" xml:space="preserve"><value>アプリケーションの利用はいつでも中止できます。アンインストールすればすべての処理がなくなります。</value></data>
-  <data name="Privacy_SinceAllDataIs.Text" xml:space="preserve"><value>すべてのデータはデバイスにローカル保存されているため、当社に連絡することなく、これらの権利を直接行使できます。データの管理者はお客様ご自身です。</value></data>
+  <data name="Privacy_SinceAllDataIs.Text" xml:space="preserve"><value>データはデバイスに保存されているため、当社に連絡することなく、これらの権利を直接行使できます。接続したサービスに送信したコンテンツについては、そのサービスにお問い合わせください。Agent-X が何を保存し、どのサービスがその一部を受け取るかは、お客様が決定します。</value></data>
   <data name="Privacy_YourRightsUnderCcpa.Text" xml:space="preserve"><value>CCPA に基づく権利</value></data>
   <data name="Privacy_IfYouAreA.Text" xml:space="preserve"><value>カリフォルニア州にお住まいの場合、カリフォルニア州消費者プライバシー法 (CCPA) に基づく特定の権利を有します。</value></data>
   <data name="Privacy_RightToKnow.Text" xml:space="preserve"><value>知る権利</value></data>
   <data name="Privacy_WhatPersonalInformationIs.Text" xml:space="preserve"><value>収集される個人情報について: 完全な一覧は上記の「収集する情報」をご覧ください。</value></data>
   <data name="Privacy_RightToDelete.Text" xml:space="preserve"><value>削除権</value></data>
-  <data name="Privacy_RemoveAllDataBy.Text" xml:space="preserve"><value>アプリのアンインストールまたはアプリケーション データ ディレクトリの削除により、すべてのデータを消去できます。</value></data>
+  <data name="Privacy_RemoveAllDataBy.Text" xml:space="preserve"><value>データを消去するには、アプリケーション データ フォルダー (%LOCALAPPDATA%\AgentX) を削除してください。アンインストールで削除されるのはプログラムとそのログだけで、お客様のデータは残ります。</value></data>
   <data name="Privacy_RightToOptOut.Text" xml:space="preserve"><value>販売のオプトアウト権</value></data>
   <data name="Privacy_WeDoNotSell.Text" xml:space="preserve"><value>当社がお客様の個人情報を販売することはありません。これまでも、これからもありません。</value></data>
   <data name="Privacy_RightToNonDiscrimination.Text" xml:space="preserve"><value>差別を受けない権利</value></data>
@@ -1773,13 +1784,13 @@
   <data name="Privacy_NoSaleOfData.Text" xml:space="preserve"><value>データ販売なし</value></data>
   <data name="Privacy_StrategiaXDoesNot.Text" xml:space="preserve"><value>Strategia-X がユーザー データを販売、貸与、取引することはありません。あなたの情報はあなただけのものです。</value></data>
   <data name="Privacy_DataSecurity.Text" xml:space="preserve"><value>データ セキュリティ</value></data>
-  <data name="Privacy_YourDataSecurityDepends.Text" xml:space="preserve"><value>データの安全性は、デバイスのセキュリティに依存します。すべてのデータがローカルに保たれるため、OS 標準の保護機能の恩恵を受けられます。</value></data>
+  <data name="Privacy_YourDataSecurityDepends.Text" xml:space="preserve"><value>データはデバイスに保存されるため、その安全性はまずデバイスのセキュリティに依存します。OS 標準の保護機能も適用されます。</value></data>
   <data name="Privacy_WeRecommendTheFollowing.Text" xml:space="preserve"><value>データを安全に保つため、次の対策をおすすめします:</value></data>
   <data name="Privacy_KeepYourOperatingSystem.Text" xml:space="preserve"><value>OS とソフトウェアを常に最新の状態に保つ</value></data>
   <data name="Privacy_UseStrongDevicePasswords.Text" xml:space="preserve"><value>強力なデバイス パスワードと、利用可能な場合は生体認証ロックを使用する</value></data>
   <data name="Privacy_EncryptYourHardDrive.Text" xml:space="preserve"><value>ハード ドライブを暗号化する (例: Windows の BitLocker)</value></data>
-  <data name="Privacy_AgentXDoesNot.Text" xml:space="preserve"><value>Agent-X は、OS が提供する以上の追加暗号化は実装していません。</value></data>
-  <data name="Privacy_NetworkSecurityByDefault.Text" xml:space="preserve"><value>ネットワーク セキュリティ: 既定では、AI 処理はすべてローカルで行われます。データがネットワークの外に出ることはありません。</value></data>
+  <data name="Privacy_EncryptionInAgentX.Text" xml:space="preserve"><value>Agent-X はデータベースを暗号化できます。この機能は、「設定」の「データベースの暗号化」でオンにするまでオフです。API キーとサインイン トークンは常にお使いの Windows アカウント用に暗号化され、同期パッケージも常に暗号化されます。バックアップは、パスワードを設定した場合に暗号化されます。</value></data>
+  <data name="Privacy_NetworkSecurityByDefault.Text" xml:space="preserve"><value>ネットワーク セキュリティ: 既定では AI はお使いのコンピューター上で動作し、お客様のコンテンツが外に出ることはありません。</value></data>
   <data name="Privacy_ChildrenSPrivacy.Text" xml:space="preserve"><value>児童のプライバシー</value></data>
   <data name="Privacy_AgentXIsNot.Text" xml:space="preserve"><value>Agent-X は 13 歳未満の児童を対象としていません。13 歳未満の児童から故意に個人情報を収集することはありません。保護者の方で、お子様がアプリケーションを通じて情報を提供したと思われる場合は、対応いたしますので当社までご連絡ください。</value></data>
   <data name="Privacy_ChangesToThisPrivacy.Text" xml:space="preserve"><value>本プライバシー ポリシーの変更</value></data>
@@ -1796,19 +1807,19 @@
   <data name="Privacy_2026RockyElsalaymehFree.Text" xml:space="preserve"><value>(c) 2026 Rocky Elsalaymeh. MIT ライセンスの下で無料かつオープンソース。</value></data>
   <data name="Privacy_AgentXLocalFirst.Text" xml:space="preserve"><value>Agent-X: ローカルファーストの AI パーソナル インテリジェンス ハブ</value></data>
   <data name="Terms_TermsOfService.Text" xml:space="preserve"><value>利用規約</value></data>
-  <data name="Terms_EffectiveDateFebruary26.Text" xml:space="preserve"><value>発効日: 2026 年 2 月 26 日</value></data>
+  <data name="Terms_EffectiveDate.Text" xml:space="preserve"><value>発効日: 2026 年 12 月 23 日</value></data>
   <data name="Terms_PleaseReadTheseTerms.Text" xml:space="preserve"><value>Strategia-X(以下「当社」)が開発したデスクトップ アプリケーション Agent-X をご利用になる前に、本利用規約(以下「本規約」)をよくお読みください。Agent-X をインストールまたは使用することにより、本規約に拘束されることに同意したものとみなされます。</value></data>
   <data name="Terms_1AcceptanceOfTerms.Text" xml:space="preserve"><value>1. 規約への同意</value></data>
   <data name="Terms_ByDownloadingInstallingOr.Text" xml:space="preserve"><value>Agent-X をダウンロード、インストール、または使用することにより、本規約を読み、理解し、これに拘束されることに同意したものとみなされます。本規約に同意いただけない場合は、Agent-X を使用しないでください。アプリケーションの継続的な使用は、更新された規約への継続的な同意を意味します。</value></data>
   <data name="Terms_2DescriptionOfService.Text" xml:space="preserve"><value>2. サービスの説明</value></data>
   <data name="Terms_AgentXIsA.Text" xml:space="preserve"><value>Agent-X は、Windows 向けのローカルファースト AI パーソナル インテリジェンス ハブです。次の機能を提供します:</value></data>
-  <data name="Terms_LocalAiChatVia.Text" xml:space="preserve"><value>Ollama 連携によるローカル AI チャット</value></data>
+  <data name="Terms_AiChat.Text" xml:space="preserve"><value>内蔵モデル、Ollama、OpenAI、Anthropic による AI チャット</value></data>
   <data name="Terms_DocumentManagementAndIndexing.Text" xml:space="preserve"><value>ドキュメントの管理とインデックス作成</value></data>
   <data name="Terms_RetrievalAugmentedGenerationRa.Text" xml:space="preserve"><value>検索拡張生成 (RAG)</value></data>
   <data name="Terms_SemanticSearchAcrossYour.Text" xml:space="preserve"><value>ドキュメント全体のセマンティック検索</value></data>
   <data name="Terms_ModelManagement.Text" xml:space="preserve"><value>モデル管理</value></data>
   <data name="Terms_HardwareCapabilityAnalysis.Text" xml:space="preserve"><value>ハードウェア性能の分析</value></data>
-  <data name="Terms_AllProcessingOccursLocally.Text" xml:space="preserve"><value>すべての処理はデバイス上でローカルに行われます。Agent-X が AI 推論のためにデータを外部サーバーへ送信することはありません。</value></data>
+  <data name="Terms_WhereProcessingOccurs.Text" xml:space="preserve"><value>既定では、AI はデバイス上で動作します。OpenAI、Anthropic、別のコンピューターの Ollama サーバー、またはその他の接続サービスを選んだ場合、Agent-X はリクエストに必要なコンテンツをそのサービスに送信します。各ケースはプライバシー ポリシーに記載しています。</value></data>
   <data name="Terms_3LicenseGrant.Text" xml:space="preserve"><value>3. ライセンスの付与</value></data>
   <data name="Terms_UnderTheMitLicense.Text" xml:space="preserve"><value>MIT ライセンスの下では、次のことを自由に行えます:</value></data>
   <data name="Terms_UseAgentXFor.Text" xml:space="preserve"><value>個人・商用を問わず、あらゆる目的で Agent-X を使用する</value></data>
@@ -1819,7 +1830,7 @@
   <data name="Terms_4UserResponsibilities.Text" xml:space="preserve"><value>4. ユーザーの責任</value></data>
   <data name="Terms_YouAreResponsibleFor.Text" xml:space="preserve"><value>お客様は次の事項について責任を負います:</value></data>
   <data name="Terms_EnsuringYourSystemMeets.Text" xml:space="preserve"><value>システムが Agent-X の最小ハードウェア・ソフトウェア要件を満たしていることの確認</value></data>
-  <data name="Terms_InstallingAndMaintainingOllama.Text" xml:space="preserve"><value>Ollama の個別のインストールと維持管理 (Agent-X には同梱されていません)</value></data>
+  <data name="Terms_InstallingAndMaintainingOllama.Text" xml:space="preserve"><value>Ollama を使用する場合の、そのインストールと維持管理 (Agent-X には同梱されていません)</value></data>
   <data name="Terms_TheContentOfAny.Text" xml:space="preserve"><value>Agent-X にインポートまたは Agent-X で処理するドキュメントの内容</value></data>
   <data name="Terms_ComplianceWithAllApplicable.Text" xml:space="preserve"><value>アプリケーションの使用に関する、適用されるすべての法令の遵守</value></data>
   <data name="Terms_MaintainingTheSecurityOf.Text" xml:space="preserve"><value>デバイスおよびローカルに保存された認証情報のセキュリティの維持</value></data>
@@ -1828,8 +1839,8 @@
   <data name="Terms_AgentXIsOpen.Text" xml:space="preserve"><value>Agent-X はオープンソース ソフトウェアです。ソース コード、ドキュメント、その他の資料は MIT ライセンスの下で提供され、著作権は同ライセンスに記載のとおり原著作者および貢献者に帰属します。MIT ライセンスの条件に従い、これらの資料を自由に利用し、それを基に開発できます。</value></data>
   <data name="Terms_YourDocumentsAndData.Text" xml:space="preserve"><value>お客様のドキュメントとデータは、常にお客様の財産です。Agent-X で処理されたコンテンツについて、当社が所有権を主張することはありません。知的財産に関するすべての権利はお客様に帰属します。</value></data>
   <data name="Terms_6ThirdPartySoftware.Text" xml:space="preserve"><value>6. サードパーティ ソフトウェア</value></data>
-  <data name="Terms_AgentXIntegratesWith.Text" xml:space="preserve"><value>Agent-X は、Ollama, Inc. が開発するオープンソース プロジェクト Ollama と連携します。Ollama には本規約とは別の独自のライセンス条件が適用されます。Ollama の利用規約の確認と遵守はお客様の責任となります。</value></data>
-  <data name="Terms_AgentXAlsoUses.Text" xml:space="preserve"><value>Agent-X は、それぞれ固有のライセンスが適用される各種オープンソース ライブラリも使用しています。これらのライセンスはアプリケーションの配布物に含まれています。Agent-X の使用は、これらのサードパーティ ライセンス条件への同意を意味します。</value></data>
+  <data name="Terms_AgentXIntegratesWith.Text" xml:space="preserve"><value>Agent-X は他社のソフトウェアやサービスと連携できます: Meta の内蔵モデル Llama 3.2、Ollama、OpenAI、Anthropic、Google、Microsoft、Brave Search、Serper、SearXNG。それぞれに、本規約とは別の独自のライセンスまたは利用規約が適用されます。使用するものの規約の確認と遵守はお客様の責任となります。</value></data>
+  <data name="Terms_AgentXAlsoUses.Text" xml:space="preserve"><value>Agent-X は、それぞれ固有のライセンスが適用される各種オープンソース ライブラリとフォントも使用しています。Agent-X の使用は、これらのサードパーティ ライセンス条件への同意を意味します。</value></data>
   <data name="Terms_7Privacy.Text" xml:space="preserve"><value>7. プライバシー</value></data>
   <data name="Terms_YourUseOfAgent.Text" xml:space="preserve"><value>Agent-X のご利用には、アプリケーション内で確認できる当社のプライバシー ポリシーも適用されます。プライバシー ポリシーでは、データの取り扱い、収集される情報 (ある場合)、および個人データに関するお客様の権利について説明しています。</value></data>
   <data name="Terms_ByUsingAgentX.Text" xml:space="preserve"><value>Agent-X を使用することにより、プライバシー ポリシーに記載されたデータの取り扱いを認め、これに同意したものとみなされます。プライバシー ポリシーは、参照により本規約に組み込まれます。</value></data>
@@ -1845,7 +1856,7 @@
   <data name="Terms_ThisLimitationAppliesRegardles.Text" xml:space="preserve"><value>この制限は、請求の根拠となる法的理論を問わず、当社がそのような損害の可能性を知らされていたかどうかにかかわらず、また救済手段がその本質的目的を達成できない場合でも適用されます。</value></data>
   <data name="Terms_AgentXIsProvided2.Text" xml:space="preserve"><value>Agent-X は MIT ライセンスの下で無償で提供されます。法律で認められる最大限の範囲において、著作者および著作権者は、Agent-X に起因または関連する請求について、お客様に対し一切の責任を負いません。</value></data>
   <data name="Terms_10AiGeneratedContent.Text" xml:space="preserve"><value>10. AI 生成コンテンツに関する免責事項</value></data>
-  <data name="Terms_AgentXUsesLocally.Text" xml:space="preserve"><value>Agent-X は、ローカルで動作する AI モデルを使用して回答の生成と分析を行います。次の点を必ずご理解ください:</value></data>
+  <data name="Terms_AgentXUsesAiModels.Text" xml:space="preserve"><value>Agent-X は、お使いのコンピューター上またはお客様が選んだサービスの AI モデルを使用して、回答の生成と分析を行います。次の点を必ずご理解ください:</value></data>
   <data name="Terms_AiOutputMayContain.Text" xml:space="preserve"><value>AI の出力には、基盤モデルに内在する不正確さ、誤り、バイアスが含まれる場合があります</value></data>
   <data name="Terms_YouShouldIndependentlyVerify.Text" xml:space="preserve"><value>AI が生成した重要な情報は、信頼する前にご自身で検証してください</value></data>
   <data name="Terms_StrategiaXIsNot.Text" xml:space="preserve"><value>AI 生成コンテンツに基づいて行われた判断について、Strategia-X は責任を負いません</value></data>
@@ -1945,7 +1956,7 @@
   <data name="Terms_Email.Text" xml:space="preserve"><value>メール</value></data>
   <data name="Terms_Company.Text" xml:space="preserve"><value>会社</value></data>
   <data name="Terms_AgentXByStrategia.Text" xml:space="preserve"><value>Agent-X (Strategia-X 提供)</value></data>
-  <data name="Terms_TheseTermsOfService.Text" xml:space="preserve"><value>本利用規約の最終更新日は 2026 年 2 月 26 日です。</value></data>
+  <data name="Terms_TheseTermsOfService.Text" xml:space="preserve"><value>本利用規約の最終更新日は 2026 年 12 月 23 日です。</value></data>
   <data name="ModelMgr_PageTitle.Text" xml:space="preserve"><value>モデル マネージャー</value></data>
   <data name="HwAdvisor_PageTitle.Text" xml:space="preserve"><value>ハードウェア アドバイザー</value></data>
   <data name="Vault_PageTitle.Text" xml:space="preserve"><value>Knowledge Vault</value></data>

@@ -29,7 +29,7 @@
                 <StackPanel>
                     <controls:EngravedLabel x:Uid="Terms_TermsOfService" Text="Terms of Service"
                                             Style="{StaticResource PageTitleStyle}" />
-                    <TextBlock x:Uid="Terms_EffectiveDateFebruary26" Text="Effective Date: February 26, 2026"
+                    <TextBlock x:Uid="Terms_EffectiveDate" Text="Effective Date: December 23, 2026"
                                Style="{StaticResource CaptionStyle}" />
                     <TextBlock x:Uid="Terms_PleaseReadTheseTerms" Text="Please read these Terms of Service ('Terms') carefully before using Agent-X, a desktop application developed by Strategia-X ('Company', 'we', 'us', 'our'). By installing or using Agent-X, you agree to be bound by these Terms."
                                Style="{StaticResource BodyStyle}" Margin="0,16,0,0" />
@@ -49,7 +49,7 @@
                                Style="{StaticResource BodyStyle}" />
                     <StackPanel Spacing="8">
                         <Border Style="{StaticResource SpecRowStyle}">
-                            <TextBlock x:Uid="Terms_LocalAiChatVia" Text="Local AI chat via Ollama integration"
+                            <TextBlock x:Uid="Terms_AiChat" Text="AI chat with the built-in model, Ollama, OpenAI or Anthropic"
                                        Style="{StaticResource BodyStyle}" />
                         </Border>
                         <Border Style="{StaticResource SpecRowStyle}">
@@ -73,7 +73,7 @@
                                        Style="{StaticResource BodyStyle}" />
                         </Border>
                     </StackPanel>
-                    <TextBlock x:Uid="Terms_AllProcessingOccursLocally" Text="All processing occurs locally on your device. Agent-X does not transmit your data to external servers for AI inference."
+                    <TextBlock x:Uid="Terms_WhereProcessingOccurs" Text="By default, AI runs on your device. If you choose OpenAI, Anthropic, an Ollama server on another computer or another connected service, Agent-X sends that service the content your request needs. The Privacy Policy lists each case."
                                Style="{StaticResource BodyStyle}" />
                 </StackPanel>
 
@@ -117,7 +117,7 @@
                                        Style="{StaticResource BodyStyle}" />
                         </Border>
                         <Border Style="{StaticResource SpecRowStyle}">
-                            <TextBlock x:Uid="Terms_InstallingAndMaintainingOllama" Text="Installing and maintaining Ollama separately, as it is not bundled with Agent-X"
+                            <TextBlock x:Uid="Terms_InstallingAndMaintainingOllama" Text="Installing and maintaining Ollama, if you choose to use it, as it is not bundled with Agent-X"
                                        Style="{StaticResource BodyStyle}" />
                         </Border>
                         <Border Style="{StaticResource SpecRowStyle}">
@@ -151,9 +151,9 @@
                 <StackPanel Spacing="16">
                     <controls:EngravedLabel x:Uid="Terms_6ThirdPartySoftware" Text="6. Third-Party Software"
                                             Style="{StaticResource SectionTitleStyle}" />
-                    <TextBlock x:Uid="Terms_AgentXIntegratesWith" Text="Agent-X integrates with Ollama, an open-source project developed by Ollama, Inc. Ollama is subject to its own license terms and conditions, which are separate from these Terms. You are responsible for reviewing and complying with Ollama's terms of service."
+                    <TextBlock x:Uid="Terms_AgentXIntegratesWith" Text="Agent-X can work with software and services of others: the built-in Llama 3.2 model by Meta, Ollama, OpenAI, Anthropic, Google, Microsoft, Brave Search, Serper and SearXNG. Each is subject to its own license or terms of service, which are separate from these Terms. You are responsible for reviewing and complying with the terms of those you use."
                                Style="{StaticResource BodyStyle}" />
-                    <TextBlock x:Uid="Terms_AgentXAlsoUses" Text="Agent-X also uses various open-source libraries, each governed by their respective licenses. These licenses are included in the application distribution. Your use of Agent-X constitutes acceptance of these third-party license terms."
+                    <TextBlock x:Uid="Terms_AgentXAlsoUses" Text="Agent-X also uses various open-source libraries and fonts, each governed by its own license. Your use of Agent-X constitutes acceptance of these third-party license terms."
                                Style="{StaticResource BodyStyle}" />
                 </StackPanel>
 
@@ -207,7 +207,7 @@
                 <StackPanel Spacing="16">
                     <controls:EngravedLabel x:Uid="Terms_10AiGeneratedContent" Text="10. AI-Generated Content Disclaimer"
                                             Style="{StaticResource SectionTitleStyle}" />
-                    <TextBlock x:Uid="Terms_AgentXUsesLocally" Text="Agent-X uses locally-running AI models to generate responses and perform analysis. It is important that you understand the following:"
+                    <TextBlock x:Uid="Terms_AgentXUsesAiModels" Text="Agent-X uses AI models, on your computer or at a service you choose, to generate responses and perform analysis. It is important that you understand the following:"
                                Style="{StaticResource BodyStyle}" />
                     <StackPanel Spacing="8">
                         <Border Style="{StaticResource SpecRowStyle}">
@@ -323,7 +323,7 @@
                 <StackPanel Spacing="4">
                     <TextBlock x:Uid="Terms_AgentXByStrategia" Text="Agent-X by Strategia-X"
                                Style="{StaticResource CaptionStyle}" />
-                    <TextBlock x:Uid="Terms_TheseTermsOfService" Text="These Terms of Service were last updated on February 26, 2026."
+                    <TextBlock x:Uid="Terms_TheseTermsOfService" Text="These Terms of Service were last updated on December 23, 2026."
                                Style="{StaticResource CaptionStyle}" />
                 </StackPanel>
             </StackPanel>

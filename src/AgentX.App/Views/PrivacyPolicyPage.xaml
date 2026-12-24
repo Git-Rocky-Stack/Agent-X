@@ -19,7 +19,7 @@
                 <StackPanel>
                     <controls:EngravedLabel x:Uid="Privacy_PrivacyPolicy" Text="Privacy Policy"
                                             Style="{StaticResource PageTitleStyle}" />
-                    <TextBlock x:Uid="Privacy_EffectiveDateFebruary26" Text="Effective Date: February 26, 2026"
+                    <TextBlock x:Uid="Privacy_EffectiveDate" Text="Effective Date: December 23, 2026"
                                Style="{StaticResource CaptionStyle}" />
                     <TextBlock x:Uid="Privacy_StrategiaXWeUs" Text="Strategia-X ('we', 'us', 'our') operates Agent-X. This Privacy Policy explains how we handle your information when you use our desktop application."
                                Style="{StaticResource BodyStyle}" Margin="0,16,0,0" />
@@ -28,7 +28,7 @@
                 <StackPanel Spacing="16">
                     <controls:EngravedLabel x:Uid="Privacy_LocalFirstPrivacy" Text="Local-First Privacy"
                                             Style="{StaticResource SectionTitleStyle}" />
-                    <TextBlock x:Uid="Privacy_YourDataNeverLeaves" Text="Your data never leaves your device. All AI processing, document storage, and conversations remain entirely on your machine."
+                    <TextBlock x:Uid="Privacy_WhereYourDataStays" Text="Agent-X stores your documents, conversations and settings on your device, and its AI runs there by default. Content leaves your device only through the services you choose to use, listed under Third-Party Services below."
                                Style="{StaticResource BodyStyle}" />
                 </StackPanel>
 
@@ -37,7 +37,7 @@
                                             Style="{StaticResource SectionTitleStyle}" />
                     <TextBlock x:Uid="Privacy_AgentXIsDesigned" Text="Agent-X is designed with privacy as a core principle. All your data (documents, conversations, embeddings, and settings) is stored locally on your device. We do not operate cloud servers that process or store your personal data."
                                Style="{StaticResource BodyStyle}" />
-                    <TextBlock x:Uid="Privacy_OurLocalFirstArchitecture" Text="Our local-first architecture means you retain full ownership and control of every piece of information you create or import into Agent-X. There are no accounts to create, no data syncing, and no telemetry being transmitted."
+                    <TextBlock x:Uid="Privacy_OurLocalFirstArchitecture" Text="Our local-first architecture means you retain full ownership and control of every piece of information you create or import into Agent-X. There are no accounts to create and there is no telemetry. Syncing between your own computers is optional: it writes encrypted packages to a folder you choose and never passes through us."
                                Style="{StaticResource BodyStyle}" />
                 </StackPanel>
 
@@ -62,6 +62,10 @@
                             </Border>
                             <Border Style="{StaticResource SpecRowStyle}">
                                 <TextBlock x:Uid="Privacy_SettingsAndPreferencesYou" Text="Settings and preferences you configure"
+                                           Style="{StaticResource BodyStyle}" />
+                            </Border>
+                            <Border Style="{StaticResource SpecRowStyle}">
+                                <TextBlock x:Uid="Privacy_MailAndCalendarEntries" Text="Mail and calendar entries from accounts you connect"
                                            Style="{StaticResource BodyStyle}" />
                             </Border>
                             <Border Style="{StaticResource SpecRowStyle}">
@@ -103,7 +107,7 @@
                                            Style="{StaticResource BodyStyle}" />
                             </Border>
                             <Border Style="{StaticResource SpecRowStyle}">
-                                <TextBlock x:Uid="Privacy_WeDoNotTransmit" Text="We do not transmit data to external servers"
+                                <TextBlock x:Uid="Privacy_WeDoNotReceive" Text="We do not receive your documents, questions or conversations"
                                            Style="{StaticResource BodyStyle}" />
                             </Border>
                             <Border Style="{StaticResource SpecRowStyle}">
@@ -121,7 +125,7 @@
                 <StackPanel Spacing="16">
                     <controls:EngravedLabel x:Uid="Privacy_HowYourDataIs" Text="How Your Data Is Stored"
                                             Style="{StaticResource SectionTitleStyle}" />
-                    <TextBlock x:Uid="Privacy_AllDataGeneratedAnd" Text="All data generated and managed by Agent-X is stored locally on your device. There is no cloud component."
+                    <TextBlock x:Uid="Privacy_AllDataGeneratedAnd" Text="Agent-X stores the data it creates and manages on your device. We operate no cloud service behind it."
                                Style="{StaticResource BodyStyle}" />
                     <StackPanel Spacing="8">
                         <Border Style="{StaticResource SpecRowStyle}">
@@ -129,7 +133,7 @@
                                        Style="{StaticResource BodyStyle}" />
                         </Border>
                         <Border Style="{StaticResource SpecRowStyle}">
-                            <TextBlock x:Uid="Privacy_DocumentEmbeddingsStoredIn" Text="Document embeddings stored in local vector database (sqlite-vec)"
+                            <TextBlock x:Uid="Privacy_DocumentEmbeddingsStoredIn" Text="Document embeddings stored on your device"
                                        Style="{StaticResource BodyStyle}" />
                         </Border>
                         <Border Style="{StaticResource SpecRowStyle}">
@@ -138,11 +142,11 @@
                             </TextBlock>
                         </Border>
                         <Border Style="{StaticResource SpecRowStyle}">
-                            <TextBlock x:Uid="Privacy_SettingsStoredLocallyNever" Text="Settings stored locally: never synced to cloud"
+                            <TextBlock x:Uid="Privacy_SettingsStoredLocally" Text="Settings stored on your device and not included in sync packages"
                                        Style="{StaticResource BodyStyle}" />
                         </Border>
                         <Border Style="{StaticResource SpecRowStyle}">
-                            <TextBlock x:Uid="Privacy_YouHaveFullControl" Text="You have full control: all data can be deleted by removing the application data folder"
+                            <TextBlock x:Uid="Privacy_YouHaveFullControl" Text="You have full control: removing the application data folder deletes everything Agent-X keeps there. Backups, exports and sync packages stay in the folders you chose until you delete them"
                                        Style="{StaticResource BodyStyle}" />
                         </Border>
                     </StackPanel>
@@ -153,13 +157,55 @@
                                             Style="{StaticResource SectionTitleStyle}" />
 
                     <StackPanel Spacing="8">
-                        <TextBlock x:Uid="Privacy_OllamaLocalAiRuntime" Text="Ollama (Local AI Runtime)"
+                        <TextBlock x:Uid="Privacy_AiOnYourComputer" Text="AI on Your Computer"
                                    Style="{StaticResource HeadingSmallStyle}"
                                    AutomationProperties.HeadingLevel="Level3" />
-                        <TextBlock x:Uid="Privacy_AgentXConnectsTo" Text="Agent-X connects to Ollama running locally on your machine. Ollama processes AI inference locally. No data is sent to external servers unless you explicitly configure a remote Ollama endpoint."
+                        <TextBlock x:Uid="Privacy_BuiltInModelAndOllama" Text="The built-in model runs inside Agent-X. If you choose Ollama, Agent-X connects to the Ollama server at the address in Settings, which is your own computer by default. With the built-in model, or a model that your own Ollama server runs, the text of your requests stays on your computer."
                                    Style="{StaticResource BodyStyle}" />
-                        <TextBlock x:Uid="Privacy_IfYouConfigureA" Text="If you configure a remote endpoint, data sent to that endpoint is governed by the remote server's privacy policy. We recommend using local inference for maximum privacy."
+                        <TextBlock x:Uid="Privacy_RemoteOllama" Text="If you enter the address of an Ollama server on another computer, or pick a model that Ollama runs in its cloud, your requests go there and are governed by that operator's privacy policy. We recommend local AI for maximum privacy."
                                    Style="{StaticResource BodyStyle}" />
+                    </StackPanel>
+
+                    <StackPanel Spacing="8">
+                        <TextBlock x:Uid="Privacy_ServicesYouChoose" Text="Services You Choose to Use"
+                                   Style="{StaticResource HeadingSmallStyle}"
+                                   AutomationProperties.HeadingLevel="Level3" />
+                        <TextBlock x:Uid="Privacy_ServicesIntro" Text="Agent-X sends content or requests to others only when you set up or use one of the following. Each provider handles what it receives under its own privacy policy, and none of it comes to us:"
+                                   Style="{StaticResource BodyStyle}" />
+                        <StackPanel Spacing="8">
+                            <Border Style="{StaticResource SpecRowStyle}">
+                                <TextBlock x:Uid="Privacy_ServiceCloudAi" Text="OpenAI or Anthropic: your messages with the passages and memories added to them, and the text other AI features work on"
+                                           Style="{StaticResource BodyStyle}" />
+                            </Border>
+                            <Border Style="{StaticResource SpecRowStyle}">
+                                <TextBlock x:Uid="Privacy_ServiceEmbedding" Text="An OpenAI embedding model: the text of every document that is indexed, and your searches"
+                                           Style="{StaticResource BodyStyle}" />
+                            </Border>
+                            <Border Style="{StaticResource SpecRowStyle}">
+                                <TextBlock x:Uid="Privacy_ServiceWebSearch" Text="Research Mode: your message, sent to Brave Search, Serper or the SearXNG server you enter"
+                                           Style="{StaticResource BodyStyle}" />
+                            </Border>
+                            <Border Style="{StaticResource SpecRowStyle}">
+                                <TextBlock x:Uid="Privacy_ServiceMailCalendar" Text="Google or Microsoft: sign-in and read-only requests for the mail or calendar you connect"
+                                           Style="{StaticResource BodyStyle}" />
+                            </Border>
+                            <Border Style="{StaticResource SpecRowStyle}">
+                                <TextBlock x:Uid="Privacy_ServiceWebImport" Text="Web Import: requests to the web sites you name"
+                                           Style="{StaticResource BodyStyle}" />
+                            </Border>
+                            <Border Style="{StaticResource SpecRowStyle}">
+                                <TextBlock x:Uid="Privacy_ServiceModelDownloads" Text="Model downloads: requests to Hugging Face or the Ollama library, without any of your content"
+                                           Style="{StaticResource BodyStyle}" />
+                            </Border>
+                            <Border Style="{StaticResource SpecRowStyle}">
+                                <TextBlock x:Uid="Privacy_ServiceSync" Text="Collaborative Sync: encrypted packages in the folder you choose. If a cloud service syncs that folder, the packages travel with it"
+                                           Style="{StaticResource BodyStyle}" />
+                            </Border>
+                            <Border Style="{StaticResource SpecRowStyle}">
+                                <TextBlock x:Uid="Privacy_ServicePlugins" Text="Plugins: they run with the same rights as Agent-X and may contact services of their own, so install only plugins you trust"
+                                           Style="{StaticResource BodyStyle}" />
+                            </Border>
+                        </StackPanel>
                     </StackPanel>
 
                     <StackPanel Spacing="8">
@@ -174,7 +220,7 @@
                         <TextBlock x:Uid="Privacy_NoAdvertising" Text="No Advertising"
                                    Style="{StaticResource HeadingSmallStyle}"
                                    AutomationProperties.HeadingLevel="Level3" />
-                        <TextBlock x:Uid="Privacy_WeDoNotDisplay" Text="We do not display ads or share data with advertisers. Agent-X is a paid product; our users are our customers, not our product."
+                        <TextBlock x:Uid="Privacy_WeDoNotDisplay" Text="We do not display ads or share data with advertisers. Agent-X is free, open-source software."
                                    Style="{StaticResource BodyStyle}" />
                     </StackPanel>
                 </StackPanel>
@@ -213,7 +259,7 @@
                         <TextBlock x:Uid="Privacy_RightToDataPortability" Text="Right to Data Portability"
                                    Style="{StaticResource HeadingSmallStyle}"
                                    AutomationProperties.HeadingLevel="Level3" />
-                        <TextBlock x:Uid="Privacy_YourDataIsStored" Text="Your data is stored in standard SQLite format and can be exported or moved freely."
+                        <TextBlock x:Uid="Privacy_YourDataIsStored" Text="Your data is stored in a SQLite database and can be backed up, exported or moved freely. With database encryption on, the database opens only with its key."
                                    Style="{StaticResource BodyStyle}" />
                     </StackPanel>
 
@@ -221,7 +267,7 @@
                         <TextBlock x:Uid="Privacy_RightToRestrictProcessing" Text="Right to Restrict Processing"
                                    Style="{StaticResource HeadingSmallStyle}"
                                    AutomationProperties.HeadingLevel="Level3" />
-                        <TextBlock x:Uid="Privacy_YouControlAllProcessing" Text="You control all processing: simply close the application to stop all data processing."
+                        <TextBlock x:Uid="Privacy_YouControlAllProcessing" Text="You control all processing. Closing the window keeps Agent-X running in the notification area; choose Exit in its menu there to stop all data processing."
                                    Style="{StaticResource BodyStyle}" />
                     </StackPanel>
 
@@ -233,7 +279,7 @@
                                    Style="{StaticResource BodyStyle}" />
                     </StackPanel>
 
-                    <TextBlock x:Uid="Privacy_SinceAllDataIs" Text="Since all data is stored locally on your device, you exercise these rights directly without needing to contact us. You are the sole controller of your data."
+                    <TextBlock x:Uid="Privacy_SinceAllDataIs" Text="Since your data is stored on your device, you exercise these rights directly, without needing to contact us. For content you sent to a service you connected, please contact that service. You decide what Agent-X stores and which services receive any of it."
                                Style="{StaticResource BodyStyle}" />
                 </StackPanel>
 
@@ -255,7 +301,7 @@
                         <TextBlock x:Uid="Privacy_RightToDelete" Text="Right to Delete"
                                    Style="{StaticResource HeadingSmallStyle}"
                                    AutomationProperties.HeadingLevel="Level3" />
-                        <TextBlock x:Uid="Privacy_RemoveAllDataBy" Text="Remove all data by uninstalling the app or deleting the application data directory."
+                        <TextBlock x:Uid="Privacy_RemoveAllDataBy" Text="Delete the application data folder (%LOCALAPPDATA%\AgentX) to remove your data. Uninstalling the app removes only the program and its logs, not your data."
                                    Style="{StaticResource BodyStyle}" />
                     </StackPanel>
 
@@ -307,7 +353,7 @@
                 <StackPanel Spacing="16">
                     <controls:EngravedLabel x:Uid="Privacy_DataSecurity" Text="Data Security"
                                             Style="{StaticResource SectionTitleStyle}" />
-                    <TextBlock x:Uid="Privacy_YourDataSecurityDepends" Text="Your data security depends on your device's security. Since all data remains local, you benefit from your operating system's built-in protections."
+                    <TextBlock x:Uid="Privacy_YourDataSecurityDepends" Text="The security of your data depends first on the security of your device, because that is where it is stored. It benefits from your operating system's built-in protections."
                                Style="{StaticResource BodyStyle}" />
                     <TextBlock x:Uid="Privacy_WeRecommendTheFollowing" Text="We recommend the following practices to keep your data secure:"
                                Style="{StaticResource BodyStyle}" />
@@ -325,9 +371,9 @@
                                        Style="{StaticResource BodyStyle}" />
                         </Border>
                     </StackPanel>
-                    <TextBlock x:Uid="Privacy_AgentXDoesNot" Text="Agent-X does not implement additional encryption beyond what your operating system provides."
+                    <TextBlock x:Uid="Privacy_EncryptionInAgentX" Text="Agent-X can encrypt its database. This is off until you turn it on in Settings under Database Encryption. API keys and sign-in tokens are always encrypted for your Windows account, sync packages are always encrypted, and backups are encrypted when you give them a password."
                                Style="{StaticResource BodyStyle}" />
-                    <TextBlock x:Uid="Privacy_NetworkSecurityByDefault" Text="Network security: by default, all AI processing is local. No data leaves your network."
+                    <TextBlock x:Uid="Privacy_NetworkSecurityByDefault" Text="Network security: by default, AI runs on your computer and none of your content leaves it."
                                Style="{StaticResource BodyStyle}" />
                 </StackPanel>
 

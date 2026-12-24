@@ -481,6 +481,11 @@ describe what the app does today, in plain ASCII punctuation.
 
 ### Documentation
 
+- **The Privacy Policy and the Terms of Service describe the app as it is.** They said that data never
+  leaves the device, that nothing is synced, that the app adds no encryption, that uninstalling removes
+  your data and that Agent-X is a paid product. They now list every service that can receive content
+  and when, what uninstalling keeps, how to stop the app, and what is encrypted, in all six languages.
+  Both are effective December 23, 2026.
 - The user guide, in-app guide, README and reference docs were corrected to describe shipped
   behavior only (keyboard shortcuts, workflows, connectors, profiles, backups, the local API,
   the executable name `AgentX.App.exe`, search defaults, the Knowledge Graph, plugins, audio

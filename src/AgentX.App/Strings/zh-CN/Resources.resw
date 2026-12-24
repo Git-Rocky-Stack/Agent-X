@@ -1688,10 +1688,10 @@
   <data name="ExportDlg_TemplateOptional.Header" xml:space="preserve"><value>模板(可选)</value></data>
   <data name="JumpTo_JumpToPageDocumentPh.PlaceholderText" xml:space="preserve"><value>输入页面、文档或对话的名称</value></data>
   <data name="Privacy_PrivacyPolicy.Text" xml:space="preserve"><value>隐私政策</value></data>
-  <data name="Privacy_EffectiveDateFebruary26.Text" xml:space="preserve"><value>生效日期:2026 年 2 月 26 日</value></data>
+  <data name="Privacy_EffectiveDate.Text" xml:space="preserve"><value>生效日期:2026 年 12 月 23 日</value></data>
   <data name="Privacy_StrategiaXWeUs.Text" xml:space="preserve"><value>Strategia-X(以下称“我们”)运营 Agent-X。本隐私政策说明您使用我们的桌面应用程序时,我们如何处理您的信息。</value></data>
   <data name="Privacy_LocalFirstPrivacy.Text" xml:space="preserve"><value>本地优先的隐私保护</value></data>
-  <data name="Privacy_YourDataNeverLeaves.Text" xml:space="preserve"><value>您的数据绝不会离开您的设备。所有 AI 处理、文档存储和对话完全保留在您的计算机上。</value></data>
+  <data name="Privacy_WhereYourDataStays.Text" xml:space="preserve"><value>Agent-X 将您的文档、对话和设置存储在您的设备上,AI 默认也在设备上运行。内容仅会通过您选择使用的服务离开设备,这些服务列于下方的“第三方服务”。</value></data>
   <data name="Privacy_OurCommitmentToPrivacy.Text" xml:space="preserve"><value>我们的隐私承诺</value></data>
   <data name="TimeAgo_JustNow" xml:space="preserve"><value>刚刚</value></data>
   <data name="TimeAgo_MinuteAgo" xml:space="preserve"><value>1 分钟前</value></data>
@@ -1708,13 +1708,14 @@
   <data name="PastSelf_ViewSince" xml:space="preserve"><value>自 {0} 起您的观点</value></data>
   <data name="PastSelf_TopicRecorded" xml:space="preserve"><value>记录于：{0}</value></data>
   <data name="Privacy_AgentXIsDesigned.Text" xml:space="preserve"><value>Agent-X 以隐私为核心原则设计。您的所有数据 (文档、对话、嵌入和设置) 均存储在您的本地设备上。我们不运营任何处理或存储您个人数据的云服务器。</value></data>
-  <data name="Privacy_OurLocalFirstArchitecture.Text" xml:space="preserve"><value>我们的本地优先架构意味着,您对在 Agent-X 中创建或导入的每一条信息都保有完全的所有权和控制权。无需创建账户,没有数据同步,也不传输任何遥测数据。</value></data>
+  <data name="Privacy_OurLocalFirstArchitecture.Text" xml:space="preserve"><value>我们的本地优先架构意味着,您对在 Agent-X 中创建或导入的每一条信息都保有完全的所有权和控制权。无需创建账户,也没有遥测。您自己的计算机之间的同步是可选功能:它将加密的数据包写入您选择的文件夹,绝不会经过我们。</value></data>
   <data name="Privacy_InformationWeCollect.Text" xml:space="preserve"><value>我们收集的信息</value></data>
   <data name="Privacy_InformationYouProvide.Text" xml:space="preserve"><value>您提供的信息</value></data>
   <data name="Privacy_WhenYouUseAgent.Text" xml:space="preserve"><value>当您使用 Agent-X 时,以下信息将在您的设备上创建并本地存储:</value></data>
   <data name="Privacy_DocumentsYouImportInto.Text" xml:space="preserve"><value>您导入 Knowledge Vault 的文档</value></data>
   <data name="Privacy_ConversationsWithAiModels.Text" xml:space="preserve"><value>与 AI 模型的对话</value></data>
   <data name="Privacy_SettingsAndPreferencesYou.Text" xml:space="preserve"><value>您配置的设置和偏好</value></data>
+  <data name="Privacy_MailAndCalendarEntries.Text" xml:space="preserve"><value>您所连接账户中的邮件和日历条目</value></data>
   <data name="Privacy_CollectionNamesAndOrganization.Text" xml:space="preserve"><value>合集名称和组织标签</value></data>
   <data name="Privacy_AutomaticallyCollectedInformat.Text" xml:space="preserve"><value>自动收集的信息</value></data>
   <data name="Privacy_AgentXMayAutomatically.Text" xml:space="preserve"><value>Agent-X 可能自动收集以下信息,所有信息均保存在本地,绝不会被传输:</value></data>
@@ -1723,24 +1724,34 @@
   <data name="Privacy_UsageStatisticsStoredLocally.Text" xml:space="preserve"><value>使用统计(本地存储,绝不传输)</value></data>
   <data name="Privacy_InformationWeDoNot.Text" xml:space="preserve"><value>我们不收集的信息</value></data>
   <data name="Privacy_WeDoNotCollect.Text" xml:space="preserve"><value>我们不收集个人身份信息</value></data>
-  <data name="Privacy_WeDoNotTransmit.Text" xml:space="preserve"><value>我们不向外部服务器传输数据</value></data>
+  <data name="Privacy_WeDoNotReceive.Text" xml:space="preserve"><value>我们不会接收您的文档、问题或对话</value></data>
   <data name="Privacy_WeDoNotUse.Text" xml:space="preserve"><value>我们不使用 Cookie 或跟踪技术</value></data>
   <data name="Privacy_WeDoNotCollect2.Text" xml:space="preserve"><value>我们不通过应用收集付款信息</value></data>
   <data name="Privacy_HowYourDataIs.Text" xml:space="preserve"><value>您的数据如何存储</value></data>
-  <data name="Privacy_AllDataGeneratedAnd.Text" xml:space="preserve"><value>Agent-X 生成和管理的所有数据均本地存储在您的设备上。不存在任何云端组件。</value></data>
+  <data name="Privacy_AllDataGeneratedAnd.Text" xml:space="preserve"><value>Agent-X 将其生成和管理的数据存储在您的设备上。我们没有在背后运营任何云服务。</value></data>
   <data name="Privacy_AllDataStoredIn.Text" xml:space="preserve"><value>所有数据存储在设备上的本地 SQLite 数据库中</value></data>
-  <data name="Privacy_DocumentEmbeddingsStoredIn.Text" xml:space="preserve"><value>文档嵌入存储在本地向量数据库(sqlite-vec)中</value></data>
+  <data name="Privacy_DocumentEmbeddingsStoredIn.Text" xml:space="preserve"><value>文档嵌入存储在您的设备上</value></data>
   <data name="Privacy_ApplicationLogsStoredIn.Text" xml:space="preserve"><value>应用程序日志存储于 </value></data>
-  <data name="Privacy_SettingsStoredLocallyNever.Text" xml:space="preserve"><value>设置本地存储: 绝不同步到云端</value></data>
-  <data name="Privacy_YouHaveFullControl.Text" xml:space="preserve"><value>您拥有完全控制权:删除应用程序数据文件夹即可删除所有数据</value></data>
+  <data name="Privacy_SettingsStoredLocally.Text" xml:space="preserve"><value>设置存储在您的设备上,不包含在同步数据包中</value></data>
+  <data name="Privacy_YouHaveFullControl.Text" xml:space="preserve"><value>您拥有完全控制权:删除应用程序数据文件夹即可删除 Agent-X 保存在其中的所有内容。备份、导出文件和同步数据包会保留在您选择的文件夹中,直到您将其删除</value></data>
   <data name="Privacy_ThirdPartyServices.Text" xml:space="preserve"><value>第三方服务</value></data>
-  <data name="Privacy_OllamaLocalAiRuntime.Text" xml:space="preserve"><value>Ollama(本地 AI 运行时)</value></data>
-  <data name="Privacy_AgentXConnectsTo.Text" xml:space="preserve"><value>Agent-X 连接在您计算机上本地运行的 Ollama。Ollama 在本地处理 AI 推理。除非您明确配置远程 Ollama 端点,否则不会向外部服务器发送任何数据。</value></data>
-  <data name="Privacy_IfYouConfigureA.Text" xml:space="preserve"><value>如果您配置了远程端点,发送到该端点的数据将受远程服务器隐私政策的约束。为获得最大隐私保护,我们建议使用本地推理。</value></data>
+  <data name="Privacy_AiOnYourComputer.Text" xml:space="preserve"><value>您计算机上的 AI</value></data>
+  <data name="Privacy_BuiltInModelAndOllama.Text" xml:space="preserve"><value>内置模型在 Agent-X 内部运行。如果您选择 Ollama,Agent-X 会连接到“设置”中所填地址的 Ollama 服务器,默认即您自己的计算机。使用内置模型或由您自己的 Ollama 服务器运行的模型时,您的请求文本会保留在您的计算机上。</value></data>
+  <data name="Privacy_RemoteOllama.Text" xml:space="preserve"><value>如果您输入另一台计算机上 Ollama 服务器的地址,或选择由 Ollama 在其云端运行的模型,您的请求将发送到那里,并受该运营者的隐私政策约束。为获得最大隐私保护,我们建议使用本地 AI。</value></data>
+  <data name="Privacy_ServicesYouChoose.Text" xml:space="preserve"><value>您选择使用的服务</value></data>
+  <data name="Privacy_ServicesIntro.Text" xml:space="preserve"><value>仅当您设置或使用以下某项功能时,Agent-X 才会向他方发送内容或请求。各提供方按其自身的隐私政策处理所接收的内容,我们不会收到其中任何内容:</value></data>
+  <data name="Privacy_ServiceCloudAi.Text" xml:space="preserve"><value>OpenAI 或 Anthropic:您的消息及附加的段落和记忆,以及其他 AI 功能所处理的文本</value></data>
+  <data name="Privacy_ServiceEmbedding.Text" xml:space="preserve"><value>OpenAI 嵌入模型:每个被索引文档的文本以及您的搜索内容</value></data>
+  <data name="Privacy_ServiceWebSearch.Text" xml:space="preserve"><value>研究模式:您的消息,发送至 Brave Search、Serper 或您填写的 SearXNG 服务器</value></data>
+  <data name="Privacy_ServiceMailCalendar.Text" xml:space="preserve"><value>Google 或 Microsoft:登录请求,以及对您所连接的邮件或日历的只读请求</value></data>
+  <data name="Privacy_ServiceWebImport.Text" xml:space="preserve"><value>网页导入:向您指定的网站发出的请求</value></data>
+  <data name="Privacy_ServiceModelDownloads.Text" xml:space="preserve"><value>模型下载:向 Hugging Face 或 Ollama 库发出的请求,不含您的任何内容</value></data>
+  <data name="Privacy_ServiceSync.Text" xml:space="preserve"><value>Collaborative Sync:您所选文件夹中的加密数据包。如果某个云服务同步该文件夹,数据包也会随之传输</value></data>
+  <data name="Privacy_ServicePlugins.Text" xml:space="preserve"><value>插件:以与 Agent-X 相同的权限运行,并可能连接自己的服务,因此请仅安装您信任的插件</value></data>
   <data name="Privacy_NoAnalyticsServices.Text" xml:space="preserve"><value>无分析服务</value></data>
   <data name="Privacy_WeDoNotUse2.Text" xml:space="preserve"><value>我们不使用 Google Analytics、Mixpanel 或任何第三方分析服务。不收集或传输任何使用数据。</value></data>
   <data name="Privacy_NoAdvertising.Text" xml:space="preserve"><value>无广告</value></data>
-  <data name="Privacy_WeDoNotDisplay.Text" xml:space="preserve"><value>我们不展示广告,也不与广告商共享数据。Agent-X 是付费产品;用户是我们的客户,而不是我们的商品。</value></data>
+  <data name="Privacy_WeDoNotDisplay.Text" xml:space="preserve"><value>我们不展示广告,也不与广告商共享数据。Agent-X 是免费的开源软件。</value></data>
   <data name="Privacy_YourRightsUnderGdpr.Text" xml:space="preserve"><value>您在 GDPR 下的权利</value></data>
   <data name="Privacy_IfYouAreLocated.Text" xml:space="preserve"><value>如果您位于欧洲经济区(EEA),您根据《通用数据保护条例》(GDPR)享有特定的数据保护权利。</value></data>
   <data name="Privacy_RightToAccess.Text" xml:space="preserve"><value>访问权</value></data>
@@ -1750,18 +1761,18 @@
   <data name="Privacy_RightToErasureRight.Text" xml:space="preserve"><value>删除权(“被遗忘权”)</value></data>
   <data name="Privacy_DeleteDocumentsConversationsAn.Text" xml:space="preserve"><value>可通过应用或删除应用程序数据文件夹来删除文档、对话及所有数据。</value></data>
   <data name="Privacy_RightToDataPortability.Text" xml:space="preserve"><value>数据可携权</value></data>
-  <data name="Privacy_YourDataIsStored.Text" xml:space="preserve"><value>您的数据以标准 SQLite 格式存储,可自由导出或迁移。</value></data>
+  <data name="Privacy_YourDataIsStored.Text" xml:space="preserve"><value>您的数据存储在 SQLite 数据库中,可自由备份、导出或迁移。启用数据库加密后,只有使用其密钥才能打开数据库。</value></data>
   <data name="Privacy_RightToRestrictProcessing.Text" xml:space="preserve"><value>限制处理权</value></data>
-  <data name="Privacy_YouControlAllProcessing.Text" xml:space="preserve"><value>所有处理均由您掌控: 只需关闭应用即可停止全部数据处理。</value></data>
+  <data name="Privacy_YouControlAllProcessing.Text" xml:space="preserve"><value>所有处理均由您掌控。关闭窗口后,Agent-X 会继续在通知区域运行;在其菜单中选择“退出”即可停止全部数据处理。</value></data>
   <data name="Privacy_RightToObject.Text" xml:space="preserve"><value>反对权</value></data>
   <data name="Privacy_YouCanStopUsing.Text" xml:space="preserve"><value>您可以随时停止使用应用。卸载后即不再有任何处理。</value></data>
-  <data name="Privacy_SinceAllDataIs.Text" xml:space="preserve"><value>由于所有数据均本地存储在您的设备上,您可直接行使这些权利,无需联系我们。您是自己数据的唯一控制者。</value></data>
+  <data name="Privacy_SinceAllDataIs.Text" xml:space="preserve"><value>由于您的数据存储在您的设备上,您可直接行使这些权利,无需联系我们。对于您发送给已连接服务的内容,请联系该服务。Agent-X 存储哪些内容以及哪些服务接收其中的内容,均由您决定。</value></data>
   <data name="Privacy_YourRightsUnderCcpa.Text" xml:space="preserve"><value>您在 CCPA 下的权利</value></data>
   <data name="Privacy_IfYouAreA.Text" xml:space="preserve"><value>如果您是加利福尼亚州居民,您根据《加州消费者隐私法》(CCPA)享有特定权利。</value></data>
   <data name="Privacy_RightToKnow.Text" xml:space="preserve"><value>知情权</value></data>
   <data name="Privacy_WhatPersonalInformationIs.Text" xml:space="preserve"><value>收集了哪些个人信息: 完整列表请参见上文“我们收集的信息”。</value></data>
   <data name="Privacy_RightToDelete.Text" xml:space="preserve"><value>删除权</value></data>
-  <data name="Privacy_RemoveAllDataBy.Text" xml:space="preserve"><value>卸载应用或删除应用程序数据目录即可移除所有数据。</value></data>
+  <data name="Privacy_RemoveAllDataBy.Text" xml:space="preserve"><value>删除应用程序数据文件夹 (%LOCALAPPDATA%\AgentX) 即可移除您的数据。卸载应用只会移除程序及其日志,不会移除您的数据。</value></data>
   <data name="Privacy_RightToOptOut.Text" xml:space="preserve"><value>拒绝出售权</value></data>
   <data name="Privacy_WeDoNotSell.Text" xml:space="preserve"><value>我们不出售您的个人信息。过去从未,将来也绝不会。</value></data>
   <data name="Privacy_RightToNonDiscrimination.Text" xml:space="preserve"><value>非歧视权</value></data>
@@ -1773,13 +1784,13 @@
   <data name="Privacy_NoSaleOfData.Text" xml:space="preserve"><value>不出售数据</value></data>
   <data name="Privacy_StrategiaXDoesNot.Text" xml:space="preserve"><value>Strategia-X 不出售、出租或交易任何用户数据。您的信息只属于您自己。</value></data>
   <data name="Privacy_DataSecurity.Text" xml:space="preserve"><value>数据安全</value></data>
-  <data name="Privacy_YourDataSecurityDepends.Text" xml:space="preserve"><value>您的数据安全取决于设备的安全性。由于所有数据都保留在本地,您可受益于操作系统的内置保护。</value></data>
+  <data name="Privacy_YourDataSecurityDepends.Text" xml:space="preserve"><value>您的数据存储在设备上,因此其安全首先取决于设备的安全性,并可受益于操作系统的内置保护。</value></data>
   <data name="Privacy_WeRecommendTheFollowing.Text" xml:space="preserve"><value>我们建议采取以下做法来保护您的数据:</value></data>
   <data name="Privacy_KeepYourOperatingSystem.Text" xml:space="preserve"><value>保持操作系统和软件为最新版本</value></data>
   <data name="Privacy_UseStrongDevicePasswords.Text" xml:space="preserve"><value>使用强设备密码,并在可用时启用生物识别锁</value></data>
   <data name="Privacy_EncryptYourHardDrive.Text" xml:space="preserve"><value>加密您的硬盘(例如 Windows 上的 BitLocker)</value></data>
-  <data name="Privacy_AgentXDoesNot.Text" xml:space="preserve"><value>Agent-X 不在操作系统提供的加密之外实施额外加密。</value></data>
-  <data name="Privacy_NetworkSecurityByDefault.Text" xml:space="preserve"><value>网络安全:默认情况下,所有 AI 处理均在本地进行。数据不会离开您的网络。</value></data>
+  <data name="Privacy_EncryptionInAgentX.Text" xml:space="preserve"><value>Agent-X 可以加密其数据库。此功能默认关闭,需在“设置”的“数据库加密”中启用。API 密钥和登录令牌始终针对您的 Windows 账户加密,同步数据包始终加密,备份则在您设置密码后加密。</value></data>
+  <data name="Privacy_NetworkSecurityByDefault.Text" xml:space="preserve"><value>网络安全:默认情况下,AI 在您的计算机上运行,您的内容不会离开计算机。</value></data>
   <data name="Privacy_ChildrenSPrivacy.Text" xml:space="preserve"><value>儿童隐私</value></data>
   <data name="Privacy_AgentXIsNot.Text" xml:space="preserve"><value>Agent-X 不面向 13 岁以下的儿童。我们不会有意收集 13 岁以下儿童的个人信息。如果您是家长或监护人,并认为您的孩子通过应用提供了信息,请联系我们以便协助处理。</value></data>
   <data name="Privacy_ChangesToThisPrivacy.Text" xml:space="preserve"><value>本隐私政策的变更</value></data>
@@ -1796,19 +1807,19 @@
   <data name="Privacy_2026RockyElsalaymehFree.Text" xml:space="preserve"><value>(c) 2026 Rocky Elsalaymeh。基于 MIT 许可证,免费且开源。</value></data>
   <data name="Privacy_AgentXLocalFirst.Text" xml:space="preserve"><value>Agent-X: 本地优先的 AI 个人智能中枢</value></data>
   <data name="Terms_TermsOfService.Text" xml:space="preserve"><value>服务条款</value></data>
-  <data name="Terms_EffectiveDateFebruary26.Text" xml:space="preserve"><value>生效日期:2026 年 2 月 26 日</value></data>
+  <data name="Terms_EffectiveDate.Text" xml:space="preserve"><value>生效日期:2026 年 12 月 23 日</value></data>
   <data name="Terms_PleaseReadTheseTerms.Text" xml:space="preserve"><value>在使用 Agent-X(由 Strategia-X,以下称“公司”“我们”,开发的桌面应用程序)之前,请仔细阅读本服务条款(以下称“条款”)。安装或使用 Agent-X,即表示您同意受本条款约束。</value></data>
   <data name="Terms_1AcceptanceOfTerms.Text" xml:space="preserve"><value>1. 条款的接受</value></data>
   <data name="Terms_ByDownloadingInstallingOr.Text" xml:space="preserve"><value>下载、安装或使用 Agent-X,即表示您确认已阅读、理解并同意受本条款约束。如果您不同意本条款,则不得使用 Agent-X。您继续使用本应用即表示持续接受任何更新后的条款。</value></data>
   <data name="Terms_2DescriptionOfService.Text" xml:space="preserve"><value>2. 服务说明</value></data>
   <data name="Terms_AgentXIsA.Text" xml:space="preserve"><value>Agent-X 是面向 Windows 的本地优先 AI 个人智能中枢。它提供以下功能:</value></data>
-  <data name="Terms_LocalAiChatVia.Text" xml:space="preserve"><value>通过 Ollama 集成实现本地 AI 聊天</value></data>
+  <data name="Terms_AiChat.Text" xml:space="preserve"><value>使用内置模型、Ollama、OpenAI 或 Anthropic 的 AI 聊天</value></data>
   <data name="Terms_DocumentManagementAndIndexing.Text" xml:space="preserve"><value>文档管理与索引</value></data>
   <data name="Terms_RetrievalAugmentedGenerationRa.Text" xml:space="preserve"><value>检索增强生成(RAG)</value></data>
   <data name="Terms_SemanticSearchAcrossYour.Text" xml:space="preserve"><value>跨文档的语义搜索</value></data>
   <data name="Terms_ModelManagement.Text" xml:space="preserve"><value>模型管理</value></data>
   <data name="Terms_HardwareCapabilityAnalysis.Text" xml:space="preserve"><value>硬件能力分析</value></data>
-  <data name="Terms_AllProcessingOccursLocally.Text" xml:space="preserve"><value>所有处理均在您的设备本地进行。Agent-X 不会将您的数据传输到外部服务器进行 AI 推理。</value></data>
+  <data name="Terms_WhereProcessingOccurs.Text" xml:space="preserve"><value>默认情况下,AI 在您的设备上运行。如果您选择 OpenAI、Anthropic、另一台计算机上的 Ollama 服务器或其他已连接的服务,Agent-X 会将您的请求所需的内容发送给该服务。隐私政策列出了每种情况。</value></data>
   <data name="Terms_3LicenseGrant.Text" xml:space="preserve"><value>3. 许可授予</value></data>
   <data name="Terms_UnderTheMitLicense.Text" xml:space="preserve"><value>根据 MIT 许可证,您可以自由地:</value></data>
   <data name="Terms_UseAgentXFor.Text" xml:space="preserve"><value>将 Agent-X 用于任何目的: 个人、商业或其他</value></data>
@@ -1819,7 +1830,7 @@
   <data name="Terms_4UserResponsibilities.Text" xml:space="preserve"><value>4. 用户责任</value></data>
   <data name="Terms_YouAreResponsibleFor.Text" xml:space="preserve"><value>您负责:</value></data>
   <data name="Terms_EnsuringYourSystemMeets.Text" xml:space="preserve"><value>确保您的系统满足 Agent-X 的最低硬件和软件要求</value></data>
-  <data name="Terms_InstallingAndMaintainingOllama.Text" xml:space="preserve"><value>单独安装和维护 Ollama(其未与 Agent-X 捆绑)</value></data>
+  <data name="Terms_InstallingAndMaintainingOllama.Text" xml:space="preserve"><value>安装和维护 Ollama(如果您选择使用它;其未与 Agent-X 捆绑)</value></data>
   <data name="Terms_TheContentOfAny.Text" xml:space="preserve"><value>您导入或通过 Agent-X 处理的任何文档的内容</value></data>
   <data name="Terms_ComplianceWithAllApplicable.Text" xml:space="preserve"><value>在使用本应用时遵守所有适用的法律法规</value></data>
   <data name="Terms_MaintainingTheSecurityOf.Text" xml:space="preserve"><value>维护您的设备及本地存储的任何凭据的安全</value></data>
@@ -1828,8 +1839,8 @@
   <data name="Terms_AgentXIsOpen.Text" xml:space="preserve"><value>Agent-X 是开源软件。源代码、文档及其他材料依据 MIT 许可证提供,版权归该许可证所述的原作者和贡献者所有。您可以按照 MIT 许可证条款自由使用这些材料并在其基础上开发。</value></data>
   <data name="Terms_YourDocumentsAndData.Text" xml:space="preserve"><value>您的文档和数据始终归您所有。我们不主张对您通过 Agent-X 处理的内容拥有任何所有权。您保留对自己知识产权的全部权利。</value></data>
   <data name="Terms_6ThirdPartySoftware.Text" xml:space="preserve"><value>6. 第三方软件</value></data>
-  <data name="Terms_AgentXIntegratesWith.Text" xml:space="preserve"><value>Agent-X 与 Ollama 集成,后者是由 Ollama, Inc. 开发的开源项目。Ollama 受其自身的许可条款约束,独立于本条款。您有责任查阅并遵守 Ollama 的服务条款。</value></data>
-  <data name="Terms_AgentXAlsoUses.Text" xml:space="preserve"><value>Agent-X 还使用多个开源库,各自受其相应许可证约束。这些许可证包含在应用分发包中。您使用 Agent-X 即表示接受这些第三方许可条款。</value></data>
+  <data name="Terms_AgentXIntegratesWith.Text" xml:space="preserve"><value>Agent-X 可以与他方的软件和服务配合使用:Meta 的内置模型 Llama 3.2、Ollama、OpenAI、Anthropic、Google、Microsoft、Brave Search、Serper 和 SearXNG。它们各自受其许可证或服务条款约束,独立于本条款。您有责任查阅并遵守您所使用的软件和服务的条款。</value></data>
+  <data name="Terms_AgentXAlsoUses.Text" xml:space="preserve"><value>Agent-X 还使用多个开源库和字体,各自受其许可证约束。您使用 Agent-X 即表示接受这些第三方许可条款。</value></data>
   <data name="Terms_7Privacy.Text" xml:space="preserve"><value>7. 隐私</value></data>
   <data name="Terms_YourUseOfAgent.Text" xml:space="preserve"><value>您对 Agent-X 的使用还受我们的隐私政策约束,该政策可在应用内查看。隐私政策说明了我们如何处理数据、收集哪些信息(如有)以及您对个人数据享有的权利。</value></data>
   <data name="Terms_ByUsingAgentX.Text" xml:space="preserve"><value>使用 Agent-X 即表示您确认并同意隐私政策所述的数据实践。隐私政策以引用方式纳入本条款。</value></data>
@@ -1845,7 +1856,7 @@
   <data name="Terms_ThisLimitationAppliesRegardles.Text" xml:space="preserve"><value>无论索赔所依据的法律理论为何,无论我们是否被告知此类损害的可能性,即使某种救济未能实现其基本目的,本限制均适用。</value></data>
   <data name="Terms_AgentXIsProvided2.Text" xml:space="preserve"><value>Agent-X 依据 MIT 许可证免费提供给您。在法律允许的最大范围内,作者和版权持有人对因 Agent-X 引起或与之相关的任何索赔不承担任何责任。</value></data>
   <data name="Terms_10AiGeneratedContent.Text" xml:space="preserve"><value>10. AI 生成内容免责声明</value></data>
-  <data name="Terms_AgentXUsesLocally.Text" xml:space="preserve"><value>Agent-X 使用本地运行的 AI 模型生成回答并执行分析。请务必理解以下内容:</value></data>
+  <data name="Terms_AgentXUsesAiModels.Text" xml:space="preserve"><value>Agent-X 使用您计算机上或您所选服务的 AI 模型生成回答并执行分析。请务必理解以下内容:</value></data>
   <data name="Terms_AiOutputMayContain.Text" xml:space="preserve"><value>AI 输出可能包含底层模型固有的不准确、错误或偏见</value></data>
   <data name="Terms_YouShouldIndependentlyVerify.Text" xml:space="preserve"><value>在依赖 AI 生成的任何重要信息之前,您应独立核实</value></data>
   <data name="Terms_StrategiaXIsNot.Text" xml:space="preserve"><value>Strategia-X 不对基于 AI 生成内容作出的任何决定负责</value></data>
@@ -1945,7 +1956,7 @@
   <data name="Terms_Email.Text" xml:space="preserve"><value>邮箱</value></data>
   <data name="Terms_Company.Text" xml:space="preserve"><value>公司</value></data>
   <data name="Terms_AgentXByStrategia.Text" xml:space="preserve"><value>Agent-X(由 Strategia-X 出品)</value></data>
-  <data name="Terms_TheseTermsOfService.Text" xml:space="preserve"><value>本服务条款最后更新于 2026 年 2 月 26 日。</value></data>
+  <data name="Terms_TheseTermsOfService.Text" xml:space="preserve"><value>本服务条款最后更新于 2026 年 12 月 23 日。</value></data>
   <data name="ModelMgr_PageTitle.Text" xml:space="preserve"><value>模型管理器</value></data>
   <data name="HwAdvisor_PageTitle.Text" xml:space="preserve"><value>硬件顾问</value></data>
   <data name="Vault_PageTitle.Text" xml:space="preserve"><value>Knowledge Vault</value></data>

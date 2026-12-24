@@ -1688,10 +1688,10 @@
   <data name="ExportDlg_TemplateOptional.Header" xml:space="preserve"><value>Vorlage (optional)</value></data>
   <data name="JumpTo_JumpToPageDocumentPh.PlaceholderText" xml:space="preserve"><value>Name einer Seite, eines Dokuments oder Chats</value></data>
   <data name="Privacy_PrivacyPolicy.Text" xml:space="preserve"><value>Datenschutzerklärung</value></data>
-  <data name="Privacy_EffectiveDateFebruary26.Text" xml:space="preserve"><value>Gültig ab: 26. Februar 2026</value></data>
+  <data name="Privacy_EffectiveDate.Text" xml:space="preserve"><value>Gültig ab: 23. Dezember 2026</value></data>
   <data name="Privacy_StrategiaXWeUs.Text" xml:space="preserve"><value>Strategia-X („wir“, „uns“, „unser“) betreibt Agent-X. Diese Datenschutzerklärung erläutert, wie wir mit Ihren Informationen umgehen, wenn Sie unsere Desktop-Anwendung nutzen.</value></data>
   <data name="Privacy_LocalFirstPrivacy.Text" xml:space="preserve"><value>Local-First-Datenschutz</value></data>
-  <data name="Privacy_YourDataNeverLeaves.Text" xml:space="preserve"><value>Ihre Daten verlassen niemals Ihr Gerät. Sämtliche KI-Verarbeitung, Dokumentenspeicherung und Unterhaltungen verbleiben vollständig auf Ihrem Rechner.</value></data>
+  <data name="Privacy_WhereYourDataStays.Text" xml:space="preserve"><value>Agent-X speichert Ihre Dokumente, Unterhaltungen und Einstellungen auf Ihrem Gerät, und die KI läuft standardmäßig ebenfalls dort. Inhalte verlassen Ihr Gerät nur über die Dienste, für die Sie sich entscheiden; sie sind unten unter Dienste von Drittanbietern aufgeführt.</value></data>
   <data name="Privacy_OurCommitmentToPrivacy.Text" xml:space="preserve"><value>Unser Datenschutzversprechen</value></data>
   <data name="TimeAgo_JustNow" xml:space="preserve"><value>gerade eben</value></data>
   <data name="TimeAgo_MinuteAgo" xml:space="preserve"><value>vor 1 Min.</value></data>
@@ -1708,13 +1708,14 @@
   <data name="PastSelf_ViewSince" xml:space="preserve"><value>Ihre Sichtweise seit {0}</value></data>
   <data name="PastSelf_TopicRecorded" xml:space="preserve"><value>Erfasst: {0}</value></data>
   <data name="Privacy_AgentXIsDesigned.Text" xml:space="preserve"><value>Agent-X wurde mit Datenschutz als Grundprinzip entwickelt. Alle Ihre Daten (Dokumente, Unterhaltungen, Embeddings und Einstellungen) werden lokal auf Ihrem Gerät gespeichert. Wir betreiben keine Cloud-Server, die Ihre personenbezogenen Daten verarbeiten oder speichern.</value></data>
-  <data name="Privacy_OurLocalFirstArchitecture.Text" xml:space="preserve"><value>Unsere Local-First-Architektur bedeutet, dass Sie die volle Eigentümerschaft und Kontrolle über jede Information behalten, die Sie in Agent-X erstellen oder importieren. Es gibt keine Konten, keine Datensynchronisierung und keine Telemetrie-Übertragung.</value></data>
+  <data name="Privacy_OurLocalFirstArchitecture.Text" xml:space="preserve"><value>Unsere Local-First-Architektur bedeutet, dass Sie die volle Eigentümerschaft und Kontrolle über jede Information behalten, die Sie in Agent-X erstellen oder importieren. Es gibt keine Konten und keine Telemetrie. Die Synchronisierung zwischen Ihren eigenen Computern ist optional: Sie schreibt verschlüsselte Pakete in einen Ordner Ihrer Wahl und läuft nie über uns.</value></data>
   <data name="Privacy_InformationWeCollect.Text" xml:space="preserve"><value>Welche Informationen wir erfassen</value></data>
   <data name="Privacy_InformationYouProvide.Text" xml:space="preserve"><value>Von Ihnen bereitgestellte Informationen</value></data>
   <data name="Privacy_WhenYouUseAgent.Text" xml:space="preserve"><value>Bei der Nutzung von Agent-X werden folgende Informationen erstellt und lokal auf Ihrem Gerät gespeichert:</value></data>
   <data name="Privacy_DocumentsYouImportInto.Text" xml:space="preserve"><value>Dokumente, die Sie in den Wissens-Tresor importieren</value></data>
   <data name="Privacy_ConversationsWithAiModels.Text" xml:space="preserve"><value>Unterhaltungen mit KI-Modellen</value></data>
   <data name="Privacy_SettingsAndPreferencesYou.Text" xml:space="preserve"><value>Von Ihnen konfigurierte Einstellungen und Präferenzen</value></data>
+  <data name="Privacy_MailAndCalendarEntries.Text" xml:space="preserve"><value>E-Mails und Kalendereinträge aus Konten, die Sie verbinden</value></data>
   <data name="Privacy_CollectionNamesAndOrganization.Text" xml:space="preserve"><value>Sammlungsnamen und Organisations-Tags</value></data>
   <data name="Privacy_AutomaticallyCollectedInformat.Text" xml:space="preserve"><value>Automatisch erfasste Informationen</value></data>
   <data name="Privacy_AgentXMayAutomatically.Text" xml:space="preserve"><value>Agent-X kann Folgendes automatisch erfassen; alles bleibt lokal gespeichert und wird niemals übertragen:</value></data>
@@ -1723,24 +1724,34 @@
   <data name="Privacy_UsageStatisticsStoredLocally.Text" xml:space="preserve"><value>Nutzungsstatistiken (lokal gespeichert, niemals übertragen)</value></data>
   <data name="Privacy_InformationWeDoNot.Text" xml:space="preserve"><value>Informationen, die wir NICHT erfassen</value></data>
   <data name="Privacy_WeDoNotCollect.Text" xml:space="preserve"><value>Wir erfassen keine personenbezogenen Identifikationsdaten</value></data>
-  <data name="Privacy_WeDoNotTransmit.Text" xml:space="preserve"><value>Wir übertragen keine Daten an externe Server</value></data>
+  <data name="Privacy_WeDoNotReceive.Text" xml:space="preserve"><value>Wir erhalten weder Ihre Dokumente noch Ihre Fragen oder Unterhaltungen</value></data>
   <data name="Privacy_WeDoNotUse.Text" xml:space="preserve"><value>Wir verwenden keine Cookies oder Tracking-Technologien</value></data>
   <data name="Privacy_WeDoNotCollect2.Text" xml:space="preserve"><value>Wir erfassen keine Zahlungsinformationen über die App</value></data>
   <data name="Privacy_HowYourDataIs.Text" xml:space="preserve"><value>Wie Ihre Daten gespeichert werden</value></data>
-  <data name="Privacy_AllDataGeneratedAnd.Text" xml:space="preserve"><value>Alle von Agent-X erzeugten und verwalteten Daten werden lokal auf Ihrem Gerät gespeichert. Es gibt keine Cloud-Komponente.</value></data>
+  <data name="Privacy_AllDataGeneratedAnd.Text" xml:space="preserve"><value>Agent-X speichert die Daten, die es erzeugt und verwaltet, auf Ihrem Gerät. Wir betreiben keinen Cloud-Dienst dahinter.</value></data>
   <data name="Privacy_AllDataStoredIn.Text" xml:space="preserve"><value>Alle Daten in lokalen SQLite-Datenbanken auf Ihrem Gerät</value></data>
-  <data name="Privacy_DocumentEmbeddingsStoredIn.Text" xml:space="preserve"><value>Dokument-Embeddings in lokaler Vektordatenbank (sqlite-vec)</value></data>
+  <data name="Privacy_DocumentEmbeddingsStoredIn.Text" xml:space="preserve"><value>Dokument-Embeddings auf Ihrem Gerät gespeichert</value></data>
   <data name="Privacy_ApplicationLogsStoredIn.Text" xml:space="preserve"><value>Anwendungsprotokolle gespeichert in </value></data>
-  <data name="Privacy_SettingsStoredLocallyNever.Text" xml:space="preserve"><value>Einstellungen lokal gespeichert: niemals in die Cloud synchronisiert</value></data>
-  <data name="Privacy_YouHaveFullControl.Text" xml:space="preserve"><value>Sie haben die volle Kontrolle: Alle Daten lassen sich durch Entfernen des Anwendungsdatenordners löschen</value></data>
+  <data name="Privacy_SettingsStoredLocally.Text" xml:space="preserve"><value>Einstellungen auf Ihrem Gerät gespeichert und nicht in Synchronisierungspaketen enthalten</value></data>
+  <data name="Privacy_YouHaveFullControl.Text" xml:space="preserve"><value>Sie haben die volle Kontrolle: Mit dem Anwendungsdatenordner löschen Sie alles, was Agent-X dort aufbewahrt. Sicherungen, Exporte und Synchronisierungspakete bleiben in den von Ihnen gewählten Ordnern, bis Sie sie löschen</value></data>
   <data name="Privacy_ThirdPartyServices.Text" xml:space="preserve"><value>Dienste von Drittanbietern</value></data>
-  <data name="Privacy_OllamaLocalAiRuntime.Text" xml:space="preserve"><value>Ollama (lokale KI-Laufzeit)</value></data>
-  <data name="Privacy_AgentXConnectsTo.Text" xml:space="preserve"><value>Agent-X verbindet sich mit dem lokal auf Ihrem Rechner laufenden Ollama. Ollama führt die KI-Inferenz lokal aus. Es werden keine Daten an externe Server gesendet, es sei denn, Sie konfigurieren ausdrücklich einen Remote-Ollama-Endpunkt.</value></data>
-  <data name="Privacy_IfYouConfigureA.Text" xml:space="preserve"><value>Wenn Sie einen Remote-Endpunkt konfigurieren, unterliegen die an diesen Endpunkt gesendeten Daten der Datenschutzerklärung des Remote-Servers. Für maximalen Datenschutz empfehlen wir lokale Inferenz.</value></data>
+  <data name="Privacy_AiOnYourComputer.Text" xml:space="preserve"><value>KI auf Ihrem Computer</value></data>
+  <data name="Privacy_BuiltInModelAndOllama.Text" xml:space="preserve"><value>Das integrierte Modell läuft innerhalb von Agent-X. Wenn Sie Ollama wählen, verbindet sich Agent-X mit dem Ollama-Server unter der Adresse in den Einstellungen; standardmäßig ist das Ihr eigener Computer. Mit dem integrierten Modell oder einem Modell, das Ihr eigener Ollama-Server ausführt, bleibt der Text Ihrer Anfragen auf Ihrem Computer.</value></data>
+  <data name="Privacy_RemoteOllama.Text" xml:space="preserve"><value>Wenn Sie die Adresse eines Ollama-Servers auf einem anderen Computer eingeben oder ein Modell wählen, das Ollama in seiner Cloud ausführt, gehen Ihre Anfragen dorthin und unterliegen der Datenschutzerklärung des jeweiligen Betreibers. Für maximalen Datenschutz empfehlen wir lokale KI.</value></data>
+  <data name="Privacy_ServicesYouChoose.Text" xml:space="preserve"><value>Dienste, die Sie auswählen</value></data>
+  <data name="Privacy_ServicesIntro.Text" xml:space="preserve"><value>Agent-X sendet Inhalte oder Anfragen nur dann an andere, wenn Sie eine der folgenden Möglichkeiten einrichten oder nutzen. Jeder Anbieter behandelt, was er erhält, nach seiner eigenen Datenschutzerklärung; nichts davon geht an uns:</value></data>
+  <data name="Privacy_ServiceCloudAi.Text" xml:space="preserve"><value>OpenAI oder Anthropic: Ihre Nachrichten mit den hinzugefügten Passagen und Erinnerungen sowie der Text, mit dem andere KI-Funktionen arbeiten</value></data>
+  <data name="Privacy_ServiceEmbedding.Text" xml:space="preserve"><value>Ein Embedding-Modell von OpenAI: der Text jedes indexierten Dokuments und Ihre Suchanfragen</value></data>
+  <data name="Privacy_ServiceWebSearch.Text" xml:space="preserve"><value>Recherchemodus: Ihre Nachricht, gesendet an Brave Search, Serper oder den von Ihnen eingetragenen SearXNG-Server</value></data>
+  <data name="Privacy_ServiceMailCalendar.Text" xml:space="preserve"><value>Google oder Microsoft: Anmeldung und reine Leseanfragen für die E-Mails oder den Kalender, die Sie verbinden</value></data>
+  <data name="Privacy_ServiceWebImport.Text" xml:space="preserve"><value>Web-Import: Anfragen an die Websites, die Sie angeben</value></data>
+  <data name="Privacy_ServiceModelDownloads.Text" xml:space="preserve"><value>Modelldownloads: Anfragen an Hugging Face oder die Ollama-Bibliothek, ohne Ihre Inhalte</value></data>
+  <data name="Privacy_ServiceSync.Text" xml:space="preserve"><value>Collaborative Sync: verschlüsselte Pakete in dem Ordner, den Sie wählen. Wenn ein Cloud-Dienst diesen Ordner synchronisiert, werden die Pakete mit übertragen</value></data>
+  <data name="Privacy_ServicePlugins.Text" xml:space="preserve"><value>Plugins: Sie laufen mit denselben Rechten wie Agent-X und können eigene Dienste kontaktieren. Installieren Sie daher nur Plugins, denen Sie vertrauen</value></data>
   <data name="Privacy_NoAnalyticsServices.Text" xml:space="preserve"><value>Keine Analysedienste</value></data>
   <data name="Privacy_WeDoNotUse2.Text" xml:space="preserve"><value>Wir verwenden weder Google Analytics noch Mixpanel oder andere Analysedienste von Drittanbietern. Es werden keine Nutzungsdaten erfasst oder übertragen.</value></data>
   <data name="Privacy_NoAdvertising.Text" xml:space="preserve"><value>Keine Werbung</value></data>
-  <data name="Privacy_WeDoNotDisplay.Text" xml:space="preserve"><value>Wir zeigen keine Werbung an und teilen keine Daten mit Werbetreibenden. Agent-X ist ein Bezahlprodukt; unsere Nutzer sind unsere Kunden, nicht unser Produkt.</value></data>
+  <data name="Privacy_WeDoNotDisplay.Text" xml:space="preserve"><value>Wir zeigen keine Werbung an und teilen keine Daten mit Werbetreibenden. Agent-X ist kostenlose Open-Source-Software.</value></data>
   <data name="Privacy_YourRightsUnderGdpr.Text" xml:space="preserve"><value>Ihre Rechte nach der DSGVO</value></data>
   <data name="Privacy_IfYouAreLocated.Text" xml:space="preserve"><value>Wenn Sie sich im Europäischen Wirtschaftsraum (EWR) befinden, stehen Ihnen bestimmte Datenschutzrechte nach der Datenschutz-Grundverordnung (DSGVO) zu.</value></data>
   <data name="Privacy_RightToAccess.Text" xml:space="preserve"><value>Auskunftsrecht</value></data>
@@ -1750,18 +1761,18 @@
   <data name="Privacy_RightToErasureRight.Text" xml:space="preserve"><value>Recht auf Löschung („Recht auf Vergessenwerden“)</value></data>
   <data name="Privacy_DeleteDocumentsConversationsAn.Text" xml:space="preserve"><value>Löschen Sie Dokumente, Unterhaltungen und alle Daten über die App oder durch Entfernen des Anwendungsdatenordners.</value></data>
   <data name="Privacy_RightToDataPortability.Text" xml:space="preserve"><value>Recht auf Datenübertragbarkeit</value></data>
-  <data name="Privacy_YourDataIsStored.Text" xml:space="preserve"><value>Ihre Daten liegen im Standard-SQLite-Format vor und können frei exportiert oder verschoben werden.</value></data>
+  <data name="Privacy_YourDataIsStored.Text" xml:space="preserve"><value>Ihre Daten liegen in einer SQLite-Datenbank und können frei gesichert, exportiert oder verschoben werden. Bei aktivierter Datenbankverschlüsselung lässt sich die Datenbank nur mit ihrem Schlüssel öffnen.</value></data>
   <data name="Privacy_RightToRestrictProcessing.Text" xml:space="preserve"><value>Recht auf Einschränkung der Verarbeitung</value></data>
-  <data name="Privacy_YouControlAllProcessing.Text" xml:space="preserve"><value>Sie kontrollieren die gesamte Verarbeitung: Schließen Sie einfach die Anwendung, um jede Datenverarbeitung zu stoppen.</value></data>
+  <data name="Privacy_YouControlAllProcessing.Text" xml:space="preserve"><value>Sie kontrollieren die gesamte Verarbeitung. Nach dem Schließen des Fensters läuft Agent-X im Infobereich weiter; wählen Sie dort im Menü Beenden, um jede Datenverarbeitung zu stoppen.</value></data>
   <data name="Privacy_RightToObject.Text" xml:space="preserve"><value>Widerspruchsrecht</value></data>
   <data name="Privacy_YouCanStopUsing.Text" xml:space="preserve"><value>Sie können die Nutzung der Anwendung jederzeit beenden. Mit der Deinstallation endet jede Verarbeitung.</value></data>
-  <data name="Privacy_SinceAllDataIs.Text" xml:space="preserve"><value>Da alle Daten lokal auf Ihrem Gerät gespeichert sind, üben Sie diese Rechte direkt aus, ohne uns kontaktieren zu müssen. Sie allein kontrollieren Ihre Daten.</value></data>
+  <data name="Privacy_SinceAllDataIs.Text" xml:space="preserve"><value>Da Ihre Daten auf Ihrem Gerät gespeichert sind, üben Sie diese Rechte direkt aus, ohne uns kontaktieren zu müssen. Für Inhalte, die Sie an einen verbundenen Dienst gesendet haben, wenden Sie sich bitte an diesen Dienst. Sie entscheiden, was Agent-X speichert und welche Dienste etwas davon erhalten.</value></data>
   <data name="Privacy_YourRightsUnderCcpa.Text" xml:space="preserve"><value>Ihre Rechte nach dem CCPA</value></data>
   <data name="Privacy_IfYouAreA.Text" xml:space="preserve"><value>Wenn Sie in Kalifornien ansässig sind, stehen Ihnen bestimmte Rechte nach dem California Consumer Privacy Act (CCPA) zu.</value></data>
   <data name="Privacy_RightToKnow.Text" xml:space="preserve"><value>Recht auf Auskunft</value></data>
   <data name="Privacy_WhatPersonalInformationIs.Text" xml:space="preserve"><value>Welche personenbezogenen Informationen erfasst werden: siehe oben „Welche Informationen wir erfassen“ für eine vollständige Aufzählung.</value></data>
   <data name="Privacy_RightToDelete.Text" xml:space="preserve"><value>Recht auf Löschung</value></data>
-  <data name="Privacy_RemoveAllDataBy.Text" xml:space="preserve"><value>Entfernen Sie alle Daten, indem Sie die App deinstallieren oder das Anwendungsdatenverzeichnis löschen.</value></data>
+  <data name="Privacy_RemoveAllDataBy.Text" xml:space="preserve"><value>Löschen Sie den Anwendungsdatenordner (%LOCALAPPDATA%\AgentX), um Ihre Daten zu entfernen. Die Deinstallation entfernt nur das Programm und seine Protokolle, nicht Ihre Daten.</value></data>
   <data name="Privacy_RightToOptOut.Text" xml:space="preserve"><value>Recht auf Widerspruch gegen den Verkauf</value></data>
   <data name="Privacy_WeDoNotSell.Text" xml:space="preserve"><value>Wir verkaufen Ihre personenbezogenen Daten nicht. Das haben wir nie getan und werden es nie tun.</value></data>
   <data name="Privacy_RightToNonDiscrimination.Text" xml:space="preserve"><value>Recht auf Nichtdiskriminierung</value></data>
@@ -1773,13 +1784,13 @@
   <data name="Privacy_NoSaleOfData.Text" xml:space="preserve"><value>Kein Datenverkauf</value></data>
   <data name="Privacy_StrategiaXDoesNot.Text" xml:space="preserve"><value>Strategia-X verkauft, vermietet oder handelt mit keinerlei Nutzerdaten. Ihre Informationen gehören allein Ihnen.</value></data>
   <data name="Privacy_DataSecurity.Text" xml:space="preserve"><value>Datensicherheit</value></data>
-  <data name="Privacy_YourDataSecurityDepends.Text" xml:space="preserve"><value>Die Sicherheit Ihrer Daten hängt von der Sicherheit Ihres Geräts ab. Da alle Daten lokal bleiben, profitieren Sie von den integrierten Schutzmechanismen Ihres Betriebssystems.</value></data>
+  <data name="Privacy_YourDataSecurityDepends.Text" xml:space="preserve"><value>Die Sicherheit Ihrer Daten hängt in erster Linie von der Sicherheit Ihres Geräts ab, denn dort sind sie gespeichert. Sie profitieren von den integrierten Schutzmechanismen Ihres Betriebssystems.</value></data>
   <data name="Privacy_WeRecommendTheFollowing.Text" xml:space="preserve"><value>Wir empfehlen folgende Maßnahmen, um Ihre Daten zu schützen:</value></data>
   <data name="Privacy_KeepYourOperatingSystem.Text" xml:space="preserve"><value>Halten Sie Betriebssystem und Software aktuell</value></data>
   <data name="Privacy_UseStrongDevicePasswords.Text" xml:space="preserve"><value>Verwenden Sie starke Gerätepasswörter und, wo verfügbar, biometrische Sperren</value></data>
   <data name="Privacy_EncryptYourHardDrive.Text" xml:space="preserve"><value>Verschlüsseln Sie Ihre Festplatte (z. B. BitLocker unter Windows)</value></data>
-  <data name="Privacy_AgentXDoesNot.Text" xml:space="preserve"><value>Agent-X implementiert keine zusätzliche Verschlüsselung über die Ihres Betriebssystems hinaus.</value></data>
-  <data name="Privacy_NetworkSecurityByDefault.Text" xml:space="preserve"><value>Netzwerksicherheit: Standardmäßig erfolgt die gesamte KI-Verarbeitung lokal. Keine Daten verlassen Ihr Netzwerk.</value></data>
+  <data name="Privacy_EncryptionInAgentX.Text" xml:space="preserve"><value>Agent-X kann seine Datenbank verschlüsseln. Das ist ausgeschaltet, bis Sie es in den Einstellungen unter Datenbankverschlüsselung einschalten. API-Schlüssel und Anmeldetoken werden immer für Ihr Windows-Konto verschlüsselt, Synchronisierungspakete sind immer verschlüsselt, und Sicherungen werden verschlüsselt, wenn Sie ihnen ein Kennwort geben.</value></data>
+  <data name="Privacy_NetworkSecurityByDefault.Text" xml:space="preserve"><value>Netzwerksicherheit: Standardmäßig läuft die KI auf Ihrem Computer, und keiner Ihrer Inhalte verlässt ihn.</value></data>
   <data name="Privacy_ChildrenSPrivacy.Text" xml:space="preserve"><value>Datenschutz für Kinder</value></data>
   <data name="Privacy_AgentXIsNot.Text" xml:space="preserve"><value>Agent-X richtet sich nicht an Kinder unter 13 Jahren. Wir erfassen wissentlich keine personenbezogenen Daten von Kindern unter 13 Jahren. Wenn Sie als Elternteil oder Erziehungsberechtigter glauben, dass Ihr Kind über die Anwendung Informationen bereitgestellt hat, kontaktieren Sie uns bitte, damit wir helfen können.</value></data>
   <data name="Privacy_ChangesToThisPrivacy.Text" xml:space="preserve"><value>Änderungen dieser Datenschutzerklärung</value></data>
@@ -1796,19 +1807,19 @@
   <data name="Privacy_2026RockyElsalaymehFree.Text" xml:space="preserve"><value>(c) 2026 Rocky Elsalaymeh. Kostenlos und Open Source unter der MIT-Lizenz.</value></data>
   <data name="Privacy_AgentXLocalFirst.Text" xml:space="preserve"><value>Agent-X: Local-First-KI-Hub für persönliche Intelligenz</value></data>
   <data name="Terms_TermsOfService.Text" xml:space="preserve"><value>Nutzungsbedingungen</value></data>
-  <data name="Terms_EffectiveDateFebruary26.Text" xml:space="preserve"><value>Gültig ab: 26. Februar 2026</value></data>
+  <data name="Terms_EffectiveDate.Text" xml:space="preserve"><value>Gültig ab: 23. Dezember 2026</value></data>
   <data name="Terms_PleaseReadTheseTerms.Text" xml:space="preserve"><value>Bitte lesen Sie diese Nutzungsbedingungen („Bedingungen“) sorgfältig, bevor Sie Agent-X verwenden, eine von Strategia-X („Unternehmen“, „wir“, „uns“, „unser“) entwickelte Desktop-Anwendung. Durch Installation oder Nutzung von Agent-X erklären Sie sich mit diesen Bedingungen einverstanden.</value></data>
   <data name="Terms_1AcceptanceOfTerms.Text" xml:space="preserve"><value>1. Annahme der Bedingungen</value></data>
   <data name="Terms_ByDownloadingInstallingOr.Text" xml:space="preserve"><value>Durch Herunterladen, Installieren oder Nutzen von Agent-X bestätigen Sie, dass Sie diese Bedingungen gelesen und verstanden haben und sich an sie gebunden fühlen. Wenn Sie diesen Bedingungen nicht zustimmen, dürfen Sie Agent-X nicht verwenden. Ihre fortgesetzte Nutzung der Anwendung gilt als fortlaufende Annahme aktualisierter Bedingungen.</value></data>
   <data name="Terms_2DescriptionOfService.Text" xml:space="preserve"><value>2. Beschreibung des Dienstes</value></data>
   <data name="Terms_AgentXIsA.Text" xml:space="preserve"><value>Agent-X ist ein Local-First-KI-Hub für persönliche Intelligenz unter Windows. Er bietet folgende Funktionen:</value></data>
-  <data name="Terms_LocalAiChatVia.Text" xml:space="preserve"><value>Lokaler KI-Chat über Ollama-Integration</value></data>
+  <data name="Terms_AiChat.Text" xml:space="preserve"><value>KI-Chat mit dem integrierten Modell, Ollama, OpenAI oder Anthropic</value></data>
   <data name="Terms_DocumentManagementAndIndexing.Text" xml:space="preserve"><value>Dokumentverwaltung und Indexierung</value></data>
   <data name="Terms_RetrievalAugmentedGenerationRa.Text" xml:space="preserve"><value>Retrieval-Augmented Generation (RAG)</value></data>
   <data name="Terms_SemanticSearchAcrossYour.Text" xml:space="preserve"><value>Semantische Suche in Ihren Dokumenten</value></data>
   <data name="Terms_ModelManagement.Text" xml:space="preserve"><value>Modellverwaltung</value></data>
   <data name="Terms_HardwareCapabilityAnalysis.Text" xml:space="preserve"><value>Analyse der Hardware-Fähigkeiten</value></data>
-  <data name="Terms_AllProcessingOccursLocally.Text" xml:space="preserve"><value>Die gesamte Verarbeitung erfolgt lokal auf Ihrem Gerät. Agent-X überträgt Ihre Daten nicht zur KI-Inferenz an externe Server.</value></data>
+  <data name="Terms_WhereProcessingOccurs.Text" xml:space="preserve"><value>Standardmäßig läuft die KI auf Ihrem Gerät. Wenn Sie OpenAI, Anthropic, einen Ollama-Server auf einem anderen Computer oder einen anderen verbundenen Dienst wählen, sendet Agent-X diesem Dienst die Inhalte, die Ihre Anfrage benötigt. Die Datenschutzerklärung führt die einzelnen Fälle auf.</value></data>
   <data name="Terms_3LicenseGrant.Text" xml:space="preserve"><value>3. Lizenzgewährung</value></data>
   <data name="Terms_UnderTheMitLicense.Text" xml:space="preserve"><value>Unter der MIT-Lizenz dürfen Sie frei:</value></data>
   <data name="Terms_UseAgentXFor.Text" xml:space="preserve"><value>Agent-X für jeden Zweck nutzen: privat, kommerziell oder anderweitig</value></data>
@@ -1819,7 +1830,7 @@
   <data name="Terms_4UserResponsibilities.Text" xml:space="preserve"><value>4. Pflichten des Nutzers</value></data>
   <data name="Terms_YouAreResponsibleFor.Text" xml:space="preserve"><value>Sie sind verantwortlich für:</value></data>
   <data name="Terms_EnsuringYourSystemMeets.Text" xml:space="preserve"><value>Sicherstellen, dass Ihr System die Mindestanforderungen an Hardware und Software für Agent-X erfüllt</value></data>
-  <data name="Terms_InstallingAndMaintainingOllama.Text" xml:space="preserve"><value>Separate Installation und Pflege von Ollama, da es nicht mit Agent-X gebündelt ist</value></data>
+  <data name="Terms_InstallingAndMaintainingOllama.Text" xml:space="preserve"><value>Installation und Pflege von Ollama, falls Sie es verwenden möchten, da es nicht mit Agent-X gebündelt ist</value></data>
   <data name="Terms_TheContentOfAny.Text" xml:space="preserve"><value>Den Inhalt aller Dokumente, die Sie in Agent-X importieren oder damit verarbeiten</value></data>
   <data name="Terms_ComplianceWithAllApplicable.Text" xml:space="preserve"><value>Einhaltung aller geltenden Gesetze und Vorschriften bei der Nutzung der Anwendung</value></data>
   <data name="Terms_MaintainingTheSecurityOf.Text" xml:space="preserve"><value>Aufrechterhaltung der Sicherheit Ihres Geräts und aller lokal gespeicherten Zugangsdaten</value></data>
@@ -1828,8 +1839,8 @@
   <data name="Terms_AgentXIsOpen.Text" xml:space="preserve"><value>Agent-X ist Open-Source-Software. Quellcode, Dokumentation und weitere Materialien werden unter der MIT-Lizenz bereitgestellt; das Urheberrecht verbleibt gemäß dieser Lizenz bei den ursprünglichen Autoren und Mitwirkenden. Sie dürfen diese Materialien im Einklang mit den MIT-Lizenzbedingungen frei nutzen und darauf aufbauen.</value></data>
   <data name="Terms_YourDocumentsAndData.Text" xml:space="preserve"><value>Ihre Dokumente und Daten bleiben jederzeit Ihr Eigentum. Wir beanspruchen kein Eigentum an Inhalten, die Sie mit Agent-X verarbeiten. Sie behalten alle Rechte an Ihrem geistigen Eigentum.</value></data>
   <data name="Terms_6ThirdPartySoftware.Text" xml:space="preserve"><value>6. Software von Drittanbietern</value></data>
-  <data name="Terms_AgentXIntegratesWith.Text" xml:space="preserve"><value>Agent-X integriert Ollama, ein Open-Source-Projekt von Ollama, Inc. Ollama unterliegt eigenen Lizenzbedingungen, die von diesen Bedingungen getrennt sind. Sie sind dafür verantwortlich, die Nutzungsbedingungen von Ollama zu prüfen und einzuhalten.</value></data>
-  <data name="Terms_AgentXAlsoUses.Text" xml:space="preserve"><value>Agent-X verwendet außerdem verschiedene Open-Source-Bibliotheken, die jeweils ihren eigenen Lizenzen unterliegen. Diese Lizenzen sind in der Anwendungsdistribution enthalten. Mit der Nutzung von Agent-X akzeptieren Sie diese Drittanbieter-Lizenzbedingungen.</value></data>
+  <data name="Terms_AgentXIntegratesWith.Text" xml:space="preserve"><value>Agent-X kann mit Software und Diensten anderer zusammenarbeiten: dem integrierten Modell Llama 3.2 von Meta, Ollama, OpenAI, Anthropic, Google, Microsoft, Brave Search, Serper und SearXNG. Für jeden Anbieter gelten eigene Lizenz- oder Nutzungsbedingungen, die von diesen Bedingungen getrennt sind. Sie sind dafür verantwortlich, die Bedingungen der von Ihnen genutzten Angebote zu prüfen und einzuhalten.</value></data>
+  <data name="Terms_AgentXAlsoUses.Text" xml:space="preserve"><value>Agent-X verwendet außerdem verschiedene Open-Source-Bibliotheken und Schriftarten, die jeweils ihrer eigenen Lizenz unterliegen. Mit der Nutzung von Agent-X akzeptieren Sie diese Drittanbieter-Lizenzbedingungen.</value></data>
   <data name="Terms_7Privacy.Text" xml:space="preserve"><value>7. Datenschutz</value></data>
   <data name="Terms_YourUseOfAgent.Text" xml:space="preserve"><value>Ihre Nutzung von Agent-X unterliegt außerdem unserer Datenschutzerklärung, die in der Anwendung einsehbar ist. Die Datenschutzerklärung beschreibt, wie wir mit Daten umgehen, welche Informationen (falls überhaupt) erfasst werden und welche Rechte Sie in Bezug auf Ihre personenbezogenen Daten haben.</value></data>
   <data name="Terms_ByUsingAgentX.Text" xml:space="preserve"><value>Mit der Nutzung von Agent-X erkennen Sie unsere in der Datenschutzerklärung beschriebenen Datenpraktiken an und stimmen ihnen zu. Die Datenschutzerklärung ist durch Verweis Bestandteil dieser Bedingungen.</value></data>
@@ -1845,7 +1856,7 @@
   <data name="Terms_ThisLimitationAppliesRegardles.Text" xml:space="preserve"><value>Diese Beschränkung gilt unabhängig von der Rechtsgrundlage des Anspruchs, unabhängig davon, ob wir auf die Möglichkeit solcher Schäden hingewiesen wurden, und selbst wenn ein Rechtsbehelf seinen wesentlichen Zweck verfehlt.</value></data>
   <data name="Terms_AgentXIsProvided2.Text" xml:space="preserve"><value>Agent-X wird Ihnen unter der MIT-Lizenz kostenlos zur Verfügung gestellt. Soweit gesetzlich zulässig, haften die Autoren und Rechteinhaber Ihnen gegenüber nicht für Ansprüche, die aus oder im Zusammenhang mit Agent-X entstehen.</value></data>
   <data name="Terms_10AiGeneratedContent.Text" xml:space="preserve"><value>10. Haftungsausschluss für KI-generierte Inhalte</value></data>
-  <data name="Terms_AgentXUsesLocally.Text" xml:space="preserve"><value>Agent-X verwendet lokal laufende KI-Modelle, um Antworten zu generieren und Analysen durchzuführen. Bitte beachten Sie Folgendes:</value></data>
+  <data name="Terms_AgentXUsesAiModels.Text" xml:space="preserve"><value>Agent-X verwendet KI-Modelle auf Ihrem Computer oder bei einem Dienst Ihrer Wahl, um Antworten zu generieren und Analysen durchzuführen. Bitte beachten Sie Folgendes:</value></data>
   <data name="Terms_AiOutputMayContain.Text" xml:space="preserve"><value>KI-Ausgaben können Ungenauigkeiten, Fehler oder modellbedingte Verzerrungen enthalten</value></data>
   <data name="Terms_YouShouldIndependentlyVerify.Text" xml:space="preserve"><value>Wichtige, von KI generierte Informationen sollten Sie unabhängig überprüfen, bevor Sie sich darauf verlassen</value></data>
   <data name="Terms_StrategiaXIsNot.Text" xml:space="preserve"><value>Strategia-X ist nicht verantwortlich für Entscheidungen, die auf KI-generierten Inhalten basieren</value></data>
@@ -1945,7 +1956,7 @@
   <data name="Terms_Email.Text" xml:space="preserve"><value>E-Mail</value></data>
   <data name="Terms_Company.Text" xml:space="preserve"><value>Unternehmen</value></data>
   <data name="Terms_AgentXByStrategia.Text" xml:space="preserve"><value>Agent-X von Strategia-X</value></data>
-  <data name="Terms_TheseTermsOfService.Text" xml:space="preserve"><value>Diese Nutzungsbedingungen wurden zuletzt am 26. Februar 2026 aktualisiert.</value></data>
+  <data name="Terms_TheseTermsOfService.Text" xml:space="preserve"><value>Diese Nutzungsbedingungen wurden zuletzt am 23. Dezember 2026 aktualisiert.</value></data>
   <data name="ModelMgr_PageTitle.Text" xml:space="preserve"><value>Modellverwaltung</value></data>
   <data name="HwAdvisor_PageTitle.Text" xml:space="preserve"><value>Hardware-Berater</value></data>
   <data name="Vault_PageTitle.Text" xml:space="preserve"><value>Wissens-Tresor</value></data>
