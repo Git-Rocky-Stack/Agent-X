@@ -1,7 +1,7 @@
 # Design System: Agent-X
 
 **Direction:** Solid State. A bench instrument: a dark chassis, metal plates held by screws, glass displays, rubber keys, lamps.
-**Reference:** STX-Downloader (`C:\Repos\STX-Downloader`), the owner's other app. Agent-X shares its materials and its precision, not its layout.
+**Reference:** [STX-Downloader](https://github.com/Git-Rocky-Stack/STX-Downloader), the owner's other app. Agent-X shares its materials and its precision, not its layout.
 **Governs:** `src/AgentX.App` (WinUI 3), `src/AgentX.Mobile` (Android companion) and `browser-extension`.
 **Replaces:** the Command Console system of v2.2.0 (stencil type, armed red, hex bolts). It is in the git history of this file.
 
