@@ -1011,7 +1011,7 @@ Finds duplicate documents for Quick Actions. The `intelligence.duplicate_detecti
 
 **Namespace**: `AgentX.Core.Services.Intelligence` | **Implementations**: `DigestService`, `DigestInsightService`
 
-Weekly Digest reports, computed from the database (no model call) and saved as `DigestReportEntity` rows: new documents, new conversations, searches, tokens used (from message token counts), storage added, the three most active conversations, and period-over-period trends of searches, collections and file types from `IDigestInsightService`.
+Weekly Digest reports, computed from the database (no model call) and saved as `DigestReportEntity` rows: new documents, new conversations, searches, tokens used (from message token counts), storage added, the three most active conversations (by their messages in the period, with the tokens of those messages), and period-over-period trends of searches, collections and file types from `IDigestInsightService`.
 
 | Member | Description |
 |--------|-------------|

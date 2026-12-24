@@ -63,26 +63,18 @@ public sealed class DigestService : IDigestService
         var fileTypes = await _digestInsightService.BuildFileTypeTrendsAsync(start, end, ct);
 
         // -- Storage delta ---------------------------------------
-        long storageDelta = 0;
-        try
-        {
-            var storageTotal = await _db.Documents.SumAsync(d => d.FileSizeBytes, ct);
-            var storageBeforePeriod = await _db.Documents
-                .Where(d => d.ImportedAt < start)
-                .SumAsync(d => d.FileSizeBytes, ct);
-            storageDelta = storageTotal - storageBeforePeriod;
-        }
-        catch (Exception ex)
-        {
-            _logger.Warning(ex, "Failed to compute storage delta for digest");
-        }
+        var storageDelta = await _db.Documents
+            .Where(d => d.ImportedAt >= start && d.ImportedAt <= end)
+            .SumAsync(d => d.FileSizeBytes, ct);
 
-        // -- Conversation highlights (most active) ---------------
-        var highlights = await _db.Conversations
-            .Where(c => c.UpdatedAt >= start && c.UpdatedAt <= end)
+        // -- Conversation highlights (most active in period) -----
+        var highlights = await _db.Messages
+            .Where(m => m.Timestamp >= start && m.Timestamp <= end)
+            .GroupBy(m => new { m.ConversationId, m.Conversation.Title })
+            .Select(g => new { g.Key.Title, MessageCount = g.Count(), TokensUsed = g.Sum(m => m.TokenCount) })
             .OrderByDescending(c => c.MessageCount)
+            .ThenByDescending(c => c.TokensUsed)
             .Take(3)
-            .Select(c => new { c.Title, c.MessageCount, TokensUsed = (int)c.TokensUsed })
             .ToListAsync(ct);
 
         // -- Build and persist the report ------------------------
