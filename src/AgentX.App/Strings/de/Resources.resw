@@ -2678,7 +2678,7 @@
   <data name="AskFiles_ScopeBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Zu befragende Sammlung</value></data>
   <data name="OpenVaultBtn.Content" xml:space="preserve"><value>Tresor öffnen</value></data>
   <data name="ShowInFolderBtn.Content" xml:space="preserve"><value>Im Ordner anzeigen</value></data>
-  <data name="ShowInFolderBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Die Originaldatei im Explorer anzeigen</value></data>
+  <data name="ShowInFolderBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Die Originaldatei im Datei-Explorer anzeigen</value></data>
   <data name="OriginalFileMissing" xml:space="preserve"><value>Die Originaldatei liegt nicht mehr dort, von wo sie importiert wurde.</value></data>
   <data name="AskFiles_NothingReady" xml:space="preserve"><value>Noch ist kein Dokument durchsuchbar. Der Wissens-Tresor zeigt, wie weit jedes ist.</value></data>
   <data name="AskFiles_NoDocuments" xml:space="preserve"><value>Es gibt noch keine Dokumente, zu denen Sie Fragen stellen können. Fügen Sie im Wissens-Tresor welche hinzu.</value></data>
