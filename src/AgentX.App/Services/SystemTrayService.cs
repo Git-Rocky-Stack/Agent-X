@@ -242,6 +242,9 @@ public sealed class SystemTrayService : IDisposable
         Log.Information("Main window shown ({Reason})", reason);
     }
 
+    /// <summary>True once the app is on its way out: the window is not shown again.</summary>
+    public bool HasLeftScreen => _isReallyClosing;
+
     /// <summary>
     /// Restores the main window from the system tray.
     /// </summary>

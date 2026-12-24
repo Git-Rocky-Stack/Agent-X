@@ -189,6 +189,7 @@
          cleanly for ordering / fail-closed unit tests. -->
     <Compile Include="..\..\src\AgentX.App\Services\StartupOrchestrator.cs" Link="Services\StartupOrchestrator.cs" />
     <Compile Include="..\..\src\AgentX.App\Services\AppShutdown.cs" Link="Services\AppShutdown.cs" />
+    <Compile Include="..\..\src\AgentX.App\Services\SingleInstance.cs" Link="Services\SingleInstance.cs" />
     <!-- StartupGate is the WinUI-free data-ready signal the orchestrator opens after migration and
          DashboardViewModel awaits before reading the DB (AX-QA-003 follow-up: dashboard race). -->
     <Compile Include="..\..\src\AgentX.App\Services\StartupGate.cs" Link="Services\StartupGate.cs" />

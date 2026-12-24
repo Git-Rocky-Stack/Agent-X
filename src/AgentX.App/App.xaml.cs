@@ -66,6 +66,9 @@ public partial class App : Application
 
     private static readonly TimeSpan ShutdownLimit = TimeSpan.FromSeconds(20);
 
+    // Held until the process ends.
+    private static readonly SingleInstance Instance = new(AgentX.Core.Helpers.PathHelper.AppDataRoot);
+
     /// <summary>
     /// Gets the main application window. Used by pages that need the HWND
     /// for file/folder pickers (WinUI 3 requirement).
@@ -74,6 +77,12 @@ public partial class App : Application
 
     public App()
     {
+        // Before the log and the database are opened. One that is closing is given the time it may take.
+        if (!Instance.TryStart(ShutdownLimit + TimeSpan.FromSeconds(5)))
+        {
+            Environment.Exit(0);
+        }
+
         InitializeComponent();
         ConfigureLogging();
         ConfigureExceptionHandling();
@@ -122,6 +131,7 @@ public partial class App : Application
         }
 
         GetService<SystemTrayService>().ShowMainWindow("startup");
+        Instance.OnStartedAgain(() => _mainWindow.DispatcherQueue.TryEnqueue(ShowForAnotherStart));
 
         // Critical services: migration is AWAITED and gates the API/connectors/FTS/data features.
         // Runs after the shell exists so its UI prompts have a XamlRoot; fails closed on migration
@@ -131,6 +141,15 @@ public partial class App : Application
         // The core services above keep starting in the background; their last step logs
         // "Agent-X core services started".
         Log.Information("Agent-X window shown; core services are starting");
+    }
+
+    private static void ShowForAnotherStart()
+    {
+        var systemTray = GetService<SystemTrayService>();
+        if (systemTray.HasLeftScreen) return;
+
+        systemTray.ShowMainWindow("started again");
+        Instance.WindowShown();
     }
 
     /// <summary>
@@ -571,8 +590,8 @@ public partial class App : Application
         services.AddSingleton<IDocumentProcessor, MarkdownProcessor>();
         services.AddSingleton<IDocumentProcessor, CodeFileProcessor>();
         services.AddSingleton<IDocumentProcessor, ImageProcessor>();
-        // AudioProcessor depends on ITranscriptionService (line 665) and WebProcessor on
-        // IWebScraperService (line 621); both resolve lazily, so registration order here
+        // AudioProcessor depends on ITranscriptionService and WebProcessor on
+        // IWebScraperService; both resolve lazily, so registration order here
         // does not matter.
         services.AddSingleton<IDocumentProcessor, AudioProcessor>();
         services.AddSingleton<IDocumentProcessor, WebProcessor>();
