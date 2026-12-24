@@ -95,5 +95,6 @@ browser-extension/test-out/
 ## gstack QA tooling (run artifacts: reports, screenshots, evidence, coverage)
 .gstack/
 
-## LocaleAudit JSON report (generated when the tool runs from repo root)
+## LocaleAudit JSON reports: the tool's own name for it, and the one docs/CI.md and the workflow give it
 audit-report.json
+locale-audit-report.json
