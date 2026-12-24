@@ -9,7 +9,7 @@ public sealed class SettingsService
     private const string KeyApiUrl = "AgentX.ApiUrl";
     private const string KeyApiToken = "AgentX.ApiToken";
 
-    /// <summary>The base URL of the AgentX desktop REST API.</summary>
+    /// <summary>The base URL of the Agent-X desktop REST API.</summary>
     public string ApiUrl
     {
         get => Preferences.Default.Get(KeyApiUrl, AgentXApiClient.DefaultBaseUrl);

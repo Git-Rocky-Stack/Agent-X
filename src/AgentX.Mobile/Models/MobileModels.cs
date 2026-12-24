@@ -3,7 +3,7 @@ namespace AgentX.Mobile.Models;
 // -- Generic envelope ---------------------------------------------------------
 
 /// <summary>
-/// Mirror of the desktop AgentX REST API response envelope.
+/// Mirror of the Agent-X desktop REST API response envelope.
 /// Defined here so the mobile project has no compile-time dependency on
 /// AgentX.Core (which targets a Windows-only TFM).
 /// </summary>
@@ -23,9 +23,6 @@ public enum ApiStatus
     /// <summary>The call succeeded and <see cref="ApiResult{T}.Data"/> holds the payload.</summary>
     Ok,
 
-    /// <summary>The desktop answered 404 (unknown item, or a route this desktop build lacks).</summary>
-    NotFound,
-
     /// <summary>No token was entered yet, so nothing was asked.</summary>
     NotPaired,
 
@@ -35,7 +32,7 @@ public enum ApiStatus
     /// <summary>No HTTP answer at all: not running, wrong URL, blocked, or timed out.</summary>
     Unreachable,
 
-    /// <summary>The desktop answered with a server error or a response the app cannot read.</summary>
+    /// <summary>The desktop answered with an error or a response the app cannot read.</summary>
     Error,
 }
 
@@ -140,20 +137,6 @@ public sealed class ConversationDto
 
     /// <summary>The model's name without the provider in front of it.</summary>
     private string ModelName => ModelId[(ModelId.LastIndexOf('/') + 1)..];
-}
-
-// -- Collection ----------------------------------------------------------------
-
-/// <summary>
-/// A collection as returned by GET /api/collections.
-/// </summary>
-public sealed class CollectionDto
-{
-    public long Id { get; init; }
-    public string Name { get; init; } = string.Empty;
-    public string? Description { get; init; }
-    public int DocumentCount { get; init; }
-    public DateTime CreatedAt { get; init; }
 }
 
 // -- Search --------------------------------------------------------------------

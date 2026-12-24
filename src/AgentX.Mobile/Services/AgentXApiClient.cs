@@ -1,8 +1,6 @@
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
-using System.Security.Cryptography;
-using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -64,12 +62,6 @@ public sealed class AgentXApiClient : IDisposable
     private readonly Func<Task<string?>>? _persistedTokenLoader;
     private readonly ILogger? _logger;
 
-    // Optional pairing-established server-certificate pin (SPKI SHA-256, base64). When set,
-    // HTTPS connections must present a leaf cert whose public-key SPKI hash matches it; when
-    // null, platform default chain validation applies. The client never blanket-accepts
-    // certificates (AX-QA-005).
-    private string? _pinnedSpkiSha256;
-
     // -- Constructor -----------------------------------------------------------
 
     /// <param name="baseUrl">
@@ -82,11 +74,6 @@ public sealed class AgentXApiClient : IDisposable
     /// Optional bearer token. The desktop API requires this on all data routes; it can also
     /// be supplied later via <see cref="SetToken"/> once the user pairs in Settings.
     /// </param>
-    /// <param name="pinnedServerCertSpkiSha256">
-    /// Optional pairing-established server-certificate pin (SPKI SHA-256, base64). When set,
-    /// HTTPS connections must present a matching leaf certificate; see
-    /// <see cref="SetPinnedServerCertificate"/>.
-    /// </param>
     /// <param name="persistedTokenLoader">
     /// Optional loader for the token saved at pairing (secure storage). The first request awaits
     /// it, so a request made while the app is still starting is never sent without the token.
@@ -96,7 +83,6 @@ public sealed class AgentXApiClient : IDisposable
     public AgentXApiClient(
         string? baseUrl = null,
         string? token = null,
-        string? pinnedServerCertSpkiSha256 = null,
         Func<Task<string?>>? persistedTokenLoader = null,
         ILogger? logger = null)
     {
@@ -104,9 +90,8 @@ public sealed class AgentXApiClient : IDisposable
         _token = NormalizeToken(token);
         _tokenSetExplicitly = _token is not null;
         _persistedTokenLoader = persistedTokenLoader;
-        _pinnedSpkiSha256 = NormalizeToken(pinnedServerCertSpkiSha256);
         _baseUrl = NormalizeBaseUrl(baseUrl ?? DefaultBaseUrl);
-        _http = BuildHttpClient(_baseUrl, _pinnedSpkiSha256);
+        _http = BuildHttpClient(_baseUrl);
     }
 
     // -- Configuration ----------------------------------------------------------
@@ -123,7 +108,7 @@ public sealed class AgentXApiClient : IDisposable
 
         var old = _http;
         _baseUrl = normalized;
-        _http = BuildHttpClient(_baseUrl, _pinnedSpkiSha256);
+        _http = BuildHttpClient(_baseUrl);
         old.Dispose();
         ConnectionVersion++;
     }
@@ -149,33 +134,8 @@ public sealed class AgentXApiClient : IDisposable
         }
     }
 
-    /// <summary>
-    /// Pins the desktop server's certificate (SPKI SHA-256, base64) established during pairing.
-    /// Once set, HTTPS connections must present a leaf certificate whose public-key SPKI hash
-    /// matches; pass null/empty to clear the pin and fall back to platform chain validation.
-    /// The client never blanket-accepts certificates (AX-QA-005).
-    /// </summary>
-    public void SetPinnedServerCertificate(string? spkiSha256Base64)
-    {
-        _pinnedSpkiSha256 = NormalizeToken(spkiSha256Base64);
-
-        var old = _http;
-        _http = BuildHttpClient(_baseUrl, _pinnedSpkiSha256);
-        old.Dispose();
-    }
-
     /// <summary>The currently configured base URL.</summary>
     public string BaseUrl => _baseUrl;
-
-    /// <summary>True when a bearer token has been configured (the client is paired).</summary>
-    public bool IsPaired
-    {
-        get
-        {
-            lock (_tokenLock)
-                return !string.IsNullOrEmpty(_token);
-        }
-    }
 
     // -- API Methods -----------------------------------------------------------
 
@@ -190,21 +150,9 @@ public sealed class AgentXApiClient : IDisposable
     public Task<ApiResult<IReadOnlyList<DocumentDto>>> GetDocumentsAsync(CancellationToken ct = default) =>
         SendListAsync<DocumentDto>(HttpMethod.Get, "/api/documents", null, ct);
 
-    /// <summary>GET /api/documents/{id}: a single document; <see cref="ApiStatus.NotFound"/> when absent.</summary>
-    public Task<ApiResult<DocumentDto>> GetDocumentAsync(long id, CancellationToken ct = default) =>
-        SendAsync<DocumentDto>(HttpMethod.Get, $"/api/documents/{id}", null, ct);
-
     /// <summary>GET /api/conversations: all non-archived conversations.</summary>
     public Task<ApiResult<IReadOnlyList<ConversationDto>>> GetConversationsAsync(CancellationToken ct = default) =>
         SendListAsync<ConversationDto>(HttpMethod.Get, "/api/conversations", null, ct);
-
-    /// <summary>GET /api/conversations/{id}: a single conversation; <see cref="ApiStatus.NotFound"/> when absent.</summary>
-    public Task<ApiResult<ConversationDto>> GetConversationAsync(long id, CancellationToken ct = default) =>
-        SendAsync<ConversationDto>(HttpMethod.Get, $"/api/conversations/{id}", null, ct);
-
-    /// <summary>GET /api/collections: all document collections.</summary>
-    public Task<ApiResult<IReadOnlyList<CollectionDto>>> GetCollectionsAsync(CancellationToken ct = default) =>
-        SendListAsync<CollectionDto>(HttpMethod.Get, "/api/collections", null, ct);
 
     /// <summary>
     /// POST /api/search: executes a semantic search against indexed documents.
@@ -321,9 +269,6 @@ public sealed class AgentXApiClient : IDisposable
                 // An error response without a readable body: the status code is reported below.
             }
 
-            if (response.StatusCode == HttpStatusCode.NotFound)
-                return ApiResult<T>.Failure(ApiStatus.NotFound, "Agent-X does not have this. It may have been deleted.");
-
             if (!response.IsSuccessStatusCode)
             {
                 _logger?.LogWarning("HTTP {Status} for {Path}: {Error}", (int)response.StatusCode, path, envelope?.Error);
@@ -386,26 +331,15 @@ public sealed class AgentXApiClient : IDisposable
 
     // -- Helpers ---------------------------------------------------------------
 
-    private static HttpClient BuildHttpClient(string baseUrl, string? pinnedSpkiSha256)
+    /// <summary>
+    /// Certificates get the platform's own validation. Never put a callback here that accepts more:
+    /// the token and the answers would be open to anyone on the way (AX-QA-005).
+    /// </summary>
+    private static HttpClient BuildHttpClient(string baseUrl) => new()
     {
-        var handler = new HttpClientHandler();
-
-        // Never blanket-accept certificates. The previous DangerousAcceptAnyServerCertificateValidator
-        // permitted trivial interception. When a pairing-established SPKI pin is configured, the leaf
-        // certificate must match it; otherwise defer to the platform's default chain validation.
-        // Loopback connections are HTTP and never reach this callback (AX-QA-005).
-        if (!string.IsNullOrEmpty(pinnedSpkiSha256))
-        {
-            handler.ServerCertificateCustomValidationCallback = (_, cert, _, _) =>
-                cert is not null && CertMatchesPin(cert, pinnedSpkiSha256);
-        }
-
-        return new HttpClient(handler, disposeHandler: true)
-        {
-            BaseAddress = new Uri(baseUrl),
-            Timeout = TimeSpan.FromSeconds(DefaultTimeoutSeconds)
-        };
-    }
+        BaseAddress = new Uri(baseUrl),
+        Timeout = TimeSpan.FromSeconds(DefaultTimeoutSeconds)
+    };
 
     /// <summary>
     /// Normalizes and validates the base URL. Plaintext HTTP is permitted only to a loopback host
@@ -438,19 +372,6 @@ public sealed class AgentXApiClient : IDisposable
     /// <summary>True for loopback hosts and the Android emulator host-loopback alias (10.0.2.2).</summary>
     private static bool IsLocalLoopback(Uri uri) =>
         uri.IsLoopback || string.Equals(uri.Host, EmulatorHostAlias, StringComparison.Ordinal);
-
-    /// <summary>
-    /// Constant-time comparison of the certificate's SubjectPublicKeyInfo SHA-256 (base64) against
-    /// the configured pin. Pinning the SPKI (not the whole cert) survives renewal with the same key.
-    /// </summary>
-    private static bool CertMatchesPin(X509Certificate2 cert, string expectedSpkiSha256Base64)
-    {
-        var spkiHash = SHA256.HashData(cert.PublicKey.ExportSubjectPublicKeyInfo());
-        var actual = Convert.ToBase64String(spkiHash);
-        return CryptographicOperations.FixedTimeEquals(
-            Encoding.ASCII.GetBytes(actual),
-            Encoding.ASCII.GetBytes(expectedSpkiSha256Base64));
-    }
 
     private static string? NormalizeToken(string? token) =>
         string.IsNullOrWhiteSpace(token) ? null : token.Trim();

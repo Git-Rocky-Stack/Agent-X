@@ -12,7 +12,7 @@ the desktop app, and the transport rules it enforces. It records the decision ta
 | Supported connections | An Android emulator through its host alias `10.0.2.2`, or any device (emulator or physical, over USB) through `adb reverse tcp:9846 tcp:9846` and `http://localhost:9846`. |
 | Plaintext HTTP | Accepted by `AgentXApiClient` only for loopback hosts (`localhost`, `127.0.0.0/8`, `::1`) and `10.0.2.2`. Android's network security config allows cleartext only for `localhost`, `127.0.0.1` and `10.0.2.2`. Any other host must use HTTPS. |
 | LAN or remote | **Not supported.** The client requires HTTPS for every other host, and the desktop does not serve HTTPS. |
-| Certificate validation | The platform's default chain validation, with optional SPKI SHA-256 pinning. Nothing sets a pin yet. The client never accepts every certificate. |
+| Certificate validation | The platform's default chain validation. The client never accepts every certificate. |
 | Authentication | Every data route needs the desktop's API token as `Authorization: Bearer <token>`. |
 
 ## Why loopback only
@@ -94,7 +94,6 @@ empty list:
 | NotPaired ("This phone is not connected to Agent-X yet") | No token was entered, so nothing was sent. |
 | Unauthorized ("Agent-X does not accept the token") | The desktop answered 401 or 403: the token is mistyped or was regenerated. |
 | Unreachable ("Agent-X did not answer") | No HTTP answer: the desktop app or its Local API is off, the URL is wrong, `adb reverse` is missing, the platform blocked the request, or it timed out (15 seconds). |
-| NotFound | The desktop answered 404: an unknown document or conversation, or a route this desktop build does not have. |
 | Error | The desktop answered with another error status, or sent a response the app cannot read. The status and the `error` of its `{success, data, error}` envelope go to the app's log. |
 
 The token saved at pairing is loaded from secure storage before the client's first request, so a
@@ -106,10 +105,7 @@ page that loads during startup is never sent without it.
 
 - **Rejects plaintext HTTP to any non-loopback host** with an `ApiAddressException`. Settings shows
   the message instead of crashing, and an address the client refuses is never saved.
-- **Never accepts every TLS certificate.** When an SPKI SHA-256 pin is set
-  (`SetPinnedServerCertificate`), an HTTPS leaf certificate must match it (constant-time compare);
-  otherwise the platform's default chain validation applies. Nothing calls
-  `SetPinnedServerCertificate` yet, because the desktop has no HTTPS listener to pin.
+- **Never accepts every TLS certificate.** The platform's default chain validation applies.
 - **Sends the bearer token per request.** The `Authorization` header is set on each request
   message, never on the shared client's default headers, so pairing in Settings cannot race a
   request that is already in flight.
@@ -119,8 +115,8 @@ page that loads during startup is never sent without it.
 Connecting a phone across the LAN would need all of the following, none of which exists today:
 
 1. An **HTTPS** listener on the desktop, bound to a LAN interface the user chooses (off by default).
-2. A **pairing step** that gives the phone the server certificate's SPKI hash to pin with
-   `SetPinnedServerCertificate`.
+2. A **pairing step** that gives the phone the SPKI hash of the server's certificate, and a client
+   that accepts only that certificate.
 3. An end-to-end test on a device or emulator.
 
 ## CI
