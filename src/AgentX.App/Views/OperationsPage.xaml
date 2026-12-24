@@ -413,7 +413,7 @@
                                               ItemTemplate="{StaticResource OperationsConnectorPreviewTemplate}" />
                             </StackPanel>
                             <controls:FlowPanel ColumnSpacing="8" RowSpacing="8">
-                                <Button x:Uid="Ops_OpenPluginManagerBtn" Content="Open Plugin Manager"
+                                <Button x:Uid="Ops_OpenPluginManagerBtn" Content="Open Plugins"
                                         Style="{StaticResource ToolbarButtonStyle}"
                                         Command="{x:Bind ViewModel.NavigateToPluginManagerCommand}" />
                             </controls:FlowPanel>

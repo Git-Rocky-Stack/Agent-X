@@ -171,12 +171,12 @@
                                     Style="{StaticResource AgentXNavItemStyle}" />
 
                 <NavigationViewItem x:Name="NavWorkspaceProfiles"
-                                    x:Uid="Main_WorkspaceProfiles" Content="Workspace Profiles"
+                                    x:Uid="Main_WorkspaceProfiles" Content="Profiles"
                                     Tag="WorkspaceProfiles"
                                     Style="{StaticResource AgentXNavItemStyle}" />
 
                 <NavigationViewItem x:Name="NavPluginManager"
-                                    x:Uid="Main_PluginManager" Content="Plugin Manager"
+                                    x:Uid="Main_PluginManager" Content="Plugins"
                                     Tag="PluginManager"
                                     Style="{StaticResource AgentXNavItemStyle}" />
 

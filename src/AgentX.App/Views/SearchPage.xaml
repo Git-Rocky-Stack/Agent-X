@@ -26,8 +26,8 @@
     <Grid>
 
         <!-- Adaptive layout
-             Narrow (<960):  history pane 240   |  Medium (>=960): 260
-             Wide (>=1280):  280 (markup default) -->
+             Narrow (<960):  history pane 260   |  Medium (>=960): 300
+             Wide (>=1280):  320 (markup default) -->
         <VisualStateManager.VisualStateGroups>
             <VisualStateGroup x:Name="LayoutStates">
                 <VisualState x:Name="NarrowState">
@@ -35,7 +35,7 @@
                         <AdaptiveTrigger MinWindowWidth="0" />
                     </VisualState.StateTriggers>
                     <VisualState.Setters>
-                        <Setter Target="SidebarColumn.Width" Value="240" />
+                        <Setter Target="SidebarColumn.Width" Value="260" />
                     </VisualState.Setters>
                 </VisualState>
                 <VisualState x:Name="MediumState">
@@ -43,7 +43,7 @@
                         <AdaptiveTrigger MinWindowWidth="960" />
                     </VisualState.StateTriggers>
                     <VisualState.Setters>
-                        <Setter Target="SidebarColumn.Width" Value="260" />
+                        <Setter Target="SidebarColumn.Width" Value="300" />
                     </VisualState.Setters>
                 </VisualState>
                 <VisualState x:Name="WideState">
@@ -57,8 +57,8 @@
         <Grid.ColumnDefinitions>
             <!-- Main search area -->
             <ColumnDefinition Width="*" />
-            <!-- History sidebar (adaptive width - 240/260/280) -->
-            <ColumnDefinition x:Name="SidebarColumn" Width="280" />
+            <!-- History sidebar (adaptive width - 260/300/320) -->
+            <ColumnDefinition x:Name="SidebarColumn" Width="320" />
         </Grid.ColumnDefinitions>
 
         <!-- Column 0: main search area -->
@@ -86,7 +86,7 @@
                         <StackPanel>
                             <controls:EngravedLabel x:Uid="Search_Title" Text="Semantic Search"
                                        Style="{StaticResource PageTitleStyle}" />
-                            <TextBlock x:Uid="Search_Subtitle" Text="Search every document in your library."
+                            <TextBlock x:Uid="Search_Subtitle" Text="Search every document in the Knowledge Vault."
                                        Style="{StaticResource BodySecondaryStyle}" />
                         </StackPanel>
 
@@ -141,7 +141,7 @@
                                                  MinHeight="44"
                                                  Padding="12,12,12,4"
                                                  Checked="OnSearchModeChanged"
-                                                 ToolTipService.ToolTip="Vector similarity search using AI embeddings" />
+                                                 ToolTipService.ToolTip="Finds passages that mean the same as your question" />
                                     <RadioButton x:Name="ModeKeywordBtn"
                                                  x:Uid="Search_ModeKeyword" Content="Keyword"
                                                  Tag="Keyword"
@@ -150,7 +150,7 @@
                                                  MinHeight="44"
                                                  Padding="12,12,12,4"
                                                  Checked="OnSearchModeChanged"
-                                                 ToolTipService.ToolTip="Full-text keyword search with BM25 ranking" />
+                                                 ToolTipService.ToolTip="Finds the exact words" />
                                     <RadioButton x:Name="ModeHybridBtn"
                                                  x:Uid="Search_ModeHybrid" Content="Hybrid"
                                                  Tag="Hybrid"
@@ -159,7 +159,7 @@
                                                  MinHeight="44"
                                                  Padding="12,12,12,4"
                                                  Checked="OnSearchModeChanged"
-                                                 ToolTipService.ToolTip="Combined semantic + keyword search for best results" />
+                                                 ToolTipService.ToolTip="Uses both" />
                                 </StackPanel>
                             </StackPanel>
 

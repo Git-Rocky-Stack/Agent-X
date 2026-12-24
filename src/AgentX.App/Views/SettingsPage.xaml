@@ -317,7 +317,7 @@
                                                   Value="{x:Bind ViewModel.TodayCostDisplay, Mode=OneWay}" />
 
                                 <!-- Total Tokens -->
-                                <controls:Readout Grid.Column="2" x:Uid="Settings_TotalTokens" Label="Total tokens"
+                                <controls:Readout Grid.Column="2" x:Uid="Settings_TotalTokens" Label="Tokens, all requests"
                                                   Value="{x:Bind ViewModel.TotalTokensDisplay, Mode=OneWay}" />
                             </Grid>
                         </controls:Display>
@@ -325,7 +325,7 @@
 
                     <!-- Inference parameters -->
                     <StackPanel Spacing="20">
-                        <controls:EngravedLabel x:Uid="Settings_Inference" Text="Inference"
+                        <controls:EngravedLabel x:Uid="Settings_Inference" Text="Answers"
                                    Style="{StaticResource SectionTitleStyle}" />
 
                         <StackPanel Spacing="8">
@@ -338,6 +338,8 @@
                             </Grid>
                             <Slider AutomationProperties.LabeledBy="{x:Bind TemperatureLabel}" Minimum="0" Maximum="2" StepFrequency="0.1"
                                     Value="{x:Bind ViewModel.Temperature, Mode=TwoWay}" />
+                            <TextBlock x:Uid="Settings_TemperatureHint" Text="A low value gives much the same answer each time; a high one varies more."
+                                       Style="{StaticResource CaptionStyle}" TextWrapping="Wrap" />
                         </StackPanel>
 
                         <Grid ColumnSpacing="36">
@@ -351,6 +353,8 @@
                                            Style="{StaticResource PlateLabelStyle}" />
                                 <NumberBox AutomationProperties.LabeledBy="{x:Bind MaxTokensLabel}" Value="{x:Bind ViewModel.MaxTokens, Mode=TwoWay}"
                                            Minimum="256" Maximum="32768" SpinButtonPlacementMode="Compact" />
+                                <TextBlock x:Uid="Settings_MaxTokensHint" Text="The longest answer a model may write."
+                                           Style="{StaticResource CaptionStyle}" TextWrapping="Wrap" />
                             </StackPanel>
 
                             <StackPanel Grid.Column="1" Spacing="8">
@@ -358,6 +362,8 @@
                                            Style="{StaticResource PlateLabelStyle}" />
                                 <NumberBox AutomationProperties.LabeledBy="{x:Bind ContextWindowLabel}" Value="{x:Bind ViewModel.ContextWindow, Mode=TwoWay}"
                                            Minimum="2048" Maximum="131072" SpinButtonPlacementMode="Compact" />
+                                <TextBlock x:Uid="Settings_ContextWindowHint" Text="How much a model reads at once, in tokens."
+                                           Style="{StaticResource CaptionStyle}" TextWrapping="Wrap" />
                             </StackPanel>
                         </Grid>
                     </StackPanel>
@@ -375,24 +381,30 @@
                             </Grid.ColumnDefinitions>
 
                             <StackPanel Spacing="8">
-                                <controls:EngravedLabel x:Name="ChunkSizeTokensLabel" x:Uid="Settings_ChunkSizeTokens" Text="Chunk Size (tokens)"
+                                <controls:EngravedLabel x:Name="ChunkSizeTokensLabel" x:Uid="Settings_ChunkSizeTokens" Text="Passage Length (tokens)"
                                            Style="{StaticResource PlateLabelStyle}" />
                                 <NumberBox AutomationProperties.LabeledBy="{x:Bind ChunkSizeTokensLabel}" Value="{x:Bind ViewModel.ChunkSize, Mode=TwoWay}"
                                            Minimum="128" Maximum="2048" SpinButtonPlacementMode="Compact" />
+                                <TextBlock x:Uid="Settings_PassageLengthHint" Text="Documents are indexed in passages of this length."
+                                           Style="{StaticResource CaptionStyle}" TextWrapping="Wrap" />
                             </StackPanel>
 
                             <StackPanel Grid.Column="1" Spacing="8">
-                                <controls:EngravedLabel x:Name="ChunkOverlapLabel" x:Uid="Settings_ChunkOverlap" Text="Chunk Overlap"
+                                <controls:EngravedLabel x:Name="ChunkOverlapLabel" x:Uid="Settings_ChunkOverlap" Text="Passage Overlap"
                                            Style="{StaticResource PlateLabelStyle}" />
                                 <NumberBox AutomationProperties.LabeledBy="{x:Bind ChunkOverlapLabel}" Value="{x:Bind ViewModel.ChunkOverlap, Mode=TwoWay}"
                                            Minimum="0" Maximum="256" SpinButtonPlacementMode="Compact" />
+                                <TextBlock x:Uid="Settings_PassageOverlapHint" Text="Tokens that neighboring passages share."
+                                           Style="{StaticResource CaptionStyle}" TextWrapping="Wrap" />
                             </StackPanel>
 
                             <StackPanel Grid.Column="2" Spacing="8">
-                                <controls:EngravedLabel x:Name="TopKResultsLabel" x:Uid="Settings_TopKResults" Text="Top-K Results"
+                                <controls:EngravedLabel x:Name="TopKResultsLabel" x:Uid="Settings_TopKResults" Text="Passages per Answer"
                                            Style="{StaticResource PlateLabelStyle}" />
                                 <NumberBox AutomationProperties.LabeledBy="{x:Bind TopKResultsLabel}" Value="{x:Bind ViewModel.TopKResults, Mode=TwoWay}"
                                            Minimum="1" Maximum="20" SpinButtonPlacementMode="Compact" />
+                                <TextBlock x:Uid="Settings_PassagesPerAnswerHint" Text="How many passages Ask Your Files reads."
+                                           Style="{StaticResource CaptionStyle}" TextWrapping="Wrap" />
                             </StackPanel>
                         </Grid>
 
@@ -465,7 +477,7 @@
                             <controls:EngravedLabel x:Uid="Settings_ResearchMode" Text="Research Mode"
                                        Style="{StaticResource SectionTitleStyle}" />
 
-                            <TextBlock x:Uid="Settings_AugmentAiAnswersWith" Text="With this on, the Research key in the chat sends your question to the search provider you choose here and adds the results to the answer, with their sources."
+                            <TextBlock x:Uid="Settings_AugmentAiAnswersWith" Text="With this on, the Research button in the chat sends your question to the search provider you choose here and adds the results to the answer, with their sources."
                                        Style="{StaticResource BodySecondaryStyle}"
                                        TextWrapping="Wrap" />
                         </StackPanel>

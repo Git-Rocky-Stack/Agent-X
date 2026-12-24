@@ -104,7 +104,7 @@
 
                     <!-- Batch Actions -->
                     <StackPanel Spacing="8">
-                        <Button x:Uid="Inbox_AcceptAllBtn" Content="Accept All Pending"
+                        <Button x:Uid="Inbox_AcceptAllBtn" Content="Accept All Waiting"
                                 Command="{x:Bind ViewModel.AcceptAllCommand}"
                                 Style="{StaticResource AccentButtonStyle}"
                                 HorizontalAlignment="Stretch" />

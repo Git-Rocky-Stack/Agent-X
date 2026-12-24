@@ -1,6 +1,8 @@
 using AgentX.App.Helpers;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls.Primitives;
+using Microsoft.UI.Xaml.Media;
 
 namespace AgentX.App.Controls;
 
@@ -8,6 +10,8 @@ namespace AgentX.App.Controls;
 /// The lettering on a pad, used inside the button templates. Words are set in capitals here, so a
 /// button's Content, and with it the name a screen reader speaks, stays as written. A TextBlock given
 /// as content lends its words and is followed when they change; anything else is shown as it is.
+/// A pad named after something the user typed or a file on disk, a model for one, keeps its case:
+/// set <c>Legend.KeepsCase</c> on the button.
 /// </summary>
 public sealed partial class Legend : Control
 {
@@ -24,6 +28,13 @@ public sealed partial class Legend : Control
     public static readonly DependencyProperty ValueProperty = DependencyProperty.Register(
         nameof(Value), typeof(object), typeof(Legend),
         new PropertyMetadata(null, static (d, _) => ((Legend)d).Show()));
+
+    public static readonly DependencyProperty KeepsCaseProperty = DependencyProperty.RegisterAttached(
+        "KeepsCase", typeof(bool), typeof(Legend), new PropertyMetadata(false));
+
+    public static bool GetKeepsCase(ButtonBase button) => (bool)button.GetValue(KeepsCaseProperty);
+
+    public static void SetKeepsCase(ButtonBase button, bool value) => button.SetValue(KeepsCaseProperty, value);
 
     public object? Value
     {
@@ -70,6 +81,13 @@ public sealed partial class Legend : Control
     {
         _other!.Content = null;
         _words!.Visibility = Visibility.Visible;
-        _words.Text = Capitals.Of(words);
+        _words.Text = IsOnAKeyThatKeepsCase() ? words : Capitals.Of(words);
+    }
+
+    private bool IsOnAKeyThatKeepsCase()
+    {
+        DependencyObject? parent = this;
+        while (parent is not null and not ButtonBase) parent = VisualTreeHelper.GetParent(parent);
+        return parent is ButtonBase button && GetKeepsCase(button);
     }
 }

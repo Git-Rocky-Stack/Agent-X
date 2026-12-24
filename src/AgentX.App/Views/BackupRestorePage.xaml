@@ -85,9 +85,13 @@
                         <StackPanel Grid.Column="0" Spacing="8">
                             <CheckBox x:Uid="Backup_EncryptBackupAes256" Content="Encrypt backup (AES-256)"
                                       IsChecked="{x:Bind ViewModel.UseEncryption, Mode=TwoWay}" />
-                            <PasswordBox Password="{x:Bind ViewModel.EncryptionPassword, Mode=TwoWay}"
-                                         x:Uid="Backup_EncryptionPasswordPh" PlaceholderText="Encryption password"
-                                         Visibility="{x:Bind ViewModel.UseEncryption, Mode=OneWay, Converter={StaticResource BoolToVis}}" />
+                            <StackPanel Spacing="8"
+                                        Visibility="{x:Bind ViewModel.UseEncryption, Mode=OneWay, Converter={StaticResource BoolToVis}}">
+                                <controls:EngravedLabel x:Name="EncryptionPasswordLabel" x:Uid="Backup_EncryptionPassword" Text="Encryption password"
+                                                        Style="{StaticResource PlateLabelStyle}" />
+                                <PasswordBox AutomationProperties.LabeledBy="{x:Bind EncryptionPasswordLabel}"
+                                             Password="{x:Bind ViewModel.EncryptionPassword, Mode=TwoWay}" />
+                            </StackPanel>
                         </StackPanel>
 
                         <CheckBox Grid.Column="1" x:Uid="Backup_IncludeWebPages" Content=""
@@ -192,9 +196,13 @@
                         <StackPanel Spacing="8">
                             <CheckBox x:Uid="Backup_ScheduleEncrypt" Content="Encrypt scheduled backups (AES-256)"
                                       IsChecked="{x:Bind ViewModel.ScheduledBackupUseEncryption, Mode=TwoWay}" />
-                            <PasswordBox Password="{x:Bind ViewModel.ScheduledBackupPassword, Mode=TwoWay}"
-                                         x:Uid="Backup_SchedulePasswordPh" PlaceholderText="Password for scheduled backups"
-                                         Visibility="{x:Bind ViewModel.ScheduledBackupUseEncryption, Mode=OneWay, Converter={StaticResource BoolToVis}}" />
+                            <StackPanel Spacing="8"
+                                        Visibility="{x:Bind ViewModel.ScheduledBackupUseEncryption, Mode=OneWay, Converter={StaticResource BoolToVis}}">
+                                <controls:EngravedLabel x:Name="SchedulePasswordLabel" x:Uid="Backup_SchedulePassword" Text="Password for scheduled backups"
+                                                        Style="{StaticResource PlateLabelStyle}" />
+                                <PasswordBox AutomationProperties.LabeledBy="{x:Bind SchedulePasswordLabel}"
+                                             Password="{x:Bind ViewModel.ScheduledBackupPassword, Mode=TwoWay}" />
+                            </StackPanel>
                         </StackPanel>
                     </StackPanel>
 

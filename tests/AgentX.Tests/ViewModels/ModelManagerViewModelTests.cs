@@ -58,7 +58,7 @@ public sealed class ModelManagerViewModelTests
     }
 
     [Fact]
-    public async Task A_figure_the_provider_leaves_out_is_said_in_words()
+    public async Task A_figure_the_provider_leaves_out_is_left_out_here_too()
     {
         _modelManager.Setup(m => m.GetInstalledModelsAsync(It.IsAny<CancellationToken>()))
             .ReturnsAsync(
@@ -71,8 +71,7 @@ public sealed class ModelManagerViewModelTests
         await sut.InitializeAsync();
 
         var (bare, full) = (sut.InstalledModels[0], sut.InstalledModels[1]);
-        new[] { bare.Parameters, bare.Context, bare.Quantization }.Should().AllBe("Not reported");
-        bare.Digest.Should().BeEmpty();
+        new[] { bare.Parameters, bare.Context, bare.Quantization, bare.Digest }.Should().AllBe(string.Empty);
         new[] { full.Parameters, full.Context, full.Quantization, full.Digest }
             .Should().Equal("7B", "128K", "Q4_K_M", "0123456789ab");
     }

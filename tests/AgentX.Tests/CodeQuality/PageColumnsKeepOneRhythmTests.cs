@@ -61,7 +61,7 @@ public sealed class PageColumnsKeepOneRhythmTests
             var width = element.Attribute("MaxWidth")!.Value;
             return !ColumnWidths.Contains(width) ||
                    element.Attribute("HorizontalAlignment")?.Value != "Left" ||
-                   element.Attribute("MinWidth")?.Value.Contains($"ContentColumn.Fill(") != true ||
+                   element.Attribute("MinWidth")?.Value.Contains("ContentColumn.Fill", StringComparison.Ordinal) != true ||
                    !element.Attribute("MinWidth")!.Value.Contains($", {width})");
         });
 

@@ -522,7 +522,7 @@
                                                       Value="{x:Bind ViewModel.SelectedDocument.PageCount, Mode=OneWay}" />
                                     <controls:Readout Grid.Row="1" Grid.Column="1" x:Uid="Vault_DetailWords" Label="Words"
                                                       Value="{x:Bind ViewModel.SelectedDocument.WordCountFormatted, Mode=OneWay}" />
-                                    <controls:Readout Grid.Row="2" Grid.Column="0" x:Uid="Vault_DetailChunks" Label="Chunks"
+                                    <controls:Readout Grid.Row="2" Grid.Column="0" x:Uid="Vault_DetailChunks" Label="Passages"
                                                       Value="{x:Bind ViewModel.SelectedDocument.ChunkCount, Mode=OneWay}" />
                                     <controls:Readout Grid.Row="2" Grid.Column="1" x:Uid="Vault_DetailAdded" Label="Added"
                                                       Value="{x:Bind ViewModel.SelectedDocument.ImportedAtFormatted, Mode=OneWay}" />
@@ -630,9 +630,10 @@
                                        TextWrapping="Wrap"
                                        MaxLines="4"
                                        TextTrimming="CharacterEllipsis" />
-                            <TextBox x:Uid="Vault_AnnotationNote" PlaceholderText="Add a note (optional)"
+                            <controls:EngravedLabel x:Name="AnnotationNoteLabel" x:Uid="Vault_AnnotationNoteLabel" Text="Note (optional)"
+                                                    Style="{StaticResource PlateLabelStyle}" />
+                            <TextBox AutomationProperties.LabeledBy="{x:Bind AnnotationNoteLabel}"
                                      Text="{x:Bind ViewModel.Notes.DraftNote, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                     AutomationProperties.Name="Annotation note"
                                      Style="{StaticResource InputTextAreaStyle}"
                                      MaxHeight="120" />
                             <StackPanel Orientation="Horizontal" Spacing="8">

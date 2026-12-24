@@ -40,7 +40,7 @@
                                              x:Uid="HwAdvisor_Installed" Text="Installed"
                                              MinHeight="36" VerticalAlignment="Center"
                                              Visibility="{x:Bind IsInstalled, Mode=OneWay, Converter={StaticResource BoolToVis}}" />
-                        <Button Grid.Column="2" x:Uid="HwAdvisor_Install" Content="Install"
+                        <Button Grid.Column="2" x:Uid="HwAdvisor_Install" Content="Download"
                                 Style="{StaticResource CompactButtonStyle}"
                                 VerticalAlignment="Center"
                                 Command="{x:Bind InstallCommand}"
@@ -88,7 +88,7 @@
                                        Style="{StaticResource BodySecondaryStyle}" />
                         </StackPanel>
 
-                        <Button x:Uid="HwAdvisor_ReScan" Content="Re-scan" Grid.Column="1"
+                        <Button x:Uid="HwAdvisor_ReScan" Content="Refresh" Grid.Column="1"
                                 Style="{StaticResource SecondaryButtonStyle}"
                                 Command="{x:Bind ViewModel.ScanCommand}"
                                 VerticalAlignment="Top" />

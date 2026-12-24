@@ -26,4 +26,13 @@ public static class ContentColumn
 
         return System.Math.Min(viewportWidth, maxWidth);
     }
+
+    /// <summary>
+    /// The width of a reading column, whose page margins lie outside it so that the text itself is
+    /// <paramref name="maxWidth"/> wide.
+    /// </summary>
+    public static double FillInside(double viewportWidth, double maxWidth) => Fill(viewportWidth - PageMargins, maxWidth);
+
+    /// <summary>The left and right margin of a page together (PaddingPage).</summary>
+    private const double PageMargins = 72;
 }

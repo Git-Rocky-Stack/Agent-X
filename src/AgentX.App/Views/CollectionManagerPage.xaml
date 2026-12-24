@@ -155,13 +155,21 @@
 
                 <!-- A new one, and how what was done with the list went -->
                 <StackPanel Grid.Row="1" Spacing="16">
-                    <StackPanel Spacing="8">
-                        <TextBox Style="{StaticResource InputTextBoxStyle}"
-                                 x:Uid="CollMgr_NewCollectionNamePh" PlaceholderText="New collection name"
-                                 Text="{x:Bind ViewModel.NewCollectionName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-                        <TextBox Style="{StaticResource InputTextBoxStyle}"
-                                 x:Uid="CollMgr_DescriptionOptionalPh" PlaceholderText="Description (optional)"
-                                 Text="{x:Bind ViewModel.NewCollectionDescription, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                    <StackPanel Spacing="16">
+                        <StackPanel Spacing="8">
+                            <controls:EngravedLabel x:Name="NewNameLabel" x:Uid="CollMgr_NewCollectionName" Text="New collection name"
+                                                    Style="{StaticResource PlateLabelStyle}" />
+                            <TextBox AutomationProperties.LabeledBy="{x:Bind NewNameLabel}"
+                                     Style="{StaticResource InputTextBoxStyle}"
+                                     Text="{x:Bind ViewModel.NewCollectionName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        </StackPanel>
+                        <StackPanel Spacing="8">
+                            <controls:EngravedLabel x:Name="NewDescriptionLabel" x:Uid="CollMgr_NewDescription" Text="Description (optional)"
+                                                    Style="{StaticResource PlateLabelStyle}" />
+                            <TextBox AutomationProperties.LabeledBy="{x:Bind NewDescriptionLabel}"
+                                     Style="{StaticResource InputTextBoxStyle}"
+                                     Text="{x:Bind ViewModel.NewCollectionDescription, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        </StackPanel>
                         <Button x:Uid="CollMgr_CreateCollection" Content="Create Collection"
                                 Style="{StaticResource SecondaryButtonStyle}"
                                 HorizontalAlignment="Stretch"
@@ -220,7 +228,7 @@
                     </StackPanel>
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <ToggleButton x:Uid="CollMgr_MultiSelectTip" Content="Select"
-                                      ToolTipService.ToolTip="Select several collections"
+                                      ToolTipService.ToolTip="Select multiple collections"
                                       IsChecked="{x:Bind ViewModel.IsMultiSelectMode, Mode=OneWay}"
                                       Command="{x:Bind ViewModel.ToggleMultiSelectCommand}" />
                         <Button x:Uid="CollMgr_RefreshCollectionsTip" Content="Refresh"

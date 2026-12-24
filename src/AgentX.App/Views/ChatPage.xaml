@@ -100,7 +100,7 @@
                         <AdaptiveTrigger MinWindowWidth="0" />
                     </VisualState.StateTriggers>
                     <VisualState.Setters>
-                        <Setter Target="ConversationPlate.Width" Value="240" />
+                        <Setter Target="ConversationColumn.Width" Value="260" />
                     </VisualState.Setters>
                 </VisualState>
                 <VisualState x:Name="MediumState">
@@ -108,14 +108,14 @@
                         <AdaptiveTrigger MinWindowWidth="960" />
                     </VisualState.StateTriggers>
                     <VisualState.Setters>
-                        <Setter Target="ConversationPlate.Width" Value="260" />
+                        <Setter Target="ConversationColumn.Width" Value="300" />
                     </VisualState.Setters>
                 </VisualState>
                 <VisualState x:Name="WideState">
                     <VisualState.StateTriggers>
                         <AdaptiveTrigger MinWindowWidth="1280" />
                     </VisualState.StateTriggers>
-                    <!-- Empty: the width set on the plate applies. -->
+                    <!-- Empty: the width set on the column applies. -->
                 </VisualState>
             </VisualStateGroup>
         </VisualStateManager.VisualStateGroups>
@@ -128,132 +128,135 @@
 
         <!-- Column 0: conversation sidebar -->
 
-        <controls:Faceplate x:Name="ConversationPlate" Grid.Column="0" Width="280" Visibility="{x:Bind ViewModel.IsConversationPaneOpen, Mode=OneWay, Converter={StaticResource BoolToVisibility}}" Style="{StaticResource LeftPlateStyle}">
-            <Grid RowSpacing="20">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="*" />
-                    <RowDefinition Height="Auto" />
-                </Grid.RowDefinitions>
+        <Grid x:Name="ConversationColumn" Grid.Column="0" Width="320"
+              Visibility="{x:Bind ViewModel.IsConversationPaneOpen, Mode=OneWay, Converter={StaticResource BoolToVisibility}}">
+            <controls:Faceplate Style="{StaticResource LeftPlateStyle}">
+                <Grid RowSpacing="20">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
 
-                <Grid ColumnSpacing="12">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <controls:EngravedLabel x:Uid="Chat_ConversationsTitle" Text="AI Chat"
-                               Style="{StaticResource PageTitleStyle}" />
-                    <TextBlock Grid.Column="1"
-                               Text="{x:Bind ViewModel.Conversations.Count, Mode=OneWay}"
-                               Style="{StaticResource CaptionStyle}"
-                               VerticalAlignment="Center" />
-                </Grid>
+                    <Grid ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <controls:EngravedLabel x:Uid="Chat_ConversationsTitle" Text="AI Chat"
+                                   Style="{StaticResource PageTitleStyle}" />
+                        <TextBlock Grid.Column="1"
+                                   Text="{x:Bind ViewModel.Conversations.Count, Mode=OneWay}"
+                                   Style="{StaticResource CaptionStyle}"
+                                   VerticalAlignment="Center" />
+                    </Grid>
 
-                <StackPanel Grid.Row="1" Spacing="8">
-                    <Button x:Uid="Chat_NewConversationTip" Content="New conversation"
-                            ToolTipService.ToolTip="New conversation"
-                            Style="{StaticResource SecondaryButtonStyle}"
-                            HorizontalAlignment="Stretch"
-                            Command="{x:Bind ViewModel.NewConversationCommand}" />
-                    <TextBox Style="{StaticResource InputTextBoxStyle}"
-                             x:Uid="Chat_SearchConvBox" PlaceholderText="Search conversations"
-                             Text="{x:Bind ViewModel.ConversationSearchQuery, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                    <StackPanel Grid.Row="1" Spacing="8">
+                        <Button x:Uid="Chat_NewConversationTip" Content="New conversation"
+                                ToolTipService.ToolTip="New conversation"
+                                Style="{StaticResource SecondaryButtonStyle}"
+                                HorizontalAlignment="Stretch"
+                                Command="{x:Bind ViewModel.NewConversationCommand}" />
+                        <TextBox Style="{StaticResource InputTextBoxStyle}"
+                                 x:Uid="Chat_SearchConvBox" PlaceholderText="Search conversations"
+                                 Text="{x:Bind ViewModel.ConversationSearchQuery, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
 
-                    <ComboBox x:Uid="Chat_FolderFilter" AutomationProperties.Name="Folder"
-                              ItemsSource="{x:Bind ViewModel.FolderFilter.Options}"
-                              SelectedItem="{x:Bind ViewModel.FolderFilter.Selected, Mode=TwoWay}"
-                              HorizontalAlignment="Stretch"
-                              Visibility="{x:Bind ViewModel.HasFolders, Mode=OneWay}" />
-                    <TextBlock x:Uid="Chat_NoMatchingConversation" Text="No conversation matches."
-                               Style="{StaticResource CaptionStyle}"
-                               Margin="0,8,0,0"
-                               Visibility="{x:Bind ViewModel.HasNoMatchingConversation, Mode=OneWay}" />
-                </StackPanel>
-
-                <!-- Conversation List: a click (or Enter on the focused row) opens the
-                     conversation; the selection highlight follows the open conversation. -->
-                <ListView Grid.Row="2"
-                          x:Name="ConversationListView"
-                          ItemsSource="{x:Bind ViewModel.Conversations, Mode=OneWay}"
-                          ItemTemplate="{StaticResource ConversationItemTemplate}"
-                          SelectedItem="{x:Bind ViewModel.OpenConversationRow, Mode=OneWay}"
-                          SelectionMode="Single"
-                          IsItemClickEnabled="True"
-                          ItemClick="OnConversationItemClick"
-                          Margin="-12,0,-12,0"
-                          Background="Transparent">
-                    <ListView.ItemContainerStyle>
-                        <Style TargetType="ListViewItem" BasedOn="{StaticResource PlateListItemStyle}">
-                            <Setter Property="ContextFlyout" Value="{StaticResource ConversationRowFlyout}" />
-                        </Style>
-                    </ListView.ItemContainerStyle>
-                </ListView>
-
-                <StackPanel Grid.Row="3" Spacing="20">
-                    <!-- The open conversation's family: the lit row is the one on screen, and the
-                         keys below act on it when it is a branch -->
-                    <StackPanel Spacing="8"
-                                Visibility="{x:Bind ViewModel.HasBranches, Mode=OneWay}">
-                        <controls:EngravedLabel x:Uid="Chat_BranchesHeader" Text="Branches"
-                                                Style="{StaticResource PlateLabelStyle}" />
-                        <ListView ItemsSource="{x:Bind ViewModel.BranchRows, Mode=OneWay}"
-                                  SelectedItem="{x:Bind ViewModel.OpenBranchRow, Mode=OneWay}"
-                                  ItemContainerStyle="{StaticResource PlateListItemStyle}"
-                                  SelectionMode="Single"
-                                  IsItemClickEnabled="True"
-                                  ItemClick="OnBranchClick"
-                                  Margin="-12,0,-12,0"
-                                  MaxHeight="216">
-                            <ListView.ItemTemplate>
-                                <DataTemplate x:DataType="vm:BranchRow">
-                                    <Border Style="{StaticResource ConversationItemStyle}">
-                                        <StackPanel Spacing="2">
-                                            <TextBlock Text="{x:Bind Name}"
-                                                       Style="{StaticResource BodyStrongStyle}"
-                                                       ToolTipService.ToolTip="{x:Bind Name}"
-                                                       MaxLines="1"
-                                                       TextWrapping="NoWrap"
-                                                       TextTrimming="CharacterEllipsis" />
-                                            <controls:FlowPanel ColumnSpacing="12" RowSpacing="2">
-                                                <TextBlock Text="{x:Bind Messages}"
-                                                           Style="{StaticResource CaptionStyle}" />
-                                                <TextBlock Text="{x:Bind Origin}"
-                                                           Style="{StaticResource CaptionStyle}"
-                                                           Visibility="{x:Bind Origin, Converter={StaticResource StringToVisibility}}"
-                                                           MaxLines="1"
-                                                           TextTrimming="CharacterEllipsis" />
-                                            </controls:FlowPanel>
-                                        </StackPanel>
-                                    </Border>
-                                </DataTemplate>
-                            </ListView.ItemTemplate>
-                        </ListView>
-                        <controls:FlowPanel ColumnSpacing="8" RowSpacing="8"
-                                            Visibility="{x:Bind ViewModel.IsBranchOpen, Mode=OneWay, Converter={StaticResource BoolToVisibility}}">
-                            <Button x:Uid="Chat_CompareBranchesBtn" Content="Compare" ToolTipService.ToolTip="Compare branches"
-                                    AutomationProperties.Name="Compare branches"
-                                    Command="{x:Bind ViewModel.CompareBranchesCommand}"
-                                    Style="{StaticResource ToolbarButtonStyle}" />
-                            <Button x:Uid="Chat_MergeToMainTip" Content="Merge" ToolTipService.ToolTip="Merge to main"
-                                    Command="{x:Bind ViewModel.MergeBranchCommand}"
-                                    Style="{StaticResource ToolbarButtonStyle}" />
-                            <Button x:Uid="Chat_DeleteBranchTip" Content="Delete" ToolTipService.ToolTip="Delete branch"
-                                    Command="{x:Bind ViewModel.DeleteBranchCommand}"
-                                    Style="{StaticResource ToolbarButtonStyle}" />
-                        </controls:FlowPanel>
+                        <ComboBox x:Uid="Chat_FolderFilter" AutomationProperties.Name="Folder"
+                                  ItemsSource="{x:Bind ViewModel.FolderFilter.Options}"
+                                  SelectedItem="{x:Bind ViewModel.FolderFilter.Selected, Mode=TwoWay}"
+                                  HorizontalAlignment="Stretch"
+                                  Visibility="{x:Bind ViewModel.HasFolders, Mode=OneWay}" />
+                        <TextBlock x:Uid="Chat_NoMatchingConversation" Text="No conversation matches."
+                                   Style="{StaticResource CaptionStyle}"
+                                   Margin="0,8,0,0"
+                                   Visibility="{x:Bind ViewModel.HasNoMatchingConversation, Mode=OneWay}" />
                     </StackPanel>
 
-                    <!-- Exports every listed conversation in one pass; the per-conversation
-                         export dialog only ever covers the open thread. -->
-                    <Button x:Uid="Chat_ExportAllTip" Content="Export all" ToolTipService.ToolTip="Export all conversations"
-                            AutomationProperties.Name="Export all conversations"
-                            Style="{StaticResource GhostButtonStyle}"
-                            HorizontalAlignment="Left"
-                            Click="OnExportAllConversationsClick" />
-                </StackPanel>
-            </Grid>
-        </controls:Faceplate>
+                    <!-- Conversation List: a click (or Enter on the focused row) opens the
+                         conversation; the selection highlight follows the open conversation. -->
+                    <ListView Grid.Row="2"
+                              x:Name="ConversationListView"
+                              ItemsSource="{x:Bind ViewModel.Conversations, Mode=OneWay}"
+                              ItemTemplate="{StaticResource ConversationItemTemplate}"
+                              SelectedItem="{x:Bind ViewModel.OpenConversationRow, Mode=OneWay}"
+                              SelectionMode="Single"
+                              IsItemClickEnabled="True"
+                              ItemClick="OnConversationItemClick"
+                              Margin="-12,0,-12,0"
+                              Background="Transparent">
+                        <ListView.ItemContainerStyle>
+                            <Style TargetType="ListViewItem" BasedOn="{StaticResource PlateListItemStyle}">
+                                <Setter Property="ContextFlyout" Value="{StaticResource ConversationRowFlyout}" />
+                            </Style>
+                        </ListView.ItemContainerStyle>
+                    </ListView>
+
+                    <StackPanel Grid.Row="3" Spacing="20">
+                        <!-- The open conversation's family: the lit row is the one on screen, and the
+                             keys below act on it when it is a branch -->
+                        <StackPanel Spacing="8"
+                                    Visibility="{x:Bind ViewModel.HasBranches, Mode=OneWay}">
+                            <controls:EngravedLabel x:Uid="Chat_BranchesHeader" Text="Branches"
+                                                    Style="{StaticResource PlateLabelStyle}" />
+                            <ListView ItemsSource="{x:Bind ViewModel.BranchRows, Mode=OneWay}"
+                                      SelectedItem="{x:Bind ViewModel.OpenBranchRow, Mode=OneWay}"
+                                      ItemContainerStyle="{StaticResource PlateListItemStyle}"
+                                      SelectionMode="Single"
+                                      IsItemClickEnabled="True"
+                                      ItemClick="OnBranchClick"
+                                      Margin="-12,0,-12,0"
+                                      MaxHeight="216">
+                                <ListView.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:BranchRow">
+                                        <Border Style="{StaticResource ConversationItemStyle}">
+                                            <StackPanel Spacing="2">
+                                                <TextBlock Text="{x:Bind Name}"
+                                                           Style="{StaticResource BodyStrongStyle}"
+                                                           ToolTipService.ToolTip="{x:Bind Name}"
+                                                           MaxLines="1"
+                                                           TextWrapping="NoWrap"
+                                                           TextTrimming="CharacterEllipsis" />
+                                                <controls:FlowPanel ColumnSpacing="12" RowSpacing="2">
+                                                    <TextBlock Text="{x:Bind Messages}"
+                                                               Style="{StaticResource CaptionStyle}" />
+                                                    <TextBlock Text="{x:Bind Origin}"
+                                                               Style="{StaticResource CaptionStyle}"
+                                                               Visibility="{x:Bind Origin, Converter={StaticResource StringToVisibility}}"
+                                                               MaxLines="1"
+                                                               TextTrimming="CharacterEllipsis" />
+                                                </controls:FlowPanel>
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ListView.ItemTemplate>
+                            </ListView>
+                            <controls:FlowPanel ColumnSpacing="8" RowSpacing="8"
+                                                Visibility="{x:Bind ViewModel.IsBranchOpen, Mode=OneWay, Converter={StaticResource BoolToVisibility}}">
+                                <Button x:Uid="Chat_CompareBranchesBtn" Content="Compare" ToolTipService.ToolTip="Compare branches"
+                                        AutomationProperties.Name="Compare branches"
+                                        Command="{x:Bind ViewModel.CompareBranchesCommand}"
+                                        Style="{StaticResource ToolbarButtonStyle}" />
+                                <Button x:Uid="Chat_MergeToMainTip" Content="Merge" ToolTipService.ToolTip="Merge to main"
+                                        Command="{x:Bind ViewModel.MergeBranchCommand}"
+                                        Style="{StaticResource ToolbarButtonStyle}" />
+                                <Button x:Uid="Chat_DeleteBranchTip" Content="Delete" ToolTipService.ToolTip="Delete branch"
+                                        Command="{x:Bind ViewModel.DeleteBranchCommand}"
+                                        Style="{StaticResource ToolbarButtonStyle}" />
+                            </controls:FlowPanel>
+                        </StackPanel>
+
+                        <!-- Exports every listed conversation in one pass; the per-conversation
+                             export dialog only ever covers the open thread. -->
+                        <Button x:Uid="Chat_ExportAllTip" Content="Export all" ToolTipService.ToolTip="Export all conversations"
+                                AutomationProperties.Name="Export all conversations"
+                                Style="{StaticResource GhostButtonStyle}"
+                                HorizontalAlignment="Left"
+                                Click="OnExportAllConversationsClick" />
+                    </StackPanel>
+                </Grid>
+            </controls:Faceplate>
+        </Grid>
 
         <!-- Column 1: chat area -->
 
@@ -682,7 +685,7 @@
                                     <Button Style="{StaticResource GhostButtonStyle}"
                                             Command="{x:Bind ViewModel.ToggleVoiceRecordingCommand}"
                                             Visibility="{x:Bind ViewModel.IsVoiceActive, Mode=OneWay, Converter={StaticResource InverseBoolToVisibility}}"
-                                            x:Uid="Chat_VoiceInputTip" Content="Voice" ToolTipService.ToolTip="Voice input - click to record"
+                                            x:Uid="Chat_VoiceInputTip" Content="Voice" ToolTipService.ToolTip="Voice input: click to record"
                                             RightTapped="OnMicRightTapped" />
 
                                     <!-- Recording: Stop button -->
@@ -710,7 +713,7 @@
                                 <ToggleButton Style="{StaticResource GhostToggleButtonStyle}"
                                               IsChecked="{x:Bind ViewModel.IsContextInspectorOpen, Mode=OneWay}"
                                               Command="{x:Bind ViewModel.ToggleContextInspectorCommand}"
-                                              x:Uid="Chat_InspectAssembledTip" Content="Context" ToolTipService.ToolTip="Inspect the latest assembled chat context" />
+                                              x:Uid="Chat_InspectAssembledTip" Content="Context" ToolTipService.ToolTip="Show what the latest answer was built from, and the stored memories" />
 
                                 <Button Style="{StaticResource GhostButtonStyle}"
                                         x:Uid="Chat_SystemPromptTip" ToolTipService.ToolTip="System prompt"

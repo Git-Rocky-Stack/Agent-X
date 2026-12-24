@@ -246,43 +246,58 @@
                 </Border>
 
                 <!-- Everything counted so far -->
-                <controls:Display Padding="20,16"
-                                  Visibility="{x:Bind ViewModel.HasTotals, Mode=OneWay, Converter={StaticResource BoolToVis}}">
-                    <Grid ColumnSpacing="24" RowSpacing="20">
+                <StackPanel Spacing="16"
+                            Visibility="{x:Bind ViewModel.HasTotals, Mode=OneWay, Converter={StaticResource BoolToVis}}">
+                    <Grid ColumnSpacing="16">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
-                        </Grid.RowDefinitions>
-
-                        <controls:Readout Grid.Row="0" Grid.Column="0" x:Uid="Ana_ConvOverline" Label="Conversations"
-                                          Value="{x:Bind ViewModel.TotalConversations, Mode=OneWay}" />
-                        <controls:Readout Grid.Row="0" Grid.Column="1" x:Uid="Ana_MsgOverline" Label="Messages"
-                                          Value="{x:Bind ViewModel.TotalMessages, Mode=OneWay}" />
-                        <controls:Readout Grid.Row="0" Grid.Column="2" x:Uid="Ana_TokensOverline" Label="Tokens used"
-                                          Value="{x:Bind ViewModel.TotalTokensUsed, Mode=OneWay}">
-                            <StackPanel Spacing="2">
-                                <TextBlock Text="{x:Bind ViewModel.TokensPerMessage, Mode=OneWay}"
-                                           Style="{StaticResource StreamDimStyle}" />
-                                <TextBlock Text="{x:Bind ViewModel.TokensPerConversation, Mode=OneWay}"
-                                           Style="{StaticResource StreamDimStyle}" />
-                            </StackPanel>
-                        </controls:Readout>
-                        <controls:Readout Grid.Row="1" Grid.Column="0" x:Uid="Ana_DocsOverline" Label="Documents"
-                                          Value="{x:Bind ViewModel.TotalDocuments, Mode=OneWay}">
-                            <TextBlock Text="{x:Bind ViewModel.DocumentsIndexed, Mode=OneWay}"
-                                       Style="{StaticResource StreamDimStyle}" />
-                        </controls:Readout>
-                        <controls:Readout Grid.Row="1" Grid.Column="1" x:Uid="Ana_SearchesOverline" Label="Searches"
-                                          Value="{x:Bind ViewModel.TotalSearches, Mode=OneWay}" />
-                        <controls:Readout Grid.Row="1" Grid.Column="2" x:Uid="Ana_TotalRunsOverline" Label="Workflow runs"
-                                          Value="{x:Bind ViewModel.TotalWorkflowRuns, Mode=OneWay}" />
+                        <controls:EngravedLabel x:Uid="Ana_TotalsTitle" Text="Totals"
+                                                Style="{StaticResource SectionTitleStyle}" />
+                        <TextBlock Grid.Column="1"
+                                   x:Uid="Ana_TotalsNote" Text="All time"
+                                   Style="{StaticResource CaptionStyle}"
+                                   VerticalAlignment="Center" />
                     </Grid>
-                </controls:Display>
+
+                    <controls:Display Padding="20,16">
+                        <Grid ColumnSpacing="24" RowSpacing="20">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <controls:Readout Grid.Row="0" Grid.Column="0" x:Uid="Ana_ConvOverline" Label="Conversations"
+                                              Value="{x:Bind ViewModel.TotalConversations, Mode=OneWay}" />
+                            <controls:Readout Grid.Row="0" Grid.Column="1" x:Uid="Ana_MsgOverline" Label="Messages"
+                                              Value="{x:Bind ViewModel.TotalMessages, Mode=OneWay}" />
+                            <controls:Readout Grid.Row="0" Grid.Column="2" x:Uid="Ana_TokensOverline" Label="Tokens in conversations"
+                                              Value="{x:Bind ViewModel.TotalTokensUsed, Mode=OneWay}">
+                                <StackPanel Spacing="2">
+                                    <TextBlock Text="{x:Bind ViewModel.TokensPerMessage, Mode=OneWay}"
+                                               Style="{StaticResource StreamDimStyle}" />
+                                    <TextBlock Text="{x:Bind ViewModel.TokensPerConversation, Mode=OneWay}"
+                                               Style="{StaticResource StreamDimStyle}" />
+                                </StackPanel>
+                            </controls:Readout>
+                            <controls:Readout Grid.Row="1" Grid.Column="0" x:Uid="Ana_DocsOverline" Label="Documents"
+                                              Value="{x:Bind ViewModel.TotalDocuments, Mode=OneWay}">
+                                <TextBlock Text="{x:Bind ViewModel.DocumentsIndexed, Mode=OneWay}"
+                                           Style="{StaticResource StreamDimStyle}" />
+                            </controls:Readout>
+                            <controls:Readout Grid.Row="1" Grid.Column="1" x:Uid="Ana_SearchesOverline" Label="Searches"
+                                              Value="{x:Bind ViewModel.TotalSearches, Mode=OneWay}" />
+                            <controls:Readout Grid.Row="1" Grid.Column="2" x:Uid="Ana_TotalRunsOverline" Label="Workflow runs"
+                                              Value="{x:Bind ViewModel.TotalWorkflowRuns, Mode=OneWay}" />
+                        </Grid>
+                    </controls:Display>
+                </StackPanel>
 
                 <StackPanel Spacing="16"
                             Visibility="{x:Bind ViewModel.HasActivity, Mode=OneWay, Converter={StaticResource BoolToVis}}">

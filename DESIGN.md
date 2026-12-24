@@ -100,7 +100,7 @@ Two faces, both part of Windows, so nothing is bundled.
 
 - Sizes come from these styles, never from a page (`TypographyComesFromStylesTests`).
 - Engraved lettering is capitals. The text is stored in ordinary case and `EngravedLabel` makes the capitals, so translators and screen readers get ordinary words.
-- Names the user chose are never put in capitals.
+- Names the user chose, file names and model names are never put in capitals. On a key, set `controls:Legend.KeepsCase="True"`.
 - Seven-segment digits are for the counts on the instrument strip only.
 - An answer in a chat has two heading sizes, 18 and 15, whatever depth the model wrote.
 - Reading columns are 760 wide at most.
@@ -113,7 +113,7 @@ Two faces, both part of Windows, so nothing is bundled.
 - **Every column starts at the plate's left margin.** Nothing is centered on the page.
 - **Column widths:** 1640 for consoles and lists, 880 for forms, 760 for reading.
 - **Every page title stands on the same line.** The page's own keys stand beside it, at the top right of the column. Side plate titles share its baseline.
-- **List and detail:** the list plate is 260 wide, 300 from 960 and 320 from 1280. Side plates follow the same steps.
+- **List and detail:** the list plate is 260 wide, 300 from 960 and 320 from 1280. Side plates follow the same steps. The width is set on the column, never on the plate.
 - **Long forms** keep their save key in a footer that does not scroll.
 - **Corners:** cards 2 (`RCard`), controls 4 (`RControl`), pads 6 (`RPad`), overlays 8 (`ROverlay`).
 
@@ -193,7 +193,7 @@ When Windows has animations switched off, lamps, blinks and meters go straight t
 - a lamp or a meter that is not bound to live data
 - a success that was not checked, a state that was not read
 - a tooltip that repeats the label
-- placeholder text as the only label of a field
+- placeholder text as the only label of a field (a search or filter over the list below it, and the box a message is written in, need no other label)
 
 ## 13. What holds it in place
 

@@ -21,10 +21,10 @@
         <ScrollViewer x:Name="PageScroller" VerticalScrollBarVisibility="Auto"
                       HorizontalScrollBarVisibility="Disabled"
                       Padding="0">
-            <StackPanel Padding="{StaticResource PaddingPage}"
+            <StackPanel Margin="{StaticResource PaddingPage}"
                         Spacing="36"
                         MaxWidth="760"
-                        MinWidth="{x:Bind helpers:ContentColumn.Fill(PageScroller.ViewportWidth, 760), Mode=OneWay}"
+                        MinWidth="{x:Bind helpers:ContentColumn.FillInside(PageScroller.ViewportWidth, 760), Mode=OneWay}"
                         HorizontalAlignment="Left">
                 <StackPanel>
                     <controls:EngravedLabel x:Uid="Terms_TermsOfService" Text="Terms of Service"

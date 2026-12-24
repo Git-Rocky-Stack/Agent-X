@@ -485,9 +485,9 @@ public sealed class InboxViewModelTests
         var german = new InboxViewModel(_inboxService.Object, _collectionService.Object, ReswLocalization.For("de"));
 
         english.StatusFilters.Select(option => option.Label)
-            .Should().Equal("Pending", "Accepted", "Rejected", "Deferred", "All");
+            .Should().Equal("Waiting", "Accepted", "Rejected", "Deferred", "All");
         german.StatusFilters.Select(option => option.Label)
-            .Should().Equal("Ausstehend", "Angenommen", "Abgelehnt", "Zurückgestellt", "Alle");
+            .Should().Equal("Wartend", "Angenommen", "Abgelehnt", "Zurückgestellt", "Alle");
         german.StatusFilters.Select(option => option.Value)
             .Should().Equal("pending", "accepted", "rejected", "deferred", "all");
     }
@@ -541,7 +541,7 @@ public sealed class InboxViewModelTests
         await viewModel.FilterByStatusCommand.ExecuteAsync("all");
 
         viewModel.InboxItems.Select(item => item.StatusLabel)
-            .Should().Equal("Pendiente", "Aplazado", "Aceptado", "archived");
+            .Should().Equal("En espera", "Aplazado", "Aceptado", "archived");
         viewModel.InboxItems.Select(item => item.Status)
             .Should().Equal("pending", "deferred", "accepted", "archived");
     }

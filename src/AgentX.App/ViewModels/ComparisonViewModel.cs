@@ -35,6 +35,17 @@ public partial class ComparisonViewModel : ObservableObject
     // -- Document Selection -----------------------------------
     public ObservableCollection<DocumentSelectItem> AvailableDocuments { get; } = new();
     public ObservableCollection<DocumentSelectItem> SelectedDocuments { get; } = new();
+
+    /// <summary>
+    /// The documents on show: the chosen ones, then those whose name holds the filter. The order is
+    /// set when the filter changes, so a document does not move from under the pointer that ticks it.
+    /// </summary>
+    public ObservableCollection<DocumentSelectItem> ShownDocuments { get; } = new();
+    [ObservableProperty] private string _documentFilter = string.Empty;
+
+    /// <summary>True when no document has the filter in its name.</summary>
+    [ObservableProperty] private bool _hasNoMatch;
+
     [ObservableProperty] private string _focusQuery = string.Empty;
 
     /// <summary>
@@ -105,6 +116,7 @@ public partial class ComparisonViewModel : ObservableObject
             }
 
             SyncSelectedDocuments();
+            ShowDocuments();
             HasNoDocuments = AvailableDocuments.Count == 0;
         }
         catch (Exception ex)
@@ -236,6 +248,24 @@ public partial class ComparisonViewModel : ObservableObject
         {
             SyncSelectedDocuments();
         }
+    }
+
+    partial void OnDocumentFilterChanged(string value) => ShowDocuments();
+
+    private void ShowDocuments()
+    {
+        var filter = DocumentFilter.Trim();
+        var matches = AvailableDocuments
+            .Where(item => item.FileName.Contains(filter, StringComparison.CurrentCultureIgnoreCase))
+            .ToList();
+
+        ShownDocuments.Clear();
+        foreach (var item in SelectedDocuments.Concat(matches.Where(item => !item.IsSelected)))
+        {
+            ShownDocuments.Add(item);
+        }
+
+        HasNoMatch = AvailableDocuments.Count > 0 && matches.Count == 0;
     }
 
     private void SyncSelectedDocuments()

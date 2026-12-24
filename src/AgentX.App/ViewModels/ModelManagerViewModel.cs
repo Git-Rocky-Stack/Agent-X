@@ -132,7 +132,6 @@ public partial class ModelManagerViewModel : ObservableObject, IDisposable
         {
             var models = await _modelManager.GetInstalledModelsAsync();
             var activeModelId = _aiService.ActiveModelId;
-            var notReported = _localization.GetString("ModelMgr_NotReported");
 
             InstalledModels.Clear();
             long totalSize = 0;
@@ -142,8 +141,7 @@ public partial class ModelManagerViewModel : ObservableObject, IDisposable
                 totalSize += model.SizeBytes;
                 InstalledModels.Add(new ModelDisplayItem(
                     model,
-                    isActive: model.IsNamed(activeModelId),
-                    notReported));
+                    isActive: model.IsNamed(activeModelId)));
             }
 
             TotalModels = InstalledModels.Count;
@@ -276,7 +274,7 @@ public partial class ModelManagerViewModel : ObservableObject, IDisposable
 
 // -- Display Item -----------------------------------------------
 /// <summary>An installed model as its card shows it; a figure the provider leaves out says so.</summary>
-public sealed partial class ModelDisplayItem(AiModel model, bool isActive, string notReported) : ObservableObject
+public sealed partial class ModelDisplayItem(AiModel model, bool isActive) : ObservableObject
 {
     [ObservableProperty] private bool _isActive = isActive;
 
@@ -289,7 +287,7 @@ public sealed partial class ModelDisplayItem(AiModel model, bool isActive, strin
     /// <summary>In millions or billions: 137M, 3.8B, 7B.</summary>
     public string Parameters { get; } = model.ParameterCount switch
     {
-        0 => notReported,
+        0 => string.Empty,
         < 1000 => $"{model.ParameterCount}M",
         _ => $"{model.ParameterCount / 1000.0:0.#}B"
     };
@@ -297,12 +295,12 @@ public sealed partial class ModelDisplayItem(AiModel model, bool isActive, strin
     /// <summary>In thousands of tokens: 8K, 128K.</summary>
     public string Context { get; } = model.ContextLength switch
     {
-        0 => notReported,
+        0 => string.Empty,
         < 1000 => $"{model.ContextLength}",
         _ => $"{model.ContextLength / 1000}K"
     };
 
-    public string Quantization { get; } = string.IsNullOrEmpty(model.QuantizationLevel) ? notReported : model.QuantizationLevel;
+    public string Quantization { get; } = model.QuantizationLevel ?? string.Empty;
 
     /// <summary>The first 12 characters, enough to tell two builds of a model apart.</summary>
     public string Digest { get; } = model.Digest is { Length: > 12 } digest ? digest[..12] : model.Digest ?? string.Empty;

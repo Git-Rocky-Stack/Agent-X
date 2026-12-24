@@ -49,7 +49,7 @@
                         <AdaptiveTrigger MinWindowWidth="0" />
                     </VisualState.StateTriggers>
                     <VisualState.Setters>
-                        <Setter Target="HistoryPlate.Width" Value="260" />
+                        <Setter Target="HistoryColumn.Width" Value="260" />
                     </VisualState.Setters>
                 </VisualState>
                 <VisualState x:Name="MediumState">
@@ -57,7 +57,7 @@
                         <AdaptiveTrigger MinWindowWidth="960" />
                     </VisualState.StateTriggers>
                     <VisualState.Setters>
-                        <Setter Target="HistoryPlate.Width" Value="300" />
+                        <Setter Target="HistoryColumn.Width" Value="300" />
                     </VisualState.Setters>
                 </VisualState>
                 <VisualState x:Name="WideState">
@@ -255,43 +255,45 @@
         </controls:Faceplate>
 
         <!-- The reports made so far, once there is one -->
-        <controls:Faceplate x:Name="HistoryPlate" Grid.Column="1" Width="320" Style="{StaticResource RightPlateStyle}"
-                            Visibility="{x:Bind ViewModel.HasReport, Mode=OneWay, Converter={StaticResource BoolToVis}}">
-            <Grid RowSpacing="12">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="*" />
-                </Grid.RowDefinitions>
+        <Grid x:Name="HistoryColumn" Grid.Column="1" Width="320"
+              Visibility="{x:Bind ViewModel.HasReport, Mode=OneWay, Converter={StaticResource BoolToVis}}">
+            <controls:Faceplate Style="{StaticResource RightPlateStyle}">
+                <Grid RowSpacing="12">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
 
-                <controls:EngravedLabel x:Name="ReportHistoryTitle" x:Uid="Digest_ReportHistory" Text="Report History"
-                                        Style="{StaticResource SectionTitleStyle}" />
+                    <controls:EngravedLabel x:Name="ReportHistoryTitle" x:Uid="Digest_ReportHistory" Text="Report History"
+                                            Style="{StaticResource SectionTitleStyle}" />
 
-                <ListView x:Name="ReportHistoryList" Grid.Row="1"
-                          Margin="-12,0,-12,0"
-                          AutomationProperties.LabeledBy="{x:Bind ReportHistoryTitle}"
-                          ItemsSource="{x:Bind ViewModel.ReportHistory, Mode=OneWay}"
-                          SelectedItem="{x:Bind ViewModel.CurrentReport, Mode=OneWay}"
-                          SelectionChanged="OnReportSelected"
-                          SelectionMode="Single"
-                          ItemContainerStyle="{StaticResource PlateListItemStyle}">
-                    <ListView.ItemTemplate>
-                        <DataTemplate x:DataType="vm:DigestReportDisplay">
-                            <StackPanel Spacing="4" Padding="12,8">
-                                <TextBlock Text="{x:Bind ShortPeriod}"
-                                           Style="{StaticResource BodyStrongStyle}" />
-                                <StackPanel Orientation="Horizontal" Spacing="12">
-                                    <TextBlock Style="{StaticResource CaptionStyle}">
-                                        <Run x:Uid="Digest_Docs2" Text="Documents: " /><Run Text="{x:Bind NewDocuments}" />
-                                    </TextBlock>
-                                    <TextBlock Style="{StaticResource CaptionStyle}">
-                                        <Run x:Uid="Digest_Searches2" Text="Searches: " /><Run Text="{x:Bind Searches}" />
-                                    </TextBlock>
+                    <ListView x:Name="ReportHistoryList" Grid.Row="1"
+                              Margin="-12,0,-12,0"
+                              AutomationProperties.LabeledBy="{x:Bind ReportHistoryTitle}"
+                              ItemsSource="{x:Bind ViewModel.ReportHistory, Mode=OneWay}"
+                              SelectedItem="{x:Bind ViewModel.CurrentReport, Mode=OneWay}"
+                              SelectionChanged="OnReportSelected"
+                              SelectionMode="Single"
+                              ItemContainerStyle="{StaticResource PlateListItemStyle}">
+                        <ListView.ItemTemplate>
+                            <DataTemplate x:DataType="vm:DigestReportDisplay">
+                                <StackPanel Spacing="4" Padding="12,8">
+                                    <TextBlock Text="{x:Bind ShortPeriod}"
+                                               Style="{StaticResource BodyStrongStyle}" />
+                                    <StackPanel Orientation="Horizontal" Spacing="12">
+                                        <TextBlock Style="{StaticResource CaptionStyle}">
+                                            <Run x:Uid="Digest_Docs2" Text="Documents: " /><Run Text="{x:Bind NewDocuments}" />
+                                        </TextBlock>
+                                        <TextBlock Style="{StaticResource CaptionStyle}">
+                                            <Run x:Uid="Digest_Searches2" Text="Searches: " /><Run Text="{x:Bind Searches}" />
+                                        </TextBlock>
+                                    </StackPanel>
                                 </StackPanel>
-                            </StackPanel>
-                        </DataTemplate>
-                    </ListView.ItemTemplate>
-                </ListView>
-            </Grid>
-        </controls:Faceplate>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+                </Grid>
+            </controls:Faceplate>
+        </Grid>
     </Grid>
 </Page>

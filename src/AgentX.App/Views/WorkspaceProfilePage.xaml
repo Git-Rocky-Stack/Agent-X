@@ -75,13 +75,21 @@
                                VerticalAlignment="Center" />
                 </Grid>
 
-                <StackPanel Grid.Row="1" Spacing="8">
-                    <TextBox Style="{StaticResource InputTextBoxStyle}"
-                             x:Uid="Workspace_NewProfileNamePh" PlaceholderText="New profile name"
-                             Text="{x:Bind ViewModel.NewProfileName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-                    <TextBox Style="{StaticResource InputTextBoxStyle}"
-                             x:Uid="Workspace_DescriptionOptionalPh" PlaceholderText="Description (optional)"
-                             Text="{x:Bind ViewModel.NewProfileDescription, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                <StackPanel Grid.Row="1" Spacing="16">
+                    <StackPanel Spacing="8">
+                        <controls:EngravedLabel x:Name="NewNameLabel" x:Uid="Workspace_NewProfileName" Text="New profile name"
+                                                Style="{StaticResource PlateLabelStyle}" />
+                        <TextBox AutomationProperties.LabeledBy="{x:Bind NewNameLabel}"
+                                 Style="{StaticResource InputTextBoxStyle}"
+                                 Text="{x:Bind ViewModel.NewProfileName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                    </StackPanel>
+                    <StackPanel Spacing="8">
+                        <controls:EngravedLabel x:Name="NewDescriptionLabel" x:Uid="Workspace_NewDescription" Text="Description (optional)"
+                                                Style="{StaticResource PlateLabelStyle}" />
+                        <TextBox AutomationProperties.LabeledBy="{x:Bind NewDescriptionLabel}"
+                                 Style="{StaticResource InputTextBoxStyle}"
+                                 Text="{x:Bind ViewModel.NewProfileDescription, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                    </StackPanel>
                     <Button x:Uid="Workspace_CreateProfile" Content="Create Profile"
                             Style="{StaticResource SecondaryButtonStyle}"
                             HorizontalAlignment="Stretch"

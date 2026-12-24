@@ -213,20 +213,23 @@
                                                     </Grid.ColumnDefinitions>
 
                                                     <!-- Its number -->
-                                                    <TextBlock Text="{x:Bind StepOrder, Mode=OneWay}" Style="{StaticResource StepNumberStyle}" />
+                                                    <TextBlock Text="{x:Bind StepOrder, Mode=OneWay}" Style="{StaticResource StepNumberStyle}"
+                                                               Margin="0,0,0,12" VerticalAlignment="Bottom" />
 
                                                     <!-- Step Name -->
-                                                    <TextBox Grid.Column="1"
-                                                             Text="{x:Bind Name, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                                             x:Uid="WfBuilder_StepNamePh" PlaceholderText="Step name"
-                                                             Margin="12,0,0,0"
-                                                             Style="{StaticResource InputTextBoxStyle}" />
+                                                    <StackPanel Grid.Column="1" Margin="12,0,0,0" Spacing="8">
+                                                        <controls:EngravedLabel x:Uid="WfBuilder_StepName" Text="Step name"
+                                                                                Style="{StaticResource PlateLabelStyle}" />
+                                                        <TextBox x:Uid="WfBuilder_StepNameBox" AutomationProperties.Name="Step name"
+                                                                 Text="{x:Bind Name, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                                 Style="{StaticResource InputTextBoxStyle}" />
+                                                    </StackPanel>
 
                                                     <!-- Move / Delete Buttons -->
                                                     <StackPanel Grid.Column="2"
                                                                 Orientation="Horizontal"
-                                                                VerticalAlignment="Center"
-                                                                Margin="12,0,0,0"
+                                                                VerticalAlignment="Bottom"
+                                                                Margin="12,0,0,4"
                                                                 Spacing="8">
                                                         <Button Content="Move up"
                                                                 Command="{Binding ViewModel.MoveStepUpCommand, ElementName=WorkflowPage}"

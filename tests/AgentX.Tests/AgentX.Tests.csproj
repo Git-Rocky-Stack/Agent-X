@@ -76,6 +76,7 @@
     <Compile Include="..\..\src\AgentX.App\Helpers\GraphGeometry.cs" Link="Helpers\GraphGeometry.cs" />
     <Compile Include="..\..\src\AgentX.App\Helpers\Figures.cs" Link="Helpers\Figures.cs" />
     <Compile Include="..\..\src\AgentX.App\Helpers\Capitals.cs" Link="Helpers\Capitals.cs" />
+    <Compile Include="..\..\src\AgentX.App\Helpers\ContentColumn.cs" Link="Helpers\ContentColumn.cs" />
     <Compile Include="..\..\src\AgentX.App\Helpers\CodeTokenizer.cs" Link="Helpers\CodeTokenizer.cs" />
     <Compile Include="..\..\src\AgentX.App\Services\AgentPassageText.cs" Link="Services\AgentPassageText.cs" />
     <Compile Include="..\..\src\AgentX.App\Controls\LampState.cs" Link="Controls\LampState.cs" />

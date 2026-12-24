@@ -53,7 +53,7 @@
                 <StackPanel Spacing="20">
                     <!-- Section heading -->
                     <StackPanel Spacing="8">
-                        <controls:EngravedLabel x:Uid="ModelMgr_PullNewModel" Text="Pull New Model"
+                        <controls:EngravedLabel x:Uid="ModelMgr_PullNewModel" Text="Download a Model"
                                    Style="{StaticResource SectionTitleStyle}" />
                         <TextBlock x:Uid="ModelMgr_EnterAModelName" Text="Enter a model name from the Ollama library to download it to your machine."
                                    Style="{StaticResource BodySecondaryStyle}" />
@@ -61,6 +61,8 @@
 
                     <!-- The model's name, then its download -->
                     <StackPanel>
+                        <controls:EngravedLabel x:Name="ModelNameLabel" x:Uid="ModelMgr_ModelNameLabel" Text="Model name"
+                                                Style="{StaticResource PlateLabelStyle}" Margin="0,0,0,8" />
                         <Grid ColumnSpacing="12">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
@@ -69,10 +71,11 @@
                             </Grid.ColumnDefinitions>
 
                             <TextBox Style="{StaticResource InputTextBoxStyle}"
+                                     AutomationProperties.LabeledBy="{x:Bind ModelNameLabel}"
                                      x:Uid="ModelMgr_EGLlama32Ph" PlaceholderText="e.g., llama3.2, mistral, phi3, deepseek-r1"
                                      Text="{x:Bind ViewModel.DownloadModelName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                      IsEnabled="{x:Bind ViewModel.Download.IsRunning, Mode=OneWay, Converter={StaticResource InverseBool}}" />
-                            <Button Grid.Column="1" x:Uid="ModelMgr_PullModel" Content="Pull Model"
+                            <Button Grid.Column="1" x:Uid="ModelMgr_PullModel" Content="Download"
                                     Style="{StaticResource AccentButtonStyle}"
                                     Command="{x:Bind ViewModel.PullModelCommand}" />
                             <Button Grid.Column="2" x:Uid="ModelMgr_BrowseModels" Content="Browse Models"
@@ -87,22 +90,22 @@
                         <controls:EngravedLabel x:Uid="ModelMgr_PopularModels" Text="Popular models"
                                    Style="{StaticResource PlateLabelStyle}" />
                         <StackPanel Orientation="Horizontal" Spacing="8">
-                            <Button Content="llama3.2" Style="{StaticResource CompactButtonStyle}"
+                            <Button Content="llama3.2" controls:Legend.KeepsCase="True" Style="{StaticResource CompactButtonStyle}"
                                     Command="{x:Bind ViewModel.SetModelSuggestionCommand}"
                                     CommandParameter="llama3.2" />
-                            <Button Content="mistral" Style="{StaticResource CompactButtonStyle}"
+                            <Button Content="mistral" controls:Legend.KeepsCase="True" Style="{StaticResource CompactButtonStyle}"
                                     Command="{x:Bind ViewModel.SetModelSuggestionCommand}"
                                     CommandParameter="mistral" />
-                            <Button Content="phi3" Style="{StaticResource CompactButtonStyle}"
+                            <Button Content="phi3" controls:Legend.KeepsCase="True" Style="{StaticResource CompactButtonStyle}"
                                     Command="{x:Bind ViewModel.SetModelSuggestionCommand}"
                                     CommandParameter="phi3" />
-                            <Button Content="qwen2.5" Style="{StaticResource CompactButtonStyle}"
+                            <Button Content="qwen2.5" controls:Legend.KeepsCase="True" Style="{StaticResource CompactButtonStyle}"
                                     Command="{x:Bind ViewModel.SetModelSuggestionCommand}"
                                     CommandParameter="qwen2.5" />
-                            <Button Content="gemma2" Style="{StaticResource CompactButtonStyle}"
+                            <Button Content="gemma2" controls:Legend.KeepsCase="True" Style="{StaticResource CompactButtonStyle}"
                                     Command="{x:Bind ViewModel.SetModelSuggestionCommand}"
                                     CommandParameter="gemma2" />
-                            <Button Content="deepseek-r1" Style="{StaticResource CompactButtonStyle}"
+                            <Button Content="deepseek-r1" controls:Legend.KeepsCase="True" Style="{StaticResource CompactButtonStyle}"
                                     Command="{x:Bind ViewModel.SetModelSuggestionCommand}"
                                     CommandParameter="deepseek-r1" />
                         </StackPanel>
@@ -180,22 +183,20 @@
                                         </Grid>
 
                                         <controls:Display Padding="16,12">
-                                            <Grid ColumnSpacing="24">
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="*" />
-                                                    <ColumnDefinition Width="*" />
-                                                    <ColumnDefinition Width="*" />
-                                                    <ColumnDefinition Width="*" />
-                                                </Grid.ColumnDefinitions>
-                                                <controls:Readout Grid.Column="0" x:Uid="ModelMgr_ReadSize" Label="Size on disk"
-                                                                  Value="{x:Bind Size}" />
-                                                <controls:Readout Grid.Column="1" x:Uid="ModelMgr_ReadParameters" Label="Parameters"
-                                                                  Value="{x:Bind Parameters}" />
-                                                <controls:Readout Grid.Column="2" x:Uid="ModelMgr_ReadContext" Label="Context"
-                                                                  Value="{x:Bind Context}" />
-                                                <controls:Readout Grid.Column="3" x:Uid="ModelMgr_ReadQuantization" Label="Quantization"
-                                                                  Value="{x:Bind Quantization}" />
-                                            </Grid>
+                                            <StackPanel Orientation="Horizontal" Spacing="24">
+                                                <controls:Readout x:Uid="ModelMgr_ReadSize" Label="Size on disk" MinWidth="144"
+                                                                  Value="{x:Bind Size}"
+                                                                  Visibility="{x:Bind Size, Converter={StaticResource StringToVis}}" />
+                                                <controls:Readout x:Uid="ModelMgr_ReadParameters" Label="Parameters" MinWidth="144"
+                                                                  Value="{x:Bind Parameters}"
+                                                                  Visibility="{x:Bind Parameters, Converter={StaticResource StringToVis}}" />
+                                                <controls:Readout x:Uid="ModelMgr_ReadContext" Label="Context" MinWidth="144"
+                                                                  Value="{x:Bind Context}"
+                                                                  Visibility="{x:Bind Context, Converter={StaticResource StringToVis}}" />
+                                                <controls:Readout x:Uid="ModelMgr_ReadQuantization" Label="Quantization" MinWidth="144"
+                                                                  Value="{x:Bind Quantization}"
+                                                                  Visibility="{x:Bind Quantization, Converter={StaticResource StringToVis}}" />
+                                            </StackPanel>
                                         </controls:Display>
 
                                         <StackPanel Orientation="Horizontal" Spacing="16">
@@ -212,7 +213,7 @@
                     </ItemsRepeater>
 
                     <!-- Empty state (no models) -->
-                    <TextBlock x:Uid="ModelMgr_NoModelsInstalled" Text="No models installed. Enter a name above, or pick a popular model, then select Pull Model."
+                    <TextBlock x:Uid="ModelMgr_NoModelsInstalled" Text="No models installed. Enter a name above, or pick a popular model, then select Download."
                                Style="{StaticResource BodySecondaryStyle}"
                                Visibility="{x:Bind ShowNoModels(ViewModel.IsLoading, ViewModel.TotalModels, ViewModel.ListOutcome), Mode=OneWay}" />
                 </StackPanel>

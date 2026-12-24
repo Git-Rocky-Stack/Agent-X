@@ -57,6 +57,45 @@ public sealed class ComparisonViewModelTests
     }
 
     [Fact]
+    public async Task The_filter_lists_the_chosen_documents_first_and_then_the_ones_it_names()
+    {
+        _documentService
+            .Setup(service => service.GetAllDocumentsAsync(
+                It.IsAny<string?>(),
+                It.IsAny<string?>(),
+                It.IsAny<string?>(),
+                It.IsAny<long?>(),
+                It.IsAny<DateTime?>(),
+                It.IsAny<DateTime?>(),
+                It.IsAny<string?>(),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(
+            [
+                CreateDocument(1, "alpha.md"),
+                CreateDocument(2, "beta.md"),
+                CreateDocument(3, "Beta notes.md"),
+            ]);
+        var viewModel = new ComparisonViewModel(_comparisonService.Object, _documentService.Object, ReswLocalization.For());
+        await viewModel.InitializeAsync();
+        long[] Shown() => viewModel.ShownDocuments.Select(item => item.Id).ToArray();
+
+        Shown().Should().Equal(1, 2, 3);
+        viewModel.ShownDocuments[2].IsSelected = true;
+        Shown().Should().Equal([1, 2, 3], "a tick leaves the list where it is");
+
+        viewModel.DocumentFilter = " beta ";
+        Shown().Should().Equal(3, 2);
+        viewModel.HasNoMatch.Should().BeFalse();
+
+        viewModel.DocumentFilter = "gamma";
+        Shown().Should().Equal(3);
+        viewModel.HasNoMatch.Should().BeTrue();
+
+        viewModel.DocumentFilter = string.Empty;
+        Shown().Should().Equal(3, 1, 2);
+    }
+
+    [Fact]
     public async Task CompareDocumentsAsync_populates_unique_points_from_report()
     {
         _documentService

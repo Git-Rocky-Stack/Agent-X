@@ -101,7 +101,7 @@
                 <!-- Quick search: a recessed dark well carved into the chassis. Enter searches; it has
                      no shortcut of its own (Ctrl+K opens the Command Palette, which the instrument
                      strip hints at). -->
-                <TextBox x:Uid="Dash_SearchBox" PlaceholderText="Search your knowledge vault"
+                <TextBox x:Uid="Dash_SearchBox" PlaceholderText="Search the Knowledge Vault"
                          Style="{StaticResource SearchInputStyle}"
                          Text="{x:Bind ViewModel.QuickSearchQuery, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                          KeyDown="OnQuickSearchKeyDown" />
@@ -134,7 +134,7 @@
                         <controls:Readout Grid.Column="2" x:Uid="Dash_AiSessionsOverline" Label="Conversations"
                                           Value="{x:Bind ViewModel.TotalConversations, Mode=OneWay}">
                             <TextBlock Style="{StaticResource StreamDimStyle}">
-                                <Run x:Uid="Dash_TokensUsedRun" Text="Tokens used: " /><Run Text="{x:Bind helpers:Figures.Grouped(ViewModel.TotalTokensUsed), Mode=OneWay}" />
+                                <Run x:Uid="Dash_TokensUsedRun" Text="Tokens in conversations: " /><Run Text="{x:Bind helpers:Figures.Grouped(ViewModel.TotalTokensUsed), Mode=OneWay}" />
                             </TextBlock>
                         </controls:Readout>
 

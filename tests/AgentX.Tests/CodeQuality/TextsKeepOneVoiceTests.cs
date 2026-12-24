@@ -19,6 +19,12 @@ public sealed class TextsKeepOneVoiceTests
         TextsWith(locale, familiar).Should().BeEmpty();
 
     [Theory]
+    [InlineData("en-US", "Plugin Manager|Workspace Profile|Pull Model|Re-scan|your library|Top-K Results|Chunk (Size|Overlap)")]
+    [InlineData("de", "Plugin-Verwaltung|Workspace-Profil|Modell laden|Top-K-Ergebnisse|Chunk-(Gr|\u00dc)")]
+    [InlineData("es", "Gestor de plugins|Perfil(es)? de trabajo|Resultados Top-K")]
+    [InlineData("fr", "Gestionnaire de plugins|Profils? de travail|R\u00e9sultats Top-K")]
+    [InlineData("ja", "\u30d7\u30e9\u30b0\u30a4\u30f3 \u30de\u30cd\u30fc\u30b8\u30e3\u30fc|\u30d7\u30eb")]
+    [InlineData("zh-CN", "\u63d2\u4ef6\u7ba1\u7406\u5668|\u5de5\u4f5c\u533a\u914d\u7f6e|\u62c9\u53d6|Top-K")]
     [InlineData("de", "Konversation")]
     [InlineData("de", "[Ii]ndizier")]
     [InlineData("fr", "[\u00c9\u00e9]tiquette(?! (de locuteur|Coffre-fort))")]

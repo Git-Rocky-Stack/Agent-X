@@ -61,7 +61,7 @@ public sealed class OperationsActionServiceTests
         var result = await sut.EnableConnectorAsync(52);
 
         result.IsFailure.Should().BeTrue();
-        result.Text.Should().Contain("Plugin Manager");
+        result.Text.Should().Contain("Plugins page");
         _pluginService.Verify(service => service.EnablePluginAsync(It.IsAny<long>()), Times.Never);
     }
 

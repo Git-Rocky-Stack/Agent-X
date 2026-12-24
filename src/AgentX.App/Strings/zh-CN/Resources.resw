@@ -76,8 +76,8 @@
   <data name="UserGuide_GettingStarted_Title.Text" xml:space="preserve"><value>快速上手</value></data>
   <data name="UserGuide_GettingStarted_Prerequisites_Title.Text" xml:space="preserve"><value>前置条件</value></data>
   <data name="UserGuide_GettingStarted_Prereq1.Text" xml:space="preserve"><value>安装 Ollama（可选）：Agent-X 默认使用内置的本地模型，只有当您想在电脑上运行其他开放模型时才需要 Ollama。可从 ollama.com 下载。OpenAI 和 Anthropic 只需要 API 密钥。</value></data>
-  <data name="UserGuide_GettingStarted_Prereq2_Title.Text" xml:space="preserve"><value>至少拉取一个聊天模型：打开终端并运行</value></data>
-  <data name="UserGuide_GettingStarted_Prereq2_Description.Text" xml:space="preserve"><value>llama3.2 是一款出色的通用聊天模型，在 8 GB 显存上运行良好。索引、语义搜索和“向您的文件提问”还需要嵌入：在嵌入模型设置保持默认值（all-minilm）时，如果已安装内置模型，Agent-X 会使用它，否则会向 Ollama 请求 all-minilm。all-minilm 是一个小型嵌入模型（约 46 MB），可以用以下命令拉取：</value></data>
+  <data name="UserGuide_GettingStarted_Prereq2_Title.Text" xml:space="preserve"><value>至少下载一个聊天模型：打开终端并运行</value></data>
+  <data name="UserGuide_GettingStarted_Prereq2_Description.Text" xml:space="preserve"><value>llama3.2 是一款出色的通用聊天模型，在 8 GB 显存上运行良好。索引、语义搜索和“向您的文件提问”还需要嵌入：在嵌入模型设置保持默认值（all-minilm）时，如果已安装内置模型，Agent-X 会使用它，否则会向 Ollama 请求 all-minilm。all-minilm 是一个小型嵌入模型（约 46 MB），可以用以下命令下载：</value></data>
   <data name="UserGuide_GettingStarted_Prereq3_Title.Text" xml:space="preserve"><value>保持 Ollama 运行：当 Agent-X 使用 Ollama 时，Ollama 必须在 http://localhost:11434（默认地址）上提供服务。如果它尚未在后台运行，请使用以下命令启动</value></data>
   <data name="UserGuide_GettingStarted_FirstLaunch_Title.Text" xml:space="preserve"><value>首次启动与初始设置</value></data>
   <data name="UserGuide_GettingStarted_FirstLaunch_Description.Text" xml:space="preserve"><value>首次打开 Agent-X 时，会进入包含五个步骤的初始设置。“内置模型”显示 Agent-X 附带的模型是否已安装以及运行于何处，如果安装程序未包含该模型，可在此下载。“Ollama”在默认地址查找服务器，测试您输入的其他地址，并让您从找到的模型中选择聊天模型和嵌入模型。“云提供商”接收可选的 OpenAI 和 Anthropic API 密钥。“摘要”在保存之前显示将由什么来回答您的问题。文档随后在 Knowledge Vault 中导入。</value></data>
@@ -115,7 +115,7 @@
   <data name="UserGuide_AskYourFiles_HowItWorks_Title.Text" xml:space="preserve"><value>工作原理</value></data>
   <data name="UserGuide_AskYourFiles_Step1.Text" xml:space="preserve"><value>选择范围：在顶部列表中选择一个合集，或保留“全部合集”以搜索整个 Vault。Vault 较大时，缩小范围会有帮助；无法选择单个文档。</value></data>
   <data name="UserGuide_AskYourFiles_Step2.Text" xml:space="preserve"><value>提出问题：输入自然语言问题并按 Enter。Agent-X 会让模型生成问题的几种改写；对于 80 个字符及以上的问题，还会起草一个假设性回答（HyDE）。每个版本都会被检索，这有助于提高抽象问题的召回率，但会增加模型调用。</value></data>
-  <data name="UserGuide_AskYourFiles_Step3.Text" xml:space="preserve"><value>混合检索：每个版本都会运行语义搜索（在向量索引上计算余弦相似度）和 FTS5 关键词搜索，并以 Reciprocal Rank Fusion（k=60）合并。随后对段落去重、重新排序（先用启发式方法把结果分散到不同文档，再由模型排序）、用相邻文本扩展并压缩，最终保留的数量不超过“设置 &gt; Knowledge Vault”中的“Top-K 结果数”（默认 5）。</value></data>
+  <data name="UserGuide_AskYourFiles_Step3.Text" xml:space="preserve"><value>混合检索：每个版本都会运行语义搜索（在向量索引上计算余弦相似度）和 FTS5 关键词搜索，并以 Reciprocal Rank Fusion（k=60）合并。随后对段落去重、重新排序（先用启发式方法把结果分散到不同文档，再由模型排序）、用相邻文本扩展并压缩，最终保留的数量不超过“设置 &gt; Knowledge Vault”中的“每个回答的段落数”（默认 5）。</value></data>
   <data name="UserGuide_AskYourFiles_Step4.Text" xml:space="preserve"><value>有依据的回答：这些段落以编号的上下文块放入提示中，模型被要求按编号引用。回答以流式方式显示；之后，每个与段落对应的 [N] 都会成为“来源”面板中的一张卡片，没有对应段落的编号则被忽略。</value></data>
   <data name="UserGuide_AskYourFiles_Citations_Title.Text" xml:space="preserve"><value>引用系统</value></data>
   <data name="UserGuide_AskYourFiles_Citations_Description.Text" xml:space="preserve"><value>“来源”面板列出每个被引用的段落，包括编号、文档名称、页码（如果格式有页）和一段简短摘录。“在文件夹中显示”会在文件资源管理器中显示该文件，但不会跳转到被引用的段落。</value></data>
@@ -142,8 +142,8 @@
   <data name="UserGuide_KnowledgeVault_Import3.Text" xml:space="preserve"><value>文件夹导入: 单击“导入文件夹”，一次性导入文件夹及其子文件夹中所有受支持的文件。若要持续从某个文件夹导入，请在“设置”&gt;“Knowledge Vault”的“监视文件夹”中添加它：“自动索引监视文件夹”打开时，Agent-X 会导入其中已有的受支持文件，并在运行期间导入新增和更改的文件。</value></data>
   <data name="UserGuide_KnowledgeVault_Managing_Title.Text" xml:space="preserve"><value>管理文档</value></data>
   <data name="UserGuide_KnowledgeVault_Managing_Description.Text" xml:space="preserve"><value>每张卡片显示文件名、提取或生成的标题、页数和字数、大小、导入日期、索引状态以及标签；失败的卡片还会显示索引失败的原因（将指针悬停其上可查看全文）。搜索框按文件名或标签的一部分筛选，不区分大小写；它不搜索文档内容，内容搜索由语义搜索和“向您的文件提问”完成。您还可以按文件类型、状态、标签、合集或导入日期筛选，并按名称、日期、大小或类型排序。对每个文档，您可以：</value></data>
-  <data name="UserGuide_KnowledgeVault_Manage1.Text" xml:space="preserve"><value>查看详情：点击文档上的“详情”，即可打开“文档预览”面板，其中显示文件类型和索引状态、索引失败的原因、标题、页数、字数和分块数、大小、导入日期以及标签。“在文件夹中显示”会显示原始文件，“工作流”会带着该文档打开工作流页面。</value></data>
-  <data name="UserGuide_KnowledgeVault_Manage2.Text" xml:space="preserve"><value>重新索引：“重新索引”（可在卡片的“更多”中、预览面板中或对多个所选文档使用）会删除文档的分块、嵌入和关键词条目，并从原始文件重新建立索引；原始文件必须仍位于导入时的路径。在“设置”中更改嵌入模型、分块大小或重叠后，请重新索引。</value></data>
+  <data name="UserGuide_KnowledgeVault_Manage1.Text" xml:space="preserve"><value>查看详情：点击文档上的“详情”，即可打开“文档预览”面板，其中显示文件类型和索引状态、索引失败的原因、标题、页数、字数和段落数、大小、导入日期以及标签。“在文件夹中显示”会显示原始文件，“工作流”会带着该文档打开工作流页面。</value></data>
+  <data name="UserGuide_KnowledgeVault_Manage2.Text" xml:space="preserve"><value>重新索引：“重新索引”（可在卡片的“更多”中、预览面板中或对多个所选文档使用）会删除文档的分块、嵌入和关键词条目，并从原始文件重新建立索引；原始文件必须仍位于导入时的路径。在“设置”中更改嵌入模型、段落长度或重叠后，请重新索引。</value></data>
   <data name="UserGuide_KnowledgeVault_Manage3.Text" xml:space="preserve"><value>删除：卡片“更多”中的“删除”或对多个所选文档使用的“删除”会先请求确认，并说明文档名称或数量；默认选中“取消”。删除会将文档连同其文本、分块、嵌入、关键词条目、标签、合集归属和注释一起从 Vault 中移除，且无法撤消；磁盘上的原始文件不受影响。删除预览中显示的文档会关闭预览。要一起重新索引或删除多个文档，请按“选择”并勾选文档，或使用“全选”。</value></data>
   <data name="UserGuide_KnowledgeVault_Advanced_Title.Text" xml:space="preserve"><value>进阶功能</value></data>
   <data name="UserGuide_KnowledgeVault_Advanced1.Text" xml:space="preserve"><value>自动打标签：文档索引完成后，系统会请当前的 AI 模型给出最多五个描述该文档的标签；标签显示在文档卡片和预览中，“标签”筛选器和搜索框都能找到它们。每个文档因此多一次模型调用，云提供商会对此计费。标签无法手动添加或编辑。</value></data>
@@ -194,24 +194,24 @@
   <data name="UserGuide_ModelManager_Capabilities_Title.Text" xml:space="preserve"><value>功能</value></data>
   <data name="UserGuide_ModelManager_Capability1.Text" xml:space="preserve"><value>查看已安装的模型：每个模型都会列出名称、系列、参数量、量化方式、上下文长度、磁盘占用、最后修改时间和简短摘要（digest），当前使用的模型会标为“当前使用”。页头显示模型数量及其总大小。</value></data>
   <data name="UserGuide_ModelManager_Capability2.Text" xml:space="preserve"><value>模型操作：“设为当前”会让当前提供商在整个应用中使用该模型（与在 AI Chat 中选择它相同），重启后仍然保留。“复制模型名称”会将名称复制到剪贴板。没有详情视图或基准测试。</value></data>
-  <data name="UserGuide_ModelManager_Capability3.Text" xml:space="preserve"><value>拉取新模型：输入模型名称，或点击某个建议（llama3.2、mistral、phi3、qwen2.5、gemma2、deepseek-r1），然后点击“拉取模型”。进度条显示已下载的大小和百分比，“取消”可停止下载。“浏览模型”会在浏览器中打开 Ollama 模型库。使用内置提供商时，只能下载其目录中的两个模型（Llama 3.2 3B 和 1B，需使用 .gguf 文件名）。</value></data>
+  <data name="UserGuide_ModelManager_Capability3.Text" xml:space="preserve"><value>下载新模型：输入模型名称，或点击某个建议（llama3.2、mistral、phi3、qwen2.5、gemma2、deepseek-r1），然后点击“下载”。进度条显示已下载的大小和百分比，“取消”可停止下载。“浏览模型”会在浏览器中打开 Ollama 模型库。使用内置提供商时，只能下载其目录中的两个模型（Llama 3.2 3B 和 1B，需使用 .gguf 文件名）。</value></data>
   <data name="UserGuide_ModelManager_Capability4.Text" xml:space="preserve"><value>删除模型：删除不再使用的模型以回收磁盘空间。“删除”一次只针对一个模型：会说明可释放多少空间，并先请您确认。要再次使用已删除的模型，请重新下载。</value></data>
   <data name="UserGuide_ModelManager_Capability5.Text" xml:space="preserve"><value>语音转文字模型：此区域用于安装 Whisper base 模型（whisper-base），它在本机上转录导入的音频文件和 AI Chat 中的语音输入。已安装时显示“已安装”及其磁盘占用，否则显示“未安装”；“下载”会带进度条下载模型，“取消下载”会停止且不保留任何内容，“移除”会删除模型。在您选择“下载”之前不会下载任何内容。下载完成后，因缺少模型而无法转录的音频文件会重新排队，页面会显示其数量。</value></data>
   <data name="UserGuide_HardwareAdvisor_Title.Text" xml:space="preserve"><value>硬件顾问</value></data>
-  <data name="UserGuide_HardwareAdvisor_Description.Text" xml:space="preserve"><value>硬件顾问会读取您电脑的显卡、处理器、内存和神经处理器，并推荐适合的 Ollama 模型。打开页面时会自动读取，更换硬件后可点击“重新扫描”再次运行。推荐只取决于一个数值：显卡自身的内存；如果没有这样的显卡，则为空闲内存。硬件顾问不会运行基准测试。</value></data>
+  <data name="UserGuide_HardwareAdvisor_Description.Text" xml:space="preserve"><value>硬件顾问会读取您电脑的显卡、处理器、内存和神经处理器，并推荐适合的 Ollama 模型。打开页面时会自动读取，更换硬件后可点击“刷新”再次运行。推荐只取决于一个数值：显卡自身的内存；如果没有这样的显卡，则为空闲内存。硬件顾问不会运行基准测试。</value></data>
   <data name="UserGuide_HardwareAdvisor_Detects_Title.Text" xml:space="preserve"><value>可检测内容</value></data>
   <data name="UserGuide_HardwareAdvisor_Detect1.Text" xml:space="preserve"><value>显卡：名称和自身的内存来自 Windows。处理器内置的显卡没有自己的内存，页面会说明它使用计算机的内存。硬件顾问不会检查 CUDA、ROCm 或 oneAPI 支持。</value></data>
   <data name="UserGuide_HardwareAdvisor_Detect2.Text" xml:space="preserve"><value>处理器与内存：处理器的名称和核心数，以及计算机的内存和其中的空闲量。如果有神经处理器，会显示其名称；此处的模型不使用它。Windows 未报告的内容会显示为未检测到。</value></data>
   <data name="UserGuide_HardwareAdvisor_Detect3.Text" xml:space="preserve"><value>推荐模型：页面会显示模型可占用的内存和常见模型的最大规模，然后列出放得下的模型，最多四个聊天模型、两个代码模型和四个嵌入模型，从大到小排列。例如，显卡有 8 GB 内存时适合 llama3.1:8b 和 qwen2.5-coder:7b，24 GB 时适合 qwen2.5:32b。</value></data>
-  <data name="UserGuide_HardwareAdvisor_Detect4.Text" xml:space="preserve"><value>安装：已有的模型会标为“已安装”。“安装”会通过 Ollama 下载其他模型，并在同一行显示进度和取消按钮。当前提供商不是 Ollama 时，这些按钮不可用，页面会说明原因。</value></data>
+  <data name="UserGuide_HardwareAdvisor_Detect4.Text" xml:space="preserve"><value>下载：已有的模型会标为“已安装”。“下载”会通过 Ollama 获取其他模型，并在同一行显示进度和取消按钮。当前提供商不是 Ollama 时，这些按钮不可用，页面会说明原因。</value></data>
   <data name="UserGuide_Settings_Title.Text" xml:space="preserve"><value>设置</value></data>
-  <data name="UserGuide_Settings_Description.Text" xml:space="preserve"><value>“设置”是一个可滚动的页面，包含以下部分：AI 提供商、外观（主题和语言）、多模型路由、成本跟踪、推理、Knowledge Vault、研究模式、存储（数据文件夹所在位置）、数据库加密和连接（供浏览器扩展和 Android 应用使用的本地 API）。主题和语言在选择后立即保存（重新启动 Agent-X 后所有页面才会显示新语言），数据库加密有单独的开关；页面上的其余设置由“保存设置”写入数据文件夹中的 settings.json（API 密钥由 Windows 加密）并立即生效。“恢复默认值”会先确认，然后恢复并保存默认值。备份不包含设置。</value></data>
+  <data name="UserGuide_Settings_Description.Text" xml:space="preserve"><value>“设置”是一个可滚动的页面，包含以下部分：AI 提供商、外观（主题和语言）、多模型路由、成本跟踪、回答、Knowledge Vault、研究模式、存储（数据文件夹所在位置）、数据库加密和连接（供浏览器扩展和 Android 应用使用的本地 API）。主题和语言在选择后立即保存（重新启动 Agent-X 后所有页面才会显示新语言），数据库加密有单独的开关；页面上的其余设置由“保存设置”写入数据文件夹中的 settings.json（API 密钥由 Windows 加密）并立即生效。“恢复默认值”会先确认，然后恢复并保存默认值。备份不包含设置。</value></data>
   <data name="UserGuide_Settings_Group1_Title.Text" xml:space="preserve"><value>AI 提供商</value></data>
   <data name="UserGuide_Settings_Group1_Description.Text" xml:space="preserve"><value>“当前提供商”用于为整个应用选择“内置模型”、“Ollama”、OpenAI 或 Anthropic Claude。在“内置模型”下，“自动设置 GPU 层”（默认开启）会根据 NVIDIA GPU 的显存分配 16 到 33 层（低于 2 GB 时不分配）；关闭后可自行设置“GPU 层数”（0 到 999；0 表示模型在 CPU 上运行）。只有安装了 NVIDIA CUDA 12 Toolkit 时，这些层才会在 GPU 上运行，保存后会重新加载内置模型。Ollama 需要填写“Ollama 地址”、“默认聊天模型”和“嵌入模型”；OpenAI 和 Anthropic Claude 需要填写“API 密钥”、“API 地址”和“默认模型”，每个都有“测试连接”。API 密钥由 Windows 加密保存（DPAPI）。</value></data>
-  <data name="UserGuide_Settings_Group2_Title.Text" xml:space="preserve"><value>推理</value></data>
+  <data name="UserGuide_Settings_Group2_Title.Text" xml:space="preserve"><value>回答</value></data>
   <data name="UserGuide_Settings_Group2_Description.Text" xml:space="preserve"><value>“温度”（0 到 2，默认 0.7）决定回复的多样性，“最大 Token 数”（256 到 32,768，默认 4,096）限制回复长度，“上下文窗口”（2,048 到 131,072，默认 8,192）限制组装的对话上下文量，并会传给 Ollama。这些设置适用于所有对话；没有针对单个对话的覆盖设置，也没有 top_p、惩罚项或停止序列设置。</value></data>
   <data name="UserGuide_Settings_Group3_Title.Text" xml:space="preserve"><value>Knowledge Vault</value></data>
-  <data name="UserGuide_Settings_Group3_Description.Text" xml:space="preserve"><value>“块大小(Token)”（128 到 2,048，默认 512）、“块重叠”（0 到 256，默认 50；必须小于块大小，否则“保存设置”会说明为何没有保存）以及“Top-K 结果数”（1 到 20，默认 5：“向您的文件提问”保留的段落数）。“监视文件夹”列出 Agent-X 自动从中导入的文件夹：“添加文件夹”可添加一个文件夹（可勾选“包括子文件夹”），其移除按钮可将其移出；两者都立即生效。“自动索引监视文件夹”开关在保存时打开或关闭从这些文件夹的导入。</value></data>
+  <data name="UserGuide_Settings_Group3_Description.Text" xml:space="preserve"><value>“段落长度(Token)”（128 到 2,048，默认 512）、“段落重叠”（0 到 256，默认 50；必须小于段落长度，否则“保存设置”会说明为何没有保存）以及“每个回答的段落数”（1 到 20，默认 5：“向您的文件提问”保留的段落数）。“监视文件夹”列出 Agent-X 自动从中导入的文件夹：“添加文件夹”可添加一个文件夹（可勾选“包括子文件夹”），其移除按钮可将其移出；两者都立即生效。“自动索引监视文件夹”开关在保存时打开或关闭从这些文件夹的导入。</value></data>
   <data name="UserGuide_Settings_Group4_Title.Text" xml:space="preserve"><value>成本跟踪</value></data>
   <data name="UserGuide_Settings_Group4_Description.Text" xml:space="preserve"><value>“总支出”和“今日”（从当地时间午夜起算）根据应用内置的价格表估算 OpenAI 和 Anthropic 调用的费用，“总 Token 数”统计所记录的 OpenAI、Anthropic 和 Ollama 调用的 Token 数；本地模型不产生费用。这些总计在重启后仍会保留，涵盖自引入此历史记录以来记录的全部用量；每次调用的详细信息会在数据文件夹的 usage-history.json 中保留 90 天。没有按模型、对话或功能的明细，也没有预算上限。</value></data>
   <data name="UserGuide_Settings_Shortcut.Text" xml:space="preserve"><value>在应用中的任何位置按 Ctrl+, 即可打开“设置”，在该页面上按 Ctrl+S 即可保存。该页面没有搜索框；请滚动到所需的部分。</value></data>
@@ -234,7 +234,7 @@
   <data name="UserGuide_CommandPalette_Step3.Text" xml:space="preserve"><value>使用上下方向键在列表中移动，按 Enter 打开点亮的行，按 Esc 关闭面板。</value></data>
   <data name="UserGuide_CommandPalette_Coverage.Text" xml:space="preserve"><value>面板列出导航栏上的每个页面，名称和分组标题完全一致，有快捷键的页面会在旁边显示按键组合。此外还有三个操作（新建对话、导入文件、切换主题），以及当前页面注册的快捷键。新加入导航栏的页面会自动出现在面板中。文档和对话通过 跳转（Ctrl+P）打开，而不是通过面板。</value></data>
   <data name="UserGuide_FileFormats_Title.Text" xml:space="preserve"><value>支持的文件格式</value></data>
-  <data name="UserGuide_FileFormats_Description.Text" xml:space="preserve"><value>Agent-X 只保留以下格式中的文本；文档中的布局、格式和图片都会被舍弃。每个文件都按相同方式拆分为分块（先按段落，再按句子，再按单词，直到“设置”中的分块大小），PDF 按页拆分，代码的分块略小，表格的分块略大。音频文件会被转录（参见“音频转录”），.url 和 .webloc 快捷方式会导入其指向的网页。没有解析器或 OCR 设置。</value></data>
+  <data name="UserGuide_FileFormats_Description.Text" xml:space="preserve"><value>Agent-X 只保留以下格式中的文本；文档中的布局、格式和图片都会被舍弃。每个文件都按相同方式拆分为分块（先按段落，再按句子，再按单词，直到“设置”中的段落长度），PDF 按页拆分，代码的分块略小，表格的分块略大。音频文件会被转录（参见“音频转录”），.url 和 .webloc 快捷方式会导入其指向的网页。没有解析器或 OCR 设置。</value></data>
   <data name="UserGuide_FileFormats_Table_Format.Text" xml:space="preserve"><value>格式</value></data>
   <data name="UserGuide_FileFormats_Table_Extension.Text" xml:space="preserve"><value>扩展名</value></data>
   <data name="UserGuide_FileFormats_Table_Extraction.Text" xml:space="preserve"><value>抽取方式</value></data>
@@ -256,11 +256,11 @@
   <data name="UserGuide_Troubleshooting_Issue1_Title.Text" xml:space="preserve"><value>“未检测到 Ollama”</value></data>
   <data name="UserGuide_Troubleshooting_Issue1_Description.Text" xml:space="preserve"><value>只有当 Ollama 是当前提供商时才需要它。先确认它正在运行：在终端中，服务器运行时“ollama list”会有响应；如果已在运行，“ollama serve”会提示地址已被占用。然后在“设置”的“AI 提供商”下检查 Ollama 地址（默认为 http://localhost:11434）并点击“测试连接”。如果 Ollama 在另一台电脑上，请在那台电脑上设置 OLLAMA_HOST，并在防火墙中放行其端口。</value></data>
   <data name="UserGuide_Troubleshooting_Issue2_Title.Text" xml:space="preserve"><value>响应缓慢</value></data>
-  <data name="UserGuide_Troubleshooting_Issue2_Description.Text" xml:space="preserve"><value>使用更小的模型：硬件顾问会根据您的 GPU 显存或内存推荐合适的大小，Q4_K_M 等量化版本所需内存远少于 FP16。对于简短的问题，可在“设置”的“推理”下调低“上下文窗口”或“最大 Token 数”，并关闭其他占用 GPU 的程序。只有安装了 NVIDIA CUDA 12 Toolkit 时，内置模型才会使用 NVIDIA GPU；此时“设置”中“AI 提供商”下的“自动设置 GPU 层”会决定层数，您也可以将其关闭并自行设置“GPU 层数”。Ollama 会自动使用受支持的 GPU。</value></data>
+  <data name="UserGuide_Troubleshooting_Issue2_Description.Text" xml:space="preserve"><value>使用更小的模型：硬件顾问会根据您的 GPU 显存或内存推荐合适的大小，Q4_K_M 等量化版本所需内存远少于 FP16。对于简短的问题，可在“设置”的“回答”下调低“上下文窗口”或“最大 Token 数”，并关闭其他占用 GPU 的程序。只有安装了 NVIDIA CUDA 12 Toolkit 时，内置模型才会使用 NVIDIA GPU；此时“设置”中“AI 提供商”下的“自动设置 GPU 层”会决定层数，您也可以将其关闭并自行设置“GPU 层数”。Ollama 会自动使用受支持的 GPU。</value></data>
   <data name="UserGuide_Troubleshooting_Issue3_Title.Text" xml:space="preserve"><value>文档未建索引</value></data>
-  <data name="UserGuide_Troubleshooting_Issue3_Description.Text" xml:space="preserve"><value>文档在 Knowledge Vault 中的卡片、其文档预览以及 Operations 页面上的“最近导入的文档”列表都会显示其失败的原因。常见原因有：格式不受支持（参见“支持的文件格式”），或文件没有可读取的文本（如扫描版 PDF）；音频文件是在安装语音转文字模型之前导入的（在“模型管理器”页面安装后，该文件会重新排队）；没有可用的嵌入模型（嵌入模型设置保持默认时，必须已安装内置模型，或 Ollama 正在运行且已拉取 all-minilm）；或原始文件已被移动或删除，无法再次读取。解决原因后，使用 Operations 中的“重试索引”或 Knowledge Vault 中的“重新索引”；“设置”中没有批量重新索引。</value></data>
+  <data name="UserGuide_Troubleshooting_Issue3_Description.Text" xml:space="preserve"><value>文档在 Knowledge Vault 中的卡片、其文档预览以及 Operations 页面上的“最近导入的文档”列表都会显示其失败的原因。常见原因有：格式不受支持（参见“支持的文件格式”），或文件没有可读取的文本（如扫描版 PDF）；音频文件是在安装语音转文字模型之前导入的（在“模型管理器”页面安装后，该文件会重新排队）；没有可用的嵌入模型（嵌入模型设置保持默认时，必须已安装内置模型，或 Ollama 正在运行且已下载 all-minilm）；或原始文件已被移动或删除，无法再次读取。解决原因后，使用 Operations 中的“重试索引”或 Knowledge Vault 中的“重新索引”；“设置”中没有批量重新索引。</value></data>
   <data name="UserGuide_Troubleshooting_Issue4_Title.Text" xml:space="preserve"><value>内存占用过高</value></data>
-  <data name="UserGuide_Troubleshooting_Issue4_Description.Text" xml:space="preserve"><value>使用更小或量化程度更高的模型（参见硬件顾问），在“设置”的“推理”下调低“上下文窗口”，并关闭其他占用大量内存的程序。网页导入会为需要 JavaScript 的网页启动无头浏览器，运行期间会占用额外内存。没有限制内存中分块数量、关闭该浏览器或使用基于磁盘的向量索引的设置。</value></data>
+  <data name="UserGuide_Troubleshooting_Issue4_Description.Text" xml:space="preserve"><value>使用更小或量化程度更高的模型（参见硬件顾问），在“设置”的“回答”下调低“上下文窗口”，并关闭其他占用大量内存的程序。网页导入会为需要 JavaScript 的网页启动无头浏览器，运行期间会占用额外内存。没有限制内存中分块数量、关闭该浏览器或使用基于磁盘的向量索引的设置。</value></data>
   <data name="UserGuide_Troubleshooting_Issue5_Title.Text" xml:space="preserve"><value>搜索无结果</value></data>
   <data name="UserGuide_Troubleshooting_Issue5_Description.Text" xml:space="preserve"><value>先在 Knowledge Vault 中确认文档已完成索引。然后尝试混合或关键词模式，它们能找到语义模式可能漏掉的精确词语；或者在语义模式下用一句完整的话描述您要找的内容。清除合集范围和其他筛选条件，并在搜索页面的“高级”中调低“最低相关性”（默认 30%）。如果更改过嵌入模型，请重新索引文档。</value></data>
   <data name="UserGuide_Privacy_Title.Text" xml:space="preserve"><value>隐私与安全</value></data>
@@ -412,16 +412,16 @@
   <data name="UserGuide_AdvancedQueries_Techniques_Title.Text" xml:space="preserve"><value>查询技巧</value></data>
   <data name="UserGuide_AdvancedQueries_Technique1.Text" xml:space="preserve"><value>用控件设定范围：在“向您的文件提问”中，从顶部的列表中选择一个合集（或保留“全部合集”）；这里不能选择单个文档或标签。语义搜索可按合集和文件类型筛选。两个页面都不理解布尔运算符；要查找精确的词语、名称或 ID，请将语义搜索切换到关键词或混合模式。</value></data>
   <data name="UserGuide_AdvancedQueries_Technique2.Text" xml:space="preserve"><value>日期：“向您的文件提问”没有日期筛选，也不会给较新的段落更高权重。语义搜索可在“高级”下用“导入时间（晚于）”和“导入时间（早于）”限制结果，比较的是文档的导入日期，而不是文档中的日期。要询问某一时期的问题，请把该时期的文档放进一个合集，并将该合集选为范围。</value></data>
-  <data name="UserGuide_AdvancedQueries_Technique3.Text" xml:space="preserve"><value>比较：“向您的文件提问”会从整个范围中保留最匹配的段落（Top-K 结果数，默认 5），而不是从每个文档中取固定数量，因此比较多个文档的问题可能无法从每个文档都获得段落。要并排比较文档，请使用“文档对比”，它会从每个选中的文档中提取段落，并报告相同点、差异和矛盾。</value></data>
+  <data name="UserGuide_AdvancedQueries_Technique3.Text" xml:space="preserve"><value>比较：“向您的文件提问”会从整个范围中保留最匹配的段落（每个回答的段落数，默认 5），而不是从每个文档中取固定数量，因此比较多个文档的问题可能无法从每个文档都获得段落。要并排比较文档，请使用“文档对比”，它会从每个选中的文档中提取段落，并报告相同点、差异和矛盾。</value></data>
   <data name="UserGuide_AdvancedQueries_Technique4.Text" xml:space="preserve"><value>结构化输出：说明您想要的形式，例如“以 Markdown 表格作答，列为 功能 / 价格 / 优点 / 缺点”“按季度分组列出要点”或“用包含这些字段的 JSON 对象作答”。聊天会把请求作为普通文本交给模型，不会对任何提供方强制 JSON 格式或 schema，因此在把结构化输出粘贴到 Workflow 或其他工具之前，请先检查。</value></data>
   <data name="UserGuide_PerformanceTuning_Title.Text" xml:space="preserve"><value>性能调优</value></data>
   <data name="UserGuide_PerformanceTuning_Description.Text" xml:space="preserve"><value>Agent-X 可在各种硬件上运行。默认情况下，它使用内置的 Llama 3.2 3B 模型（除非有 NVIDIA GPU 并安装了 CUDA 12 Toolkit，否则在 CPU 上运行），上下文窗口为 8,192 个 Token，分块为 512 个 Token（重叠 50 个 Token），“向您的文件提问”每个回答使用五个段落。下面这些设置会影响速度和内存占用；硬件顾问会推荐模型大小，但不会更改任何设置。</value></data>
   <data name="UserGuide_PerformanceTuning_Memory_Title.Text" xml:space="preserve"><value>内存管理</value></data>
   <data name="UserGuide_PerformanceTuning_Memory.Text" xml:space="preserve"><value>嵌入保存在数据库中。在大约 10,000 个分块以内，搜索会直接扫描它们；超过后，内存中构建的 HNSW 索引会加快搜索，其占用大致为向量本身的大小（分块数 x 维度 x 4 字节）再加上图的链接。更小的嵌入模型能让索引保持较小：all-minilm 为 384 维，内置模型为 3,072 维。数据库加密一旦开启就无法关闭。没有限制内存中分块数量或使用磁盘索引的设置。</value></data>
   <data name="UserGuide_PerformanceTuning_Queries_Title.Text" xml:space="preserve"><value>查询优化</value></data>
-  <data name="UserGuide_PerformanceTuning_Queries.Text" xml:space="preserve"><value>在“设置 &gt; Knowledge Vault”中设置“Top-K 结果数”（默认 5，范围 1 到 20），以决定“向您的文件提问”为一个回答保留多少段落。较小的值回答更快、提示 Token 更少；较大的值有助于宽泛问题的召回，但会消耗更多 Token 和时间。没有 MMR 或缓存设置：段落会自动分散到不同文档中，搜索结果会缓存五分钟。</value></data>
+  <data name="UserGuide_PerformanceTuning_Queries.Text" xml:space="preserve"><value>在“设置 &gt; Knowledge Vault”中设置“每个回答的段落数”（默认 5，范围 1 到 20），以决定“向您的文件提问”为一个回答保留多少段落。较小的值回答更快、提示 Token 更少；较大的值有助于宽泛问题的召回，但会消耗更多 Token 和时间。没有 MMR 或缓存设置：段落会自动分散到不同文档中，搜索结果会缓存五分钟。</value></data>
   <data name="UserGuide_PerformanceTuning_Local_Title.Text" xml:space="preserve"><value>本地模型调优</value></data>
-  <data name="UserGuide_PerformanceTuning_Local.Text" xml:space="preserve"><value>对于 Ollama 模型，Q4_K_M 量化所需内存远少于 Q8_0 或 FP16，质量损失很小。“设置”中“推理”下的“上下文窗口”（默认 8,192）会传给 Ollama，并限制组装的对话上下文量；简短问题可调低，长文档在内存允许时可调高。GPU 卸载由 Ollama 自行决定。安装 CUDA 12 Toolkit 后，内置模型会将层卸载到 NVIDIA GPU：“自动设置 GPU 层”在显存为 2 到 4 GB、4 到 6 GB、6 GB 及以上时分别选择 16、28 或 33 层（低于 2 GB 时不卸载），您也可以自行设置“GPU 层数”，0 表示在 CPU 上运行。对于嵌入，all-minilm 比 mxbai-embed-large 小得多、快得多。AI Chat 中的每条回复都会显示其 Token 数和速度，方便您在自己的电脑上比较模型。</value></data>
+  <data name="UserGuide_PerformanceTuning_Local.Text" xml:space="preserve"><value>对于 Ollama 模型，Q4_K_M 量化所需内存远少于 Q8_0 或 FP16，质量损失很小。“设置”中“回答”下的“上下文窗口”（默认 8,192）会传给 Ollama，并限制组装的对话上下文量；简短问题可调低，长文档在内存允许时可调高。GPU 卸载由 Ollama 自行决定。安装 CUDA 12 Toolkit 后，内置模型会将层卸载到 NVIDIA GPU：“自动设置 GPU 层”在显存为 2 到 4 GB、4 到 6 GB、6 GB 及以上时分别选择 16、28 或 33 层（低于 2 GB 时不卸载），您也可以自行设置“GPU 层数”，0 表示在 CPU 上运行。对于嵌入，all-minilm 比 mxbai-embed-large 小得多、快得多。AI Chat 中的每条回复都会显示其 Token 数和速度，方便您在自己的电脑上比较模型。</value></data>
   <data name="UserGuide_Annotations_Title.Text" xml:space="preserve"><value>注释</value></data>
   <data name="UserGuide_Annotations_Description.Text" xml:space="preserve"><value>注释是对 Vault 文档文本所做的高亮和备注。要添加注释，请在 Knowledge Vault 中通过“详情”打开文档预览，在“文档文本”下显示的段落中选择文本，根据需要添加备注，然后点击“保存注释”。注释页面列出所有注释，并支持搜索、编辑、删除和导出。</value></data>
   <data name="UserGuide_Annotations_Creating_Title.Text" xml:space="preserve"><value>使用注释</value></data>
@@ -445,26 +445,26 @@
   <data name="UserGuide_AudioTranscription_UseCase3.Text" xml:space="preserve"><value>语音输入：在 AI Chat 中使用“语音”按钮说出问题或日记内容，而不必打字。发送后，它就是一条普通的聊天消息，因此对话记忆、洞见检测以及“以我的口吻起草”所用的写作画像都会像对待输入的文字一样对待它。</value></data>
   <data name="UserGuide_AudioTranscription_Note_Label.Text" xml:space="preserve"><value>提示</value></data>
   <data name="UserGuide_AudioTranscription_Note.Text" xml:space="preserve"><value>转录需要语音转文字模型（Whisper base 模型）。请在“模型管理器”页面的“语音转文字模型”下点击“下载”进行安装；不会自动下载。缺少该模型时，AI Chat 的语音输入会提示您到那里安装，导入的音频文件会被标记为失败，原因（英文）为“The speech-to-text model is not installed. Install it on the Model Manager page to transcribe this audio file.”。下载完成后，这些文件以及早期版本以占位转录导入的音频都会重新排队转录。无法解码的音频，或在本机上无法加载的 Whisper 运行时，也会使文件被标记为失败并注明原因。没有用于开启或关闭转录的功能开关或设置。</value></data>
-  <data name="UserGuide_WorkspaceProfiles_Title.Text" xml:space="preserve"><value>工作区配置文件</value></data>
-  <data name="UserGuide_WorkspaceProfiles_Description.Text" xml:space="preserve"><value>工作区配置文件保存某项工作的相关信息：名称、描述、模型、所用的合集以及您的备注。配置文件只是记录：打开配置文件或将其设为默认不会切换模型、不会更改所用的合集，也不会更改任何设置。所有配置文件共享相同的文档、对话和设置。</value></data>
+  <data name="UserGuide_WorkspaceProfiles_Title.Text" xml:space="preserve"><value>配置文件</value></data>
+  <data name="UserGuide_WorkspaceProfiles_Description.Text" xml:space="preserve"><value>配置文件保存某项工作的相关信息：名称、描述、模型、所用的合集以及您的备注。配置文件只是记录：打开配置文件或将其设为默认不会切换模型、不会更改所用的合集，也不会更改任何设置。所有配置文件共享相同的文档、对话和设置。</value></data>
   <data name="UserGuide_WorkspaceProfiles_Creating_Title.Text" xml:space="preserve"><value>创建配置文件</value></data>
-  <data name="UserGuide_WorkspaceProfiles_Create1.Text" xml:space="preserve"><value>从侧边栏打开“工作区配置文件”，在左侧面板中输入名称和可选的描述，然后单击“创建配置文件”。新配置文件会在编辑器中打开。</value></data>
+  <data name="UserGuide_WorkspaceProfiles_Create1.Text" xml:space="preserve"><value>从侧边栏打开“配置文件”，在左侧面板中输入名称和可选的描述，然后单击“创建配置文件”。新配置文件会在编辑器中打开。</value></data>
   <data name="UserGuide_WorkspaceProfiles_Create2.Text" xml:space="preserve"><value>输入模型（例如 llama3.2）和备注，并勾选属于该配置文件的合集。单击“保存配置文件”进行保存。</value></data>
   <data name="UserGuide_WorkspaceProfiles_Create3.Text" xml:space="preserve"><value>“默认配置文件”开关会将一个配置文件标记为默认；保存后，其他配置文件的标记会被移除。“复制”会按上次保存的内容复制配置文件。“删除配置文件”会先请求确认，并且只删除该配置文件。Agent-X 启动时不会加载任何配置文件。</value></data>
   <data name="UserGuide_WorkspaceProfiles_UseCases_Title.Text" xml:space="preserve"><value>使用场景</value></data>
   <data name="UserGuide_WorkspaceProfiles_UseCase1.Text" xml:space="preserve"><value>模型备注：记录每个项目适用的 Ollama 模型，切换项目时在“设置”中自行选择该模型。</value></data>
   <data name="UserGuide_WorkspaceProfiles_UseCase2.Text" xml:space="preserve"><value>项目参考：将某个客户或项目的合集和备注集中保存，以便重新开展该工作时随时查阅。</value></data>
   <data name="UserGuide_WorkspaceProfiles_UseCase3.Text" xml:space="preserve"><value>变体：复制配置文件以记录一个变体，而不修改原始配置文件。</value></data>
-  <data name="UserGuide_Plugins_Title.Text" xml:space="preserve"><value>插件管理器</value></data>
-  <data name="UserGuide_Plugins_Description.Text" xml:space="preserve"><value>插件为 Agent-X 增加功能。插件是一个 .agentx-plugin 包（根目录包含 manifest.json 的 ZIP 压缩包；普通 .zip 文件也可以），在插件管理器页面中安装和管理。目前应用集成了两类插件：文档处理器，让 Knowledge Vault 支持新的文件格式；数据连接器，将条目推送到 Smart Inbox。插件在 Agent-X 内部以您的 Windows 帐户权限运行，没有沙盒隔离，因此请只安装您信任的插件。内置的日历和邮件连接器有各自的页面，不在此处管理。</value></data>
-  <data name="UserGuide_Plugins_Manager_Title.Text" xml:space="preserve"><value>插件管理器</value></data>
+  <data name="UserGuide_Plugins_Title.Text" xml:space="preserve"><value>插件</value></data>
+  <data name="UserGuide_Plugins_Description.Text" xml:space="preserve"><value>插件为 Agent-X 增加功能。插件是一个 .agentx-plugin 包（根目录包含 manifest.json 的 ZIP 压缩包；普通 .zip 文件也可以），在插件页面中安装和管理。目前应用集成了两类插件：文档处理器，让 Knowledge Vault 支持新的文件格式；数据连接器，将条目推送到 Smart Inbox。插件在 Agent-X 内部以您的 Windows 帐户权限运行，没有沙盒隔离，因此请只安装您信任的插件。内置的日历和邮件连接器有各自的页面，不在此处管理。</value></data>
+  <data name="UserGuide_Plugins_Manager_Title.Text" xml:space="preserve"><value>管理插件</value></data>
   <data name="UserGuide_Plugins_Manager1.Text" xml:space="preserve"><value>安装：点击“安装插件”，然后选择一个 .agentx-plugin 或 .zip 文件。Agent-X 会检查清单；如果插件需要更高版本的应用（minAppVersion），或其依赖项尚未安装，则拒绝安装；否则将包解压到 %LOCALAPPDATA%\AgentX\Plugins\&lt;插件 ID&gt;，并将插件登记为已禁用，此时尚未加载任何内容。清单中列出的权限仅供参考：既不会要求您批准，也不会强制执行。</value></data>
   <data name="UserGuide_Plugins_Manager2.Text" xml:space="preserve"><value>启用：用开关打开插件。Agent-X 会将插件连同其文件夹中的私有依赖项一起加载到独立隔离的程序集上下文中，然后运行其初始化和激活，每一步限时 30 秒；如果插件声明的依赖项未启用，则会被拒绝。已启用的插件会随 Agent-X 一起重新启动（先启动依赖项），启动失败的插件会被关闭，而不会显示为正在运行。详细信息面板显示插件的说明、文件夹、日期和 README；没有针对单个插件的设置面板。</value></data>
-  <data name="UserGuide_Plugins_Manager3.Text" xml:space="preserve"><value>禁用和卸载：关闭插件会将其停用并卸下，但其文件仍保持安装。所打开插件末尾的“卸载插件”会先确认并说明插件名称，然后删除插件文件夹（包括插件保存在其中的数据）及其记录；卸载多个选中的插件时会同样确认，并说明数量。默认选中“取消”。如果 Windows 仍占用某些文件，插件管理器会指出重新启动 Agent-X 后需要删除的文件夹。</value></data>
+  <data name="UserGuide_Plugins_Manager3.Text" xml:space="preserve"><value>禁用和卸载：关闭插件会将其停用并卸下，但其文件仍保持安装。所打开插件末尾的“卸载插件”会先确认并说明插件名称，然后删除插件文件夹（包括插件保存在其中的数据）及其记录；卸载多个选中的插件时会同样确认，并说明数量。默认选中“取消”。如果 Windows 仍占用某些文件，插件页面会指出重新启动 Agent-X 后需要删除的文件夹。</value></data>
   <data name="UserGuide_Plugins_Capabilities_Title.Text" xml:space="preserve"><value>插件能做什么</value></data>
   <data name="UserGuide_Plugins_Capability1.Text" xml:space="preserve"><value>文档处理器：插件可以读取任何内置处理器都不支持的文件格式。插件启用期间，Knowledge Vault 会把内置处理器不处理的每个文件交给它，因此插件可以增加格式，但不能改变 PDF、Word、文本、Markdown、代码、图像、音频或网页文件的读取方式。新格式的文件与其他文件一样，可通过“导入文件”、“导入文件夹”、监视文件夹或空 Vault 的拖放区导入。</value></data>
   <data name="UserGuide_Plugins_Capability2.Text" xml:space="preserve"><value>数据连接器：插件可以通过 Agent-X 提供给它的收件箱服务，将消息或订阅源条目等外部条目推送到 Smart Inbox；每个新条目还会作为可搜索的文档导入 Knowledge Vault。该收件箱服务是插件获得的唯一应用服务：应用不会把您已保存的 Google 或 Microsoft 登录令牌交给插件。</value></data>
-  <data name="UserGuide_Plugins_Capability3.Text" xml:space="preserve"><value>其他插件类型：清单也可以将插件标记为 AI 提供商、Quick Action、工作流步骤或主题，插件管理器也会列出它，但 Agent-X 目前还不会调用这类插件：它们不会添加模型、操作、工作流步骤或主题。</value></data>
+  <data name="UserGuide_Plugins_Capability3.Text" xml:space="preserve"><value>其他插件类型：清单也可以将插件标记为 AI 提供商、Quick Action、工作流步骤或主题，插件页面也会列出它，但 Agent-X 目前还不会调用这类插件：它们不会添加模型、操作、工作流步骤或主题。</value></data>
   <data name="UserGuide_Plugins_Capability4.Text" xml:space="preserve"><value>隔离而非沙盒：每个插件都会加载到自己的可回收程序集上下文中，使其依赖项与应用的依赖项分开，并可在禁用时卸下。这分隔的是代码，而不是权限：插件可以像您运行的任何程序一样访问您的文件和网络。</value></data>
   <data name="UserGuide_Integrations_Title.Text" xml:space="preserve"><value>日历与邮件</value></data>
   <data name="UserGuide_Integrations_Description.Text" xml:space="preserve"><value>连接 Microsoft Outlook 或 Google（Gmail 和 Google 日历）后，Agent-X 会将您的日历事件和电子邮件与文档放在一起：每个已同步的事件或邮件都会添加到 Smart Inbox，并作为可搜索的文档导入 Knowledge Vault。仅支持这两家提供商；没有 CalDAV、IMAP 或 Exchange Web Services 连接器。连接器只读取数据：Agent-X 绝不会在您的账户中发送、回复或更改任何内容。Agent-X 不附带 OAuth 客户端，因此在连接账户之前，请在“日历”和“邮件”页面（两者共用）“已连接的账户”下方的“OAuth 应用凭据”中输入您自己的凭据，然后点击“保存凭据”；凭据立即生效，无需重启。</value></data>
@@ -511,9 +511,9 @@
   <data name="UserGuide_Inbox_Title.Text" xml:space="preserve"><value>Smart Inbox</value></data>
   <data name="UserGuide_Inbox_Description.Text" xml:space="preserve"><value>Smart Inbox 是您用浏览器扩展剪藏的页面等待您处理的地方；只有在您接受后，它们才会进入 Knowledge Vault。来自连接器的日历事件和邮件，以及数据连接器插件添加的项，也会出现在这里，并且已是已接受状态，因为它们一到达就已导入 Vault。监视文件夹中的文件会直接进入 Knowledge Vault。</value></data>
   <data name="UserGuide_Inbox_Feature1_Title.Text" xml:space="preserve"><value>AI 预览</value></data>
-  <data name="UserGuide_Inbox_Feature1_Description.Text" xml:space="preserve"><value>“生成 AI 预览”会根据每个尚无预览的待处理项文本的前 2,000 个字符，向当前 AI 提供商询问：它会写出两三句话的摘要，并建议一个合集和最多五个标签。如果建议的合集与您已有的某个合集一致，接受该项时就会使用它；建议的标签只作显示，文档在建立索引时会获得自己的标签。在您点击该按钮之前，不会生成任何内容。</value></data>
+  <data name="UserGuide_Inbox_Feature1_Description.Text" xml:space="preserve"><value>“生成 AI 预览”会根据每个尚无预览的等待项文本的前 2,000 个字符，向当前 AI 提供商询问：它会写出两三句话的摘要，并建议一个合集和最多五个标签。如果建议的合集与您已有的某个合集一致，接受该项时就会使用它；建议的标签只作显示，文档在建立索引时会获得自己的标签。在您点击该按钮之前，不会生成任何内容。</value></data>
   <data name="UserGuide_Inbox_Feature2_Title.Text" xml:space="preserve"><value>接受、推迟或拒绝</value></data>
-  <data name="UserGuide_Inbox_Feature2_Description.Text" xml:space="preserve"><value>“接受”会将该项导入 Knowledge Vault，放入在“目标合集”中选择的合集，未选择时放入建议的合集。“推迟”和“拒绝”只会改变该项的状态，不会导入任何内容。“状态”列表（待处理、已接受、已拒绝、已推迟或全部）决定显示哪些项。“接受全部待处理”会接受每个待处理项，并分别放入其建议的合集。“删除已接受和已拒绝的项”会先询问，再删除已接受和已拒绝的条目，并保留已推迟的项；已导入的文档仍保留在 Vault 中。</value></data>
+  <data name="UserGuide_Inbox_Feature2_Description.Text" xml:space="preserve"><value>“接受”会将该项导入 Knowledge Vault，放入在“目标合集”中选择的合集，未选择时放入建议的合集。“推迟”和“拒绝”只会改变该项的状态，不会导入任何内容。“状态”列表（等待中、已接受、已拒绝、已推迟或全部）决定显示哪些项。“接受全部等待项”会接受每个等待项，并分别放入其建议的合集。“删除已接受和已拒绝的项”会先询问，再删除已接受和已拒绝的条目，并保留已推迟的项；已导入的文档仍保留在 Vault 中。</value></data>
   <data name="UserGuide_Inbox_Feature3_Title.Text" xml:space="preserve"><value>捕获来源</value></data>
   <data name="UserGuide_Inbox_Feature3_Description.Text" xml:space="preserve"><value>带“网页剪藏”标记的项来自浏览器扩展（整个页面、您的选择或阅读视图），会等待您处理。来自日历和邮件连接器，以及向 Smart Inbox 推送项的数据连接器插件的项，一到达就会导入 Vault，因此显示时已是已接受状态。监视文件夹中的文件不经过 Smart Inbox。</value></data>
   <data name="UserGuide_Analytics_Title.Text" xml:space="preserve"><value>Analytics</value></data>
@@ -642,10 +642,10 @@
   <data name="Ops_PluginTypeWorkflowStep" xml:space="preserve"><value>工作流步骤</value></data>
   <data name="Ops_ActionSelectConnector" xml:space="preserve"><value>请先选择一个连接器，再启用它。</value></data>
   <data name="Ops_ActionConnectorGone" xml:space="preserve"><value>该连接器已不再安装。</value></data>
-  <data name="Ops_ActionEnableInPluginManager" xml:space="preserve"><value>{0} 只能在插件管理器中启用。</value></data>
+  <data name="Ops_ActionEnableInPluginManager" xml:space="preserve"><value>{0} 只能在插件页面中启用。</value></data>
   <data name="Ops_ActionAlreadyEnabled" xml:space="preserve"><value>{0} 已启用。</value></data>
   <data name="Ops_ActionEnabled" xml:space="preserve"><value>已启用 {0}。</value></data>
-  <data name="Ops_ActionEnableFailed" xml:space="preserve"><value>无法启用该连接器。请打开 Plugin Manager 查看详细信息。</value></data>
+  <data name="Ops_ActionEnableFailed" xml:space="preserve"><value>无法启用该连接器。请打开插件页面查看详细信息。</value></data>
   <data name="Ops_ActionSelectDocument" xml:space="preserve"><value>请先选择一个已导入的文档，再重试索引。</value></data>
   <data name="Ops_ActionReindexQueued" xml:space="preserve"><value>正在重新索引该文档。</value></data>
   <data name="Ops_ActionReindexFailed" xml:space="preserve"><value>无法索引该文档。请在 Knowledge Vault 中打开它进行检查。</value></data>
@@ -670,7 +670,7 @@
   <data name="Shortcut_KeyboardShortcuts" xml:space="preserve"><value>键盘快捷键</value></data>
   <data name="Shortcut_JumpTo" xml:space="preserve"><value>跳转</value></data>
   <data name="Inbox_TargetCollectionOverline.Text" xml:space="preserve"><value>目标合集</value></data>
-  <data name="Inbox_AcceptAllBtn.Content" xml:space="preserve"><value>接受全部待处理</value></data>
+  <data name="Inbox_AcceptAllBtn.Content" xml:space="preserve"><value>接受全部等待项</value></data>
   <data name="Inbox_GeneratePreviewsBtn.Content" xml:space="preserve"><value>生成 AI 预览</value></data>
   <data name="Inbox_RefreshBtn.Content" xml:space="preserve"><value>刷新</value></data>
   <data name="Inbox_TriageSubtitle.Text" xml:space="preserve"><value>在新内容进入 Knowledge Vault 之前先行查看。AI 可以推荐合集和标签。</value></data>
@@ -729,14 +729,14 @@
   <data name="Ops_OpenAnalyticsBtn.Content" xml:space="preserve"><value>打开 Analytics</value></data>
   <data name="Ops_RecentSyncPassesLabel.Text" xml:space="preserve"><value>最近的同步</value></data>
   <data name="Ops_OpenSyncBtn.Content" xml:space="preserve"><value>打开同步</value></data>
-  <data name="Ops_PendingItemsLabel.Text" xml:space="preserve"><value>等待整理的项目</value></data>
+  <data name="Ops_PendingItemsLabel.Text" xml:space="preserve"><value>等待中的项目</value></data>
   <data name="Ops_RecentImportedLabel.Text" xml:space="preserve"><value>最近导入的文档</value></data>
   <data name="Ops_OpenInboxBtn.Content" xml:space="preserve"><value>打开 Smart Inbox</value></data>
   <data name="Ops_OpenVaultBtn.Content" xml:space="preserve"><value>打开 Vault</value></data>
   <data name="Ops_RecentRunsLabel.Text" xml:space="preserve"><value>最近的运行</value></data>
   <data name="Ops_OpenWorkflowsBtn.Content" xml:space="preserve"><value>打开工作流</value></data>
   <data name="Ops_ConnectorPreviewLabel.Text" xml:space="preserve"><value>已安装的插件</value></data>
-  <data name="Ops_OpenPluginManagerBtn.Content" xml:space="preserve"><value>打开插件管理器</value></data>
+  <data name="Ops_OpenPluginManagerBtn.Content" xml:space="preserve"><value>打开插件</value></data>
   <data name="Ana_Title.Text" xml:space="preserve"><value>Analytics</value></data>
   <data name="Ana_RefreshBtn.Content" xml:space="preserve"><value>刷新</value></data>
   <data name="Ana_WorkflowIntelTitle.Text" xml:space="preserve"><value>工作流</value></data>
@@ -945,8 +945,8 @@
   <data name="Main_ModelManager.Content" xml:space="preserve"><value>模型管理器</value></data>
   <data name="Main_HardwareAdvisor.Content" xml:space="preserve"><value>硬件顾问</value></data>
   <data name="Main_BackupRestore.Content" xml:space="preserve"><value>备份与还原</value></data>
-  <data name="Main_WorkspaceProfiles.Content" xml:space="preserve"><value>工作区配置文件</value></data>
-  <data name="Main_PluginManager.Content" xml:space="preserve"><value>插件管理器</value></data>
+  <data name="Main_WorkspaceProfiles.Content" xml:space="preserve"><value>配置文件</value></data>
+  <data name="Main_PluginManager.Content" xml:space="preserve"><value>插件</value></data>
   <data name="Main_CollaborativeSync.Content" xml:space="preserve"><value>Collaborative Sync</value></data>
   <data name="Main_Calendar.Content" xml:space="preserve"><value>日历</value></data>
   <data name="Main_Email.Content" xml:space="preserve"><value>邮件</value></data>
@@ -1136,8 +1136,6 @@
   <data name="CollMgr_Collections.Text" xml:space="preserve"><value>合集</value></data>
   <data name="CollMgr_RefreshCollectionsTip.ToolTipService.ToolTip" xml:space="preserve"><value>刷新合集</value></data>
   <data name="CollMgr_RefreshCollectionsTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>刷新合集</value></data>
-  <data name="CollMgr_NewCollectionNamePh.PlaceholderText" xml:space="preserve"><value>新合集名称</value></data>
-  <data name="CollMgr_DescriptionOptionalPh.PlaceholderText" xml:space="preserve"><value>描述(可选)</value></data>
   <data name="CollMgr_Loading.Text" xml:space="preserve"><value>正在加载合集</value></data>
   <data name="CollMgr_SelectACollection.Text" xml:space="preserve"><value>选择一个合集</value></data>
   <data name="CollMgr_ChooseACollectionFrom.Text" xml:space="preserve"><value>其中的文档会列在此处。</value></data>
@@ -1201,7 +1199,7 @@
   <data name="HwAdvisor_AdviceGpu" xml:space="preserve"><value>能放进显卡内存的模型响应很快。更大的模型会有一部分在处理器上运行，速度慢得多。</value></data>
   <data name="HwAdvisor_AdviceNoGpu" xml:space="preserve"><value>未找到带独立内存的显卡，因此模型在处理器上运行。使用小模型可以缩短等待时间。</value></data>
   <data name="HwAdvisor_DetectionFailed" xml:space="preserve"><value>无法检测</value></data>
-  <data name="HwAdvisor_DetectionFailedError" xml:space="preserve"><value>无法读取硬件。请选择“重新扫描”重试；原因见日志。</value></data>
+  <data name="HwAdvisor_DetectionFailedError" xml:space="preserve"><value>无法读取硬件。请选择“刷新”重试；原因见日志。</value></data>
   <data name="HwAdvisor_ModelPhi3Mini" xml:space="preserve"><value>Microsoft Phi-3 Mini (3.8B)。适合简短问题和摘要，以英语为主。</value></data>
   <data name="HwAdvisor_ModelQwen25Tiny" xml:space="preserve"><value>Alibaba Qwen 2.5 (0.5B)。速度很快，仅适合简单问题。</value></data>
   <data name="HwAdvisor_ModelQwen25Coder1_5b" xml:space="preserve"><value>Qwen 2.5 Coder (1.5B)。补全简短的代码片段。</value></data>
@@ -1247,7 +1245,7 @@
   <data name="QuickAct_Tags.Text" xml:space="preserve"><value>标签</value></data>
   <data name="ModelMgr_ManageYourLocalAi.Text" xml:space="preserve"><value>管理在此计算机上运行的 AI 模型：Ollama 模型和语音转文字模型。</value></data>
   <data name="ModelMgr_Refresh.Content" xml:space="preserve"><value>刷新</value></data>
-  <data name="ModelMgr_PullNewModel.Text" xml:space="preserve"><value>拉取新模型</value></data>
+  <data name="ModelMgr_PullNewModel.Text" xml:space="preserve"><value>下载模型</value></data>
   <data name="ModelMgr_EnterAModelName.Text" xml:space="preserve"><value>输入 Ollama 库中的模型名称,即可下载到本机。</value></data>
   <data name="ModelMgr_EGLlama32Ph.PlaceholderText" xml:space="preserve"><value>例如 llama3.2、mistral、phi3、deepseek-r1</value></data>
   <data name="ModelMgr_Cancel.Content" xml:space="preserve"><value>取消</value></data>
@@ -1277,7 +1275,6 @@
   <data name="WfBuilder_Category.Text" xml:space="preserve"><value>类别</value></data>
   <data name="WfBuilder_Steps2.Text" xml:space="preserve"><value>步骤</value></data>
   <data name="WfBuilder_AddStep.Content" xml:space="preserve"><value>添加步骤</value></data>
-  <data name="WfBuilder_StepNamePh.PlaceholderText" xml:space="preserve"><value>步骤名称</value></data>
   <data name="WfBuilder_MoveUpTip.ToolTipService.ToolTip" xml:space="preserve"><value>上移</value></data>
   <data name="WfBuilder_MoveDownTip.ToolTipService.ToolTip" xml:space="preserve"><value>下移</value></data>
   <data name="WfBuilder_RemoveStepTip.ToolTipService.ToolTip" xml:space="preserve"><value>移除步骤</value></data>
@@ -1404,8 +1401,6 @@
   <data name="WfBuilder_ExportResult2.Content" xml:space="preserve"><value>导出结果</value></data>
   <data name="WfBuilder_OpenVault.Content" xml:space="preserve"><value>打开 Knowledge Vault</value></data>
   <data name="Workspace_Profiles.Text" xml:space="preserve"><value>配置文件</value></data>
-  <data name="Workspace_NewProfileNamePh.PlaceholderText" xml:space="preserve"><value>新配置文件名称</value></data>
-  <data name="Workspace_DescriptionOptionalPh.PlaceholderText" xml:space="preserve"><value>描述(可选)</value></data>
   <data name="Workspace_LoadingProfiles.Text" xml:space="preserve"><value>正在加载配置文件</value></data>
   <data name="Workspace_Default.Text" xml:space="preserve"><value>默认</value></data>
   <data name="Workspace_NoProfilesYet.Text" xml:space="preserve"><value>暂无配置文件</value></data>
@@ -1632,14 +1627,14 @@
   <data name="Settings_BalancedLocalForSimple.Text" xml:space="preserve"><value>均衡: 简单任务用本地,质量关键任务用云端</value></data>
   <data name="Settings_CostTracking.Text" xml:space="preserve"><value>成本跟踪</value></data>
   <data name="Settings_EstimatedApiCostsFor.Text" xml:space="preserve"><value>云端提供商的预估 API 费用。本地模型免费。</value></data>
-  <data name="Settings_Inference.Text" xml:space="preserve"><value>推理</value></data>
+  <data name="Settings_Inference.Text" xml:space="preserve"><value>回答</value></data>
   <data name="Settings_Temperature.Text" xml:space="preserve"><value>温度</value></data>
   <data name="Settings_MaxTokens.Text" xml:space="preserve"><value>最大 Token 数</value></data>
   <data name="Settings_ContextWindow.Text" xml:space="preserve"><value>上下文窗口</value></data>
   <data name="Settings_KnowledgeVault.Text" xml:space="preserve"><value>Knowledge Vault</value></data>
-  <data name="Settings_ChunkSizeTokens.Text" xml:space="preserve"><value>块大小(Token)</value></data>
-  <data name="Settings_ChunkOverlap.Text" xml:space="preserve"><value>块重叠</value></data>
-  <data name="Settings_TopKResults.Text" xml:space="preserve"><value>Top-K 结果数</value></data>
+  <data name="Settings_ChunkSizeTokens.Text" xml:space="preserve"><value>段落长度(Token)</value></data>
+  <data name="Settings_ChunkOverlap.Text" xml:space="preserve"><value>段落重叠</value></data>
+  <data name="Settings_TopKResults.Text" xml:space="preserve"><value>每个回答的段落数</value></data>
   <data name="Settings_AutoIndexWatchFolders.Header" xml:space="preserve"><value>自动索引监视文件夹</value></data>
   <data name="Settings_ResearchMode.Text" xml:space="preserve"><value>研究模式</value></data>
   <data name="Settings_AugmentAiAnswersWith.Text" xml:space="preserve"><value>开启后，聊天中的“研究”按钮会将您的问题发送到您在此处选择的搜索提供商，并将结果连同来源加入回答。</value></data>
@@ -1671,7 +1666,6 @@
   <data name="Backup_SelectBackupDestinationPh.PlaceholderText" xml:space="preserve"><value>选择备份目标位置</value></data>
   <data name="Backup_Browse.Content" xml:space="preserve"><value>浏览</value></data>
   <data name="Backup_EncryptBackupAes256.Content" xml:space="preserve"><value>加密备份(AES-256)</value></data>
-  <data name="Backup_EncryptionPasswordPh.PlaceholderText" xml:space="preserve"><value>加密密码</value></data>
   <data name="Backup_NotesOptional.Text" xml:space="preserve"><value>备注(可选)</value></data>
   <data name="Backup_AddANoteAboutPh.PlaceholderText" xml:space="preserve"><value>为此备份添加备注</value></data>
   <data name="Backup_CreateBackup2.Content" xml:space="preserve"><value>创建备份</value></data>
@@ -1956,8 +1950,6 @@
   <data name="Vault_SelectTextToAnnotate.Text" xml:space="preserve"><value>选择上方的文本即可为其添加注释。</value></data>
   <data name="Vault_NoTextToAnnotate.Text" xml:space="preserve"><value>文档完成索引后，文本会显示在这里。</value></data>
   <data name="Vault_NewAnnotation.Text" xml:space="preserve"><value>新注释</value></data>
-  <data name="Vault_AnnotationNote.PlaceholderText" xml:space="preserve"><value>添加备注（可选）</value></data>
-  <data name="Vault_AnnotationNote.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>注释备注</value></data>
   <data name="Vault_CancelAnnotation.Content" xml:space="preserve"><value>取消</value></data>
   <data name="Vault_SaveAnnotation.Content" xml:space="preserve"><value>保存注释</value></data>
   <data name="Vault_DocumentAnnotations.Text" xml:space="preserve"><value>注释</value></data>
@@ -2135,7 +2127,6 @@
   <data name="Backup_ScheduleDestinationPh.PlaceholderText" xml:space="preserve"><value>留空：Agent-X 数据文件夹</value></data>
   <data name="Backup_ScheduleBrowse.Content" xml:space="preserve"><value>浏览</value></data>
   <data name="Backup_ScheduleEncrypt.Content" xml:space="preserve"><value>加密计划备份(AES-256)</value></data>
-  <data name="Backup_SchedulePasswordPh.PlaceholderText" xml:space="preserve"><value>计划备份的密码</value></data>
   <data name="Backup_SaveSchedule.Content" xml:space="preserve"><value>保存计划</value></data>
   <data name="Backup_ScheduleSavedOn" xml:space="preserve"><value>计划备份已开启。已到期的备份将在大约五分钟后运行。</value></data>
   <data name="Backup_ScheduleSavedOff" xml:space="preserve"><value>计划备份已关闭。</value></data>
@@ -2191,7 +2182,7 @@
   <data name="Startup_FailedHelp" xml:space="preserve"><value>为保护您的数据，Agent-X 在加载任何功能之前已停止。备份只能在 Agent-X 内部还原，因此无法在此处还原。请先将 %LocalAppData%\AgentX 文件夹复制到安全的位置，并在报告此问题时附上 %LocalAppData%\AgentX\Logs 中的日志文件。</value></data>
   <data name="Startup_FailedManualRestore" xml:space="preserve"><value>手动恢复到备份：在 Agent-X 关闭的情况下，如果 %LocalAppData%\AgentX 中存在 agentx.db-wal 和 agentx.db-shm，请将其删除，然后用不带密码创建的 .agentxbak 备份中的 database\agentx.db 文件替换 agentx.db（该文件是 ZIP 压缩包）。带密码创建的备份只能由 Agent-X 打开。</value></data>
   <data name="Startup_ExitButton" xml:space="preserve"><value>退出</value></data>
-  <data name="Inbox_StatusPending" xml:space="preserve"><value>待处理</value></data>
+  <data name="Inbox_StatusPending" xml:space="preserve"><value>等待中</value></data>
   <data name="Inbox_StatusAccepted" xml:space="preserve"><value>已接受</value></data>
   <data name="Inbox_StatusRejected" xml:space="preserve"><value>已拒绝</value></data>
   <data name="Inbox_StatusDeferred" xml:space="preserve"><value>已推迟</value></data>
@@ -2317,7 +2308,7 @@
   <data name="Ana_SuccessRateOverline.Label" xml:space="preserve"><value>成功率</value></data>
   <data name="Ana_SummarizedOverline.Label" xml:space="preserve"><value>已摘要</value></data>
   <data name="Ana_ThroughputOverline.Label" xml:space="preserve"><value>速度</value></data>
-  <data name="Ana_TokensOverline.Label" xml:space="preserve"><value>已用 Token</value></data>
+  <data name="Ana_TokensOverline.Label" xml:space="preserve"><value>对话中的 Token</value></data>
   <data name="Ana_TotalRunsOverline.Label" xml:space="preserve"><value>工作流运行</value></data>
   <data name="Dash_AiSessionsOverline.Label" xml:space="preserve"><value>对话</value></data>
   <data name="Dash_DocsOverline.Label" xml:space="preserve"><value>文档</value></data>
@@ -2335,7 +2326,7 @@
   <data name="PastSelf_Style.Label" xml:space="preserve"><value>您的写作风格</value></data>
   <data name="Settings_Today.Label" xml:space="preserve"><value>今日</value></data>
   <data name="Settings_TotalSpend.Label" xml:space="preserve"><value>总支出</value></data>
-  <data name="Settings_TotalTokens.Label" xml:space="preserve"><value>总 Token 数</value></data>
+  <data name="Settings_TotalTokens.Label" xml:space="preserve"><value>Token，全部请求</value></data>
   <data name="Vault_Documents.Label" xml:space="preserve"><value>文档</value></data>
   <data name="Vault_InQueue.Label" xml:space="preserve"><value>队列中</value></data>
   <data name="Vault_StorageUsed.Label" xml:space="preserve"><value>已用存储</value></data>
@@ -2349,8 +2340,8 @@
   <data name="CollMgr_MoveInto.Content" xml:space="preserve"><value>移动</value></data>
   <data name="CollMgr_AddDocuments.Content" xml:space="preserve"><value>添加文档</value></data>
   <data name="Dash_NewChatLabel.Content" xml:space="preserve"><value>新建对话</value></data>
-  <data name="HwAdvisor_ReScan.Content" xml:space="preserve"><value>重新扫描</value></data>
-  <data name="HwAdvisor_Install.Content" xml:space="preserve"><value>安装</value></data>
+  <data name="HwAdvisor_ReScan.Content" xml:space="preserve"><value>刷新</value></data>
+  <data name="HwAdvisor_Install.Content" xml:space="preserve"><value>下载</value></data>
   <data name="Graph_RebuildTheKnowledgeGraphTip.Content" xml:space="preserve"><value>刷新</value></data>
   <data name="Vault_ImportFiles.Content" xml:space="preserve"><value>导入文件</value></data>
   <data name="Vault_ImportFolder.Content" xml:space="preserve"><value>导入文件夹</value></data>
@@ -2368,7 +2359,7 @@
   <data name="Vault_GenerateAnAiPoweredTip.Content" xml:space="preserve"><value>生成标题</value></data>
   <data name="Vault_ReIndexThisDocumentTip.Content" xml:space="preserve"><value>重新索引</value></data>
   <data name="ModelMgr_BrowseModels.Content" xml:space="preserve"><value>浏览模型</value></data>
-  <data name="ModelMgr_PullModel.Content" xml:space="preserve"><value>拉取模型</value></data>
+  <data name="ModelMgr_PullModel.Content" xml:space="preserve"><value>下载</value></data>
   <data name="ModelMgr_SetActive.Content" xml:space="preserve"><value>设为当前</value></data>
   <data name="QuickAct_Summarize.Content" xml:space="preserve"><value>总结</value></data>
   <data name="QuickAct_KeyPoints.Content" xml:space="preserve"><value>要点</value></data>
@@ -2437,8 +2428,7 @@
   <data name="WfBuilder_CopyNameNumbered" xml:space="preserve"><value>{0} 副本 {1}</value></data>
   <data name="WfBuilder_CopyOfTemplate" xml:space="preserve"><value>这是“{0}”的副本。保存后才会保留。</value></data>
   <data name="Chat_EditMessageBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>编辑你的消息</value></data>
-  <data name="Comp_FocusBox.Header" xml:space="preserve"><value>聚焦主题</value></data>
-  <data name="Comp_FocusBox.PlaceholderText" xml:space="preserve"><value>可选</value></data>
+  <data name="Comp_FocusBox.Header" xml:space="preserve"><value>聚焦主题(可选)</value></data>
   <data name="UserGuide_AdvancedQueries_Technique1_Title.Text" xml:space="preserve"><value>限定合集</value></data>
   <data name="UserGuide_AdvancedQueries_Technique2_Title.Text" xml:space="preserve"><value>限定时间</value></data>
   <data name="UserGuide_AdvancedQueries_Technique3_Title.Text" xml:space="preserve"><value>比较性提问</value></data>
@@ -2455,8 +2445,8 @@
   <data name="EmailSet_Schedule.Label" xml:space="preserve"><value>计划</value></data>
   <data name="CalSet_LastSynced.Label" xml:space="preserve"><value>上次同步</value></data>
   <data name="CalSet_Schedule.Label" xml:space="preserve"><value>计划</value></data>
-  <data name="ModelMgr_NoModelsInstalled.Text" xml:space="preserve"><value>尚未安装模型。请在上方输入名称或选择常用模型，然后选择“拉取模型”。</value></data>
-  <data name="Search_Subtitle.Text" xml:space="preserve"><value>搜索资料库中的所有文档。</value></data>
+  <data name="ModelMgr_NoModelsInstalled.Text" xml:space="preserve"><value>尚未安装模型。请在上方输入名称或选择常用模型，然后选择“下载”。</value></data>
+  <data name="Search_Subtitle.Text" xml:space="preserve"><value>搜索 Knowledge Vault 中的所有文档。</value></data>
   <data name="Search_EmptyBody.Text" xml:space="preserve"><value>“语义”查找与问题含义相同的段落，“关键词”查找完全匹配的词语，“混合”同时使用两者。</value></data>
   <data name="Search_NoResultsHint.Text" xml:space="preserve"><value>请尝试其他词语或其他模式。</value></data>
   <data name="Search_SavedFilterModeSemantic" xml:space="preserve"><value>语义</value></data>
@@ -2476,7 +2466,7 @@
   <data name="WfBuilder_Tokens.Text" xml:space="preserve"><value>Token：</value></data>
   <data name="Comp_TokensRun.Text" xml:space="preserve"><value>Token：</value></data>
   <data name="Dash_CollectionsRun.Text" xml:space="preserve"><value>合集：</value></data>
-  <data name="Dash_TokensUsedRun.Text" xml:space="preserve"><value>已用 Token：</value></data>
+  <data name="Dash_TokensUsedRun.Text" xml:space="preserve"><value>对话中的 Token：</value></data>
   <data name="Digest_Docs.Text" xml:space="preserve"><value>文档</value></data>
   <data name="Digest_Files.Text" xml:space="preserve"><value>文件</value></data>
   <data name="Docs_IndexedOf" xml:space="preserve"><value>已索引: {0} / {1}</value></data>
@@ -2537,7 +2527,7 @@
   <data name="Vault_SelectedCount" xml:space="preserve"><value>已选择：{0}</value></data>
   <data name="Vault_DetailPages.Label" xml:space="preserve"><value>页数</value></data>
   <data name="Vault_DetailWords.Label" xml:space="preserve"><value>字数</value></data>
-  <data name="Vault_DetailChunks.Label" xml:space="preserve"><value>分块</value></data>
+  <data name="Vault_DetailChunks.Label" xml:space="preserve"><value>段落</value></data>
   <data name="Vault_DetailSize.Label" xml:space="preserve"><value>大小</value></data>
   <data name="Vault_DetailAdded.Label" xml:space="preserve"><value>添加</value></data>
   <data name="Vault_DetailType.Label" xml:space="preserve"><value>类型</value></data>
@@ -2577,7 +2567,6 @@
   <data name="Onb_Next" xml:space="preserve"><value>下一步</value></data>
   <data name="Onb_Finish" xml:space="preserve"><value>完成设置</value></data>
   <data name="Terms_MitLicense.Text" xml:space="preserve"><value>Agent-X 是依据 MIT 许可证发布的免费开源软件。您被授予永久、全球范围、免版税的权利，可以使用、复制、修改、合并、发布、分发、再许可，乃至销售本软件的副本，仅需遵守 MIT 许可证的条款。完整的源代码和 MIT 许可证可在 https://github.com/Git-Rocky-Stack/Agent-X 获取。</value></data>
-  <data name="ModelMgr_NotReported" xml:space="preserve"><value>未报告</value></data>
   <data name="ArrivalNote_Dismiss.Content" xml:space="preserve"><value>关闭</value></data>
   <data name="Plugin_Installed.Label" xml:space="preserve"><value>已安装</value></data>
   <data name="Plugin_LastActivated.Label" xml:space="preserve"><value>上次启用</value></data>
@@ -2850,7 +2839,7 @@
   <data name="OAuthApp_SavedDetail" xml:space="preserve"><value>立即生效，无需重启。</value></data>
   <data name="Settings_Saved" xml:space="preserve"><value>设置已保存</value></data>
   <data name="Settings_SaveFailed" xml:space="preserve"><value>未保存设置。请重试；原因见日志。</value></data>
-  <data name="Settings_OverlapTooLarge" xml:space="preserve"><value>未保存设置：块重叠必须小于块大小。</value></data>
+  <data name="Settings_OverlapTooLarge" xml:space="preserve"><value>未保存设置：段落重叠必须小于段落长度。</value></data>
   <data name="Settings_AddressInvalid" xml:space="preserve"><value>未保存设置：请以 URL 形式输入 {0} 的地址，例如 {1}</value></data>
   <data name="Settings_KeyMissing" xml:space="preserve"><value>未保存设置：请为 {0} 输入 API 密钥，或选择其他活动提供商。</value></data>
   <data name="Settings_ValueInvalid" xml:space="preserve"><value>未保存设置：有一个值不被允许。日志中有说明。</value></data>
@@ -2992,7 +2981,7 @@
   <data name="Chat_ReplyStopped.Text" xml:space="preserve"><value>已停止</value></data>
   <data name="Chat_StoppedEmpty" xml:space="preserve"><value>在回答开始前已停止。</value></data>
   <data name="Main_LampModelReady" xml:space="preserve"><value>{0} 已就绪</value></data>
-  <data name="Main_LampInboxWaiting" xml:space="preserve"><value>待处理的项：{0}</value></data>
+  <data name="Main_LampInboxWaiting" xml:space="preserve"><value>等待中的项目：{0}</value></data>
   <data name="Main_LampInboxEmpty" xml:space="preserve"><value>没有待处理的项</value></data>
   <data name="Main_LampSyncOff" xml:space="preserve"><value>未设置</value></data>
   <data name="Main_LampSyncFailed" xml:space="preserve"><value>上次同步失败</value></data>
@@ -3010,4 +2999,24 @@
   <data name="Inbox_DeleteDecidedMessage" xml:space="preserve"><value>将从此列表删除的条目：{0}。已导入的文档会保留在 Knowledge Vault 中。</value></data>
   <data name="Inbox_DecidedDeleted" xml:space="preserve"><value>已删除的已接受和已拒绝的项：{0}</value></data>
   <data name="Inbox_DeleteDecidedFailed" xml:space="preserve"><value>未删除已接受和已拒绝的项。请重试；原因见日志。</value></data>
+  <data name="Settings_TemperatureHint.Text" xml:space="preserve"><value>值低时每次回答大致相同；值高时变化更多。</value></data>
+  <data name="Settings_MaxTokensHint.Text" xml:space="preserve"><value>模型可写的最长回答。</value></data>
+  <data name="Settings_ContextWindowHint.Text" xml:space="preserve"><value>模型一次读取的量，以 Token 计。</value></data>
+  <data name="Settings_PassageLengthHint.Text" xml:space="preserve"><value>文档按此长度的段落建立索引。</value></data>
+  <data name="Settings_PassageOverlapHint.Text" xml:space="preserve"><value>相邻段落共有的 Token 数。</value></data>
+  <data name="Settings_PassagesPerAnswerHint.Text" xml:space="preserve"><value>“向您的文件提问”读取的段落数。</value></data>
+  <data name="Ana_TotalsTitle.Text" xml:space="preserve"><value>总计</value></data>
+  <data name="Ana_TotalsNote.Text" xml:space="preserve"><value>全部时间</value></data>
+  <data name="ModelMgr_ModelNameLabel.Text" xml:space="preserve"><value>模型名称</value></data>
+  <data name="Comp_NoMatch.Text" xml:space="preserve"><value>没有文档名称包含此内容。</value></data>
+  <data name="Comp_FilterBox.PlaceholderText" xml:space="preserve"><value>按文件名筛选</value></data>
+  <data name="CollMgr_NewCollectionName.Text" xml:space="preserve"><value>新合集名称</value></data>
+  <data name="CollMgr_NewDescription.Text" xml:space="preserve"><value>描述(可选)</value></data>
+  <data name="Workspace_NewProfileName.Text" xml:space="preserve"><value>新配置文件名称</value></data>
+  <data name="Workspace_NewDescription.Text" xml:space="preserve"><value>描述(可选)</value></data>
+  <data name="Backup_EncryptionPassword.Text" xml:space="preserve"><value>加密密码</value></data>
+  <data name="Backup_SchedulePassword.Text" xml:space="preserve"><value>计划备份的密码</value></data>
+  <data name="WfBuilder_StepName.Text" xml:space="preserve"><value>步骤名称</value></data>
+  <data name="WfBuilder_StepNameBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>步骤名称</value></data>
+  <data name="Vault_AnnotationNoteLabel.Text" xml:space="preserve"><value>备注(可选)</value></data>
 </root>

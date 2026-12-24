@@ -80,12 +80,15 @@
 
                 <StackPanel Grid.Row="1" Spacing="16">
                     <TextBox Text="{x:Bind ViewModel.FocusQuery, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                             x:Uid="Comp_FocusBox" Header="Focus topic" PlaceholderText="Optional"
+                             x:Uid="Comp_FocusBox" Header="Focus topic (optional)"
                              Style="{StaticResource InputTextBoxStyle}" />
                     <ComboBox ItemsSource="{x:Bind ViewModel.DetailLevels}"
                               SelectedItem="{x:Bind ViewModel.DetailLevel, Mode=TwoWay}"
                               x:Uid="Comp_DetailLevelBox" Header="Detail Level"
                               HorizontalAlignment="Stretch" />
+                    <TextBox Text="{x:Bind ViewModel.DocumentFilter, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                             x:Uid="Comp_FilterBox" PlaceholderText="Filter by file name"
+                             Style="{StaticResource InputTextBoxStyle}" />
                 </StackPanel>
 
                 <TextBlock Grid.Row="2" x:Uid="Comp_NoDocuments" Text="The Knowledge Vault has no documents yet."
@@ -94,28 +97,32 @@
                 <ScrollViewer Grid.Row="2"
                               VerticalScrollBarVisibility="Auto"
                               HorizontalScrollBarVisibility="Disabled">
-                    <ItemsRepeater ItemsSource="{x:Bind ViewModel.AvailableDocuments, Mode=OneWay}"
-                                   Margin="0,0,16,0">
-                        <ItemsRepeater.Layout>
-                            <StackLayout Spacing="4" />
-                        </ItemsRepeater.Layout>
-                        <ItemsRepeater.ItemTemplate>
-                            <DataTemplate x:DataType="vm:DocumentSelectItem">
-                                <CheckBox IsChecked="{x:Bind IsSelected, Mode=TwoWay}"
-                                          MinHeight="36"
-                                          HorizontalAlignment="Stretch"
-                                          ToolTipService.ToolTip="{x:Bind FileName}"
-                                          AutomationProperties.Name="{x:Bind FileName}">
-                                    <TextBlock Text="{x:Bind FileName}"
-                                               Style="{StaticResource BodySmallStyle}"
-                                               Foreground="{ThemeResource TextPrimaryBrush}"
-                                               MaxLines="1"
-                                               TextWrapping="NoWrap"
-                                               TextTrimming="CharacterEllipsis" />
-                                </CheckBox>
-                            </DataTemplate>
-                        </ItemsRepeater.ItemTemplate>
-                    </ItemsRepeater>
+                    <StackPanel Margin="0,0,16,0" Spacing="12">
+                        <ItemsRepeater ItemsSource="{x:Bind ViewModel.ShownDocuments, Mode=OneWay}">
+                            <ItemsRepeater.Layout>
+                                <StackLayout Spacing="4" />
+                            </ItemsRepeater.Layout>
+                            <ItemsRepeater.ItemTemplate>
+                                <DataTemplate x:DataType="vm:DocumentSelectItem">
+                                    <CheckBox IsChecked="{x:Bind IsSelected, Mode=TwoWay}"
+                                              MinHeight="36"
+                                              HorizontalAlignment="Stretch"
+                                              ToolTipService.ToolTip="{x:Bind FileName}"
+                                              AutomationProperties.Name="{x:Bind FileName}">
+                                        <TextBlock Text="{x:Bind FileName}"
+                                                   Style="{StaticResource BodySmallStyle}"
+                                                   Foreground="{ThemeResource TextPrimaryBrush}"
+                                                   MaxLines="2"
+                                                   TextWrapping="Wrap"
+                                                   TextTrimming="CharacterEllipsis" />
+                                    </CheckBox>
+                                </DataTemplate>
+                            </ItemsRepeater.ItemTemplate>
+                        </ItemsRepeater>
+                        <TextBlock x:Uid="Comp_NoMatch" Text="No document has this in its name."
+                                   Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"
+                                   Visibility="{x:Bind ViewModel.HasNoMatch, Mode=OneWay, Converter={StaticResource BoolToVis}}" />
+                    </StackPanel>
                 </ScrollViewer>
 
                 <StackPanel Grid.Row="3" Spacing="12">

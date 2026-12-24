@@ -115,7 +115,7 @@
   <data name="UserGuide_AskYourFiles_HowItWorks_Title.Text" xml:space="preserve"><value>Cómo funciona</value></data>
   <data name="UserGuide_AskYourFiles_Step1.Text" xml:space="preserve"><value>Elija el alcance: Seleccione una colección en la lista de la parte superior o deje Todas las colecciones para buscar en toda la bóveda. Acotar el alcance ayuda cuando la bóveda es grande; no se pueden elegir documentos individuales.</value></data>
   <data name="UserGuide_AskYourFiles_Step2.Text" xml:space="preserve"><value>Haga una pregunta: Escriba una pregunta en lenguaje natural y pulse Intro. Agent-X pide al modelo algunas reformulaciones de la pregunta y, para preguntas de 80 caracteres o más, redacta además una respuesta hipotética (HyDE); se busca con cada versión, lo que mejora la cobertura en preguntas abstractas a cambio de llamadas adicionales al modelo.</value></data>
-  <data name="UserGuide_AskYourFiles_Step3.Text" xml:space="preserve"><value>Recuperación híbrida: Cada versión ejecuta una búsqueda semántica (similitud de coseno sobre el índice vectorial) y una búsqueda por palabras clave FTS5, combinadas con Reciprocal Rank Fusion (k=60). Después, los pasajes se deduplican, se reordenan (una pasada heurística que reparte los resultados entre documentos y luego una pasada basada en el modelo), se amplían con el texto contiguo y se comprimen, conservando tantos como permita Resultados Top-K en Configuración &gt; Bóveda de Conocimiento (5 de forma predeterminada).</value></data>
+  <data name="UserGuide_AskYourFiles_Step3.Text" xml:space="preserve"><value>Recuperación híbrida: Cada versión ejecuta una búsqueda semántica (similitud de coseno sobre el índice vectorial) y una búsqueda por palabras clave FTS5, combinadas con Reciprocal Rank Fusion (k=60). Después, los pasajes se deduplican, se reordenan (una pasada heurística que reparte los resultados entre documentos y luego una pasada basada en el modelo), se amplían con el texto contiguo y se comprimen, conservando tantos como permita Pasajes por respuesta en Configuración &gt; Bóveda de Conocimiento (5 de forma predeterminada).</value></data>
   <data name="UserGuide_AskYourFiles_Step4.Text" xml:space="preserve"><value>Respuesta fundamentada: Los pasajes se incluyen en el prompt como bloques de contexto numerados y se indica al modelo que los cite por número. La respuesta se transmite en tiempo real; después, cada [N] que corresponde a un pasaje se convierte en una tarjeta del panel Fuentes, y los números sin pasaje correspondiente se ignoran.</value></data>
   <data name="UserGuide_AskYourFiles_Citations_Title.Text" xml:space="preserve"><value>El sistema de citas</value></data>
   <data name="UserGuide_AskYourFiles_Citations_Description.Text" xml:space="preserve"><value>El panel Fuentes enumera cada pasaje citado con su número, el nombre del documento, el número de página cuando el formato tiene páginas y un breve extracto. Mostrar en carpeta muestra el archivo en el Explorador de archivos; no salta al pasaje citado.</value></data>
@@ -142,7 +142,7 @@
   <data name="UserGuide_KnowledgeVault_Import3.Text" xml:space="preserve"><value>Importación de carpetas: Haga clic en Importar carpeta para importar de una vez todos los archivos compatibles de una carpeta y sus subcarpetas. Para seguir importando desde una carpeta, agréguela en Carpetas vigiladas, en Configuración &gt; Bóveda de Conocimiento: mientras Indexar automáticamente carpetas vigiladas esté activado, Agent-X importa los archivos compatibles que ya contiene y, después, los nuevos y modificados mientras se ejecuta.</value></data>
   <data name="UserGuide_KnowledgeVault_Managing_Title.Text" xml:space="preserve"><value>Gestionar documentos</value></data>
   <data name="UserGuide_KnowledgeVault_Managing_Description.Text" xml:space="preserve"><value>Cada tarjeta muestra el nombre del archivo, el título extraído o generado, el número de páginas y palabras, el tamaño, la fecha de importación, el estado de indexación y las etiquetas; una tarjeta con estado Fallido muestra además por qué falló la indexación (el texto completo aparece al pasar el puntero). El cuadro de búsqueda filtra por parte de un nombre de archivo o de una etiqueta, sin distinguir mayúsculas; no busca en el contenido de los documentos, de eso se encargan la Búsqueda semántica y Pregunte a sus archivos. También puede filtrar por tipo de archivo, estado, etiqueta, colección o fecha de importación, y ordenar por nombre, fecha, tamaño o tipo. Con cada documento puede:</value></data>
-  <data name="UserGuide_KnowledgeVault_Manage1.Text" xml:space="preserve"><value>Ver detalles: Haga clic en Detalles en un documento para abrir el panel Vista previa del documento con el tipo de archivo y el estado de indexación, el motivo del fallo de indexación, el título, el número de páginas, palabras y fragmentos, el tamaño, la fecha de importación y las etiquetas. Mostrar en carpeta muestra el archivo original, y Workflow abre la página Workflows con el documento.</value></data>
+  <data name="UserGuide_KnowledgeVault_Manage1.Text" xml:space="preserve"><value>Ver detalles: Haga clic en Detalles en un documento para abrir el panel Vista previa del documento con el tipo de archivo y el estado de indexación, el motivo del fallo de indexación, el título, el número de páginas, palabras y pasajes, el tamaño, la fecha de importación y las etiquetas. Mostrar en carpeta muestra el archivo original, y Workflow abre la página Workflows con el documento.</value></data>
   <data name="UserGuide_KnowledgeVault_Manage2.Text" xml:space="preserve"><value>Reindexar: Reindexar (en el menú Más de una tarjeta, en el panel de vista previa o para varios documentos seleccionados) elimina los fragmentos, embeddings y entradas de palabras clave del documento y lo vuelve a indexar a partir del archivo original, que debe seguir en la ruta desde la que se importó. Reindexe después de cambiar en Configuración el modelo de embeddings o el tamaño o el solapamiento de los fragmentos.</value></data>
   <data name="UserGuide_KnowledgeVault_Manage3.Text" xml:space="preserve"><value>Eliminar: Eliminar, en el menú Más de una tarjeta o para varios documentos seleccionados, pide confirmación antes, con el nombre del documento o el número de documentos; Cancelar es la opción predeterminada. Al eliminar, el documento se quita de la bóveda junto con su texto, fragmentos, embeddings, entradas de palabras clave, etiquetas, pertenencia a colecciones y anotaciones, y no se puede deshacer; el archivo original en el disco no se toca. Si elimina el documento que muestra la vista previa, la vista previa se cierra. Pulse Seleccionar y marque documentos, o use Seleccionar todo, para reindexar o eliminar varios documentos a la vez.</value></data>
   <data name="UserGuide_KnowledgeVault_Advanced_Title.Text" xml:space="preserve"><value>Funciones avanzadas</value></data>
@@ -194,24 +194,24 @@
   <data name="UserGuide_ModelManager_Capabilities_Title.Text" xml:space="preserve"><value>Capacidades</value></data>
   <data name="UserGuide_ModelManager_Capability1.Text" xml:space="preserve"><value>Ver los modelos instalados: Cada modelo aparece con su nombre, familia, número de parámetros, cuantización, longitud de contexto, tamaño en disco, fecha de la última modificación y un resumen corto (digest), y el modelo activo lleva la marca Activo. El encabezado muestra cuántos modelos hay y su tamaño total.</value></data>
   <data name="UserGuide_ModelManager_Capability2.Text" xml:space="preserve"><value>Acciones del modelo: Establecer activo convierte un modelo en el que usa el proveedor activo en toda la aplicación, igual que elegirlo en AI Chat, y lo recuerda tras reiniciar. Copiar nombre del modelo copia el nombre en el portapapeles. No hay vista de detalles ni pruebas de rendimiento.</value></data>
-  <data name="UserGuide_ModelManager_Capability3.Text" xml:space="preserve"><value>Descargar modelos nuevos: Escriba el nombre de un modelo, o haga clic en una de las sugerencias (llama3.2, mistral, phi3, qwen2.5, gemma2, deepseek-r1), y haga clic en Descargar modelo. Una barra de progreso muestra el tamaño descargado y el porcentaje, y Cancelar detiene la descarga. Explorar modelos abre la biblioteca de Ollama en el navegador. Con el proveedor integrado solo se pueden descargar los dos modelos de su catálogo (Llama 3.2 3B y 1B, por sus nombres de archivo .gguf).</value></data>
+  <data name="UserGuide_ModelManager_Capability3.Text" xml:space="preserve"><value>Descargar modelos nuevos: Escriba el nombre de un modelo, o haga clic en una de las sugerencias (llama3.2, mistral, phi3, qwen2.5, gemma2, deepseek-r1), y haga clic en Descargar. Una barra de progreso muestra el tamaño descargado y el porcentaje, y Cancelar detiene la descarga. Explorar modelos abre la biblioteca de Ollama en el navegador. Con el proveedor integrado solo se pueden descargar los dos modelos de su catálogo (Llama 3.2 3B y 1B, por sus nombres de archivo .gguf).</value></data>
   <data name="UserGuide_ModelManager_Capability4.Text" xml:space="preserve"><value>Eliminar modelos: Recupere espacio en disco quitando los modelos que ya no usa. Eliminar actúa sobre un modelo cada vez: indica cuánto espacio se libera y pide confirmación. Para volver a usar un modelo eliminado, descárguelo otra vez.</value></data>
   <data name="UserGuide_ModelManager_Capability5.Text" xml:space="preserve"><value>Modelo de voz a texto: Esta sección instala el modelo base de Whisper (whisper-base), que transcribe en este equipo los archivos de audio importados y la entrada de voz de AI Chat. Indica Instalado con el tamaño en disco, o No instalado; Descargar obtiene el modelo con una barra de progreso, Cancelar descarga lo detiene sin conservar nada y Quitar lo elimina. No se descarga nada hasta que elige Descargar. Tras una descarga, los archivos de audio que no se pudieron transcribir sin el modelo vuelven a la cola, y la página indica cuántos son.</value></data>
   <data name="UserGuide_HardwareAdvisor_Title.Text" xml:space="preserve"><value>Asesor de hardware</value></data>
-  <data name="UserGuide_HardwareAdvisor_Description.Text" xml:space="preserve"><value>El Asesor de hardware lee la tarjeta gráfica, el procesador, la memoria y el procesador neuronal de su equipo y sugiere modelos de Ollama que caben en él. Los lee al abrir la página, y Volver a analizar lo repite tras un cambio de hardware. Sus sugerencias dependen de un solo dato: la memoria propia de la tarjeta gráfica o, si no hay una tarjeta así, la RAM libre. El asesor no ejecuta pruebas de rendimiento.</value></data>
+  <data name="UserGuide_HardwareAdvisor_Description.Text" xml:space="preserve"><value>El Asesor de hardware lee la tarjeta gráfica, el procesador, la memoria y el procesador neuronal de su equipo y sugiere modelos de Ollama que caben en él. Los lee al abrir la página, y Actualizar lo repite tras un cambio de hardware. Sus sugerencias dependen de un solo dato: la memoria propia de la tarjeta gráfica o, si no hay una tarjeta así, la RAM libre. El asesor no ejecuta pruebas de rendimiento.</value></data>
   <data name="UserGuide_HardwareAdvisor_Detects_Title.Text" xml:space="preserve"><value>Qué detecta</value></data>
   <data name="UserGuide_HardwareAdvisor_Detect1.Text" xml:space="preserve"><value>Tarjeta gráfica: Su nombre y su memoria propia proceden de Windows. Los gráficos integrados en el procesador no tienen memoria propia; la página indica que usan la RAM del equipo. El asesor no comprueba la compatibilidad con CUDA, ROCm ni oneAPI.</value></data>
   <data name="UserGuide_HardwareAdvisor_Detect2.Text" xml:space="preserve"><value>Procesador y memoria: El nombre y los núcleos del procesador, y la RAM del equipo con la cantidad que está libre. Si hay un procesador neuronal, se indica su nombre; los modelos de aquí no lo usan. Lo que Windows no informa aparece como no detectado.</value></data>
   <data name="UserGuide_HardwareAdvisor_Detect3.Text" xml:space="preserve"><value>Modelos recomendados: La página muestra cuánta memoria puede ocupar un modelo y el tamaño máximo habitual, y después hasta cuatro modelos de chat, dos de código y cuatro de embeddings que caben, primero el más grande. Por ejemplo, con 8 GB en la tarjeta gráfica caben llama3.1:8b y qwen2.5-coder:7b, y con 24 GB, qwen2.5:32b.</value></data>
-  <data name="UserGuide_HardwareAdvisor_Detect4.Text" xml:space="preserve"><value>Instalar: Los modelos que ya tiene aparecen como Instalado. Instalar descarga otro a través de Ollama y muestra el progreso en la misma fila, con un botón para cancelarlo. Mientras esté activo un proveedor distinto de Ollama, los botones están desactivados y la página explica por qué.</value></data>
+  <data name="UserGuide_HardwareAdvisor_Detect4.Text" xml:space="preserve"><value>Descargar: Los modelos que ya tiene aparecen como Instalado. Descargar obtiene otro a través de Ollama y muestra el progreso en la misma fila, con un botón para cancelarlo. Mientras esté activo un proveedor distinto de Ollama, los botones están desactivados y la página explica por qué.</value></data>
   <data name="UserGuide_Settings_Title.Text" xml:space="preserve"><value>Configuración</value></data>
-  <data name="UserGuide_Settings_Description.Text" xml:space="preserve"><value>Configuración es una página desplazable con secciones: Proveedores de IA, Apariencia (tema e idioma), Enrutamiento multimodelo, Seguimiento de costes, Inferencia, Bóveda de Conocimiento, Modo investigación, Almacenamiento (dónde está la carpeta de datos), Cifrado de la base de datos y Conexiones (la API local para la extensión del navegador y la aplicación de Android). El tema y el idioma se guardan en cuanto los elige (reinicie Agent-X para ver todas las páginas en un idioma nuevo), y el cifrado de la base de datos tiene su propio interruptor; el resto de la página lo guarda Guardar configuración en settings.json, en la carpeta de datos, con las claves de API cifradas por Windows, y se aplica de inmediato. Restablecer valores predeterminados pide confirmación y luego restaura y guarda los valores predeterminados. Las copias de seguridad no incluyen la configuración.</value></data>
+  <data name="UserGuide_Settings_Description.Text" xml:space="preserve"><value>Configuración es una página desplazable con secciones: Proveedores de IA, Apariencia (tema e idioma), Enrutamiento multimodelo, Seguimiento de costes, Respuestas, Bóveda de Conocimiento, Modo investigación, Almacenamiento (dónde está la carpeta de datos), Cifrado de la base de datos y Conexiones (la API local para la extensión del navegador y la aplicación de Android). El tema y el idioma se guardan en cuanto los elige (reinicie Agent-X para ver todas las páginas en un idioma nuevo), y el cifrado de la base de datos tiene su propio interruptor; el resto de la página lo guarda Guardar configuración en settings.json, en la carpeta de datos, con las claves de API cifradas por Windows, y se aplica de inmediato. Restablecer valores predeterminados pide confirmación y luego restaura y guarda los valores predeterminados. Las copias de seguridad no incluyen la configuración.</value></data>
   <data name="UserGuide_Settings_Group1_Title.Text" xml:space="preserve"><value>Proveedores de IA</value></data>
   <data name="UserGuide_Settings_Group1_Description.Text" xml:space="preserve"><value>Proveedor activo elige para toda la aplicación entre Modelo integrado, Ollama, OpenAI y Anthropic Claude. En Modelo integrado, Capas de GPU automáticas (activado de forma predeterminada) asigna a una GPU NVIDIA de 16 a 33 capas según su memoria de vídeo (ninguna por debajo de 2 GB); desactívelo para fijar usted mismo Capas de GPU (de 0 a 999; 0 mantiene el modelo en la CPU). Las capas solo se ejecutan en la GPU si está instalado el NVIDIA CUDA 12 Toolkit, y al guardar se vuelve a cargar el modelo integrado. Ollama recibe su Dirección de Ollama, el Modelo de chat predeterminado y el Modelo de embeddings; OpenAI y Anthropic Claude reciben Clave de API, Dirección de la API y Modelo predeterminado, y cada uno tiene Probar conexión. Las claves de API se guardan cifradas por Windows (DPAPI).</value></data>
-  <data name="UserGuide_Settings_Group2_Title.Text" xml:space="preserve"><value>Inferencia</value></data>
+  <data name="UserGuide_Settings_Group2_Title.Text" xml:space="preserve"><value>Respuestas</value></data>
   <data name="UserGuide_Settings_Group2_Description.Text" xml:space="preserve"><value>Temperatura (de 0 a 2, 0,7 de forma predeterminada) define cuán variadas son las respuestas, Tokens máx. (de 256 a 32.768, 4.096 de forma predeterminada) limita la longitud de una respuesta, y Ventana de contexto (de 2.048 a 131.072, 8.192 de forma predeterminada) limita cuánto contexto de la conversación se reúne y se envía a Ollama. Se aplican a todas las conversaciones; no hay valores propios por conversación ni ajustes de top_p, penalizaciones o secuencias de parada.</value></data>
   <data name="UserGuide_Settings_Group3_Title.Text" xml:space="preserve"><value>Bóveda de Conocimiento</value></data>
-  <data name="UserGuide_Settings_Group3_Description.Text" xml:space="preserve"><value>Tamaño de fragmento (tokens) (de 128 a 2.048, 512 de forma predeterminada), Superposición de fragmentos (de 0 a 256, 50 de forma predeterminada; debe ser menor que el tamaño de fragmento, o Guardar configuración indica por qué no se guardó nada) y Resultados Top-K (de 1 a 20, 5 de forma predeterminada: cuántos pasajes conserva Pregunte a sus archivos). Carpetas vigiladas muestra las carpetas desde las que Agent-X importa por su cuenta: Agregar carpeta añade una, con Incluir subcarpetas si quiere, y su botón de quitar la retira; ambas cosas se aplican de inmediato. El interruptor Indexar automáticamente carpetas vigiladas activa o desactiva la importación desde ellas al guardar.</value></data>
+  <data name="UserGuide_Settings_Group3_Description.Text" xml:space="preserve"><value>Longitud de pasaje (tokens) (de 128 a 2.048, 512 de forma predeterminada), Superposición de pasajes (de 0 a 256, 50 de forma predeterminada; debe ser menor que la longitud de pasaje, o Guardar configuración indica por qué no se guardó nada) y Pasajes por respuesta (de 1 a 20, 5 de forma predeterminada: cuántos pasajes conserva Pregunte a sus archivos). Carpetas vigiladas muestra las carpetas desde las que Agent-X importa por su cuenta: Agregar carpeta añade una, con Incluir subcarpetas si quiere, y su botón de quitar la retira; ambas cosas se aplican de inmediato. El interruptor Indexar automáticamente carpetas vigiladas activa o desactiva la importación desde ellas al guardar.</value></data>
   <data name="UserGuide_Settings_Group4_Title.Text" xml:space="preserve"><value>Seguimiento de costes</value></data>
   <data name="UserGuide_Settings_Group4_Description.Text" xml:space="preserve"><value>Gasto total y HOY (desde la medianoche local) estiman lo que cuestan las llamadas a OpenAI y Anthropic con la tabla de precios integrada de la aplicación, y Tokens totales cuenta los tokens de las llamadas a OpenAI, Anthropic y Ollama que registra; los modelos locales no cuestan nada. Los totales se conservan entre reinicios y abarcan todo el uso registrado desde que existe este historial; los detalles de cada llamada se guardan 90 días en usage-history.json, en la carpeta de datos. No hay desgloses por modelo, conversación o función, ni límites de presupuesto.</value></data>
   <data name="UserGuide_Settings_Shortcut.Text" xml:space="preserve"><value>Pulse Ctrl+, desde cualquier lugar de la aplicación para abrir Configuración, y Ctrl+S en la página para guardarla. La página no tiene cuadro de búsqueda; desplácese hasta la sección que necesite.</value></data>
@@ -234,7 +234,7 @@
   <data name="UserGuide_CommandPalette_Step3.Text" xml:space="preserve"><value>Use las flechas arriba y abajo para recorrer la lista, Intro para abrir la fila iluminada y Esc para cerrar la paleta.</value></data>
   <data name="UserGuide_CommandPalette_Coverage.Text" xml:space="preserve"><value>La paleta muestra todas las páginas de la barra de navegación con los mismos nombres y encabezados, y el atajo de teclado junto a cada página que lo tenga. Añade tres acciones (Nueva conversación, Importar archivos, Cambiar tema) y los atajos registrados por la página en la que está. Una página añadida a la barra aparece en la paleta automáticamente. Los documentos y las conversaciones se abren desde Ir a (Ctrl+P), no desde la paleta.</value></data>
   <data name="UserGuide_FileFormats_Title.Text" xml:space="preserve"><value>Formatos de archivo admitidos</value></data>
-  <data name="UserGuide_FileFormats_Description.Text" xml:space="preserve"><value>Agent-X conserva solo el texto de los formatos siguientes; el diseño, el formato y las imágenes de los documentos se descartan. Todos los archivos se dividen en fragmentos del mismo modo (por párrafos, después por frases y después por palabras, hasta el tamaño de fragmento definido en Configuración); los PDF se dividen página a página, el código en fragmentos algo más pequeños y las tablas en fragmentos más grandes. Los archivos de audio se transcriben (consulte Transcripción de audio), y los accesos directos .url y .webloc importan la página a la que apuntan. No hay ajustes de analizadores ni de OCR.</value></data>
+  <data name="UserGuide_FileFormats_Description.Text" xml:space="preserve"><value>Agent-X conserva solo el texto de los formatos siguientes; el diseño, el formato y las imágenes de los documentos se descartan. Todos los archivos se dividen en fragmentos del mismo modo (por párrafos, después por frases y después por palabras, hasta la longitud de pasaje definida en Configuración); los PDF se dividen página a página, el código en fragmentos algo más pequeños y las tablas en fragmentos más grandes. Los archivos de audio se transcriben (consulte Transcripción de audio), y los accesos directos .url y .webloc importan la página a la que apuntan. No hay ajustes de analizadores ni de OCR.</value></data>
   <data name="UserGuide_FileFormats_Table_Format.Text" xml:space="preserve"><value>Formato</value></data>
   <data name="UserGuide_FileFormats_Table_Extension.Text" xml:space="preserve"><value>Extensión</value></data>
   <data name="UserGuide_FileFormats_Table_Extraction.Text" xml:space="preserve"><value>Método de extracción</value></data>
@@ -256,11 +256,11 @@
   <data name="UserGuide_Troubleshooting_Issue1_Title.Text" xml:space="preserve"><value>«Ollama no detectado»</value></data>
   <data name="UserGuide_Troubleshooting_Issue1_Description.Text" xml:space="preserve"><value>Ollama solo es necesario cuando es el proveedor activo. Compruebe que se está ejecutando: en un terminal, «ollama list» responde si el servidor está en marcha, y «ollama serve» indica que la dirección ya está en uso si ya se está ejecutando. Después revise la dirección de Ollama en Proveedores de IA, en Configuración (http://localhost:11434 de forma predeterminada), y haga clic en Probar conexión. Si Ollama está en otro equipo, defina allí OLLAMA_HOST y permita su puerto en el firewall.</value></data>
   <data name="UserGuide_Troubleshooting_Issue2_Title.Text" xml:space="preserve"><value>Respuestas lentas</value></data>
-  <data name="UserGuide_Troubleshooting_Issue2_Description.Text" xml:space="preserve"><value>Use un modelo más pequeño: el Asesor de hardware sugiere tamaños según la memoria de su GPU o su RAM, y una variante cuantizada como Q4_K_M necesita mucha menos memoria que FP16. Para preguntas cortas, reduzca Ventana de contexto o Tokens máx. en Inferencia, en Configuración, y cierre otros programas que usen la GPU. El modelo integrado solo usa una GPU NVIDIA si está instalado el NVIDIA CUDA 12 Toolkit; Capas de GPU automáticas, en Proveedores de IA de Configuración, elige entonces el número de capas, o desactívelo y fije Capas de GPU usted mismo. Ollama usa por sí solo una GPU compatible.</value></data>
+  <data name="UserGuide_Troubleshooting_Issue2_Description.Text" xml:space="preserve"><value>Use un modelo más pequeño: el Asesor de hardware sugiere tamaños según la memoria de su GPU o su RAM, y una variante cuantizada como Q4_K_M necesita mucha menos memoria que FP16. Para preguntas cortas, reduzca Ventana de contexto o Tokens máx. en Respuestas, en Configuración, y cierre otros programas que usen la GPU. El modelo integrado solo usa una GPU NVIDIA si está instalado el NVIDIA CUDA 12 Toolkit; Capas de GPU automáticas, en Proveedores de IA de Configuración, elige entonces el número de capas, o desactívelo y fije Capas de GPU usted mismo. Ollama usa por sí solo una GPU compatible.</value></data>
   <data name="UserGuide_Troubleshooting_Issue3_Title.Text" xml:space="preserve"><value>Los documentos no se indexan</value></data>
   <data name="UserGuide_Troubleshooting_Issue3_Description.Text" xml:space="preserve"><value>La tarjeta del documento en la Bóveda de Conocimiento, su Vista previa del documento y la lista Documentos importados recientemente de la página Operations muestran por qué falló. Causas habituales: el formato no es compatible (consulte Formatos de archivo admitidos) o el archivo no tiene texto legible, como un PDF escaneado; un archivo de audio se importó antes de instalar el modelo de voz a texto (instálelo en la página Gestor de modelos y el archivo vuelve a la cola); no hay ningún modelo de embeddings disponible (con el ajuste predeterminado de Modelo de embeddings, debe estar instalado el modelo integrado o Ollama debe estar en ejecución con all-minilm descargado); o el archivo original se movió o se eliminó y no se puede volver a leer. Corrija la causa y use Reintentar indexación en Operations o Reindexar en la Bóveda de Conocimiento; en Configuración no hay reindexación masiva.</value></data>
   <data name="UserGuide_Troubleshooting_Issue4_Title.Text" xml:space="preserve"><value>Uso elevado de memoria</value></data>
-  <data name="UserGuide_Troubleshooting_Issue4_Description.Text" xml:space="preserve"><value>Use un modelo más pequeño o más cuantizado (consulte el Asesor de hardware), reduzca Ventana de contexto en Inferencia, en Configuración, y cierre otros programas que consuman mucha memoria. La Importación web inicia un navegador sin interfaz para las páginas que necesitan JavaScript, lo que consume memoria adicional mientras se ejecuta. No hay ajustes para limitar los fragmentos en memoria, desactivar ese navegador ni usar un índice vectorial en disco.</value></data>
+  <data name="UserGuide_Troubleshooting_Issue4_Description.Text" xml:space="preserve"><value>Use un modelo más pequeño o más cuantizado (consulte el Asesor de hardware), reduzca Ventana de contexto en Respuestas, en Configuración, y cierre otros programas que consuman mucha memoria. La Importación web inicia un navegador sin interfaz para las páginas que necesitan JavaScript, lo que consume memoria adicional mientras se ejecuta. No hay ajustes para limitar los fragmentos en memoria, desactivar ese navegador ni usar un índice vectorial en disco.</value></data>
   <data name="UserGuide_Troubleshooting_Issue5_Title.Text" xml:space="preserve"><value>La búsqueda no devuelve resultados</value></data>
   <data name="UserGuide_Troubleshooting_Issue5_Description.Text" xml:space="preserve"><value>Compruebe en la Bóveda de Conocimiento que los documentos están indexados. Después pruebe el modo Híbrido o Palabra clave, que encuentran términos exactos que el modo Semántico puede pasar por alto, o describa lo que busca con una frase completa para el modo Semántico. Quite el alcance de colección y los demás filtros, y reduzca Relevancia mín. en Avanzado, en la página de búsqueda (30 % de forma predeterminada). Si cambió el modelo de embeddings, reindexe los documentos.</value></data>
   <data name="UserGuide_Privacy_Title.Text" xml:space="preserve"><value>Privacidad y seguridad</value></data>
@@ -412,16 +412,16 @@
   <data name="UserGuide_AdvancedQueries_Techniques_Title.Text" xml:space="preserve"><value>Técnicas de consulta</value></data>
   <data name="UserGuide_AdvancedQueries_Technique1.Text" xml:space="preserve"><value>Ámbito con los controles: En Pregunte a sus archivos, elija una colección en la lista de la parte superior (o deje Todas las colecciones); allí no se pueden elegir documentos ni etiquetas sueltos. Búsqueda semántica filtra por colección y tipo de archivo. Ninguna de las dos páginas entiende operadores booleanos; para un término exacto, un nombre o un ID, cambie Búsqueda semántica al modo Palabra clave o Híbrida.</value></data>
   <data name="UserGuide_AdvancedQueries_Technique2.Text" xml:space="preserve"><value>Fechas: Pregunte a sus archivos no tiene filtro de fecha ni da más peso a los pasajes recientes. Búsqueda semántica puede limitar los resultados en Avanzado con Importado después del y Importado antes del, que comparan la fecha en que se importó un documento, no una fecha que aparezca en él. Para preguntar por un periodo, ponga sus documentos en una colección y elija esa colección como ámbito.</value></data>
-  <data name="UserGuide_AdvancedQueries_Technique3.Text" xml:space="preserve"><value>Comparaciones: Pregunte a sus archivos conserva los pasajes que mejor coinciden de todo el ámbito (Resultados Top-K, 5 de forma predeterminada), no un número fijo por documento, así que una pregunta que compara documentos puede no recibir pasajes de todos ellos. Para comparar documentos lado a lado, use Comparar documentos, que toma pasajes de cada documento seleccionado e informa de similitudes, diferencias y contradicciones.</value></data>
+  <data name="UserGuide_AdvancedQueries_Technique3.Text" xml:space="preserve"><value>Comparaciones: Pregunte a sus archivos conserva los pasajes que mejor coinciden de todo el ámbito (Pasajes por respuesta, 5 de forma predeterminada), no un número fijo por documento, así que una pregunta que compara documentos puede no recibir pasajes de todos ellos. Para comparar documentos lado a lado, use Comparar documentos, que toma pasajes de cada documento seleccionado e informa de similitudes, diferencias y contradicciones.</value></data>
   <data name="UserGuide_AdvancedQueries_Technique4.Text" xml:space="preserve"><value>Salida estructurada: Pida la forma que quiere: «responde como tabla Markdown con columnas Función / Precio / Pros / Contras», «dame una lista con viñetas agrupada por trimestre» o «responde con un objeto JSON con estos campos». El chat pasa la petición al modelo como texto normal y no impone un formato JSON ni un esquema con ningún proveedor, así que revise la salida estructurada antes de pegarla en un Workflow o en otra herramienta.</value></data>
   <data name="UserGuide_PerformanceTuning_Title.Text" xml:space="preserve"><value>Ajuste de rendimiento</value></data>
   <data name="UserGuide_PerformanceTuning_Description.Text" xml:space="preserve"><value>Agent-X funciona en hardware muy diverso. De forma predeterminada usa el modelo integrado Llama 3.2 3B, en la CPU salvo que haya una GPU NVIDIA y el CUDA 12 Toolkit, con una ventana de contexto de 8.192 tokens, fragmentos de 512 tokens con 50 tokens de solapamiento y cinco pasajes por respuesta en Pregunte a sus archivos. Los ajustes siguientes son los que cambian la velocidad y el uso de memoria; el Asesor de hardware sugiere tamaños de modelo, pero no cambia ningún ajuste.</value></data>
   <data name="UserGuide_PerformanceTuning_Memory_Title.Text" xml:space="preserve"><value>Gestión de memoria</value></data>
   <data name="UserGuide_PerformanceTuning_Memory.Text" xml:space="preserve"><value>Los embeddings se guardan en la base de datos. Hasta unos 10.000 fragmentos, las búsquedas los recorren directamente; por encima, un índice HNSW creado en memoria acelera las búsquedas y ocupa aproximadamente el tamaño de los vectores (fragmentos x dimensiones x 4 bytes) más sus enlaces de grafo. Un modelo de embeddings más pequeño lo mantiene reducido: all-minilm tiene 384 dimensiones y el modelo integrado 3.072. El cifrado de la base de datos no se puede desactivar una vez activado. No hay ajustes para limitar los fragmentos en memoria ni para un índice en disco.</value></data>
   <data name="UserGuide_PerformanceTuning_Queries_Title.Text" xml:space="preserve"><value>Optimización de consultas</value></data>
-  <data name="UserGuide_PerformanceTuning_Queries.Text" xml:space="preserve"><value>Ajuste Resultados Top-K en Configuración &gt; Bóveda de Conocimiento (5 de forma predeterminada, de 1 a 20) para elegir cuántos pasajes conserva Pregunte a sus archivos para una respuesta. Los valores bajos responden más rápido y con menos tokens de prompt; los altos ayudan con preguntas amplias, pero cuestan más tokens y tiempo. No hay ajuste de MMR ni de caché: los pasajes se reparten automáticamente entre documentos y los resultados de búsqueda se guardan en caché durante cinco minutos.</value></data>
+  <data name="UserGuide_PerformanceTuning_Queries.Text" xml:space="preserve"><value>Ajuste Pasajes por respuesta en Configuración &gt; Bóveda de Conocimiento (5 de forma predeterminada, de 1 a 20) para elegir cuántos pasajes conserva Pregunte a sus archivos para una respuesta. Los valores bajos responden más rápido y con menos tokens de prompt; los altos ayudan con preguntas amplias, pero cuestan más tokens y tiempo. No hay ajuste de MMR ni de caché: los pasajes se reparten automáticamente entre documentos y los resultados de búsqueda se guardan en caché durante cinco minutos.</value></data>
   <data name="UserGuide_PerformanceTuning_Local_Title.Text" xml:space="preserve"><value>Ajuste de modelo local</value></data>
-  <data name="UserGuide_PerformanceTuning_Local.Text" xml:space="preserve"><value>En los modelos de Ollama, una cuantización Q4_K_M necesita mucha menos memoria que Q8_0 o FP16 con una pequeña pérdida de calidad. Ventana de contexto, en Inferencia de Configuración (8.192 de forma predeterminada), se envía a Ollama y limita cuánto contexto de la conversación se reúne; redúzcala para preguntas cortas y auméntela para documentos largos si la memoria lo permite. Ollama decide por sí solo la descarga en la GPU. El modelo integrado descarga capas en una GPU NVIDIA cuando está instalado el CUDA 12 Toolkit: Capas de GPU automáticas elige 16, 28 o 33 capas para 2 a 4, 4 a 6, o 6 GB o más de memoria de vídeo (ninguna por debajo de 2 GB), o puede fijar Capas de GPU usted mismo, donde 0 lo mantiene en la CPU. Para los embeddings, all-minilm es mucho más pequeño y rápido que mxbai-embed-large. Cada respuesta de AI Chat muestra su número de tokens y su velocidad, para que pueda comparar modelos en su equipo.</value></data>
+  <data name="UserGuide_PerformanceTuning_Local.Text" xml:space="preserve"><value>En los modelos de Ollama, una cuantización Q4_K_M necesita mucha menos memoria que Q8_0 o FP16 con una pequeña pérdida de calidad. Ventana de contexto, en Respuestas de Configuración (8.192 de forma predeterminada), se envía a Ollama y limita cuánto contexto de la conversación se reúne; redúzcala para preguntas cortas y auméntela para documentos largos si la memoria lo permite. Ollama decide por sí solo la descarga en la GPU. El modelo integrado descarga capas en una GPU NVIDIA cuando está instalado el CUDA 12 Toolkit: Capas de GPU automáticas elige 16, 28 o 33 capas para 2 a 4, 4 a 6, o 6 GB o más de memoria de vídeo (ninguna por debajo de 2 GB), o puede fijar Capas de GPU usted mismo, donde 0 lo mantiene en la CPU. Para los embeddings, all-minilm es mucho más pequeño y rápido que mxbai-embed-large. Cada respuesta de AI Chat muestra su número de tokens y su velocidad, para que pueda comparar modelos en su equipo.</value></data>
   <data name="UserGuide_Annotations_Title.Text" xml:space="preserve"><value>Anotaciones</value></data>
   <data name="UserGuide_Annotations_Description.Text" xml:space="preserve"><value>Las anotaciones son resaltados y notas sobre el texto de los documentos de la bóveda. Para añadir una, abra la vista previa de un documento en la Bóveda de Conocimiento con Detalles, seleccione texto en el pasaje que aparece en Texto del documento, añada una nota si quiere y haga clic en Guardar anotación. La página Anotaciones muestra todas las anotaciones y permite buscarlas, editarlas, eliminarlas y exportarlas.</value></data>
   <data name="UserGuide_Annotations_Creating_Title.Text" xml:space="preserve"><value>Trabajar con anotaciones</value></data>
@@ -445,26 +445,26 @@
   <data name="UserGuide_AudioTranscription_UseCase3.Text" xml:space="preserve"><value>Dictado: Use el botón Voz de AI Chat para decir una pregunta o una entrada de diario en lugar de escribirla. Una vez enviada, es un mensaje de chat normal, así que la memoria de conversación, la detección de ideas y el perfil de escritura de Redactar como yo la tratan como texto escrito.</value></data>
   <data name="UserGuide_AudioTranscription_Note_Label.Text" xml:space="preserve"><value>Nota</value></data>
   <data name="UserGuide_AudioTranscription_Note.Text" xml:space="preserve"><value>La transcripción necesita el modelo de voz a texto (el modelo base de Whisper). Instálelo con Descargar en Modelo de voz a texto, en la página Gestor de modelos; nada lo descarga por su cuenta. Sin él, la entrada de voz de AI Chat indica que lo instale allí, y un archivo de audio importado se marca como Fallido con el motivo (en inglés) «The speech-to-text model is not installed. Install it on the Model Manager page to transcribe this audio file.». Tras la descarga, esos archivos, y el audio que versiones anteriores importaron con una transcripción provisional, vuelven a la cola de transcripción. Un audio que no se puede decodificar, o un entorno de ejecución de Whisper que no se puede cargar en este equipo, también marca el archivo como Fallido con su motivo. Ningún feature flag ni ajuste activa o desactiva la transcripción.</value></data>
-  <data name="UserGuide_WorkspaceProfiles_Title.Text" xml:space="preserve"><value>Perfiles de trabajo</value></data>
-  <data name="UserGuide_WorkspaceProfiles_Description.Text" xml:space="preserve"><value>Un perfil de trabajo guarda lo que corresponde a un trabajo: un nombre, una descripción, un modelo, las colecciones que usa y sus notas. Los perfiles son solo registros: abrir uno o marcarlo como predeterminado no cambia el modelo, ni las colecciones en uso, ni ninguna configuración. Todos los perfiles comparten los mismos documentos, conversaciones y configuración.</value></data>
+  <data name="UserGuide_WorkspaceProfiles_Title.Text" xml:space="preserve"><value>Perfiles</value></data>
+  <data name="UserGuide_WorkspaceProfiles_Description.Text" xml:space="preserve"><value>Un perfil guarda lo que corresponde a un trabajo: un nombre, una descripción, un modelo, las colecciones que usa y sus notas. Los perfiles son solo registros: abrir uno o marcarlo como predeterminado no cambia el modelo, ni las colecciones en uso, ni ninguna configuración. Todos los perfiles comparten los mismos documentos, conversaciones y configuración.</value></data>
   <data name="UserGuide_WorkspaceProfiles_Creating_Title.Text" xml:space="preserve"><value>Crear perfiles</value></data>
-  <data name="UserGuide_WorkspaceProfiles_Create1.Text" xml:space="preserve"><value>Abra «Perfiles de trabajo» en la barra lateral, escriba un nombre y, si quiere, una descripción en el panel izquierdo y haga clic en «Crear perfil». El nuevo perfil se abre en el editor.</value></data>
+  <data name="UserGuide_WorkspaceProfiles_Create1.Text" xml:space="preserve"><value>Abra «Perfiles» en la barra lateral, escriba un nombre y, si quiere, una descripción en el panel izquierdo y haga clic en «Crear perfil». El nuevo perfil se abre en el editor.</value></data>
   <data name="UserGuide_WorkspaceProfiles_Create2.Text" xml:space="preserve"><value>Escriba el modelo (por ejemplo, llama3.2) y sus notas, y marque las colecciones que corresponden al perfil. Haga clic en «Guardar perfil» para guardarlo todo.</value></data>
   <data name="UserGuide_WorkspaceProfiles_Create3.Text" xml:space="preserve"><value>El interruptor «Perfil predeterminado» marca un perfil como predeterminado; al guardarlo, la marca se quita de los demás. «Duplicar» copia un perfil tal como se guardó por última vez. «Eliminar perfil» pide confirmación y elimina solo el perfil. Agent-X no carga ningún perfil al iniciarse.</value></data>
   <data name="UserGuide_WorkspaceProfiles_UseCases_Title.Text" xml:space="preserve"><value>Casos de uso</value></data>
   <data name="UserGuide_WorkspaceProfiles_UseCase1.Text" xml:space="preserve"><value>Notas de modelos: anote qué modelo de Ollama conviene a cada proyecto y selecciónelo usted en Configuración cuando cambie de proyecto.</value></data>
   <data name="UserGuide_WorkspaceProfiles_UseCase2.Text" xml:space="preserve"><value>Referencias de proyecto: reúna en un solo lugar las colecciones y las notas de un cliente o proyecto para tenerlas a mano cuando retome ese trabajo.</value></data>
   <data name="UserGuide_WorkspaceProfiles_UseCase3.Text" xml:space="preserve"><value>Variantes: duplique un perfil para registrar una variante sin modificar el original.</value></data>
-  <data name="UserGuide_Plugins_Title.Text" xml:space="preserve"><value>Gestor de plugins</value></data>
-  <data name="UserGuide_Plugins_Description.Text" xml:space="preserve"><value>Los plugins añaden funciones a Agent-X. Un plugin es un paquete .agentx-plugin (un archivo ZIP con un manifest.json en la raíz; un .zip normal también sirve) que se instala y administra en la página Gestor de plugins. Hoy la aplicación integra dos tipos: procesadores de documentos, que enseñan nuevos formatos de archivo a la Bóveda de Conocimiento, y conectores de datos, que envían elementos a la Smart Inbox. Los plugins se ejecutan dentro de Agent-X con los permisos de su cuenta de Windows y no están aislados en un sandbox, así que instale solo plugins de confianza. Los conectores integrados de Calendario y Correo tienen sus propias páginas y no se administran aquí.</value></data>
-  <data name="UserGuide_Plugins_Manager_Title.Text" xml:space="preserve"><value>Gestor de plugins</value></data>
+  <data name="UserGuide_Plugins_Title.Text" xml:space="preserve"><value>Plugins</value></data>
+  <data name="UserGuide_Plugins_Description.Text" xml:space="preserve"><value>Los plugins añaden funciones a Agent-X. Un plugin es un paquete .agentx-plugin (un archivo ZIP con un manifest.json en la raíz; un .zip normal también sirve) que se instala y administra en la página Plugins. Hoy la aplicación integra dos tipos: procesadores de documentos, que enseñan nuevos formatos de archivo a la Bóveda de Conocimiento, y conectores de datos, que envían elementos a la Smart Inbox. Los plugins se ejecutan dentro de Agent-X con los permisos de su cuenta de Windows y no están aislados en un sandbox, así que instale solo plugins de confianza. Los conectores integrados de Calendario y Correo tienen sus propias páginas y no se administran aquí.</value></data>
+  <data name="UserGuide_Plugins_Manager_Title.Text" xml:space="preserve"><value>Administrar plugins</value></data>
   <data name="UserGuide_Plugins_Manager1.Text" xml:space="preserve"><value>Instalar: Haga clic en Instalar plugin y elija un archivo .agentx-plugin o .zip. Agent-X comprueba el manifiesto, rechaza un plugin que necesite una versión más reciente de la aplicación (minAppVersion) o una dependencia que no esté instalada, extrae el paquete en %LOCALAPPDATA%\AgentX\Plugins\&lt;id del plugin&gt; y registra el plugin como desactivado; todavía no se carga nada. Los permisos que enumera el manifiesto son solo informativos: nada le pide que los apruebe y nada los hace cumplir.</value></data>
   <data name="UserGuide_Plugins_Manager2.Text" xml:space="preserve"><value>Activar: Encienda un plugin con su interruptor. Agent-X lo carga en su propio contexto de ensamblados aislado junto con las dependencias privadas de su carpeta y después ejecuta su inicialización y activación, con 30 segundos para cada una; se rechaza un plugin cuyas dependencias declaradas no estén activadas. Los plugins activados vuelven a iniciarse con Agent-X, primero sus dependencias, y uno que no logra iniciarse se desactiva en lugar de mostrarse como en ejecución. El panel de detalles muestra la descripción, la carpeta, las fechas y el README del plugin; no hay un panel de configuración propio de cada plugin.</value></data>
-  <data name="UserGuide_Plugins_Manager3.Text" xml:space="preserve"><value>Desactivar y desinstalar: Al apagar un plugin, se desactiva y se descarga; sus archivos siguen instalados. Desinstalar plugin, al final del plugin abierto, pide confirmación y nombra el plugin, y después elimina su carpeta, incluidos los datos que guardaba allí, y su registro; al desinstalar varios plugins seleccionados se pide lo mismo, con su número. Cancelar es la opción predeterminada. Si Windows todavía retiene algunos de sus archivos, el Gestor de plugins indica la carpeta que debe borrar después de reiniciar Agent-X.</value></data>
+  <data name="UserGuide_Plugins_Manager3.Text" xml:space="preserve"><value>Desactivar y desinstalar: Al apagar un plugin, se desactiva y se descarga; sus archivos siguen instalados. Desinstalar plugin, al final del plugin abierto, pide confirmación y nombra el plugin, y después elimina su carpeta, incluidos los datos que guardaba allí, y su registro; al desinstalar varios plugins seleccionados se pide lo mismo, con su número. Cancelar es la opción predeterminada. Si Windows todavía retiene algunos de sus archivos, la página Plugins indica la carpeta que debe borrar después de reiniciar Agent-X.</value></data>
   <data name="UserGuide_Plugins_Capabilities_Title.Text" xml:space="preserve"><value>Qué pueden hacer los plugins</value></data>
   <data name="UserGuide_Plugins_Capability1.Text" xml:space="preserve"><value>Procesadores de documentos: Un plugin puede leer formatos de archivo que ningún procesador integrado admite. Mientras está activado, la Bóveda de Conocimiento le ofrece cada archivo que los procesadores integrados no reclaman, de modo que un plugin puede añadir formatos pero no cambiar cómo se leen los archivos PDF, Word, de texto, Markdown, de código, de imagen, de audio o web. Los archivos del nuevo formato entran como los demás: con Importar archivos, Importar carpeta, una carpeta vigilada o la zona de colocación de una bóveda vacía.</value></data>
   <data name="UserGuide_Plugins_Capability2.Text" xml:space="preserve"><value>Conectores de datos: Un plugin puede enviar elementos externos, como mensajes o entradas de fuentes, a la Smart Inbox mediante el servicio de bandeja de entrada que Agent-X le proporciona; cada elemento nuevo también se importa a la Bóveda de Conocimiento como documento en el que se puede buscar. Ese servicio de bandeja de entrada es el único servicio de la aplicación que recibe un plugin: la aplicación no entrega a los plugins sus tokens de inicio de sesión de Google o Microsoft guardados.</value></data>
-  <data name="UserGuide_Plugins_Capability3.Text" xml:space="preserve"><value>Otros tipos de plugin: Un manifiesto también puede etiquetar un plugin como proveedor de IA, Quick Action, paso de workflow o tema, y el Gestor de plugins lo muestra, pero Agent-X todavía no llama a esos plugins: no añaden modelos, acciones, pasos de workflow ni temas.</value></data>
+  <data name="UserGuide_Plugins_Capability3.Text" xml:space="preserve"><value>Otros tipos de plugin: Un manifiesto también puede etiquetar un plugin como proveedor de IA, Quick Action, paso de workflow o tema, y la página Plugins lo muestra, pero Agent-X todavía no llama a esos plugins: no añaden modelos, acciones, pasos de workflow ni temas.</value></data>
   <data name="UserGuide_Plugins_Capability4.Text" xml:space="preserve"><value>Aislamiento, no sandbox: Cada plugin se carga en su propio contexto de ensamblados descargable, que separa sus dependencias de las de la aplicación y permite descargarlo al desactivarlo. Eso separa el código, no los permisos: un plugin puede acceder a sus archivos y a la red como cualquier programa que ejecute.</value></data>
   <data name="UserGuide_Integrations_Title.Text" xml:space="preserve"><value>Calendario y correo</value></data>
   <data name="UserGuide_Integrations_Description.Text" xml:space="preserve"><value>Conecte Microsoft Outlook o Google (Gmail y Google Calendar) y Agent-X incorpora sus eventos de calendario y correos junto a sus documentos: cada evento o mensaje sincronizado se añade a la Smart Inbox y se importa en la Bóveda de Conocimiento como un documento buscable. No se admiten otros proveedores; no hay conector CalDAV, IMAP ni Exchange Web Services. Los conectores solo leen: Agent-X nunca envía, responde ni cambia nada en su cuenta. Agent-X no incluye ningún cliente OAuth, así que antes de conectar una cuenta escriba los suyos en Credenciales de la aplicación OAuth (debajo de Cuentas conectadas en las páginas Calendario y Correo, que las comparten) y haga clic en Guardar credenciales; se aplican de inmediato, sin reiniciar.</value></data>
@@ -511,9 +511,9 @@
   <data name="UserGuide_Inbox_Title.Text" xml:space="preserve"><value>Smart Inbox</value></data>
   <data name="UserGuide_Inbox_Description.Text" xml:space="preserve"><value>La Smart Inbox es donde esperan las páginas que recorta con la extensión del navegador hasta que usted decide qué hacer con ellas; solo llegan a la Bóveda de Conocimiento cuando las acepta. Los eventos de calendario y los correos de los conectores, así como los elementos que añaden los plugins conectores de datos, también aparecen aquí, ya aceptados, porque se importan en la bóveda al llegar. Los archivos de las carpetas vigiladas van directamente a la Bóveda de Conocimiento.</value></data>
   <data name="UserGuide_Inbox_Feature1_Title.Text" xml:space="preserve"><value>Vistas previas con IA</value></data>
-  <data name="UserGuide_Inbox_Feature1_Description.Text" xml:space="preserve"><value>Generar vistas previas con IA pregunta al proveedor de IA activo por cada elemento pendiente que aún no tiene vista previa, a partir de los primeros 2.000 caracteres de su texto: escribe un resumen de dos o tres frases, sugiere una colección y sugiere hasta cinco etiquetas. Una colección sugerida que coincide con una de las suyas se usa al aceptar el elemento; las etiquetas sugeridas solo se muestran, y el documento recibe sus propias etiquetas al indexarse. No se genera nada hasta que hace clic en el botón.</value></data>
+  <data name="UserGuide_Inbox_Feature1_Description.Text" xml:space="preserve"><value>Generar vistas previas con IA pregunta al proveedor de IA activo por cada elemento en espera que aún no tiene vista previa, a partir de los primeros 2.000 caracteres de su texto: escribe un resumen de dos o tres frases, sugiere una colección y sugiere hasta cinco etiquetas. Una colección sugerida que coincide con una de las suyas se usa al aceptar el elemento; las etiquetas sugeridas solo se muestran, y el documento recibe sus propias etiquetas al indexarse. No se genera nada hasta que hace clic en el botón.</value></data>
   <data name="UserGuide_Inbox_Feature2_Title.Text" xml:space="preserve"><value>Aceptar, aplazar o rechazar</value></data>
-  <data name="UserGuide_Inbox_Feature2_Description.Text" xml:space="preserve"><value>Aceptar importa el elemento en la Bóveda de Conocimiento, en la colección elegida en Colección de destino o, si no, en la sugerida. Aplazar y Rechazar solo cambian el estado del elemento; no se importa nada. La lista Estado (Pendiente, Aceptado, Rechazado, Aplazado o Todos) determina qué elementos se muestran. Aceptar todos los pendientes acepta cada elemento pendiente, cada uno en su colección sugerida. Eliminar aceptados y rechazados pregunta primero y luego elimina las entradas de los elementos aceptados y rechazados, y conserva los aplazados; los documentos ya importados siguen en la bóveda.</value></data>
+  <data name="UserGuide_Inbox_Feature2_Description.Text" xml:space="preserve"><value>Aceptar importa el elemento en la Bóveda de Conocimiento, en la colección elegida en Colección de destino o, si no, en la sugerida. Aplazar y Rechazar solo cambian el estado del elemento; no se importa nada. La lista Estado (En espera, Aceptado, Rechazado, Aplazado o Todos) determina qué elementos se muestran. Aceptar todos los que esperan acepta cada elemento en espera, cada uno en su colección sugerida. Eliminar aceptados y rechazados pregunta primero y luego elimina las entradas de los elementos aceptados y rechazados, y conserva los aplazados; los documentos ya importados siguen en la bóveda.</value></data>
   <data name="UserGuide_Inbox_Feature3_Title.Text" xml:space="preserve"><value>Fuentes de captura</value></data>
   <data name="UserGuide_Inbox_Feature3_Description.Text" xml:space="preserve"><value>Los elementos Web Clip proceden de la extensión del navegador (la página completa, su selección o una vista de lectura) y esperan su decisión. Los elementos de los conectores de calendario y correo, y de cualquier plugin conector de datos que envíe elementos a la Smart Inbox, se importan en la bóveda al llegar, así que aparecen ya aceptados. Los archivos de las carpetas vigiladas no pasan por la Smart Inbox.</value></data>
   <data name="UserGuide_Analytics_Title.Text" xml:space="preserve"><value>Analytics</value></data>
@@ -642,10 +642,10 @@
   <data name="Ops_PluginTypeWorkflowStep" xml:space="preserve"><value>Paso de workflow</value></data>
   <data name="Ops_ActionSelectConnector" xml:space="preserve"><value>Seleccione un conector antes de activarlo.</value></data>
   <data name="Ops_ActionConnectorGone" xml:space="preserve"><value>Ese conector ya no está instalado.</value></data>
-  <data name="Ops_ActionEnableInPluginManager" xml:space="preserve"><value>{0} solo se puede activar desde el Gestor de plugins.</value></data>
+  <data name="Ops_ActionEnableInPluginManager" xml:space="preserve"><value>{0} solo se puede activar en la página Plugins.</value></data>
   <data name="Ops_ActionAlreadyEnabled" xml:space="preserve"><value>{0} ya está activado.</value></data>
   <data name="Ops_ActionEnabled" xml:space="preserve"><value>{0} activado.</value></data>
-  <data name="Ops_ActionEnableFailed" xml:space="preserve"><value>No se pudo activar el conector. Abra Plugin Manager para ver sus detalles.</value></data>
+  <data name="Ops_ActionEnableFailed" xml:space="preserve"><value>No se pudo activar el conector. Abra Plugins para ver sus detalles.</value></data>
   <data name="Ops_ActionSelectDocument" xml:space="preserve"><value>Seleccione un documento importado antes de reintentar la indexación.</value></data>
   <data name="Ops_ActionReindexQueued" xml:space="preserve"><value>El documento se está indexando de nuevo.</value></data>
   <data name="Ops_ActionReindexFailed" xml:space="preserve"><value>No se pudo indexar el documento. Ábralo en la bóveda para revisarlo.</value></data>
@@ -670,7 +670,7 @@
   <data name="Shortcut_KeyboardShortcuts" xml:space="preserve"><value>Atajos de teclado</value></data>
   <data name="Shortcut_JumpTo" xml:space="preserve"><value>Ir a</value></data>
   <data name="Inbox_TargetCollectionOverline.Text" xml:space="preserve"><value>Colección de destino</value></data>
-  <data name="Inbox_AcceptAllBtn.Content" xml:space="preserve"><value>Aceptar todos los pendientes</value></data>
+  <data name="Inbox_AcceptAllBtn.Content" xml:space="preserve"><value>Aceptar todos los que esperan</value></data>
   <data name="Inbox_GeneratePreviewsBtn.Content" xml:space="preserve"><value>Generar vistas previas con IA</value></data>
   <data name="Inbox_RefreshBtn.Content" xml:space="preserve"><value>Actualizar</value></data>
   <data name="Inbox_TriageSubtitle.Text" xml:space="preserve"><value>Revise lo que llega antes de que entre en la Bóveda de Conocimiento. La IA puede sugerir una colección y etiquetas.</value></data>
@@ -729,14 +729,14 @@
   <data name="Ops_OpenAnalyticsBtn.Content" xml:space="preserve"><value>Abrir Analytics</value></data>
   <data name="Ops_RecentSyncPassesLabel.Text" xml:space="preserve"><value>Sincronizaciones recientes</value></data>
   <data name="Ops_OpenSyncBtn.Content" xml:space="preserve"><value>Abrir sincronización</value></data>
-  <data name="Ops_PendingItemsLabel.Text" xml:space="preserve"><value>Elementos pendientes</value></data>
+  <data name="Ops_PendingItemsLabel.Text" xml:space="preserve"><value>Elementos en espera</value></data>
   <data name="Ops_RecentImportedLabel.Text" xml:space="preserve"><value>Documentos importados recientemente</value></data>
   <data name="Ops_OpenInboxBtn.Content" xml:space="preserve"><value>Abrir Smart Inbox</value></data>
   <data name="Ops_OpenVaultBtn.Content" xml:space="preserve"><value>Abrir bóveda</value></data>
   <data name="Ops_RecentRunsLabel.Text" xml:space="preserve"><value>Ejecuciones recientes</value></data>
   <data name="Ops_OpenWorkflowsBtn.Content" xml:space="preserve"><value>Abrir workflows</value></data>
   <data name="Ops_ConnectorPreviewLabel.Text" xml:space="preserve"><value>Plugins instalados</value></data>
-  <data name="Ops_OpenPluginManagerBtn.Content" xml:space="preserve"><value>Abrir gestor de plugins</value></data>
+  <data name="Ops_OpenPluginManagerBtn.Content" xml:space="preserve"><value>Abrir Plugins</value></data>
   <data name="Ana_Title.Text" xml:space="preserve"><value>Analytics</value></data>
   <data name="Ana_RefreshBtn.Content" xml:space="preserve"><value>Actualizar</value></data>
   <data name="Ana_WorkflowIntelTitle.Text" xml:space="preserve"><value>Workflows</value></data>
@@ -945,8 +945,8 @@
   <data name="Main_ModelManager.Content" xml:space="preserve"><value>Gestor de modelos</value></data>
   <data name="Main_HardwareAdvisor.Content" xml:space="preserve"><value>Asesor de hardware</value></data>
   <data name="Main_BackupRestore.Content" xml:space="preserve"><value>Copias de seguridad</value></data>
-  <data name="Main_WorkspaceProfiles.Content" xml:space="preserve"><value>Perfiles de trabajo</value></data>
-  <data name="Main_PluginManager.Content" xml:space="preserve"><value>Gestor de plugins</value></data>
+  <data name="Main_WorkspaceProfiles.Content" xml:space="preserve"><value>Perfiles</value></data>
+  <data name="Main_PluginManager.Content" xml:space="preserve"><value>Plugins</value></data>
   <data name="Main_CollaborativeSync.Content" xml:space="preserve"><value>Collaborative Sync</value></data>
   <data name="Main_Calendar.Content" xml:space="preserve"><value>Calendario</value></data>
   <data name="Main_Email.Content" xml:space="preserve"><value>Correo</value></data>
@@ -964,7 +964,7 @@
   <data name="Dash_Title.Text" xml:space="preserve"><value>Panel</value></data>
   <data name="Dash_RefreshBtn.Content" xml:space="preserve"><value>Actualizar</value></data>
   <data name="Dash_SetupAiBtn.Content" xml:space="preserve"><value>Configurar IA</value></data>
-  <data name="Dash_SearchBox.PlaceholderText" xml:space="preserve"><value>Buscar en su bóveda de conocimiento</value></data>
+  <data name="Dash_SearchBox.PlaceholderText" xml:space="preserve"><value>Buscar en la Bóveda de Conocimiento</value></data>
   <data name="Dash_OpsOverviewTitle.Text" xml:space="preserve"><value>Resumen de Operations</value></data>
   <data name="Dash_OpenOperationsBtn.Content" xml:space="preserve"><value>Abrir Operations</value></data>
   <data name="Dash_RecentDocsTitle.Text" xml:space="preserve"><value>Documentos recientes</value></data>
@@ -1136,8 +1136,6 @@
   <data name="CollMgr_Collections.Text" xml:space="preserve"><value>Colecciones</value></data>
   <data name="CollMgr_RefreshCollectionsTip.ToolTipService.ToolTip" xml:space="preserve"><value>Actualizar colecciones</value></data>
   <data name="CollMgr_RefreshCollectionsTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Actualizar colecciones</value></data>
-  <data name="CollMgr_NewCollectionNamePh.PlaceholderText" xml:space="preserve"><value>Nombre de la nueva colección</value></data>
-  <data name="CollMgr_DescriptionOptionalPh.PlaceholderText" xml:space="preserve"><value>Descripción (opcional)</value></data>
   <data name="CollMgr_Loading.Text" xml:space="preserve"><value>Cargando colecciones</value></data>
   <data name="CollMgr_SelectACollection.Text" xml:space="preserve"><value>Elija una colección</value></data>
   <data name="CollMgr_ChooseACollectionFrom.Text" xml:space="preserve"><value>Aquí se muestran sus documentos.</value></data>
@@ -1201,7 +1199,7 @@
   <data name="HwAdvisor_AdviceGpu" xml:space="preserve"><value>Los modelos que caben en la memoria de la tarjeta gráfica responden rápido. Uno más grande se ejecuta en parte en el procesador y es mucho más lento.</value></data>
   <data name="HwAdvisor_AdviceNoGpu" xml:space="preserve"><value>No se encontró ninguna tarjeta gráfica con memoria propia, así que los modelos se ejecutan en el procesador. Con modelos pequeños la espera es corta.</value></data>
   <data name="HwAdvisor_DetectionFailed" xml:space="preserve"><value>No se pudo detectar</value></data>
-  <data name="HwAdvisor_DetectionFailedError" xml:space="preserve"><value>No se pudo leer el hardware. Elija Volver a analizar para intentarlo de nuevo; el motivo está en el registro.</value></data>
+  <data name="HwAdvisor_DetectionFailedError" xml:space="preserve"><value>No se pudo leer el hardware. Elija Actualizar para intentarlo de nuevo; el motivo está en el registro.</value></data>
   <data name="HwAdvisor_ModelPhi3Mini" xml:space="preserve"><value>Microsoft Phi-3 Mini (3.8B). Preguntas cortas y resúmenes, sobre todo en inglés.</value></data>
   <data name="HwAdvisor_ModelQwen25Tiny" xml:space="preserve"><value>Alibaba Qwen 2.5 (0.5B). Muy rápido, solo para preguntas sencillas.</value></data>
   <data name="HwAdvisor_ModelQwen25Coder1_5b" xml:space="preserve"><value>Qwen 2.5 Coder (1.5B). Completa fragmentos cortos de código.</value></data>
@@ -1247,7 +1245,7 @@
   <data name="QuickAct_Tags.Text" xml:space="preserve"><value>Etiquetas</value></data>
   <data name="ModelMgr_ManageYourLocalAi.Text" xml:space="preserve"><value>Gestione los modelos de IA que se ejecutan en este equipo: los modelos de Ollama y el modelo de voz a texto.</value></data>
   <data name="ModelMgr_Refresh.Content" xml:space="preserve"><value>Actualizar</value></data>
-  <data name="ModelMgr_PullNewModel.Text" xml:space="preserve"><value>Descargar nuevo modelo</value></data>
+  <data name="ModelMgr_PullNewModel.Text" xml:space="preserve"><value>Descargar un modelo</value></data>
   <data name="ModelMgr_EnterAModelName.Text" xml:space="preserve"><value>Introduzca el nombre de un modelo de la biblioteca de Ollama para descargarlo en su equipo.</value></data>
   <data name="ModelMgr_EGLlama32Ph.PlaceholderText" xml:space="preserve"><value>p. ej., llama3.2, mistral, phi3, deepseek-r1</value></data>
   <data name="ModelMgr_Cancel.Content" xml:space="preserve"><value>Cancelar</value></data>
@@ -1277,7 +1275,6 @@
   <data name="WfBuilder_Category.Text" xml:space="preserve"><value>Categoría</value></data>
   <data name="WfBuilder_Steps2.Text" xml:space="preserve"><value>Pasos</value></data>
   <data name="WfBuilder_AddStep.Content" xml:space="preserve"><value>Añadir paso</value></data>
-  <data name="WfBuilder_StepNamePh.PlaceholderText" xml:space="preserve"><value>Nombre del paso</value></data>
   <data name="WfBuilder_MoveUpTip.ToolTipService.ToolTip" xml:space="preserve"><value>Subir</value></data>
   <data name="WfBuilder_MoveDownTip.ToolTipService.ToolTip" xml:space="preserve"><value>Bajar</value></data>
   <data name="WfBuilder_RemoveStepTip.ToolTipService.ToolTip" xml:space="preserve"><value>Eliminar paso</value></data>
@@ -1404,8 +1401,6 @@
   <data name="WfBuilder_ExportResult2.Content" xml:space="preserve"><value>Exportar resultado</value></data>
   <data name="WfBuilder_OpenVault.Content" xml:space="preserve"><value>Abrir bóveda</value></data>
   <data name="Workspace_Profiles.Text" xml:space="preserve"><value>Perfiles</value></data>
-  <data name="Workspace_NewProfileNamePh.PlaceholderText" xml:space="preserve"><value>Nombre del nuevo perfil</value></data>
-  <data name="Workspace_DescriptionOptionalPh.PlaceholderText" xml:space="preserve"><value>Descripción (opcional)</value></data>
   <data name="Workspace_LoadingProfiles.Text" xml:space="preserve"><value>Cargando perfiles</value></data>
   <data name="Workspace_Default.Text" xml:space="preserve"><value>Predeterminado</value></data>
   <data name="Workspace_NoProfilesYet.Text" xml:space="preserve"><value>Aún no hay perfiles</value></data>
@@ -1632,14 +1627,14 @@
   <data name="Settings_BalancedLocalForSimple.Text" xml:space="preserve"><value>Equilibrado: Local para tareas simples, nube para tareas críticas de calidad</value></data>
   <data name="Settings_CostTracking.Text" xml:space="preserve"><value>Seguimiento de costes</value></data>
   <data name="Settings_EstimatedApiCostsFor.Text" xml:space="preserve"><value>Costes de API estimados para proveedores de nube. Los modelos locales son gratuitos.</value></data>
-  <data name="Settings_Inference.Text" xml:space="preserve"><value>Inferencia</value></data>
+  <data name="Settings_Inference.Text" xml:space="preserve"><value>Respuestas</value></data>
   <data name="Settings_Temperature.Text" xml:space="preserve"><value>Temperatura</value></data>
   <data name="Settings_MaxTokens.Text" xml:space="preserve"><value>Tokens máx.</value></data>
   <data name="Settings_ContextWindow.Text" xml:space="preserve"><value>Ventana de contexto</value></data>
   <data name="Settings_KnowledgeVault.Text" xml:space="preserve"><value>Bóveda de Conocimiento</value></data>
-  <data name="Settings_ChunkSizeTokens.Text" xml:space="preserve"><value>Tamaño de fragmento (tokens)</value></data>
-  <data name="Settings_ChunkOverlap.Text" xml:space="preserve"><value>Superposición de fragmentos</value></data>
-  <data name="Settings_TopKResults.Text" xml:space="preserve"><value>Resultados Top-K</value></data>
+  <data name="Settings_ChunkSizeTokens.Text" xml:space="preserve"><value>Longitud de pasaje (tokens)</value></data>
+  <data name="Settings_ChunkOverlap.Text" xml:space="preserve"><value>Superposición de pasajes</value></data>
+  <data name="Settings_TopKResults.Text" xml:space="preserve"><value>Pasajes por respuesta</value></data>
   <data name="Settings_AutoIndexWatchFolders.Header" xml:space="preserve"><value>Indexar automáticamente carpetas vigiladas</value></data>
   <data name="Settings_ResearchMode.Text" xml:space="preserve"><value>Modo investigación</value></data>
   <data name="Settings_AugmentAiAnswersWith.Text" xml:space="preserve"><value>Con esta opción activada, el botón Investigar del chat envía su pregunta al proveedor de búsqueda que elija aquí y añade los resultados a la respuesta, con sus fuentes.</value></data>
@@ -1671,7 +1666,6 @@
   <data name="Backup_SelectBackupDestinationPh.PlaceholderText" xml:space="preserve"><value>Seleccione el destino de la copia</value></data>
   <data name="Backup_Browse.Content" xml:space="preserve"><value>Examinar</value></data>
   <data name="Backup_EncryptBackupAes256.Content" xml:space="preserve"><value>Cifrar copia de seguridad (AES-256)</value></data>
-  <data name="Backup_EncryptionPasswordPh.PlaceholderText" xml:space="preserve"><value>Contraseña de cifrado</value></data>
   <data name="Backup_NotesOptional.Text" xml:space="preserve"><value>Notas (opcional)</value></data>
   <data name="Backup_AddANoteAboutPh.PlaceholderText" xml:space="preserve"><value>Añada una nota sobre esta copia</value></data>
   <data name="Backup_CreateBackup2.Content" xml:space="preserve"><value>Crear copia de seguridad</value></data>
@@ -1956,8 +1950,6 @@
   <data name="Vault_SelectTextToAnnotate.Text" xml:space="preserve"><value>Seleccione texto arriba para anotarlo.</value></data>
   <data name="Vault_NoTextToAnnotate.Text" xml:space="preserve"><value>El texto aparece aquí cuando el documento está indexado.</value></data>
   <data name="Vault_NewAnnotation.Text" xml:space="preserve"><value>Nueva anotación</value></data>
-  <data name="Vault_AnnotationNote.PlaceholderText" xml:space="preserve"><value>Añadir una nota (opcional)</value></data>
-  <data name="Vault_AnnotationNote.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Nota de la anotación</value></data>
   <data name="Vault_CancelAnnotation.Content" xml:space="preserve"><value>Cancelar</value></data>
   <data name="Vault_SaveAnnotation.Content" xml:space="preserve"><value>Guardar anotación</value></data>
   <data name="Vault_DocumentAnnotations.Text" xml:space="preserve"><value>Anotaciones</value></data>
@@ -2135,7 +2127,6 @@
   <data name="Backup_ScheduleDestinationPh.PlaceholderText" xml:space="preserve"><value>Vacío: la carpeta de datos de Agent-X</value></data>
   <data name="Backup_ScheduleBrowse.Content" xml:space="preserve"><value>Examinar</value></data>
   <data name="Backup_ScheduleEncrypt.Content" xml:space="preserve"><value>Cifrar las copias programadas (AES-256)</value></data>
-  <data name="Backup_SchedulePasswordPh.PlaceholderText" xml:space="preserve"><value>Contraseña de las copias programadas</value></data>
   <data name="Backup_SaveSchedule.Content" xml:space="preserve"><value>Guardar programación</value></data>
   <data name="Backup_ScheduleSavedOn" xml:space="preserve"><value>Las copias programadas están activadas. Una pendiente se ejecutará en unos cinco minutos.</value></data>
   <data name="Backup_ScheduleSavedOff" xml:space="preserve"><value>Las copias programadas están desactivadas.</value></data>
@@ -2191,7 +2182,7 @@
   <data name="Startup_FailedHelp" xml:space="preserve"><value>Para proteger sus datos, Agent-X se detuvo antes de cargar cualquier función. Las copias de seguridad solo se pueden restaurar desde Agent-X, así que no es posible restaurar una desde aquí. Primero copie la carpeta %LocalAppData%\AgentX a un lugar seguro e incluya los archivos de registro de %LocalAppData%\AgentX\Logs cuando informe de este problema.</value></data>
   <data name="Startup_FailedManualRestore" xml:space="preserve"><value>Para volver a una copia de seguridad manualmente: con Agent-X cerrado, elimine agentx.db-wal y agentx.db-shm de %LocalAppData%\AgentX si existen y, a continuación, sustituya agentx.db por el archivo database\agentx.db de una copia de seguridad .agentxbak creada sin contraseña (el archivo es un archivo ZIP). Las copias de seguridad creadas con contraseña solo las puede abrir Agent-X.</value></data>
   <data name="Startup_ExitButton" xml:space="preserve"><value>Salir</value></data>
-  <data name="Inbox_StatusPending" xml:space="preserve"><value>Pendiente</value></data>
+  <data name="Inbox_StatusPending" xml:space="preserve"><value>En espera</value></data>
   <data name="Inbox_StatusAccepted" xml:space="preserve"><value>Aceptado</value></data>
   <data name="Inbox_StatusRejected" xml:space="preserve"><value>Rechazado</value></data>
   <data name="Inbox_StatusDeferred" xml:space="preserve"><value>Aplazado</value></data>
@@ -2317,7 +2308,7 @@
   <data name="Ana_SuccessRateOverline.Label" xml:space="preserve"><value>Tasa de éxito</value></data>
   <data name="Ana_SummarizedOverline.Label" xml:space="preserve"><value>Resumidas</value></data>
   <data name="Ana_ThroughputOverline.Label" xml:space="preserve"><value>Velocidad</value></data>
-  <data name="Ana_TokensOverline.Label" xml:space="preserve"><value>Tokens usados</value></data>
+  <data name="Ana_TokensOverline.Label" xml:space="preserve"><value>Tokens en conversaciones</value></data>
   <data name="Ana_TotalRunsOverline.Label" xml:space="preserve"><value>Ejecuciones de workflows</value></data>
   <data name="Dash_AiSessionsOverline.Label" xml:space="preserve"><value>Conversaciones</value></data>
   <data name="Dash_DocsOverline.Label" xml:space="preserve"><value>Documentos</value></data>
@@ -2335,7 +2326,7 @@
   <data name="PastSelf_Style.Label" xml:space="preserve"><value>Su estilo de escritura</value></data>
   <data name="Settings_Today.Label" xml:space="preserve"><value>Hoy</value></data>
   <data name="Settings_TotalSpend.Label" xml:space="preserve"><value>Gasto total</value></data>
-  <data name="Settings_TotalTokens.Label" xml:space="preserve"><value>Tokens totales</value></data>
+  <data name="Settings_TotalTokens.Label" xml:space="preserve"><value>Tokens, todas las solicitudes</value></data>
   <data name="Vault_Documents.Label" xml:space="preserve"><value>Documentos</value></data>
   <data name="Vault_InQueue.Label" xml:space="preserve"><value>En cola</value></data>
   <data name="Vault_StorageUsed.Label" xml:space="preserve"><value>Almacenamiento usado</value></data>
@@ -2349,8 +2340,8 @@
   <data name="CollMgr_MoveInto.Content" xml:space="preserve"><value>Mover</value></data>
   <data name="CollMgr_AddDocuments.Content" xml:space="preserve"><value>Añadir documentos</value></data>
   <data name="Dash_NewChatLabel.Content" xml:space="preserve"><value>Nueva conversación</value></data>
-  <data name="HwAdvisor_ReScan.Content" xml:space="preserve"><value>Volver a analizar</value></data>
-  <data name="HwAdvisor_Install.Content" xml:space="preserve"><value>Instalar</value></data>
+  <data name="HwAdvisor_ReScan.Content" xml:space="preserve"><value>Actualizar</value></data>
+  <data name="HwAdvisor_Install.Content" xml:space="preserve"><value>Descargar</value></data>
   <data name="Graph_RebuildTheKnowledgeGraphTip.Content" xml:space="preserve"><value>Actualizar</value></data>
   <data name="Vault_ImportFiles.Content" xml:space="preserve"><value>Importar archivos</value></data>
   <data name="Vault_ImportFolder.Content" xml:space="preserve"><value>Importar carpeta</value></data>
@@ -2368,7 +2359,7 @@
   <data name="Vault_GenerateAnAiPoweredTip.Content" xml:space="preserve"><value>Generar título</value></data>
   <data name="Vault_ReIndexThisDocumentTip.Content" xml:space="preserve"><value>Reindexar</value></data>
   <data name="ModelMgr_BrowseModels.Content" xml:space="preserve"><value>Explorar modelos</value></data>
-  <data name="ModelMgr_PullModel.Content" xml:space="preserve"><value>Descargar modelo</value></data>
+  <data name="ModelMgr_PullModel.Content" xml:space="preserve"><value>Descargar</value></data>
   <data name="ModelMgr_SetActive.Content" xml:space="preserve"><value>Establecer activo</value></data>
   <data name="QuickAct_Summarize.Content" xml:space="preserve"><value>Resumir</value></data>
   <data name="QuickAct_KeyPoints.Content" xml:space="preserve"><value>Puntos clave</value></data>
@@ -2437,8 +2428,7 @@
   <data name="WfBuilder_CopyNameNumbered" xml:space="preserve"><value>{0} Copia {1}</value></data>
   <data name="WfBuilder_CopyOfTemplate" xml:space="preserve"><value>Esta es su copia de «{0}». Guárdela para conservarla.</value></data>
   <data name="Chat_EditMessageBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Editar su mensaje</value></data>
-  <data name="Comp_FocusBox.Header" xml:space="preserve"><value>Tema de enfoque</value></data>
-  <data name="Comp_FocusBox.PlaceholderText" xml:space="preserve"><value>Opcional</value></data>
+  <data name="Comp_FocusBox.Header" xml:space="preserve"><value>Tema de enfoque (opcional)</value></data>
   <data name="UserGuide_AdvancedQueries_Technique1_Title.Text" xml:space="preserve"><value>Acotar a una colección</value></data>
   <data name="UserGuide_AdvancedQueries_Technique2_Title.Text" xml:space="preserve"><value>Acotar el periodo</value></data>
   <data name="UserGuide_AdvancedQueries_Technique3_Title.Text" xml:space="preserve"><value>Consultas comparativas</value></data>
@@ -2455,8 +2445,8 @@
   <data name="EmailSet_Schedule.Label" xml:space="preserve"><value>Programación</value></data>
   <data name="CalSet_LastSynced.Label" xml:space="preserve"><value>Última sincronización</value></data>
   <data name="CalSet_Schedule.Label" xml:space="preserve"><value>Programación</value></data>
-  <data name="ModelMgr_NoModelsInstalled.Text" xml:space="preserve"><value>No hay modelos instalados. Escriba un nombre arriba o elija un modelo popular y seleccione Descargar modelo.</value></data>
-  <data name="Search_Subtitle.Text" xml:space="preserve"><value>Busque en todos los documentos de su biblioteca.</value></data>
+  <data name="ModelMgr_NoModelsInstalled.Text" xml:space="preserve"><value>No hay modelos instalados. Escriba un nombre arriba o elija un modelo popular y seleccione Descargar.</value></data>
+  <data name="Search_Subtitle.Text" xml:space="preserve"><value>Busque en todos los documentos de la Bóveda de Conocimiento.</value></data>
   <data name="Search_EmptyBody.Text" xml:space="preserve"><value>Semántica encuentra pasajes que significan lo mismo que su pregunta. Palabra clave encuentra las palabras exactas. Híbrida usa ambos.</value></data>
   <data name="Search_NoResultsHint.Text" xml:space="preserve"><value>Pruebe con otras palabras u otro modo.</value></data>
   <data name="Search_SavedFilterModeSemantic" xml:space="preserve"><value>Semántica</value></data>
@@ -2476,7 +2466,7 @@
   <data name="WfBuilder_Tokens.Text" xml:space="preserve"><value>Tokens: </value></data>
   <data name="Comp_TokensRun.Text" xml:space="preserve"><value>Tokens: </value></data>
   <data name="Dash_CollectionsRun.Text" xml:space="preserve"><value>Colecciones: </value></data>
-  <data name="Dash_TokensUsedRun.Text" xml:space="preserve"><value>Tokens usados: </value></data>
+  <data name="Dash_TokensUsedRun.Text" xml:space="preserve"><value>Tokens en conversaciones: </value></data>
   <data name="Digest_Docs.Text" xml:space="preserve"><value>Documentos</value></data>
   <data name="Digest_Files.Text" xml:space="preserve"><value>Archivos</value></data>
   <data name="Docs_IndexedOf" xml:space="preserve"><value>Indexados: {0} de {1}</value></data>
@@ -2537,7 +2527,7 @@
   <data name="Vault_SelectedCount" xml:space="preserve"><value>Seleccionados: {0}</value></data>
   <data name="Vault_DetailPages.Label" xml:space="preserve"><value>Páginas</value></data>
   <data name="Vault_DetailWords.Label" xml:space="preserve"><value>Palabras</value></data>
-  <data name="Vault_DetailChunks.Label" xml:space="preserve"><value>Fragmentos</value></data>
+  <data name="Vault_DetailChunks.Label" xml:space="preserve"><value>Pasajes</value></data>
   <data name="Vault_DetailSize.Label" xml:space="preserve"><value>Tamaño</value></data>
   <data name="Vault_DetailAdded.Label" xml:space="preserve"><value>Añadido</value></data>
   <data name="Vault_DetailType.Label" xml:space="preserve"><value>Tipo</value></data>
@@ -2577,7 +2567,6 @@
   <data name="Onb_Next" xml:space="preserve"><value>Siguiente</value></data>
   <data name="Onb_Finish" xml:space="preserve"><value>Finalizar configuración</value></data>
   <data name="Terms_MitLicense.Text" xml:space="preserve"><value>Agent-X es software libre y de código abierto publicado bajo la licencia MIT. Se le concede un derecho perpetuo, mundial y libre de regalías para usar, copiar, modificar, fusionar, publicar, distribuir, sublicenciar e incluso vender copias del software, sujeto únicamente a los términos de la licencia MIT. El código fuente completo y la licencia MIT están disponibles en https://github.com/Git-Rocky-Stack/Agent-X.</value></data>
-  <data name="ModelMgr_NotReported" xml:space="preserve"><value>No indicado</value></data>
   <data name="ArrivalNote_Dismiss.Content" xml:space="preserve"><value>Descartar</value></data>
   <data name="Plugin_Installed.Label" xml:space="preserve"><value>Instalado</value></data>
   <data name="Plugin_LastActivated.Label" xml:space="preserve"><value>Última activación</value></data>
@@ -2639,7 +2628,7 @@
   <data name="Ops_ConnectorVersion" xml:space="preserve"><value>versión {0}</value></data>
   <data name="Ops_ActionSummariesWritten" xml:space="preserve"><value>Resúmenes escritos: {0}</value></data>
   <data name="Inbox_PreviewsPartly" xml:space="preserve"><value>Vistas previas generadas: {0}. No generadas: {1}. Compruebe que haya un modelo en ejecución y que los archivos contengan texto.</value></data>
-  <data name="Inbox_PreviewsNone" xml:space="preserve"><value>Todos los elementos pendientes ya tienen una vista previa.</value></data>
+  <data name="Inbox_PreviewsNone" xml:space="preserve"><value>Todos los elementos en espera ya tienen una vista previa.</value></data>
   <data name="ArrivalNote_RowMark.Text" xml:space="preserve"><value>Usted abrió este elemento</value></data>
   <data name="Ops_DrillIn" xml:space="preserve"><value>Abierto desde Operations: {0}</value></data>
   <data name="Dash_ActionIndexingDetail" xml:space="preserve"><value>Documentos que aún no se pueden buscar: {0}</value></data>
@@ -2850,7 +2839,7 @@
   <data name="OAuthApp_SavedDetail" xml:space="preserve"><value>Se aplican de inmediato, sin reiniciar.</value></data>
   <data name="Settings_Saved" xml:space="preserve"><value>Configuración guardada</value></data>
   <data name="Settings_SaveFailed" xml:space="preserve"><value>No se guardó la configuración. Inténtelo de nuevo; el motivo está en el registro.</value></data>
-  <data name="Settings_OverlapTooLarge" xml:space="preserve"><value>No se guardó la configuración: la superposición de fragmentos debe ser menor que el tamaño de fragmento.</value></data>
+  <data name="Settings_OverlapTooLarge" xml:space="preserve"><value>No se guardó la configuración: la superposición de pasajes debe ser menor que la longitud de pasaje.</value></data>
   <data name="Settings_AddressInvalid" xml:space="preserve"><value>No se guardó la configuración: escriba la dirección de {0} como URL, por ejemplo {1}</value></data>
   <data name="Settings_KeyMissing" xml:space="preserve"><value>No se guardó la configuración: escriba una clave de API para {0} o elija otro proveedor activo.</value></data>
   <data name="Settings_ValueInvalid" xml:space="preserve"><value>No se guardó la configuración: uno de los valores no está permitido. El registro indica cuál.</value></data>
@@ -2992,7 +2981,7 @@
   <data name="Chat_ReplyStopped.Text" xml:space="preserve"><value>Detenido</value></data>
   <data name="Chat_StoppedEmpty" xml:space="preserve"><value>Se detuvo antes de que empezara la respuesta.</value></data>
   <data name="Main_LampModelReady" xml:space="preserve"><value>{0} está listo</value></data>
-  <data name="Main_LampInboxWaiting" xml:space="preserve"><value>Elementos pendientes: {0}</value></data>
+  <data name="Main_LampInboxWaiting" xml:space="preserve"><value>Elementos en espera: {0}</value></data>
   <data name="Main_LampInboxEmpty" xml:space="preserve"><value>No hay nada pendiente</value></data>
   <data name="Main_LampSyncOff" xml:space="preserve"><value>Sin configurar</value></data>
   <data name="Main_LampSyncFailed" xml:space="preserve"><value>La última sincronización falló</value></data>
@@ -3010,4 +2999,24 @@
   <data name="Inbox_DeleteDecidedMessage" xml:space="preserve"><value>Entradas que se eliminarán de esta lista: {0}. Los documentos importados permanecen en la Bóveda de Conocimiento.</value></data>
   <data name="Inbox_DecidedDeleted" xml:space="preserve"><value>Elementos aceptados y rechazados eliminados: {0}</value></data>
   <data name="Inbox_DeleteDecidedFailed" xml:space="preserve"><value>No se eliminaron los elementos aceptados y rechazados. Inténtelo de nuevo; el motivo está en el registro.</value></data>
+  <data name="Settings_TemperatureHint.Text" xml:space="preserve"><value>Un valor bajo da casi la misma respuesta cada vez; uno alto varía más.</value></data>
+  <data name="Settings_MaxTokensHint.Text" xml:space="preserve"><value>La respuesta más larga que puede escribir un modelo.</value></data>
+  <data name="Settings_ContextWindowHint.Text" xml:space="preserve"><value>Cuánto lee un modelo de una vez, en tokens.</value></data>
+  <data name="Settings_PassageLengthHint.Text" xml:space="preserve"><value>Los documentos se indexan en pasajes de esta longitud.</value></data>
+  <data name="Settings_PassageOverlapHint.Text" xml:space="preserve"><value>Tokens que comparten los pasajes contiguos.</value></data>
+  <data name="Settings_PassagesPerAnswerHint.Text" xml:space="preserve"><value>Cuántos pasajes lee Pregunte a sus archivos.</value></data>
+  <data name="Ana_TotalsTitle.Text" xml:space="preserve"><value>Totales</value></data>
+  <data name="Ana_TotalsNote.Text" xml:space="preserve"><value>Todo el periodo</value></data>
+  <data name="ModelMgr_ModelNameLabel.Text" xml:space="preserve"><value>Nombre del modelo</value></data>
+  <data name="Comp_NoMatch.Text" xml:space="preserve"><value>Ningún documento lo contiene en su nombre.</value></data>
+  <data name="Comp_FilterBox.PlaceholderText" xml:space="preserve"><value>Filtrar por nombre de archivo</value></data>
+  <data name="CollMgr_NewCollectionName.Text" xml:space="preserve"><value>Nombre de la nueva colección</value></data>
+  <data name="CollMgr_NewDescription.Text" xml:space="preserve"><value>Descripción (opcional)</value></data>
+  <data name="Workspace_NewProfileName.Text" xml:space="preserve"><value>Nombre del nuevo perfil</value></data>
+  <data name="Workspace_NewDescription.Text" xml:space="preserve"><value>Descripción (opcional)</value></data>
+  <data name="Backup_EncryptionPassword.Text" xml:space="preserve"><value>Contraseña de cifrado</value></data>
+  <data name="Backup_SchedulePassword.Text" xml:space="preserve"><value>Contraseña de las copias programadas</value></data>
+  <data name="WfBuilder_StepName.Text" xml:space="preserve"><value>Nombre del paso</value></data>
+  <data name="WfBuilder_StepNameBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Nombre del paso</value></data>
+  <data name="Vault_AnnotationNoteLabel.Text" xml:space="preserve"><value>Nota (opcional)</value></data>
 </root>
