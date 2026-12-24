@@ -254,7 +254,7 @@ npm run build
 npm audit --audit-level=high
 ```
 
-Android companion (needs a JDK 17 and the Android SDK):
+Android companion (needs a JDK 21 and the Android SDK):
 
 ```bash
 dotnet workload install maui-android

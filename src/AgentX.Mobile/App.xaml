@@ -107,9 +107,11 @@
                 <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource ChassisLight}, Dark={StaticResource ChassisDark}}" />
                 <Setter Property="Shell.NavBarIsVisible" Value="False" />
                 <Setter Property="Shell.TabBarIsVisible" Value="False" />
+                <!-- The plates stand clear of the status bar, the navigation bar and the keyboard -->
+                <Setter Property="SafeAreaEdges" Value="All" />
                 <Setter Property="ControlTemplate">
                     <Setter.Value>
-                        <ControlTemplate>
+                        <ControlTemplate x:DataType="controls:PlatePage">
                             <Grid RowDefinitions="*,Auto" RowSpacing="6" Padding="6">
 
                                 <controls:Plate />
