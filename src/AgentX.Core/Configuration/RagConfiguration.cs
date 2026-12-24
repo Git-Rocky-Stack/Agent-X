@@ -81,20 +81,6 @@ public sealed class RagConfigurationOptions
     /// <summary>Maximum memories per query.</summary>
     public int MaxMemoriesPerQuery { get; set; } = 10;
 
-    // -- Vector Store Configuration --
-
-    /// <summary>Count threshold for linear scan fallback.</summary>
-    public int VectorStoreFallbackThreshold { get; set; } = 10000;
-
-    /// <summary>Stale fraction triggering rebuild.</summary>
-    public double StaleRebuildFraction { get; set; } = 0.05;
-
-    /// <summary>HNSW M parameter.</summary>
-    public int HnswM { get; set; } = 16;
-
-    /// <summary>HNSW EfConstruction parameter.</summary>
-    public int HnswEfConstruction { get; set; } = 200;
-
     // -- Reranking Configuration --
 
     /// <summary>Enable LLM reranking.</summary>
@@ -193,11 +179,6 @@ public sealed class RagConfiguration : IRagConfiguration
     public float AssociativeLinkThreshold => _options.AssociativeLinkThreshold;
     public int MaxMemoriesPerQuery => _options.MaxMemoriesPerQuery;
 
-    public int VectorStoreFallbackThreshold => _options.VectorStoreFallbackThreshold;
-    public double StaleRebuildFraction => _options.StaleRebuildFraction;
-    public int HnswM => _options.HnswM;
-    public int HnswEfConstruction => _options.HnswEfConstruction;
-
     public bool EnableLlmReranking => _options.EnableLlmReranking;
     public int RerankerMaxTokens => _options.RerankerMaxTokens;
     public int HydeMaxTokens => _options.HydeMaxTokens;
@@ -277,16 +258,6 @@ public sealed class RagConfiguration : IRagConfiguration
             errors.Add("AssociativeLinkThreshold must be between 0 and 1.");
         if (MaxMemoriesPerQuery <= 0)
             errors.Add("MaxMemoriesPerQuery must be positive.");
-
-        // Validate vector store parameters
-        if (VectorStoreFallbackThreshold < 0)
-            errors.Add("VectorStoreFallbackThreshold cannot be negative.");
-        if (StaleRebuildFraction < 0 || StaleRebuildFraction > 1)
-            errors.Add("StaleRebuildFraction must be between 0 and 1.");
-        if (HnswM <= 0)
-            errors.Add("HnswM must be positive.");
-        if (HnswEfConstruction <= 0)
-            errors.Add("HnswEfConstruction must be positive.");
 
         // Validate reranking parameters
         if (RerankerMaxTokens <= 0)

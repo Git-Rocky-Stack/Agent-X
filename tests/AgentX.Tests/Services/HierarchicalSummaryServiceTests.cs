@@ -1,7 +1,6 @@
 using System.Text.RegularExpressions;
 using AgentX.Core.AI;
 using AgentX.Core.AI.Models;
-using AgentX.Core.Configuration;
 using AgentX.Core.Documents;
 using AgentX.Core.Services.Intelligence;
 using AgentX.Core.Services.Settings;
@@ -142,7 +141,7 @@ public sealed class HierarchicalSummaryServiceTests
         var settings = new Mock<ISettingsService>();
         settings.Setup(service => service.GetSettingsAsync()).ReturnsAsync(_settings);
 
-        var counter = new TokenCounter(Mock.Of<IRagConfiguration>(c => c.DefaultEmbeddingModel == "all-minilm"), Silent);
+        var counter = new TokenCounter();
         return new HierarchicalSummaryService(
             _aiService.Object, new ChunkingService(counter, Silent), settings.Object, Silent);
     }

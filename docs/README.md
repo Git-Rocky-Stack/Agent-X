@@ -323,7 +323,7 @@ The version appears at the bottom of the page ("Agent-X v2.2.0") and in the stat
 
 Both files ship next to `AgentX.App.exe`.
 
-- `appsettings.json` has a `Rag` section, read when Agent-X starts (a change needs a restart), that tunes retrieval, for example `DefaultSearchMode` (`Hybrid`), `RetrievalMultiplier` (`3`), `RetrievalCap` (`500`), `EnableLlmReranking` (`true`), `EnableHyde` (`true`), `HydeMinQueryLength` (`80`), `EnablePiiRedaction` (`true`) and `PiiRedactionMask` (`***`). A few keys in the file are not read by this version: `AssociativeLinkThreshold`, `MaxMemoriesPerQuery`, `VectorStoreFallbackThreshold`, `ResearchMaxWebResults` and `EnableResearchMode` (the vector index threshold and Research Mode come from `settings.json`).
+- `appsettings.json` has a `Rag` section, read when Agent-X starts (a change needs a restart), that tunes retrieval, for example `DefaultSearchMode` (`Hybrid`), `RetrievalMultiplier` (`3`), `RetrievalCap` (`500`), `EnableLlmReranking` (`true`), `EnableHyde` (`true`), `HydeMinQueryLength` (`80`), `EnablePiiRedaction` (`true`) and `PiiRedactionMask` (`***`). A few keys in the file are not read by this version: `AssociativeLinkThreshold`, `MaxMemoriesPerQuery`, `ResearchMaxWebResults` and `EnableResearchMode` (Research Mode comes from `settings.json`, as does everything about the vector index).
 - `RagPrompts.json` holds the prompt templates of the retrieval pipeline; changes to it apply without a restart.
 
 ### Environment Variables

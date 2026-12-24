@@ -502,7 +502,7 @@ public partial class App : Application
         });
         services.AddSingleton<IHardwareDetector, HardwareDetector>();
 
-        // Token counter for accurate context window budgeting
+        // Token estimate for the size of document chunks
         services.AddSingleton<ITokenCounter, TokenCounter>();
 
         // Inner embedding service (wrapped by cache)

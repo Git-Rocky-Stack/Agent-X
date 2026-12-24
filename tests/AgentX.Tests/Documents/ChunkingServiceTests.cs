@@ -1,5 +1,4 @@
 using AgentX.Core.AI;
-using AgentX.Core.Configuration;
 using AgentX.Core.Documents;
 using AgentX.Core.Documents.Models;
 using FluentAssertions;
@@ -23,7 +22,7 @@ public sealed class ChunkingServiceTests
 
     /// <summary>The splitter with the token counter the app gives it.</summary>
     private static ChunkingService CountingService() =>
-        new(new TokenCounter(Mock.Of<IRagConfiguration>(c => c.DefaultEmbeddingModel == "all-minilm"), Silent), Silent);
+        new(new TokenCounter(), Silent);
 
     // -- Parameter validation -------------------------------------------------
 

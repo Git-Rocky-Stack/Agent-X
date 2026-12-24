@@ -43,11 +43,6 @@ public sealed class RagConfigurationTests
         configuration.AssociativeLinkThreshold.Should().Be(0.85f);
         configuration.MaxMemoriesPerQuery.Should().Be(10);
 
-        configuration.VectorStoreFallbackThreshold.Should().Be(10000);
-        configuration.StaleRebuildFraction.Should().Be(0.05);
-        configuration.HnswM.Should().Be(16);
-        configuration.HnswEfConstruction.Should().Be(200);
-
         configuration.EnableLlmReranking.Should().BeTrue();
         configuration.RerankerMaxTokens.Should().Be(800);
         configuration.HydeMaxTokens.Should().Be(256);

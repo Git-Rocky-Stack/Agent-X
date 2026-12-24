@@ -90,23 +90,6 @@ public interface IRagConfiguration
     /// <summary>Maximum number of memories to retrieve for a query.</summary>
     int MaxMemoriesPerQuery { get; }
 
-    // -- Vector Store Configuration --
-
-    /// <summary>Embedding count below which linear scan is used instead of HNSW.</summary>
-    int VectorStoreFallbackThreshold { get; }
-
-    /// <summary>
-    /// Fraction of stale entries that triggers HNSW index rebuild.
-    /// E.g., 0.05 means rebuild if >5% of entries are stale.
-    /// </summary>
-    double StaleRebuildFraction { get; }
-
-    /// <summary>HNSW M parameter: max connections per layer.</summary>
-    int HnswM { get; }
-
-    /// <summary>HNSW EfConstruction parameter: candidate list size during build.</summary>
-    int HnswEfConstruction { get; }
-
     // -- Reranking Configuration --
 
     /// <summary>Whether LLM-based reranking is enabled.</summary>
