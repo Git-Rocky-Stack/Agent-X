@@ -1,4 +1,3 @@
-using System.Text;
 using AgentX.Core.Documents.Models;
 using AgentX.Core.Helpers;
 using Serilog;
@@ -10,7 +9,7 @@ namespace AgentX.Core.Documents.Processors;
 /// <para>
 /// Reads file content as-is without format-specific parsing. Structured formats like
 /// JSON, XML, YAML, and CSV are treated as raw text - no schema-aware parsing is performed.
-/// Encoding detection tries UTF-8 first, then falls back to the system default encoding.
+/// <see cref="TextFileReader"/> finds out the encoding.
 /// </para>
 /// </summary>
 public class TextProcessor : IDocumentProcessor
@@ -73,8 +72,7 @@ public class TextProcessor : IDocumentProcessor
         {
             var hashTask = HashHelper.ComputeFileHashAsync(filePath, ct);
 
-            // Detect encoding and read file content
-            var (text, encodingName) = await ReadFileWithEncodingDetectionAsync(filePath, ct);
+            var (text, encodingName) = await TextFileReader.ReadAsync(filePath, ct);
 
             document.ContentHash = await hashTask;
             document.ExtractedText = text;
@@ -105,62 +103,6 @@ public class TextProcessor : IDocumentProcessor
         }
 
         return document;
-    }
-
-    /// <summary>
-    /// Reads file content with encoding detection. Tries UTF-8 first (with BOM detection),
-    /// and falls back to the system default encoding if the file contains invalid UTF-8 sequences.
-    /// </summary>
-    private static async Task<(string Text, string EncodingName)> ReadFileWithEncodingDetectionAsync(
-        string filePath, CancellationToken ct)
-    {
-        // First attempt: UTF-8 with BOM detection
-        // StreamReader with detectEncodingFromByteOrderMarks will check for UTF-8/16/32 BOMs
-        try
-        {
-            var bytes = await File.ReadAllBytesAsync(filePath, ct);
-
-            // Check for BOM markers
-            if (bytes.Length >= 3 && bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF)
-            {
-                return (Encoding.UTF8.GetString(bytes, 3, bytes.Length - 3), "UTF-8 (BOM)");
-            }
-
-            if (bytes.Length >= 2 && bytes[0] == 0xFF && bytes[1] == 0xFE)
-            {
-                return (Encoding.Unicode.GetString(bytes, 2, bytes.Length - 2), "UTF-16 LE");
-            }
-
-            if (bytes.Length >= 2 && bytes[0] == 0xFE && bytes[1] == 0xFF)
-            {
-                return (Encoding.BigEndianUnicode.GetString(bytes, 2, bytes.Length - 2), "UTF-16 BE");
-            }
-
-            // No BOM - try UTF-8 first with strict validation
-            try
-            {
-                var strictUtf8 = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true);
-                var text = strictUtf8.GetString(bytes);
-                return (text, "UTF-8");
-            }
-            catch (DecoderFallbackException)
-            {
-                // Not valid UTF-8; fall back to system default
-                var fallbackEncoding = Encoding.Default;
-                var text = fallbackEncoding.GetString(bytes);
-                return (text, fallbackEncoding.EncodingName);
-            }
-        }
-        catch (OperationCanceledException)
-        {
-            throw;
-        }
-        catch (Exception ex)
-        {
-            Log.Warning(ex, "Encoding detection failed, using UTF-8 fallback for: {FilePath}", filePath);
-            var text = await File.ReadAllTextAsync(filePath, Encoding.UTF8, ct);
-            return (text, "UTF-8 (fallback)");
-        }
     }
 
     /// <summary>

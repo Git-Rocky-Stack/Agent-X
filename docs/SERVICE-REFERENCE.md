@@ -617,7 +617,7 @@ Turns one file into text (`ProcessedDocument`). A processor that cannot read a f
 |-----------|------------|-----|
 | `PdfProcessor` | `.pdf` | PDFsharp content-stream parser (text-show operators). A PDF without a text layer (scanned) or with font encodings it cannot decode fails with a reason; there is no OCR for PDF files. |
 | `DocxProcessor` | `.docx` | OpenXML paragraphs, with heading styles as sections. The legacy `.doc` format is not claimed. |
-| `TextProcessor` | `.txt`, `.csv`, `.log`, `.json`, `.xml`, `.yaml`, `.yml`, `.toml`, `.ini`, `.cfg` | Raw text; UTF-8 first, then the system encoding. |
+| `TextProcessor` | `.txt`, `.csv`, `.log`, `.json`, `.xml`, `.yaml`, `.yml`, `.toml`, `.ini`, `.cfg` | Raw text. A byte order mark names the encoding; without one it is UTF-8, or the Windows code page when the bytes are not valid UTF-8. The Markdown and code processors read files the same way. |
 | `MarkdownProcessor` | `.md`, `.mdx`, `.markdown` | Markdig plain text; the first H1 becomes the title. |
 | `CodeFileProcessor` | `.cs`, `.js`, `.ts`, `.py`, `.java`, `.cpp`, `.c`, `.h`, `.go`, `.rs`, `.swift`, `.kt`, `.rb`, `.php`, `.html`, `.htm`, `.css`, `.scss`, `.sql`, `.sh`, `.yaml`, `.yml`, `.toml`, `.ini`, `.cfg`, `.xaml` | Source text with the detected language; the first class, function or module name becomes the title. (`TextProcessor` is registered first, so it reads the YAML, TOML, INI and CFG extensions both claim.) |
 | `ImageProcessor` | `.png`, `.jpg`, `.jpeg`, `.bmp`, `.tiff` | Windows OCR (`OcrEngine`) with the installed recognizers; an image without text yields empty text. |

@@ -942,7 +942,7 @@ Processors of active plugins are asked only for files that no built-in processor
 | `PdfProcessor` | `.pdf` | Pages are separated with a form feed, so chunks carry page numbers. A PDF without a text layer, or whose text cannot be decoded, is reported as a failure. |
 | `DocxProcessor` | `.docx` | Word documents: the text Word shows, without deleted text of tracked changes and without field codes. Legacy `.doc` files are not read. |
 | `TextProcessor` | `.txt`, `.csv`, `.log`, `.json`, `.xml`, `.yaml`, `.yml`, `.toml`, `.ini`, `.cfg` | Plain and structured text. |
-| `MarkdownProcessor` | `.md`, `.mdx`, `.markdown` | Converted to plain text with Markdig. YAML front matter is stripped, and the first level-1 heading becomes the title. |
+| `MarkdownProcessor` | `.md`, `.mdx`, `.markdown` | Converted to plain text with Markdig. YAML front matter is stripped (text between two `---` lines that is not YAML is kept), and the first level-1 heading becomes the title. |
 | `CodeFileProcessor` | `.cs`, `.js`, `.ts`, `.py`, `.java`, `.cpp`, `.c`, `.h`, `.go`, `.rs`, `.swift`, `.kt`, `.rb`, `.php`, `.html`, `.htm`, `.css`, `.scss`, `.sql`, `.sh`, `.yaml`, `.yml`, `.toml`, `.ini`, `.cfg`, `.xaml` | `SupportedFileTypes.Code` (26 extensions). The configuration formats it lists are read by `TextProcessor`, which is registered first. |
 | `ImageProcessor` | `.png`, `.jpg`, `.jpeg`, `.bmp`, `.tiff` | Windows OCR (`OcrEngine`). An image without recognizable text yields empty text; a missing OCR language is reported as a failure. |
 | `AudioProcessor` | `.mp3`, `.wav`, `.m4a`, `.flac`, `.ogg`, `.webm` | Transcription with the Whisper speech-to-text model. |
