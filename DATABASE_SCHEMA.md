@@ -954,10 +954,14 @@ CREATE VIRTUAL TABLE IF NOT EXISTS fts_chunks USING fts5(
     chunk_index UNINDEXED,
     tokenize='porter unicode61'
 );
+CREATE INDEX IF NOT EXISTS idx_fts_chunks_document ON fts_chunks_content(c1);
 ```
 
-Only `content` is indexed. The indexer replaces a document's rows (delete, then insert) inside
-one transaction each time it indexes the document, and deleting a document removes its rows.
+Only `content` is indexed for full-text search. The indexer replaces a document's rows (delete,
+then insert) inside one transaction each time it indexes the document, and deleting a document
+removes its rows. FTS5 finds rows by a word or by `rowid` only, so the rows of a document are
+looked up in `fts_chunks_content`, the FTS5 table that holds the column values (`c1` is
+`document_id`); without the index on it, each delete would read the text of the whole vault.
 Searches use `MATCH` and order by FTS5's `rank` (BM25). FTS5 keeps its own shadow tables
 (`fts_chunks_data`, `fts_chunks_idx` and so on) next to it.
 

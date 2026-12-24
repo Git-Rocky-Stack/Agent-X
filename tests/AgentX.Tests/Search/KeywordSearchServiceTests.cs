@@ -313,7 +313,46 @@ public sealed class KeywordSearchServiceTests : IDisposable
         (await CountFtsRowsAsync(keep.Id)).Should().Be(1);
     }
 
+    [Fact]
+    public async Task Removing_a_document_does_not_read_the_text_of_the_others()
+    {
+        // The table of an installation that was created without the index.
+        await _service.InitializeFtsAsync();
+        await ExecuteRawAsync("DROP INDEX IF EXISTS idx_fts_chunks_document;");
+        await _service.InitializeFtsAsync();
+
+        var conn = _db.Database.GetDbConnection();
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = "EXPLAIN QUERY PLAN " + KeywordSearchService.DeleteDocumentRowsSql;
+        var p = cmd.CreateParameter(); p.ParameterName = "@documentId"; p.Value = "1";
+        cmd.Parameters.Add(p);
+
+        var plan = new List<string>();
+        using var reader = await cmd.ExecuteReaderAsync();
+        while (await reader.ReadAsync())
+        {
+            plan.Add(reader.GetString(3));
+        }
+
+        // Without a constraint on the rowid the plan reads "SCAN fts_chunks VIRTUAL TABLE INDEX 0:".
+        plan.Should().Contain(step => step.StartsWith("SCAN fts_chunks VIRTUAL TABLE INDEX 0:="))
+            .And.Contain(step => step.StartsWith("SEARCH fts_chunks_content USING COVERING INDEX"));
+    }
+
     // --- SearchAsync: guards -----------------------------------------------------
+
+    [Fact]
+    public async Task Search_reads_rows_without_a_page_number()
+    {
+        await _service.InitializeFtsAsync();
+        await ExecuteRawAsync(
+            "INSERT INTO fts_chunks (content, document_id, chunk_id, file_name, file_path, file_type, page_number, chunk_index) " +
+            "VALUES ('quarterly figures', '7', '70', 'a.txt', 'C:\\docs\\a.txt', 'txt', NULL, '0');");
+
+        var results = await _service.SearchAsync(Q("quarterly"));
+
+        results.Should().ContainSingle().Which.PageNumber.Should().BeNull();
+    }
 
     [Fact]
     public async Task Search_null_query_throws()

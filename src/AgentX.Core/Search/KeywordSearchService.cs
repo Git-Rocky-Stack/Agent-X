@@ -24,6 +24,14 @@ public sealed class KeywordSearchService : IKeywordSearchService
     private readonly ILogger _logger;
 
     /// <summary>
+    /// Removes the rows of one document. FTS5 finds rows by a word or by their number only, and
+    /// reads the text of every document for any other condition. The numbers come from its
+    /// content table (id, and one column c0, c1, ... per column), which has an index for this.
+    /// </summary>
+    internal const string DeleteDocumentRowsSql =
+        "DELETE FROM fts_chunks WHERE rowid IN (SELECT id FROM fts_chunks_content WHERE c1 = @documentId);";
+
+    /// <summary>
     /// Maximum character length for the generated excerpt text.
     /// </summary>
     private const int MaxExcerptLength = 200;
@@ -55,7 +63,8 @@ public sealed class KeywordSearchService : IKeywordSearchService
                 page_number UNINDEXED,
                 chunk_index UNINDEXED,
                 tokenize='porter unicode61'
-            );";
+            );
+            CREATE INDEX IF NOT EXISTS idx_fts_chunks_document ON fts_chunks_content(c1);";
 
         await cmd.ExecuteNonQueryAsync(ct).ConfigureAwait(false);
 
@@ -99,7 +108,7 @@ public sealed class KeywordSearchService : IKeywordSearchService
             using (var deleteCmd = connection.CreateCommand())
             {
                 deleteCmd.Transaction = transaction;
-                deleteCmd.CommandText = "DELETE FROM fts_chunks WHERE document_id = @documentId;";
+                deleteCmd.CommandText = DeleteDocumentRowsSql;
                 deleteCmd.Parameters.Add(CreateParameter(deleteCmd, "@documentId", documentId.ToString()));
                 await deleteCmd.ExecuteNonQueryAsync(ct).ConfigureAwait(false);
             }
@@ -157,7 +166,7 @@ public sealed class KeywordSearchService : IKeywordSearchService
         await EnsureConnectionOpenAsync(connection, ct).ConfigureAwait(false);
 
         using var cmd = connection.CreateCommand();
-        cmd.CommandText = "DELETE FROM fts_chunks WHERE document_id = @documentId;";
+        cmd.CommandText = DeleteDocumentRowsSql;
         cmd.Parameters.Add(CreateParameter(cmd, "@documentId", documentId.ToString()));
 
         var deleted = await cmd.ExecuteNonQueryAsync(ct).ConfigureAwait(false);
@@ -262,7 +271,7 @@ public sealed class KeywordSearchService : IKeywordSearchService
                     FileName = reader.GetString(3),
                     FilePath = reader.GetString(4),
                     FileType = reader.GetString(5),
-                    PageNumber = ParseNullableInt(reader.GetString(6)),
+                    PageNumber = await reader.IsDBNullAsync(6) ? null : ParseNullableInt(reader.GetString(6)),
                     ChunkIndex = int.Parse(reader.GetString(7)),
                     Rank = reader.GetDouble(8)
                 });

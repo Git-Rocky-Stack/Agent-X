@@ -1232,9 +1232,12 @@ CREATE VIRTUAL TABLE IF NOT EXISTS fts_chunks USING fts5(
     chunk_index UNINDEXED,
     tokenize='porter unicode61'
 );
+CREATE INDEX IF NOT EXISTS idx_fts_chunks_document ON fts_chunks_content(c1);
 ```
 
-Only `content` is indexed. A search selects from it with the filters inside the query:
+Only `content` is indexed for full-text search. The second statement indexes the document id in
+the FTS5 table that holds the column values, to delete the rows of one document without reading
+all of them. A search selects from `fts_chunks` with the filters inside the query:
 
 ```sql
 SELECT content, document_id, chunk_id, file_name, file_path, file_type,
