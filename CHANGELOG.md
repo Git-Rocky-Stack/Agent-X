@@ -44,12 +44,25 @@ Workspace Profiles do what their name says, and Agent-X moves to a supported .NE
 - The model of a profile is picked from the installed ones, where it was typed. A model the provider
   does not have is pointed out, and the model from Settings answers.
 - The published app is about 460 MB smaller. It carried the browser driver for macOS and Linux.
+- A **Document lookup** step of a workflow finds its collection by name,
+  `{"collection": "Contracts"}`. It took only a number that no page shows; workflows with
+  `collectionId` still work.
 
 ### Fixed
 
 - A start that was ended while the database was being upgraded cannot make the next start wait
   without end.
 - The Notes field of a profile says that they are for you and not part of what the model is told.
+- An answer from OpenAI or Anthropic whose connection broke off passed for a complete one. It is
+  now reported as a failure, as it was for Ollama.
+- Setup moved the search index to an Ollama model whenever Ollama had an embedding model, without a
+  word, although the built-in model was installed. The built-in model stays, and is in the list.
+- The Backup lamp follows a new or deleted backup at once. It could take two minutes, and stay red
+  beside "Backup created".
+- A failed search named Model Manager as the place of the embedding model; it is in Settings.
+- The in-app user guide was checked against the app in all six languages. It now explains how
+  Multi-Model Routing picks a provider, how to copy and import a workflow, and where the legal pages
+  are, and no longer says that Detail Level has no effect on a comparison.
 
 ### For developers
 
@@ -57,7 +70,10 @@ Workspace Profiles do what their name says, and Agent-X moves to a supported .NE
   (`SearchQuery.Collections`, `SearchHistoryEntry.Collections`, `IRagPipeline`).
   `RagResponse.CollectionScope`, which nothing read, is gone.
 - `IActiveProfileService` holds the profile in use, and `IAiService.UseProfileModelAsync` applies its
-  model without writing it to the settings.
+  model without writing it to the settings. A model picked meanwhile is not written either.
+- `IRagPipeline.AskAsync` has no `enableResearchMode`, and `RagResponse` no `WebCitations`. Nothing
+  set it, and the web results never reached the model. Research Mode in AI Chat is not affected.
+- `dotnet-ef` is pinned to 10.0.16.
 
 ## [2.3.0] - 2026-12-23 - "Solid State"
 
