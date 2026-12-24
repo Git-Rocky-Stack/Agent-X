@@ -115,6 +115,7 @@ Two faces, both part of Windows, so nothing is bundled.
 - **Column widths:** 1640 for consoles and lists, 880 for forms, 760 for reading.
 - **Every page title stands on the same line.** The page's own keys stand beside it, at the top right of the column. Side plate titles share its baseline.
 - **List and detail:** the list plate is 260 wide, 300 from 960 and 320 from 1280. Side plates follow the same steps. The width is set on the column, never on the plate.
+- **Narrow windows:** the main window is never smaller than 960 by 600 (`WindowPlacement`), and every page works at that size. Below 1222 the rail folds away and the Menu key opens it for one choice (`RailFold`). The strip leaves out its counts, a page's keys go below a title they do not fit beside (`PageHead`), and rows of keys wrap (`FlowPanel`). Nothing is cut that has room somewhere else.
 - **Long forms** keep their save key in a footer that does not scroll.
 - **Corners:** cards 2 (`RCard`), controls 4 (`RControl`), pads 6 (`RPad`), overlays 8 (`ROverlay`).
 
@@ -124,11 +125,12 @@ A display let into the left plate. Rows are 28 high, grouped under dim headings,
 
 ### The instrument strip
 
-One line at the bottom: the model in use, two counts, and one lamp each for the inbox, sync, jobs, backup and local work. Pointing at a lamp says its state in words, and a click opens the page that explains it.
+One line at the bottom: the Menu key, the model in use, two counts, and one lamp each for the inbox, sync, jobs, backup and local work. Pointing at a lamp says its state in words, and a click opens the page that explains it.
 
 ## 7. Controls
 
 - **Keys** are 44 high, 36 in toolbars. One lit key per page: the thing most people came to do. Everything else is unlit. In a confirmation, Cancel is the lit default.
+- **The words on a key are never cut.** Words too long for their key go on to a second line. Only a name the user typed ends at a set width.
 - **A key is live only when it can do something.** Save lights up once something changed.
 - **Keys that act on a thing** appear when the thing exists: a reply's keys come when the reply is finished.
 - **Lists of one choice** are vertical radio lamps. Lists that open an item show a lit row. A list as wide as its plate has one row per thing, not a card: the name with one line below it, the figures in columns, the lamp or key at the end, and a milled line under each row (`RowLineStyle`). A short fixed set of filters is a bank of latching keys. A long list the user made is a drop-down whose first entry is "all" or "none". Rarer filters stand in a tray behind an Advanced key, which says how many of them are set (`AdvancedFilters.Label`).

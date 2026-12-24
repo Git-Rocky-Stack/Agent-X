@@ -120,13 +120,7 @@
                             </StackPanel>
                         </Grid>
 
-                        <Grid ColumnSpacing="32">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-
+                        <controls:FlowPanel ColumnSpacing="32" RowSpacing="20">
                             <StackPanel Spacing="8">
                                 <controls:EngravedLabel x:Uid="Search_SearchModeOverline" Text="Search mode"
                                            Style="{StaticResource PlateLabelStyle}" />
@@ -162,27 +156,27 @@
                                 </StackPanel>
                             </StackPanel>
 
-                            <StackPanel Grid.Column="1" Spacing="8">
-                                <controls:EngravedLabel x:Name="CollectionLabel" x:Uid="Search_CollectionOverline" Text="Collection"
-                                           Style="{StaticResource PlateLabelStyle}" />
-                                <ComboBox AutomationProperties.LabeledBy="{x:Bind CollectionLabel}"
-                                          ItemsSource="{x:Bind ViewModel.CollectionOptions}"
-                                          SelectedItem="{x:Bind ViewModel.SelectedCollectionOption, Mode=TwoWay}"
-                                          MinWidth="200" />
+                            <StackPanel Orientation="Horizontal" Spacing="16">
+                                <StackPanel Spacing="8">
+                                    <controls:EngravedLabel x:Name="CollectionLabel" x:Uid="Search_CollectionOverline" Text="Collection"
+                                               Style="{StaticResource PlateLabelStyle}" />
+                                    <ComboBox AutomationProperties.LabeledBy="{x:Bind CollectionLabel}"
+                                              ItemsSource="{x:Bind ViewModel.CollectionOptions}"
+                                              SelectedItem="{x:Bind ViewModel.SelectedCollectionOption, Mode=TwoWay}"
+                                              MinWidth="160" MaxWidth="280" />
+                                </StackPanel>
+
+                                <ToggleButton x:Uid="Filters_AdvancedBtn" Content="{x:Bind ViewModel.AdvancedLabel, Mode=OneWay}"
+                                              ToolTipService.ToolTip="Show or hide more filters"
+                                              Style="{StaticResource GhostToggleButtonStyle}"
+                                              VerticalAlignment="Bottom"
+                                              IsChecked="{x:Bind ViewModel.IsAdvancedFiltersOpen, Mode=OneWay}"
+                                              Command="{x:Bind ViewModel.ToggleAdvancedFiltersCommand}" />
                             </StackPanel>
 
-                            <ToggleButton Grid.Column="2"
-                                          x:Uid="Filters_AdvancedBtn" Content="{x:Bind ViewModel.AdvancedLabel, Mode=OneWay}"
-                                          ToolTipService.ToolTip="Show or hide more filters"
-                                          Style="{StaticResource GhostToggleButtonStyle}"
-                                          HorizontalAlignment="Right"
-                                          VerticalAlignment="Bottom"
-                                          IsChecked="{x:Bind ViewModel.IsAdvancedFiltersOpen, Mode=OneWay}"
-                                          Command="{x:Bind ViewModel.ToggleAdvancedFiltersCommand}" />
-                        </Grid>
-
-                        <controls:FileTypeKeys Filter="{x:Bind ViewModel.SelectedFileTypeFilter, Mode=OneWay}"
-                                               Command="{x:Bind ViewModel.FilterByFileTypeCommand}" />
+                            <controls:FileTypeKeys Filter="{x:Bind ViewModel.SelectedFileTypeFilter, Mode=OneWay}"
+                                                   Command="{x:Bind ViewModel.FilterByFileTypeCommand}" />
+                        </controls:FlowPanel>
 
                         <!-- The finer settings, behind the Advanced key -->
                         <controls:Tray Visibility="{x:Bind ViewModel.IsAdvancedFiltersOpen, Mode=OneWay, Converter={StaticResource BoolToVis}}">
@@ -391,8 +385,8 @@
         <!-- Column 1: what was asked before -->
         <controls:Faceplate Grid.Column="1" Style="{StaticResource RightPlateStyle}">
             <!-- The plate's edge is 12 further out than its text, so a row can light up past its words -->
-            <ScrollViewer Margin="-12,0,0,0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                <StackPanel Spacing="36" Margin="12,0,0,0">
+            <ScrollViewer Margin="-12,0,-16,0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel Spacing="36" Margin="12,0,16,0">
                     <!-- Kept on purpose, so above what merely happened -->
                     <StackPanel Spacing="16"
                                 Visibility="{x:Bind ViewModel.HasSavedFilters, Mode=OneWay, Converter={StaticResource BoolToVis}}">

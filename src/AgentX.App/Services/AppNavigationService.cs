@@ -160,8 +160,8 @@ public sealed class AppNavigationService : IAppNavigationService
     // -- Private --------------------------------------------------
 
     /// <summary>
-    /// Moves the keyboard focus into a page that something other than the rail opened. The key that
-    /// opened it is gone by then, and the focus would fall to the first key of the window.
+    /// Moves the keyboard focus into a page when the key or the rail that opened it is gone by then.
+    /// The focus would fall to the first key of the window.
     /// </summary>
     private static void FocusOnceShown(FrameworkElement? page)
     {
@@ -210,6 +210,12 @@ public sealed class AppNavigationService : IAppNavigationService
                 var navigated = _contentFrame.Navigate(pageType);
                 if (navigated)
                 {
+                    // In a narrow window the rail folds once a page is chosen, and the focus with it.
+                    if (!_navView.IsPaneVisible)
+                    {
+                        FocusOnceShown(_contentFrame.Content as FrameworkElement);
+                    }
+
                     CurrentPage = tag;
                     PageChanged?.Invoke(this, tag);
                     Log.Debug("Navigated to {Page} via NavView selection", tag);

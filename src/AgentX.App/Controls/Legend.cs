@@ -10,6 +10,8 @@ namespace AgentX.App.Controls;
 /// The lettering on a pad, used inside the button templates. Words are set in capitals here, so a
 /// button's Content, and with it the name a screen reader speaks, stays as written. A TextBlock given
 /// as content lends its words and is followed when they change; anything else is shown as it is.
+/// Words too long for their pad go on to a second line. A name the user typed can be any length, so
+/// the TextBlock that lends it sets a MaxWidth, and the name ends there.
 /// A pad named after something the user typed or a file on disk, a model for one, keeps its case:
 /// set <c>Legend.KeepsCase</c> on the button.
 /// </summary>
@@ -47,6 +49,11 @@ public sealed partial class Legend : Control
         base.OnApplyTemplate();
         _words = GetTemplateChild("PART_Words") as TextBlock;
         _other = GetTemplateChild("PART_Other") as ContentPresenter;
+        if (_words is not null && HorizontalContentAlignment == HorizontalAlignment.Center)
+        {
+            _words.TextAlignment = TextAlignment.Center;
+        }
+
         Show();
     }
 
@@ -64,6 +71,8 @@ public sealed partial class Legend : Control
         {
             _followed = text;
             _followToken = text.RegisterPropertyChangedCallback(TextBlock.TextProperty, (_, _) => Set(text.Text));
+            _words.MaxWidth = text.MaxWidth;
+            _words.TextWrapping = double.IsInfinity(text.MaxWidth) ? TextWrapping.WrapWholeWords : TextWrapping.NoWrap;
             Set(text.Text);
         }
         else if (Value is UIElement element)

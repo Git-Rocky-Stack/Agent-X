@@ -215,17 +215,10 @@
             <StackPanel Padding="{StaticResource PaddingPage}" Spacing="36" MaxWidth="1640" HorizontalAlignment="Left"
                         MinWidth="{x:Bind helpers:ContentColumn.Fill(PageScroller.ViewportWidth, 1640), Mode=OneWay}">
 
-                <Grid ColumnSpacing="16">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-
+                <controls:PageHead>
                     <controls:EngravedLabel x:Uid="Ana_Title" Text="Analytics"
                                             Style="{StaticResource PageTitleStyle}" />
-                    <StackPanel Grid.Column="1"
-                                Orientation="Horizontal" Spacing="16"
-                                VerticalAlignment="Top">
+                    <controls:FlowPanel ColumnSpacing="16" RowSpacing="8">
                         <controls:StatusLamp Status="updating"
                                              Text="{x:Bind ViewModel.BusyText, Mode=OneWay}"
                                              VerticalAlignment="Center"
@@ -233,8 +226,8 @@
                         <Button x:Uid="Ana_RefreshBtn" Content="Refresh"
                                 Style="{StaticResource SecondaryButtonStyle}"
                                 Command="{x:Bind ViewModel.RefreshCommand}" />
-                    </StackPanel>
-                </Grid>
+                    </controls:FlowPanel>
+                </controls:PageHead>
 
                 <Border Style="{StaticResource InlineErrorBarStyle}"
                         Visibility="{x:Bind ViewModel.HasError, Mode=OneWay, Converter={StaticResource BoolToVis}}">

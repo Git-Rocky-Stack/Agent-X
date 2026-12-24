@@ -142,11 +142,7 @@
                     <StackPanel Padding="{StaticResource PaddingPage}" Spacing="36" MaxWidth="1640" HorizontalAlignment="Left"
                                 MinWidth="{x:Bind helpers:ContentColumn.Fill(PageScroller.ViewportWidth, 1640), Mode=OneWay}">
                         <!-- Header -->
-                        <Grid ColumnSpacing="16">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
+                        <controls:PageHead>
                             <StackPanel>
                                 <controls:EngravedLabel x:Uid="Inbox_Title" Text="Smart Inbox"
                                            Style="{StaticResource PageTitleStyle}" />
@@ -155,11 +151,10 @@
                             </StackPanel>
                             <!-- Clips keep arriving while the page is open; the list otherwise reloads
                                  only on navigation. -->
-                            <Button Grid.Column="1" x:Uid="Inbox_RefreshBtn" Content="Refresh"
+                            <Button x:Uid="Inbox_RefreshBtn" Content="Refresh"
                                     Command="{x:Bind ViewModel.RefreshCommand}"
-                                    Style="{StaticResource SecondaryButtonStyle}"
-                                    VerticalAlignment="Top" />
-                        </Grid>
+                                    Style="{StaticResource SecondaryButtonStyle}" />
+                        </controls:PageHead>
 
                         <controls:ArrivalNote Text="{x:Bind ViewModel.FocusedInboxSourceLabel, Mode=OneWay}"
                                               DismissCommand="{x:Bind ViewModel.DismissFocusedInboxLandingCommand}" />

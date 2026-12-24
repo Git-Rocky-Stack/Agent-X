@@ -58,24 +58,18 @@
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
 
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
+                <controls:PageHead>
                     <StackPanel>
                         <controls:EngravedLabel x:Uid="Graph_KnowledgeGraph" Text="Knowledge Graph"
                                                 Style="{StaticResource PageTitleStyle}" />
                         <TextBlock x:Uid="Graph_Purpose" Text="How your documents, collections and tags are connected."
                                    Style="{StaticResource BodySecondaryStyle}" />
                     </StackPanel>
-                    <Button Grid.Column="1" Margin="16,0,0,0"
-                            x:Uid="Graph_RebuildTheKnowledgeGraphTip" Content="Refresh"
+                    <Button x:Uid="Graph_RebuildTheKnowledgeGraphTip" Content="Refresh"
                             ToolTipService.ToolTip="Rebuild the knowledge graph"
                             Style="{StaticResource SecondaryButtonStyle}"
-                            Command="{x:Bind ViewModel.RefreshGraphCommand}"
-                            VerticalAlignment="Top" />
-                </Grid>
+                            Command="{x:Bind ViewModel.RefreshGraphCommand}" />
+                </controls:PageHead>
 
                 <!-- Nothing in the vault to draw -->
                 <Border Grid.Row="1" Style="{StaticResource WelcomeCardStyle}"

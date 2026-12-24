@@ -305,7 +305,7 @@
                                     Visibility="{x:Bind ReconnectVisibility(ViewModel.ConnectionState), Mode=OneWay}" />
                         </controls:FlowPanel>
 
-                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" Margin="16,0,0,0" VerticalAlignment="Center">
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" Margin="16,0,0,0" VerticalAlignment="Top">
 
                             <Button Style="{StaticResource GhostButtonStyle}"
                                     x:Uid="Chat_AssignFolderTip" ToolTipService.ToolTip="Move this conversation to a folder"
@@ -678,106 +678,110 @@
                                      KeyDown="ChatInputBox_KeyDown"
                                      MaxHeight="160" />
 
-                            <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Left">
-                                <StackPanel VerticalAlignment="Center">
+                            <Grid Grid.Row="1" ColumnSpacing="16">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <controls:FlowPanel ColumnSpacing="8" RowSpacing="8">
+                                    <StackPanel VerticalAlignment="Center">
 
-                                    <!-- Idle: Voice button (click to start recording, right-click to pick file) -->
+                                        <!-- Idle: Voice button (click to start recording, right-click to pick file) -->
+                                        <Button Style="{StaticResource GhostButtonStyle}"
+                                                Command="{x:Bind ViewModel.ToggleVoiceRecordingCommand}"
+                                                Visibility="{x:Bind ViewModel.IsVoiceActive, Mode=OneWay, Converter={StaticResource InverseBoolToVisibility}}"
+                                                x:Uid="Chat_VoiceInputTip" Content="Voice" ToolTipService.ToolTip="Voice input: click to record"
+                                                RightTapped="OnMicRightTapped" />
+
+                                        <!-- Recording: Stop button -->
+                                        <Button Style="{StaticResource SecondaryButtonStyle}"
+                                                Command="{x:Bind ViewModel.ToggleVoiceRecordingCommand}"
+                                                Visibility="{x:Bind ViewModel.IsRecording, Mode=OneWay, Converter={StaticResource BoolToVisibility}}"
+                                                x:Uid="Chat_StopRecordingTip" Content="Stop" ToolTipService.ToolTip="Stop recording and transcribe" />
+
+                                        <!-- Processing: Transcribing spinner -->
+                                        <Button Style="{StaticResource GhostButtonStyle}"
+                                                IsEnabled="False"
+                                                Visibility="{x:Bind ViewModel.IsTranscribing, Mode=OneWay, Converter={StaticResource BoolToVisibility}}"
+                                                ToolTipService.ToolTip="{x:Bind ViewModel.VoiceStatusMessage, Mode=OneWay}">
+                                            <ProgressRing IsActive="True" Width="16" Height="16" />
+                                        </Button>
+                                    </StackPanel>
+
+                                    <ToggleButton x:Name="ResearchModeToggle"
+                                                  Style="{StaticResource GhostToggleButtonStyle}"
+                                                  IsChecked="{x:Bind ViewModel.IsResearchMode, Mode=TwoWay}"
+                                                  x:Uid="Chat_ResearchModeToggle" Content="Research"
+                                                  AutomationProperties.Name="Research mode"
+                                                  ToolTipService.ToolTip="{x:Bind ViewModel.ResearchModeTooltip, Mode=OneWay}" />
+
+                                    <ToggleButton Style="{StaticResource GhostToggleButtonStyle}"
+                                                  IsChecked="{x:Bind ViewModel.IsContextInspectorOpen, Mode=OneWay}"
+                                                  Command="{x:Bind ViewModel.ToggleContextInspectorCommand}"
+                                                  x:Uid="Chat_InspectAssembledTip" Content="Context" ToolTipService.ToolTip="Show what the latest answer was built from, and the stored memories" />
+
                                     <Button Style="{StaticResource GhostButtonStyle}"
-                                            Command="{x:Bind ViewModel.ToggleVoiceRecordingCommand}"
-                                            Visibility="{x:Bind ViewModel.IsVoiceActive, Mode=OneWay, Converter={StaticResource InverseBoolToVisibility}}"
-                                            x:Uid="Chat_VoiceInputTip" Content="Voice" ToolTipService.ToolTip="Voice input: click to record"
-                                            RightTapped="OnMicRightTapped" />
+                                            x:Uid="Chat_SystemPromptTip" ToolTipService.ToolTip="System prompt"
+                                            AutomationProperties.LabeledBy="{x:Bind SystemPromptLabel}">
+                                        <TextBlock x:Name="SystemPromptLabel"
+                                                   Text="{x:Bind PromptKeyText(ViewModel.ActiveSystemPromptName), Mode=OneWay}"
+                                                   MaxWidth="100"
+                                                   TextTrimming="CharacterEllipsis" />
 
-                                    <!-- Recording: Stop button -->
-                                    <Button Style="{StaticResource SecondaryButtonStyle}"
-                                            Command="{x:Bind ViewModel.ToggleVoiceRecordingCommand}"
-                                            Visibility="{x:Bind ViewModel.IsRecording, Mode=OneWay, Converter={StaticResource BoolToVisibility}}"
-                                            x:Uid="Chat_StopRecordingTip" Content="Stop" ToolTipService.ToolTip="Stop recording and transcribe" />
-
-                                    <!-- Processing: Transcribing spinner -->
-                                    <Button Style="{StaticResource GhostButtonStyle}"
-                                            IsEnabled="False"
-                                            Visibility="{x:Bind ViewModel.IsTranscribing, Mode=OneWay, Converter={StaticResource BoolToVisibility}}"
-                                            ToolTipService.ToolTip="{x:Bind ViewModel.VoiceStatusMessage, Mode=OneWay}">
-                                        <ProgressRing IsActive="True" Width="16" Height="16" />
+                                        <Button.Flyout>
+                                            <Flyout x:Name="SystemPromptFlyout" Placement="Bottom">
+                                                <StackPanel Width="256" Spacing="8">
+                                                    <controls:EngravedLabel x:Uid="Chat_SystemPromptTitle" Text="System prompt"
+                                                                            Style="{StaticResource SectionTitleStyle}" />
+                                                    <TextBlock x:Uid="Chat_SystemPromptHint" Text="Instructions the model follows in this conversation."
+                                                               Style="{StaticResource CaptionStyle}"
+                                                               TextWrapping="Wrap" />
+                                                    <ScrollViewer MaxHeight="360">
+                                                        <ItemsRepeater ItemsSource="{x:Bind ViewModel.PromptChoices, Mode=OneWay}"
+                                                                       ItemTemplate="{StaticResource PromptChoiceTemplate}"
+                                                                       Margin="8,0,8,0" />
+                                                    </ScrollViewer>
+                                                </StackPanel>
+                                            </Flyout>
+                                        </Button.Flyout>
                                     </Button>
+
+                                    <ComboBox MinWidth="128"
+                                              x:Uid="Chat_ModePicker" AutomationProperties.Name="Answer mode"
+                                              VerticalAlignment="Center"
+                                              SelectedIndex="{x:Bind ViewModel.OrchestrationModeIndex, Mode=TwoWay}"
+                                              ToolTipService.ToolTip="{x:Bind ViewModel.OrchestrationModeTooltip, Mode=OneWay}">
+                                        <ComboBoxItem>
+                                            <TextBlock x:Uid="Chat_ModeSolo" Text="Solo" />
+                                        </ComboBoxItem>
+                                        <ComboBoxItem>
+                                            <TextBlock x:Uid="Chat_ModeMulti" Text="Multi" />
+                                        </ComboBoxItem>
+                                        <ComboBoxItem>
+                                            <TextBlock x:Uid="Chat_ModeDebate" Text="Debate" />
+                                        </ComboBoxItem>
+                                    </ComboBox>
+                                </controls:FlowPanel>
+
+                                <StackPanel Grid.Column="1" VerticalAlignment="Top">
+
+                                    <!-- Send button (visible when NOT generating) -->
+                                    <Button Style="{StaticResource AccentButtonStyle}"
+                                            Command="{x:Bind ViewModel.SendMessageCommand}"
+                                            Visibility="{x:Bind ViewModel.IsGenerating, Mode=OneWay, Converter={StaticResource InverseBoolToVisibility}}"
+                                            Click="OnGenerationKeyClick"
+                                            x:Uid="Chat_SendBtn" Content="Send" ToolTipService.ToolTip="Send message (Enter)"
+                                            AutomationProperties.Name="Send message" />
+
+                                    <!-- Stop button (visible when generating) -->
+                                    <Button Style="{StaticResource SecondaryButtonStyle}"
+                                            Command="{x:Bind ViewModel.StopGenerationCommand}"
+                                            Visibility="{x:Bind ViewModel.IsGenerating, Mode=OneWay, Converter={StaticResource BoolToVisibility}}"
+                                            Click="OnGenerationKeyClick"
+                                            x:Uid="Chat_StopGenBtn" Content="Stop" ToolTipService.ToolTip="Stop generation"
+                                            AutomationProperties.Name="Stop generation" />
                                 </StackPanel>
-
-                                <ToggleButton x:Name="ResearchModeToggle"
-                                              Style="{StaticResource GhostToggleButtonStyle}"
-                                              IsChecked="{x:Bind ViewModel.IsResearchMode, Mode=TwoWay}"
-                                              x:Uid="Chat_ResearchModeToggle" Content="Research"
-                                              AutomationProperties.Name="Research mode"
-                                              ToolTipService.ToolTip="{x:Bind ViewModel.ResearchModeTooltip, Mode=OneWay}" />
-
-                                <ToggleButton Style="{StaticResource GhostToggleButtonStyle}"
-                                              IsChecked="{x:Bind ViewModel.IsContextInspectorOpen, Mode=OneWay}"
-                                              Command="{x:Bind ViewModel.ToggleContextInspectorCommand}"
-                                              x:Uid="Chat_InspectAssembledTip" Content="Context" ToolTipService.ToolTip="Show what the latest answer was built from, and the stored memories" />
-
-                                <Button Style="{StaticResource GhostButtonStyle}"
-                                        x:Uid="Chat_SystemPromptTip" ToolTipService.ToolTip="System prompt"
-                                        AutomationProperties.LabeledBy="{x:Bind SystemPromptLabel}">
-                                    <TextBlock x:Name="SystemPromptLabel"
-                                               Text="{x:Bind PromptKeyText(ViewModel.ActiveSystemPromptName), Mode=OneWay}"
-                                               MaxWidth="100"
-                                               TextTrimming="CharacterEllipsis" />
-
-                                    <Button.Flyout>
-                                        <Flyout x:Name="SystemPromptFlyout" Placement="Bottom">
-                                            <StackPanel Width="256" Spacing="8">
-                                                <controls:EngravedLabel x:Uid="Chat_SystemPromptTitle" Text="System prompt"
-                                                                        Style="{StaticResource SectionTitleStyle}" />
-                                                <TextBlock x:Uid="Chat_SystemPromptHint" Text="Instructions the model follows in this conversation."
-                                                           Style="{StaticResource CaptionStyle}"
-                                                           TextWrapping="Wrap" />
-                                                <ScrollViewer MaxHeight="360">
-                                                    <ItemsRepeater ItemsSource="{x:Bind ViewModel.PromptChoices, Mode=OneWay}"
-                                                                   ItemTemplate="{StaticResource PromptChoiceTemplate}"
-                                                                   Margin="8,0,8,0" />
-                                                </ScrollViewer>
-                                            </StackPanel>
-                                        </Flyout>
-                                    </Button.Flyout>
-                                </Button>
-
-                                <ComboBox MinWidth="148"
-                                          x:Uid="Chat_ModePicker" AutomationProperties.Name="Answer mode"
-                                          VerticalAlignment="Center"
-                                          SelectedIndex="{x:Bind ViewModel.OrchestrationModeIndex, Mode=TwoWay}"
-                                          ToolTipService.ToolTip="{x:Bind ViewModel.OrchestrationModeTooltip, Mode=OneWay}">
-                                    <ComboBoxItem>
-                                        <TextBlock x:Uid="Chat_ModeSolo" Text="Solo" />
-                                    </ComboBoxItem>
-                                    <ComboBoxItem>
-                                        <TextBlock x:Uid="Chat_ModeMulti" Text="Multi" />
-                                    </ComboBoxItem>
-                                    <ComboBoxItem>
-                                        <TextBlock x:Uid="Chat_ModeDebate" Text="Debate" />
-                                    </ComboBoxItem>
-                                </ComboBox>
-                            </StackPanel>
-
-                            <StackPanel Grid.Row="1"
-                                        Spacing="4"
-                                        HorizontalAlignment="Right">
-
-                                <!-- Send button (visible when NOT generating) -->
-                                <Button Style="{StaticResource AccentButtonStyle}"
-                                        Command="{x:Bind ViewModel.SendMessageCommand}"
-                                        Visibility="{x:Bind ViewModel.IsGenerating, Mode=OneWay, Converter={StaticResource InverseBoolToVisibility}}"
-                                        Click="OnGenerationKeyClick"
-                                        x:Uid="Chat_SendBtn" Content="Send" ToolTipService.ToolTip="Send message (Enter)"
-                                        AutomationProperties.Name="Send message" />
-
-                                <!-- Stop button (visible when generating) -->
-                                <Button Style="{StaticResource SecondaryButtonStyle}"
-                                        Command="{x:Bind ViewModel.StopGenerationCommand}"
-                                        Visibility="{x:Bind ViewModel.IsGenerating, Mode=OneWay, Converter={StaticResource BoolToVisibility}}"
-                                        Click="OnGenerationKeyClick"
-                                        x:Uid="Chat_StopGenBtn" Content="Stop" ToolTipService.ToolTip="Stop generation"
-                                        AutomationProperties.Name="Stop generation" />
-                            </StackPanel>
+                            </Grid>
                         </Grid>
                     </Grid>
                 </Border>

@@ -226,7 +226,7 @@
                                     Style="{StaticResource CompactButtonStyle}" />
                         </StackPanel>
                     </StackPanel>
-                    <StackPanel Orientation="Horizontal" Spacing="8">
+                    <controls:FlowPanel ColumnSpacing="8" RowSpacing="8">
                         <ToggleButton x:Uid="CollMgr_MultiSelectTip" Content="Select"
                                       ToolTipService.ToolTip="Select multiple collections"
                                       IsChecked="{x:Bind ViewModel.IsMultiSelectMode, Mode=OneWay}"
@@ -235,7 +235,7 @@
                                 ToolTipService.ToolTip="Refresh collections"
                                 Style="{StaticResource GhostButtonStyle}"
                                 Command="{x:Bind ViewModel.RefreshCommand}" />
-                    </StackPanel>
+                    </controls:FlowPanel>
                 </StackPanel>
             </Grid>
         </controls:Faceplate>

@@ -71,28 +71,6 @@ public sealed partial class MainWindow
         ConfigureSystemTray();
     }
 
-    /// <summary>
-    /// Set while the operator has hidden the rail with the strip's Menu key, so the
-    /// "hidden outside of onboarding" recovery below does not undo their choice.
-    /// </summary>
-    private bool _railHiddenByUser;
-
-    private void OnRailToggleClick(object sender, RoutedEventArgs e)
-    {
-        // The setup wizard hides the rail on purpose and brings it back itself.
-        if (ContentFrame.Content is OnboardingPage) return;
-
-        _railHiddenByUser = NavView.IsPaneVisible;
-        if (_railHiddenByUser)
-        {
-            NavView.IsPaneVisible = false;
-        }
-        else
-        {
-            _navigationService.EnsureNavPaneVisible();
-        }
-    }
-
     private void OnStatusBarStateChanged(object? sender, StatusBarState state)
     {
         if (!DispatcherQueue.HasThreadAccess)
@@ -101,11 +79,8 @@ public sealed partial class MainWindow
             return;
         }
 
-        if (!NavView.IsPaneVisible && !_railHiddenByUser && ContentFrame.Content is not OnboardingPage)
-        {
-            _navigationService.EnsureNavPaneVisible();
-            Log.Warning("Nav pane was hidden outside of onboarding - restored");
-        }
+        // Whatever hid the rail (the setup wizard does), it comes back with the next reading
+        FitRail();
 
         // The model in use, cyan while it answers. Amber names the provider that does not
         // (StatusBarService picks the active one), because the user has to act on it.
@@ -243,7 +218,7 @@ public sealed partial class MainWindow
             }
             else
             {
-                _navigationService.EnsureNavPaneVisible();
+                FitRail();
             }
         }
     }

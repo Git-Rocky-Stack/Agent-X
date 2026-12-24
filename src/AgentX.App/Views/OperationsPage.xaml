@@ -218,22 +218,15 @@
 
                 <StackPanel Padding="{StaticResource PaddingPage}" Spacing="36" MaxWidth="1640" HorizontalAlignment="Left"
                             MinWidth="{x:Bind helpers:ContentColumn.Fill(PageScroller.ViewportWidth, 1640), Mode=OneWay}">
-                <Grid ColumnSpacing="16">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-
+                <controls:PageHead>
                     <controls:EngravedLabel x:Uid="Ops_Title" Text="Operations"
                                             Style="{StaticResource PageTitleStyle}" />
 
 
-                    <Button Grid.Column="1"
-                            x:Uid="Ops_RefreshBtn" Content="Refresh"
+                    <Button x:Uid="Ops_RefreshBtn" Content="Refresh"
                             Style="{StaticResource SecondaryButtonStyle}"
-                            Command="{x:Bind ViewModel.RefreshCommand}"
-                            VerticalAlignment="Top" />
-                </Grid>
+                            Command="{x:Bind ViewModel.RefreshCommand}" />
+                </controls:PageHead>
 
                 <Border Style="{StaticResource WelcomeCardStyle}"
                         Visibility="{x:Bind ViewModel.IsLoading, Converter={StaticResource BoolToVis}, Mode=OneWay}">

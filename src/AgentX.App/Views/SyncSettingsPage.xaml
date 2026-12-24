@@ -27,18 +27,14 @@
 
                 <!-- The key, and under it how the last pass ended -->
                 <StackPanel>
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
+                    <controls:PageHead>
                         <controls:EngravedLabel x:Uid="Sync_Title" Text="Collaborative Sync"
                                    Style="{StaticResource PageTitleStyle}" />
-                        <Button Grid.Column="1" Margin="16,0,0,0" x:Uid="Sync_SyncNowLabel" Content="Sync Now"
+                        <Button x:Uid="Sync_SyncNowLabel" Content="Sync Now"
                                 Style="{StaticResource AccentButtonStyle}"
                                 Command="{x:Bind ViewModel.SyncNowCommand}"
                                 Visibility="{x:Bind ViewModel.IsConfigured, Mode=OneWay, Converter={StaticResource BoolToVis}}" />
-                    </Grid>
+                    </controls:PageHead>
                     <TextBlock x:Uid="Sync_Subtitle" Text="Configure encrypted sync between Agent-X installations."
                                Style="{StaticResource BodySecondaryStyle}" TextWrapping="Wrap" />
                     <controls:OutcomeNote Margin="0,16,0,0" Outcome="{x:Bind ViewModel.SyncOutcome, Mode=OneWay}" />

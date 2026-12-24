@@ -31,21 +31,14 @@
             <StackPanel Padding="{StaticResource PaddingPage}" Spacing="36" MaxWidth="1640" HorizontalAlignment="Left"
                         MinWidth="{x:Bind helpers:ContentColumn.Fill(PageScroller.ViewportWidth, 1640), Mode=OneWay}">
                 <!-- Page header -->
-                <Grid ColumnSpacing="16">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-
+                <controls:PageHead>
                     <controls:EngravedLabel x:Uid="Dash_Title" Text="Dashboard"
                                             Style="{StaticResource PageTitleStyle}" />
 
-                    <Button Grid.Column="1"
-                            x:Uid="Dash_RefreshBtn" Content="Refresh"
+                    <Button x:Uid="Dash_RefreshBtn" Content="Refresh"
                             Style="{StaticResource SecondaryButtonStyle}"
-                            Command="{x:Bind ViewModel.RefreshCommand}"
-                            VerticalAlignment="Top" />
-                </Grid>
+                            Command="{x:Bind ViewModel.RefreshCommand}" />
+                </controls:PageHead>
 
                 <!-- AI connection status -->
                 <controls:Tray>

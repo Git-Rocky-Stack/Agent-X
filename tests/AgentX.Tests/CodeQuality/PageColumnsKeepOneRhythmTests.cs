@@ -72,6 +72,27 @@ public sealed class PageColumnsKeepOneRhythmTests
             string.Join("\n  ", offenders));
     }
 
+    /// <summary>In a Grid the keys keep their width and the title is cut; the head puts them below it.</summary>
+    [Fact]
+    public void KeysBesideAPageTitle_StandInAPageHead()
+    {
+        var heads = 0;
+        var offenders = Scan(element =>
+        {
+            if (element.Name.LocalName == "PageHead") heads++;
+            if (element.Attribute("Style")?.Value != "{StaticResource PageTitleStyle}") return false;
+
+            var row = element.Parent?.Name.LocalName == "StackPanel" ? element.Parent.Parent : element.Parent;
+            return row?.Name.LocalName == "Grid" &&
+                   row.Elements().Any(static beside => beside.Attribute("Grid.Column") is not null &&
+                                                       beside.DescendantsAndSelf().Any(static key => key.Name.LocalName is "Button" or "ComboBox"));
+        });
+
+        heads.Should().BeGreaterThan(10, "the scan must find the page heads, otherwise this guard passes forever");
+        offenders.Should().BeEmpty(
+            "a page's keys stand beside its title in a controls:PageHead. Offenders:\n  " + string.Join("\n  ", offenders));
+    }
+
     private static XElement? Property(XElement element, string name) =>
         element.Elements().FirstOrDefault(child => child.Name.LocalName == $"{element.Name.LocalName}.{name}");
 

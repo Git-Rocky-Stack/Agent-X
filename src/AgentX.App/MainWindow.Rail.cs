@@ -1,3 +1,5 @@
+using AgentX.App.Helpers;
+using AgentX.App.Views;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
@@ -16,7 +18,7 @@ public sealed partial class MainWindow
     /// <summary>Plate edge to glass: the display's margin and its bezel.</summary>
     private const double PlateToGlass = 14 + 5;
 
-    private const double ScreenPadding = 6;
+    private readonly RailFold _railFold = new();
 
     private void ConfigureRail()
     {
@@ -26,6 +28,49 @@ public sealed partial class MainWindow
 
         // A page opened from elsewhere (a shortcut, a key on another page) can have its row out of view.
         NavView.SelectionChanged += (_, args) => args.SelectedItemContainer?.StartBringIntoView();
+
+        RootGrid.SizeChanged += (_, args) =>
+        {
+            _railFold.Resize(args.NewSize.Width);
+            FitRail();
+        };
+        ContentFrame.Navigated += (_, _) =>
+        {
+            _railFold.PageOpened();
+            FitRail();
+        };
+    }
+
+    /// <summary>Shows or folds the rail, and gives its room on the strip back to the model's name.</summary>
+    private void FitRail()
+    {
+        StripCounts.Visibility = _railFold.IsNarrow ? Visibility.Collapsed : Visibility.Visible;
+
+        // The setup wizard hides the rail on purpose and brings it back itself.
+        if (ContentFrame.Content is OnboardingPage || NavView.IsPaneVisible == _railFold.IsShown)
+        {
+            return;
+        }
+
+        if (_railFold.IsShown)
+        {
+            _navigationService.EnsureNavPaneVisible();
+        }
+        else
+        {
+            NavView.IsPaneVisible = false;
+        }
+    }
+
+    private void OnRailToggleClick(object sender, RoutedEventArgs e)
+    {
+        if (ContentFrame.Content is OnboardingPage)
+        {
+            return;
+        }
+
+        _railFold.Toggle();
+        FitRail();
     }
 
     private void SeatRail()

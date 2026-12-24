@@ -75,12 +75,7 @@
             <StackPanel Padding="{StaticResource PaddingPage}" Spacing="36" MaxWidth="1640" HorizontalAlignment="Left"
                         MinWidth="{x:Bind helpers:ContentColumn.Fill(PageScroller.ViewportWidth, 1640), Mode=OneWay}">
                 <StackPanel>
-                    <Grid ColumnSpacing="16">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-
+                    <controls:PageHead>
                         <StackPanel>
                             <controls:EngravedLabel x:Uid="HwAdvisor_PageTitle" Text="Hardware Advisor"
                                                     Style="{StaticResource PageTitleStyle}" />
@@ -88,11 +83,9 @@
                                        Style="{StaticResource BodySecondaryStyle}" />
                         </StackPanel>
 
-                        <Button x:Uid="HwAdvisor_ReScan" Content="Refresh" Grid.Column="1"
-                                Style="{StaticResource SecondaryButtonStyle}"
-                                Command="{x:Bind ViewModel.ScanCommand}"
-                                VerticalAlignment="Top" />
-                    </Grid>
+                        <Button x:Uid="HwAdvisor_ReScan" Content="Refresh" Style="{StaticResource SecondaryButtonStyle}"
+                                Command="{x:Bind ViewModel.ScanCommand}" />
+                    </controls:PageHead>
 
                     <StackPanel Orientation="Horizontal" Spacing="12" Margin="0,36,0,0"
                                 Visibility="{x:Bind ViewModel.IsFirstScan, Mode=OneWay, Converter={StaticResource BoolToVis}}">

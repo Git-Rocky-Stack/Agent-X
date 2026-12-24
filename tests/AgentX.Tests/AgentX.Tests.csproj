@@ -225,6 +225,7 @@
     <!-- Window chrome decisions ChromeService applies: first-launch placement and the
          caption-button theme tokens. -->
     <Compile Include="..\..\src\AgentX.App\Helpers\WindowPlacement.cs" Link="Helpers\WindowPlacement.cs" />
+    <Compile Include="..\..\src\AgentX.App\Helpers\RailFold.cs" Link="Helpers\RailFold.cs" />
     <Compile Include="..\..\src\AgentX.App\Helpers\CaptionButtonPalette.cs" Link="Helpers\CaptionButtonPalette.cs" />
     <!-- Untracked page view model creation; the App-bound overload in
          PageViewModelFactory.App.cs reaches the real host and is not linked. -->

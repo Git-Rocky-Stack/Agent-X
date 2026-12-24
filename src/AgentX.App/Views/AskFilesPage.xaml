@@ -58,12 +58,7 @@
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
 
-                <Grid Margin="0,0,0,20" ColumnSpacing="16">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-
+                <controls:PageHead Margin="0,0,0,20">
                     <StackPanel>
                         <controls:EngravedLabel x:Uid="AskFiles_Title" Text="Ask Your Files"
                                                 Style="{StaticResource PageTitleStyle}" />
@@ -72,7 +67,7 @@
                     </StackPanel>
 
                     <!-- What to ask about, and starting over -->
-                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12" VerticalAlignment="Top">
+                    <controls:FlowPanel ColumnSpacing="12" RowSpacing="8">
                         <ComboBox ItemsSource="{x:Bind ViewModel.Scope.Options}"
                                   SelectedItem="{x:Bind ViewModel.Scope.Selected, Mode=TwoWay}"
                                   x:Uid="AskFiles_ScopeBox"
@@ -84,8 +79,8 @@
                                 Click="OnConversationKeyClick"
                                 Style="{StaticResource GhostButtonStyle}"
                                 Visibility="{x:Bind ViewModel.ShowEmptyState, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}" />
-                    </StackPanel>
-                </Grid>
+                    </controls:FlowPanel>
+                </controls:PageHead>
 
                 <!-- Nothing asked yet -->
                 <Border Grid.Row="1"

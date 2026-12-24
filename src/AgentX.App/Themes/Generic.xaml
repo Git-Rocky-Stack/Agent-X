@@ -147,6 +147,7 @@
                                    Foreground="{TemplateBinding Foreground}"
                                    AutomationProperties.AccessibilityView="Raw"
                                    TextTrimming="CharacterEllipsis"
+                                   TextWrapping="WrapWholeWords"
                                    HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
                                    VerticalAlignment="Center" />
                         <ContentPresenter x:Name="PART_Other"

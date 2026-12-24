@@ -112,22 +112,17 @@
                                 MinWidth="{x:Bind helpers:ContentColumn.Fill(PageScroller.ViewportWidth, 880), Mode=OneWay}">
                         <!-- Page Header -->
                         <StackPanel>
-                            <Grid ColumnSpacing="16">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
+                            <controls:PageHead>
                                 <StackPanel>
                                     <controls:EngravedLabel x:Uid="Annot_Annotations" Text="Annotations"
                                                Style="{StaticResource PageTitleStyle}" />
                                     <TextBlock x:Uid="Annot_YourHighlightsAndNotes" Text="Your highlights and notes across all documents."
                                                Style="{StaticResource BodySecondaryStyle}" />
                                 </StackPanel>
-                                <Button Grid.Column="1" x:Uid="Annot_ExportAsMarkdown" Content="Export as Markdown"
+                                <Button x:Uid="Annot_ExportAsMarkdown" Content="Export as Markdown"
                                         Command="{x:Bind ViewModel.ExportAnnotationsCommand}"
-                                        Style="{StaticResource SecondaryButtonStyle}"
-                                        VerticalAlignment="Top" />
-                            </Grid>
+                                        Style="{StaticResource SecondaryButtonStyle}" />
+                            </controls:PageHead>
                             <controls:OutcomeNote Margin="0,16,0,0" Outcome="{x:Bind ViewModel.Outcome, Mode=OneWay}" />
 
                             <Grid ColumnSpacing="12" Margin="0,24,0,0"

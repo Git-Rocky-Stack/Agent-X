@@ -82,12 +82,7 @@
                 <!-- Content column: fills up to the cap (see Helpers/ContentColumn.cs) -->
                 <StackPanel Padding="{StaticResource PaddingPage}" Spacing="36" MaxWidth="1640" HorizontalAlignment="Left"
                             MinWidth="{x:Bind helpers:ContentColumn.Fill(PageScroller.ViewportWidth, 1640), Mode=OneWay}">
-                    <Grid ColumnSpacing="16">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-
+                    <controls:PageHead>
                         <StackPanel>
                             <controls:EngravedLabel x:Uid="Digest_WeeklyDigest" Text="Weekly Digest"
                                        Style="{StaticResource PageTitleStyle}" />
@@ -95,12 +90,12 @@
                                        Style="{StaticResource BodySecondaryStyle}" />
                         </StackPanel>
 
-                        <Button Grid.Column="1" x:Uid="Digest_Generate" Content="Generate Digest"
+                        <Button x:Uid="Digest_Generate" Content="Generate Digest"
                                 Style="{StaticResource AccentButtonStyle}"
                                 VerticalAlignment="Top"
                                 Command="{x:Bind ViewModel.GenerateDigestCommand}"
                                 IsEnabled="{x:Bind ViewModel.IsGenerating, Mode=OneWay, Converter={StaticResource InverseBoolConverter}}" />
-                    </Grid>
+                    </controls:PageHead>
 
                     <!-- The period and its figures -->
                     <StackPanel Spacing="16" Visibility="{x:Bind ViewModel.HasReport, Mode=OneWay, Converter={StaticResource BoolToVis}}">

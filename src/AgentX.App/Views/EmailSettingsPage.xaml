@@ -33,11 +33,7 @@
                       HorizontalAlignment="Left"
                             MinWidth="{x:Bind helpers:ContentColumn.Fill(PageScroller.ViewportWidth, 880), Mode=OneWay}">
                     <!-- Page header -->
-                    <Grid ColumnSpacing="16">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
+                    <controls:PageHead>
                         <StackPanel>
                             <controls:EngravedLabel x:Uid="EmailSet_EmailConnector" Text="Email"
                                        Style="{StaticResource PageTitleStyle}"
@@ -45,11 +41,10 @@
                             <TextBlock x:Uid="EmailSet_SyncGmailAndOutlook" Text="Brings emails from Gmail and Outlook into the Knowledge Vault, so you can search them and ask about them."
                                        Style="{StaticResource BodySecondaryStyle}"/>
                         </StackPanel>
-                        <Button Grid.Column="1" x:Uid="EmailSet_SyncNow" Content="Sync Now"
+                        <Button x:Uid="EmailSet_SyncNow" Content="Sync Now"
                                 Command="{x:Bind ViewModel.SyncNowCommand, Mode=OneWay}"
-                                Style="{StaticResource SecondaryButtonStyle}"
-                                VerticalAlignment="Top"/>
-                    </Grid>
+                                Style="{StaticResource SecondaryButtonStyle}"/>
+                    </controls:PageHead>
 
                     <!-- What the last sync did, and when the next one runs -->
                     <StackPanel Spacing="12">

@@ -74,4 +74,24 @@ public sealed class WindowPlacementTests
 
         bounds.Should().Be(new PixelRect(383, 20, 600, 520));
     }
+
+    [Theory]
+    [InlineData(1.0, 960, 600)]
+    [InlineData(1.5, 1440, 900)]
+    public void SmallestWithin_GrowsWithTheDisplayScale(double scale, int width, int height)
+    {
+        var smallest = WindowPlacement.SmallestWithin(
+            new PixelRect(0, 0, 2560, 1400), WindowPlacement.MinWidth, WindowPlacement.MinHeight, scale);
+
+        smallest.Should().Be((width, height));
+    }
+
+    [Fact]
+    public void SmallestWithin_IsNeverLargerThanTheDisplay()
+    {
+        var smallest = WindowPlacement.SmallestWithin(
+            new PixelRect(0, 0, 1366, 728), WindowPlacement.MinWidth, WindowPlacement.MinHeight, 1.5);
+
+        smallest.Should().Be((1366, 728), "a window that cannot be made to fit its display cannot be used on it");
+    }
 }

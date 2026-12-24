@@ -194,7 +194,7 @@
                         </controls:FlowPanel>
                     </StackPanel>
 
-                    <StackPanel Orientation="Horizontal" Spacing="8">
+                    <controls:FlowPanel ColumnSpacing="8" RowSpacing="8">
                         <ToggleButton x:Uid="Plugin_MultiSelectTip" Content="Select"
                                       ToolTipService.ToolTip="Select multiple plugins"
                                       IsChecked="{x:Bind ViewModel.IsMultiSelectMode, Mode=OneWay}"
@@ -203,7 +203,7 @@
                                 ToolTipService.ToolTip="Refresh plugins"
                                 Style="{StaticResource GhostButtonStyle}"
                                 Command="{x:Bind ViewModel.RefreshPluginsCommand}" />
-                    </StackPanel>
+                    </controls:FlowPanel>
                 </StackPanel>
             </Grid>
         </controls:Faceplate>

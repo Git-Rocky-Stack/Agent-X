@@ -33,6 +33,9 @@ public sealed class ChromeService : IChromeService
     // stops raising HighContrastChanged.
     private AccessibilitySettings? _accessibilitySettings;
 
+    // Held as long as the window it limits
+    private SmallestWindow? _smallestWindow;
+
     /// <summary>
     /// The localization service is initialized before the shell is built, so the window title
     /// is read in the user's language.
@@ -57,6 +60,7 @@ public sealed class ChromeService : IChromeService
             presenter.IsMinimizable = true;
         }
 
+        _smallestWindow ??= SmallestWindow.Of(window, WindowPlacement.MinWidth, WindowPlacement.MinHeight);
         Place(window, PreferredWidth, PreferredHeight, CompanionPlace.Center);
 
         // The taskbar and Alt+Tab show this title.

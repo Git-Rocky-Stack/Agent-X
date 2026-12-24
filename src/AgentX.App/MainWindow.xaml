@@ -28,6 +28,9 @@
             <controls:Display x:Name="RailDisplay" Margin="14,60,14,32" Padding="0" />
         </controls:Faceplate>
 
+        <!-- CompactPaneLength: the rail is never compact, but Fluent takes the width of a row's
+             icon column from it (8 less), and applies it again whenever the rail comes back. No row
+             has an icon; 16 keeps every name where it is without one. -->
         <NavigationView x:Name="NavView"
                         Grid.Row="0"
                         Grid.RowSpan="2"
@@ -35,6 +38,7 @@
                         IsSettingsVisible="False"
                         PaneDisplayMode="Left"
                         OpenPaneLength="262"
+                        CompactPaneLength="16"
                         IsPaneToggleButtonVisible="False"
                         IsPaneOpen="True"
                         Background="Transparent"
@@ -268,41 +272,55 @@
                 <Image Source="ms-appx:///Assets/Hardware/screw-2.png" Width="18" Height="18" Margin="6,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Center" Opacity="{ThemeResource MetalworkOpacity}" />
                 <Image Source="ms-appx:///Assets/Hardware/screw-4.png" Width="18" Height="18" Margin="0,0,6,0" HorizontalAlignment="Right" VerticalAlignment="Center" Opacity="{ThemeResource MetalworkOpacity}" />
 
-                <!-- The menu key lives here rather than on the rail, so it can bring the rail back -->
-                <StackPanel Orientation="Horizontal" Spacing="8" Margin="32,0,0,0" VerticalAlignment="Center" HorizontalAlignment="Left">
-                    <Button x:Name="RailToggle"
-                            x:Uid="Main_RailToggle" ToolTipService.ToolTip="Show or hide the navigation rail"
-                            AutomationProperties.Name="Show or hide the navigation rail"
-                            Content="Menu"
-                            Click="OnRailToggleClick"
-                            Style="{StaticResource ToolbarButtonStyle}"
-                            MinHeight="32"
-                            Margin="0,0,8,0" />
-                    <controls:LampTile x:Name="MdlLamp" x:Uid="Main_LampModel" Code="Model" State="Hold" VerticalAlignment="Center" />
-                    <controls:Display Padding="12,0" Height="32" MinWidth="240" VerticalAlignment="Center">
+                <Grid Margin="32,0,36,0" ColumnSpacing="8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <!-- The model's name takes 240 where there is room and gives way where there is not -->
+                        <ColumnDefinition Width="1000*" MaxWidth="240" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <!-- The menu key lives here rather than on the rail, so it can bring the rail back -->
+                    <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                        <Button x:Name="RailToggle"
+                                x:Uid="Main_RailToggle" ToolTipService.ToolTip="Show or hide the navigation rail"
+                                AutomationProperties.Name="Show or hide the navigation rail"
+                                Content="Menu"
+                                Click="OnRailToggleClick"
+                                Style="{StaticResource ToolbarButtonStyle}"
+                                MinHeight="32"
+                                Margin="0,0,8,0" />
+                        <controls:LampTile x:Name="MdlLamp" x:Uid="Main_LampModel" Code="Model" State="Hold" VerticalAlignment="Center" />
+                    </StackPanel>
+
+                    <controls:Display Grid.Column="1" Padding="12,0" Height="32" VerticalAlignment="Center">
                         <controls:GlowText x:Name="StatusText"
                                            x:Uid="Main_Initializing" Text="Starting"
                                            FontSize="14"
                                            VerticalAlignment="Center" />
                     </controls:Display>
-                </StackPanel>
 
-                <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,0,36,0" HorizontalAlignment="Right" VerticalAlignment="Center">
-                    <controls:EngravedLabel x:Uid="Main_CountQueue" Text="Queue" Style="{StaticResource PlateLabelStyle}" VerticalAlignment="Center" />
-                    <controls:DigitReadout x:Name="QueueDigits" Digits="4" Margin="0,0,16,0" />
-                    <controls:EngravedLabel x:Uid="Main_CountVault" Text="Vault" Style="{StaticResource PlateLabelStyle}" VerticalAlignment="Center" />
-                    <controls:DigitReadout x:Name="VaultDigits" Digits="4" Margin="0,0,16,0" />
-                    <controls:LampTile x:Name="InboxLamp" x:Uid="Main_LampInbox" Code="Inbox" State="Off" VerticalAlignment="Center" />
-                    <controls:LampTile x:Name="SyncLamp" x:Uid="Main_LampSync" Code="Sync" State="Off" VerticalAlignment="Center" />
-                    <controls:LampTile x:Name="JobsLamp" x:Uid="Main_LampJobs" Code="Jobs" State="Off" VerticalAlignment="Center" />
-                    <controls:LampTile x:Name="BakLamp" x:Uid="Main_LampBackup" Code="Backup" State="Off" VerticalAlignment="Center" />
-                    <controls:LampTile x:Name="LocalLamp" State="Off" VerticalAlignment="Center" />
-                    <!-- From AppVersionInfo in code, so it never drifts from the shipped build -->
-                    <controls:EngravedLabel x:Name="AppVersionText"
-                                            Style="{StaticResource NoteLabelStyle}"
-                                            Margin="8,0,0,0"
-                                            VerticalAlignment="Center" />
-                </StackPanel>
+                    <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                        <!-- Left out of a narrow window (FitRail): the vault's display shows both -->
+                        <StackPanel x:Name="StripCounts" Orientation="Horizontal" Spacing="8">
+                            <controls:EngravedLabel x:Uid="Main_CountQueue" Text="Queue" Style="{StaticResource PlateLabelStyle}" VerticalAlignment="Center" />
+                            <controls:DigitReadout x:Name="QueueDigits" Digits="4" Margin="0,0,16,0" />
+                            <controls:EngravedLabel x:Uid="Main_CountVault" Text="Vault" Style="{StaticResource PlateLabelStyle}" VerticalAlignment="Center" />
+                            <controls:DigitReadout x:Name="VaultDigits" Digits="4" Margin="0,0,16,0" />
+                        </StackPanel>
+                        <controls:LampTile x:Name="InboxLamp" x:Uid="Main_LampInbox" Code="Inbox" State="Off" VerticalAlignment="Center" />
+                        <controls:LampTile x:Name="SyncLamp" x:Uid="Main_LampSync" Code="Sync" State="Off" VerticalAlignment="Center" />
+                        <controls:LampTile x:Name="JobsLamp" x:Uid="Main_LampJobs" Code="Jobs" State="Off" VerticalAlignment="Center" />
+                        <controls:LampTile x:Name="BakLamp" x:Uid="Main_LampBackup" Code="Backup" State="Off" VerticalAlignment="Center" />
+                        <controls:LampTile x:Name="LocalLamp" State="Off" VerticalAlignment="Center" />
+                        <!-- From AppVersionInfo in code, so it never drifts from the shipped build -->
+                        <controls:EngravedLabel x:Name="AppVersionText"
+                                                Style="{StaticResource NoteLabelStyle}"
+                                                Margin="8,0,0,0"
+                                                VerticalAlignment="Center" />
+                    </StackPanel>
+                </Grid>
             </Grid>
         </Border>
 

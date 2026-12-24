@@ -34,20 +34,15 @@
                 </Grid.RowDefinitions>
 
                 <StackPanel Spacing="4">
-                    <Grid ColumnSpacing="16">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
+                    <controls:PageHead>
                         <controls:EngravedLabel x:Uid="QuickChat_Heading" Text="Quick Chat"
                                                 Style="{StaticResource PageTitleStyle}" />
                         <Button x:Uid="QuickChat_ClearBtn" Content="Clear"
-                                Grid.Column="1"
                                 Command="{x:Bind ViewModel.ClearCommand}"
                                 Click="OnKeyClick"
                                 Style="{StaticResource GhostButtonStyle}"
                                 Visibility="{x:Bind ViewModel.HasResult, Mode=OneWay, Converter={StaticResource BoolToVis}}" />
-                    </Grid>
+                    </controls:PageHead>
                     <TextBlock x:Uid="QuickChat_Purpose" Text="Short answers from the AI model. Each question stands on its own, and your documents are not read here."
                                Style="{StaticResource BodySecondaryStyle}"
                                TextWrapping="Wrap" />
