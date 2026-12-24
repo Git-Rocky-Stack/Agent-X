@@ -1,7 +1,7 @@
 # Agent-X Service API Reference
 
 **Application:** Agent-X
-**Platform:** Windows Desktop (.NET 8 / WinUI 3)
+**Platform:** Windows Desktop (.NET 10 / WinUI 3)
 **Core Library:** `AgentX.Core`
 **Last Updated:** 2026-12-23
 
@@ -50,6 +50,7 @@ in [`API_ENDPOINTS.md`](../API_ENDPOINTS.md).
 7. [Collections and Tags](#7-collections-and-tags)
    - [ICollectionService](#icollectionservice)
    - [IAutoTagService](#iautotagservice)
+   - [CollectionSet](#collectionset)
 8. [Indexing Services](#8-indexing-services)
    - [IIndexingService](#iindexingservice)
    - [IFileWatcherService](#ifilewatcherservice)
@@ -107,6 +108,10 @@ in [`API_ENDPOINTS.md`](../API_ENDPOINTS.md).
     - [IDatabaseEncryptionManager](#idatabaseencryptionmanager)
 18. [Draft As Me](#18-draft-as-me)
     - [IVoiceDraftService](#ivoicedraftservice)
+19. [Workspace Profiles](#19-workspace-profiles)
+    - [IActiveProfileService](#iactiveprofileservice)
+    - [IWorkspaceProfileService](#iworkspaceprofileservice)
+    - [WorkspaceProfileEntity](#workspaceprofileentity)
 
 ---
 
@@ -139,7 +144,8 @@ they record token usage.
 |----------|------|-------------|
 | `ActiveProvider` | `IAiProvider` | The active provider. Throws `InvalidOperationException` when the service is not initialized or no provider could be registered. |
 | `IsConnected` | `bool` | Whether the active provider answered its last connection check. |
-| `ActiveModelId` | `string` | The model used for requests that do not name one. Set to the active provider's default model at initialization and when the provider changes; `SetActiveModelAsync` changes it. |
+| `ActiveModelId` | `string` | The model used for requests that do not name one. Set at initialization and when the provider changes: the model of the workspace profile in use when the provider has it, otherwise the provider's default model. `SetActiveModelAsync` and `UseProfileModelAsync` change it. |
+| `ProfileModelId` | `string?` | The model that answers in place of the one in Settings while a workspace profile is in use: the profile's own, or one the user picked since. `null` when the profile names none, or none is in use. |
 | `RegisteredProviderIds` | `IReadOnlyCollection<string>` | The ids of the registered providers (`local`, `ollama`, `openai`, `anthropic`). |
 | `FirstInitialization` | `Task` | Completes when the first `InitializeAsync` has finished, with or without a usable provider. Until then `ActiveProvider` throws because the app is still starting. |
 
@@ -169,7 +175,8 @@ startup and again after Settings are saved.
   then any registered provider.
 - Checks the active provider's connection. `IsConnected` reflects the result; a provider that does
   not answer is still activated (offline mode).
-- Sets `ActiveModelId` to the provider's default model: `LocalModelFileName` for `local`,
+- Sets `ActiveModelId` to the model of the workspace profile in use (see `UseProfileModelAsync`) or,
+  without one, to the provider's default model: `LocalModelFileName` for `local`,
   `OpenAiDefaultModel` (`gpt-4o-mini`) for `openai`, `AnthropicDefaultModel` (`claude-sonnet-5`)
   for `anthropic`, and `DefaultModel` (`llama3.2`) for `ollama`.
 - The new state is built completely before it replaces the old one, so an invalid setting never
@@ -187,7 +194,8 @@ Task<bool> SwitchProviderAsync(string providerId, CancellationToken ct = default
 ```
 
 Makes a registered, reachable provider the active one. The active model becomes that provider's
-default model, so a model id of the previous provider is never sent to the new one.
+default model, or the model of the workspace profile in use when the provider has it, so a model id
+of the previous provider is not sent to the new one.
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
@@ -217,8 +225,32 @@ For the built-in provider the choice lasts for this session only, because its co
 file is also the embedding model. A failure to save is logged as a warning; the in-memory value is
 kept.
 
+While a workspace profile's model is in use (`ProfileModelId` is not `null`), the choice takes its
+place, in `ProfileModelId` too, and is not saved: the model from Settings answers again when the
+profile is stopped.
+
 **Exceptions:** `ArgumentException` when `modelId` is null or whitespace;
 `ObjectDisposedException`.
+
+---
+
+##### UseProfileModelAsync
+
+```csharp
+Task UseProfileModelAsync(string? modelId, CancellationToken ct = default);
+```
+
+Lets the model of a workspace profile answer in place of the one in Settings, which is not changed.
+`IActiveProfileService` calls it; `null` or a blank id takes the profile's model back.
+
+**Behavior:**
+- The model is looked up in the active provider's `ListModelsAsync`. When the provider does not have
+  it, the model from Settings answers. When the list cannot be read, the id is used as it is.
+- It stays in force when the settings are saved and when the provider changes, until it is taken back
+  or the user picks another model (`SetActiveModelAsync`).
+- Before the first `InitializeAsync` the id is only remembered; initialization then uses it.
+
+**Exceptions:** `ObjectDisposedException`.
 
 ---
 
@@ -394,7 +426,7 @@ answer.
 | `Task<IReadOnlyList<AiModel>> ListModelsAsync(CancellationToken ct = default)` | Models this provider offers: the local Ollama models; OpenAI chat models only; Anthropic's Models API list, or a built-in fallback list; for the built-in provider, the configured GGUF file and any other `.gguf` file in the models folder. |
 | `Task PullModelAsync(string modelName, IProgress<ModelDownloadProgress>? progress = null, CancellationToken ct = default)` | Downloads a model. Ollama pulls from its registry. The built-in provider downloads only models listed in `BuiltInModelCatalog` and throws `NotSupportedException` for other names. OpenAI and Anthropic do nothing. |
 | `Task DeleteModelAsync(string modelName, CancellationToken ct = default)` | Deletes a local model. Ollama deletes it on the server; the built-in provider unloads and deletes the GGUF file; OpenAI and Anthropic do nothing. |
-| `IAsyncEnumerable<string> StreamChatAsync(IReadOnlyList<ChatMessage> messages, ChatOptions? options = null, CancellationToken ct = default)` | Streams a completion. An error reported after the HTTP response started (an error event, or an Ollama stream without its final chunk) throws, so a cut-off answer is never returned as complete. |
+| `IAsyncEnumerable<string> StreamChatAsync(IReadOnlyList<ChatMessage> messages, ChatOptions? options = null, CancellationToken ct = default)` | Streams a completion. An error reported after the HTTP response started (an error event, or an Ollama stream without its final chunk) throws. An answer cut off by the token limit does not throw, and neither does an OpenAI or Anthropic stream that ends early without an error event. |
 | `Task<string> ChatAsync(IReadOnlyList<ChatMessage> messages, ChatOptions? options = null, CancellationToken ct = default)` | Returns the complete answer (the cloud providers collect their stream). |
 | `Task<float[]> GenerateEmbeddingAsync(string text, string modelName, CancellationToken ct = default)` | Embeds one text. Anthropic throws `NotSupportedException`. The built-in provider embeds only with its configured model file. |
 | `Task<IReadOnlyList<float[]>> GenerateEmbeddingsAsync(IReadOnlyList<string> texts, string modelName, CancellationToken ct = default)` | Embeds several texts, one vector per text in the same order. |
@@ -558,21 +590,22 @@ public class ChatOptions
 
 Inference options for one request. Providers send only what their API accepts: OpenAI reasoning
 models (`o1`, `o3`, `o4`, `gpt-5`) get no sampling or penalty parameters, and Anthropic receives
-at most `Temperature` (clamped to 0-1, and only for model families that accept it).
+at most `Temperature` of the sampling and penalty parameters (clamped to 0-1, and only for model
+families that accept it).
 
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
 | `ModelId` | `string?` | `null` | Model for this request. When `null`, `IAiService` fills in `ActiveModelId`. |
 | `Temperature` | `double` | `0.7` | Sampling temperature. |
 | `MaxTokens` | `int` | `2048` | Maximum tokens to generate. |
-| `ContextWindow` | `int` | `4096` | Context window size used for generation. |
+| `ContextWindow` | `int` | `4096` | Context window size, sent to Ollama (`num_ctx`). The other providers ignore it; the built-in model uses `AppSettings.LocalContextSize`. |
 | `TopP` | `double` | `0.9` | Nucleus sampling threshold. OpenAI receives it only when it is between 0 and 1 exclusive; Anthropic never receives it. |
-| `FrequencyPenalty` | `double` | `0` | Frequency penalty (OpenAI, only when not 0). |
-| `PresencePenalty` | `double` | `0` | Presence penalty (OpenAI, only when not 0). |
-| `StopSequences` | `string[]?` | `null` | Stop sequences. |
+| `FrequencyPenalty` | `double` | `0` | Frequency penalty (Ollama, and OpenAI when not 0). |
+| `PresencePenalty` | `double` | `0` | Presence penalty (Ollama, and OpenAI when not 0). |
+| `StopSequences` | `string[]?` | `null` | Stop sequences. The built-in model ignores them. |
 | `ResponseFormat` | `ResponseFormat` | `Text` | `JsonObject` asks for JSON output in the provider's native JSON mode. |
-| `JsonSchema` | `string?` | `null` | A JSON Schema document. With `JsonSchemaName` and `ResponseFormat.JsonObject`, OpenAI enforces it (`json_schema`, `strict: true`); other providers fall back to plain JSON mode. |
-| `JsonSchemaName` | `string?` | `null` | Name for the schema (required with `JsonSchema` on OpenAI). |
+| `JsonSchema` | `string?` | `null` | A JSON Schema document. With `JsonSchemaName` and `ResponseFormat.JsonObject`, OpenAI enforces it (`json_schema`, `strict: true`). Anthropic gets it as a tool the model has to call, whatever `ResponseFormat` says; a model that rejects forced tool use gets JSON mode with the schema in the instructions. Ollama and the built-in model ignore it. |
+| `JsonSchemaName` | `string?` | `null` | Name for the schema (required with `JsonSchema` on OpenAI). On Anthropic it names the tool, `structured_output` when it is not set. |
 | `CacheSystemPrompt` | `bool` | `false` | Marks the system prompt for prompt caching on providers that support it (Anthropic). |
 | `SystemPromptBlocks` | `IReadOnlyList<SystemPromptBlock>?` | `null` | A system prompt in blocks, each `SystemPromptBlock(string Text, bool Cacheable)`, for per-block prompt caching (Anthropic). Other providers ignore it, so callers still pass the joined system prompt. |
 | `Tools` | `IReadOnlyList<ToolDefinition>?` | `null` | Not implemented: no provider sends tools to the model yet, so this and the two options below have no effect. |
@@ -991,8 +1024,8 @@ IReadOnlyList<DocumentChunk> ChunkDocument(
 
 Chunks a processed document. A document without extracted text returns an empty list. When the
 adaptive analyzer detects code or table content, its recommended chunk size replaces `chunkSize`
-(and the overlap is lowered below it when needed). A multi-page document whose text contains form
-feeds is chunked page by page, so chunks keep their page numbers.
+and the overlap is scaled with it, so it keeps its share of the chunk. A multi-page document whose text
+contains form feeds is chunked page by page, so chunks keep their page numbers.
 
 ---
 
@@ -1216,7 +1249,7 @@ public class SearchHistoryEntry
 
 All properties are init-only: `Id` (`long`), `QueryText` (`string`), `ResultCount` (`int`),
 `SearchedAt` (`DateTime`), `IsSaved` (`bool`), `SearchType` (`string`, default `"semantic"`),
-`CollectionId` (`long?`), `FileType` (`string?`), and the finer settings `MinScore` (`double?`),
+`Collections` ([`CollectionSet?`](#collectionset)), `FileType` (`string?`), and the finer settings `MinScore` (`double?`),
 `MaxResults` (`int?`), `DateAfter` (`DateTime?`), `DateBefore` (`DateTime?`) and `SortOrder`
 (`string?`).
 
@@ -1282,18 +1315,16 @@ are registered and enabled in the RAG configuration.
 ```csharp
 Task<RagResponse> AskAsync(
     string question,
-    long? collectionId = null,
+    CollectionSet? collections = null,
     Action<string>? onToken = null,
-    bool enableResearchMode = false,
     CancellationToken ct = default);
 ```
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
 | `question` | `string` | -- | The question. |
-| `collectionId` | `long?` | `null` | Collection to search; `null` searches everything. |
+| `collections` | [`CollectionSet?`](#collectionset) | `null` | Collections to search; `null` searches everything. |
 | `onToken` | `Action<string>?` | `null` | Called for each streamed piece of the answer. |
-| `enableResearchMode` | `bool` | `false` | Adds web search results to the context (Research Mode). Needs a configured `IWebSearchService`; the number of web results is the Max Search Results setting (1-20, default 10). |
 | `ct` | `CancellationToken` | `default` | Cancellation token. |
 
 **Behavior:**
@@ -1306,13 +1337,12 @@ Task<RagResponse> AskAsync(
 4. When `Rag:EnablePiiRedaction` is on (the default), chunks are redacted as soon as they are built
    (and again after parent retrieval), so every model call that sees chunk text, reranking and
    compression included, gets the redacted text.
-5. Heuristic reranking, optional LLM reranking, parent retrieval and compression shape the
-   context; Research Mode adds web results.
+5. Heuristic reranking, optional LLM reranking and parent retrieval shape the context. Compression
+   runs only when the passages would not fit the context window.
 6. The answer streams from the active provider, `[N]` citations are resolved, and an optional
    evaluation runs in the background.
 
-**Returns:** A [`RagResponse`](#ragresponse) with the answer, citations, web citations (Research
-Mode) and timings.
+**Returns:** A [`RagResponse`](#ragresponse) with the answer, citations and timings.
 
 #### GetIndexedChunkCountAsync
 
@@ -1350,7 +1380,8 @@ public class RagContextChunk
 
 One chunk given to the model. All properties are init-only: `ChunkId` (`long`), `DocumentId`
 (`long`), `FileName` (`string`), `FilePath` (`string`), `PageNumber` (`int?`), `ChunkIndex`
-(`int`), `ChunkText` (`string`) and `RelevanceScore` (`float`).
+(`int`), `ChunkText` (`string`), `SourceText` (`string?`, the text that was found, when `ChunkText` also
+holds the passages around it) and `RelevanceScore` (`float`).
 
 ---
 
@@ -1382,7 +1413,7 @@ All properties use `init` accessors.
 | `QueryText` | `string` | -- | **Yes** (`required`) | The query text. |
 | `TopK` | `int` | `10` | No | Maximum number of results. |
 | `MinScore` | `float` | `0.3f` | No | Minimum score (0.0 to 1.0). |
-| `CollectionId` | `long?` | `null` | No | Collection scope. |
+| `Collections` | [`CollectionSet?`](#collectionset) | `null` | No | Collections to look in; `null` means every document. |
 | `FileTypeFilter` | `string?` | `null` | No | One file type (for example `"pdf"`) or a family (`"word"`, `"text"`, `"code"`, `"image"`, `"audio"`). |
 | `CreatedAfter` | `DateTime?` | `null` | No | Only documents imported at or after this time. |
 | `CreatedBefore` | `DateTime?` | `null` | No | Only documents imported at or before this time. |
@@ -1430,9 +1461,7 @@ public class RagResponse
 | `IsStreaming` | `bool` | `false` | Whether the answer is still streaming. |
 | `TotalLatencyMs` | `double` | `0` | Search plus generation time. |
 | `SearchLatencyMs` | `double` | `0` | Search time. |
-| `CollectionScope` | `long?` | `null` | Collection searched; `null` means all (init-only). |
 | `EvalMetrics` | `RagEvalMetrics?` | `null` | Quality evaluation, filled in asynchronously when an evaluator runs. |
-| `WebCitations` | `IReadOnlyList<WebCitation>?` | `null` | Web sources used by Research Mode; `null` when it is off or found nothing. |
 
 #### Citation
 
@@ -1566,9 +1595,9 @@ overload, `supplementalContext`), streams the reply, and saves the complete repl
   or not reachable, the active provider answers.
 - The reply is saved once it is complete, with the id of the model that wrote it (the routed model,
   otherwise the active model) and, when `supplementalContext` has citations, those sources in
-  `MessageEntity.CitationsJson` (see `MessageCitations`). A reply that is stopped or fails is not
-  saved.
-- Memory extraction runs in the background after a saved reply.
+  `MessageEntity.CitationsJson` (see `MessageCitations`). A reply that is stopped is saved as far as
+  it was written; one that fails is not saved.
+- Memory extraction runs in the background after a complete reply.
 
 `SupplementalContext` is `public sealed record SupplementalContext(string PromptContext,
 IReadOnlyList<WebCitation> Citations)` in `AgentX.Core.Services.Chat.Models`. `PromptContext`
@@ -1596,7 +1625,7 @@ not a user message of the conversation, or anything other than its own answer fo
 | Member | Description |
 |--------|-------------|
 | `ChatContextInspectionSnapshot? GetLatestContextInspection(long conversationId)` | The last context assembly captured for the conversation in this session (what went into the prompt and why), or `null`. |
-| `Task<ConversationSummaryRefreshResult> RefreshConversationSummaryInspectionAsync(long conversationId, CancellationToken ct = default)` | Refreshes the conversation's durable summary and the cached snapshot. The result has `Succeeded`, `Snapshot` and `ErrorMessage`; a failure keeps the previous summary. |
+| `Task<ConversationSummaryRefreshResult> RefreshConversationSummaryInspectionAsync(long conversationId, CancellationToken ct = default)` | Refreshes the conversation's durable summary and the cached snapshot. The result has `Succeeded`, `Snapshot` and `FailureReason` (`Failed`, `Unavailable` or `NoSummaryWritten`); a failure keeps the previous summary. |
 | `Task StopGenerationAsync()` | Cancels the reply being generated. `IsGenerating` turns `false` when that reply's stream ends. |
 
 ---
@@ -1621,7 +1650,7 @@ Stores conversations and messages with EF Core.
 | `Task<ConversationEntity?> GetConversationAsync(long conversationId)` | The conversation with its messages in `SortOrder`, archived ones included; `null` when it does not exist. |
 | `Task<IReadOnlyList<ConversationEntity>> GetAllConversationsAsync(bool includeArchived = false)` | Pinned conversations first, then the most recently updated. Archived ones only with `includeArchived`. |
 | `Task<IReadOnlyList<ConversationEntity>> GetRecentConversationsAsync(int limit = 5, bool includeArchived = false, CancellationToken ct = default)` | The most recently updated conversations. |
-| `Task<IReadOnlyList<ConversationEntity>> SearchConversationsAsync(string query)` | Conversations that are not archived whose title or any message contains the text (SQL `LIKE`), most recently updated first. A blank query returns all conversations that are not archived. |
+| `Task<IReadOnlyList<ConversationEntity>> SearchConversationsAsync(string query)` | Conversations that are not archived whose title or any message contains the text (SQL `LIKE`), pinned ones first, then the most recently updated. A blank query returns all conversations that are not archived. |
 | `Task UpdateConversationTitleAsync(long conversationId, string title)` | Renames a conversation. |
 | `Task SetSystemPromptAsync(long conversationId, string? systemPrompt)` | Sets the instructions the model follows from the next answer on. Null or blank removes them. |
 | `Task TogglePinAsync(long conversationId)` | Toggles `IsPinned`. |
@@ -1729,6 +1758,27 @@ removed; repeated hyphens are collapsed and edge hyphens trimmed. `"Machine Lear
 | `Task RemoveTagAsync(long documentId, long tagId)` | Removes a tag from a document. |
 | `Task<IReadOnlyList<TagEntity>> GetTagsForDocumentAsync(long documentId)` | Tags of one document. |
 | `Task<IReadOnlyDictionary<long, IReadOnlyList<TagEntity>>> GetTagsForDocumentsAsync(IReadOnlyList<long> documentIds)` | Tags of several documents in one call, keyed by document id. |
+
+---
+
+### CollectionSet
+
+```csharp
+namespace AgentX.Core.Services.Collections;
+
+public sealed class CollectionSet : IEquatable<CollectionSet>
+```
+
+One or more collections that belong together: the ones a search looks in, or the ones a workspace
+profile names. There is no empty set; `null` means every document. Two sets of the same collections are
+equal.
+
+| Member | Description |
+|--------|-------------|
+| `IReadOnlyList<long> Ids` | The collection ids in ascending order, each one once. |
+| `static CollectionSet? Of(params IEnumerable<long> ids)` | The set of these ids, or `null` when there are none. |
+| `static CollectionSet? Parse(string? stored)` | Reads the form `ToString` writes. Anything that is not an id is left out. |
+| `string ToString()` | The ids separated by commas (`"1,4,12"`), as the database stores a set. |
 
 ---
 
@@ -2236,7 +2286,7 @@ A search from the Search page: an entry of the history, or a saved search.
 | `ResultCount` | `int` | `0` | Number of results. |
 | `SearchedAt` | `DateTime` | *(set on create)* | Search time. |
 | `IsSaved` | `bool` | `false` | A saved search, which stays when the history is cleared. |
-| `CollectionFilter` | `string?` | `null` | Id of the collection the search was narrowed to. |
+| `CollectionFilter` | `string?` | `null` | Ids of the collections the search was narrowed to, separated by commas (see [CollectionSet](#collectionset)). |
 | `FileTypeFilter` | `string?` | `null` | File type or family the search was narrowed to. |
 | `MinScore` | `double?` | `null` | Saved minimum score. |
 | `MaxResults` | `int?` | `null` | Saved result limit. |
@@ -2365,7 +2415,7 @@ The service is not offered to installed plugins (see [IPluginContext](#ipluginco
 
 | Method | Return Type | Description |
 |--------|------------|-------------|
-| `AuthorizeAsync(string provider, string? scopes = null, string? redirectUri = null, CancellationToken cancellationToken = default)` | `Task<OAuthCredential>` | Opens the consent page in the system browser, waits for the redirect on the loopback URI that carries its `state` (other requests are answered and ignored), exchanges the code for tokens and stores them. `scopes` are added to the provider's default scopes (space- or comma-separated; duplicates are dropped). The flow uses PKCE (`S256`) and a one-time `state` value. Throws `ArgumentException` for a blank provider or a redirect URI that does not start with `http://localhost:` or `http://127.0.0.1:`, `OAuthProviderNotConfiguredException` when the provider has no registered configuration, `InvalidOperationException` when consent is denied or the exchange fails, and `OperationCanceledException` on cancellation or when the sign-in times out (`OAuthSettings.AuthTimeoutSeconds`, 300 by default). |
+| `AuthorizeAsync(string provider, string? scopes = null, string? redirectUri = null, CancellationToken cancellationToken = default)` | `Task<OAuthCredential>` | Opens the consent page in the system browser, waits for the redirect on the loopback URI that carries its `state` (other requests are answered and ignored), exchanges the code for tokens and stores them. `scopes` are added to the provider's default scopes (space- or comma-separated; duplicates are dropped). The flow uses PKCE (`S256`) and a one-time `state` value. Throws `ArgumentException` for a blank provider or a redirect URI that does not start with `http://localhost:` or `http://127.0.0.1:`, `OAuthProviderNotConfiguredException` when the provider has no registered configuration, `InvalidOperationException` when the redirect port cannot be opened, consent is denied or the exchange fails, and `OperationCanceledException` on cancellation or when the sign-in times out (`OAuthSettings.AuthTimeoutSeconds`, 300 by default). |
 | `GetAccessTokenAsync(string provider)` | `Task<string>` | A valid access token. A token that expires within the refresh buffer (`OAuthSettings.TokenRefreshBufferMinutes`, 5 by default) is refreshed first. Throws `InvalidOperationException` when no credential is stored, when there is no refresh token (the account has to be reconnected), or when the refresh fails. |
 | `RefreshTokenAsync(string provider)` | `Task<bool>` | Refreshes the access token with the stored refresh token. `false` when there is no credential or the refresh failed. Refreshes are serialized per provider. |
 | `RevokeAsync(string provider)` | `Task` | When the provider has a revocation endpoint (Google), revokes the refresh token (which ends the whole grant) or, without one, the access token; this is best effort. Then deletes the stored credential. Microsoft has no revocation endpoint, so only the local tokens are deleted. |
@@ -3045,6 +3095,89 @@ when `ct` is cancelled.
 | `VoiceDraftBasis` | `record VoiceDraftBasis(string WrittenBy, DateTime AsOf, VoiceProfileEntity? VoiceProfile, IReadOnlyList<VoiceDraftView> Views, IReadOnlyList<VoiceDraftInsight> Insights)`. `WrittenBy` names the model and provider, for example `"llama3.2 (Ollama)"`. |
 | `VoiceDraftView` | `record VoiceDraftView(string Topic, string Stance)`. |
 | `VoiceDraftInsight` | `record VoiceDraftInsight(string Text, DateTime SavedAt)`. |
+
+---
+
+## 19. Workspace Profiles
+
+### IActiveProfileService
+
+```csharp
+namespace AgentX.Core.Services.Workspace;
+
+public interface IActiveProfileService
+```
+
+Puts a workspace profile into use: its model answers, and Ask Your Files and Search start out with its
+collections. One profile is in use at a time, and Settings stay as they are.
+
+**Implementation:** `ActiveProfileService`
+
+| Member | Description |
+|--------|-------------|
+| `ProfileInUse? Current` | The profile in use, or `null`. |
+| `event EventHandler? Changed` | Raised when another profile, none, or a changed one is in use. May be raised on any thread. |
+| `Task UseAsync(long id)` | Uses a profile in place of the one before. `InvalidOperationException` when it does not exist. |
+| `Task StopAsync()` | Uses no profile: the model from Settings answers again. Does nothing when none is in use. |
+| `Task UseDefaultAsync()` | Uses the profile marked for the start of the app, if one is. Called at startup, before the AI service is initialized. |
+| `Task RefreshAsync()` | Takes over what was saved in the profile in use, and stops it when it was deleted. |
+
+`ProfileInUse` is `record ProfileInUse(long Id, string Name, string? Model, CollectionSet? Collections)`.
+`Model` is `null` for the model from Settings, and `Collections` is `null` for every document. The set can
+name collections that were deleted since. The model is applied through
+[`IAiService.UseProfileModelAsync`](#useprofilemodelasync).
+
+---
+
+### IWorkspaceProfileService
+
+```csharp
+namespace AgentX.Core.Services.Workspace;
+
+public interface IWorkspaceProfileService
+```
+
+Stores workspace profiles. It does not put them into use: whoever changes or deletes the profile in use
+calls `IActiveProfileService.RefreshAsync` afterwards.
+
+**Implementation:** `WorkspaceProfileService`
+
+| Member | Description |
+|--------|-------------|
+| `Task<IReadOnlyList<WorkspaceProfileEntity>> GetAllProfilesAsync()` | All profiles, oldest first. Empty until the user creates one. |
+| `Task<WorkspaceProfileEntity?> GetProfileAsync(long id)` | One profile, or `null`. |
+| `Task<WorkspaceProfileEntity?> GetDefaultProfileAsync()` | The profile marked for the start of the app, or `null`. |
+| `Task<WorkspaceProfileEntity> CreateProfileAsync(string name, string? description = null)` | Creates a profile. `ArgumentException` for a blank name. |
+| `Task UpdateProfileAsync(WorkspaceProfileEntity profile)` | Saves the name, description, model, collections and notes. `IsDefault` and `CreatedAt` are not changed. |
+| `Task DeleteProfileAsync(long id)` | Deletes a profile. |
+| `Task SetDefaultProfileAsync(long id)` | Marks a profile for the start of the app and clears the mark on every other one. |
+| `Task ClearDefaultProfileAsync(long id)` | Removes the mark. Does nothing when the profile does not carry it. |
+| `Task<WorkspaceProfileEntity> DuplicateProfileAsync(long sourceId, string newName)` | Copies a profile under a new name, without the mark. `ArgumentException` for a blank name. |
+
+**Exceptions:** `InvalidOperationException` when a method that changes, deletes, marks or copies a
+profile gets an id that does not exist.
+
+---
+
+### WorkspaceProfileEntity
+
+```csharp
+namespace AgentX.Core.Data.Entities;
+
+public class WorkspaceProfileEntity
+```
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `Id` | `long` | *(auto)* | Primary key. |
+| `Name` | `string` | `""` | Display name. |
+| `Description` | `string?` | `null` | What the profile is for. |
+| `ActiveModelId` | `string?` | `null` | The model that answers while the profile is in use; `null` for the one from Settings. |
+| `ActiveCollectionIds` | `string?` | `null` | Collection ids separated by commas (see [CollectionSet](#collectionset)); `null` for every document. |
+| `CustomSettings` | `string?` | `null` | The user's notes. Nothing in the app reads them. |
+| `IsDefault` | `bool` | `false` | Whether the profile is put into use when the app starts. At most one is. |
+| `CreatedAt` | `DateTime` | *(set on create)* | Creation time (UTC). |
+| `UpdatedAt` | `DateTime` | *(set on save)* | Time of the last change (UTC). |
 
 ---
 

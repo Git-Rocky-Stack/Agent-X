@@ -19,13 +19,14 @@ move data off the machine.
 
 | Version | Supported |
 | ------- | --------- |
-| 2.3.x   | Yes       |
-| 2.2.x   | No        |
-| < 2.2   | No        |
+| 2.4.x   | Yes       |
+| 2.3.x   | No        |
+| < 2.3   | No        |
 
 Agent-X is maintained by a single author. Security fixes land on the latest release only.
-If you are running an older build, upgrade before reporting. The version you are running is
-shown at the bottom of the Settings page.
+If you are running an older build, upgrade before reporting. Versions after 2.1.1 have no
+installer yet; [build them from source](README.md#build-from-source). The version you are
+running is shown at the bottom of the Settings page.
 
 ## Reporting a vulnerability
 

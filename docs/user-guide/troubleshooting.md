@@ -219,6 +219,22 @@ This prompt appears only for a database that an earlier version encrypted with a
 4. **Download the model again**
    - Delete it on the Model Manager page (it asks first) and download it again
 
+### Another Model Answers Than the One in Settings
+
+**Symptom:** The status strip and the model box in AI Chat name a model you did not choose in Settings, or a profile's model does not answer
+
+**Solutions:**
+
+1. **Check for a profile in use**
+   - The status strip names the profile beside the model. While a profile with a model is in use, that model answers instead of the one in Settings. Choose **Stop Using** on the **Profiles** page, or set the profile's **Model** to **Model from Settings** and click **Save Profile**
+   - Before version 2.4.0 a profile marked as the default had no effect. From 2.4.0 on it is in use from the start; clear **Use this profile when Agent-X starts** and click **Save Profile** if you do not want that
+
+2. **Check that the provider has the profile's model**
+   - "... does not have this model, so the one from Settings answers." on the Profiles page means that the active provider lacks it. A profile does not change the provider: install the model, pick another one, or change **Active Provider** in Settings
+
+3. **Check Automatic routing**
+   - While **Automatic routing** is on under Settings > Multi-Model Routing, a chat reply can come from another provider
+
 ### AI Not Responding / Times Out
 
 **Symptom:** A reply does not begin, or never finishes
@@ -402,11 +418,29 @@ Fix the cause, then open the document and choose **Re-index**, or **Retry Index*
 
 3. **Relax the filters**
    - Lower **Min relevance** under **Advanced** (30% by default), clear the Collection and file type filters, or click **Clear Filters**
+   - While a profile is in use, the Collection filter starts on "Profile:" and its name, so only that profile's Collections are searched; **Clear Filters** lifts that too
 
 4. **Re-index after changing the embedding model**
    - Passages embedded with another model are left out of semantic search; select the documents in the Knowledge Vault and click **Re-index**
 
 If the page says "The search failed. This mode needs an embedding model: check it in Model Manager, or use Keyword.", the search did not run. Check that the built-in model is installed, or that Ollama is running with the embedding model.
+
+### Ask Your Files Finds Nothing
+
+**Symptom:** The answer is "Nothing in the searched documents matches this question. Ask it in other words."
+
+**Solutions:**
+
+1. **Check where it looks**
+   - The Collection list on the page may be set to one Collection, or to the Collections of the profile in use ("Profile:" and its name). Choose **All collections** to look in every document
+
+2. **Verify documents are indexed**
+   - Only documents that show **Indexed** in the Knowledge Vault are searched
+
+3. **Ask in other words**
+   - Use the words your documents use, and ask one thing per question
+
+"The answer could not be written. Check in the Model Manager that a chat model is ready, then ask again; the log has the reason." means that the model or the search failed; see [AI & Model Issues](#ai--model-issues).
 
 ### Search Results Are Irrelevant
 
@@ -471,7 +505,8 @@ If the page says "The search failed. This mode needs an embedding model: check i
 **Solutions:**
 
 1. **Use a smaller model**
-   - The built-in model's file is about 2 GB and is kept in memory while it is active; a smaller Ollama model or the Llama 3.2 1B file needs less
+   - The built-in model's file is about 2 GB and stays in memory once it is loaded, also when it only produces the embeddings. A smaller Ollama model needs less than a larger one
+   - A second model file chosen with **Set Active** or in a profile, such as the Llama 3.2 1B file, is loaded beside the first one and adds to it. To run on the 1B file alone, download it on the Model Manager page (`llama-3.2-1b-instruct-q4_k_m.gguf`), close Agent-X, set `localModelFileName` in `settings.json` to that name and start Agent-X again. The file then also produces the embeddings, so re-index your documents
 
 2. **Reduce the context**
    - Lower **Context Window** under Settings > Answers
@@ -596,7 +631,7 @@ If the page says "The search failed. This mode needs an embedding model: check i
    - Games, video editing and other AI tools use video memory too
 
 3. **Use a smaller model**
-   - The Llama 3.2 1B file needs less video memory than the 3B model
+   - The Llama 3.2 1B file needs less video memory than the 3B model when it takes its place in `settings.json` (see [High Memory Usage](#high-memory-usage)); chosen with **Set Active**, it is loaded beside the 3B model
 
 4. **Fall back to CPU**
    - Set **GPU Layers** to 0; it is slower but needs no video memory
@@ -631,7 +666,7 @@ If the page says "The search failed. This mode needs an embedding model: check i
    - Every installation must use the same **Sync Folder** (reachable from each computer) and the same **Encryption Key**; save with **Save Configuration**
 
 2. **Update every computer**
-   - All computers need the same version. A version before 2.3.0 renames the packages it reads, so the other computers miss them
+   - All computers need version 2.3.0 or later. An earlier version renames the packages it reads, so the other computers miss them
 
 3. **Read the result**
    - **Sync Now** writes this computer's changes to the folder and reads the packages of the other computers. It then shows the changes sent and received, those skipped because the copy here is newer, and any problem. **Sync History** lists every sync
@@ -642,7 +677,7 @@ If the page says "The search failed. This mode needs an embedding model: check i
 
 5. **Know what sync carries**
    - Documents arrive as records: one whose file is not at the same path on this computer arrives as failed. When two computers changed the same record, the newer change wins
-   - Document files, chat messages, settings and deletions are not synced, and neither is which documents a Collection holds. A record deleted on one computer stays on the others (see [KNOWN-ISSUES](../KNOWN-ISSUES.md))
+   - Document files, chat messages, settings, profiles and deletions are not synced, and neither is which documents a Collection holds. A record deleted on one computer stays on the others (see [KNOWN-ISSUES](../KNOWN-ISSUES.md))
 
 ### Browser Extension Not Working
 
@@ -699,7 +734,7 @@ Agent-X always writes detailed logs; there is nothing to switch on.
 1. Open `%LocalAppData%\AgentX\Logs`
 2. The current file is `agentx-YYYYMMDD.log` (one per day, kept for seven days)
 3. Search for `[ERR]`, `[FTL]` or `[WRN]`
-4. Include the relevant log when you report a bug. Search texts, questions and titles are replaced by their length, but the log still names files, folders and Collections. Check it for anything you do not want to share
+4. Include the relevant log when you report a bug. Search texts, questions and titles are replaced by their length, but the log still names files, folders, Collections, tags, workflows and profiles. Check it for anything you do not want to share
 
 ### Reset Application Settings
 

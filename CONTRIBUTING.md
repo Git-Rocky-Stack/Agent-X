@@ -1,6 +1,6 @@
 # Contributing to Agent-X
 
-Thanks for your interest. Agent-X is a native Windows desktop application: .NET 8 and
+Thanks for your interest. Agent-X is a native Windows desktop application: .NET 10 and
 WinUI 3, with a MAUI Android companion, a browser extension and a sample plugin alongside
 it. This file covers how to build it, what CI will check, and the conventions the codebase
 follows.
@@ -9,16 +9,16 @@ follows.
 
 - **Windows 10 version 2004 (build 19041) or newer.** The installer enforces this floor,
   and the app will not launch on older builds.
-- **.NET 8 SDK 8.0.421 or a later 8.0 SDK.** [`global.json`](global.json) pins 8.0.421
+- **.NET 10 SDK 10.0.405 or a later 10.0 SDK.** [`global.json`](global.json) pins 10.0.405
   with `rollForward: latestFeature`.
 - **No separate Windows App SDK install.** The app references the `Microsoft.WindowsAppSDK`
   1.6 NuGet package and builds self-contained (`WindowsAppSDKSelfContained`), so a restore
   brings everything WinUI 3 needs.
-- **Visual Studio 2022** with the .NET desktop and WinUI workloads, or the `dotnet` CLI
-  alone. CI uses the CLI only.
+- **Visual Studio 2026**, or another version that supports the .NET 10 SDK, with the .NET desktop and
+  WinUI workloads, or the `dotnet` CLI alone. CI uses the CLI only.
 - **Node 20** if you are touching `browser-extension/`.
-- **The MAUI Android workload** (`dotnet workload install maui-android`) only if you are
-  touching `src/AgentX.Mobile`.
+- **The MAUI Android workload** (`dotnet workload install maui-android`), JDK 21 and the
+  Android SDK only if you are touching `src/AgentX.Mobile`.
 
 ## Building
 
@@ -66,9 +66,9 @@ button with no Click handler or Command, a `[RelayCommand]` nothing binds, a XAM
 key nothing defines, a keyed style nothing uses, a document processor missing from the
 composition root, an import picker offering a format no processor reads, an interactive
 control a screen reader cannot name, a text that is not localized, an icon, spacing off the
-4-pixel grid, radius values outside the machined stops, banned palette hues, and release
-scripts that no longer match the app and the installer. They run in the full suite; to run
-only them:
+4-pixel grid, radius values outside the machined stops, banned palette hues, release scripts
+that no longer match the app and the installer, and a package without its line in the
+third-party notices. They run in the full suite; to run only them:
 
 ```bash
 dotnet test tests/AgentX.Tests/AgentX.Tests.csproj -c Release -p:Platform=x64 --filter "FullyQualifiedName~AgentX.Tests.CodeQuality"
@@ -90,7 +90,7 @@ request.
 | [`dependency-audit.yml`](.github/workflows/dependency-audit.yml) | NuGet vulnerable packages | Fails on any High or Critical advisory in `AgentX.sln` or the sample plugin (`plugins/sample-plugin/SamplePlugin.csproj`); the accepted-advisory list is empty |
 | | NuGet vulnerable packages (AgentX.Mobile) | The same scan for the Android companion, on Linux with the `maui-android` workload |
 | [`extension-ci.yml`](.github/workflows/extension-ci.yml) | Lint, typecheck, test, build, audit | `npm ci`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` (production) and `npm audit --audit-level=high` over the whole dependency tree |
-| [`android-build.yml`](.github/workflows/android-build.yml) | Build AgentX.Mobile (net8.0-android) | `dotnet build src/AgentX.Mobile/AgentX.Mobile.csproj -c Release` on Linux with the `maui-android` workload |
+| [`android-build.yml`](.github/workflows/android-build.yml) | Build AgentX.Mobile (net10.0-android) | `dotnet build src/AgentX.Mobile/AgentX.Mobile.csproj -c Release` on Linux with JDK 21 and the `maui-android` workload |
 
 A seventh workflow, [`release-provenance.yml`](.github/workflows/release-provenance.yml), is
 not a pull-request gate: it signs a published release's `SHA256SUMS.txt` with keyless
@@ -158,7 +158,7 @@ npm audit --audit-level=high
 ```
 
 The Android companion builds with `dotnet build src/AgentX.Mobile/AgentX.Mobile.csproj -c Release`
-after `dotnet workload install maui-android`. It targets Android only.
+after `dotnet workload install maui-android`, with JDK 21. It targets Android only.
 
 ## Conventions
 
@@ -168,6 +168,9 @@ after `dotnet workload install maui-android`. It targets Android only.
   HighContrast is deliberately exempt from the hardware skin and stays bound to
   `SystemColor*` tokens.
 - **Plain ASCII in documentation and code comments.** No em dashes, no decorative glyphs.
+- **A package you add to or update in the app, the core library or the companion needs its
+  line in [`THIRD-PARTY-NOTICES.txt`](THIRD-PARTY-NOTICES.txt).** `ThirdPartyNoticesTests`
+  fails without it.
 - **A feature is not done when it compiles.** It is done when it is reachable from an entry
   point. The CodeQuality tests above fail on unwired controls, unbound commands, undefined
   resources and unregistered processors, because shipping finished-but-unreachable code was
@@ -187,7 +190,7 @@ after `dotnet workload install maui-android`. It targets Android only.
 ## Reporting bugs
 
 Open an issue with the version shown at the bottom of the **Settings** page (for example
-`Agent-X v2.3.0`), your Windows build, and reproduction steps. The log files in
+`Agent-X v2.4.0`), your Windows build, and reproduction steps. The log files in
 `%LOCALAPPDATA%\AgentX\Logs` (one file per day, the last seven kept) usually show what
 went wrong. They name files, folders and collections, so read a log before you attach it.
 For anything security-related, follow [`SECURITY.md`](SECURITY.md) instead and do not open a

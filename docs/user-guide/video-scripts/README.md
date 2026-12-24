@@ -12,6 +12,10 @@ setting that exists in the app, named as the English interface names it; the
 ground in writing. Record with the English interface unless a video is made for another
 language.
 
+The scripts describe version 2.4.0. The latest published installers are those of version 2.1.1,
+whose pages look different, so record with an installer or a build made from the current source
+(see [Build from Source](../../README.md#build-from-source)).
+
 ---
 
 ## Video 1: Quick Start (10 minutes)
@@ -137,8 +141,9 @@ both."
 **Visual:** Rail, Command Palette, User Guide
 
 **Audio:**
-"That's the basics. From here, try Collections to group documents, Compare Documents, Quick
-Actions for summaries, and Workflows. Press Control plus K for the Command Palette, and F1 for
+"That's the basics. From here, try Collections to group documents, Profiles to keep a model and
+the collections of a project together, Compare Documents, Quick Actions for summaries, and
+Workflows. Press Control plus K for the Command Palette, and F1 for
 every keyboard shortcut. The User Guide, near the end of the rail, explains every page.
 
 Thanks for watching."
@@ -170,8 +175,8 @@ Thanks for watching."
 - Each version runs a semantic search and a keyword (FTS5) search, merged with Reciprocal
   Rank Fusion (k=60)
 - The passages are deduplicated and reranked (first a heuristic pass that spreads results
-  across documents, then a pass by the AI model), expanded with neighboring text and
-  compressed
+  across documents, then a pass by the AI model) and expanded with neighboring text. They are
+  compressed only when they would not fit the model's context window
 - The answer streams in; each `[n]` that matches a passage becomes a card in **Sources**
 - Point out the cost: the rephrasings, the hypothetical answer and the model-based reranking
   are extra model calls, which a cloud provider bills
@@ -180,6 +185,8 @@ Thanks for watching."
 - Create a collection on the **Collections** page and add documents with **Add Documents**
 - Pick it in the collection list at the top of Ask Your Files; **All collections** searches
   everything
+- With a Workspace Profile in use, the list starts on an entry such as "Profile: Acme", which
+  searches all collections of the profile at once
 - Show the same question with and without a scope
 
 **[5:30-8:00] Settings that matter**
@@ -190,7 +197,8 @@ Thanks for watching."
 - The **Embedding Model** under **Ollama** in AI Providers: with the default, the built-in model
   embeds documents when it is installed, otherwise Ollama's `all-minilm`; change the embedding
   model only together with a re-index
-- The chat model answering the question is the active provider's model
+- The chat model answering the question is the active provider's model, or the model of the
+  profile in use
 
 **[8:00-10:30] Reading citations**
 - The **Sources** panel: number, document, page (for formats with pages), excerpt
@@ -315,8 +323,8 @@ Thanks for watching."
 
 **[1:00-2:30] What Agent-X detected**
 - The setup wizard's **Built-in Model** step: **Runs on**, and under it a line such as "The
-  graphics card has 8 GB of video memory and takes 33 layers of the model." or "To use the
-  graphics card instead, install the NVIDIA CUDA 12 Toolkit and restart Agent-X."
+  graphics card has 8.0 GB of video memory and takes 33 layers of the model." or "To use the
+  [name of the card] instead, install the NVIDIA CUDA 12 Toolkit and restart Agent-X."
 - The **Hardware Advisor** page: graphics card, video memory, processor, RAM, how large a
   model may be and the models that fit
 
@@ -373,6 +381,8 @@ Future video ideas:
 
 - **Browser extension and the Smart Inbox**: pairing with the token from Settings >
   Connections, clipping pages, triage
+- **Workspace Profiles**: a model and collections for each project, switching between them, and
+  the profile Agent-X starts with
 - **Plugin development**: building a document processor from the sample plugin
 - **Cloud provider setup**: OpenAI and Anthropic keys, and where content goes with each
 - **Web Import**: URLs, YouTube videos, feeds and sitemaps

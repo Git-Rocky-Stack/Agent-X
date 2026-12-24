@@ -2,7 +2,7 @@
 
 **Agent-X: local-first document intelligence for Windows**
 
-Version 2.3.0 | Last updated: December 23, 2026
+Version 2.4.0 | Last updated: December 23, 2026
 
 ---
 
@@ -12,7 +12,7 @@ Version 2.3.0 | Last updated: December 23, 2026
 2. [System Requirements](#2-system-requirements)
 3. [Installation and Model Setup](#3-installation-and-model-setup)
 4. [First Run Onboarding](#4-first-run-onboarding)
-   - [What Ships in 2.3.0](#what-ships-in-230)
+   - [What Ships in 2.4.0](#what-ships-in-240)
 5. [Navigation Map](#5-navigation-map)
 6. [Dashboard](#6-dashboard)
 7. [Operations](#7-operations)
@@ -61,14 +61,14 @@ Agent-X imports your documents, indexes them, searches them by meaning, and answ
 
 Agent-X connects to services only when you set them up or ask for them:
 
-- **OpenAI and Anthropic** when one of them is the active provider, or when **Automatic routing** is on with their keys.
-- **An Ollama server on another computer**, when the Ollama address in Settings points there.
+- **OpenAI and Anthropic** when one of them is the active provider, or when **Automatic routing** is on with their keys. OpenAI also receives the text of your documents and searches when **Embedding Model** in Settings names one of its models (`text-embedding-*`), whichever provider answers.
+- **An Ollama server on another computer**, when the Ollama address in Settings points there and Ollama answers or makes the embeddings.
 - **Google and Microsoft** for the calendar and email connectors and their sign-in.
 - **Web sites and the search provider of Research Mode** when you import URLs or search the web from AI Chat.
 - **Model downloads**: the built-in model, the speech-to-text model, and Ollama pulls, when you start them.
 - **Collaborative Sync folders** on local, network, or cloud-synced drives.
 
-When a cloud provider is active, your prompts and the context assembled for them are sent to that provider. Keep sensitive documents on the built-in model or a local Ollama model when data residency matters. The foot of the Dashboard reads "No cloud service is switched on" when nothing is set up to send data off the computer, and otherwise lists what does: a cloud AI provider or an Ollama server on another computer, model routing with a cloud key, web search, calendar sync, and email sync. An empty chat says where its messages go, and the last lamp of the strip reads **Local** or **Network**.
+When a cloud provider is active, your prompts and the context assembled for them are sent to that provider. Keep sensitive documents on the built-in model or a local Ollama model when data residency matters. The foot of the Dashboard reads "No cloud service is switched on" when nothing is set up to send data off the computer, and otherwise lists what does: a cloud AI provider or an Ollama server on another computer, an embedding model at either, model routing with a cloud key, web search, calendar sync, and email sync. An empty chat says where its messages go, and the last lamp of the strip reads **Local** or **Network**.
 
 ---
 
@@ -91,12 +91,12 @@ Agent-X works on CPU-only systems; CPU inference is slower, so choose smaller mo
 
 ### Install Agent-X
 
-No installer has been published for 2.2.0 or 2.3.0. The latest published installers are those of [2.1.1](https://github.com/Git-Rocky-Stack/Agent-X/releases/tag/v2.1.1); they contain that version, not what this guide describes, and they lack the security fixes of 2.1.2. They are not code-signed, so Windows SmartScreen asks you to confirm. To use 2.3.0, [build it from source](README.md#build-from-source).
+No installer has been published for 2.2.0, 2.3.0, or 2.4.0. The latest published installers are those of [2.1.1](https://github.com/Git-Rocky-Stack/Agent-X/releases/tag/v2.1.1); they contain that version, not what this guide describes, and they lack the security fixes of 2.1.2. They are not code-signed, so Windows SmartScreen asks you to confirm. To use 2.4.0, [build it from source](README.md#build-from-source).
 
 A build produces two installers:
 
-- `AgentX-Setup-2.3.0-x64.exe` does not include the built-in model. Setup offers **Download Model** (about 1.9 GB), and OpenAI or Anthropic keys work at once without it.
-- `AgentX-Setup-2.3.0-x64-offline.exe` includes the built-in model (Llama 3.2 3B, Q4_K_M) for a first run without internet access.
+- `AgentX-Setup-2.4.0-x64.exe` does not include the built-in model. Setup offers **Download Model** (about 1.9 GB), and OpenAI or Anthropic keys work at once without it.
+- `AgentX-Setup-2.4.0-x64-offline.exe` includes the built-in model (Llama 3.2 3B, Q4_K_M) for a first run without internet access.
 
 1. Run the installer.
 2. Start Agent-X from the Start Menu, or from the desktop shortcut if you asked for one.
@@ -147,7 +147,7 @@ The model that ships with Agent-X: its name, its size, and what it runs on. Belo
 
 ### Ollama
 
-The step looks for Ollama at the saved address, `http://localhost:11434` by default. If it finds none it says nothing: Ollama is optional, and **Next** goes on without it. For another address, type it under **Ollama address** and choose **Test Connection**. Once Ollama answers, its models appear under **Chat model** and **Embedding model**, with the models from your settings chosen, or else the first that suit; a model whose name contains `minilm`, `nomic`, `embed`, or `bge` is taken for an embedding model. A line above them says how large a model the memory of this computer suits.
+The step looks for Ollama at the saved address, `http://localhost:11434` by default. If it finds none it says nothing: Ollama is optional, and **Next** goes on without it. For another address, type it under **Ollama address** and choose **Test Connection**. Once Ollama answers, its models appear under **Chat model** and **Embedding model**, with the models from your settings chosen, or else the first that suit. When the built-in model is installed, **Embedding model** offers it too, and it stays chosen unless you pick another; a model whose name contains `minilm`, `nomic`, `embed`, or `bge` is taken for an embedding model. A line above them says how large a model the memory of this computer suits.
 
 | Model role | Purpose | Used by |
 | --- | --- | --- |
@@ -184,7 +184,7 @@ After setup the Dashboard opens. In the background, the indexer queues documents
 
 ---
 
-## What Ships in 2.3.0
+## What Ships in 2.4.0
 
 A summary of the main capabilities, each described in its own section.
 
@@ -193,7 +193,7 @@ A summary of the main capabilities, each described in its own section.
 | Capability | Description |
 | --- | --- |
 | Hybrid search | Semantic (vector) and keyword (FTS5) results merged with Reciprocal Rank Fusion (k=60); vaults with fewer than about 10,000 embedded passages are searched with an exact scan, larger ones through an HNSW index |
-| Ask Your Files | Question rephrasings and, for long questions, a hypothetical answer (HyDE); hybrid retrieval, deduplication, reranking, neighboring text, compression; numbered citations |
+| Ask Your Files | Question rephrasings and, for long questions, a hypothetical answer (HyDE); hybrid retrieval, deduplication, reranking, neighboring text, and shortening when the passages do not fit the model; numbered citations |
 | Conversation memory | Facts noted after each reply; up to eight that match a new message are added to its context; **Memories** in the **Context** panel lists and deletes them |
 | Knowledge Graph | Documents, collections, and tags and how they are connected, as a drawing and as a list |
 | Tagging | After indexing, the AI model suggests up to five tags per document |
@@ -205,7 +205,7 @@ A summary of the main capabilities, each described in its own section.
 | Database | SQLite through EF Core, upgraded by migrations at startup |
 | Encryption | SQLCipher, off until you turn it on, with a key tied to your Windows account |
 | Vector store | Embeddings stored with each passage; HNSW index for large vaults |
-| Logs | Daily log files under `%LocalAppData%\AgentX\Logs\`, the last seven kept. Search texts, questions, and titles are replaced by their length; names of files, folders, and collections are written out |
+| Logs | Daily log files under `%LocalAppData%\AgentX\Logs\`, the last seven kept. Search texts, questions, and titles are replaced by their length; names of files, folders, collections, tags, workflows, and profiles are written out |
 
 ### Tasks
 
@@ -216,6 +216,7 @@ A summary of the main capabilities, each described in its own section.
 | Compare Documents | Similarities, differences, contradictions, and unique points across two or more documents |
 | Batch operations | Select several documents in the Knowledge Vault to re-index or delete them |
 | Web Import | URLs, RSS or Atom feeds, sitemaps, and YouTube captions into the vault |
+| Profiles | The model and the collections of one piece of work, put into use together |
 | Smart Inbox | Review of browser clips; connector and plugin items arrive already accepted |
 
 ### Other features
@@ -268,7 +269,7 @@ The Dashboard is the page Agent-X opens on at startup (after onboarding), and `C
 - **Your Belief Evolution:** appears when a view you recorded has changed. It shows up to five topics with the earlier and the current view; **Acknowledge** takes one off the list, and **Explore Past Self** opens the Past Self page.
 - **Privacy:** the lines at the bottom say "No cloud service is switched on", or name the features that send data off this computer.
 
-**Refresh** reads everything again when another page has changed documents, models, conversations, or sync.
+The Dashboard reads everything again each time you open it. **Refresh** does the same while it is open.
 
 ---
 
@@ -305,7 +306,7 @@ AI Chat is the full conversational workspace. Quick Chat is a small window for o
 ### Holding a conversation
 
 1. Select **AI Chat**, press `Ctrl+2`, or press `Ctrl+N` for a new conversation.
-2. Pick a model in the model box at the top when needed; it lists the active provider's models, without embedding models. The lamp beside it says whether the provider is connected; when it is not, **Reconnect** checks again.
+2. Pick a model in the model box at the top when needed; it lists the active provider's models, without embedding models. The model you pick also becomes the provider's model in Settings (with the built-in provider it is not stored, and holds until you save settings or close Agent-X). While a [profile](#profiles) with a model of its own is in use, the model you pick answers until you stop the profile, and Settings are not changed. The lamp beside the box says whether the provider is connected; when it is not, **Reconnect** checks again.
 3. Type in the message box. Enter or **Send** sends, and Shift+Enter starts a new line.
 4. The reply appears as it is written; **Stop** ends it early and keeps the text written so far.
 5. Up to three questions appear under **Ask next**; clicking one puts it in the message box.
@@ -347,7 +348,7 @@ After each reply, a background model call notes facts worth keeping. Up to eight
 
 ### Branches
 
-**Branch** on one of your own messages continues from there in a separate branch, which opens at once. **Branches**, below the conversations, lists the main conversation and every branch; select a row to open it. While a branch is open, the keys below the list **Compare** it with the conversation it came from (the last message both share, and what each says after it), **Merge** it into the main conversation, or **Delete** it. Merging and deleting ask first; deleting a branch also deletes the branches made from it.
+**Branch** on one of your own messages asks for a name, which is optional. **Create** then makes a separate branch that starts with everything up to this message, and opens it. **Branches**, below the conversations, lists the main conversation and every branch; select a row to open it. While a branch is open, the keys below the list **Compare** it with the conversation it came from (the last message both share, and what each says after it), **Merge** it into the main conversation, or **Delete** it. Merging and deleting ask first; deleting a branch also deletes the branches made from it.
 
 ### Messages
 
@@ -371,10 +372,10 @@ Ask Your Files answers questions from your documents. It searches the indexed do
 
 ### How it works
 
-1. Pick a collection in the list at the top, or leave it on **All collections**. Single documents cannot be selected.
+1. Pick a collection in the list at the top, or leave it on **All collections**. While a [profile](#profiles) with collections is in use, the list starts on **Profile:** with its name, which looks in all of them. Single documents cannot be selected.
 2. Type a question and press Enter.
 3. Agent-X asks the model for a few rephrasings of the question and, for questions of 80 characters or more, drafts a hypothetical answer (HyDE); each version is searched with semantic and keyword retrieval, merged with Reciprocal Rank Fusion.
-4. The passages are deduplicated, reranked (a pass that spreads results across documents, then a model-based pass), widened with neighboring text, and compressed, keeping as many as **Passages per Answer** in Settings allows (5 by default).
+4. The passages are deduplicated, reranked (a pass that spreads results across documents, then a model-based pass), and widened with neighboring text, keeping as many as **Passages per Answer** in Settings allows (5 by default). Only when they do not fit the model's context window are they shortened to the parts that matter for the question.
 5. The model writes the answer from the passages, citing them as [1], [2], and so on. **Stop** ends it early and keeps the text written so far; **Clear** starts over.
 
 When no passage matches, the answer says so and asks you to put the question in other words. When nothing is indexed yet, the page offers **Open Vault** instead of example questions.
@@ -483,7 +484,7 @@ A URL you type may point to this computer or your local network, so intranet pag
 
 ## 12. Collections and Profiles
 
-Collections organize documents inside your vault. Profiles are records you keep of what suits a piece of work.
+Collections organize documents inside your vault. A profile puts the model and the collections of one piece of work into use together.
 
 ### Collections
 
@@ -505,20 +506,49 @@ Collections limit Semantic Search, Ask Your Files, document lookups in workflows
 
 ### Profiles
 
-A profile keeps what belongs to one piece of work: a name, a description, a model, the collections it uses, and your notes. Profiles are records only:
+A profile holds what belongs to one piece of work: a name, a description, a model, the collections it uses, and your notes. While a profile is in use, its model answers, and Ask Your Files and Semantic Search start with its collections. The settings themselves do not change. One profile can be in use at a time, and Agent-X works the same without any.
 
-- Opening, saving, or marking a profile as the default does not switch the active model, change the collections in use, or change any setting.
-- Agent-X does not load a profile at startup, including the default profile.
-- All profiles share the same vault, conversations, and settings. A profile is not a separate environment.
+All profiles share the same vault, conversations, and settings. A profile is not a separate environment.
 
 | Action | Result |
 | --- | --- |
-| Create Profile | Adds a profile with a name and an optional description, and opens it |
-| Save Profile | Stores the fields, the checked collections, and the **Default profile** box |
-| Duplicate | Copies the profile, as it was last saved, as "Name (Copy)", without the default mark |
-| Delete Profile | Asks first, then removes the profile only; documents, collections, and conversations stay |
+| Create Profile | Adds a profile with the name under **New profile name** and an optional description, and opens it |
+| Use Profile | Saves what you changed, then puts the profile into use in place of any other |
+| Stop Using | Stands in place of **Use Profile** while the profile is in use. The model from Settings answers again, and Ask Your Files and Semantic Search start with all documents |
+| Save Profile | Stores your changes; it can be pressed once something has changed. Changes to the profile in use apply at once |
+| Duplicate | Copies the profile, as it was last saved, as "Name (Copy)", without the start mark, and opens the copy |
+| Delete Profile | Asks first, then removes the profile only; documents, collections, and conversations stay. If the profile was in use, it stops |
 
-At most one profile carries the default mark: saving a profile with the box checked removes the mark from the others.
+Lamps in the list mark the profile that is **In use**, the one used **At start**, and those with changes that are **Not saved**. You can open another profile without saving: the changes wait with their profile, and are lost only when you close Agent-X.
+
+### Setting up and using a profile
+
+1. Open **Profiles** in the System group, type a name under **New profile name**, and choose **Create Profile**.
+2. Under **Details**, pick a **Model**, and under **Collections**, check the ones that belong to the work. Both are optional.
+3. Write what you want to remember under **Notes**. Notes are for you to read; the model is never given them.
+4. Choose **Use Profile**. The page then says which model answers and which collections your questions start with.
+5. Choose **Stop Using** when you are done.
+
+A profile stays in use until you stop it, use another one, or close Agent-X. To have it in use after every start, check **Use this profile when Agent-X starts** and save it. Only one profile can have this mark: saving another one with the box checked moves it there.
+
+### The model of a profile
+
+**Model** lists the models the active provider has, without embedding models. **Model from Settings**, the first entry, leaves the choice to Settings. The profile's model answers wherever the active model is used: AI Chat, Quick Chat, Ask Your Files, Quick Actions, and workflows. A profile does not change the provider or the embedding model.
+
+- **When the model is missing**, for example because you deleted it or switched to another provider, the page says so, and the model from Settings answers. The profile keeps its choice. After you switch back to the provider that has the model, it answers again by itself; after you download it again, choose **Stop Using**, then **Use Profile**.
+- **When you pick another model** in AI Chat, or with **Set Active** in Model Manager, that model answers in place of the profile's model for as long as the profile is in use. The profile keeps its own model and its collections, and Settings are not changed: after **Stop Using**, the model from Settings answers. To get the profile's model back, choose **Stop Using**, then **Use Profile**.
+
+### The collections of a profile
+
+While a profile with collections is in use, Ask Your Files and Semantic Search offer them together as one entry, **Profile:** with the profile's name, right after **All collections**. Both pages start on this entry, and a question or search then looks in all of the profile's collections. You can pick a single collection or **All collections** instead at any time.
+
+- A profile with no collection checked adds no entry, and both pages look in every document.
+- A collection that has been deleted is left out.
+- The profile does not filter the Knowledge Vault, and it does not limit document lookups in workflows or Collaborative Sync.
+
+### Seeing which profile is in use
+
+The strip along the bottom of the window shows the name of the profile in use beside the name of the model, on every page. Point at the **Model** lamp to read both in words. Without a profile in use, only the model is named.
 
 ---
 
@@ -538,9 +568,9 @@ Hybrid merges the semantic and the keyword results with Reciprocal Rank Fusion, 
 
 ### Filters
 
-- **Collection** and **File Type** limit the search. A file type stands for a family: **Word**, for example, or **Images** with every image format.
+- **Collection** and **File Type** limit the search. While a [profile](#profiles) with collections is in use, **Collection** starts on **Profile:** with its name. A file type stands for a family: **Word**, for example, or **Images** with every image format.
 - **Advanced** opens **Min relevance** (30% by default), **Max results** (20 by default, up to 100), and **Imported after** and **Imported before**, which compare the date a document was imported. **Reset** puts these back.
-- **Clear Filters** appears when a search with filters finds nothing, and lifts them all.
+- **Clear Filters** appears when a search with filters finds nothing, and lifts them all, including the collections of a profile.
 - **Clear** beside **Search** empties the search and its results; the filters and saved searches stay.
 
 Phrases such as "in the Pricing collection" or "from last week" in a query are searched as ordinary words; use the filters instead.
@@ -554,7 +584,7 @@ Phrases such as "in the Pricing collection" or "from last week" in a query are s
 
 ### Saved Searches
 
-**Save Search** keeps the words, the mode, every filter, and the order. **Saved Searches** lists them: **Apply** puts everything back and runs the search again, and **Remove** deletes it. A saved search whose collection has been deleted searches all collections.
+**Save Search** keeps the words, the mode, every filter, and the order. **Saved Searches** lists them: **Apply** puts everything back and runs the search again, and **Remove** deletes it. A search saved with the collections of a profile keeps them, whether or not the profile is in use later. Collections deleted since are left out, and when none is left, all documents are searched.
 
 ### Search tips
 
@@ -660,7 +690,7 @@ The editor has no per-step model, temperature, or token-limit fields. Steps use 
 ### Step types and settings
 
 - **AI prompt** sends its prompt to the active AI provider.
-- **Document lookup** asks your documents the way Ask Your Files does, with the prompt as the question, and passes on the answer. Settings (optional): `{"collectionId": 3}` limits it to the collection with that ID.
+- **Document lookup** asks your documents the way Ask Your Files does, with the prompt as the question, and passes on the answer. Settings (optional): `{"collection": "Contracts"}` limits it to the collection with that name, in any letter case. When there is no such collection, the step fails and says so.
 - **Text transform** applies one operation to its template text, or to the previous output when the template is empty. Settings (optional): `{"transform": "lowercase"}`; the transforms are uppercase, lowercase, titlecase, trim, extract_lines, word_count, char_count, reverse_lines, deduplicate_lines, sort_lines, and number_lines. Without settings, the text is made uppercase.
 - **Condition** tests the previous step's output and outputs one of two texts; it does not skip steps. Settings (required): `{"condition": "contains", "value": "urgent", "trueBranch": "Urgent: {{previous_output}}", "falseBranch": "{{previous_output}}"}`. The conditions are contains, not_contains, starts_with, ends_with, equals, matches (a regular expression), and length_greater_than (a whole number in quotes, such as "100"); comparisons ignore letter case. A branch that is left out passes the previous output through.
 - **Output format** reformats its template text or the previous output. Settings (optional): `{"format": "bullet_list"}`; the formats are json, markdown, html, bullet_list, and numbered_list, and `prefix` and `suffix` add text before and after the output.
@@ -764,7 +794,7 @@ Model Manager works on the active AI provider: Ollama models when Ollama is acti
 ### Models
 
 - **Installed Models** lists each model with its size on disk, parameters, context, quantization, family, and date.
-- **Set Active** makes a model the active provider's model everywhere and keeps it after a restart. The model in use is marked **Active**.
+- **Set Active** makes a model the active provider's model everywhere. For Ollama, OpenAI, and Anthropic it is stored in Settings and kept after a restart; with the built-in provider it is not stored, and holds until you save settings or close Agent-X. While a [profile](#profiles) with a model of its own is in use, it holds until you stop the profile, and Settings are not changed. The model in use is marked **Active**.
 - **Download a Model**: type a **Model name**, or pick one under **Popular models**, and choose **Download**. The page shows the progress and can cancel it. **Browse Models** opens the Ollama library in your browser.
 - **Delete** asks first and says how much space it frees. To use the model again, download it again.
 - **Refresh** checks the connection and lists the models again.
@@ -844,7 +874,7 @@ Backups raise no notifications; the Backup lamp on the instrument strip shows ho
 
 ### Restore behavior
 
-The backups made on this computer are listed under **Restore from Backup**, newest first, with their date, size and note: select **Restore** on one of them. For any other backup file, choose it under **Backup File** and select **Restore**. A backup whose file has been moved or deleted says **File not found**. If the backup is encrypted, Agent-X asks for its password, and asks again when the password is wrong.
+The backups made on this computer are listed under **Restore from Backup**, newest first, with their date, size and note: select **Restore** on one of them. For any other backup file, choose it under **Backup File** and select **Restore**. A backup whose file has been moved or deleted says **File not found**. **Delete** asks first, then deletes the backup file. If the backup is encrypted, Agent-X asks for its password, and asks again when the password is wrong.
 
 Restore checks the backup before changing anything: the file is decrypted and validated, and its database is unpacked next to the current one and verified with this installation's database key. A backup made before you turned on database encryption is encrypted with the current key as it is restored. Only then is the current database replaced. If anything fails after that point, the previous database and document files are put back.
 
@@ -870,7 +900,7 @@ Make a fresh backup before you:
 
 Collaborative Sync exchanges records between Agent-X installations through a folder they can all reach, such as a network share or a OneDrive or Dropbox folder, with no server and no account. Each installation writes its changes there as encrypted packages (`.axs` files, AES-256, with a key derived from the **Encryption Key** passphrase) and reads those of the others. Every computer reads every package and remembers which ones it has read; the packages stay in the folder.
 
-All computers that share a folder need the same version of Agent-X, 2.3.0 or later.
+All computers that share a folder need Agent-X 2.3.0 or later.
 
 ### What is synced
 
@@ -1099,7 +1129,7 @@ Open the **Keyboard Shortcuts** list with `F1` or `Ctrl+Shift+/`. It lists the g
 The strip along the bottom of the window belongs to every page. From left to right it holds:
 
 - **Menu**: hides and shows the navigation rail.
-- **Model**: the lamp is green when the active AI provider answers, and amber when it does not. The display beside it names the model in use, or says which provider is not available.
+- **Model**: the lamp is green when the active AI provider answers, and amber when it does not. The display beside it names the model in use, or says which provider is not available, and at its right the name of the [profile](#profiles) in use.
 - **Queue**: how many documents wait to be indexed.
 - **Vault**: how many documents the vault holds. In a narrow window the two counts are left out.
 - **Inbox**: amber when items wait in the Smart Inbox, dark otherwise.
@@ -1109,7 +1139,7 @@ The strip along the bottom of the window belongs to every page. From left to rig
 - **Local** or **Network**: a green **Local** when nothing is set up to send data off this computer, an amber **Network** otherwise.
 - The version of Agent-X.
 
-Point at a lamp to read its state in words. Click a lamp, lit or dark, to open its page: **Model** opens Model Manager, **Inbox** the Smart Inbox, **Sync** Collaborative Sync, **Jobs** Operations, **Backup** Backup & Restore, and **Local** or **Network** Settings. Lamps change by themselves as the state changes; there is nothing to confirm. The strip reads most states every 30 seconds, and backups and jobs about every two minutes.
+Point at a lamp to read its state in words. Click a lamp, lit or dark, to open its page: **Model** opens Model Manager, **Inbox** the Smart Inbox, **Sync** Collaborative Sync, **Jobs** Operations, **Backup** Backup & Restore, and **Local** or **Network** Settings. Lamps change by themselves as the state changes; there is nothing to confirm. The strip reads most states every 30 seconds, and backups and jobs about every two minutes; a change of profile shows at once.
 
 ### Notifications
 
@@ -1135,7 +1165,7 @@ Its tooltip shows whether the AI provider is connected and the document count.
 - Agent-X sends no telemetry: no usage analytics, crash reports, or logs of AI calls.
 - The built-in local model is the default AI provider.
 - The local API used by the browser extension and the Android app listens on `localhost:9846` only and requires its token, except for the check whether Agent-X is running.
-- Log files hold no search texts, questions, or titles, only their length. Names of files, folders, and collections do appear in them.
+- Log files hold no search texts, questions, or titles, only their length. Names of files, folders, collections, tags, workflows, and profiles do appear in them.
 - The vault, settings, logs, embeddings, and conversations stay in the user's profile directory.
 - Optional SQLCipher encryption protects the database at rest.
 - DPAPI protects secrets tied to your Windows account: API keys, the Google client secret, the scheduled-backup password, and the database key.
@@ -1147,7 +1177,7 @@ API keys are entered by you and stored locally, encrypted. They are only sent to
 
 ### Open-source license
 
-Agent-X is free and open-source software released under the MIT License. Every capability is available to every user: there are no tiers, no activation, no document limits, and no subscription checks of any kind.
+Agent-X is free and open-source software released under the MIT License. Every capability is available to every user: there are no tiers, no activation, no document limits, and no subscription checks of any kind. **Open Third-Party Notices** on the Terms of Service page opens `THIRD-PARTY-NOTICES.txt`, the notices and licenses of the software, fonts, and models Agent-X is built with. The file is installed with the app.
 
 ---
 
@@ -1167,6 +1197,12 @@ Agent-X is free and open-source software released under the MIT License. Every c
 3. Test the connection to Ollama in Settings.
 4. Choose **Refresh** on the Model Manager page. It lists the models of the active provider only.
 
+### Another model answers than the one in Settings
+
+1. Look at the strip: when it names a profile, that profile's model answers. Choose **Stop Using** on the Profiles page to return to the model from Settings.
+2. Open the profile. If its model is missing, a line under **Model** says so, and the model from Settings answers.
+3. If **Automatic routing** is on in Settings, another provider may have answered.
+
 ### Documents remain pending or fail
 
 1. Read the reason on the document's row in the Knowledge Vault, in its preview, or under **Recently imported documents** on the Operations page.
@@ -1180,7 +1216,7 @@ Agent-X is free and open-source software released under the MIT License. Every c
 1. Confirm documents are indexed.
 2. Try Hybrid mode.
 3. Use fewer or other words.
-4. Choose **Clear Filters**, or lower **Min relevance** under **Advanced**.
+4. Choose **Clear Filters**, or lower **Min relevance** under **Advanced**. While a profile with collections is in use, the search starts in those only; choose **All collections** to search every document.
 5. Re-index after changing the embedding model.
 
 ### Ask Your Files gives weak citations
@@ -1202,7 +1238,7 @@ Agent-X is free and open-source software released under the MIT License. Every c
 ### Sync fails or changes do not arrive
 
 1. Check that the sync folder can be reached from every computer.
-2. Check that every computer uses the same encryption key and the same version of Agent-X.
+2. Check that every computer uses the same encryption key and runs Agent-X 2.3.0 or later.
 3. Read the reason under **Sync History**.
 4. Choose **Sync Now**. A package that could not be read is tried again.
 
@@ -1231,7 +1267,7 @@ Check `%LocalAppData%\AgentX\settings.json`. If `"onboardingCompleted"` is missi
 
 **Does Agent-X send my data to the cloud?**
 
-Not by default. The built-in model (the default provider) and an Ollama server on the same computer keep documents and prompts on your computer. Data is sent out only when you use a cloud provider, routing with a cloud key, a connector, or a web feature.
+Not by default. The built-in model (the default provider) and an Ollama server on the same computer keep documents and prompts on your computer. Data is sent out only when you use a cloud provider, routing with a cloud key, an OpenAI embedding model, an Ollama server on another computer, a connector, or a web feature.
 
 **Can I use Agent-X without a GPU?**
 
@@ -1255,7 +1291,7 @@ Backup & Restore moves the database and the pages saved by Web Import; files you
 
 **Why should I use collections if search already works?**
 
-They limit Ask Your Files, Semantic Search, document lookups in workflows, and sync to one project.
+They limit Ask Your Files, Semantic Search, document lookups in workflows, and sync to one project. To use several collections together, or a model of its own for the project, make a [profile](#profiles).
 
 **When should I use Workflows instead of Quick Actions?**
 

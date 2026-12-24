@@ -5,23 +5,40 @@
 **Checkout:** `main` at `b7e9fe76dc915fac2631a58cff0cfe37229ddc3f`  
 **Release reviewed:** `v2.1.1`  
 **Decision:** **NO-GO**  
-**Cross-surface release health:** **38/100** _(at time of audit - see resolution status below)_
+**Cross-surface release health:** **38/100** _(at the time of the audit)_
 
-> ### RESOLUTION STATUS - updated 2026-06-21 (v2.1.2)
->
-> This audit's **NO-GO** verdict predates the v2.1.2 remediation. **All findings AX-QA-001 through
-> AX-QA-016 are now resolved** - see [`../CHANGELOG.md`](../CHANGELOG.md) and [`KNOWN-ISSUES.md`](KNOWN-ISSUES.md).
-> In brief: authenticated local API with contained file boundaries and encrypted secrets;
-> self-healing + fail-closed migration startup (002/003); state-aware privacy claim (008); vault
-> document-reload race fixed (009); the dormant vulnerable SQLite binary removed (010); test
-> isolation with the 61 leaked stub files cleaned (011); CI vulnerability/coverage/format gates
-> (006/009/012); browser-extension ellipsis + assistive-tech live region (013/015); single-source
-> version display (014); the dev-only npm advisory cleared (016); hardened mobile transport with the
-> TLS-bypass removed (005); and a **green, CI-gated mobile Android build** (004). The signing-ready
-> release pipeline with a provenance gate closes **001/007 in source** - the one remaining action is
-> the **signed republish**, which awaits a code-signing certificate.
->
-> The findings below are retained verbatim as the historical record of the 2026-06-19 review.
+> **What this is.** The dated record of one audit, kept for history. It describes the v2.1.1 release
+> and the code as they were on 2026-06-19, and its decision, counts, results and line numbers are those
+> of that day. It does not describe the current code: see [ARCHITECTURE.md](ARCHITECTURE.md) and
+> [KNOWN-ISSUES.md](KNOWN-ISSUES.md) for that. Comments in the code and the CI workflows still cite its
+> finding numbers (AX-QA-001 to AX-QA-016).
+
+## Status of the findings on 2026-12-23 (version 2.4.0)
+
+Version 2.1.2 (2026-06-21) answered every finding in the source code; the
+[CHANGELOG](../CHANGELOG.md) has the details. Each one was checked in the code again on 2026-12-23.
+
+| Finding | Status | Today |
+|---|---|---|
+| 001 | **Open for the published installers** | Fixed in the source: `scripts/build-installers.ps1` stops when the published `AgentX.Core.dll` lacks the security types. But no installer has been published since. The v2.1.1 installers are still the latest ones, are still offered for download, and do not contain the security fixes |
+| 002 | Fixed | The migration runner creates missing baseline tables and stops if any are still missing |
+| 003 | Fixed | Startup is ordered; when the migration fails, no data feature starts and the recovery message is shown |
+| 004 | Fixed by a narrower claim | The companion is documented as Android only, over USB (`adb reverse`) or from the emulator, not over the local network ([MOBILE-TRANSPORT.md](MOBILE-TRANSPORT.md)). CI builds it; no automated test runs it against the desktop app |
+| 005 | Fixed | The bypass of certificate validation is gone, and plain HTTP is refused except to the phone itself and the emulator's address for the computer |
+| 006 | Fixed in part | CI builds the Android app, checks the extension, audits npm and NuGet packages, and enforces coverage and formatting. It does not build for iOS, and it does not publish, install or start the Windows app. Authenticode signatures are checked by the build script, not in CI |
+| 007 | **Open** | The build script can sign, timestamp and verify, but there is no code-signing certificate yet, and the published installers are unsigned ([RELEASE-SIGNING.md](RELEASE-SIGNING.md)) |
+| 008 | Fixed | The Dashboard names the cloud services that are in use (`PrivacyStatusService`) |
+| 009 | Fixed | CI fails below 65% line and 55% branch coverage of AgentX.Core, with higher floors for security, privacy, OAuth, backup and migration code. The four classes listed with 0% have tests |
+| 010 | Fixed | `e_sqlite3` is no longer among the packages; only SQLCipher ships |
+| 011 | Fixed | The workflow tests write to a temporary folder of their own |
+| 012 | Fixed | `.gitattributes` sets LF, and CI checks the formatting |
+| 013 | Fixed | Long titles and addresses in the popup end in an ellipsis |
+| 014 | Fixed | The app, its local API, its backups and the Android companion take the version from `Directory.Build.props` |
+| 015 | Fixed | The popup's messages are live regions (`role="status"`) |
+| 016 | Fixed | `@babel/core` is no longer in the extension's dependencies |
+
+The rest of this document is the audit as it was written on 2026-06-19. Only the links to its evidence
+files were taken out, because those files are not in the repository.
 
 ## Executive summary
 
@@ -194,7 +211,7 @@ Root cause: `.editorconfig` requires LF, `.gitattributes` uses `text=auto`, and 
 
 **Location:** `browser-extension/src/popup/popup.css:333-347`
 
-Long recent-clip titles/URLs overlap neighboring content instead of truncating. The spans are inline, so `overflow: hidden` and `text-overflow: ellipsis` do not constrain them. Chromium reproduction is visible in [extension-popup-connected.png](../.gstack/qa-reports/screenshots/extension-popup-connected.png). Script-like title content remained inert, confirming the DOM-based rendering is XSS-safe.
+Long recent-clip titles/URLs overlap neighboring content instead of truncating. The spans are inline, so `overflow: hidden` and `text-overflow: ellipsis` do not constrain them. Chromium reproduction is visible in `.gstack/qa-reports/screenshots/extension-popup-connected.png`. Script-like title content remained inert, confirming the DOM-based rendering is XSS-safe.
 
 ### AX-QA-014 - P2 high - User-facing version metadata is stale and contradictory
 
@@ -273,8 +290,10 @@ The desktop launches wrote normal runtime logs/settings to `%LOCALAPPDATA%/Agent
 
 ## Evidence
 
-- [Desktop dashboard](../.gstack/qa-reports/screenshots/desktop-dashboard.png)
-- [Extension connected/XSS/overflow state](../.gstack/qa-reports/screenshots/extension-popup-connected.png)
-- [Extension keyboard focus state](../.gstack/qa-reports/screenshots/extension-popup-keyboard-focus.png)
+These files stayed on the computer that ran the audit; they are not in the repository.
+
+- Desktop dashboard: `.gstack/qa-reports/screenshots/desktop-dashboard.png`
+- Extension connected/XSS/overflow state: `.gstack/qa-reports/screenshots/extension-popup-connected.png`
+- Extension keyboard focus state: `.gstack/qa-reports/screenshots/extension-popup-keyboard-focus.png`
 - Raw Playwright snapshots, console capture, and Cobertura coverage are under `.gstack/qa-reports/evidence/`.
 

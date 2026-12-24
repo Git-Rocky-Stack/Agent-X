@@ -13,7 +13,7 @@ finding **AX-QA-006** ("CI does not gate the surfaces that failed this audit").
 | LocaleAudit | `locale-audit.yml` | Linux | Two jobs. **Locale coverage >= 98%** runs the LocaleAudit tool with `--fail-below 98`. **Locale snapshot tests** runs `tests/LocaleAudit.Tests`, including the translation-mirror guard. |
 | Dependency Audit | `dependency-audit.yml` | Windows and Linux | NuGet vulnerable-package scans of `AgentX.sln` and the standalone sample plugin (Windows job) and of `AgentX.Mobile` (Linux job with the `maui-android` workload). Fails on any High or Critical advisory not on the accepted list, or when a scan cannot run. |
 | Extension CI | `extension-ci.yml` | Linux | Browser extension: `npm ci`, lint, typecheck, tests, production build, and `npm audit --audit-level=high` over the full dependency tree. |
-| Android Build | `android-build.yml` | Linux | Installs the `maui-android` workload and builds `src/AgentX.Mobile` for `net8.0-android` (Release). A blocking gate. |
+| Android Build | `android-build.yml` | Linux | Sets up JDK 21, installs the `maui-android` workload and builds `src/AgentX.Mobile` for `net10.0-android` (Release). A blocking gate. |
 | Release Provenance | `release-provenance.yml` | Linux | **Release-triggered, not a PR gate.** On a published release (or a manual `workflow_dispatch` for a tag), keyless-signs the release `SHA256SUMS.txt` with `cosign` via GitHub OIDC (no secret), records it in the public Rekor transparency log, and attaches the signature and certificate to the release. A release with no assets at all has nothing to sign and stops there; a release with assets but no manifest fails. See [`RELEASE-SIGNING.md`](RELEASE-SIGNING.md#layer-2---ci-keyless-provenance-cosign--rekor). |
 
 ### When each workflow runs
@@ -50,8 +50,8 @@ no Click handler or Command, `[RelayCommand]`s nothing binds, XAML resource keys
 defines, keyed resources nothing uses, document processors missing from the composition root,
 import picker formats no processor reads, controls a screen reader cannot name, texts that are
 not localized, icons, spacing off the 4-pixel grid, radius values outside the machined stops,
-banned palette hues, and release scripts that drift from the app and the installer, among other
-rules.
+banned palette hues, release scripts that drift from the app and the installer, and packages
+that are missing from `THIRD-PARTY-NOTICES.txt`, among other rules.
 
 ### LocaleAudit
 
@@ -87,8 +87,8 @@ outside the solution) and scans it the same way. Both upload their reports as ar
 | Lint/typecheck/test/build the browser extension | Added | `extension-ci.yml` |
 | `npm audit` (extension) | Added | `extension-ci.yml` - `npm audit --audit-level=high` over the full tree. The earlier `--omit=dev` form audited an empty set, because every extension package is a devDependency, and could never fail. |
 | NuGet vulnerability checks | Added | `dependency-audit.yml` - the solution, the sample plugin and `AgentX.Mobile`, with an empty allowlist (see below) |
-| Build Android | Added (blocking) | `android-build.yml` installs the `maui-android` workload and builds `src/AgentX.Mobile` (`net8.0-android`) on every change under it, as a hard gate (no `continue-on-error`), so the mobile code, including the AX-QA-005 transport hardening, can no longer drift compile-unverified (AX-QA-004). The project stays out of `AgentX.sln` so the Windows desktop build is unaffected; transport decision in [`MOBILE-TRANSPORT.md`](MOBILE-TRANSPORT.md). |
-| Build iOS | Not applicable | The companion targets `net8.0-android` only; it has no iOS head. |
+| Build Android | Added (blocking) | `android-build.yml` installs the `maui-android` workload and builds `src/AgentX.Mobile` (`net10.0-android`) on every change under it, as a hard gate (no `continue-on-error`), so the mobile code, including the AX-QA-005 transport hardening, can no longer drift compile-unverified (AX-QA-004). The project stays out of `AgentX.sln` so the Windows desktop build is unaffected; transport decision in [`MOBILE-TRANSPORT.md`](MOBILE-TRANSPORT.md). |
+| Build iOS | Not applicable | The companion targets `net10.0-android` only; it has no iOS head. |
 | Enforce code coverage | Added | `build-test.yml` collects coverage on the test run and `scripts/check-coverage.ps1` gates it (AX-QA-009). Global floor plus elevated floors for critical namespaces; see [Coverage gate](#coverage-gate-ax-qa-009) below. |
 | `dotnet format --verify-no-changes` | Added | `format.yml`. The mechanical normalization (LF via `.gitattributes eol=lf`, whitespace, using order) landed in the same change as the gate, with no functional edits mixed in (AX-QA-012 resolved). The gate runs at **default severity**: formatting and imports only; info-level analyzer refactors (CA1861, IDE0300) are out of scope. |
 | Publish / install / smoke-test the Windows artifact | Deferred (AX-QA-001 / 007) | Belongs to the signed release pipeline (`scripts/build-installers.ps1`), which the maintainer runs manually. |

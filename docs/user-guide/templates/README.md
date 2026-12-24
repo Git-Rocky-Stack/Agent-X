@@ -91,13 +91,18 @@ Each step has a **Step type**, a **Prompt template** and, for some types, **Step
 | Step type | In JSON | What it does | Settings |
 |-----------|---------|--------------|----------|
 | **AI prompt** | `AiPrompt` | Sends the prompt to the active AI model | none |
-| **Document lookup** | `DocumentLookup` | Asks your Knowledge Vault the prompt as a question, like Ask Your Files, and passes the answer on | Optional, e.g. `{"collectionId": 3}` to search one collection |
+| **Document lookup** | `DocumentLookup` | Asks your Knowledge Vault the prompt as a question, like Ask Your Files, and passes the answer on | Optional, e.g. `{"collection": "Contracts"}` to search one collection |
 | **Text transform** | `TextTransform` | Changes the text without AI: `uppercase`, `lowercase`, `titlecase`, `trim`, `extract_lines`, `word_count`, `char_count`, `reverse_lines`, `deduplicate_lines`, `sort_lines`, `number_lines` | Optional, e.g. `{"transform": "lowercase"}`; without settings the text is made uppercase |
 | **Condition** | `ConditionalBranch` | Chooses between two texts by a test on the previous output: `contains`, `not_contains`, `starts_with`, `ends_with`, `equals`, `matches`, `length_greater_than` | Required, e.g. `{"condition": "contains", "value": "urgent", "trueBranch": "Urgent: {{previous_output}}", "falseBranch": "{{previous_output}}"}` |
 | **Output format** | `OutputFormat` | Reformats the text as `json`, `markdown`, `html`, `bullet_list` or `numbered_list`, with an optional prefix and suffix | Optional, e.g. `{"format": "bullet_list"}` |
 
 In a prompt, `{{input}}` stands for the text you entered and `{{previous_output}}` for the
 output of the step before. The editor checks the settings as you type and says what is wrong.
+
+A **Document lookup** without a `collection` searches every document, also while a profile is in
+use. The name may be in any letter case; when several collections have it, all of them are searched,
+and when none has it, the step fails and says so. Workflows written for earlier versions may name a
+collection by its number, `{"collectionId": 3}`, which still works.
 
 ### Sharing a workflow
 
@@ -159,8 +164,9 @@ AI to rewrite anything.
 ## Saved searches (Semantic Search)
 
 On **Semantic Search**, **Save Search** (shown with the results) keeps the words, the search
-mode, the collection, the file type, the advanced filters and the sort order. The search then
-appears under **Saved Searches**, where **Apply** runs it again and **Remove** deletes it.
+mode, the collection (or the collections of the profile in use), the file type, the advanced
+filters and the sort order. The search then appears under **Saved Searches**, where **Apply**
+runs it again and **Remove** deletes it.
 
 ---
 

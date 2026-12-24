@@ -125,7 +125,7 @@ In the conversation list, `Enter` opens the focused conversation, and `Shift+F10
 | `Enter` | Send the message |
 | `Shift+Enter` | Insert a line break |
 
-The same keys work while you edit a message you sent: `Enter` saves and resends it, `Shift+Enter` inserts a line break, and `Esc` gives the edit up.
+The same keys work while you edit a message you sent: `Enter` saves and resends it, `Shift+Enter` inserts a line break, and `Esc` gives the edit up. Under **New folder** in the **Folder** key, `Enter` moves the conversation to the folder you named. `Esc` closes the Branch Comparison window.
 
 **Copy**, **Regenerate**, **Edit**, **Delete**, **Branch** and the ratings **Good** and **Poor** are keys on each message; they have no keyboard shortcuts. The **Voice** key records speech into the message field; right-click it to transcribe an audio file instead.
 

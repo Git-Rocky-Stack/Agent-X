@@ -30,6 +30,7 @@ Two things to keep in mind throughout:
 | **3. Code and Technical Documentation** | Answers about a codebase and its docs, found by identifier or by meaning | Knowledge Vault, Semantic Search, Ask Your Files, AI Chat |
 | **4. Organizing an Existing Collection** | Duplicates found, collections suggested and created, a backup before and after | Knowledge Vault, Quick Actions, Collections, Knowledge Graph, Backup & Restore |
 | **5. Personal Knowledge Base from the Web** | Articles, videos and feeds in one searchable vault | Web Import, Smart Inbox, Collections, Ask Your Files, Semantic Search, Weekly Digest |
+| **6. Several Clients or Projects** | A model and a set of collections for each project, in use with one key | Collections, Profiles, Ask Your Files, Semantic Search |
 | **Advanced: Web and Vault Research** | Live web results next to answers from your own documents | AI Chat (Research Mode), Web Import, Ask Your Files |
 
 ---
@@ -316,6 +317,56 @@ conversations, searches, tokens used, storage added, **Top Searches**, **Top Col
 
 ---
 
+## Scenario 6: Several Clients or Projects
+
+**Goal:** Work on several projects in one vault without mixing their documents in the answers.
+
+**Prerequisites:**
+- The documents of each project imported into the Knowledge Vault
+
+### Workflow
+
+**Step 1: Give each project its collections**
+
+On **Collections**, create one or more collections for each project, such as `Acme contracts`
+and `Acme reports`, and fill them with **Add Documents**.
+
+**Step 2: Create a profile**
+
+On **Profiles**, type a name such as `Acme` under **New profile name** and click
+**Create Profile**. In the profile that opens, pick a **Model**, or keep
+**Model from Settings**, and check the project's collections under **Collections**. **Notes**
+are for you to read; they are not part of what the model is told.
+
+**Step 3: Use it**
+
+Click **Use Profile**, which also saves the profile. The status strip now names it, its model
+answers, and the collection lists of Ask Your Files and Semantic Search start on
+`Profile: Acme`, which looks in all the checked collections at once. In **Ask Your Files**:
+
+```
+Which payment terms did we agree on, and in which contract?
+```
+
+To look further for one question, choose **All collections** or another collection in the list.
+The profile stays in use.
+
+**Step 4: Switch to the next project**
+
+Create a profile for each project; **Duplicate** copies one as it was last saved. **Use Profile**
+on another profile takes the place of the one in use, and **Stop Using** goes back to the model
+from Settings and to all collections. For the project you work on most, check
+**Use this profile when Agent-X starts** and click **Save Profile**.
+
+All profiles share the same documents, conversations and settings. A profile chooses where
+questions look; it does not hide or lock anything.
+
+**Outcome:**
+- Answers that draw only on the documents of the project at hand
+- The right model for each project, without a change in Settings
+
+---
+
 ## Advanced Scenario: Web and Vault Research
 
 **Goal:** Research a topic with current web results and with what you already have.
@@ -359,7 +410,8 @@ citations.
 
 1. **Start small.** Import a few documents first and check that they reach **Indexed** before
    importing thousands.
-2. **Use collections.** Limiting Ask Your Files to a collection keeps answers focused.
+2. **Use collections.** Limiting Ask Your Files to a collection keeps answers focused. When you
+   return to the same collections again and again, put them in a profile.
 3. **Ask specific questions.** "Which papers use a control group?" retrieves better passages
    than "Tell me about the papers."
 4. **Check the sources.** The citations show where an answer came from; open the source when

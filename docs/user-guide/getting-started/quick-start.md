@@ -41,8 +41,8 @@ The OFFLINE installer is about 2 GB, too large for a GitHub release asset, so it
 link is in the release notes. To check that a download is genuine, follow
 [`RELEASE-SIGNING.md`](../../RELEASE-SIGNING.md#verifying-a-download).
 
-This guide describes version 2.3.0. The latest installers published so far are those of 2.1.1,
-whose pages look different; to run 2.3.0 before its installer is published,
+This guide describes version 2.4.0. The latest installers published so far are those of 2.1.1,
+whose pages look different; to run 2.4.0 before its installer is published,
 [build it from source](../../README.md#build-from-source).
 
 **Running the installer:**
@@ -98,11 +98,12 @@ or on your network. Agent-X does not need it. If you do not use it, choose **Nex
   the step opens, and **Test Connection** checks it again. The answer is "Connected" or "Ollama
   did not answer at this address. Check that it is running, then test again."
 - When Ollama is connected and has models, **Chat model** and **Embedding model** list them.
-  Agent-X selects a Llama 3, Mistral or Phi model for chat and an embedding model if it finds
-  them. When Ollama has no models yet, the step names a command that installs one.
+  Agent-X selects a Llama 3, Mistral or Phi model for chat, and an embedding model: the built-in
+  model when it is installed, which the list then offers first, or else one it finds in Ollama.
+  When Ollama has no models yet, the step names a command that installs one.
 
-The embedding model turns your documents into vectors for search. If an Ollama embedding model
-is selected here, Agent-X uses it for all indexing and searching from then on, even when
+The embedding model turns your documents into vectors for search. If you pick an Ollama embedding
+model here, Agent-X uses it for all indexing and searching from then on, even when
 the built-in model is installed, so Ollama must be running whenever you import or search.
 You can change this later in **Settings** (see [section 3](#3-choose-where-the-ai-runs)).
 
@@ -227,7 +228,8 @@ it from the rail (INTELLIGENCE group) or with `Ctrl+3`.
 1. A line at the top shows how many passages can be searched, or says that no document can be
    searched yet.
 2. To narrow the search, pick a collection in the list at the top; **All collections**
-   searches the whole vault.
+   searches the whole vault. While a profile with collections is in use, the list starts on
+   those.
 3. Type a question in **Ask a question about your documents** and press Enter. Clicking
    one of the examples under **Try asking** puts it in the box.
 4. Agent-X retrieves the most relevant passages (semantic and keyword search combined), gives
@@ -292,6 +294,7 @@ under **Saved Searches**. **Search History** lists your recent searches.
 | Page | What it does | Shortcut |
 |------|--------------|----------|
 | **Collections** | Group documents; Ask Your Files and Semantic Search can be limited to a collection | `Ctrl+6` |
+| **Profiles** | Puts the model and the collections of one piece of work into use together; Settings stay as they are | none |
 | **Knowledge Graph** | Shows how your documents, tags and collections connect | `Ctrl+G` |
 | **Workflows** | Runs multi-step AI text pipelines on demand | `Ctrl+Shift+W` |
 | **Quick Actions** | Summarizes a document or extracts its key points, translates pasted text, scans for duplicates and suggests collections | none |

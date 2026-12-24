@@ -2,7 +2,7 @@
 
 ## Overview
 
-Agent-X is a **local-first AI document intelligence app for Windows**, built with WinUI 3, .NET 8 and
+Agent-X is a **local-first AI document intelligence app for Windows**, built with WinUI 3, .NET 10 and
 Entity Framework Core. It imports documents into a local Knowledge Vault, indexes them for semantic
 and keyword search, answers questions over them with cited sources (Ask Your Files), and chats with
 a built-in model, Ollama, OpenAI or Anthropic. Everything it stores stays in a SQLite database and
@@ -17,18 +17,18 @@ the table reference is [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md), and the local R
 | Layer | Technology |
 |-------|-----------|
 | **UI framework** | WinUI 3 (Windows App SDK 1.6), unpackaged and self-contained |
-| **Runtime** | .NET 8 (`net8.0-windows10.0.22621.0`), Windows 10 version 2004 (build 19041) or later |
-| **Language** | C# 12 with nullable reference types |
-| **ORM** | Entity Framework Core 8.0.11 on SQLite, with SQLCipher through `SQLitePCLRaw.bundle_e_sqlcipher` |
+| **Runtime** | .NET 10 (`net10.0-windows10.0.22621.0`), Windows 10 version 2004 (build 19041) or later |
+| **Language** | C# 14 with nullable reference types |
+| **ORM** | Entity Framework Core 10.0.16 on SQLite, with SQLCipher through `SQLitePCLRaw.bundle_e_sqlcipher` |
 | **MVVM** | CommunityToolkit.Mvvm 8.2.2 |
-| **Hosting and DI** | Microsoft.Extensions.Hosting and Microsoft.Extensions.DependencyInjection 8.0 |
-| **Logging** | Serilog 4.0 (rolling file and debug sinks) |
+| **Hosting and DI** | Microsoft.Extensions.Hosting and Microsoft.Extensions.DependencyInjection 10.0 |
+| **Logging** | Serilog 4.4 (rolling file and debug sinks) |
 | **Vector search** | Embeddings in SQLite, searched by an HNSW index (HnswLite 1.0.6) or a linear scan |
 | **Built-in model** | LLamaSharp 0.19 (llama.cpp), CPU backend plus an optional CUDA 12 backend |
 | **Ollama** | OllamaSharp 4.0.6 |
 | **Speech to text** | Whisper.Net 1.5 |
 | **Documents** | PdfPig 0.1.16, DocumentFormat.OpenXml 3.2.0, Markdig 0.37, Windows OCR for images |
-| **Mobile companion** | .NET MAUI (`net8.0-android`), a separate project outside `AgentX.sln` |
+| **Mobile companion** | .NET MAUI 10 (`net10.0-android`), a separate project outside `AgentX.sln` |
 
 ## Solution Layout
 
@@ -106,7 +106,7 @@ workflows, so they can be tested without WinUI.
 public partial class SearchViewModel : ObservableObject
 {
     [ObservableProperty]
-    private string _searchQuery = string.Empty;
+    private string _queryText = string.Empty;
 
     [RelayCommand]
     private async Task SearchAsync() { /* IHybridSearchOrchestrator.SearchAsync(...) */ }
@@ -130,7 +130,7 @@ changes), wires Serilog, and registers every service in `ConfigureServices`.
 | **Security** | `DpapiEncryptionService`, `DatabaseKeyService`, `EncryptedConnectionFactory`, `DatabaseEncryptionManager` | Singleton |
 | **AI** | `AiService`, `CostTracker`, `EmbeddingService` (wrapped by `CachedEmbeddingService`), `ModelRouterService`, `MultiAgentOrchestrator` | Singleton |
 | **Documents, search, RAG** | 8 document processors, `DocumentService`, `IndexingService`, `HybridSearchOrchestrator`, `RagPipeline` | Singleton |
-| **Features** | `InboxService`, `WorkflowService`, `BackupService`, `SyncService`, `PluginService`, `TemporalIdentityService`, `VoiceDraftService` | Singleton |
+| **Features** | `InboxService`, `WorkflowService`, `BackupService`, `SyncService`, `PluginService`, `TemporalIdentityService`, `VoiceDraftService`, `ActiveProfileService` | Singleton |
 | **Shell** | `AppNavigationService`, `StatusBarService`, `AnnunciatorService`, `ThemeService`, `SystemTrayService` | Singleton |
 
 View models and pages are not registered: the Frame builds the pages, and `PageViewModelFactory` builds
@@ -162,18 +162,20 @@ Every caller waits on the same gate, so services keep database sections short an
 copy shows its window and the new process ends. Otherwise `App.OnLaunched` does the following, in order
 (details in docs/ARCHITECTURE.md):
 
-1. Builds the host and registers services.
+1. Builds the host, registers services and creates `AppShutdown`.
 2. Applies the saved UI language (`ILocalizationService.InitializeAsync`) **before** the shell is
    built, so the window's `x:Uid` strings load in that language.
-3. Creates `AppShutdown` right after the host, then `MainWindow`, and shows the window at once.
+3. Creates `MainWindow` and shows it at once.
 4. Runs the core initialization, which is awaited internally:
    - finishes or undoes an interrupted encryption change (`RecoverIfNeeded`), unlocks an encrypted
      database, and applies the key to the shared connection;
-   - `StartupOrchestrator` runs the migration; on failure the app shows a recovery dialog and
-     exits without starting any data-backed feature. On success it opens the data-ready gate,
-     starts the local REST API, and initializes the built-in calendar and email connectors;
-   - initializes FTS5, resumes auto-sync, marks interrupted workflow runs, initializes the AI
-     service, feature flags and theme, activates enabled plugins, starts scheduled backups,
+   - `StartupOrchestrator` runs the migration, after removing the migration lock an ended start left
+     behind; on failure the app shows a recovery dialog and exits without starting any data-backed
+     feature. On success it opens the data-ready gate, starts the local REST API, and initializes
+     the built-in calendar and email connectors;
+   - initializes FTS5, resumes auto-sync, marks interrupted workflow runs, uses the workspace
+     profile marked for the start, initializes the AI service, starts the status strip's polling,
+     initializes feature flags and theme, activates enabled plugins, starts scheduled backups,
      starts the indexing pipeline, and starts watch-folder monitoring.
 
 `AppShutdown` stops the connectors (capped at 15 seconds), the REST API, the scheduled backups and the
@@ -250,6 +252,7 @@ Question
  12. Sampled answer evaluation (RagEvaluator)
 ```
 
+A question looks in every document or in a set of collections (`CollectionSet`), which limits stage 3.
 The number of passages comes from the setting Passages per Answer (`TopKResults`, capped by
 `Rag:MaxTopK`); the other parameters come from the `Rag` section of `appsettings.json`.
 
@@ -258,7 +261,8 @@ The number of passages comes from the setting Passages per Answer (`TopKResults`
 `HybridSearchOrchestrator` routes a query by mode:
 
 - **Semantic**: `SemanticSearchService` embeds the query and searches the vector store, then loads
-  the chunks and documents and applies collection, file type and date filters.
+  the chunks and documents that match the collection, file type and date filters. While too few
+  match, it asks the vector store for more candidates.
 - **Keyword**: `KeywordSearchService` runs an FTS5 `MATCH` over `fts_chunks` (Porter stemmer,
   Unicode tokenizer), with the filters inside the SQL, ranked by BM25.
 - **Hybrid**: both run in parallel with a larger candidate pool, and results merge by Reciprocal
@@ -336,6 +340,19 @@ profile from chat messages, annotations and time spent in viewers (`EngagementTr
 `VoiceDraftService` has the active AI provider write Draft As Me text from that record. The Past
 Self page and the Dashboard's belief card read it.
 
+### 8. Workspace Profiles
+
+A profile (`workspace_profiles`) names a model, collections and notes. `WorkspaceProfileService` stores
+profiles, and `ActiveProfileService` puts one into use:
+
+- `AiService.UseProfileModelAsync` makes its model answer with every provider that has it; with the
+  others the model from Settings answers. Picking a model by hand takes its place.
+- Ask Your Files and Semantic Search start with its collections (`ScopePicker`).
+- The status strip shows its name beside the model.
+
+One profile is in use at a time. Settings do not change, and which profile is in use is not saved: at
+each start it is the one marked "Use this profile when Agent-X starts", if there is one.
+
 ## Security Architecture
 
 ### 1. Database Encryption
@@ -386,7 +403,7 @@ A plugin is a `.agentx-plugin` package with a `manifest.json` at its root:
   "author": "AgentX Team",
   "description": "...",
   "pluginType": "DocumentProcessor",
-  "minAppVersion": "2.2.0",
+  "minAppVersion": "2.4.0",
   "entryAssembly": "SamplePlugin.dll",
   "permissions": ["Documents"],
   "dependencies": []
@@ -676,4 +693,4 @@ linear scan for small vaults.
 
 ---
 
-**Last Updated:** 2026-12-23, for version 2.3.0
+**Last Updated:** 2026-12-23, for version 2.4.0

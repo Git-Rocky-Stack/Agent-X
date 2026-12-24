@@ -23,7 +23,7 @@ Agent-X is a free, MIT-licensed, **local-first AI document-intelligence applicat
 It indexes a user's own documents on the computer, searches them, and answers questions about them
 with cited sources. By default the language model runs on the computer as well. There is no telemetry.
 Cloud AI providers, web search, and calendar and email sync are optional and off until the user sets
-them up. It is built on .NET 8 and WinUI 3 and distributed as a self-contained Windows installer. We
+them up. It is built on .NET 10 and WinUI 3 and distributed as a self-contained Windows installer. We
 are requesting free Authenticode code signing so that users no longer meet a SmartScreen "Unknown
 Publisher" warning when they install it.
 
@@ -37,7 +37,7 @@ Publisher" warning when they install it.
 | **Description** | Local-first AI document-intelligence desktop app for Windows |
 | **Repository** | https://github.com/Git-Rocky-Stack/Agent-X |
 | **License** | MIT (OSI-approved) - `LICENSE`, which names the copyright holder |
-| **Primary language** | C# (.NET 8.0), WinUI 3 / Windows App SDK |
+| **Primary language** | C# (.NET 10), WinUI 3 / Windows App SDK |
 | **Maintainer** | The owner of the GitHub account in [section 7](#7-maintainer--contact) |
 | **Platform / target** | Windows 10 build 19041+ (x64) |
 | **Artifacts to sign** | `AgentX.App.exe` (app) and the Inno Setup installer(s) |
@@ -57,9 +57,11 @@ traceable to public source. Agent-X meets each criterion:
   (`scripts/build-installers.ps1`, `installer/AgentX-Setup.iss`) are in the public repository.
   There are no private build steps. Dependencies come from public NuGet packages, almost all under
   MIT, Apache-2.0 or BSD licenses. QuestPDF (PDF export) is used under its Community terms, which are
-  MIT for open-source projects. Two parts of the installers have terms of their own: the Windows App
-  SDK runtime (Microsoft Software License Terms) and, in the OFFLINE installer, the Llama 3.2 model
-  file (Llama 3.2 Community License).
+  MIT for open-source projects. A few parts of the installers have terms of their own: the Windows App
+  SDK runtime and the Windows SDK assemblies (Microsoft license terms), the GCC runtime libraries that
+  come with QuestPDF (GPL 3 with the GCC Runtime Library Exception) and, in the OFFLINE installer, the
+  Llama 3.2 model file (Llama 3.2 Community License). `THIRD-PARTY-NOTICES.txt` lists every part with
+  its license and is installed with the app.
 - **No commercial gating.** The binary is the same software as the source - there is no "pro"
   edition, license server, or feature behind a paywall in the signed artifact.
 - **Community benefit.** Agent-X is an alternative to cloud document AI: it can run models on the
@@ -84,9 +86,9 @@ Signed artifacts must be traceable to public source. The release build is one sc
    `ResolveContainedPath`, and prints the source commit. This exists because the public v2.1.1
    asset was built from stale source (finding AX-QA-001); a build without these types now stops.
 3. **Package.** Inno Setup 6 compiles two profiles from the same publish output:
-   - **SLIM** - `AgentX-Setup-<ver>-x64.exe` (~180 MB; the first-run wizard offers to download the
-     model; the GitHub release asset).
-   - **OFFLINE** - `AgentX-Setup-<ver>-x64-offline.exe` (~2 GB; bundles the local GGUF model;
+   - **SLIM** - `AgentX-Setup-<ver>-x64.exe` (228 MB in 2.1.1; the first-run wizard offers to download
+     the model; the GitHub release asset).
+   - **OFFLINE** - `AgentX-Setup-<ver>-x64-offline.exe` (2.1 GB in 2.1.1; bundles the local GGUF model;
      hosted on Cloudflare R2).
 4. **Hashes.** `installer-output/SHA256SUMS.txt` records the SHA-256 of every installer of the run plus
    the source commit. A release build makes both profiles in one run, so a single signed manifest
@@ -96,13 +98,13 @@ Signed artifacts must be traceable to public source. The release build is one sc
    identity (no secrets), records the signature in the public **Rekor** transparency log, and attaches
    the detached signature + certificate to the GitHub release.
 
-**Toolchain:** .NET SDK 8.0.421 or a later 8.0 feature band (`global.json`); package versions fixed in
+**Toolchain:** .NET SDK 10.0.405 or a later 10.0 feature band (`global.json`); package versions fixed in
 the project files; Inno Setup 6. A reviewer can rebuild from a clean checkout of a release tag. The
 result is the same application but not the same bytes, because signatures and build times differ, so
 `SHA256SUMS.txt` identifies the published files and not a rebuild.
 
-**Status, December 2026:** the latest published installer is 2.1.1, unsigned. No installer for 2.2.0 or
-2.3.0 has been published.
+**Status, December 2026:** the latest published installer is 2.1.1, unsigned. No installer for a later
+version has been published.
 
 ---
 
@@ -114,10 +116,10 @@ result is the same application but not the same bytes, because signatures and bu
 | `AgentX-Setup-<ver>-x64.exe` (SLIM) | GitHub release | Authenticode - what most users download and run |
 | `AgentX-Setup-<ver>-x64-offline.exe` (OFFLINE) | Cloudflare R2 | Authenticode - alternative download |
 
-> **Coordination note (OFFLINE size).** The OFFLINE installer is ~2 GB because it bundles the
-> local model. If the signing service has a per-artifact size limit, the **SLIM** installer is the
-> primary asset to sign; we will confirm the OFFLINE path with SignPath or, if necessary,
-> restructure so the signed app/installer stub is decoupled from the bundled model.
+> **Coordination note (OFFLINE size).** The OFFLINE installer (2.1 GB in 2.1.1) is large because it
+> bundles the local model. If the signing service has a per-artifact size limit, the **SLIM**
+> installer is the primary asset to sign; we will confirm the OFFLINE path with SignPath or, if
+> necessary, restructure so the signed app/installer stub is decoupled from the bundled model.
 
 ---
 
@@ -151,7 +153,7 @@ today. Local signing with an own certificate stays available.
 ## 8. Links for the reviewer
 
 - Repository: https://github.com/Git-Rocky-Stack/Agent-X
-- License: `LICENSE` (MIT)
+- License: `LICENSE` (MIT); third-party licenses: `THIRD-PARTY-NOTICES.txt`
 - Release process & dual-layer signing model: `docs/RELEASE-SIGNING.md`
 - Installer build script: `scripts/build-installers.ps1`
 - Inno Setup definition: `installer/AgentX-Setup.iss`

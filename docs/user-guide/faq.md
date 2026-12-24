@@ -90,7 +90,7 @@ The installer bundles the .NET runtime and the Windows App SDK, so nothing else 
 
 ### How do I install Agent-X?
 
-1. Download an installer. The latest published installers are those of the v2.1.1 release: `AgentX-Setup-2.1.1-x64.exe` (SLIM, 228 MiB, attached to the release) and `AgentX-Setup-2.1.1-x64-offline.exe` (OFFLINE, 2.07 GiB, linked from the release notes). They are not code-signed, so Windows SmartScreen asks you to confirm. Versions 2.1.2, 2.2.0 and 2.3.0 have no published installers (they wait for a code-signing certificate), so the v2.1.1 files predate later fixes, among them the token that protects the local API; to run version 2.3.0, build it from source (see [the product README](../README.md#build-from-source)).
+1. Download an installer. The latest published installers are those of the v2.1.1 release: `AgentX-Setup-2.1.1-x64.exe` (SLIM, 228 MiB, attached to the release) and `AgentX-Setup-2.1.1-x64-offline.exe` (OFFLINE, 2.07 GiB, linked from the release notes). They are not code-signed, so Windows SmartScreen asks you to confirm. Versions 2.1.2, 2.2.0, 2.3.0 and 2.4.0 have no published installers (they wait for a code-signing certificate), so the v2.1.1 files predate later fixes, among them the token that protects the local API; to run version 2.4.0, build it from source (see [the product README](../README.md#build-from-source)).
 2. Run the installer. It needs no administrator rights and offers an optional desktop shortcut.
 3. Launch Agent-X from the Start Menu, the desktop shortcut, or the installer's last page.
 4. Follow the setup wizard: it can download the built-in model (SLIM), test an Ollama connection, choose Ollama models and take optional OpenAI and Anthropic API keys. No passphrase is needed.
@@ -144,10 +144,23 @@ Yes. **Import Folder** imports every supported file in a folder and its subfolde
 |--------|-------------|
 | **Collections** | Groups you create on the Collections page and fill with **Add Documents**. A document can be in several; **Move** puts a Collection into another one, one level deep |
 | **Tags** | Assigned by auto-tagging after indexing (up to five per document) |
-| **Saved Searches** | Searches kept with **Save Search** on the Semantic Search page: the words, mode, Collection, file type, advanced filters and order |
+| **Saved Searches** | Searches kept with **Save Search** on the Semantic Search page: the words, mode, Collection or Collections, file type, advanced filters and order |
+| **Profiles** | A model and a set of Collections for one piece of work (see [How do I keep projects or clients apart?](#how-do-i-keep-projects-or-clients-apart)) |
 | **Conversation folders** | Work, Research, Personal, Archive or a name you type, set with the **Folder** key above the conversation; the drop-down over the list shows one folder |
 
 Quick Actions > Organize suggests Collections and tags for documents that are in none, but applies nothing.
+
+### How do I keep projects or clients apart?
+
+Make a Workspace Profile for each. A profile holds a model, a set of Collections and your notes:
+
+1. Put the documents of the project into one or more Collections
+2. On the **Profiles** page, type a name under **New profile name** and click **Create Profile**
+3. Pick a **Model** (or keep **Model from Settings**), check the project's Collections and click **Use Profile**, which also saves the profile
+
+While the profile is in use, its model answers, and the Collection list of Ask Your Files and Semantic Search starts on an entry such as "Profile: Acme", which looks in all its Collections at once. You can pick another Collection or **All collections** there without leaving the profile. The status strip names the profile in use.
+
+One profile is in use at a time. **Stop Using** ends it, and **Use this profile when Agent-X starts** puts it into use at every start. All profiles share the same documents, conversations and settings, so a profile chooses where questions look; it does not hide or lock anything.
 
 ### What is the Knowledge Graph?
 
@@ -222,7 +235,7 @@ Throughput depends on your CPU, GPU and memory and is not benchmarked here. Each
 Yes:
 - Any model you run in Ollama
 - An OpenAI-compatible server: enter its address as the **API address** under OpenAI
-- Another GGUF file for the built-in provider: copy it into `%LocalAppData%\AgentX\Models`. **Set Active** in the Model Manager uses it until Agent-X closes; to keep it, set `localModelFileName` in `settings.json` while Agent-X is closed (that file then also produces the embeddings)
+- Another GGUF file for the built-in provider: copy it into `%LocalAppData%\AgentX\Models`. **Set Active** in the Model Manager uses it until Agent-X closes. To keep it for the answers, pick it as the **Model** of a profile and check **Use this profile when Agent-X starts**. To replace the built-in model altogether, set `localModelFileName` in `settings.json` while Agent-X is closed (that file then also produces the embeddings, so re-index your documents)
 
 Plugins cannot add AI providers.
 
@@ -231,6 +244,8 @@ Plugins cannot add AI providers.
 1. Choose the provider under **Active Provider** in Settings > AI Providers and click **Save Settings**
 2. Pick a model of that provider in the model box at the top of AI Chat, or with **Set Active** on the Model Manager page
 3. For Ollama, OpenAI and Anthropic the choice is remembered after a restart; for the built-in provider see the previous answer
+
+To use a certain model for one piece of work only, give it to a Workspace Profile on the **Profiles** page. It answers while the profile is in use, and the model in Settings stays as it was. A model you pick in AI Chat meanwhile takes its place until you stop the profile or use it again, and does not change Settings either. A profile does not change the provider: when the active provider does not have the profile's model, the model from Settings answers.
 
 With **Automatic routing** (Settings > Multi-Model Routing), each chat reply can go to another provider according to the **Routing Profile**, without changing the active provider.
 
@@ -325,7 +340,7 @@ No. Agent-X passes a single layer count for the built-in model (`LocalLlmProvide
 
 ### How much memory does Agent-X use?
 
-It has not been measured and depends on the model. When the built-in model is the active provider, it is loaded into memory as Agent-X starts (the 3B file is about 2 GB). For large vaults the HNSW index is held in memory and takes roughly passages x dimensions x 4 bytes plus its links. A smaller embedding model, a lower Context Window or a smaller chat model all reduce memory use.
+It has not been measured and depends on the model. When the built-in model is the active provider, it is loaded into memory as Agent-X starts (the 3B file is about 2 GB). For large vaults the HNSW index is held in memory and takes roughly passages x dimensions x 4 bytes plus its links. Another model file you choose for the built-in provider is loaded beside the first one and adds to that. A smaller embedding model, a lower **Context Window** or, with Ollama, a smaller chat model reduce memory use.
 
 ---
 
@@ -389,6 +404,8 @@ Yes. Consider:
 
 Agent-X is free and open-source software released under the **MIT License** (`LICENSE`). Every feature is available to every user: the built-in model, semantic search, GPU offloading, Ask Your Files, the Knowledge Graph, multi-provider AI, the local API, sync and analytics. There is nothing to buy, activate, or upgrade.
 
+The packages, fonts and AI models it is built with stay under their own licenses. `THIRD-PARTY-NOTICES.txt`, installed with the app, lists them; **Open Third-Party Notices** on the Terms of Service page opens it.
+
 ### Is there anything I need to pay for?
 
 Not for Agent-X. There are no tiers, subscriptions, trials or quotas. If you use OpenAI, Anthropic, Brave Search or Serper, those services bill you under your own account; **Cost Tracking** in Settings estimates what the OpenAI and Anthropic calls cost.
@@ -411,7 +428,7 @@ Yes. The MIT License lets you use, copy, modify, merge, publish, distribute, sub
 
 2. **The database could not be opened or upgraded**
    - Agent-X then shows "Agent-X could not start" and stops before loading any feature
-   - Follow the dialog's steps, and include the log files from `%LocalAppData%\AgentX\Logs` when you report it. The logs name files, folders and Collections, but searches, questions and titles are replaced by their length
+   - Follow the dialog's steps, and include the log files from `%LocalAppData%\AgentX\Logs` when you report it. The logs name files, folders, Collections, tags, workflows and profiles, but searches, questions and titles are replaced by their length
 
 3. **Corrupt installation**
    - Uninstall and reinstall Agent-X
@@ -445,6 +462,7 @@ Yes. The MIT License lets you use, copy, modify, merge, publish, distribute, sub
 
 3. **Wrong search mode or scope**
    - Try **Hybrid** or **Keyword** mode, and clear the Collection and file type filters
+   - While a profile is in use, the page starts on the profile's Collections; choose **All collections** to look everywhere
 
 4. **The search could not run**
    - "The search failed. This mode needs an embedding model" means that the built-in model is missing or Ollama is not running; Keyword mode works without one

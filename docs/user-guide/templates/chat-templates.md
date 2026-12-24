@@ -11,7 +11,7 @@ replace the parts in square brackets such as `[topic]`, and paste it where it fi
 
 | Where to paste | Use it for | Keep in mind |
 |----------------|------------|--------------|
-| **Ask Your Files** | Questions about your own documents | The answer draws on the passages that match the question best (as many as **Passages per Answer** in **Settings > Knowledge Vault** allows, 5 by default), not on every document in the vault. Pick a collection to narrow the search. |
+| **Ask Your Files** | Questions about your own documents | The answer draws on the passages that match the question best (as many as **Passages per Answer** in **Settings > Knowledge Vault** allows, 5 by default), not on every document in the vault. Pick a collection to narrow the search, or use a profile to look in several at once. |
 | **AI Chat** | Writing, explaining, brainstorming and code | Chat does not read your Knowledge Vault. Paste the text you want the model to work on into the message. |
 | A workflow step of the type **AI prompt** | Prompts you run again and again | Use `{{input}}` for the text you run the workflow on and `{{previous_output}}` for the previous step's result (see [Workflow templates](README.md#workflow-templates-workflows)). |
 
@@ -82,8 +82,8 @@ Which of my documents discuss [concept], and what does each one say about it?
 
 ## Prompts for AI Chat
 
+Paste the text you want to work on where the prompt says `[paste text here]`. A system prompt
 from the **Prompt** key (for example **Writing Editor** or **Code Helper**) can set the tone for
-the whole conversation.
 the whole conversation.
 
 ### Content Generation
