@@ -1421,7 +1421,7 @@ options bindings. Pages and view models are not registered (section 4.1). Groupe
 | Plugins and connectors | `IPluginService` -> `PluginService`, `IPluginDocumentProcessorSource` (the same `PluginService` instance), `CalendarPlugin`, `ICalendarService` (factory), `EmailPlugin`, `IEmailService` (factory), `IBuiltinConnectorLifecycleService` |
 | Collaborative Sync | `ISyncTransport`, `ISyncPackageCodec`, `ISyncConflictResolver`, `ISyncService` (factory) |
 | Local REST API | `IApiHostService`, `IApiHostLifecycleService` |
-| Shell services | `INotificationService`, `IOperationsDrillInService`, `IOperationsActionService`, `IOperationsOverviewService`, `SystemTrayService`, `IAppNavigationService`, `IStatusBarService`, `IAnnunciatorService`, `IOnboardingService`, `IChromeService` |
+| Shell services | `INotificationService`, `IOperationsDrillInService`, `IOperationsActionService`, `IOperationsOverviewService`, `SystemTrayService`, `IAppNavigationService`, `IStatusBarService`, `IAnnunciatorService`, `IOnboardingService`, `IChromeService`, `IAppRestart` |
 
 The services that were once registered but never resolved are gone: the ReAct agent, reflection,
 reasoning, retry policy and tool registry services, and the collaboration hub, together with their
@@ -1789,7 +1789,8 @@ Both go through MRT Core. `LocalizationService` (App) reads resources through
 
 **Language choice.** Settings offers the Windows display language or one of the six languages
 (`AppSettings.LanguageOverride`). `App.OnLaunched` applies it before the main window exists, so the
-shell's `x:Uid` strings load in that language; a change takes full effect after a restart. Core
+shell's `x:Uid` strings load in that language; a change takes full effect after a restart, which
+Settings offers then (`IAppRestart`). Core
 formats relative times through `FormatHelper.LocalizedText`, which startup points at the localization
 service.
 

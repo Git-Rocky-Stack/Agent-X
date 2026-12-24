@@ -2232,6 +2232,7 @@
   <data name="Settings_LanguagePicker.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Display language</value></data>
   <data name="Settings_LanguageWindowsDefault" xml:space="preserve"><value>Windows default</value></data>
   <data name="Settings_LanguageRestartHint.Text" xml:space="preserve"><value>Saved immediately. Restart Agent-X to see every page in the new language. 'Windows default' follows your Windows display language.</value></data>
+  <data name="RestartAppBtn.Content" xml:space="preserve"><value>Restart Agent-X</value></data>
   <data name="ExportDlg_FormatMarkdown" xml:space="preserve"><value>Markdown (.md)</value></data>
   <data name="ExportDlg_FormatHtml" xml:space="preserve"><value>HTML web page (.html)</value></data>
   <data name="ExportDlg_FormatPdf" xml:space="preserve"><value>PDF document (.pdf)</value></data>

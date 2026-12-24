@@ -164,7 +164,7 @@ The services of the Agent-X desktop app: the interfaces and classes in `AgentX.C
 
 Every step after the migration is best effort: a failure is logged and startup continues.
 
-At shutdown, `AppShutdown` stops the built-in connectors (waiting at most 15 seconds), stops the Local REST API, stops scheduled backups, deactivates every plugin (dependents first, each within 10 seconds) and disposes the host. It runs once, on the thread pool, from the moment the main window closes; the end of the process waits for that run, at most 20 seconds, and then flushes the log.
+At shutdown, `AppShutdown` stops the built-in connectors (waiting at most 15 seconds), stops the Local REST API, stops scheduled backups, deactivates every plugin (dependents first, each within 10 seconds) and disposes the host. It runs once, on the thread pool, from the moment the main window closes; the end of the process waits for that run, at most 20 seconds, and then flushes the log. A restart (`IAppRestart`) runs the same steps within the same limit first.
 
 ---
 
@@ -1949,6 +1949,7 @@ Each action returns `OperationsActionResult(bool IsSuccess, string Message)` wit
 | `INotificationService` (`NotificationService`) | In-app toasts: `Show(title, message, severity, durationMs)`, `ShowSuccess`, `ShowError`, `ShowWarning`, `ShowInfo`, `Dismiss(id)`, and the `Notifications` collection (at most 5 visible; each dismisses itself after its duration). |
 | `IWorkflowLaunchService` (`WorkflowLaunchService`) | `StageRequest(WorkflowLaunchRequest request)` / `ConsumePendingRequest()`: the Knowledge Vault and Search hand text (`InputText`, `SourceLabel`, `RecommendedWorkflowName`) to the Workflow Builder, which picks it up after navigation. |
 | `SystemTrayService` (class) | The tray icon (Open Agent-X, Quick Chat, Settings, Exit), hiding the window instead of closing it, the tooltip, and the global hotkey Win+Shift+A, which opens Quick Chat. |
+| `IAppRestart` (`AppRestart`) | `RestartAsync()`: hides the window and the tray icon, stops the services as at shutdown and starts Agent-X again (`AppInstance.Restart`). Settings offers it after a change of the language and Backup & Restore after a restore. When Agent-X cannot be started again, it ends and the log says why. |
 | `IBuiltinConnectorLifecycleService` (`BuiltinConnectorLifecycleService`) | `InitializeAsync`, `RefreshAsync` and `StopAsync` for the built-in [Calendar](#calendar-connector) and [Email](#email-connector) connectors: each refresh stops them, initializes both with a context whose services are `IOAuthService` and `IInboxService` (data folder `%LOCALAPPDATA%\AgentX\Plugins\{id}\data`), and activates each only when its sync switch is on. Started by the startup orchestrator, refreshed when a connector page saves, stopped at shutdown (at most 15 seconds). |
 | `IApiHostLifecycleService` (`ApiHostLifecycleService`) | See [Local REST API Services](#local-rest-api-services). |
 | `ShortcutCatalog`, `ChordStateMachine` | See [IShortcutRegistry](#ishortcutregistry). |

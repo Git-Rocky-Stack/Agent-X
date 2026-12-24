@@ -793,6 +793,7 @@ public partial class App : Application
 
         // -- System Tray ---------------------------------------
         services.AddSingleton<SystemTrayService>();
+        services.AddSingleton<IAppRestart, AppRestart>();
 
         // -- Window Services (extracted from MainWindow) ----------
         services.AddSingleton<IAppNavigationService, AppNavigationService>();
@@ -993,6 +994,10 @@ public partial class App : Application
             _ = _shutdown?.RunAsync();
         }
     }
+
+    /// <summary>Stops the services as at exit, and waits no longer for them than the exit does.</summary>
+    internal static Task StopServicesAsync() =>
+        _shutdown is { } shutdown ? Task.WhenAny(shutdown.RunAsync(), Task.Delay(ShutdownLimit)) : Task.CompletedTask;
 
     private static void OnProcessExit(object? sender, EventArgs e)
     {

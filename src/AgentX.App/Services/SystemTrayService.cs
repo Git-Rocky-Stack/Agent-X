@@ -248,19 +248,21 @@ public sealed class SystemTrayService : IDisposable
     public void RestoreFromTray() => ShowMainWindow("tray restore");
 
     /// <summary>
-    /// Actually closes the application. Sets the flag so <see cref="OnWindowClosing"/>
-    /// doesn't cancel the close, hides the tray icon, and disposes resources.
+    /// Takes the window, the tray icon and the hotkey away. From here on, closing the window ends
+    /// the app instead of hiding it.
     /// </summary>
-    public void CloseAppForReal()
+    public void LeaveScreen()
     {
         _isReallyClosing = true;
-
-        // Clean up tray resources before closing
         HideTrayIcon();
         UnregisterGlobalHotkey();
-
-        // Hide the window first to avoid visual artifacts during teardown
         _appWindow?.Hide();
+    }
+
+    /// <summary>Ends the app: the window goes from the screen first, so its teardown is not seen.</summary>
+    public void CloseAppForReal()
+    {
+        LeaveScreen();
         _window?.Close();
 
         Log.Information("Application exiting via tray Exit command");

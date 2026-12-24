@@ -253,6 +253,11 @@
                             <TextBlock x:Uid="Settings_LanguageRestartHint" Text="Saved immediately. Restart Agent-X to see every page in the new language. 'Windows default' follows your Windows display language."
                                        Style="{StaticResource CaptionStyle}"
                                        TextWrapping="Wrap" />
+                            <Button x:Uid="RestartAppBtn" Content="Restart Agent-X"
+                                    Command="{x:Bind ViewModel.RestartCommand}"
+                                    Visibility="{x:Bind ViewModel.IsRestartNeeded, Mode=OneWay, Converter={StaticResource BoolToVisibility}}"
+                                    Margin="0,4,0,0"
+                                    Style="{StaticResource SecondaryButtonStyle}" />
                         </StackPanel>
                     </StackPanel>
 

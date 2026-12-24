@@ -229,6 +229,10 @@
                                    Style="{StaticResource CaptionStyle}" />
                     </StackPanel>
                     <controls:OutcomeNote Outcome="{x:Bind ViewModel.RestoreOutcome, Mode=OneWay}" />
+                    <Button x:Uid="RestartAppBtn" Content="Restart Agent-X"
+                            Command="{x:Bind ViewModel.RestartCommand}"
+                            Visibility="{x:Bind ViewModel.IsRestartNeeded, Mode=OneWay, Converter={StaticResource BoolToVis}}"
+                            Style="{StaticResource SecondaryButtonStyle}" />
 
                     <!-- The backups made here, newest first -->
                     <ItemsRepeater ItemsSource="{x:Bind ViewModel.Backups}"

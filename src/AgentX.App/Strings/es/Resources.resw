@@ -2122,6 +2122,7 @@
   <data name="Settings_LanguagePicker.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Idioma de la interfaz</value></data>
   <data name="Settings_LanguageWindowsDefault" xml:space="preserve"><value>Predeterminado de Windows</value></data>
   <data name="Settings_LanguageRestartHint.Text" xml:space="preserve"><value>Se guarda de inmediato. Reinicie Agent-X para ver todas las páginas en el nuevo idioma. 'Predeterminado de Windows' sigue el idioma de visualización de Windows.</value></data>
+  <data name="RestartAppBtn.Content" xml:space="preserve"><value>Reiniciar Agent-X</value></data>
   <data name="ExportDlg_FormatMarkdown" xml:space="preserve"><value>Markdown (.md)</value></data>
   <data name="ExportDlg_FormatHtml" xml:space="preserve"><value>Página web HTML (.html)</value></data>
   <data name="ExportDlg_FormatPdf" xml:space="preserve"><value>Documento PDF (.pdf)</value></data>

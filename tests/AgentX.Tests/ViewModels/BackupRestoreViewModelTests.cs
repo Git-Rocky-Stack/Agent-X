@@ -1,3 +1,4 @@
+using AgentX.App.Services;
 using AgentX.App.ViewModels;
 using AgentX.Core.Data.Entities;
 using AgentX.Core.Helpers;
@@ -26,6 +27,7 @@ public sealed class BackupRestoreViewModelTests : IDisposable
     private readonly Mock<ISettingsService> _settingsService = new();
     private readonly Mock<IBackupService> _backup = new();
     private readonly Mock<ILocalizationService> _localization = new();
+    private readonly Mock<IAppRestart> _restart = new();
 
     public BackupRestoreViewModelTests()
     {
@@ -46,7 +48,8 @@ public sealed class BackupRestoreViewModelTests : IDisposable
         try { Directory.Delete(_root, recursive: true); } catch (IOException) { }
     }
 
-    private BackupRestoreViewModel CreateSut() => new(_backup.Object, _settingsService.Object, _localization.Object);
+    private BackupRestoreViewModel CreateSut() =>
+        new(_backup.Object, _settingsService.Object, _localization.Object, _restart.Object);
 
     [Fact]
     public async Task InitializeAsync_shows_the_saved_schedule()
@@ -323,7 +326,7 @@ public sealed class BackupRestoreViewModelTests : IDisposable
             new BackupEntity { Id = 3, FileName = "c.agentxbak", BackupType = "imported" },
         });
         var german = ReswLocalization.For("de");
-        var sut = new BackupRestoreViewModel(_backup.Object, _settingsService.Object, german);
+        var sut = new BackupRestoreViewModel(_backup.Object, _settingsService.Object, german, _restart.Object);
 
         await sut.InitializeAsync();
 
@@ -432,6 +435,41 @@ public sealed class BackupRestoreViewModelTests : IDisposable
             Outcome.Partly("Backup_RestoreCompletedRestart", "Backup_RestoreSummary: 0 12 0"));
     }
 
+    [Fact]
+    public async Task A_restored_backup_offers_the_restart_it_needs()
+    {
+        SetupRestore(new RestoreResult { Success = true });
+        var sut = CreateSut();
+        sut.ConfirmDestructiveActionAsync = _ => Task.FromResult(true);
+        sut.RestoreFilePath = "a.agentxbak";
+        sut.IsRestartNeeded.Should().BeFalse();
+
+        await sut.RestoreFileCommand.ExecuteAsync(null);
+        await sut.RestartCommand.ExecuteAsync(null);
+
+        sut.IsRestartNeeded.Should().BeTrue();
+        _restart.Verify(restart => restart.RestartAsync(), Times.Once);
+    }
+
+    [Fact]
+    public async Task A_restart_waits_until_a_second_restore_has_ended()
+    {
+        SetupRestore(new RestoreResult { Success = true });
+        var sut = CreateSut();
+        bool? canRestart = null;
+        sut.ConfirmDestructiveActionAsync = _ =>
+        {
+            canRestart = sut.RestartCommand.CanExecute(null);
+            return Task.FromResult(true);
+        };
+        sut.RestoreFilePath = "a.agentxbak";
+
+        await sut.RestoreFileCommand.ExecuteAsync(null);
+
+        canRestart.Should().BeFalse();
+        sut.RestartCommand.CanExecute(null).Should().BeTrue();
+    }
+
     [Theory]
     [InlineData(RestoreProblem.NotABackup, "Backup_InvalidFile")]
     [InlineData(RestoreProblem.MadeElsewhere, "Backup_MadeElsewhere")]
@@ -448,10 +486,11 @@ public sealed class BackupRestoreViewModelTests : IDisposable
         await sut.RestoreFileCommand.ExecuteAsync(null);
 
         sut.RestoreOutcome.Should().Be(Outcome.Failed(expected));
+        sut.IsRestartNeeded.Should().BeFalse();
     }
 
     private BackupRestoreViewModel CreateEnglish() =>
-        new(_backup.Object, _settingsService.Object, ReswLocalization.For());
+        new(_backup.Object, _settingsService.Object, ReswLocalization.For(), _restart.Object);
 
     private void SetupCreate(BackupResult result) =>
         _backup.Setup(b => b.CreateBackupAsync(

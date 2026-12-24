@@ -20,6 +20,7 @@ public sealed class SettingsViewModelTests
     private readonly Mock<ISettingsService> _settings = new();
     private readonly Mock<IApiHostLifecycleService> _localApi = new();
     private readonly Mock<IEncryptionStateFile> _encryption = new();
+    private readonly Mock<IAppRestart> _restart = new();
     private AppSettings _stored = new() { LocalApiToken = "first-token", OnboardingCompleted = true };
 
     public SettingsViewModelTests()
@@ -136,6 +137,52 @@ public sealed class SettingsViewModelTests
         sut.EncryptionStatus.Should().BeEmpty();
     }
 
+    // -- Restart --------------------------------------------------------------
+
+    [Fact]
+    public async Task A_saved_language_offers_the_restart_it_needs()
+    {
+        var sut = CreateSut();
+        await sut.InitializeAsync();
+        sut.IsRestartNeeded.Should().BeFalse("the app runs in the saved language");
+
+        sut.LanguageIndex = 2;
+        await sut.RestartCommand.ExecuteAsync(null);
+
+        _stored.LanguageOverride.Should().NotBeNullOrEmpty();
+        sut.IsRestartNeeded.Should().BeTrue();
+        _restart.Verify(restart => restart.RestartAsync(), Times.Once);
+    }
+
+    [Fact]
+    public async Task A_language_that_was_not_saved_needs_no_restart()
+    {
+        var sut = CreateSut();
+        await sut.InitializeAsync();
+        _settings.Setup(s => s.SaveSettingsAsync(It.IsAny<AppSettings>())).ThrowsAsync(new IOException("read-only"));
+
+        sut.LanguageIndex = 2;
+
+        sut.SaveOutcome.Should().NotBeNull();
+        sut.IsRestartNeeded.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task A_restart_waits_until_the_changes_are_saved()
+    {
+        var sut = CreateSut();
+        await sut.InitializeAsync();
+        var asked = 0;
+        sut.RestartCommand.CanExecuteChanged += (_, _) => asked++;
+
+        sut.MaxTokens++;
+        sut.RestartCommand.CanExecute(null).Should().BeFalse("the restart would drop the change");
+        asked.Should().BePositive();
+
+        sut.MaxTokens--;
+        sut.RestartCommand.CanExecute(null).Should().BeTrue();
+    }
+
     private SettingsViewModel CreateSut() => new(
         _settings.Object,
         Mock.Of<IAiService>(),
@@ -144,9 +191,10 @@ public sealed class SettingsViewModelTests
         _encryption.Object,
         _localApi.Object,
         Mock.Of<IFileWatcherService>(),
-        ReswLocalization.For(),
+        ReswLocalization.For(settings: _settings.Object),
         Mock.Of<IModelRouterService>(),
-        Mock.Of<IDatabaseEncryptionManager>());
+        Mock.Of<IDatabaseEncryptionManager>(),
+        _restart.Object);
 
     private static AppSettings Copy(AppSettings settings) =>
         JsonSerializer.Deserialize<AppSettings>(JsonSerializer.Serialize(settings))!;

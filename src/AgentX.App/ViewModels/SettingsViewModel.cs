@@ -28,6 +28,7 @@ public partial class SettingsViewModel : ObservableObject
     private readonly IApiHostLifecycleService _apiHostLifecycle;
     private readonly ILocalizationService _localization;
     private readonly IDatabaseEncryptionManager _databaseEncryptionManager;
+    private readonly IAppRestart _appRestart;
     private bool _encryptionChangeInFlight;
 
     // -- Active Provider --------------------------------------
@@ -184,7 +185,8 @@ public partial class SettingsViewModel : ObservableObject
         IFileWatcherService fileWatcherService,
         ILocalizationService localization,
         IModelRouterService modelRouterService,
-        IDatabaseEncryptionManager databaseEncryptionManager)
+        IDatabaseEncryptionManager databaseEncryptionManager,
+        IAppRestart appRestart)
     {
         _settingsService = settingsService;
         _aiService = aiService;
@@ -194,6 +196,7 @@ public partial class SettingsViewModel : ObservableObject
         _apiHostLifecycle = apiHostLifecycle;
         _modelRouterService = modelRouterService;
         _databaseEncryptionManager = databaseEncryptionManager;
+        _appRestart = appRestart;
         _localization = localization;
         ProviderOptions = ProviderChoices.All
             .Select(choice => ProviderStatusText.NameOf(localization, choice.Id, choice.DisplayName))
@@ -319,6 +322,7 @@ public partial class SettingsViewModel : ObservableObject
     {
         _savedChoices = choices;
         SaveSettingsCommand.NotifyCanExecuteChanged();
+        RestartCommand.NotifyCanExecuteChanged();
     }
 
     protected override void OnPropertyChanged(PropertyChangedEventArgs e)
@@ -339,6 +343,7 @@ public partial class SettingsViewModel : ObservableObject
         }
 
         SaveSettingsCommand.NotifyCanExecuteChanged();
+        RestartCommand.NotifyCanExecuteChanged();
     }
 
     /// <summary>Writes the choices on this page into <paramref name="settings"/> and leaves its other settings alone.</summary>
@@ -680,7 +685,8 @@ public partial class SettingsViewModel : ObservableObject
 
     /// <summary>
     /// Saves the picked UI language. Resources loaded from now on use it; the shell and pages
-    /// already built switch on the next launch, which the caption under the picker explains.
+    /// already built switch on the next launch, which the caption under the picker explains and the
+    /// key below it brings about.
     /// </summary>
     partial void OnLanguageIndexChanged(int value)
     {
@@ -700,6 +706,7 @@ public partial class SettingsViewModel : ObservableObject
         {
             SaveOutcome = null;
             await _localization.SetLanguageAsync(languageCode);
+            IsRestartNeeded = true;
         }
         catch (Exception ex)
         {
@@ -707,6 +714,15 @@ public partial class SettingsViewModel : ObservableObject
             Log.Warning(ex, "Could not save the UI language {Language}", languageCode);
         }
     }
+
+    /// <summary>Whether a language was saved that the shell and the pages already built do not show.</summary>
+    [ObservableProperty] private bool _isRestartNeeded;
+
+    // A restart would drop what was changed and not saved
+    private bool CanRestart => !HasChanges;
+
+    [RelayCommand(CanExecute = nameof(CanRestart))]
+    private Task RestartAsync() => _appRestart.RestartAsync();
 
     private int IndexOfLanguage(string? languageCode)
     {

@@ -106,7 +106,7 @@ Every feature is free and available to every user. The built-in model and Ollama
 | **Navigation** | A navigation rail with 29 pages (28 in four groups, and Settings in the footer), a Command Palette (`Ctrl+K`), Jump To (`Ctrl+P`) for pages, documents and conversations, and a Keyboard Shortcuts dialog (`F1`). |
 | **Status strip** | Readouts for the model, indexing and the vault, the version, and lamps for the model (MDL), the Smart Inbox (INBOX), sync (SYNC), jobs (JOBS), backups (BAK) and privacy (LOCAL or NET). Clicking a lamp opens its page. The strip is refreshed a few seconds after start and every 30 seconds after that. |
 | **Themes** | Dark (the default), Light and System Default. A Windows contrast theme switches the app to the system contrast colors. |
-| **Display language** | Settings > Appearance > Language: Windows default, or English, Spanish, German, French, Japanese or Chinese (Simplified), each listed under its own name. The choice is saved at once; restart Agent-X to see every page in the new language. |
+| **Display language** | Settings > Appearance > Language: Windows default, or English, Spanish, German, French, Japanese or Chinese (Simplified), each listed under its own name. The choice is saved at once; **Restart Agent-X**, which appears below it, shows every page in the new language. |
 | **Notification area** | Closing the window hides Agent-X in the notification area; the icon's menu has Open Agent-X, Quick Chat, Settings and Exit. |
 
 ---
@@ -620,7 +620,7 @@ Settings > Database Encryption turns on SQLCipher (AES-256) encryption of `agent
 ### Backup & Restore
 
 - **Create Backup** writes `agentx-backup-<date>.agentxbak`, a ZIP archive with the database (`database/agentx.db`), a `manifest.json` and, with **Include pages saved by Web Import**, the pages saved by Web Import. **Destination Folder** defaults to `%LOCALAPPDATA%\AgentX`; **Encrypt backup (AES-256)** protects the file with a password (AES-256-GCM, PBKDF2 with 600,000 iterations); **Notes (optional)** are stored with it. Settings, API keys, models and plugins are not included.
-- **Restore from Backup** checks the file, stages the restore and rolls back if it fails. Restart Agent-X afterwards.
+- **Restore from Backup** checks the file, stages the restore and rolls back if it fails. Restart Agent-X afterwards with the key that appears.
 - **Scheduled Backups** (**Back up automatically**, **Interval (hours)** 1 to 720, default 168; **Scheduled backups to keep**, default 5, 0 keeps all; **Destination Folder**; **Encrypt scheduled backups (AES-256)**; **Save Schedule**) run while Agent-X is running. Manual backups are never deleted by the schedule.
 
 ### Collaborative Sync

@@ -2122,6 +2122,7 @@
   <data name="Settings_LanguagePicker.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Anzeigesprache</value></data>
   <data name="Settings_LanguageWindowsDefault" xml:space="preserve"><value>Windows-Standard</value></data>
   <data name="Settings_LanguageRestartHint.Text" xml:space="preserve"><value>Wird sofort gespeichert. Starten Sie Agent-X neu, um alle Seiten in der neuen Sprache zu sehen. „Windows-Standard“ folgt der Anzeigesprache von Windows.</value></data>
+  <data name="RestartAppBtn.Content" xml:space="preserve"><value>Agent-X neu starten</value></data>
   <data name="ExportDlg_FormatMarkdown" xml:space="preserve"><value>Markdown (.md)</value></data>
   <data name="ExportDlg_FormatHtml" xml:space="preserve"><value>HTML-Webseite (.html)</value></data>
   <data name="ExportDlg_FormatPdf" xml:space="preserve"><value>PDF-Dokument (.pdf)</value></data>

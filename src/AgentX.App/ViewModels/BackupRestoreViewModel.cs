@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using AgentX.App.Helpers;
+using AgentX.App.Services;
 using AgentX.Core.Helpers;
 using AgentX.Core.Services.Backup;
 using AgentX.Core.Services.Backup.Models;
@@ -16,15 +17,18 @@ public partial class BackupRestoreViewModel : ObservableObject
     private readonly IBackupService _backupService;
     private readonly ISettingsService _settingsService;
     private readonly ILocalizationService _localization;
+    private readonly IAppRestart _appRestart;
 
     public BackupRestoreViewModel(
         IBackupService backupService,
         ISettingsService settingsService,
-        ILocalizationService localization)
+        ILocalizationService localization,
+        IAppRestart appRestart)
     {
         _backupService = backupService;
         _settingsService = settingsService;
         _localization = localization;
+        _appRestart = appRestart;
     }
 
     /// <summary>Asks before something is replaced or deleted. The page supplies it.</summary>
@@ -69,7 +73,10 @@ public partial class BackupRestoreViewModel : ObservableObject
     [NotifyCanExecuteChangedFor(nameof(RestoreFileCommand))]
     private string _restoreFilePath = string.Empty;
 
-    [ObservableProperty] private bool _isRestoring;
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(RestartCommand))]
+    private bool _isRestoring;
+
     [ObservableProperty] private Outcome? _restoreOutcome;
 
     // -- Progress of the backup or restore that is running ----
@@ -310,6 +317,7 @@ public partial class BackupRestoreViewModel : ObservableObject
                 }
 
                 RestoreOutcome = Describe(result);
+                IsRestartNeeded |= result.Success;
                 return;
             }
         }
@@ -323,6 +331,14 @@ public partial class BackupRestoreViewModel : ObservableObject
             IsRestoring = false;
         }
     }
+
+    /// <summary>Whether the app still runs on the data a restore has replaced.</summary>
+    [ObservableProperty] private bool _isRestartNeeded;
+
+    private bool CanRestart => !IsRestoring;
+
+    [RelayCommand(CanExecute = nameof(CanRestart))]
+    private Task RestartAsync() => _appRestart.RestartAsync();
 
     private Outcome Describe(RestoreResult result)
     {
