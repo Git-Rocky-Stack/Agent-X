@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using AgentX.Core.AI;
 using AgentX.Core.Documents.Models;
 using Serilog;
@@ -5,32 +6,34 @@ using Serilog;
 namespace AgentX.Core.Documents;
 
 /// <summary>
-/// Recursive character text splitter that breaks text into overlapping chunks.
+/// Recursive text splitter that breaks text into overlapping chunks.
 ///
 /// Algorithm hierarchy:
-/// 1. Split by paragraphs (double newlines)
+/// 1. Split by paragraphs (blank lines)
 /// 2. If a paragraph exceeds chunkSize, split by sentence boundaries
-/// 3. If a sentence exceeds chunkSize, split by word boundaries
-/// 4. Apply overlap: the last N tokens of the previous chunk are prepended to the next
+/// 3. If a sentence exceeds chunkSize, split between words, or between the characters of
+///    scripts that write no spaces; a longer unbroken run is cut at the limit
+/// 4. Apply overlap: a chunk starts with the last N tokens of the previous one
 ///
-/// Token counting uses ITokenCounter for accurate model-specific tokenization.
+/// Every chunk is a piece of the source text between its two offsets, and none has more than
+/// chunkSize tokens: the embedding model silently ignores what goes beyond its window.
 /// </summary>
-public sealed class ChunkingService : IChunkingService
+public sealed partial class ChunkingService : IChunkingService
 {
     private readonly ILogger _logger;
     private readonly ITokenCounter? _tokenCounter;
     private readonly IAdaptiveChunkingService? _adaptive;
 
-    /// <summary>
-    /// Sentence-ending patterns used to split paragraphs that exceed the chunk size.
-    /// Ordered by preference: period+space, exclamation+space, question+space, period+newline.
-    /// </summary>
-    private static readonly string[] SentenceSeparators = { ". ", "! ", "? ", ".\n" };
+    /// <summary>A line end followed by at least one line without text.</summary>
+    [GeneratedRegex(@"\n\s*\n")]
+    private static partial Regex ParagraphGap();
 
     /// <summary>
-    /// Paragraph separator: two consecutive newlines (with optional whitespace between).
+    /// The place after a sentence: full stop, exclamation or question mark followed by
+    /// whitespace, or one of their Chinese and Japanese forms, which no space follows.
     /// </summary>
-    private const string ParagraphSeparator = "\n\n";
+    [GeneratedRegex(@"(?<=[.!?])\s|(?<=[\u3002\uFF01\uFF1F\uFF61])")]
+    private static partial Regex SentenceEnd();
 
     /// <summary>
     /// Form-feed character used by many PDF extractors to denote page breaks.
@@ -100,11 +103,11 @@ public sealed class ChunkingService : IChunkingService
                         "Adaptive chunking override: {ContentType} content detected for '{FileName}' - " +
                         "size {Original} -> {Adaptive}",
                         info.ContentType, document.FileName, chunkSize, info.RecommendedChunkSize);
-                    chunkSize = info.RecommendedChunkSize;
 
-                    // The recommended size can be smaller than the caller's valid overlap; keep
-                    // the overlap below the new size, or ChunkText rejects the document.
-                    chunkOverlap = Math.Min(chunkOverlap, chunkSize - 1);
+                    // The overlap keeps its share of the chunk. Taken along unchanged it could
+                    // fill almost all of a smaller chunk, and be rejected by ChunkText.
+                    chunkOverlap = (int)((long)chunkOverlap * info.RecommendedChunkSize / chunkSize);
+                    chunkSize = info.RecommendedChunkSize;
                 }
                 else
                 {
@@ -152,43 +155,34 @@ public sealed class ChunkingService : IChunkingService
 
         ValidateParameters(chunkSize, chunkOverlap);
 
-        // Step 1: Split text into paragraphs by double newlines.
-        var paragraphs = SplitIntoParagraphs(text);
+        // A sentence that is cut by size leaves room in each piece for the overlap. With an
+        // overlap close to the chunk size a piece is still half a chunk, or every few words
+        // would become a chunk of their own.
+        var pieceSize = Math.Max(chunkSize - chunkOverlap, (chunkSize + 1) / 2);
 
-        // Step 2: Break paragraphs into sentence-level segments that fit within chunkSize.
-        var segments = new List<TextSegment>();
-        foreach (var paragraph in paragraphs)
+        var segments = new List<TextRange>();
+        foreach (var paragraph in Split(text, new TextRange(0, text.Length), ParagraphGap()))
         {
-            var tokenCount = CountTokens(paragraph.Text);
-
-            if (tokenCount <= chunkSize)
+            if (CountTokens(text, paragraph) <= chunkSize)
             {
                 segments.Add(paragraph);
+                continue;
             }
-            else
-            {
-                // Paragraph is too large; split at sentence boundaries.
-                var sentenceSegments = SplitBySentences(paragraph);
-                foreach (var sentenceSegment in sentenceSegments)
-                {
-                    var sentenceTokens = CountTokens(sentenceSegment.Text);
 
-                    if (sentenceTokens <= chunkSize)
-                    {
-                        segments.Add(sentenceSegment);
-                    }
-                    else
-                    {
-                        // Sentence is still too large; split at word boundaries.
-                        var wordSegments = SplitByWords(sentenceSegment, chunkSize);
-                        segments.AddRange(wordSegments);
-                    }
+            foreach (var sentence in Split(text, paragraph, SentenceEnd()))
+            {
+                if (CountTokens(text, sentence) <= chunkSize)
+                {
+                    segments.Add(sentence);
+                }
+                else
+                {
+                    segments.AddRange(SplitToSize(text, sentence, pieceSize));
                 }
             }
         }
 
-        // Step 3: Group segments into chunks up to chunkSize, applying overlap.
-        var chunks = GroupSegmentsIntoChunks(segments, text, chunkSize, chunkOverlap, sectionTitle, pageNumber);
+        var chunks = GroupIntoChunks(text, segments, chunkSize, chunkOverlap, sectionTitle, pageNumber);
 
         _logger.Debug("ChunkText produced {Count} chunks from {TextLength} chars", chunks.Count, text.Length);
         return chunks;
@@ -253,339 +247,217 @@ public sealed class ChunkingService : IChunkingService
     // -- Private: Text splitting -----------------------------------------
 
     /// <summary>
-    /// Splits text into paragraph-level segments delimited by double newlines.
-    /// Tracks the character offset of each paragraph within the source text.
+    /// The parts of <paramref name="range"/> between the matches of <paramref name="separator"/>,
+    /// without the whitespace around them and without empty parts.
     /// </summary>
-    private static List<TextSegment> SplitIntoParagraphs(string text)
+    private static IEnumerable<TextRange> Split(string text, TextRange range, Regex separator)
     {
-        var segments = new List<TextSegment>();
-        var startIndex = 0;
-
-        while (startIndex < text.Length)
+        var start = range.Start;
+        for (var match = separator.Match(text, range.Start, range.Length); match.Success; match = match.NextMatch())
         {
-            var separatorIndex = text.IndexOf(ParagraphSeparator, startIndex, StringComparison.Ordinal);
-
-            if (separatorIndex < 0)
+            if (Trim(text, start, match.Index) is { Length: > 0 } part)
             {
-                // No more paragraph separators; the rest of the text is the final paragraph.
-                var remaining = text[startIndex..];
-                if (!string.IsNullOrWhiteSpace(remaining))
-                {
-                    segments.Add(new TextSegment(remaining, startIndex));
-                }
-                break;
+                yield return part;
             }
 
-            // Extract the paragraph before the separator.
-            var paragraphText = text[startIndex..separatorIndex];
-            if (!string.IsNullOrWhiteSpace(paragraphText))
-            {
-                segments.Add(new TextSegment(paragraphText, startIndex));
-            }
-
-            // Skip past the separator (which is "\n\n").
-            startIndex = separatorIndex + ParagraphSeparator.Length;
+            start = match.Index + match.Length;
         }
 
-        return segments;
+        if (Trim(text, start, range.End) is { Length: > 0 } last)
+        {
+            yield return last;
+        }
     }
 
     /// <summary>
-    /// Splits a paragraph that exceeds chunkSize into sentence-level segments.
-    /// Uses sentence-ending patterns (". ", "! ", "? ", ".\n") as delimiters.
+    /// Cuts <paramref name="range"/> into pieces of at most <paramref name="maxTokens"/> tokens,
+    /// each as long as possible.
     /// </summary>
-    private static List<TextSegment> SplitBySentences(TextSegment paragraph)
+    private IEnumerable<TextRange> SplitToSize(string text, TextRange range, int maxTokens)
     {
-        var segments = new List<TextSegment>();
-        var text = paragraph.Text;
-        var baseOffset = paragraph.CharOffset;
-        var startIndex = 0;
-
-        while (startIndex < text.Length)
+        while (range.Length > 0)
         {
-            // Find the nearest sentence boundary.
-            var nearestEnd = -1;
-            var separatorLength = 0;
-
-            foreach (var sep in SentenceSeparators)
+            var start = range.Start;
+            var length = LongestFit(range.Length, n => CountTokens(text, new TextRange(start, start + n)) <= maxTokens);
+            var end = start + length;
+            if (end < range.End)
             {
-                var idx = text.IndexOf(sep, startIndex, StringComparison.Ordinal);
-                if (idx >= 0 && (nearestEnd < 0 || idx < nearestEnd))
+                var wordEnd = end;
+                while (wordEnd > start && !IsBreak(text, wordEnd))
                 {
-                    nearestEnd = idx;
-                    // Include the sentence-ending punctuation in this segment,
-                    // but not the trailing space/newline (which is part of the separator gap).
-                    separatorLength = sep.Length;
+                    wordEnd--;
                 }
+
+                end = wordEnd > start ? wordEnd : CutInsideWord(text, start, end);
             }
 
-            if (nearestEnd < 0)
-            {
-                // No more sentence boundaries; the rest is the final sentence.
-                var remaining = text[startIndex..];
-                if (!string.IsNullOrWhiteSpace(remaining))
-                {
-                    segments.Add(new TextSegment(remaining, baseOffset + startIndex));
-                }
-                break;
-            }
+            yield return Trim(text, start, end);
+            range = Trim(text, end, range.End);
+        }
+    }
 
-            // Include the punctuation mark in the sentence text (e.g., the period in ". ").
-            var sentenceEnd = nearestEnd + 1; // +1 to include the punctuation character
-            var sentenceText = text[startIndex..sentenceEnd];
+    /// <summary>Whether text can be split before <paramref name="index"/> without cutting a word.</summary>
+    private static bool IsBreak(string text, int index) =>
+        char.IsWhiteSpace(text[index - 1]) || char.IsWhiteSpace(text[index])
+        || TokenEstimator.IsCjk(text[index - 1]) || TokenEstimator.IsCjk(text[index]);
 
-            if (!string.IsNullOrWhiteSpace(sentenceText))
-            {
-                segments.Add(new TextSegment(sentenceText, baseOffset + startIndex));
-            }
-
-            startIndex = nearestEnd + separatorLength;
+    /// <summary>
+    /// The cut for an unbroken run that is longer than a chunk: at <paramref name="limit"/>, but
+    /// after at least one character and never between the two halves of one.
+    /// </summary>
+    private static int CutInsideWord(string text, int start, int limit)
+    {
+        var cut = Math.Max(limit, start + 1);
+        if (cut == text.Length || !char.IsSurrogatePair(text[cut - 1], text[cut]))
+        {
+            return cut;
         }
 
-        return segments;
+        return cut - 1 > start ? cut - 1 : cut + 1;
     }
 
     /// <summary>
-    /// Splits a segment that exceeds chunkSize at word boundaries into multiple
-    /// smaller segments, each at most chunkSize tokens.
+    /// The largest number up to <paramref name="max"/> that <paramref name="fits"/>, or 0.
+    /// Whatever is smaller than a number that fits has to fit too.
     /// </summary>
-    private static List<TextSegment> SplitByWords(TextSegment segment, int chunkSize)
+    private static int LongestFit(int max, Func<int, bool> fits)
     {
-        var segments = new List<TextSegment>();
-        var words = segment.Text.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-
-        if (words.Length == 0)
-            return segments;
-
-        var currentWords = new List<string>();
-        var currentCharStart = 0;
-        var charPosition = 0;
-
-        // Walk through the original text to track accurate character positions.
-        var text = segment.Text;
-        var wordIndex = 0;
-
-        foreach (var word in words)
+        var fitting = 0;
+        var candidate = Math.Min(max, 256);
+        while (fits(candidate))
         {
-            // Find the actual position of this word in the text.
-            var wordPos = text.IndexOf(word, charPosition, StringComparison.Ordinal);
-            if (wordPos < 0)
-                wordPos = charPosition; // Fallback; should not happen with well-formed text.
-
-            if (currentWords.Count == 0)
+            if (candidate == max)
             {
-                currentCharStart = wordPos;
+                return max;
             }
 
-            currentWords.Add(word);
+            fitting = candidate;
+            candidate = Math.Min(max, candidate * 2);
+        }
 
-            if (currentWords.Count >= chunkSize)
+        var tooLong = candidate;
+        while (tooLong - fitting > 1)
+        {
+            var middle = fitting + ((tooLong - fitting) / 2);
+            if (fits(middle))
             {
-                // Emit the current group of words as a segment.
-                var segmentText = string.Join(' ', currentWords);
-                segments.Add(new TextSegment(segmentText, segment.CharOffset + currentCharStart));
-
-                currentWords.Clear();
-                charPosition = wordPos + word.Length;
+                fitting = middle;
             }
             else
             {
-                charPosition = wordPos + word.Length;
+                tooLong = middle;
             }
-
-            wordIndex++;
         }
 
-        // Emit any remaining words.
-        if (currentWords.Count > 0)
+        return fitting;
+    }
+
+    private static TextRange Trim(string text, int start, int end)
+    {
+        while (start < end && char.IsWhiteSpace(text[start]))
         {
-            var segmentText = string.Join(' ', currentWords);
-            segments.Add(new TextSegment(segmentText, segment.CharOffset + currentCharStart));
+            start++;
         }
 
-        return segments;
+        while (end > start && char.IsWhiteSpace(text[end - 1]))
+        {
+            end--;
+        }
+
+        return new TextRange(start, end);
     }
 
     // -- Private: Chunk grouping with overlap ----------------------------
 
     /// <summary>
-    /// Groups small segments into chunks up to chunkSize tokens, applying overlap
-    /// by prepending the last chunkOverlap tokens from the previous chunk.
+    /// Joins consecutive segments into chunks of up to chunkSize tokens. A chunk after the first
+    /// starts with the last tokens of the one before it: at most chunkOverlap, and no more than
+    /// the room its first segment leaves.
     /// </summary>
-    private List<DocumentChunk> GroupSegmentsIntoChunks(
-        List<TextSegment> segments,
-        string sourceText,
+    private List<DocumentChunk> GroupIntoChunks(
+        string text,
+        List<TextRange> segments,
         int chunkSize,
         int chunkOverlap,
         string? sectionTitle,
         int? pageNumber)
     {
-        if (segments.Count == 0)
-            return new List<DocumentChunk>();
-
         var chunks = new List<DocumentChunk>();
-        var currentSegments = new List<TextSegment>();
-        var currentTokenCount = 0;
-
-        foreach (var segment in segments)
+        if (segments.Count == 0)
         {
-            var segmentTokens = CountTokens(segment.Text);
-
-            // If adding this segment would exceed chunkSize and we already have content,
-            // finalize the current chunk and start a new one.
-            if (currentTokenCount + segmentTokens > chunkSize && currentSegments.Count > 0)
-            {
-                var chunk = BuildChunk(currentSegments, chunks.Count, sectionTitle, pageNumber);
-                chunks.Add(chunk);
-
-                // Apply overlap: carry over the tail tokens from the current chunk, limited
-                // to chunkOverlap and to the room the incoming segment leaves, so the overlap
-                // can never push the next chunk past chunkSize.
-                var overlapBudget = Math.Min(chunkOverlap, chunkSize - segmentTokens);
-                currentSegments = GetOverlapSegments(currentSegments, overlapBudget);
-                currentTokenCount = currentSegments.Sum(s => CountTokens(s.Text));
-            }
-
-            currentSegments.Add(segment);
-            currentTokenCount += segmentTokens;
+            return chunks;
         }
 
-        // Finalize the last chunk.
-        if (currentSegments.Count > 0)
+        var current = segments[0];
+        var currentTokens = CountTokens(text, current);
+
+        foreach (var segment in segments.Skip(1))
         {
-            var lastChunk = BuildChunk(currentSegments, chunks.Count, sectionTitle, pageNumber);
-            chunks.Add(lastChunk);
-        }
-
-        return chunks;
-    }
-
-    /// <summary>
-    /// Builds a DocumentChunk from a list of text segments by concatenating their content.
-    /// </summary>
-    private DocumentChunk BuildChunk(
-        List<TextSegment> segments,
-        int index,
-        string? sectionTitle,
-        int? pageNumber)
-    {
-        // Concatenate segments with a single space separator where segments aren't
-        // already separated by whitespace.
-        var content = string.Join(" ", segments.Select(s => s.Text.Trim()));
-        var startOffset = segments[0].CharOffset;
-        var lastSegment = segments[^1];
-        var endOffset = lastSegment.CharOffset + lastSegment.Text.Length;
-
-        return new DocumentChunk
-        {
-            Index = index,
-            Content = content,
-            StartCharOffset = startOffset,
-            EndCharOffset = endOffset,
-            PageNumber = pageNumber,
-            SectionTitle = sectionTitle,
-            TokenCount = CountTokens(content)
-        };
-    }
-
-    /// <summary>
-    /// Extracts the tail of the finished chunk, at most <paramref name="maxTokens"/> tokens,
-    /// for use as the overlap prefix of the next chunk. Whole trailing segments are taken
-    /// while they fit; the segment that does not fit contributes only its trailing words.
-    /// (Carrying whole segments meant a 300-token paragraph was repeated in full for a
-    /// 50-token overlap, doubling the embedded text and overflowing the chunk size.)
-    /// </summary>
-    private List<TextSegment> GetOverlapSegments(List<TextSegment> segments, int maxTokens)
-    {
-        var overlapSegments = new List<TextSegment>();
-        if (maxTokens <= 0 || segments.Count == 0)
-            return overlapSegments;
-
-        var remaining = maxTokens;
-
-        // Walk backward through segments to collect up to maxTokens tokens.
-        for (var i = segments.Count - 1; i >= 0 && remaining > 0; i--)
-        {
-            var segment = segments[i];
-            var segmentTokens = CountTokens(segment.Text);
-
-            if (segmentTokens <= remaining)
+            // The gap before the segment becomes part of the chunk. Counting the parts one by
+            // one never gives less than counting the whole, so the limit holds.
+            var addedTokens = CountTokens(text, new TextRange(current.End, segment.End));
+            if (currentTokens + addedTokens <= chunkSize)
             {
-                overlapSegments.Insert(0, segment);
-                remaining -= segmentTokens;
+                current = new TextRange(current.Start, segment.End);
+                currentTokens += addedTokens;
                 continue;
             }
 
-            var tail = TakeTrailingWords(segment, remaining);
-            if (tail is not null)
-            {
-                overlapSegments.Insert(0, tail.Value);
-            }
+            chunks.Add(BuildChunk(text, current, chunks.Count, sectionTitle, pageNumber));
 
-            break;
+            var overlap = TakeTail(text, current, Math.Min(chunkOverlap, chunkSize - addedTokens));
+            current = new TextRange(overlap.Length > 0 ? overlap.Start : segment.Start, segment.End);
+            currentTokens = CountTokens(text, current);
         }
 
-        return overlapSegments;
+        chunks.Add(BuildChunk(text, current, chunks.Count, sectionTitle, pageNumber));
+        return chunks;
     }
 
-    /// <summary>
-    /// Returns the longest run of whole trailing words of <paramref name="segment"/> that fits
-    /// in <paramref name="maxTokens"/>, with its offset in the source text, or null when not
-    /// even the last word fits.
-    /// </summary>
-    private TextSegment? TakeTrailingWords(TextSegment segment, int maxTokens)
-    {
-        var text = segment.Text;
-        var end = text.Length;
-        while (end > 0 && char.IsWhiteSpace(text[end - 1]))
-            end--;
-
-        var start = -1;
-        var position = end;
-        while (position > 0)
+    private DocumentChunk BuildChunk(
+        string text, TextRange range, int index, string? sectionTitle, int? pageNumber) => new()
         {
-            var wordEnd = position;
-            while (wordEnd > 0 && char.IsWhiteSpace(text[wordEnd - 1]))
-                wordEnd--;
+            Index = index,
+            Content = text[range.Start..range.End],
+            StartCharOffset = range.Start,
+            EndCharOffset = range.End,
+            PageNumber = pageNumber,
+            SectionTitle = sectionTitle,
+            TokenCount = CountTokens(text, range)
+        };
 
-            if (wordEnd == 0)
-                break;
-
-            var wordStart = wordEnd;
-            while (wordStart > 0 && !char.IsWhiteSpace(text[wordStart - 1]))
-                wordStart--;
-
-            if (CountTokens(text[wordStart..end]) > maxTokens)
-                break;
-
-            start = wordStart;
-            position = wordStart;
+    /// <summary>
+    /// The longest end of <paramref name="range"/> that starts at a word and has at most
+    /// <paramref name="maxTokens"/> tokens; empty when not even the last word fits.
+    /// </summary>
+    private TextRange TakeTail(string text, TextRange range, int maxTokens)
+    {
+        if (maxTokens <= 0)
+        {
+            return new TextRange(range.End, range.End);
         }
 
-        return start < 0
-            ? null
-            : new TextSegment(text[start..end], segment.CharOffset + start);
+        var length = LongestFit(
+            range.Length, n => CountTokens(text, new TextRange(range.End - n, range.End)) <= maxTokens);
+        var start = range.End - length;
+        while (start > range.Start && start < range.End && !IsBreak(text, start))
+        {
+            start++;
+        }
+
+        return Trim(text, start, range.End);
     }
 
     // -- Private: Token counting -----------------------------------------
 
     /// <summary>
-    /// Counts tokens in text using the token counter service if available,
-    /// otherwise falls back to word count approximation.
-    /// This is a conservative approximation: real tokenizers typically produce ~1.3 tokens
-    /// per word, so word count provides a safe lower bound for chunking purposes.
+    /// Counts tokens with the token counter, or whitespace-separated words without one.
     /// </summary>
-    private int CountTokens(string text)
+    private int CountTokens(string text, TextRange range)
     {
-        if (string.IsNullOrWhiteSpace(text))
-            return 0;
-
-        // Use accurate token counting if available
-        if (_tokenCounter is not null)
-            return _tokenCounter.CountTokens(text);
-
-        // Fallback to word count approximation
-        return text.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length;
+        var part = text[range.Start..range.End];
+        return _tokenCounter?.CountTokens(part)
+            ?? part.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Length;
     }
 
     // -- Private: Validation ---------------------------------------------
@@ -607,9 +479,9 @@ public sealed class ChunkingService : IChunkingService
 
     // -- Private: Internal types -----------------------------------------
 
-    /// <summary>
-    /// Represents a segment of text with its character offset within the original source text.
-    /// Used internally during the splitting process to preserve positional information.
-    /// </summary>
-    private readonly record struct TextSegment(string Text, int CharOffset);
+    /// <summary>A piece of the source text, from Start up to but not including End.</summary>
+    private readonly record struct TextRange(int Start, int End)
+    {
+        public int Length => End - Start;
+    }
 }

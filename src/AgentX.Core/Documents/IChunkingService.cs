@@ -4,7 +4,7 @@ namespace AgentX.Core.Documents;
 
 /// <summary>
 /// Splits text content into overlapping chunks suitable for embedding generation.
-/// Uses a recursive character text splitter strategy: paragraphs -> sentences -> words.
+/// Splits between paragraphs first, then between sentences, then between words.
 /// </summary>
 public interface IChunkingService
 {
@@ -12,7 +12,7 @@ public interface IChunkingService
     /// Splits raw text into overlapping chunks with metadata.
     /// </summary>
     /// <param name="text">The text content to chunk.</param>
-    /// <param name="chunkSize">Maximum number of tokens (approximated as word count) per chunk.</param>
+    /// <param name="chunkSize">Maximum number of tokens per chunk.</param>
     /// <param name="chunkOverlap">Number of overlapping tokens between consecutive chunks.</param>
     /// <param name="sectionTitle">Optional section title to attach to all generated chunks.</param>
     /// <param name="pageNumber">Optional page number to attach to all generated chunks.</param>
@@ -29,7 +29,7 @@ public interface IChunkingService
     /// when page-level text is available.
     /// </summary>
     /// <param name="document">The processed document containing extracted text and metadata.</param>
-    /// <param name="chunkSize">Maximum number of tokens (approximated as word count) per chunk.</param>
+    /// <param name="chunkSize">Maximum number of tokens per chunk.</param>
     /// <param name="chunkOverlap">Number of overlapping tokens between consecutive chunks.</param>
     /// <returns>An ordered list of document chunks covering the entire document.</returns>
     IReadOnlyList<DocumentChunk> ChunkDocument(

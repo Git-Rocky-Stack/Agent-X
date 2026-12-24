@@ -1,4 +1,5 @@
 using AgentX.Core.AI;
+using AgentX.Core.Configuration;
 using AgentX.Core.Documents;
 using AgentX.Core.Documents.Models;
 using FluentAssertions;
@@ -19,6 +20,10 @@ public sealed class ChunkingServiceTests
     private static readonly ILogger Silent = new LoggerConfiguration().CreateLogger();
 
     private static ChunkingService Service() => new(Silent);
+
+    /// <summary>The splitter with the token counter the app gives it.</summary>
+    private static ChunkingService CountingService() =>
+        new(new TokenCounter(Mock.Of<IRagConfiguration>(c => c.DefaultEmbeddingModel == "all-minilm"), Silent), Silent);
 
     // -- Parameter validation -------------------------------------------------
 
@@ -167,6 +172,116 @@ public sealed class ChunkingServiceTests
 
         rebuilt.Split(' ', StringSplitOptions.RemoveEmptyEntries)
             .Should().Equal(source.Split(' ', StringSplitOptions.RemoveEmptyEntries));
+    }
+
+    // -- The token budget -----------------------------------------------------
+
+    /// <summary>Texts that offer few or no places to split.</summary>
+    public static TheoryData<string, string> HardToSplitTexts() => new()
+    {
+        { "long words, one sentence", string.Join(' ', Enumerable.Repeat("internationalization", 400)) },
+        { "Chinese without punctuation", string.Concat(Enumerable.Repeat("\u4eba\u5de5\u667a\u80fd\u6587\u4ef6", 300)) },
+        { "Chinese sentences", string.Concat(Enumerable.Repeat("\u8fd9\u662f\u4e00\u4e2a\u53e5\u5b50\u3002", 300)) },
+        { "Japanese and English", string.Concat(Enumerable.Repeat("\u3053\u308c\u306f Windows \u306e\u30a2\u30d7\u30ea\u3067\u3059\uff01", 200)) },
+        { "an encoded blob", string.Concat(Enumerable.Repeat("QWxhZGRpbjpvcGVuIHNlc2FtZQ", 200)) },
+        { "very short sentences", string.Join(' ', Enumerable.Repeat("Yes.", 800)) },
+        { "very short paragraphs", string.Join("\n\n", Enumerable.Repeat("abcd", 800)) },
+        { "Windows line ends", string.Join("\r\n", Enumerable.Repeat("one line of a longer text", 200)) },
+        { "a wide gap", "before" + new string('\n', 5_000) + "after" },
+    };
+
+    [Theory]
+    [MemberData(nameof(HardToSplitTexts))]
+    public void ChunkText_StaysWithinTheTokenBudget_AndKeepsAllTheText(string what, string text)
+    {
+        // What exceeds the budget is cut off by the embedding model without a word, so that
+        // part of the document could never be found.
+        var chunks = CountingService().ChunkText(text, chunkSize: 100, chunkOverlap: 0);
+
+        chunks.Should().OnlyContain(c => c.TokenCount > 0 && c.TokenCount <= 100, what);
+        WithoutWhitespace(string.Concat(chunks.Select(c => c.Content))).Should().Be(WithoutWhitespace(text), what);
+    }
+
+    [Theory]
+    [MemberData(nameof(HardToSplitTexts))]
+    public void ChunkText_EveryChunkIsTheSourceTextBetweenItsOffsets(string what, string text)
+    {
+        var chunks = CountingService().ChunkText(text, chunkSize: 100, chunkOverlap: 20);
+
+        chunks.Should().OnlyContain(c => c.TokenCount <= 100, what);
+        chunks.Should().OnlyContain(c => c.Content == text.Substring(c.StartCharOffset, c.EndCharOffset - c.StartCharOffset), what);
+    }
+
+    [Fact]
+    public void ChunkText_ChineseSentences_EndTheirChunksAtTheFullStop()
+    {
+        var text = string.Concat(Enumerable.Repeat("\u8fd9\u662f\u4e00\u4e2a\u53e5\u5b50\u3002", 100));
+
+        var chunks = CountingService().ChunkText(text, chunkSize: 100, chunkOverlap: 0);
+
+        chunks.Should().HaveCountGreaterThan(1);
+        chunks.Should().OnlyContain(c => c.Content.EndsWith('\u3002'));
+    }
+
+    [Fact]
+    public void ChunkText_TextWithoutSpaces_OverlapsToo()
+    {
+        var text = string.Concat(Enumerable.Range(0, 600).Select(i => (char)(0x4E00 + i)));
+
+        var chunks = CountingService().ChunkText(text, chunkSize: 100, chunkOverlap: 20);
+
+        chunks.Should().HaveCountGreaterThan(1);
+        chunks.Zip(chunks.Skip(1)).Should().OnlyContain(pair => pair.Second.StartCharOffset < pair.First.EndCharOffset);
+    }
+
+    [Fact]
+    public void ChunkText_NeverCutsACharacterInHalf()
+    {
+        var text = string.Concat(Enumerable.Repeat("\U0001F600", 501)).Insert(1_000, "x");
+
+        var chunks = CountingService().ChunkText(text, chunkSize: 25, chunkOverlap: 5);
+
+        chunks.Should().HaveCountGreaterThan(1);
+        chunks.Where(c => char.IsLowSurrogate(c.Content[0]) || char.IsHighSurrogate(c.Content[^1])).Should().BeEmpty();
+    }
+
+    [Theory]
+    [InlineData("\r\n\r\n")]
+    [InlineData("\n  \n")]
+    [InlineData("\r\n\t\r\n\r\n")]
+    public void ChunkText_BlankLinesOfEveryKindSeparateParagraphs(string gap)
+    {
+        var text = $"First paragraph{gap}Second paragraph{gap}Third paragraph";
+
+        var chunks = Service().ChunkText(text, chunkSize: 3, chunkOverlap: 0);
+
+        chunks.Select(c => c.Content).Should().Equal("First paragraph", "Second paragraph", "Third paragraph");
+    }
+
+    [Theory]
+    [InlineData(".\r\n")]
+    [InlineData("!\n")]
+    [InlineData("?\t")]
+    [InlineData("\u3002")]
+    [InlineData("\uff1f")]
+    public void ChunkText_OversizedParagraph_SplitsAfterEverySentenceEnd(string end)
+    {
+        var text = $"one two three{end}four five six{end}seven eight nine";
+
+        var chunks = Service().ChunkText(text, chunkSize: 4, chunkOverlap: 0);
+
+        chunks.Select(c => c.Content).Should().Equal(
+            "one two three" + end.TrimEnd(), "four five six" + end.TrimEnd(), "seven eight nine");
+    }
+
+    [Fact]
+    public void ChunkText_KeepsTheLineBreaksBetweenParagraphs()
+    {
+        // A heading that runs into the text below it, or two functions on one line, mean
+        // something else to the model that reads the chunk.
+        var chunks = Service().ChunkText("# Heading\n\nThe text below it.", 512, 0);
+
+        chunks.Should().ContainSingle().Which.Content.Should().Be("# Heading\n\nThe text below it.");
     }
 
     // -- Offsets --------------------------------------------------------------
@@ -397,6 +512,28 @@ public sealed class ChunkingServiceTests
     }
 
     [Fact]
+    public void ChunkDocument_AdaptiveSize_KeepsTheShareOfTheOverlap()
+    {
+        // Half of every chunk repeats the one before it. Taking the overlap of 20 along to a
+        // chunk of 10 would leave room for one new word in each.
+        var adaptive = Analyzer(ContentType.Code, recommended: 10);
+
+        var chunks = new ChunkingService(null, adaptive.Object, Silent)
+            .ChunkDocument(Doc(Words(100, separator: "\n\n")), chunkSize: 40, chunkOverlap: 20);
+
+        chunks.Should().HaveCount(19).And.OnlyContain(c => c.TokenCount == 10);
+    }
+
+    [Fact]
+    public void ChunkText_OverlapAlmostAsLargeAsTheChunk_StillMovesOnByHalfAChunk()
+    {
+        // One long sentence, so the pieces are cut by size alone.
+        var chunks = Service().ChunkText(Words(100), chunkSize: 10, chunkOverlap: 9);
+
+        chunks.Should().HaveCountLessThan(25).And.OnlyContain(c => c.TokenCount <= 10);
+    }
+
+    [Fact]
     public void ChunkDocument_AdaptiveRecommendationMatchesTheCaller_ChangesNothing()
     {
         var adaptive = Analyzer(ContentType.Code, recommended: 40);
@@ -454,7 +591,9 @@ public sealed class ChunkingServiceTests
         WordCount = text.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length,
     };
 
+    private static string WithoutWhitespace(string text) => string.Concat(text.Where(c => !char.IsWhiteSpace(c)));
+
     /// <summary>A single sentence of <paramref name="count"/> distinct words, no punctuation.</summary>
-    private static string Words(int count, string prefix = "w") =>
-        string.Join(' ', Enumerable.Range(0, count).Select(i => $"{prefix}{i}"));
+    private static string Words(int count, string prefix = "w", string separator = " ") =>
+        string.Join(separator, Enumerable.Range(0, count).Select(i => $"{prefix}{i}"));
 }

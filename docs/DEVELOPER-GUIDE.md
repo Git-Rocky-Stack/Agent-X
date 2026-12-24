@@ -1458,15 +1458,21 @@ removes the vectors it stored for chunks that no longer exist and returns its jo
 
 `ChunkingService` splits recursively:
 
-1. On paragraph boundaries (`\n\n`).
-2. A paragraph above `chunkSize` tokens is split at sentence boundaries (`. `, `! `, `? `, `.\n`).
-3. A sentence still above `chunkSize` is split at word boundaries.
+1. On paragraph boundaries (blank lines, with any line ends).
+2. A paragraph above `chunkSize` tokens is split at sentence boundaries: `.`, `!` or `?` before
+   whitespace, and the Chinese and Japanese full stop, exclamation and question mark.
+3. A sentence still above `chunkSize` is split between words, or between the characters of scripts
+   written without spaces. An unbroken run longer than that (an encoded blob) is cut at the limit.
+
+A chunk is the source text between its two offsets, line breaks included, and never has more than
+`chunkSize` tokens. For Chinese and Japanese the default of 512 tokens is about 300 characters.
 
 Tokens are counted with `ITokenCounter` (see [7.4](#74-context-assembly)); the constructors without
 one, used in tests, count whitespace-separated words. The overlap repeats the last `chunkOverlap`
-tokens of a chunk at the start of the next. Text with form-feed page breaks (`\f`) is chunked page
-by page, so chunks keep their page number for citations. `AdaptiveChunkingService` classifies the
-content, and for code and tables its recommended size replaces the configured one.
+tokens of a chunk at the start of the next, or fewer when the next paragraph leaves less room. Text
+with form-feed page breaks (`\f`) is chunked page by page, so chunks keep their page number for
+citations. `AdaptiveChunkingService` classifies the content, and for code and tables its recommended
+size replaces the configured one; the overlap keeps its share of the chunk.
 
 Defaults: `ChunkSize` 512 tokens and `ChunkOverlap` 50 (Settings: Chunk Size (tokens), Chunk
 Overlap). The overlap must be smaller than the size. Re-index documents after changing either, or
