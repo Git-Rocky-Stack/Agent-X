@@ -79,8 +79,8 @@ The application has three layers:
   BLOBs in the same database file.
 
 `AgentX.App` depends on `AgentX.Core`; `AgentX.Core` has no reference to the presentation layer.
-Services are singletons; views and view models are transients, registered in a
-`Microsoft.Extensions.Hosting` container.
+Services are singletons in a `Microsoft.Extensions.Hosting` container. The `Frame` creates the
+pages, and `PageViewModelFactory` their view models, so neither is registered.
 
 The system is local first. The default provider is a built-in model (Llama 3.2 3B through
 LLamaSharp; the OFFLINE installer bundles it and the first-run wizard of the SLIM installer offers
@@ -228,12 +228,12 @@ Each page has a view model built with the `CommunityToolkit.Mvvm` source generat
 - `[RelayCommand]` generates `ICommand` implementations, with async support.
 - `ObservableCollection<T>` backs lists that update live (messages, documents, results).
 
-Pages obtain their view model in the constructor. A view model that implements `IDisposable` is
-created with `PageViewModelFactory.Create<T>()` (`Helpers/PageViewModelFactory.cs`), which builds it
-with `ActivatorUtilities` so the root DI provider does not keep it until shutdown (the `Frame`
-caches at most ten pages, so rebuilt pages would otherwise leak their old view models). Other pages
-use `App.GetService<T>()`. The `PagesCreateDisposableViewModelsUntrackedTests` code-quality test
-fails when a page resolves an `IDisposable` view model through the root provider.
+Pages obtain their view model in the constructor from `PageViewModelFactory.Create<T>()`
+(`Helpers/PageViewModelFactory.cs`), which builds it with `ActivatorUtilities` and the services of
+the container. The root DI provider would keep a disposable one until shutdown, and the `Frame`
+caches at most ten pages, so rebuilt pages would leak their old view models. The
+`ViewModelsComeFromTheFactoryTests` code-quality test fails when a view model is registered or
+resolved from the container.
 
 Operations that need the window (file and folder pickers, drag and drop, dialogs with a `XamlRoot`)
 stay in code-behind or receive the window explicitly, so view models stay free of WinUI calls where
@@ -1389,10 +1389,10 @@ suppressed; navigating away from the wizard by any other route ends onboarding (
 
 ## 10. Dependency Injection Configuration
 
-All registrations are in `App.xaml.cs` `ConfigureServices()`: the services as singletons, two
-options bindings, 32 transient view models and 30 transient pages. Grouped:
+All registrations are in `App.xaml.cs` `ConfigureServices()`: the services as singletons and two
+options bindings. Pages and view models are not registered (section 4.1). Grouped:
 
-| Group | Registrations (interface -> implementation; singleton unless noted) |
+| Group | Registrations (interface -> implementation, all singletons) |
 |---|---|
 | Logging | `Serilog.ILogger` -> `Log.Logger` |
 | Data and startup | `AgentXDbContext` (factory with `IEncryptedConnectionFactory`), `IMigrationRunner` -> `MigrationRunner`, `IStartupGate` -> `StartupGate`, `IStartupOrchestrator` -> `StartupOrchestrator` |
@@ -1422,8 +1422,6 @@ options bindings, 32 transient view models and 30 transient pages. Grouped:
 | Collaborative Sync | `ISyncTransport`, `ISyncPackageCodec`, `ISyncConflictResolver`, `ISyncService` (factory) |
 | Local REST API | `IApiHostService`, `IApiHostLifecycleService` |
 | Shell services | `INotificationService`, `IOperationsDrillInService`, `IOperationsActionService`, `IOperationsOverviewService`, `SystemTrayService`, `IAppNavigationService`, `IStatusBarService`, `IAnnunciatorService`, `IOnboardingService`, `IChromeService` |
-| View models (transient) | The 29 page and support view models. `MainWindow` builds `CommandPaletteViewModel`, `JumpToViewModel` and `CheatsheetViewModel` itself, with what they list |
-| Views (transient) | The 30 pages |
 
 The services that were once registered but never resolved are gone: the ReAct agent, reflection,
 reasoning, retry policy and tool registry services, and the collaboration hub, together with their

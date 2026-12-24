@@ -15,7 +15,6 @@ public sealed class LocalOnlyClaimTextTests
 {
     [Theory]
     [InlineData("Chat_ResearchModeOffTooltip")]
-    [InlineData("Chat_ResearchNoWebSearch")]
     [InlineData("Chat_ResearchNoResults")]
     [InlineData("Chat_ResearchTimedOut")]
     [InlineData("Chat_ResearchFailed")]

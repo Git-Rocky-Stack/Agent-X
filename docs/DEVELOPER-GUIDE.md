@@ -332,13 +332,11 @@ var navigation = App.GetService<IAppNavigationService>();
 ```
 
 `App.GetService<T>()` resolves from the root provider (`App.Host.Services`), which keeps every
-transient `IDisposable` it creates until shutdown. The `Frame` caches at most ten pages, so a page
-that resolved an `IDisposable` view model that way would leak the old view model (and, through its
-event subscriptions, the old page) each time it is rebuilt. Pages whose view model is
-`IDisposable` therefore use `PageViewModelFactory.Create<T>()` (`Helpers/PageViewModelFactory.cs`),
-which builds the same object with `ActivatorUtilities` without the container tracking it; 13 pages
-do. `PagesCreateDisposableViewModelsUntrackedTests` fails on a page that resolves an `IDisposable`
-view model through the root provider.
+transient `IDisposable` it creates until shutdown. It is for services only. View models come from
+`PageViewModelFactory.Create<T>()` (`Helpers/PageViewModelFactory.cs`), which builds them with
+`ActivatorUtilities` and the same services, without the container tracking them: the `Frame` caches
+at most ten pages, and a tracked view model would outlive its page. `ViewModelsComeFromTheFactoryTests`
+fails when a view model is registered or resolved from the container.
 
 **Registration pattern:**
 
@@ -353,10 +351,6 @@ services.AddSingleton<IChunkingService>(sp => new ChunkingService(
     sp.GetRequiredService<ITokenCounter>(),
     sp.GetService<IAdaptiveChunkingService>(),
     sp.GetRequiredService<Serilog.ILogger>().ForContext<ChunkingService>()));
-
-// Transient view model and page
-services.AddTransient<ViewModels.MyViewModel>();
-services.AddTransient<Views.MyPage>();
 
 // Several implementations of one interface, consumed as IEnumerable<IDocumentProcessor>
 services.AddSingleton<IDocumentProcessor, PdfProcessor>();
@@ -410,17 +404,11 @@ public sealed partial class DigestPage : Page
 
     public DigestPage()
     {
-        ViewModel = App.GetService<DigestViewModel>();
+        ViewModel = PageViewModelFactory.Create<DigestViewModel>();
         InitializeComponent();
         Loaded += async (_, _) => await ViewModel.InitializeAsync();
     }
 }
-```
-
-A page with an `IDisposable` view model uses the factory instead:
-
-```csharp
-ViewModel = PageViewModelFactory.Create<OperationsViewModel>();
 ```
 
 XAML binds with `x:Bind` against that property, for example
@@ -720,9 +708,7 @@ public sealed partial class ReadingListPage : Page
 
     public ReadingListPage()
     {
-        // Use PageViewModelFactory.Create<ReadingListViewModel>() instead if the view model
-        // implements IDisposable.
-        ViewModel = App.GetService<ReadingListViewModel>();
+        ViewModel = PageViewModelFactory.Create<ReadingListViewModel>();
         InitializeComponent();
         Loaded += async (_, _) => await ViewModel.InitializeAsync();
     }
@@ -732,20 +718,13 @@ public sealed partial class ReadingListPage : Page
 Visual decisions (colors, type, spacing, depth, lamps) come from [DESIGN.md](../DESIGN.md); read it
 before laying out the page.
 
-**Step 3: Register both** in `App.xaml.cs`, `ConfigureServices()`:
-
-```csharp
-services.AddTransient<ViewModels.ReadingListViewModel>();
-services.AddTransient<Views.ReadingListPage>();
-```
-
-**Step 4: Add the tag to `PageMap`** in `MainWindow.xaml.cs`:
+**Step 3: Add the tag to `PageMap`** in `MainWindow.xaml.cs`:
 
 ```csharp
 ["ReadingList"] = typeof(Views.ReadingListPage),
 ```
 
-**Step 5: Add the rail item** in `MainWindow.xaml`, under the group header it belongs to:
+**Step 4: Add the rail item** in `MainWindow.xaml`, under the group header it belongs to:
 
 ```xml
 <NavigationViewItem x:Name="NavReadingList"
@@ -756,13 +735,13 @@ services.AddTransient<Views.ReadingListPage>();
 
 The rail is words only: do not add an icon (`NoIconsAnywhereTests` fails on one).
 
-**Step 6: Add the tag to `BuildNavItemMap()`** in `MainWindow.xaml.cs`:
+**Step 5: Add the tag to `BuildNavItemMap()`** in `MainWindow.xaml.cs`:
 
 ```csharp
 ["ReadingList"] = NavReadingList,
 ```
 
-**Step 7: Add the strings** (`Main_ReadingList.Content`, `ReadingList_Title.Text` and any others) to
+**Step 6: Add the strings** (`Main_ReadingList.Content`, `ReadingList_Title.Text` and any others) to
 all six `Strings/<locale>/Resources.resw` files (see [13.9](#139-localized-strings)).
 
 **The command palette needs nothing.** `MainWindow.ListPaletteEntries()` walks
@@ -2121,9 +2100,9 @@ public sealed class MyService : IMyService, IDisposable
 }
 ```
 
-The host disposes singletons at shutdown. Page view models created with `PageViewModelFactory` are
-not disposed by anyone, by design: their `Dispose` methods only log or cancel work that should keep
-running when the page is left.
+The host disposes singletons at shutdown. A view model lives as long as its page and is usually not
+disposable: work the user started goes on when the page is left. `ChatViewModel` and
+`KnowledgeVaultViewModel` listen to singletons, so their pages dispose the instance they replace.
 
 ### 13.9 Localized Strings
 

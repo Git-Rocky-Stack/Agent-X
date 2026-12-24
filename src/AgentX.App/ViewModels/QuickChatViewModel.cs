@@ -19,7 +19,7 @@ namespace AgentX.App.ViewModels;
 public partial class QuickChatViewModel : ObservableObject
 {
     private readonly IAiService _aiService;
-    private readonly IScreenCaptureService? _screenCaptureService;
+    private readonly IScreenCaptureService _screenCaptureService;
     private readonly ILocalizationService _localization;
 
     [ObservableProperty]
@@ -63,19 +63,14 @@ public partial class QuickChatViewModel : ObservableObject
     public bool HasResult =>
         !IsProcessing && (ResponseText.Length > 0 || StatusMessage.Length > 0 || ErrorMessage.Length > 0);
 
-    public QuickChatViewModel(IAiService aiService, ILocalizationService localization)
-    {
-        _aiService = aiService ?? throw new ArgumentNullException(nameof(aiService));
-        _localization = localization ?? throw new ArgumentNullException(nameof(localization));
-    }
-
     public QuickChatViewModel(
         IAiService aiService,
         IScreenCaptureService screenCaptureService,
         ILocalizationService localization)
-        : this(aiService, localization)
     {
+        _aiService = aiService;
         _screenCaptureService = screenCaptureService;
+        _localization = localization;
     }
 
     /// <summary>Asks the question and shows the answer as it arrives.</summary>
@@ -185,11 +180,6 @@ public partial class QuickChatViewModel : ObservableObject
     /// </summary>
     private async Task<ScreenContextResult?> ReadScreenAsync(CancellationToken ct)
     {
-        if (_screenCaptureService is null)
-        {
-            return null;
-        }
-
         try
         {
             var context = TargetWindowHandle != IntPtr.Zero

@@ -16,7 +16,7 @@ public sealed partial class AskFilesPage : Page
 
     public AskFilesPage()
     {
-        ViewModel = App.GetService<AskFilesViewModel>();
+        ViewModel = PageViewModelFactory.Create<AskFilesViewModel>();
         InitializeComponent();
         _ = new TranscriptFollower(MessagesScrollViewer, Transcript, ViewModel.Messages);
         Loaded += OnPageLoaded;

@@ -16,7 +16,7 @@ namespace AgentX.App.ViewModels;
 /// pasted text, find duplicates, and suggest collections and tags. A job reports its state in one
 /// place and leaves its result on its own tab. Nothing it finds is applied.
 /// </summary>
-public sealed partial class QuickActionsViewModel : ObservableObject, IDisposable
+public sealed partial class QuickActionsViewModel : ObservableObject
 {
     private readonly ISummaryService _summaryService;
     private readonly IDuplicateDetectionService _duplicateDetectionService;
@@ -380,11 +380,6 @@ public sealed partial class QuickActionsViewModel : ObservableObject, IDisposabl
         Reasoning = suggestion.Reasoning,
         Confidence = _localization.GetString("QuickAct_Confidence", Figures.Percent(suggestion.Confidence * 100))
     };
-
-    public void Dispose()
-    {
-        _logger.Debug("QuickActionsViewModel disposed");
-    }
 }
 
 /// <summary>A document the list offers.</summary>

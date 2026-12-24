@@ -1006,7 +1006,6 @@
   <data name="Settings_ConnectionConnected" xml:space="preserve"><value>Connected</value></data>
   <data name="Settings_ConnectionApiKeyRequired" xml:space="preserve"><value>Enter an API key first.</value></data>
   <data name="Settings_EncryptionTurnOffUnsupported" xml:space="preserve"><value>Turning encryption off is not supported. Your database stays encrypted.</value></data>
-  <data name="Settings_EncryptionUnavailable" xml:space="preserve"><value>Database encryption is not available in this build.</value></data>
   <data name="Settings_EncryptionEncrypting" xml:space="preserve"><value>Encrypting. Do not close Agent-X.</value></data>
   <data name="Settings_EncryptionOnWindowsKey" xml:space="preserve"><value>Encrypted. The key is managed automatically and tied to your Windows user account.</value></data>
   <data name="Settings_EncryptionOnPassphrase" xml:space="preserve"><value>Encrypted with your passphrase. You'll be prompted on next launch.</value></data>
@@ -1752,7 +1751,6 @@
   <data name="Chat_LimitedReasonNoProvider" xml:space="preserve"><value>no AI provider was active</value></data>
   <data name="Chat_LimitedReasonDisconnected" xml:space="preserve"><value>the AI provider was not connected</value></data>
   <data name="Chat_LimitedReasonSummaryOnly" xml:space="preserve"><value>only the summary was updated</value></data>
-  <data name="Chat_ResearchNoWebSearch" xml:space="preserve"><value>Web search is not available in this session, so answers come from the AI model and the conversation only.</value></data>
   <data name="Chat_ResearchTurnedOff" xml:space="preserve"><value>Web search in chat is off in Settings, so no web search was made. Turn it on there to add web sources to answers.</value></data>
   <data name="Chat_ResearchNoProvider" xml:space="preserve"><value>No web search provider is configured. Add a Brave or Serper API key, or a SearXNG address, in Settings to add web sources to answers.</value></data>
   <data name="Chat_ResearchNoResults" xml:space="preserve"><value>The web search returned no results, so this answer comes from the AI model and the conversation only.</value></data>

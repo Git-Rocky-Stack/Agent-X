@@ -1,4 +1,5 @@
 using AgentX.App.Controls;
+using AgentX.App.Helpers;
 using AgentX.App.ViewModels;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -11,7 +12,7 @@ public sealed partial class OnboardingPage : Page
 
     public OnboardingPage()
     {
-        ViewModel = App.GetService<OnboardingViewModel>();
+        ViewModel = PageViewModelFactory.Create<OnboardingViewModel>();
         InitializeComponent();
         Loaded += async (_, _) => await ViewModel.InitializeAsync();
         ViewModel.PropertyChanged += (_, e) =>

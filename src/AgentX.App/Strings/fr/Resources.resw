@@ -820,7 +820,6 @@
   <data name="Settings_ConnectionConnected" xml:space="preserve"><value>Connecté</value></data>
   <data name="Settings_ConnectionApiKeyRequired" xml:space="preserve"><value>Saisissez d'abord une clé API.</value></data>
   <data name="Settings_EncryptionTurnOffUnsupported" xml:space="preserve"><value>La désactivation du chiffrement n'est pas prise en charge. Votre base de données reste chiffrée.</value></data>
-  <data name="Settings_EncryptionUnavailable" xml:space="preserve"><value>Le chiffrement de la base de données n'est pas disponible dans cette version.</value></data>
   <data name="Settings_EncryptionEncrypting" xml:space="preserve"><value>Chiffrement en cours. Ne fermez pas Agent-X.</value></data>
   <data name="Settings_EncryptionOnWindowsKey" xml:space="preserve"><value>La base de données est chiffrée. La clé est gérée automatiquement et liée à votre compte d'utilisateur Windows.</value></data>
   <data name="Settings_EncryptionOnPassphrase" xml:space="preserve"><value>La base de données est chiffrée avec votre phrase secrète. Elle vous sera demandée au prochain lancement.</value></data>
@@ -1566,7 +1565,6 @@
   <data name="Chat_LimitedReasonNoProvider" xml:space="preserve"><value>aucun fournisseur d'IA n'était actif</value></data>
   <data name="Chat_LimitedReasonDisconnected" xml:space="preserve"><value>le fournisseur d'IA n'était pas connecté</value></data>
   <data name="Chat_LimitedReasonSummaryOnly" xml:space="preserve"><value>seul le résumé a été mis à jour</value></data>
-  <data name="Chat_ResearchNoWebSearch" xml:space="preserve"><value>La recherche web n'est pas disponible dans cette session : les réponses proviennent donc uniquement du modèle d'IA et de la conversation.</value></data>
   <data name="Chat_ResearchTurnedOff" xml:space="preserve"><value>Recherche web dans le chat est désactivée dans les Paramètres : aucune recherche web n'a donc été effectuée. Activez-la à cet endroit pour ajouter des sources web aux réponses.</value></data>
   <data name="Chat_ResearchNoProvider" xml:space="preserve"><value>Aucun fournisseur de recherche web n'est configuré. Ajoutez une clé API Brave ou Serper, ou une adresse SearXNG, dans les Paramètres pour ajouter des sources web aux réponses.</value></data>
   <data name="Chat_ResearchNoResults" xml:space="preserve"><value>La recherche web n'a renvoyé aucun résultat : cette réponse provient donc uniquement du modèle d'IA et de la conversation.</value></data>

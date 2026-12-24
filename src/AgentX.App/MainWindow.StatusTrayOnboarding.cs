@@ -195,7 +195,7 @@ public sealed partial class MainWindow
 
         try
         {
-            var vm = App.GetService<QuickChatViewModel>();
+            var vm = PageViewModelFactory.Create<QuickChatViewModel>();
             _quickChatWindow = new QuickChatWindow(vm);
             _quickChatWindow.Closed += (_, _) => _quickChatWindow = null;
             _quickChatWindow.RememberTargetWindow();

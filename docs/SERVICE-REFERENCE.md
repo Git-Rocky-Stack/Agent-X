@@ -135,7 +135,7 @@ The services of the Agent-X desktop app: the interfaces and classes in `AgentX.C
 
 ## How to Read This Reference
 
-- **Registration.** Every service here is registered as a singleton in `src/AgentX.App/App.xaml.cs` (view models and pages are transient) and reaches its consumers through constructor injection. Code in the app that has no constructor to inject into uses `App.GetService<T>()`.
+- **Registration.** Every service here is registered as a singleton in `src/AgentX.App/App.xaml.cs` and reaches its consumers through constructor injection. Code in the app that has no constructor to inject into uses `App.GetService<T>()`.
 - **Signatures** are copied from the code, with their default values. Each section names the interface's namespace and the class registered for it.
 - **"No caller in the app"** marks a member that exists but that nothing in `AgentX.App` or `AgentX.Core` calls yet. It works as described, but no page uses it.
 - **Names in quotes** are the labels of the English UI (`src/AgentX.App/Strings/en-US/Resources.resw`).

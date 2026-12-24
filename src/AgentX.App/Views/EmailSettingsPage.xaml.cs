@@ -11,7 +11,7 @@ public sealed partial class EmailSettingsPage : Page
 
     public EmailSettingsPage()
     {
-        ViewModel = App.GetService<EmailSettingsViewModel>();
+        ViewModel = PageViewModelFactory.Create<EmailSettingsViewModel>();
         ViewModel.ConfirmDestructiveActionAsync = request => ConfirmationDialog.ShowAsync(XamlRoot, request);
         InitializeComponent();
         Loaded += async (_, _) => await ViewModel.InitializeAsync();

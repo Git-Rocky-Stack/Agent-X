@@ -1,3 +1,4 @@
+using AgentX.App.Helpers;
 using AgentX.App.ViewModels;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -11,7 +12,7 @@ public sealed partial class WebImportPage : Page
 
     public WebImportPage()
     {
-        ViewModel = App.GetService<WebImportViewModel>();
+        ViewModel = PageViewModelFactory.Create<WebImportViewModel>();
         InitializeComponent();
 
         Loaded += OnPageLoaded;

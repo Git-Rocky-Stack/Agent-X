@@ -49,7 +49,9 @@ public class MessagingCoordinatorTests
             _aiService.Object,
             _feedbackService.Object,
             ReswLocalization.For(),
-            _multiAgentOrchestrator.Object);
+            _multiAgentOrchestrator.Object,
+            Mock.Of<IWebSearchService>(),
+            Mock.Of<ISettingsService>());
     }
 
     // -- StopGenerationAsync ----------------------------------------
@@ -325,7 +327,9 @@ public class MessagingCoordinatorTests
             _aiService.Object,
             _feedbackService.Object,
             ReswLocalization.For(locale),
-            _multiAgentOrchestrator.Object);
+            _multiAgentOrchestrator.Object,
+            Mock.Of<IWebSearchService>(),
+            Mock.Of<ISettingsService>());
 
     // -- Events -----------------------------------------------------
 

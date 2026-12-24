@@ -820,7 +820,6 @@
   <data name="Settings_ConnectionConnected" xml:space="preserve"><value>Verbunden</value></data>
   <data name="Settings_ConnectionApiKeyRequired" xml:space="preserve"><value>Geben Sie zuerst einen API-Schlüssel ein.</value></data>
   <data name="Settings_EncryptionTurnOffUnsupported" xml:space="preserve"><value>Das Ausschalten der Verschlüsselung wird nicht unterstützt. Ihre Datenbank bleibt verschlüsselt.</value></data>
-  <data name="Settings_EncryptionUnavailable" xml:space="preserve"><value>Die Datenbankverschlüsselung ist in diesem Build nicht verfügbar.</value></data>
   <data name="Settings_EncryptionEncrypting" xml:space="preserve"><value>Wird verschlüsselt. Schließen Sie Agent-X nicht.</value></data>
   <data name="Settings_EncryptionOnWindowsKey" xml:space="preserve"><value>Verschlüsselt. Der Schlüssel wird automatisch verwaltet und ist an Ihr Windows-Benutzerkonto gebunden.</value></data>
   <data name="Settings_EncryptionOnPassphrase" xml:space="preserve"><value>Mit Ihrer Passphrase verschlüsselt. Sie werden beim nächsten Start danach gefragt.</value></data>
@@ -1566,7 +1565,6 @@
   <data name="Chat_LimitedReasonNoProvider" xml:space="preserve"><value>kein KI-Anbieter war aktiv</value></data>
   <data name="Chat_LimitedReasonDisconnected" xml:space="preserve"><value>der KI-Anbieter war nicht verbunden</value></data>
   <data name="Chat_LimitedReasonSummaryOnly" xml:space="preserve"><value>nur die Zusammenfassung wurde aktualisiert</value></data>
-  <data name="Chat_ResearchNoWebSearch" xml:space="preserve"><value>Die Websuche ist in dieser Sitzung nicht verfügbar, daher stammen Antworten nur aus dem KI-Modell und der Unterhaltung.</value></data>
   <data name="Chat_ResearchTurnedOff" xml:space="preserve"><value>„Websuche im Chat“ ist in den Einstellungen ausgeschaltet, daher wurde keine Websuche durchgeführt. Schalten Sie sie dort ein, um Antworten mit Webquellen zu ergänzen.</value></data>
   <data name="Chat_ResearchNoProvider" xml:space="preserve"><value>Es ist kein Websuchanbieter konfiguriert. Fügen Sie in den Einstellungen einen Brave- oder Serper-API-Schlüssel oder eine SearXNG-Adresse hinzu, um Antworten mit Webquellen zu ergänzen.</value></data>
   <data name="Chat_ResearchNoResults" xml:space="preserve"><value>Die Websuche hat keine Ergebnisse geliefert, daher stammt diese Antwort nur aus dem KI-Modell und der Unterhaltung.</value></data>

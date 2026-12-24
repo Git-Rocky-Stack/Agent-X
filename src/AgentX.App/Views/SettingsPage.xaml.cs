@@ -24,7 +24,7 @@ public sealed partial class SettingsPage : Page
 
     public SettingsPage()
     {
-        ViewModel = App.GetService<SettingsViewModel>();
+        ViewModel = PageViewModelFactory.Create<SettingsViewModel>();
         _shortcutRegistry = App.GetService<IShortcutRegistry>();
         InitializeComponent();
         Loaded += async (_, _) =>

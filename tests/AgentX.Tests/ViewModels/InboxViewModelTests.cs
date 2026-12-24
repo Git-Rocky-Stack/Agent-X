@@ -30,7 +30,7 @@ public sealed class InboxViewModelTests
             .ReturnsAsync(Array.Empty<InboxItemEntity>());
         _inboxService.Setup(service => service.GetStatusCountsAsync())
             .ReturnsAsync(new Dictionary<string, int> { ["pending"] = 2, ["accepted"] = 1200 });
-        var viewModel = new InboxViewModel(_inboxService.Object, _collectionService.Object, ReswLocalization.For());
+        var viewModel = new InboxViewModel(_inboxService.Object, _collectionService.Object, ReswLocalization.For(), _operationsDrillInService.Object);
 
         viewModel.StatusFilters.Should().OnlyContain(status => status.Count == null, "nothing was counted yet");
         await viewModel.InitializeAsync();
@@ -327,7 +327,7 @@ public sealed class InboxViewModelTests
             .ReturnsAsync(Array.Empty<InboxItemEntity>());
         _inboxService.Setup(service => service.AcceptItemAsync(3, null))
             .ReturnsAsync(new InboxAcceptResult(3, InboxAcceptOutcome.AlreadyInVault, 12));
-        var viewModel = new InboxViewModel(_inboxService.Object, _collectionService.Object, ReswLocalization.For());
+        var viewModel = new InboxViewModel(_inboxService.Object, _collectionService.Object, ReswLocalization.For(), _operationsDrillInService.Object);
 
         await viewModel.AcceptItemCommand.ExecuteAsync(3L);
 
@@ -371,7 +371,7 @@ public sealed class InboxViewModelTests
     {
         _inboxService.Setup(service => service.GetAllItemsAsync("pending", 0, int.MaxValue))
             .ThrowsAsync(new InvalidOperationException("SQLITE_BUSY"));
-        var viewModel = new InboxViewModel(_inboxService.Object, _collectionService.Object, ReswLocalization.For());
+        var viewModel = new InboxViewModel(_inboxService.Object, _collectionService.Object, ReswLocalization.For(), _operationsDrillInService.Object);
 
         await viewModel.InitializeAsync();
 
@@ -404,7 +404,7 @@ public sealed class InboxViewModelTests
     [Fact]
     public async Task Accept_all_is_live_only_while_something_waits()
     {
-        var viewModel = new InboxViewModel(_inboxService.Object, _collectionService.Object, ReswLocalization.For());
+        var viewModel = new InboxViewModel(_inboxService.Object, _collectionService.Object, ReswLocalization.For(), _operationsDrillInService.Object);
         viewModel.AcceptAllCommand.CanExecute(null).Should().BeFalse();
 
         viewModel = await CreateWithClipAsync();
@@ -416,7 +416,7 @@ public sealed class InboxViewModelTests
         _inboxService.Setup(service => service.GetAllItemsAsync("pending", 0, int.MaxValue))
             .ReturnsAsync([new InboxItemEntity { Id = 4, FileName = "clip.md", Status = "pending", AddedAt = DateTime.UtcNow }]);
         _inboxService.Setup(service => service.GetStatusCountsAsync()).ReturnsAsync(Pending(1));
-        var viewModel = new InboxViewModel(_inboxService.Object, _collectionService.Object, ReswLocalization.For());
+        var viewModel = new InboxViewModel(_inboxService.Object, _collectionService.Object, ReswLocalization.For(), _operationsDrillInService.Object);
         await viewModel.RefreshCommand.ExecuteAsync(null);
         return viewModel;
     }
@@ -428,7 +428,7 @@ public sealed class InboxViewModelTests
             .ReturnsAsync(Array.Empty<InboxItemEntity>());
         _inboxService.Setup(service => service.AcceptAllPendingAsync())
             .ReturnsAsync(new InboxBatchAcceptResult(2, 1, 0, 1));
-        var viewModel = new InboxViewModel(_inboxService.Object, _collectionService.Object, ReswLocalization.For());
+        var viewModel = new InboxViewModel(_inboxService.Object, _collectionService.Object, ReswLocalization.For(), _operationsDrillInService.Object);
 
         await viewModel.AcceptAllCommand.ExecuteAsync(null);
 
@@ -444,7 +444,7 @@ public sealed class InboxViewModelTests
             .ReturnsAsync(Array.Empty<InboxItemEntity>());
         _inboxService.Setup(service => service.AcceptAllPendingAsync())
             .ReturnsAsync(new InboxBatchAcceptResult(0, 0, 0, 2));
-        var viewModel = new InboxViewModel(_inboxService.Object, _collectionService.Object, ReswLocalization.For());
+        var viewModel = new InboxViewModel(_inboxService.Object, _collectionService.Object, ReswLocalization.For(), _operationsDrillInService.Object);
 
         await viewModel.AcceptAllCommand.ExecuteAsync(null);
 
@@ -466,7 +466,7 @@ public sealed class InboxViewModelTests
             .ReturnsAsync(Array.Empty<InboxItemEntity>());
         _inboxService.Setup(service => service.AcceptAllPendingAsync())
             .ReturnsAsync(new InboxBatchAcceptResult(0, 1, 0, 0));
-        var viewModel = new InboxViewModel(_inboxService.Object, _collectionService.Object, localization.Object);
+        var viewModel = new InboxViewModel(_inboxService.Object, _collectionService.Object, localization.Object, _operationsDrillInService.Object);
 
         await viewModel.RejectItemCommand.ExecuteAsync(5L);
         viewModel.Outcome!.Text.Should().Be("Element abgelehnt");
@@ -481,8 +481,8 @@ public sealed class InboxViewModelTests
     [Fact]
     public void StatusFilters_are_named_in_the_users_language_and_keep_the_services_values()
     {
-        var english = new InboxViewModel(_inboxService.Object, _collectionService.Object, ReswLocalization.For());
-        var german = new InboxViewModel(_inboxService.Object, _collectionService.Object, ReswLocalization.For("de"));
+        var english = new InboxViewModel(_inboxService.Object, _collectionService.Object, ReswLocalization.For(), _operationsDrillInService.Object);
+        var german = new InboxViewModel(_inboxService.Object, _collectionService.Object, ReswLocalization.For("de"), _operationsDrillInService.Object);
 
         english.StatusFilters.Select(option => option.Label)
             .Should().Equal("Waiting", "Accepted", "Rejected", "Deferred", "All");
@@ -501,7 +501,7 @@ public sealed class InboxViewModelTests
     [InlineData("zh-CN")]
     public void Every_language_names_each_status_and_no_two_alike(string locale)
     {
-        var viewModel = new InboxViewModel(_inboxService.Object, _collectionService.Object, ReswLocalization.For(locale));
+        var viewModel = new InboxViewModel(_inboxService.Object, _collectionService.Object, ReswLocalization.For(locale), _operationsDrillInService.Object);
 
         var labels = viewModel.StatusFilters.Select(option => option.Label).ToList();
 
@@ -514,7 +514,7 @@ public sealed class InboxViewModelTests
     {
         _inboxService.Setup(service => service.GetAllItemsAsync(It.IsAny<string?>(), 0, int.MaxValue))
             .ReturnsAsync(Array.Empty<InboxItemEntity>());
-        var viewModel = new InboxViewModel(_inboxService.Object, _collectionService.Object, ReswLocalization.For("fr"));
+        var viewModel = new InboxViewModel(_inboxService.Object, _collectionService.Object, ReswLocalization.For("fr"), _operationsDrillInService.Object);
 
         await viewModel.FilterByStatusCommand.ExecuteAsync(viewModel.StatusFilters.Single(o => o.Label == "Reporté").Value);
         viewModel.StatusFilter.Should().Be("deferred");
@@ -536,7 +536,7 @@ public sealed class InboxViewModelTests
                 new InboxItemEntity { Id = 3, FileName = "c.md", Status = "accepted", AddedAt = DateTime.UtcNow },
                 new InboxItemEntity { Id = 4, FileName = "d.md", Status = "archived", AddedAt = DateTime.UtcNow },
             ]);
-        var viewModel = new InboxViewModel(_inboxService.Object, _collectionService.Object, ReswLocalization.For("es"));
+        var viewModel = new InboxViewModel(_inboxService.Object, _collectionService.Object, ReswLocalization.For("es"), _operationsDrillInService.Object);
 
         await viewModel.FilterByStatusCommand.ExecuteAsync("all");
 
@@ -558,7 +558,7 @@ public sealed class InboxViewModelTests
         _inboxService.Setup(service => service.GetStatusCountsAsync()).ReturnsAsync(Pending(1));
         _collectionService.Setup(service => service.GetAllCollectionsAsync())
             .ReturnsAsync(Array.Empty<CollectionEntity>());
-        var viewModel = new InboxViewModel(_inboxService.Object, _collectionService.Object, ReswLocalization.For());
+        var viewModel = new InboxViewModel(_inboxService.Object, _collectionService.Object, ReswLocalization.For(), _operationsDrillInService.Object);
         await viewModel.InitializeAsync();
         viewModel.IsEmpty.Should().BeTrue();
 

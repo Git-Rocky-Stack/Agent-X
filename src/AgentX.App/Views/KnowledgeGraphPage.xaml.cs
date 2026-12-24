@@ -40,7 +40,7 @@ public sealed partial class KnowledgeGraphPage : Page
 
     public KnowledgeGraphPage()
     {
-        ViewModel = App.GetService<KnowledgeGraphViewModel>();
+        ViewModel = PageViewModelFactory.Create<KnowledgeGraphViewModel>();
         InitializeComponent();
 
         Loaded += OnPageLoaded;

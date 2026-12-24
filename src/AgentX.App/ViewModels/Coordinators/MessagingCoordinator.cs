@@ -34,17 +34,17 @@ public sealed class MessagingCoordinator : IMessagingCoordinator
     private readonly IConversationService _conversationService;
     private readonly IAiService _aiService;
     private readonly IFeedbackService _feedbackService;
-    private readonly IMultiAgentOrchestrator? _multiAgentOrchestrator;
-    private readonly IWebSearchService? _webSearchService;
-    private readonly ISettingsService? _settingsService;
+    private readonly IMultiAgentOrchestrator _multiAgentOrchestrator;
+    private readonly IWebSearchService _webSearchService;
+    private readonly ISettingsService _settingsService;
     private readonly ILocalizationService _localization;
 
     // The source of the generation currently running. Every generation owns its own source,
     // so a newer one never shares or disposes an older one's, and Stop reaches the newest.
     private CancellationTokenSource? _generationCts;
 
-    // Why Research Mode last could not run at all (web search unavailable, switched off in
-    // Settings, or no provider configured). That lasts until the configuration changes, so the
+    // Why Research Mode last could not run at all (switched off in Settings, or no provider
+    // configured). That lasts until the configuration changes, so the
     // notice is shown once instead of on every send; a send with Research Mode off, or a
     // configuration that lets the search run, arms it again.
     private ResearchUnavailableReason? _researchUnavailableNotice;
@@ -62,9 +62,9 @@ public sealed class MessagingCoordinator : IMessagingCoordinator
         IAiService aiService,
         IFeedbackService feedbackService,
         ILocalizationService localization,
-        IMultiAgentOrchestrator? multiAgentOrchestrator = null,
-        IWebSearchService? webSearchService = null,
-        ISettingsService? settingsService = null)
+        IMultiAgentOrchestrator multiAgentOrchestrator,
+        IWebSearchService webSearchService,
+        ISettingsService settingsService)
     {
         _chatService = chatService;
         _conversationService = conversationService;
@@ -515,11 +515,6 @@ public sealed class MessagingCoordinator : IMessagingCoordinator
         long? replacedMessageId,
         CancellationTokenSource generation)
     {
-        if (_multiAgentOrchestrator is null)
-        {
-            throw new InvalidOperationException("Multi-agent orchestration is not available in this app session.");
-        }
-
         if (!isRegeneration && exchange.ConversationId is long conversationId)
         {
             await _conversationService.AddMessageAsync(conversationId, "user", userContent, null, null);
@@ -790,12 +785,6 @@ public sealed class MessagingCoordinator : IMessagingCoordinator
     /// </summary>
     private async Task<SupplementalContext?> BuildResearchContextAsync(string query, CancellationToken ct)
     {
-        if (_webSearchService is null)
-        {
-            NotifyResearchUnavailable(ResearchUnavailableReason.WebSearchUnavailable);
-            return null;
-        }
-
         var settings = await ReadResearchSettingsAsync();
         if (settings is not { EnableResearchMode: true })
         {
@@ -885,11 +874,6 @@ public sealed class MessagingCoordinator : IMessagingCoordinator
     /// </summary>
     private async Task<AppSettings?> ReadResearchSettingsAsync()
     {
-        if (_settingsService is null)
-        {
-            return null;
-        }
-
         try
         {
             return await _settingsService.GetSettingsAsync();
@@ -912,12 +896,9 @@ public sealed class MessagingCoordinator : IMessagingCoordinator
         }
 
         _researchUnavailableNotice = reason;
-        NotifyNoWebSources(reason switch
-        {
-            ResearchUnavailableReason.TurnedOff => _localization.GetString("Chat_ResearchTurnedOff"),
-            ResearchUnavailableReason.NoProvider => _localization.GetString("Chat_ResearchNoProvider"),
-            _ => _localization.GetString("Chat_ResearchNoWebSearch")
-        });
+        NotifyNoWebSources(reason == ResearchUnavailableReason.TurnedOff
+            ? _localization.GetString("Chat_ResearchTurnedOff")
+            : _localization.GetString("Chat_ResearchNoProvider"));
     }
 
     private void NotifyNoWebSources(string message) =>
@@ -931,7 +912,6 @@ public sealed class MessagingCoordinator : IMessagingCoordinator
     /// <summary>Why Research Mode cannot run at all, until the configuration changes.</summary>
     private enum ResearchUnavailableReason
     {
-        WebSearchUnavailable,
         TurnedOff,
         NoProvider
     }

@@ -36,7 +36,7 @@ public partial class SyncSettingsViewModel : ObservableObject
     private readonly ISyncService _syncService;
     private readonly ICollectionService _collectionService;
     private readonly ILocalizationService _localization;
-    private readonly IOperationsDrillInService? _operationsDrillInService;
+    private readonly IOperationsDrillInService _operationsDrillInService;
 
     private SyncChoices _saved;
     private SynchronizationContext? _uiContext;
@@ -127,7 +127,7 @@ public partial class SyncSettingsViewModel : ObservableObject
         ISyncService syncService,
         ICollectionService collectionService,
         ILocalizationService localization,
-        IOperationsDrillInService? operationsDrillInService = null)
+        IOperationsDrillInService operationsDrillInService)
     {
         _syncService = syncService;
         _collectionService = collectionService;
@@ -564,7 +564,7 @@ public partial class SyncSettingsViewModel : ObservableObject
     /// <summary>Marks the entry Operations sent the user to, and puts it first.</summary>
     private void ShowEntryOpenedFromOperations()
     {
-        if (_operationsDrillInService?.ConsumePendingSyncRequest() is { SyncLogId: > 0 } request)
+        if (_operationsDrillInService.ConsumePendingSyncRequest() is { SyncLogId: > 0 } request)
         {
             FocusedSyncLogId = request.SyncLogId;
             FocusedSyncSourceLabel = request.SourceLabel;

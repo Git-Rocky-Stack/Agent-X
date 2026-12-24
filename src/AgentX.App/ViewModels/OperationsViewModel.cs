@@ -6,7 +6,7 @@ using Serilog;
 
 namespace AgentX.App.ViewModels;
 
-public partial class OperationsViewModel : ObservableObject, IDisposable
+public partial class OperationsViewModel : ObservableObject
 {
     private readonly IOperationsActionService _operationsActionService;
     private readonly IOperationsDrillInService _operationsDrillInService;
@@ -405,11 +405,6 @@ public partial class OperationsViewModel : ObservableObject, IDisposable
 
     partial void OnNextStepsChanged(IReadOnlyList<NextStep> value) =>
         OnPropertyChanged(nameof(HasNextSteps));
-
-    public void Dispose()
-    {
-        _log.Debug("OperationsViewModel disposed");
-    }
 
     /// <summary>
     /// Runs one operations action and shows its outcome, then reloads the overview. The awaits

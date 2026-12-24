@@ -1,3 +1,4 @@
+using AgentX.App.Helpers;
 using AgentX.App.ViewModels;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Xaml;
@@ -12,7 +13,7 @@ public sealed partial class PastSelfPage : Page
 
     public PastSelfPage()
     {
-        ViewModel = App.Host.Services.GetRequiredService<PastSelfViewModel>();
+        ViewModel = PageViewModelFactory.Create<PastSelfViewModel>();
         InitializeComponent();
         Loaded += async (_, _) => await ViewModel.LoadAsync();
     }

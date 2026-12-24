@@ -820,7 +820,6 @@
   <data name="Settings_ConnectionConnected" xml:space="preserve"><value>Conectado</value></data>
   <data name="Settings_ConnectionApiKeyRequired" xml:space="preserve"><value>Escriba primero una clave de API.</value></data>
   <data name="Settings_EncryptionTurnOffUnsupported" xml:space="preserve"><value>No se admite desactivar el cifrado. Su base de datos sigue cifrada.</value></data>
-  <data name="Settings_EncryptionUnavailable" xml:space="preserve"><value>El cifrado de la base de datos no está disponible en esta compilación.</value></data>
   <data name="Settings_EncryptionEncrypting" xml:space="preserve"><value>Cifrando. No cierre Agent-X.</value></data>
   <data name="Settings_EncryptionOnWindowsKey" xml:space="preserve"><value>La base de datos está cifrada. La clave se gestiona automáticamente y está vinculada a su cuenta de usuario de Windows.</value></data>
   <data name="Settings_EncryptionOnPassphrase" xml:space="preserve"><value>La base de datos está cifrada con su frase de contraseña. Se le pedirá en el próximo inicio.</value></data>
@@ -1566,7 +1565,6 @@
   <data name="Chat_LimitedReasonNoProvider" xml:space="preserve"><value>no había ningún proveedor de IA activo</value></data>
   <data name="Chat_LimitedReasonDisconnected" xml:space="preserve"><value>el proveedor de IA no estaba conectado</value></data>
   <data name="Chat_LimitedReasonSummaryOnly" xml:space="preserve"><value>solo se actualizó el resumen</value></data>
-  <data name="Chat_ResearchNoWebSearch" xml:space="preserve"><value>La búsqueda web no está disponible en esta sesión, así que las respuestas solo provienen del modelo de IA y de la conversación.</value></data>
   <data name="Chat_ResearchTurnedOff" xml:space="preserve"><value>Búsqueda web en el chat está desactivada en Configuración, así que no se hizo ninguna búsqueda web. Actívela allí para añadir fuentes web a las respuestas.</value></data>
   <data name="Chat_ResearchNoProvider" xml:space="preserve"><value>No hay ningún proveedor de búsqueda web configurado. Añada una clave de API de Brave o Serper, o una dirección de SearXNG, en Configuración para añadir fuentes web a las respuestas.</value></data>
   <data name="Chat_ResearchNoResults" xml:space="preserve"><value>La búsqueda web no devolvió resultados, así que esta respuesta solo proviene del modelo de IA y de la conversación.</value></data>

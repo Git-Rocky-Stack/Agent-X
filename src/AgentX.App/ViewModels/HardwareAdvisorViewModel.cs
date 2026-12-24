@@ -12,7 +12,7 @@ namespace AgentX.App.ViewModels;
 /// The Hardware Advisor page: what this computer has for running models, how large a model may
 /// be, and the models of the Ollama library that fit.
 /// </summary>
-public sealed partial class HardwareAdvisorViewModel : ObservableObject, IDisposable
+public sealed partial class HardwareAdvisorViewModel : ObservableObject
 {
     private readonly IHardwareDetector _hardwareDetector;
     private readonly IModelManager _modelManager;
@@ -160,11 +160,6 @@ public sealed partial class HardwareAdvisorViewModel : ObservableObject, IDispos
 
     private RecommendedModel Model(string name, long sizeBytes, string description) =>
         new(name, sizeBytes, description, new ModelDownload(_modelManager, _localization));
-
-    public void Dispose()
-    {
-        foreach (var model in Groups.SelectMany(group => group.All)) model.Download.Dispose();
-    }
 }
 
 /// <summary>The hardware as the page words it.</summary>

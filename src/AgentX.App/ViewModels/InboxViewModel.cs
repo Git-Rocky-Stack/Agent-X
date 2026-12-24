@@ -13,7 +13,7 @@ namespace AgentX.App.ViewModels;
 
 public partial class InboxViewModel : ObservableObject
 {
-    private readonly IOperationsDrillInService? _operationsDrillInService;
+    private readonly IOperationsDrillInService _operationsDrillInService;
     private readonly IInboxService _inboxService;
     private readonly ILocalizationService _localization;
 
@@ -61,7 +61,7 @@ public partial class InboxViewModel : ObservableObject
         IInboxService inboxService,
         ICollectionService collectionService,
         ILocalizationService localization,
-        IOperationsDrillInService? operationsDrillInService = null)
+        IOperationsDrillInService operationsDrillInService)
     {
         _inboxService = inboxService;
         _localization = localization ?? throw new ArgumentNullException(nameof(localization));
@@ -160,7 +160,7 @@ public partial class InboxViewModel : ObservableObject
 
     private async Task ApplyPendingOperationsRequestAsync()
     {
-        var request = _operationsDrillInService?.ConsumePendingInboxRequest();
+        var request = _operationsDrillInService.ConsumePendingInboxRequest();
         if (request is null)
         {
             return;

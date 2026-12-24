@@ -434,7 +434,7 @@ public sealed partial class ChatPage : Page
             return;
         }
 
-        var exportViewModel = App.GetService<ExportViewModel>();
+        var exportViewModel = PageViewModelFactory.Create<ExportViewModel>();
         var savedPath = await exportViewModel.ExportConversationsAsync(conversationIds);
 
         var notifications = App.GetService<AgentX.App.Services.INotificationService>();
@@ -458,7 +458,7 @@ public sealed partial class ChatPage : Page
 
         var localization = App.GetService<ILocalizationService>();
         var dialog = new ExportDialog(
-            App.GetService<ExportViewModel>(),
+            PageViewModelFactory.Create<ExportViewModel>(),
             localization,
             ViewModel.ActiveConversationId.Value,
             ViewModel.ActiveConversationTitle ?? localization.GetString("Chat_ExportUntitledConversation"));

@@ -23,11 +23,11 @@ public partial class SettingsViewModel : ObservableObject
     private readonly IAiService _aiService;
     private readonly ICostTracker _costTracker;
     private readonly IThemeService _themeService;
-    private readonly IModelRouterService? _modelRouterService;
+    private readonly IModelRouterService _modelRouterService;
     private readonly IEncryptionStateFile _encryptionStateFile;
     private readonly IApiHostLifecycleService _apiHostLifecycle;
     private readonly ILocalizationService _localization;
-    private readonly IDatabaseEncryptionManager? _databaseEncryptionManager;
+    private readonly IDatabaseEncryptionManager _databaseEncryptionManager;
     private bool _encryptionChangeInFlight;
 
     // -- Active Provider --------------------------------------
@@ -183,8 +183,8 @@ public partial class SettingsViewModel : ObservableObject
         IApiHostLifecycleService apiHostLifecycle,
         IFileWatcherService fileWatcherService,
         ILocalizationService localization,
-        IModelRouterService? modelRouterService = null,
-        IDatabaseEncryptionManager? databaseEncryptionManager = null)
+        IModelRouterService modelRouterService,
+        IDatabaseEncryptionManager databaseEncryptionManager)
     {
         _settingsService = settingsService;
         _aiService = aiService;
@@ -729,13 +729,13 @@ public partial class SettingsViewModel : ObservableObject
 
     /// <summary>
     /// Reacts to routing profile ComboBox selection changes.
-    /// Updates the active routing profile immediately if the router is available.
+    /// Updates the active routing profile immediately.
     /// </summary>
     partial void OnRoutingProfileIndexChanged(int value)
     {
         var profileId = RoutingProfileIndexToId(value);
         ActiveRoutingProfileId = profileId;
-        _modelRouterService?.SetActiveProfile(profileId);
+        _modelRouterService.SetActiveProfile(profileId);
     }
 
     /// <summary>
@@ -792,13 +792,6 @@ public partial class SettingsViewModel : ObservableObject
             // Turning encryption off in place is not supported.
             EncryptionEnabled = true;
             EncryptionStatus = _localization.GetString("Settings_EncryptionTurnOffUnsupported");
-            return;
-        }
-
-        if (_databaseEncryptionManager is null)
-        {
-            EncryptionEnabled = false;
-            EncryptionStatus = _localization.GetString("Settings_EncryptionUnavailable");
             return;
         }
 

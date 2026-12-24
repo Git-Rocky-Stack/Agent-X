@@ -11,7 +11,7 @@ public sealed partial class CalendarSettingsPage : Page
 
     public CalendarSettingsPage()
     {
-        ViewModel = App.GetService<CalendarSettingsViewModel>();
+        ViewModel = PageViewModelFactory.Create<CalendarSettingsViewModel>();
         ViewModel.ConfirmDestructiveActionAsync = request => ConfirmationDialog.ShowAsync(XamlRoot, request);
         InitializeComponent();
         Loaded += async (_, _) => await ViewModel.InitializeAsync();

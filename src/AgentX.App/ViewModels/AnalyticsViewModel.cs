@@ -19,7 +19,7 @@ namespace AgentX.App.ViewModels;
 /// How Agent-X has been used. Every section has a flag that is true only when its figures were read
 /// and there is something in them; the page leaves the other sections out.
 /// </summary>
-public partial class AnalyticsViewModel : ObservableObject, IDisposable
+public partial class AnalyticsViewModel : ObservableObject
 {
     private const int ActivityDays = 30;
 
@@ -31,7 +31,7 @@ public partial class AnalyticsViewModel : ObservableObject, IDisposable
     private readonly IConversationSummaryService _conversationSummaryService;
     private readonly IConversationThemeClusterService _conversationThemeClusterService;
     private readonly IConversationThemeTrendService _conversationThemeTrendService;
-    private readonly IOperationsDrillInService? _operationsDrillInService;
+    private readonly IOperationsDrillInService _operationsDrillInService;
     private readonly ILocalizationService _localization;
     private readonly ILogger _log;
 
@@ -149,7 +149,7 @@ public partial class AnalyticsViewModel : ObservableObject, IDisposable
         IConversationThemeTrendService conversationThemeTrendService,
         ILogger logger,
         ILocalizationService localization,
-        IOperationsDrillInService? operationsDrillInService = null)
+        IOperationsDrillInService operationsDrillInService)
     {
         _analyticsService = analyticsService ?? throw new ArgumentNullException(nameof(analyticsService));
         _conversationRecallService = conversationRecallService ?? throw new ArgumentNullException(nameof(conversationRecallService));
@@ -410,7 +410,7 @@ public partial class AnalyticsViewModel : ObservableObject, IDisposable
     /// <summary>Moves the summary Operations asked for to the top, and drops a request that has none.</summary>
     private List<AnalyticsConversationSummaryItem> PutFocusedFirst(List<AnalyticsConversationSummaryItem> items)
     {
-        if (_operationsDrillInService?.ConsumePendingConversationRequest() is { ConversationId: > 0 } request)
+        if (_operationsDrillInService.ConsumePendingConversationRequest() is { ConversationId: > 0 } request)
         {
             FocusedConversationSummaryId = request.ConversationId;
             FocusedConversationSourceLabel = request.SourceLabel;
@@ -601,11 +601,6 @@ public partial class AnalyticsViewModel : ObservableObject, IDisposable
         >= 10_000 => (value / 1_000.0).ToString("F1", CultureInfo.CurrentCulture) + "K",
         _ => Figures.Grouped(value)
     };
-
-    public void Dispose()
-    {
-        _log.Debug("AnalyticsViewModel disposed");
-    }
 }
 
 // -- Rows on the page -----------------------------------------------------

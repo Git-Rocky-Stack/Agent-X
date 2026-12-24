@@ -16,7 +16,7 @@ using Serilog;
 
 namespace AgentX.App.ViewModels;
 
-public partial class WorkflowBuilderViewModel : ObservableObject, IDisposable
+public partial class WorkflowBuilderViewModel : ObservableObject
 {
     /// <summary>The built-in templates that have a guide, by their (stored, English) workflow name.</summary>
     private static readonly IReadOnlyDictionary<string, TemplateGuideId> TemplateGuideIds =
@@ -43,9 +43,9 @@ public partial class WorkflowBuilderViewModel : ObservableObject, IDisposable
     private readonly IWorkflowService _workflowService;
     private readonly IWorkflowEngine _workflowEngine;
     private readonly IDocumentService _documentService;
-    private readonly IExportService? _exportService;
-    private readonly IWorkflowLaunchService? _workflowLaunchService;
-    private readonly IOperationsDrillInService? _operationsDrillInService;
+    private readonly IExportService _exportService;
+    private readonly IWorkflowLaunchService _workflowLaunchService;
+    private readonly IOperationsDrillInService _operationsDrillInService;
     private readonly IAppPathService _appPaths;
     private readonly ILocalizationService _localization;
 
@@ -219,10 +219,10 @@ public partial class WorkflowBuilderViewModel : ObservableObject, IDisposable
         IWorkflowEngine workflowEngine,
         IDocumentService documentService,
         ILocalizationService localization,
-        IExportService? exportService = null,
-        IWorkflowLaunchService? workflowLaunchService = null,
-        IOperationsDrillInService? operationsDrillInService = null,
-        IAppPathService? appPathService = null)
+        IExportService exportService,
+        IWorkflowLaunchService workflowLaunchService,
+        IOperationsDrillInService operationsDrillInService,
+        IAppPathService appPathService)
     {
         _workflowService = workflowService;
         _workflowEngine = workflowEngine;
@@ -230,9 +230,7 @@ public partial class WorkflowBuilderViewModel : ObservableObject, IDisposable
         _exportService = exportService;
         _workflowLaunchService = workflowLaunchService;
         _operationsDrillInService = operationsDrillInService;
-        // Falls back to the real %LOCALAPPDATA%/AgentX paths when not supplied; tests inject a
-        // disposable temp root so workflow-result artifacts never land in the real profile (AX-QA-011).
-        _appPaths = appPathService ?? new AppPathService();
+        _appPaths = appPathService;
         _localization = localization;
         CategoryOptions = Categories.Select(category => CategoryName(localization, category)).ToList();
         StepTypeOptions = StepTypes.Select(stepType => StepTypeName(localization, stepType)).ToList();
@@ -768,11 +766,6 @@ public partial class WorkflowBuilderViewModel : ObservableObject, IDisposable
         SelectedWorkflow = Workflows.FirstOrDefault(row => row.Id == workflow.Id);
     }
 
-    public void Dispose()
-    {
-        _runCts?.Cancel();
-    }
-
     [RelayCommand(CanExecute = nameof(CanChangeWorkflowSelection))]
     private void OpenHistoricalRun(WorkflowRunHistoryDisplayItem? run)
     {
@@ -924,7 +917,7 @@ public partial class WorkflowBuilderViewModel : ObservableObject, IDisposable
 
     private void ApplyPendingWorkflowLaunchRequest()
     {
-        var request = _workflowLaunchService?.ConsumePendingRequest();
+        var request = _workflowLaunchService.ConsumePendingRequest();
         if (request is null)
         {
             return;
@@ -953,7 +946,7 @@ public partial class WorkflowBuilderViewModel : ObservableObject, IDisposable
 
     private void ApplyPendingOperationsWorkflowRunRequest()
     {
-        var request = _operationsDrillInService?.ConsumePendingWorkflowRunRequest();
+        var request = _operationsDrillInService.ConsumePendingWorkflowRunRequest();
         if (request is null)
         {
             return;
@@ -1217,9 +1210,7 @@ public partial class WorkflowBuilderViewModel : ObservableObject, IDisposable
 
     private async Task<Outcome> ExportWorkflowResultAsync(TextArtifactExportItem artifact, ExportOptions options)
     {
-        var result = _exportService is null
-            ? ExportResult.Fail("No export service")
-            : await _exportService.ExportTextArtifactAsync(artifact, options);
+        var result = await _exportService.ExportTextArtifactAsync(artifact, options);
         if (result.Success)
         {
             return Outcome.Done(_localization.GetString("Export_ExportedTo", Path.GetFileName(result.FilePath) ?? string.Empty));

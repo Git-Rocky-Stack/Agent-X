@@ -15,7 +15,7 @@ public sealed partial class BackupRestorePage : Page
 
     public BackupRestorePage()
     {
-        ViewModel = App.GetService<BackupRestoreViewModel>();
+        ViewModel = PageViewModelFactory.Create<BackupRestoreViewModel>();
         InitializeComponent();
 
         ViewModel.ConfirmDestructiveActionAsync = request => ConfirmationDialog.ShowAsync(XamlRoot, request);

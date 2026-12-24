@@ -20,7 +20,7 @@ namespace AgentX.App.ViewModels;
 // Accepts ICollectionService and IDocumentService via DI and calls real
 // services with graceful error handling.
 
-public partial class CollectionManagerViewModel : ObservableObject, IDisposable
+public partial class CollectionManagerViewModel : ObservableObject
 {
     // -- Services ----------------------------------------------
     private readonly ICollectionService _collectionService;
@@ -838,11 +838,6 @@ public partial class CollectionManagerViewModel : ObservableObject, IDisposable
     }
 
     // -- Disposal --
-
-    public void Dispose()
-    {
-        Log.Debug("CollectionManagerViewModel disposed");
-    }
 }
 
 /// <summary>A collection that is to be moved, by name, and the places it can go. There may be none.</summary>

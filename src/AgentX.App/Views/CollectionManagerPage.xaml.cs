@@ -96,7 +96,7 @@ public sealed partial class CollectionManagerPage : Page
         }
 
         ViewModel.ListOutcome = null;
-        ViewModel.ListOutcome = await App.GetService<ExportViewModel>().ExportCollectionAsync(collectionId);
+        ViewModel.ListOutcome = await PageViewModelFactory.Create<ExportViewModel>().ExportCollectionAsync(collectionId);
     }
 
     // -- Document management handlers --

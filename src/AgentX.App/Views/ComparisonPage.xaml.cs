@@ -1,3 +1,4 @@
+using AgentX.App.Helpers;
 using AgentX.App.ViewModels;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -14,7 +15,7 @@ public sealed partial class ComparisonPage : Page
 
     public ComparisonPage()
     {
-        ViewModel = App.GetService<ComparisonViewModel>();
+        ViewModel = PageViewModelFactory.Create<ComparisonViewModel>();
         InitializeComponent();
 
         ViewModel.SaveReportExportAsync = SaveReportExportAsync;

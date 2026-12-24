@@ -800,69 +800,6 @@ public partial class App : Application
         services.AddSingleton<IAnnunciatorService, AnnunciatorService>();
         services.AddSingleton<IOnboardingService, OnboardingService>();
         services.AddSingleton<IChromeService, ChromeService>();
-
-        // -- ViewModels (Transient) -----------------------------
-        services.AddTransient<ViewModels.DashboardViewModel>();
-        services.AddTransient<ViewModels.OperationsViewModel>();
-        services.AddTransient<ViewModels.SettingsViewModel>();
-        services.AddTransient<ViewModels.ChatViewModel>();
-        services.AddTransient<ViewModels.AskFilesViewModel>();
-        services.AddTransient<ViewModels.KnowledgeVaultViewModel>();
-        services.AddTransient<ViewModels.CollectionManagerViewModel>();
-        services.AddTransient<ViewModels.SearchViewModel>();
-        services.AddTransient<ViewModels.ModelManagerViewModel>();
-        services.AddTransient<ViewModels.HardwareAdvisorViewModel>();
-        services.AddTransient<ViewModels.QuickActionsViewModel>();
-        services.AddTransient<ViewModels.OnboardingViewModel>();
-        services.AddTransient<ViewModels.KnowledgeGraphViewModel>();
-        services.AddTransient<ViewModels.DigestViewModel>();
-        services.AddTransient<ViewModels.WorkflowBuilderViewModel>();
-        services.AddTransient<ViewModels.WebImportViewModel>();
-        services.AddTransient<ViewModels.ExportViewModel>();
-        services.AddTransient<ViewModels.BackupRestoreViewModel>();
-        services.AddTransient<ViewModels.AnnotationsViewModel>();
-        services.AddTransient<ViewModels.InboxViewModel>();
-        services.AddTransient<ViewModels.ComparisonViewModel>();
-        services.AddTransient<ViewModels.WorkspaceProfileViewModel>();
-        services.AddTransient<ViewModels.PluginManagerViewModel>();
-        services.AddTransient<ViewModels.SyncSettingsViewModel>();
-        services.AddTransient<ViewModels.CalendarSettingsViewModel>();
-        services.AddTransient<ViewModels.EmailSettingsViewModel>();
-        services.AddTransient<ViewModels.AnalyticsViewModel>();
-        services.AddTransient<ViewModels.QuickChatViewModel>();
-        services.AddTransient<ViewModels.PastSelfViewModel>();
-
-        // -- Views (Transient) ----------------------------------
-        services.AddTransient<Views.DashboardPage>();
-        services.AddTransient<Views.OperationsPage>();
-        services.AddTransient<Views.SettingsPage>();
-        services.AddTransient<Views.ChatPage>();
-        services.AddTransient<Views.AskFilesPage>();
-        services.AddTransient<Views.KnowledgeVaultPage>();
-        services.AddTransient<Views.CollectionManagerPage>();
-        services.AddTransient<Views.SearchPage>();
-        services.AddTransient<Views.ModelManagerPage>();
-        services.AddTransient<Views.HardwareAdvisorPage>();
-        services.AddTransient<Views.QuickActionsPage>();
-        services.AddTransient<Views.OnboardingPage>();
-        services.AddTransient<Views.KnowledgeGraphPage>();
-        services.AddTransient<Views.DigestPage>();
-        services.AddTransient<Views.WorkflowBuilderPage>();
-        services.AddTransient<Views.WebImportPage>();
-        services.AddTransient<Views.BackupRestorePage>();
-        services.AddTransient<Views.AnnotationsPage>();
-        services.AddTransient<Views.InboxPage>();
-        services.AddTransient<Views.ComparisonPage>();
-        services.AddTransient<Views.WorkspaceProfilePage>();
-        services.AddTransient<Views.PluginManagerPage>();
-        services.AddTransient<Views.SyncSettingsPage>();
-        services.AddTransient<Views.CalendarSettingsPage>();
-        services.AddTransient<Views.EmailSettingsPage>();
-        services.AddTransient<Views.AnalyticsPage>();
-        services.AddTransient<Views.UserGuidePage>();
-        services.AddTransient<Views.PrivacyPolicyPage>();
-        services.AddTransient<Views.TermsOfServicePage>();
-        services.AddTransient<Views.PastSelfPage>();
     }
 
     private static async System.Threading.Tasks.Task<AgentX.Core.Services.Security.DatabaseKeyMaterial> UnlockWithPassphraseLoopAsync(

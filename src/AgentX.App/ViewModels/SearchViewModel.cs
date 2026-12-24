@@ -28,7 +28,7 @@ public partial class SearchViewModel : ObservableObject
     private readonly ICollectionService _collectionService;
     private readonly ILogger _logger;
     private readonly ILocalizationService _localization;
-    private readonly IWorkflowLaunchService? _workflowLaunchService;
+    private readonly IWorkflowLaunchService _workflowLaunchService;
 
     // -- Search Input & State -------------------------------------
     [ObservableProperty, NotifyCanExecuteChangedFor(nameof(SearchCommand))] private string _queryText = string.Empty;
@@ -118,7 +118,7 @@ public partial class SearchViewModel : ObservableObject
         ICollectionService collectionService,
         ILogger logger,
         ILocalizationService localization,
-        IWorkflowLaunchService? workflowLaunchService = null)
+        IWorkflowLaunchService workflowLaunchService)
     {
         _searchService = searchService;
         _hybridSearchOrchestrator = hybridSearchOrchestrator;
@@ -622,7 +622,7 @@ public partial class SearchViewModel : ObservableObject
     [RelayCommand]
     private void LaunchResultIntoWorkflow(SearchResultItem? result)
     {
-        if (_workflowLaunchService is null || result is null)
+        if (result is null)
         {
             return;
         }

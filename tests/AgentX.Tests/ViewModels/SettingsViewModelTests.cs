@@ -3,6 +3,7 @@ using AgentX.App.Services;
 using AgentX.App.ViewModels;
 using AgentX.Core.AI;
 using AgentX.Core.AI.Models;
+using AgentX.Core.AI.Routing;
 using AgentX.Core.Services.Indexing;
 using AgentX.Core.Services.Security;
 using AgentX.Core.Services.Settings;
@@ -143,7 +144,9 @@ public sealed class SettingsViewModelTests
         _encryption.Object,
         _localApi.Object,
         Mock.Of<IFileWatcherService>(),
-        ReswLocalization.For());
+        ReswLocalization.For(),
+        Mock.Of<IModelRouterService>(),
+        Mock.Of<IDatabaseEncryptionManager>());
 
     private static AppSettings Copy(AppSettings settings) =>
         JsonSerializer.Deserialize<AppSettings>(JsonSerializer.Serialize(settings))!;

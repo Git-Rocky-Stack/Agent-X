@@ -820,7 +820,6 @@
   <data name="Settings_ConnectionConnected" xml:space="preserve"><value>接続済み</value></data>
   <data name="Settings_ConnectionApiKeyRequired" xml:space="preserve"><value>先に API キーを入力してください。</value></data>
   <data name="Settings_EncryptionTurnOffUnsupported" xml:space="preserve"><value>暗号化をオフにすることはできません。データベースは暗号化されたままです。</value></data>
-  <data name="Settings_EncryptionUnavailable" xml:space="preserve"><value>このビルドではデータベースの暗号化を利用できません。</value></data>
   <data name="Settings_EncryptionEncrypting" xml:space="preserve"><value>暗号化しています。Agent-X を閉じないでください。</value></data>
   <data name="Settings_EncryptionOnWindowsKey" xml:space="preserve"><value>暗号化されています。キーは自動的に管理され、お使いの Windows ユーザー アカウントに紐付けられています。</value></data>
   <data name="Settings_EncryptionOnPassphrase" xml:space="preserve"><value>パスフレーズで暗号化されています。次回の起動時に入力を求められます。</value></data>
@@ -1566,7 +1565,6 @@
   <data name="Chat_LimitedReasonNoProvider" xml:space="preserve"><value>アクティブな AI プロバイダーがありませんでした</value></data>
   <data name="Chat_LimitedReasonDisconnected" xml:space="preserve"><value>AI プロバイダーに接続されていませんでした</value></data>
   <data name="Chat_LimitedReasonSummaryOnly" xml:space="preserve"><value>更新されたのは要約だけです</value></data>
-  <data name="Chat_ResearchNoWebSearch" xml:space="preserve"><value>このセッションでは Web 検索を利用できないため、回答は AI モデルと会話だけをもとに作られます。</value></data>
   <data name="Chat_ResearchTurnedOff" xml:space="preserve"><value>設定の [チャットの Web 検索] がオフになっているため、Web 検索は行われませんでした。回答に Web ソースを追加するには、設定でオンにしてください。</value></data>
   <data name="Chat_ResearchNoProvider" xml:space="preserve"><value>Web 検索プロバイダーが構成されていません。回答に Web ソースを追加するには、設定で Brave または Serper の API キー、または SearXNG のアドレスを追加してください。</value></data>
   <data name="Chat_ResearchNoResults" xml:space="preserve"><value>Web 検索で結果が見つからなかったため、この回答は AI モデルと会話だけをもとに作られます。</value></data>

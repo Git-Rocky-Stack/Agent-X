@@ -185,7 +185,7 @@ public sealed class PageTextsAreLocalizedTests
         var viewModel = ReadViewModel("SettingsViewModel.cs");
 
         var assignments = Regex.Matches(viewModel, @"\bEncryptionStatus\s*=(?!=)(?<value>[^;]*);");
-        assignments.Should().HaveCountGreaterThan(4, "the scan must find the status assignments");
+        assignments.Should().HaveCountGreaterThan(3, "the scan must find the status assignments");
         foreach (Match assignment in assignments)
         {
             Regex.Replace(assignment.Groups["value"].Value, @"GetString\(""\w+""", "GetString(")

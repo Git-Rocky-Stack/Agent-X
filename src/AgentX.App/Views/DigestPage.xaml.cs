@@ -1,3 +1,4 @@
+using AgentX.App.Helpers;
 using AgentX.App.ViewModels;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -15,7 +16,7 @@ public sealed partial class DigestPage : Page
 
     public DigestPage()
     {
-        ViewModel = App.GetService<DigestViewModel>();
+        ViewModel = PageViewModelFactory.Create<DigestViewModel>();
         InitializeComponent();
         Loaded += async (_, _) => await ViewModel.InitializeAsync();
     }

@@ -12,7 +12,7 @@ public sealed partial class InboxPage : Page
 
     public InboxPage()
     {
-        ViewModel = App.GetService<InboxViewModel>();
+        ViewModel = PageViewModelFactory.Create<InboxViewModel>();
         ViewModel.ConfirmDestructiveActionAsync = request => ConfirmationDialog.ShowAsync(XamlRoot, request);
         InitializeComponent();
 

@@ -19,7 +19,7 @@ public sealed partial class AnnotationsPage : Page
 
     public AnnotationsPage()
     {
-        ViewModel = App.GetService<AnnotationsViewModel>();
+        ViewModel = PageViewModelFactory.Create<AnnotationsViewModel>();
         InitializeComponent();
 
         ViewModel.SaveMarkdownExportAsync = SaveMarkdownExportAsync;

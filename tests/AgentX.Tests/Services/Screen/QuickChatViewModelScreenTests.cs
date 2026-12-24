@@ -27,28 +27,8 @@ public sealed class QuickChatViewModelScreenTests
     {
         _mockAiService = new Mock<IAiService>();
         _mockScreenCapture = new Mock<IScreenCaptureService>();
-    }
-
-    // -- Constructor ------------------------------------------------------------
-
-    [Fact]
-    public void Constructor_WithScreenCaptureService_AcceptsService()
-    {
-        // Act
-        var vm = CreateViewModel();
-
-        // Assert - should not throw
-        vm.Should().NotBeNull();
-    }
-
-    [Fact]
-    public void Constructor_WithNullScreenCaptureService_AcceptsNull()
-    {
-        // Act
-        var vm = new QuickChatViewModel(_mockAiService.Object, ReswLocalization.For());
-
-        // Assert - should not throw; screen context simply won't be captured
-        vm.Should().NotBeNull();
+        _mockScreenCapture.Setup(s => s.CaptureActiveWindowAndOcrAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new ScreenContextResult());
     }
 
     // -- What the window says about the screen -----------------------------------
@@ -212,8 +192,7 @@ public sealed class QuickChatViewModelScreenTests
             .Returns((IReadOnlyList<ChatMessage> messages, string? systemPrompt, ChatOptions? options, CancellationToken ct) =>
                 StreamTokensAsync("AI response"));
 
-        // No screen capture service (null) - no screen context
-        var vm = new QuickChatViewModel(_mockAiService.Object, ReswLocalization.For());
+        var vm = CreateViewModel();
         vm.QueryText = "Tell me about AI";
 
         // Act
@@ -237,25 +216,6 @@ public sealed class QuickChatViewModelScreenTests
         vm.ClearCommand.Execute(null);
 
         // Assert
-        vm.ScreenNote.Should().BeEmpty();
-    }
-
-    // -- Query still works without screen capture service ------------------------
-
-    [Fact]
-    public async Task SubmitQueryAsync_WithoutScreenCaptureService_StillWorks()
-    {
-        // Arrange
-        SetupStreamingResponse("AI response without screen context");
-
-        var vm = new QuickChatViewModel(_mockAiService.Object, ReswLocalization.For());
-        vm.QueryText = "Hello";
-
-        // Act
-        await vm.SubmitQueryCommand.ExecuteAsync(null);
-
-        // Assert
-        vm.ResponseText.Should().Be("AI response without screen context");
         vm.ScreenNote.Should().BeEmpty();
     }
 
@@ -365,7 +325,8 @@ public sealed class QuickChatViewModelScreenTests
                 It.IsAny<CancellationToken>()))
             .Throws(new InvalidOperationException("provider offline"));
         var localization = ReswLocalization.For("de");
-        var vm = new QuickChatViewModel(_mockAiService.Object, localization) { QueryText = "Test query" };
+        var vm = CreateViewModel(localization);
+        vm.QueryText = "Test query";
 
         await vm.SubmitQueryCommand.ExecuteAsync(null);
 
@@ -401,7 +362,8 @@ public sealed class QuickChatViewModelScreenTests
                 It.IsAny<CancellationToken>()))
             .Returns((IReadOnlyList<ChatMessage> _, string? _, ChatOptions? _, CancellationToken ct) =>
                 EndlessAnswerAsync(firstWord, ct));
-        var vm = new QuickChatViewModel(_mockAiService.Object, ReswLocalization.For()) { QueryText = "Test query" };
+        var vm = CreateViewModel();
+        vm.QueryText = "Test query";
 
         var run = vm.SubmitQueryCommand.ExecuteAsync(null);
         await firstWord.Task;
@@ -423,9 +385,10 @@ public sealed class QuickChatViewModelScreenTests
 
     // -- Helpers -----------------------------------------------------------------
 
-    private QuickChatViewModel CreateViewModel()
+    /// <summary>Nothing is read from the screen unless a test sets that up.</summary>
+    private QuickChatViewModel CreateViewModel(ILocalizationService? localization = null)
     {
-        return new QuickChatViewModel(_mockAiService.Object, _mockScreenCapture.Object, ReswLocalization.For());
+        return new QuickChatViewModel(_mockAiService.Object, _mockScreenCapture.Object, localization ?? ReswLocalization.For());
     }
 
     /// <summary>
