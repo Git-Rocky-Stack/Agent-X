@@ -356,11 +356,10 @@ public sealed partial class QuickActionsViewModel : ObservableObject
             {
                 DocumentId = document.DocumentId,
                 FileName = document.FileName,
-                // Stored in UTC; shown in the user's time zone.
                 Detail = _localization.GetString(
                     "QuickAct_DuplicateDetail",
                     FormatHelper.FormatBytes(document.FileSizeBytes),
-                    document.ImportedAt.ToLocalTime().ToString("g")),
+                    FormatHelper.DateAndTime(document.ImportedAt)),
                 Evidence = document.Evidence is { } evidence
                     ? _localization.GetString(
                         "QuickAct_Evidence", Figures.Percent(evidence.Confidence * 100), evidence.SupportingChunkCount)

@@ -3,6 +3,7 @@ using AgentX.App.Services;
 using AgentX.App.ViewModels;
 using AgentX.Core.Data.Entities;
 using AgentX.Core.Documents;
+using AgentX.Core.Helpers;
 using AgentX.Core.Services.Intelligence;
 using AgentX.Core.Services.Intelligence.Models;
 using AgentX.Core.Services.Localization;
@@ -290,7 +291,7 @@ public sealed class QuickActionsViewModelTests
         shown.Detail.Should().Be($"Similitud: hasta {Figures.Percent(91)}");
         shown.Documents[0].Evidence.Should().BeEmpty();
         shown.Documents[1].Evidence.Should().Be($"Similitud: {Figures.Percent(91)}, pasajes coincidentes: 3");
-        shown.Documents[1].Detail.Should().EndWith(group.Documents[1].ImportedAt.ToLocalTime().ToString("g"));
+        shown.Documents[1].Detail.Should().EndWith(FormatHelper.DateAndTime(group.Documents[1].ImportedAt));
     }
 
     [Fact]
