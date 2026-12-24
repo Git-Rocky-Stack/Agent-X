@@ -2266,7 +2266,7 @@ public sealed class ChatViewModelTests
 
         viewModel.PrivacyHint.Should().Be(
             "Your messages are sent to the Ollama server at 192.168.1.40. " +
-            "Smart model routing may send your messages to your cloud AI provider.");
+            "Automatic routing may send your messages to your cloud AI provider.");
     }
 
     [Fact]
@@ -2316,7 +2316,7 @@ public sealed class ChatViewModelTests
 
         await viewModel.RefreshConnectionCommand.ExecuteAsync(null);
 
-        viewModel.PrivacyHint.Should().Be("Smart model routing may send your messages to your cloud AI provider.");
+        viewModel.PrivacyHint.Should().Be("Automatic routing may send your messages to your cloud AI provider.");
     }
 
     [Fact]

@@ -825,6 +825,8 @@ public partial class ChatViewModel : ObservableObject, IDisposable
         {
             PromptRecipientKind.CloudAiProvider => _localization.GetString("Chat_PrivacyCloud", name),
             PromptRecipientKind.RemoteOllama => _localization.GetString("Chat_PrivacyRemoteOllama", name),
+            PromptRecipientKind.CloudEmbeddings => _localization.GetString("Chat_PrivacyCloudEmbeddings", name),
+            PromptRecipientKind.RemoteOllamaEmbeddings => _localization.GetString("Chat_PrivacyRemoteOllamaEmbeddings", name),
             PromptRecipientKind.ModelRouting => _localization.GetString("Chat_PrivacyRouting"),
             PromptRecipientKind.SearXng => _localization.GetString("Chat_PrivacySearXng", name),
             _ => _localization.GetString("Chat_PrivacyWebSearch", name),

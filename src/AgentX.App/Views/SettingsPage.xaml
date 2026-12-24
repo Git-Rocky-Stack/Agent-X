@@ -215,7 +215,7 @@
                             </StackPanel>
                         </Grid>
 
-                        <TextBlock x:Uid="Settings_NoteAnthropicDoesNot" Text="Note: Anthropic does not support embeddings. Use Ollama or OpenAI for document indexing."
+                        <TextBlock x:Uid="Settings_NoteAnthropicDoesNot" Text="Note: Anthropic has no embeddings. Documents are indexed with the built-in model, Ollama or OpenAI."
                                    Style="{StaticResource CaptionStyle}" />
 
                         <StackPanel Spacing="12">
@@ -599,7 +599,7 @@
                                        Style="{StaticResource SectionTitleStyle}" />
 
                             <TextBlock x:Uid="Settings_LocalApiDescription"
-                                       Text="The local API lets the Agent-X browser extension clip web pages into your Smart Inbox. It runs on http://localhost:9846 and requires the token below. Paste it into the extension popup to pair. Only the Agent-X extension can use it; web pages are blocked."
+                                       Text="The local API lets the browser extension clip web pages into your Smart Inbox, and the Android app search your vault. It runs on http://localhost:9846 and requires the token below: paste it into the extension's popup or into the app. Web pages cannot use it."
                                        Style="{StaticResource BodySecondaryStyle}"
                                        TextWrapping="Wrap" />
                         </StackPanel>

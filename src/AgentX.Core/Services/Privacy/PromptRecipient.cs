@@ -9,7 +9,16 @@ public enum PromptRecipientKind
     /// <summary>An Ollama server on another machine answers it. The name is the server's host.</summary>
     RemoteOllama,
 
-    /// <summary>Smart model routing may hand it to a configured cloud AI provider. No name.</summary>
+    /// <summary>
+    /// A hosted provider turns it into an embedding, whatever model answers it.
+    /// <see cref="PromptRecipient.Name"/> is the provider.
+    /// </summary>
+    CloudEmbeddings,
+
+    /// <summary>An Ollama server on another machine turns it into an embedding. The name is the server's host.</summary>
+    RemoteOllamaEmbeddings,
+
+    /// <summary>Automatic routing may hand it to a configured cloud AI provider. No name.</summary>
     ModelRouting,
 
     /// <summary>Research Mode sends it to a hosted web search provider. The name is the provider.</summary>

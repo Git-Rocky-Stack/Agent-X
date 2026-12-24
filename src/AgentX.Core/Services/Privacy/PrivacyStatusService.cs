@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
+using AgentX.Core.AI;
 using AgentX.Core.Helpers;
 using AgentX.Core.Services.Search;
 using AgentX.Core.Services.Settings;
@@ -9,19 +10,21 @@ using AgentX.Core.Services.Settings;
 namespace AgentX.Core.Services.Privacy;
 
 /// <summary>
-/// Default <see cref="IPrivacyStatusService"/>. <see cref="Evaluate"/> is a pure function of an
-/// <see cref="AppSettings"/> snapshot with no I/O, so it is exhaustively unit-testable; the async
-/// member only loads the current settings before delegating to it. The dashboard shows the
+/// Default <see cref="IPrivacyStatusService"/>. <see cref="Evaluate"/> does no I/O: it works from an
+/// <see cref="AppSettings"/> snapshot and the model that makes the embeddings now; the async member
+/// only loads the current settings before delegating to it. The dashboard shows the
 /// disclosures as they are, so they are worded in the user's language through
 /// <see cref="FormatHelper.LocalizedText"/> (English until the app sets it).
 /// </summary>
 public sealed class PrivacyStatusService : IPrivacyStatusService
 {
     private readonly ISettingsService _settingsService;
+    private readonly IAiService _aiService;
 
-    public PrivacyStatusService(ISettingsService settingsService)
+    public PrivacyStatusService(ISettingsService settingsService, IAiService aiService)
     {
         _settingsService = settingsService ?? throw new ArgumentNullException(nameof(settingsService));
+        _aiService = aiService ?? throw new ArgumentNullException(nameof(aiService));
     }
 
     public async Task<PrivacyStatus> GetCurrentAsync(CancellationToken cancellationToken = default)
@@ -36,14 +39,15 @@ public sealed class PrivacyStatusService : IPrivacyStatusService
 
         var words = LocalizedWords.Current;
 
-        // 1-3) Everything a prompt can reach: the AI model, model routing and web search. Research
-        //      Mode is switched on per conversation in chat, so any configured search provider
-        //      counts here whatever the settings toggle says.
+        // Everything a prompt can reach: the AI model, the embedding model, model routing and web
+        // search. Research Mode is switched on per conversation in chat, so any configured search
+        // provider counts here whatever the settings toggle says. The embedding model also reads
+        // every document, so it is named even when the same service answers the prompts.
         var disclosures = PromptRecipients(settings, settings.ActiveProviderId, includeWebSearch: true)
             .Select(recipient => Disclose(recipient, words))
             .ToList();
 
-        // 4) Calendar connector exchanges data with Google/Microsoft.
+        // Calendar connector exchanges data with Google/Microsoft.
         if (settings.CalendarConnector.EnableCalendarSync)
         {
             disclosures.Add(new PrivacyDisclosure(
@@ -53,7 +57,7 @@ public sealed class PrivacyStatusService : IPrivacyStatusService
                     "Calendar sync exchanges data with your connected Google or Microsoft account.")));
         }
 
-        // 5) Email connector exchanges data with Gmail/Outlook.
+        // Email connector exchanges data with Gmail/Outlook.
         if (settings.EmailConnector.EnableEmailSync)
         {
             disclosures.Add(new PrivacyDisclosure(
@@ -84,20 +88,29 @@ public sealed class PrivacyStatusService : IPrivacyStatusService
         // Chat searches the web only while Research Mode is on for the message and switched on in
         // Settings (MessagingCoordinator.BuildResearchContextAsync), so only then does the search
         // provider receive the message.
+        // The embedding model receives it too, which is news only when it runs somewhere else than
+        // the model that answers.
         return PromptRecipients(
-            settings,
-            string.IsNullOrWhiteSpace(activeProviderId) ? settings.ActiveProviderId : activeProviderId,
-            includeWebSearch: researchModeOn && settings.EnableResearchMode);
+                settings,
+                string.IsNullOrWhiteSpace(activeProviderId) ? settings.ActiveProviderId : activeProviderId,
+                includeWebSearch: researchModeOn && settings.EnableResearchMode)
+            .DistinctBy(recipient => recipient.Kind switch
+            {
+                PromptRecipientKind.CloudEmbeddings => recipient with { Kind = PromptRecipientKind.CloudAiProvider },
+                PromptRecipientKind.RemoteOllamaEmbeddings => recipient with { Kind = PromptRecipientKind.RemoteOllama },
+                _ => recipient,
+            })
+            .ToList();
     }
 
     /// <summary>
     /// Where a prompt goes off this computer, for the provider <paramref name="providerId"/>: the
-    /// AI model when it is hosted or on another machine, model routing when it can reach a cloud
-    /// provider, and, with <paramref name="includeWebSearch"/>, the configured web search provider.
+    /// AI model and the embedding model when they are hosted or on another machine, model routing when
+    /// it can reach a cloud provider, and, with <paramref name="includeWebSearch"/>, the configured web search provider.
     /// Shared by <see cref="Evaluate"/> and <see cref="EvaluateChatMessage"/> so the dashboard, the
     /// privacy lamp and chat can never disagree about it.
     /// </summary>
-    private static List<PromptRecipient> PromptRecipients(AppSettings settings, string? providerId, bool includeWebSearch)
+    private List<PromptRecipient> PromptRecipients(AppSettings settings, string? providerId, bool includeWebSearch)
     {
         var recipients = new List<PromptRecipient>();
 
@@ -111,6 +124,18 @@ public sealed class PrivacyStatusService : IPrivacyStatusService
                  && OffMachineHost(settings.OllamaEndpoint) is { } ollamaHost)
         {
             recipients.Add(new PromptRecipient(PromptRecipientKind.RemoteOllama, ollamaHost));
+        }
+
+        // The embedding model is chosen apart from the AI model, so a local chat does not mean that
+        // documents, searches and messages are embedded on this machine.
+        switch (_aiService.ResolveEmbeddingTarget()?.ProviderId)
+        {
+            case "openai":
+                recipients.Add(new PromptRecipient(PromptRecipientKind.CloudEmbeddings, "OpenAI"));
+                break;
+            case "ollama" when OffMachineHost(settings.OllamaEndpoint) is { } embeddingHost:
+                recipients.Add(new PromptRecipient(PromptRecipientKind.RemoteOllamaEmbeddings, embeddingHost));
+                break;
         }
 
         // Multi-model routing can dispatch requests to a configured cloud provider. Only a concern
@@ -151,11 +176,23 @@ public sealed class PrivacyStatusService : IPrivacyStatusService
                     "Dash_PrivacyDetailRemoteOllama",
                     "Your prompts and conversation content are sent to the Ollama server at {0}.",
                     name)),
+            PromptRecipientKind.CloudEmbeddings => new PrivacyDisclosure(
+                words.GetString("Dash_PrivacySurfaceEmbeddings", "Embedding model"),
+                words.GetString(
+                    "Dash_PrivacyDetailCloudEmbeddings",
+                    "The text of your documents, searches and messages is sent to {0} for indexing and search.",
+                    name)),
+            PromptRecipientKind.RemoteOllamaEmbeddings => new PrivacyDisclosure(
+                words.GetString("Dash_PrivacySurfaceEmbeddings", "Embedding model"),
+                words.GetString(
+                    "Dash_PrivacyDetailRemoteOllamaEmbeddings",
+                    "The text of your documents, searches and messages is sent to the Ollama server at {0} for indexing and search.",
+                    name)),
             PromptRecipientKind.ModelRouting => new PrivacyDisclosure(
                 words.GetString("Dash_PrivacySurfaceModelRouting", "Model routing"),
                 words.GetString(
                     "Dash_PrivacyDetailModelRouting",
-                    "Smart model routing may send prompts to your configured cloud AI provider.")),
+                    "Automatic routing may send prompts to your configured cloud AI provider.")),
             PromptRecipientKind.SearXng => new PrivacyDisclosure(
                 words.GetString("Dash_PrivacySurfaceWebSearch", "Web search"),
                 words.GetString(

@@ -1,3 +1,4 @@
+using AgentX.Core.AI;
 using AgentX.Core.Helpers;
 using AgentX.Core.Services.Privacy;
 using AgentX.Core.Services.Search;
@@ -30,7 +31,8 @@ public sealed class PrivacyDisclosureWordingTests
 
         withEnglish.Should().Equal(without);
         without.Select(disclosure => disclosure.Surface).Should().Equal(
-            "AI model", "Model routing", "Web search", "Calendar sync", "Email sync", "AI model", "Web search");
+            "AI model", "Embedding model", "Model routing", "Web search", "Calendar sync", "Email sync",
+            "AI model", "Embedding model", "Web search");
     }
 
     [Fact]
@@ -43,8 +45,11 @@ public sealed class PrivacyDisclosureWordingTests
                 "KI-Modell",
                 "Ihre Prompts und Unterhaltungsinhalte werden zur Verarbeitung an OpenAI gesendet."),
             new PrivacyDisclosure(
+                "Embedding-Modell",
+                "Der Text Ihrer Dokumente, Suchen und Nachrichten wird für die Indexierung und Suche an OpenAI gesendet."),
+            new PrivacyDisclosure(
                 "Modell-Routing",
-                "Das intelligente Modell-Routing kann Prompts an Ihren konfigurierten Cloud-KI-Anbieter senden."),
+                "Das automatische Routing kann Prompts an Ihren konfigurierten Cloud-KI-Anbieter senden."),
             new PrivacyDisclosure(
                 "Websuche",
                 "Wenn der Recherchemodus im Chat aktiv ist, werden Ihre Fragen an Serper (Google Search) gesendet."),
@@ -57,6 +62,10 @@ public sealed class PrivacyDisclosureWordingTests
             new PrivacyDisclosure(
                 "KI-Modell",
                 "Ihre Prompts und Unterhaltungsinhalte werden an den Ollama-Server unter 192.168.1.40 gesendet."),
+            new PrivacyDisclosure(
+                "Embedding-Modell",
+                "Der Text Ihrer Dokumente, Suchen und Nachrichten wird für die Indexierung und Suche an den " +
+                "Ollama-Server unter 192.168.1.40 gesendet."),
             new PrivacyDisclosure(
                 "Websuche",
                 "Wenn der Recherchemodus im Chat aktiv ist, werden Ihre Fragen an die SearXNG-Instanz unter " +
@@ -78,9 +87,11 @@ public sealed class PrivacyDisclosureWordingTests
                               !disclosure.Detail.StartsWith("Dash_", StringComparison.Ordinal),
                 "{0} must have a resource for every disclosure", locale);
             disclosures[0].Detail.Should().Contain("OpenAI", "in {0}", locale);
-            disclosures[2].Detail.Should().Contain("Serper (Google Search)", "in {0}", locale);
-            disclosures[5].Detail.Should().Contain("192.168.1.40", "in {0}", locale);
-            disclosures[6].Detail.Should().Contain("searx.example.org", "in {0}", locale);
+            disclosures[1].Detail.Should().Contain("OpenAI", "in {0}", locale);
+            disclosures[3].Detail.Should().Contain("Serper (Google Search)", "in {0}", locale);
+            disclosures[6].Detail.Should().Contain("192.168.1.40", "in {0}", locale);
+            disclosures[7].Detail.Should().Contain("192.168.1.40", "in {0}", locale);
+            disclosures[8].Detail.Should().Contain("searx.example.org", "in {0}", locale);
 
             if (locale != "en-US")
             {
@@ -91,13 +102,11 @@ public sealed class PrivacyDisclosureWordingTests
     }
 
     /// <summary>
-    /// Every kind of disclosure: a cloud provider with model routing, a hosted search provider and
-    /// both connectors, then Ollama on another machine with a SearXNG instance.
+    /// Every kind of disclosure: a cloud provider that also makes the embeddings, model routing, a hosted search provider and
+    /// both connectors, then the same from Ollama on another machine, with a SearXNG instance.
     /// </summary>
     private static List<PrivacyDisclosure> EvaluateAll()
     {
-        var service = new PrivacyStatusService(Mock.Of<ISettingsService>());
-
         var cloud = new AppSettings
         {
             ActiveProviderId = "openai",
@@ -117,7 +126,14 @@ public sealed class PrivacyDisclosureWordingTests
             WebSearchApiKey = "https://searx.example.org",
         };
 
-        return service.Evaluate(cloud).Disclosures.Concat(service.Evaluate(remote).Disclosures).ToList();
+        return Evaluate(cloud).Concat(Evaluate(remote)).ToList();
+    }
+
+    private static IReadOnlyList<PrivacyDisclosure> Evaluate(AppSettings settings)
+    {
+        var embeddings = new EmbeddingTarget(settings.ActiveProviderId, "any-model");
+        var aiService = Mock.Of<IAiService>(ai => ai.ResolveEmbeddingTarget() == embeddings);
+        return new PrivacyStatusService(Mock.Of<ISettingsService>(), aiService).Evaluate(settings).Disclosures;
     }
 
     private static T WithResources<T>(string locale, Func<T> evaluate)

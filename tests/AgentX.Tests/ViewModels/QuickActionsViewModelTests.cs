@@ -208,6 +208,30 @@ public sealed class QuickActionsViewModelTests
     }
 
     [Fact]
+    public async Task Stop_EndsTheRunningJob_AndIsNoFailure()
+    {
+        _summaryService.Setup(service => service.SummarizeDocumentAsync(101, It.IsAny<CancellationToken>()))
+            .Returns(async (long _, CancellationToken ct) =>
+            {
+                await Task.Delay(Timeout.Infinite, ct);
+                return "never written";
+            });
+        var viewModel = CreateViewModel();
+        await viewModel.InitializeAsync();
+        viewModel.StopCommand.CanExecute(null).Should().BeFalse("nothing runs yet");
+
+        var summary = viewModel.SummarizeCommand.ExecuteAsync(null);
+        viewModel.StopCommand.CanExecute(null).Should().BeTrue();
+        viewModel.StopCommand.Execute(null);
+        await summary;
+
+        viewModel.StatusMessage.Should().Be("Stopped.");
+        viewModel.Status.Should().Be("idle");
+        viewModel.SummaryResult.Should().BeEmpty();
+        viewModel.IsProcessing.Should().BeFalse();
+    }
+
+    [Fact]
     public async Task AnEmptyAnswer_IsReported()
     {
         _summaryService.Setup(service => service.SummarizeDocumentAsync(101, It.IsAny<CancellationToken>()))

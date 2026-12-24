@@ -113,6 +113,11 @@
                     <TextBlock Style="{StaticResource BodyStyle}"
                                x:Uid="UserGuide_AiChat_Advanced4" />
                 </Border>
+
+                <Border Style="{StaticResource SpecRowStyle}">
+                    <TextBlock Style="{StaticResource BodyStyle}"
+                               x:Uid="UserGuide_AiChat_Advanced6" />
+                </Border>
             </StackPanel>
         </StackPanel>
     </DataTemplate>

@@ -132,9 +132,9 @@
   <data name="UserGuide_QuickActions_Action4_Description.Text" xml:space="preserve"><value>[同一のファイルを検索] は、ファイルが完全なコピーであるドキュメントをグループにまとめ、コピーが占める容量を表示します。[類似したドキュメントを検索] は、ほぼ同じ内容のドキュメントをグループにまとめ、どの程度近いかを表示します。削除や統合は行いません。[Knowledge Vault で表示] を選ぶと、そのドキュメントを Vault で開きます。</value></data>
   <data name="UserGuide_QuickActions_Action5_Title.Text" xml:space="preserve"><value>整理</value></data>
   <data name="UserGuide_QuickActions_Action5_Description.Text" xml:space="preserve"><value>[コレクションとタグを提案] は、どのコレクションにも入っていないドキュメントを最大 20 件読み、それぞれにコレクション名とタグを、信頼度と理由とともに提案します。変更は行われません。同意する場合は、Vault でコレクションを作成し、タグを追加してください。</value></data>
-  <data name="UserGuide_QuickActions_Usage.Text" xml:space="preserve"><value>ナビゲーション レールから Quick Actions を開き、一覧でドキュメントを選び、タブを選んでそのボタンをクリックします。[要約] と [要点] にはインデックス済みのドキュメントが必要で、[翻訳] は貼り付けたテキストを対象とし、[重複] と [整理] は Vault 全体を調べます。結果はページに表示されます。エクスポート、注釈としての保存、チャットでの続行はできません。</value></data>
+  <data name="UserGuide_QuickActions_Usage.Text" xml:space="preserve"><value>ナビゲーション レールから Quick Actions を開き、一覧でドキュメントを選び、タブを選んでそのボタンをクリックします。[要約] と [要点] にはインデックス済みのドキュメントが必要で、[翻訳] は貼り付けたテキストを対象とし、[重複] と [整理] は Vault 全体を調べます。時間のかかる処理は [停止] で終了できます。結果はページに表示されます。エクスポート、注釈としての保存、チャットでの続行はできません。</value></data>
   <data name="UserGuide_KnowledgeVault_Title.Text" xml:space="preserve"><value>Knowledge Vault</value></data>
-  <data name="UserGuide_KnowledgeVault_Description.Text" xml:space="preserve"><value>Knowledge Vault には、インポートしたすべてのドキュメントが一覧表示されます。Agent-X はファイルごとにテキストを抽出してチャンクに分割し、ベクトル インデックス (HNSW) に埋め込み、テキストをキーワード インデックス (FTS5) に追加したうえで、AI モデルに最大 5 個のタグを提案させます。セマンティック検索、「ファイルに質問する」、Quick Actions、ナレッジ グラフ、ワークフローはすべて Vault の内容を使います。Vault に保存されるのは抽出したテキストと元のファイルのパスで、ファイル自体はコピーされず元の場所に残ります。</value></data>
+  <data name="UserGuide_KnowledgeVault_Description.Text" xml:space="preserve"><value>Knowledge Vault には、インポートしたすべてのドキュメントが一覧表示されます。Agent-X はファイルごとにテキストを抽出してパッセージに分割し、ベクトル インデックス (HNSW) に埋め込み、テキストをキーワード インデックス (FTS5) に追加したうえで、AI モデルに最大 5 個のタグを提案させます。セマンティック検索、「ファイルに質問する」、Quick Actions、ナレッジ グラフ、ワークフローはすべて Vault の内容を使います。Vault に保存されるのは抽出したテキストと元のファイルのパスで、ファイル自体はコピーされず元の場所に残ります。</value></data>
   <data name="UserGuide_KnowledgeVault_Importing_Title.Text" xml:space="preserve"><value>ドキュメントのインポート</value></data>
   <data name="UserGuide_KnowledgeVault_Importing_Description.Text" xml:space="preserve"><value>次の方法で Knowledge Vault にドキュメントを追加できます：</value></data>
   <data name="UserGuide_KnowledgeVault_Import1.Text" xml:space="preserve"><value>ドラッグ アンド ドロップ：Knowledge Vault の一覧が空の間は、ページにドロップ ゾーンが表示されるので、そこにファイルやフォルダーをドラッグします。一覧にドキュメントが表示されるとドロップ ゾーンはなくなるため、[ファイルをインポート] か [フォルダーをインポート] を使います。フォルダーはすべてのサブフォルダーまで検索され、対応しているファイル形式だけが取り込まれます。インポートの前に、Agent-X は各ファイルの内容を Vault と比較します。既存のドキュメントとまったく同じものは重複として表示され、[重複をスキップ] か [すべてインポート] を選べます。</value></data>
@@ -143,8 +143,8 @@
   <data name="UserGuide_KnowledgeVault_Managing_Title.Text" xml:space="preserve"><value>ドキュメントの管理</value></data>
   <data name="UserGuide_KnowledgeVault_Managing_Description.Text" xml:space="preserve"><value>各行には、ファイル名とその下にドキュメントのタイトル、さらにファイルの種類、サイズ、インポート日、インデックスの状態が表示されます。失敗したドキュメントでは、タイトルの代わりにその理由が表示されます。行をクリックすると、一覧の横にドキュメントが開きます。検索ボックスでは、ファイル名またはタグの一部で絞り込めます (大文字と小文字は区別されません)。ドキュメントの内容は検索しません。内容の検索にはセマンティック検索と「ファイルに質問する」を使います。ファイルの種類、状態、タグ、コレクション、インポート日で絞り込み、名前、日付、サイズ、種類で並べ替えることもできます。各ドキュメントでは次の操作ができます：</value></data>
   <data name="UserGuide_KnowledgeVault_Manage1.Text" xml:space="preserve"><value>詳細の表示：ドキュメントをクリックすると、「ドキュメント プレビュー」パネルが開き、ファイルの種類とインデックスの状態、インデックス作成に失敗した理由、タイトル、ページ数、単語数、パッセージ数、サイズ、インポート日、タグが表示されます。[フォルダーで表示] で元のファイルを表示し、[ワークフロー] でそのドキュメントを使ってワークフロー ページを開きます。</value></data>
-  <data name="UserGuide_KnowledgeVault_Manage2.Text" xml:space="preserve"><value>再インデックス：[再インデックス] (プレビュー パネル、または複数選択したドキュメントで使用) は、ドキュメントのチャンク、埋め込み、キーワード エントリを削除し、元のファイルから再びインデックスを作成します。元のファイルはインポートしたときのパスに残っている必要があります。設定で埋め込みモデル、パッセージの長さ、重なりを変更したら再インデックスしてください。</value></data>
-  <data name="UserGuide_KnowledgeVault_Manage3.Text" xml:space="preserve"><value>削除：プレビュー パネルの [削除] と、複数選択したドキュメントの [削除] では、まず確認があり、ドキュメント名または件数が示されます。既定の選択は [キャンセル] です。削除すると、ドキュメントはテキスト、チャンク、埋め込み、キーワード エントリ、タグ、コレクションへの所属、注釈とともに Vault から削除され、元に戻せません。ディスク上の元のファイルはそのまま残ります。プレビューに表示中のドキュメントを削除すると、プレビューは閉じます。複数のドキュメントをまとめて再インデックスまたは削除するには、[選択] を押してドキュメントを選ぶか [すべて選択] を使います。</value></data>
+  <data name="UserGuide_KnowledgeVault_Manage2.Text" xml:space="preserve"><value>再インデックス：[再インデックス] (プレビュー パネル、または複数選択したドキュメントで使用) は、ドキュメントのパッセージ、埋め込み、キーワード エントリを削除し、元のファイルから再びインデックスを作成します。元のファイルはインポートしたときのパスに残っている必要があります。設定で埋め込みモデル、パッセージの長さ、重なりを変更したら再インデックスしてください。</value></data>
+  <data name="UserGuide_KnowledgeVault_Manage3.Text" xml:space="preserve"><value>削除：プレビュー パネルの [削除] と、複数選択したドキュメントの [削除] では、まず確認があり、ドキュメント名または件数が示されます。既定の選択は [キャンセル] です。削除すると、ドキュメントはテキスト、パッセージ、埋め込み、キーワード エントリ、タグ、コレクションへの所属、注釈とともに Vault から削除され、元に戻せません。ディスク上の元のファイルはそのまま残ります。プレビューに表示中のドキュメントを削除すると、プレビューは閉じます。複数のドキュメントをまとめて再インデックスまたは削除するには、[選択] を押してドキュメントを選ぶか [すべて選択] を使います。</value></data>
   <data name="UserGuide_KnowledgeVault_Advanced_Title.Text" xml:space="preserve"><value>高度な機能</value></data>
   <data name="UserGuide_KnowledgeVault_Advanced1.Text" xml:space="preserve"><value>自動タグ付け：ドキュメントのインデックス作成が終わると、有効な AI モデルにそのドキュメントを表すタグを最大 5 つ問い合わせます。タグはプレビューに表示され、「タグ」フィルターと検索ボックスで見つけられます。ドキュメントごとにモデルの呼び出しが 1 回増え、クラウド プロバイダーでは課金されます。タグを手動で追加したり編集したりすることはできません。</value></data>
   <data name="UserGuide_KnowledgeVault_Advanced2.Text" xml:space="preserve"><value>重複検出：インポートの前に、Vault 内の既存ドキュメントと内容がまったく同じファイルが示されるので、スキップできます。インポート時にはほぼ重複の確認は行われません。ほぼ重複は Quick Actions の [重複] で探せますが、報告されるだけです。</value></data>
@@ -181,14 +181,14 @@
   <data name="UserGuide_SemanticSearch_Title.Text" xml:space="preserve"><value>セマンティック検索</value></data>
   <data name="UserGuide_SemanticSearch_Description.Text" xml:space="preserve"><value>セマンティック検索は、クエリの単語だけでなく意味をとらえます。「ログインの処理は期限切れのセッションをどう扱っている?」と尋ねると、「期限切れ」や「ログイン」という語が使われていなくても、トークンの更新、セッションのタイムアウト、再認証について書かれた箇所が見つかります。ハイブリッド モードでは FTS5 のキーワード検索が加わり、2 つの結果リストが Reciprocal Rank Fusion で統合されるため、完全に一致する語句と意味の両方が 1 つの順位に反映されます。</value></data>
   <data name="UserGuide_SemanticSearch_HowItWorks_Title.Text" xml:space="preserve"><value>ベクトル検索の仕組み</value></data>
-  <data name="UserGuide_SemanticSearch_HowItWorks_Description.Text" xml:space="preserve"><value>ドキュメントをインデックスすると、重なり合うチャンクに分割されます。既定では 512 トークンで、重なりは 50 トークンです (どちらも設定 &gt; Knowledge Vault で変更できます)。各チャンクは使用中の埋め込みモデルでベクトルに変換されます。たとえば all-minilm では 384 次元、nomic-embed-text では 768 次元です。埋め込み済みチャンクが約 10,000 未満の Vault はすべてを走査する厳密な検索で、それより大きい Vault は HNSW インデックスで検索されます。クエリ時には質問が同じモデルで埋め込まれてコサイン類似度で比較され、最も一致したものが関連度スコア、元のドキュメント、抜粋とともに返されます。</value></data>
+  <data name="UserGuide_SemanticSearch_HowItWorks_Description.Text" xml:space="preserve"><value>ドキュメントをインデックスすると、重なり合うパッセージに分割されます。既定では 512 トークンで、重なりは 50 トークンです (どちらも設定 &gt; Knowledge Vault で変更できます)。各パッセージは使用中の埋め込みモデルでベクトルに変換されます。たとえば all-minilm では 384 次元、nomic-embed-text では 768 次元です。埋め込み済みパッセージが約 10,000 未満の Vault はすべてを走査する厳密な検索で、それより大きい Vault は HNSW インデックスで検索されます。クエリ時には質問が同じモデルで埋め込まれてコサイン類似度で比較され、最も一致したものが関連度スコア、元のドキュメント、抜粋とともに返されます。</value></data>
   <data name="UserGuide_SemanticSearch_Using_Title.Text" xml:space="preserve"><value>セマンティック検索の使い方</value></data>
   <data name="UserGuide_SemanticSearch_Using1.Text" xml:space="preserve"><value>自然言語のクエリ：質問、トピック、フレーズを入力します。たとえば「認証システムはどのように動作する?」「地域別の第 3 四半期の売上高」「モノレポに反対した箇所」などです。セマンティック モードはキーワードだけでなく意味で照合します。</value></data>
-  <data name="UserGuide_SemanticSearch_Using2.Text" xml:space="preserve"><value>関連度：各結果には関連度のバーとパーセンテージが表示されます。セマンティック モードではコサイン類似度、キーワード モードでは最上位の結果に対する BM25 スコアの比率、ハイブリッド モードでは統合された順位スコアです。内訳のスコアは表示されません。[詳細] の「最小関連度」(既定は 30%) より弱い一致は除外されます。</value></data>
-  <data name="UserGuide_SemanticSearch_Using3.Text" xml:space="preserve"><value>フィルター：コレクションとファイルの種類 (PDF、DOCX、テキスト、コード、Markdown、カレンダー イベント、メール) で結果を絞り込めます。[詳細] では、最小関連度、最大結果数 (既定は 20、最大 100)、インポート日の範囲 (「取り込み日 (以降)」と「取り込み日 (以前)」) を設定し、関連度、日付、ファイル名で並べ替えられます。[検索を保存] を押すと、現在のクエリがモード、詳細設定、並べ替え順とともに「保存した検索」に保存されます。</value></data>
-  <data name="UserGuide_SemanticSearch_Using4.Text" xml:space="preserve"><value>結果：各結果には、ファイル名と種類、関連度のバー、一致したチャンクの抜粋、ページのある形式ではページ番号、チャンク番号、ドキュメントのコレクションが表示されます。[フォルダーで表示] はファイルをエクスプローラーで表示し、[ワークフロー] は結果を入力として読み込んだ状態でワークフロー ページを開きます。</value></data>
+  <data name="UserGuide_SemanticSearch_Using2.Text" xml:space="preserve"><value>関連度：各結果には関連度がパーセントで表示されます。セマンティック モードではコサイン類似度、キーワード モードでは最上位の結果に対する BM25 スコアの比率、ハイブリッド モードでは統合された順位スコアです。内訳のスコアは表示されません。[詳細] の「最小関連度」(既定は 30%) より弱い一致は除外されます。</value></data>
+  <data name="UserGuide_SemanticSearch_Using3.Text" xml:space="preserve"><value>フィルター：コレクションとファイルの種類 (PDF、Word、テキスト、コード、画像、音声、Web ページ、カレンダー、メール) で結果を絞り込めます。[詳細] では、最小関連度、最大結果数 (既定は 20、最大 100)、インポート日の範囲 (「取り込み日 (以降)」と「取り込み日 (以前)」) を設定し、関連度、日付、ファイル名で並べ替えられます。[検索を保存] を押すと、現在のクエリがモード、コレクション、ファイルの種類、詳細設定、並べ替え順とともに「保存した検索」に保存されます。</value></data>
+  <data name="UserGuide_SemanticSearch_Using4.Text" xml:space="preserve"><value>結果：各結果には、ファイル名と種類、ページのある形式ではページ番号、ドキュメントのコレクション、関連度、一致したパッセージの抜粋が表示されます。[フォルダーで表示] はファイルをエクスプローラーで表示し、[ワークフロー] は結果を入力として読み込んだ状態でワークフロー ページを開きます。</value></data>
   <data name="UserGuide_SemanticSearch_Using5.Text" xml:space="preserve"><value>3 つの検索モード：セマンティック (ベクトル類似度。概念の検索に最適)、キーワード (FTS5 全文検索。正確な語句、名前、ID、コードに最適)、ハイブリッド (両方を Reciprocal Rank Fusion、k=60 で統合) があります。「検索モード」で選択します。ページはセマンティック モードで開きます。「ファイルに質問する」はハイブリッド検索を使います。</value></data>
-  <data name="UserGuide_SemanticSearch_Using6.Text" xml:space="preserve"><value>履歴とキャッシュ：検索はセッションをまたいで保持される履歴に保存されます。「検索履歴」の一覧には最近のクエリが表示され (クリックすると再実行されます)、[クリア] で空にできます。結果は 5 分間キャッシュされ、ドキュメントがインデックス、再インデックス、削除されるたびにキャッシュはクリアされます。</value></data>
+  <data name="UserGuide_SemanticSearch_Using6.Text" xml:space="preserve"><value>履歴とキャッシュ：検索はセッションをまたいで保持される履歴に保存されます。「検索履歴」の一覧には最近のクエリが表示され (クリックすると再実行されます)、[クリア] で空にできます。保存した検索は残ります。結果は 5 分間キャッシュされ、ドキュメントがインデックス、再インデックス、削除されるたびにキャッシュはクリアされます。</value></data>
   <data name="UserGuide_ModelManager_Title.Text" xml:space="preserve"><value>モデル マネージャー</value></data>
   <data name="UserGuide_ModelManager_Description.Text" xml:space="preserve"><value>モデル マネージャーは、アクティブな AI プロバイダーのモデルを一覧表示し、コマンド ラインを使わずにダウンロード、削除、切り替えができるようにします。音声認識モデルのインストールもここで行います。Ollama では PC 上の Ollama モデルを、内蔵プロバイダーではモデル フォルダー内のモデル ファイル (.gguf) を扱い、OpenAI と Anthropic ではモデルを一覧表示するだけです。プロバイダー自体、Ollama のアドレス、埋め込みモデルは設定で選び、PC に合うモデルはハードウェア アドバイザーが提案します。</value></data>
   <data name="UserGuide_ModelManager_Capabilities_Title.Text" xml:space="preserve"><value>機能</value></data>
@@ -205,7 +205,7 @@
   <data name="UserGuide_HardwareAdvisor_Detect3.Text" xml:space="preserve"><value>推奨モデル：モデルが使えるメモリの量と、一般的なモデルの最大サイズが表示されます。続いて、それに収まるチャット モデルが最大 4 個、コード モデルが 2 個、埋め込みモデルが 4 個、大きい順に並びます。たとえばグラフィックス カードのメモリが 8 GB なら llama3.1:8b と qwen2.5-coder:7b、24 GB なら qwen2.5:32b が合います。</value></data>
   <data name="UserGuide_HardwareAdvisor_Detect4.Text" xml:space="preserve"><value>ダウンロード：すでにあるモデルには「インストール済み」と表示されます。[ダウンロード] を選ぶと Ollama 経由でダウンロードされ、同じ行に進行状況とキャンセル用のボタンが表示されます。Ollama 以外のプロバイダーがアクティブな間はボタンが無効になり、その理由がページに表示されます。</value></data>
   <data name="UserGuide_Settings_Title.Text" xml:space="preserve"><value>設定</value></data>
-  <data name="UserGuide_Settings_Description.Text" xml:space="preserve"><value>設定は 1 つのスクロール ページで、次のセクションがあります：AI プロバイダー、外観 (テーマと言語)、マルチモデル ルーティング、コスト追跡、回答、Knowledge Vault、リサーチ モード、ストレージ (データ フォルダーの場所)、データベースの暗号化、接続 (ブラウザー拡張機能と Android アプリ用のローカル API)。テーマと言語は選ぶとすぐに保存され (新しい言語ですべてのページを表示するには Agent-X を再起動します)、データベースの暗号化には専用のスイッチがあります。それ以外は [設定を保存] でデータ フォルダーの settings.json に保存され (API キーは Windows で暗号化されます)、すぐに適用されます。[既定値にリセット] は確認のうえで既定値に戻して保存します。バックアップに設定は含まれません。</value></data>
+  <data name="UserGuide_Settings_Description.Text" xml:space="preserve"><value>設定は 1 つのスクロール ページで、次のセクションがあります：AI プロバイダー、外観 (テーマと言語)、マルチモデル ルーティング、コスト追跡、回答、Knowledge Vault、リサーチ モード、ストレージ (データ フォルダーの場所)、データベースの暗号化、接続 (ブラウザー拡張機能と Android アプリ用のローカル API)。テーマと言語は選ぶとすぐに保存され (変更後に表示される [Agent-X を再起動] を押すと、すべてのページが新しい言語になります)、データベースの暗号化には専用のスイッチがあります。それ以外は [設定を保存] でデータ フォルダーの settings.json に保存され (API キーは Windows で暗号化されます)、すぐに適用されます。[既定値にリセット] は確認のうえで既定値に戻して保存します。バックアップに設定は含まれません。</value></data>
   <data name="UserGuide_Settings_Group1_Title.Text" xml:space="preserve"><value>AI プロバイダー</value></data>
   <data name="UserGuide_Settings_Group1_Description.Text" xml:space="preserve"><value>[アクティブなプロバイダー] で、アプリ全体で使う「内蔵モデル」「Ollama」「OpenAI」「Anthropic Claude」を選びます。「内蔵モデル」の [GPU レイヤーを自動設定] (既定でオン) は、NVIDIA GPU にビデオ メモリに応じて 16 から 33 のレイヤーを割り当てます (2 GB 未満ではなし)。オフにすると [GPU レイヤー] を自分で設定できます (0 から 999。0 ではモデルを CPU で実行します)。レイヤーが GPU で動くのは NVIDIA CUDA 12 Toolkit がインストールされている場合だけで、保存すると内蔵モデルが読み込み直されます。Ollama では [Ollama のアドレス]、[既定のチャット モデル]、[埋め込みモデル] を、OpenAI と Anthropic Claude では [API キー]、[API のアドレス]、[既定のモデル] を指定し、それぞれに [接続をテスト] があります。API キーは Windows (DPAPI) で暗号化して保存されます。</value></data>
   <data name="UserGuide_Settings_Group2_Title.Text" xml:space="preserve"><value>回答</value></data>
@@ -234,7 +234,7 @@
   <data name="UserGuide_CommandPalette_Step3.Text" xml:space="preserve"><value>上下キーでリストを移動し、Enter で点灯している行を開き、Esc でパレットを閉じます。</value></data>
   <data name="UserGuide_CommandPalette_Coverage.Text" xml:space="preserve"><value>パレットには、ナビゲーションレールのすべてのページが同じ名前と見出しで並び、ショートカットを持つページにはそのキーが横に表示されます。さらに 3 つの操作（新しい会話、ファイルをインポート、テーマを切り替え）と、現在開いているページが登録したショートカットが加わります。レールに追加したページは自動的にパレットにも表示されます。ドキュメントと会話は、パレットではなく ジャンプ（Ctrl+P）から開きます。</value></data>
   <data name="UserGuide_FileFormats_Title.Text" xml:space="preserve"><value>対応ファイル形式</value></data>
-  <data name="UserGuide_FileFormats_Description.Text" xml:space="preserve"><value>Agent-X が取り込むのは以下の形式のテキストだけで、レイアウト、書式、ドキュメント内の画像は取り除かれます。どのファイルも同じ方法でチャンクに分割され (段落、次に文、次に単語の順で、設定のパッセージの長さまで)、PDF はページごとに、コードはやや小さめ、表はやや大きめのチャンクになります。音声ファイルは文字起こしされ (「音声文字起こし」を参照)、.url と .webloc のショートカットはリンク先のページをインポートします。パーサーや OCR の設定はありません。</value></data>
+  <data name="UserGuide_FileFormats_Description.Text" xml:space="preserve"><value>Agent-X が取り込むのは以下の形式のテキストだけで、レイアウト、書式、ドキュメント内の画像は取り除かれます。どのファイルも同じ方法でパッセージに分割され (段落、次に文、次に単語の順で、設定のパッセージの長さまで)、PDF はページごとに、コードはやや小さめ、表はやや大きめのパッセージになります。音声ファイルは文字起こしされ (「音声文字起こし」を参照)、.url と .webloc のショートカットはリンク先のページをインポートします。パーサーや OCR の設定はありません。</value></data>
   <data name="UserGuide_FileFormats_Table_Format.Text" xml:space="preserve"><value>形式</value></data>
   <data name="UserGuide_FileFormats_Table_Extension.Text" xml:space="preserve"><value>拡張子</value></data>
   <data name="UserGuide_FileFormats_Table_Extraction.Text" xml:space="preserve"><value>抽出方法</value></data>
@@ -245,9 +245,9 @@
   <data name="UserGuide_FileFormats_Text.Text" xml:space="preserve"><value>プレーン テキスト</value></data>
   <data name="UserGuide_FileFormats_Text_Extraction.Text" xml:space="preserve"><value>そのまま読み取ります。バイト オーダー マークがある場合や有効な UTF-8 の場合は UTF-8 または UTF-16 として、それ以外は Windows の既定のコード ページとして読み込みます。.csv、.log、.json、.xml ファイル (および .yaml、.toml、.ini などの設定ファイル) も同じ方法でプレーン テキストとして取り込まれ、構造は解析されません。</value></data>
   <data name="UserGuide_FileFormats_Markdown.Text" xml:space="preserve"><value>Markdown</value></data>
-  <data name="UserGuide_FileFormats_Markdown_Extraction.Text" xml:space="preserve"><value>.md、.mdx、.markdown ファイルは Markdown の記法を取り除いたプレーン テキストに変換されます。YAML フロント マターは削除され、最初のレベル 1 見出しがタイトルになります。チャンクは見出しではなく段落に沿って分割されます。</value></data>
+  <data name="UserGuide_FileFormats_Markdown_Extraction.Text" xml:space="preserve"><value>.md、.mdx、.markdown ファイルは Markdown の記法を取り除いたプレーン テキストに変換されます。YAML フロント マターは削除され、最初のレベル 1 見出しがタイトルになります。パッセージは見出しではなく段落に沿って分割されます。</value></data>
   <data name="UserGuide_FileFormats_Code.Text" xml:space="preserve"><value>コード ファイル</value></data>
-  <data name="UserGuide_FileFormats_Code_Extraction.Text" xml:space="preserve"><value>ソース ファイルはテキストとして読み取られて言語が記録され、最初のクラス、関数、モジュール、名前空間の名前がタイトルになります。チャンクは他のテキストと同じく空行と文に沿って分割され、少し小さめになるだけです。構文を考慮した分割はありません。</value></data>
+  <data name="UserGuide_FileFormats_Code_Extraction.Text" xml:space="preserve"><value>ソース ファイルはテキストとして読み取られて言語が記録され、最初のクラス、関数、モジュール、名前空間の名前がタイトルになります。パッセージは他のテキストと同じく空行と文に沿って分割され、少し小さめになるだけです。構文を考慮した分割はありません。</value></data>
   <data name="UserGuide_FileFormats_Images.Text" xml:space="preserve"><value>画像</value></data>
   <data name="UserGuide_FileFormats_Images_Extraction.Text" xml:space="preserve"><value>.png、.jpg、.jpeg、.bmp、.tiff 画像内のテキストは、Windows に組み込まれた OCR で、Windows プロファイルの言語を使って読み取られます。テキストのない画像は保存されますが検索できる内容はなく、OCR 言語がインストールされていない場合はインポートが失敗し、メッセージが表示されます。画像がビジョン モデルに送られることはありません。</value></data>
   <data name="UserGuide_FileFormats_CodeList.Text" xml:space="preserve"><value>コード ファイル：.cs、.js、.ts、.py、.java、.cpp、.c、.h、.go、.rs、.swift、.kt、.rb、.php、.html、.htm、.css、.scss、.sql、.sh、.yaml、.yml、.toml、.ini、.cfg、.xaml。そのほかの対応形式：.pdf、.docx、.txt、.csv、.log、.json、.xml、.md、.mdx、.markdown、画像 (.png、.jpg、.jpeg、.bmp、.tiff)、音声 (.mp3、.wav、.m4a、.flac、.ogg、.webm。「音声文字起こし」を参照)、.url と .webloc の Web ショートカット。Excel、PowerPoint、EPUB、RTF、旧形式の .doc ファイルには対応していません。</value></data>
@@ -258,25 +258,25 @@
   <data name="UserGuide_Troubleshooting_Issue2_Title.Text" xml:space="preserve"><value>応答が遅い</value></data>
   <data name="UserGuide_Troubleshooting_Issue2_Description.Text" xml:space="preserve"><value>より小さなモデルを使ってください。ハードウェア アドバイザーが GPU メモリや RAM に合ったサイズを提案します。Q4_K_M などの量子化版は FP16 よりはるかに少ないメモリで動きます。短い質問では、設定の [回答] で [コンテキスト ウィンドウ] や [最大トークン数] を下げ、GPU を使う他のプログラムを閉じてください。内蔵モデルが NVIDIA GPU を使うのは NVIDIA CUDA 12 Toolkit がインストールされている場合だけです。その場合、設定の「AI プロバイダー」にある [GPU レイヤーを自動設定] がレイヤー数を決めます。オフにして [GPU レイヤー] を自分で設定することもできます。Ollama は対応 GPU を自動的に使います。</value></data>
   <data name="UserGuide_Troubleshooting_Issue3_Title.Text" xml:space="preserve"><value>ドキュメントがインデックスされない</value></data>
-  <data name="UserGuide_Troubleshooting_Issue3_Description.Text" xml:space="preserve"><value>ドキュメントが失敗した理由は、Knowledge Vault のそのカード、ドキュメント プレビュー、Operations ページの「最近インポートしたドキュメント」に表示されます。よくある原因は、形式に対応していない (「対応ファイル形式」を参照)、スキャン PDF のように読み取れるテキストがない、音声認識モデルのインストール前に音声ファイルをインポートした (モデル マネージャー ページでインストールすると、そのファイルは再びキューに入ります)、埋め込みモデルが使えない (埋め込みモデルの設定が既定のままなら、内蔵モデルがインストールされているか、all-minilm を取得した Ollama が実行中である必要があります)、元のファイルが移動または削除されて再読み込みできない、のいずれかです。原因を解消してから、Operations の [インデックスを再試行] か Knowledge Vault の [再インデックス] を使います。設定での一括再インデックスはありません。</value></data>
+  <data name="UserGuide_Troubleshooting_Issue3_Description.Text" xml:space="preserve"><value>ドキュメントが失敗した理由は、Knowledge Vault のそのドキュメントの行、ドキュメント プレビュー、Operations ページの「最近インポートしたドキュメント」に表示されます。よくある原因は、形式に対応していない (「対応ファイル形式」を参照)、スキャン PDF のように読み取れるテキストがない、音声認識モデルのインストール前に音声ファイルをインポートした (モデル マネージャー ページでインストールすると、そのファイルは再びキューに入ります)、埋め込みモデルが使えない (埋め込みモデルの設定が既定のままなら、内蔵モデルがインストールされているか、all-minilm を取得した Ollama が実行中である必要があります)、元のファイルが移動または削除されて再読み込みできない、のいずれかです。原因を解消してから、Operations の [インデックスを再試行] か Knowledge Vault の [再インデックス] を使います。設定での一括再インデックスはありません。</value></data>
   <data name="UserGuide_Troubleshooting_Issue4_Title.Text" xml:space="preserve"><value>メモリ使用量が多い</value></data>
-  <data name="UserGuide_Troubleshooting_Issue4_Description.Text" xml:space="preserve"><value>より小さなモデルや量子化の強いモデルを使い (ハードウェア アドバイザーを参照)、設定の [回答] で [コンテキスト ウィンドウ] を下げ、メモリを多く使う他のプログラムを閉じてください。Web インポートは JavaScript が必要なページでヘッドレス ブラウザーを起動し、その間は追加のメモリを使います。メモリ内のチャンク数の上限、このブラウザーの無効化、ディスク上のベクトル インデックスの設定はありません。</value></data>
+  <data name="UserGuide_Troubleshooting_Issue4_Description.Text" xml:space="preserve"><value>より小さなモデルや量子化の強いモデルを使い (ハードウェア アドバイザーを参照)、設定の [回答] で [コンテキスト ウィンドウ] を下げ、メモリを多く使う他のプログラムを閉じてください。Web インポートは JavaScript が必要なページでヘッドレス ブラウザーを起動し、その間は追加のメモリを使います。メモリ内のパッセージ数の上限、このブラウザーの無効化、ディスク上のベクトル インデックスの設定はありません。</value></data>
   <data name="UserGuide_Troubleshooting_Issue5_Title.Text" xml:space="preserve"><value>検索結果が表示されない</value></data>
   <data name="UserGuide_Troubleshooting_Issue5_Description.Text" xml:space="preserve"><value>まず Knowledge Vault でドキュメントがインデックス済みか確認します。次に、セマンティック モードで見落とされる正確な語句も見つかるハイブリッド モードやキーワード モードを試すか、セマンティック モード用に探している内容を完全な文で書いてみてください。コレクションの範囲やその他のフィルターを解除し、検索ページの [詳細] で [最小関連度] (既定は 30%) を下げます。埋め込みモデルを変更した場合は、ドキュメントを再インデックスしてください。</value></data>
   <data name="UserGuide_Privacy_Title.Text" xml:space="preserve"><value>プライバシーとセキュリティ</value></data>
   <data name="UserGuide_Privacy_Description.Text" xml:space="preserve"><value>Agent-X は、ネットワークを使うサービスを選ばない限り、データを PC 内にとどめます。既定のプロバイダーは内蔵モデルで、クラウド プロバイダーを使うには API キーと設定での選択が必要です。ダッシュボードのプライバシー欄には、PC の外にデータを送るよう有効になっているサービスがすべて表示されます。</value></data>
-  <data name="UserGuide_Privacy_Point1.Text" xml:space="preserve"><value>ローカル保存：ドキュメントから抽出したテキスト、チャンクと埋め込み、会話、記憶、注釈、信念、インサイト、文体プロファイルは、%LOCALAPPDATA%\AgentX の SQLite データベース (agentx.db) に保存されます。設定は同じフォルダーの settings.json にあり、API キーと Google のクライアント シークレットは Windows (DPAPI) で暗号化されます。データベースの暗号化 (SQLCipher、AES-256) は設定でオンにするまで無効です。その鍵は Windows アカウントに結び付けられ、他の誰も復元できません。</value></data>
+  <data name="UserGuide_Privacy_Point1.Text" xml:space="preserve"><value>ローカル保存：ドキュメントから抽出したテキスト、パッセージと埋め込み、会話、記憶、注釈、信念、インサイト、文体プロファイルは、%LOCALAPPDATA%\AgentX の SQLite データベース (agentx.db) に保存されます。設定は同じフォルダーの settings.json にあり、API キーと Google のクライアント シークレットは Windows (DPAPI) で暗号化されます。データベースの暗号化 (SQLCipher、AES-256) は設定でオンにするまで無効です。その鍵は Windows アカウントに結び付けられ、他の誰も復元できません。</value></data>
   <data name="UserGuide_Privacy_Point2.Text" xml:space="preserve"><value>既定はローカル：内蔵モデルは PC 上で動作し、既定のプロバイダーです。OpenAI や Anthropic は、キーを追加して設定でアクティブなプロバイダーとして選んだ後にだけ使われます。プロバイダーは個々の会話ではなくアプリ全体に適用されます。リサーチ モード、カレンダーとメールのコネクタ、モデル ルーティング、同期にはそれぞれ独自のスイッチがあり、Web インポートは指示したものだけを取得します。</value></data>
   <data name="UserGuide_Privacy_Point3.Text" xml:space="preserve"><value>テレメトリなし：Agent-X は、利用状況の分析、クラッシュ レポート、AI 呼び出しのログをどこにも送信しません。ネットワークに接続するのは、あなたが設定したものだけです。アクティブな AI プロバイダー (設定したアドレスの Ollama、または OpenAI や Anthropic)、リサーチ モードの Web 検索、Web インポート、カレンダーとメールのコネクタとそのサインイン、そして要求した場合の内蔵モデルまたは音声認識モデルのダウンロードです。ブラウザー拡張機能と Android アプリ用のローカル API はこの PC 上 (ポート 9846) でのみ待ち受け、トークンが必要です。ネットワーク監査のページはありません。</value></data>
   <data name="UserGuide_Privacy_Point4.Text" xml:space="preserve"><value>データはあなたのもの：Agent-X がデータをアップロードしたり、学習に使ったりすることはありません。データベースは [バックアップと復元] ページでバックアップします。ドキュメントの削除では確認が表示され、その後 Vault から削除されます (元のファイルはディスクに残ります)。会話の削除でも確認が表示されます。すべてのデータを消去するコマンドはありません。最初からやり直すには、残したいものをバックアップしてから Agent-X を閉じ、%LOCALAPPDATA% の AgentX フォルダーを削除します。</value></data>
-  <data name="UserGuide_Privacy_Point5.Text" xml:space="preserve"><value>クラウド プロバイダー：OpenAI または Anthropic が有効な場合、プロンプトと会話のコンテキストはそのプロバイダーに送信され、ダッシュボードのプライバシー欄と空のチャットにその旨が表示されます。各回答は、それを書いたモデルの名前とともに保存され (エクスポートでは [モデル情報を含める] で含められます)、設定の「コスト追跡」カードは OpenAI と Anthropic の呼び出しの費用を見積もり、その合計を再起動後も保持します。プロバイダーがデータをどう保存し利用するかは、各プロバイダーの規約に従います。</value></data>
+  <data name="UserGuide_Privacy_Point5.Text" xml:space="preserve"><value>クラウド プロバイダー：OpenAI または Anthropic が有効な場合、プロンプトと会話のコンテキストはそのプロバイダーに送信され、ダッシュボードのプライバシー欄と空のチャットにその旨が表示されます。各回答は、それを書いたモデルの名前とともに保存され (エクスポートでは [モデル情報を含める] で含められます)、設定の「コスト追跡」は OpenAI と Anthropic の呼び出しの費用を見積もり、その合計を再起動後も保持します。プロバイダーがデータをどう保存し利用するかは、各プロバイダーの規約に従います。</value></data>
   <data name="UserGuide_GettingHelp_Title.Text" xml:space="preserve"><value>ヘルプを受ける</value></data>
   <data name="UserGuide_GettingHelp_Description.Text" xml:space="preserve"><value>このガイドで疑問が解決しない場合は、まず「トラブルシューティング」と「キーボードショートカット」の一覧 (F1) を確認してください。それ以外はサポートにメールでお問い合わせください。</value></data>
   <data name="UserGuide_GettingHelp_Email_Title.Text" xml:space="preserve"><value>メール サポート</value></data>
   <data name="UserGuide_GettingHelp_Email_Description.Text" xml:space="preserve"><value>バグ報告、機能のご要望、ご質問を受け付けています。Agent-X のバージョン (設定ページの下部とステータス バーに表示)、問題が起きるまでの手順、失敗した場合は %LOCALAPPDATA%\AgentX\Logs にあるその日のログ ファイルを添えてください。</value></data>
   <data name="UserGuide_GettingHelp_Docs_Title.Text" xml:space="preserve"><value>ドキュメント</value></data>
   <data name="UserGuide_GettingHelp_Docs_Description.Text" xml:space="preserve"><value>より詳しいガイドは、Agent-X のソースの docs フォルダーにあります。完全なユーザー ガイド、FAQ、トラブルシューティングの手順、キーボード ショートカット、ローカル API とプラグイン開発のリファレンスです。</value></data>
-  <data name="UserGuide_GettingHelp_Footer1.Text" xml:space="preserve"><value>Agent-X by Strategia</value></data>
+  <data name="UserGuide_GettingHelp_Footer1.Text" xml:space="preserve"><value>Agent-X by Strategia-X</value></data>
   <data name="UserGuide_GettingHelp_Footer2.Text" xml:space="preserve"><value>すべての人にローカルファーストの AI を</value></data>
 
   <data name="UserGuide_PastSelf_Title.Text" xml:space="preserve"><value>Past Self</value></data>
@@ -310,7 +310,7 @@
   <data name="UserGuide_FirstDocument_Step1_Title.Text" xml:space="preserve"><value>ステップ 1: ファイルをインポート</value></data>
   <data name="UserGuide_FirstDocument_Step1.Text" xml:space="preserve"><value>Knowledge Vault (Ctrl+I) を開き、[ファイルをインポート] をクリックして 1 つ以上のファイルを選ぶか、[フォルダーをインポート] でフォルダーとそのサブフォルダー内の対応ファイルをすべてインポートします。Vault の一覧がまだ空のうちは、ファイルやフォルダーをドロップ ゾーンにドラッグすることもできます。[ファイルをインポート] とドロップでは、先に Vault 内の既存のドキュメントとまったく同じものがないか確認され、重複が一覧表示されるので、[重複をスキップ] か [すべてインポート] を選びます。Web ページは Web インポートから取り込みます。</value></data>
   <data name="UserGuide_FirstDocument_Step2_Title.Text" xml:space="preserve"><value>ステップ 2: インデックス作成を待つ</value></data>
-  <data name="UserGuide_FirstDocument_Step2.Text" xml:space="preserve"><value>各ファイルは読み込まれ、チャンクに分割され (既定は 512 トークン、重なり 50 トークン)、埋め込みモデルで埋め込みが作られて、ベクトル インデックスとキーワード インデックスに追加されます。その後、AI モデルが最大 5 個のタグを提案します。処理中、ドキュメントのカードには「保留中」または「処理中」と表示され、完了すると「インデックス済み」になります。「失敗」のカードには理由が表示されます (「トラブルシューティング」を参照)。かかる時間はファイルのサイズとお使いのコンピューターによって異なります。</value></data>
+  <data name="UserGuide_FirstDocument_Step2.Text" xml:space="preserve"><value>各ファイルは読み込まれ、パッセージに分割され (既定は 512 トークン、重なり 50 トークン)、埋め込みモデルで埋め込みが作られて、ベクトル インデックスとキーワード インデックスに追加されます。その後、AI モデルが最大 5 個のタグを提案します。処理中、ドキュメントの行には「保留中」または「処理中」と表示され、完了すると「インデックス済み」になります。「失敗」の行には理由が表示されます (「トラブルシューティング」を参照)。かかる時間はファイルのサイズとお使いのコンピューターによって異なります。</value></data>
   <data name="UserGuide_FirstDocument_Step3_Title.Text" xml:space="preserve"><value>ステップ 3: 質問する</value></data>
   <data name="UserGuide_FirstDocument_Step3.Text" xml:space="preserve"><value>「ファイルに質問する」(Ctrl+3) を開き、範囲を [すべてのコレクション] のままにするかコレクションを選んで、「主な要点は何ですか？」や「著者は中心的な主張の根拠として何を挙げていますか？」のように質問します。回答は [1] のような番号でパッセージを引用し、「出典」パネルには引用された各パッセージがドキュメント名、ページのある形式ではページ、抜粋とともに表示されます。AI Chat はドキュメントを読まないので、ドキュメントについての質問はここで行います。</value></data>
   <data name="UserGuide_FirstDocument_Supported_Title.Text" xml:space="preserve"><value>対応ファイル形式</value></data>
@@ -332,7 +332,7 @@
   <data name="UserGuide_WebSearch_Tip1.Text" xml:space="preserve"><value>ソースを開く：回答の下にある番号付きのソースをクリックすると、既定のブラウザーでページを読めます。ページを残すには Web インポートで取り込みます。引用を右クリックしてインポートする機能はありません。</value></data>
   <data name="UserGuide_WebSearch_Tip2.Text" xml:space="preserve"><value>新しい結果を得る：[キャッシュ期間] (既定は 60 分) 内に同じクエリを送ると、キャッシュされた結果が再利用されます。変化の速い話題では、設定で期間を短くしてください。「今日時点で」のような言い回しだけでは検索は始まりません。リサーチ モードをオンにする必要があります。</value></data>
   <data name="UserGuide_WebImport_Title.Text" xml:space="preserve"><value>Web インポート</value></data>
-  <data name="UserGuide_WebImport_Description.Text" xml:space="preserve"><value>Agent-X はローカル ファイルに加えて、Web ページも Knowledge Vault にインポートします。URL で指定した記事などのページ、RSS または Atom フィードの項目、サイトマップに記載されたページ、YouTube 動画の字幕が対象です。各ページはデータ フォルダー内の WebImports フォルダーに Markdown ファイルとして保存され、ローカル ファイルと同じようにインデックスが作成されるため (チャンク、埋め込み、キーワード インデックス、最大 5 個の AI タグ)、セマンティック検索、ファイルに質問する、Quick Actions、ワークフローで使えます。テキストがすでに Vault にあるページは「既にあります」と表示され、再度インポートされることはありません。</value></data>
+  <data name="UserGuide_WebImport_Description.Text" xml:space="preserve"><value>Agent-X はローカル ファイルに加えて、Web ページも Knowledge Vault にインポートします。URL で指定した記事などのページ、RSS または Atom フィードの項目、サイトマップに記載されたページ、YouTube 動画の字幕が対象です。各ページはデータ フォルダー内の WebImports フォルダーに Markdown ファイルとして保存され、ローカル ファイルと同じようにインデックスが作成されるため (パッセージ、埋め込み、キーワード インデックス、最大 5 個の AI タグ)、セマンティック検索、ファイルに質問する、Quick Actions、ワークフローで使えます。テキストがすでに Vault にあるページは「既にあります」と表示され、再度インポートされることはありません。</value></data>
   <data name="UserGuide_WebImport_Methods_Title.Text" xml:space="preserve"><value>インポート方法</value></data>
   <data name="UserGuide_WebImport_Method1.Text" xml:space="preserve"><value>URL の入力：Web インポート ページ (Ctrl+Shift+E) の [URL を入力] に 1 行に 1 つずつ URL を貼り付け、必要なら [コレクションに追加 (省略可)] でコレクションを選びます。[最初の URL をプレビュー] では、最初のページをインポートせずにタイトル、サイト、著者、単語数を表示します。[すべてインポート] は各 URL を順に取得、抽出、インポートし、保存したファイル名または失敗の理由とともに結果を一覧表示します。タグの入力欄はなく、タグはインデックス作成時に付きます。</value></data>
   <data name="UserGuide_WebImport_Method2.Text" xml:space="preserve"><value>ブラウザー拡張機能：Chrome または Edge に Agent-X Web Clipper を読み込み、設定 &gt; 接続 の API トークンをそのポップアップに貼り付けて、読んでいるページをクリップします (ページ全体、選択範囲、またはリーダー表示)。クリップはボールトに直接入らず、確認のために Smart Inbox に届きます。拡張機能はこのコンピューター上のローカル API を通じてデスクトップ アプリと通信するため、クラウドを経由することはありません。</value></data>
@@ -340,7 +340,7 @@
   <data name="UserGuide_WebImport_Extraction_Title.Text" xml:space="preserve"><value>コンテンツ抽出</value></data>
   <data name="UserGuide_WebImport_Extraction_Description.Text" xml:space="preserve"><value>Agent-X は各ページの読み取り可能なテキストを保持します：</value></data>
   <data name="UserGuide_WebImport_Extraction1.Text" xml:space="preserve"><value>本文のみ：可読性の処理で、スクリプトとスタイル、ナビゲーション、ヘッダー、フッター、サイドバー、フォーム コントロール、埋め込みメディア、図とそのキャプション、非表示の要素、そしてクラス名や ID からコメント、広告、Cookie の通知、共有ボタン、ニュースレター欄であることが明らかなブロックを取り除きます。その後、ページの記事部分 (またはメイン コンテンツとして示された部分)、それがなければテキストが最も密なブロックを残します。画像とその代替テキストは保持されません。</value></data>
-  <data name="UserGuide_WebImport_Extraction2.Text" xml:space="preserve"><value>簡単な構造を持つプレーン テキスト：段落と見出しはそれぞれ別の行になり、リスト項目はハイフンで始まります。記事内のデータ表は Markdown の表として保持されます。見出しのレベル、太字や斜体、コードの書式、リンク先のアドレスは保持されず、リンクはテキストだけが残ります。その後、ドキュメントは他のテキストと同じようにチャンクに分割されます。</value></data>
+  <data name="UserGuide_WebImport_Extraction2.Text" xml:space="preserve"><value>簡単な構造を持つプレーン テキスト：段落と見出しはそれぞれ別の行になり、リスト項目はハイフンで始まります。記事内のデータ表は Markdown の表として保持されます。見出しのレベル、太字や斜体、コードの書式、リンク先のアドレスは保持されず、リンクはテキストだけが残ります。その後、ドキュメントは他のテキストと同じようにパッセージに分割されます。</value></data>
   <data name="UserGuide_WebImport_Extraction3.Text" xml:space="preserve"><value>メタデータ：タイトル、著者、公開日、サイト名、説明はページのメタ タグ、OpenGraph、JSON-LD データから取得され、ソース URL とともにドキュメントに保存されます。保存されるファイルはタイトルと説明で始まります。YouTube の URL では、動画の字幕をテキストとしてインポートします。字幕のない動画はメッセージとともに失敗します。</value></data>
   <data name="UserGuide_WebImport_JsRendering_Title.Text" xml:space="preserve"><value>JavaScript レンダリング</value></data>
   <data name="UserGuide_WebImport_JsRendering_Description.Text" xml:space="preserve"><value>ページの中には、読み込み後に JavaScript でテキストを組み立てるものがあります。ダウンロードしたページが空の場合、またはスクリプトを実行していて表示される文字が 200 文字未満の場合、Agent-X はヘッドレスの Chromium ブラウザー (Playwright) でページを読み込み直し、読み込みが終わるのを待ってから、描画されたページのテキストを抽出します。これは自動で行われ、設定やサイトごとの選択はありません。この方法で描画される公開ページから、この PC やローカル ネットワークにはアクセスできません。</value></data>
@@ -415,9 +415,9 @@
   <data name="UserGuide_AdvancedQueries_Technique3.Text" xml:space="preserve"><value>比較：「ファイルに質問する」は範囲全体から最もよく一致するパッセージを保持し (回答ごとのパッセージ数、既定は 5 件)、ドキュメントごとに決まった数を取るわけではありません。そのため、ドキュメントを比較する質問では、すべてのドキュメントからパッセージが得られないことがあります。ドキュメントを並べて比較するには「ドキュメント比較」を使います。選択した各ドキュメントからパッセージを取り出し、類似点、相違点、矛盾点をまとめます。</value></data>
   <data name="UserGuide_AdvancedQueries_Technique4.Text" xml:space="preserve"><value>構造化出力：「Feature / Price / Pros / Cons の列を持つ Markdown テーブルで回答して」「四半期ごとにグループ化した箇条書きで」「これらのフィールドを持つ JSON オブジェクトで回答して」のように、欲しい形を指定します。チャットは依頼を通常のテキストとしてモデルに渡し、どのプロバイダーでも JSON 形式やスキーマを強制しません。構造化された出力は、Workflow や他のツールに貼り付ける前に確認してください。</value></data>
   <data name="UserGuide_PerformanceTuning_Title.Text" xml:space="preserve"><value>パフォーマンス チューニング</value></data>
-  <data name="UserGuide_PerformanceTuning_Description.Text" xml:space="preserve"><value>Agent-X はさまざまなハードウェアで動作します。初期状態では内蔵の Llama 3.2 3B モデルを使い (NVIDIA GPU と CUDA 12 Toolkit がなければ CPU で動作します)、コンテキスト ウィンドウは 8,192 トークン、チャンクは 512 トークン (オーバーラップ 50 トークン)、「ファイルに質問する」の回答 1 件あたりのパッセージは 5 件です。速度とメモリ使用量を左右するのは以下の設定です。ハードウェア アドバイザーはモデル サイズを提案しますが、設定は変更しません。</value></data>
+  <data name="UserGuide_PerformanceTuning_Description.Text" xml:space="preserve"><value>Agent-X はさまざまなハードウェアで動作します。初期状態では内蔵の Llama 3.2 3B モデルを使い (NVIDIA GPU と CUDA 12 Toolkit がなければ CPU で動作します)、コンテキスト ウィンドウは 8,192 トークン、パッセージは 512 トークン (オーバーラップ 50 トークン)、「ファイルに質問する」の回答 1 件あたりのパッセージは 5 件です。速度とメモリ使用量を左右するのは以下の設定です。ハードウェア アドバイザーはモデル サイズを提案しますが、設定は変更しません。</value></data>
   <data name="UserGuide_PerformanceTuning_Memory_Title.Text" xml:space="preserve"><value>メモリ管理</value></data>
-  <data name="UserGuide_PerformanceTuning_Memory.Text" xml:space="preserve"><value>埋め込みはデータベースに保存されます。チャンクが約 10,000 個までは検索時に直接走査され、それを超えるとメモリ上に構築される HNSW インデックスが検索を高速化します。このインデックスはおおよそベクトルのサイズ (チャンク数 x 次元数 x 4 バイト) にグラフのリンク分を加えたメモリを使います。小さな埋め込みモデルを使えばインデックスも小さくなります (all-minilm は 384 次元、内蔵モデルは 3,072 次元)。データベースの暗号化は、一度有効にすると無効にできません。メモリ内のチャンク数の上限やディスク上のインデックスの設定はありません。</value></data>
+  <data name="UserGuide_PerformanceTuning_Memory.Text" xml:space="preserve"><value>埋め込みはデータベースに保存されます。パッセージが約 10,000 個までは検索時に直接走査され、それを超えるとメモリ上に構築される HNSW インデックスが検索を高速化します。このインデックスはおおよそベクトルのサイズ (パッセージ数 x 次元数 x 4 バイト) にグラフのリンク分を加えたメモリを使います。小さな埋め込みモデルを使えばインデックスも小さくなります (all-minilm は 384 次元、内蔵モデルは 3,072 次元)。データベースの暗号化は、一度有効にすると無効にできません。メモリ内のパッセージ数の上限やディスク上のインデックスの設定はありません。</value></data>
   <data name="UserGuide_PerformanceTuning_Queries_Title.Text" xml:space="preserve"><value>クエリ最適化</value></data>
   <data name="UserGuide_PerformanceTuning_Queries.Text" xml:space="preserve"><value>設定 &gt; Knowledge Vault の「回答ごとのパッセージ数」(既定は 5、1 から 20) で、「ファイルに質問する」が回答に使う箇所の数を指定します。値を小さくするとプロンプトのトークンが減って回答が速くなり、大きくすると幅広い質問で見つかりやすくなりますが、トークンと時間が増えます。MMR やキャッシュの設定はありません。箇所は自動的に複数のドキュメントに分散され、検索結果は 5 分間キャッシュされます。</value></data>
   <data name="UserGuide_PerformanceTuning_Local_Title.Text" xml:space="preserve"><value>ローカル モデルのチューニング</value></data>
@@ -438,7 +438,7 @@
   <data name="UserGuide_AudioTranscription_HowItWorks_Title.Text" xml:space="preserve"><value>文字起こしの仕組み</value></data>
   <data name="UserGuide_AudioTranscription_Step1.Text" xml:space="preserve"><value>音声の取り込み：[ファイルをインポート] で音声ファイルを選ぶか、音声ファイルを含むフォルダーに対して [フォルダーをインポート] を使うか、そのフォルダーを設定の「監視フォルダー」に追加するか、Knowledge Vault の一覧が空の間にドロップ ゾーンへ音声ファイルをドラッグします。各ファイルはインポート中に文字起こしされるため、長い録音は表示されるまでに時間がかかります。AI Chat では、[音声] を押して録音し、[停止] で終了します。[音声] を右クリックすると既存の音声ファイルを選べます。テキストはメッセージ ボックスに入るので、送信前に確認できます。</value></data>
   <data name="UserGuide_AudioTranscription_Step2.Text" xml:space="preserve"><value>変換と文字起こし：Whisper が読み取れるのは 16 kHz の PCM WAV だけです。そのため、それ以外の音声はまずデコードされ、モノラルにミックスダウンされ、16 kHz の一時 WAV ファイルにリサンプリングされます (この一時ファイルは後で削除されます)。WAV はアプリ自身がデコードし、MP3、M4A、FLAC、圧縮 WAV は Windows Media Foundation のデコーダーを使います。OGG と WebM は、Windows に対応するコーデックがインストールされている場合にのみデコードできます。文字起こしには常に Whisper の base モデルが使われ、CPU で実行されます。話されている言語は自動検出され、言語を固定する設定はありません。</value></data>
-  <data name="UserGuide_AudioTranscription_Step3.Text" xml:space="preserve"><value>トランスクリプト：インポートされた録音は、短いヘッダー (ファイル名、検出された言語、長さ、モデル) の後に、Whisper のセグメントごとに 1 行ずつが続くドキュメントになります。各行の先頭には [00:01:05 --&gt; 00:01:12] のような時間範囲が付きます。他のドキュメントと同じようにチャンク化されてインデックスされるため、検索結果や「ファイルに質問する」のソースに表示される箇所にもこの時間範囲が含まれ、お使いのオーディオ プレーヤーで該当箇所を探せます。Agent-X には音声の再生機能はありません。話者分離 (ダイアライゼーション) は実装されていないため、トランスクリプトに話者ラベルは付きません。</value></data>
+  <data name="UserGuide_AudioTranscription_Step3.Text" xml:space="preserve"><value>トランスクリプト：インポートされた録音は、短いヘッダー (ファイル名、検出された言語、長さ、モデル) の後に、Whisper のセグメントごとに 1 行ずつが続くドキュメントになります。各行の先頭には [00:01:05 --&gt; 00:01:12] のような時間範囲が付きます。他のドキュメントと同じようにパッセージに分割されてインデックスされるため、検索結果や「ファイルに質問する」のソースに表示される箇所にもこの時間範囲が含まれ、お使いのオーディオ プレーヤーで該当箇所を探せます。Agent-X には音声の再生機能はありません。話者分離 (ダイアライゼーション) は実装されていないため、トランスクリプトに話者ラベルは付きません。</value></data>
   <data name="UserGuide_AudioTranscription_UseCases_Title.Text" xml:space="preserve"><value>ユース ケース</value></data>
   <data name="UserGuide_AudioTranscription_UseCase1.Text" xml:space="preserve"><value>会議の振り返り：会議の録音をインポートしてから「ファイルに質問する」を開き、「第 4 四半期の採用について何を決めたか」と質問します。回答は時間範囲付きでトランスクリプトの箇所を引用するので、元の録音のどこを聞けばよいかがわかります。</value></data>
   <data name="UserGuide_AudioTranscription_UseCase2.Text" xml:space="preserve"><value>ポッドキャストの調査：ポッドキャストのエピソードをインポートしてコレクションにまとめると、他のドキュメントと同じように検索したり質問したりできます。「X について話しているエピソードは?」と尋ねると、エピソードのファイル名と時間範囲付きで引用された箇所が返されます。</value></data>
@@ -480,12 +480,12 @@
   <data name="UserGuide_BackupRestore_Description.Text" xml:space="preserve"><value>バックアップと復元では、Agent-X のデータベースと、必要に応じて Web インポートで保存したページを、パスワードで保護できる 1 つの .agentxbak ファイルに保存します。復元すると、現在のデータベースがバックアップの内容に置き換えられます。設定、API キー、ログ、ダウンロードしたモデル、プラグインはバックアップに含まれません。</value></data>
   <data name="UserGuide_BackupRestore_Backup_Title.Text" xml:space="preserve"><value>バックアップの作成</value></data>
   <data name="UserGuide_BackupRestore_Backup1.Text" xml:space="preserve"><value>手動バックアップ: 「バックアップと復元」ページで保存先フォルダーを選び、「バックアップを作成」をクリックします。ファイルを保護するには、「バックアップを暗号化 (AES-256)」をオンにしてパスワードを入力します。パスワードは復元に必要で、忘れた場合に取り戻す方法はありません。</value></data>
-  <data name="UserGuide_BackupRestore_Backup2.Text" xml:space="preserve"><value>スケジュール バックアップ: 既定ではオフです。このページの「スケジュール バックアップ」で「自動的にバックアップ」をオンにし、間隔 (時間)、保持するスケジュール バックアップの数、フォルダー、必要に応じてパスワードを指定してから、「スケジュールを保存」を選択します。スケジュールはすぐに適用され、期限が来ているバックアップは約 5 分後に実行されます。削除されるのは上限を超えた古いスケジュール バックアップのみで、手動バックアップは保持されます。</value></data>
-  <data name="UserGuide_BackupRestore_Backup3.Text" xml:space="preserve"><value>含まれる内容: Agent-X のデータベース (ドキュメントのテキストとチャンク、埋め込み、会話、ワークフロー、コレクション、注釈、履歴) と、「Web インポートで保存したページを含める」がオンの場合は Web インポートで保存したページです。他のフォルダーからインポートしたファイルはコピーされません。データベースの暗号化がオンの場合、バックアップ内のデータベースはこのインストールのキーで暗号化されたままになるため、同じ Windows アカウントのこのインストールでのみ復元できます。</value></data>
+  <data name="UserGuide_BackupRestore_Backup2.Text" xml:space="preserve"><value>スケジュール バックアップ: 既定ではオフです。このページの「スケジュール バックアップ」で「自動的にバックアップ」をオンにし、間隔 (時間)、保持するスケジュール バックアップの数、フォルダー、必要に応じてパスワードを指定してから、「スケジュールを保存」を選択します。スケジュールはすぐに適用され、期限が来ているバックアップは約 5 分後に実行されます。削除されるのは上限を超えた古いスケジュール バックアップのみで、手動バックアップは保持されます。スケジュール バックアップが失敗すると、「保存」のランプが赤くなり、Agent-X は 1 時間以内にもう一度試します。</value></data>
+  <data name="UserGuide_BackupRestore_Backup3.Text" xml:space="preserve"><value>含まれる内容: Agent-X のデータベース (ドキュメントのテキストとパッセージ、埋め込み、会話、ワークフロー、コレクション、注釈、履歴) と、「Web インポートで保存したページを含める」がオンの場合は Web インポートで保存したページです。他のフォルダーからインポートしたファイルはコピーされません。データベースの暗号化がオンの場合、バックアップ内のデータベースはこのインストールのキーで暗号化されたままになるため、同じ Windows アカウントのこのインストールでのみ復元できます。</value></data>
   <data name="UserGuide_BackupRestore_Restore_Title.Text" xml:space="preserve"><value>バックアップからの復元</value></data>
   <data name="UserGuide_BackupRestore_Restore1.Text" xml:space="preserve"><value>「バックアップから復元」でバックアップ ファイルを選び、「復元」をクリックします。バックアップが暗号化されている場合は、パスワードの入力を求められます。変更を加える前に、バックアップとそのデータベースが検証されます。</value></data>
   <data name="UserGuide_BackupRestore_Restore2.Text" xml:space="preserve"><value>復元では、データベース全体がバックアップのデータベースに置き換えられ、バックアップ内の Web インポートのページが元の場所に戻されます (同じ名前のファイルは上書きされます)。マージや部分的な復元はできません。失敗した場合は、以前のデータベースとファイルが元に戻されます。設定と API キーは変更されません。</value></data>
-  <data name="UserGuide_BackupRestore_Restore3.Text" xml:space="preserve"><value>復元が完了したら Agent-X を再起動してください。それまでは、開いているページとキャッシュされた検索結果には以前のデータが表示されます。データベースが使用中であると表示された場合は、2 つ目の Agent-X ウィンドウなど別のプログラムがデータベース ファイルを開いています。そのプログラムを閉じてから、もう一度お試しください。この場合、何も変更されません。</value></data>
+  <data name="UserGuide_BackupRestore_Restore3.Text" xml:space="preserve"><value>復元が完了したら [Agent-X を再起動] を選択してください。それまでは、開いているページとキャッシュされた検索結果には以前のデータが表示されます。データベースが使用中であると表示された場合は、2 つ目の Agent-X ウィンドウなど別のプログラムがデータベース ファイルを開いています。そのプログラムを閉じてから、もう一度お試しください。この場合、何も変更されません。</value></data>
   <data name="UserGuide_BackupRestore_Migration_Title.Text" xml:space="preserve"><value>バージョン間移行</value></data>
   <data name="UserGuide_BackupRestore_Migration_Description.Text" xml:space="preserve"><value>以前のバージョンの Agent-X で作成したバックアップは復元できます。復元したデータベースは、次回 Agent-X の起動時に現在のバージョンにアップグレードされます。インストールされているバージョンより新しいバージョンで作成したバックアップの復元はサポートされていません。</value></data>
   <data name="UserGuide_Export_Title.Text" xml:space="preserve"><value>エクスポートとデータ ポータビリティ</value></data>
@@ -493,7 +493,7 @@
   <data name="UserGuide_Export_Conversations_Title.Text" xml:space="preserve"><value>会話のエクスポート</value></data>
   <data name="UserGuide_Export_Conversations.Text" xml:space="preserve"><value>AI Chat の会話の上にある「エクスポート」で、開いている会話を Markdown、HTML、PDF、JSON、プレーン テキスト、CSV、Word (.docx)、PowerPoint (.pptx) のいずれかで保存します。引用 (リサーチ モードの各回答が使った Web ソース。回答ごとに一覧表示)、モデル情報 (各回答を書いたモデル)、メタデータ、タイムスタンプを含めるかどうかを選べます。JSON はシステム プロンプトを含む完全な構造を保持します。Markdown のエクスポートにはテンプレート (研究レポート、エグゼクティブ サマリー、注釈付き参考文献) を適用でき、「Markdown としてコピー」はファイルではなくクリップボードに会話を置きます。会話リストの下の「すべてエクスポート」は、一覧のすべての会話を 1 つの Markdown ファイルに保存し、保存先を表示します。</value></data>
   <data name="UserGuide_Export_Documents_Title.Text" xml:space="preserve"><value>コレクションのエクスポート</value></data>
-  <data name="UserGuide_Export_Documents.Text" xml:space="preserve"><value>「コレクション」ページでコレクションの [その他] から [エクスポート] を選ぶと、コレクション名を付けた ZIP ファイルがデータ フォルダーの Exports フォルダーに保存されます。中身は、コレクションの情報と各ドキュメントの名前、パス、種類、サイズ、インポート日、ページ数と単語数、要約、言語、インデックスの状態、コンテンツ ハッシュを記録した manifest.json と、その内容を読みやすくまとめた README.txt です。ファイルそのもの、テキスト、チャンク、埋め込みは含まれず、インポートすることもできません。</value></data>
+  <data name="UserGuide_Export_Documents.Text" xml:space="preserve"><value>「コレクション」ページでコレクションの [その他] から [エクスポート] を選ぶと、コレクション名を付けた ZIP ファイルがデータ フォルダーの Exports フォルダーに保存されます。中身は、コレクションの情報と各ドキュメントの名前、パス、種類、サイズ、インポート日、ページ数と単語数、要約、言語、インデックスの状態、コンテンツ ハッシュを記録した manifest.json と、その内容を読みやすくまとめた README.txt です。ファイルそのもの、テキスト、パッセージ、埋め込みは含まれず、インポートすることもできません。</value></data>
   <data name="UserGuide_Export_Backup_Title.Text" xml:space="preserve"><value>自動バックアップ</value></data>
   <data name="UserGuide_Export_Backup.Text" xml:space="preserve"><value>スケジュール バックアップは既定でオフで、「バックアップと復元」ページの「スケジュール バックアップ」で設定します。バックアップには Agent-X のデータベースと、必要に応じて Web インポートで保存したページが含まれます。設定、API キー、プラグインは含まれません。クラウドと同期するフォルダーに保存する前に、パスワードでバックアップを保護してください。</value></data>
   <data name="UserGuide_Export_Restore_Title.Text" xml:space="preserve"><value>データの復元</value></data>
@@ -513,7 +513,7 @@
   <data name="UserGuide_Inbox_Feature1_Title.Text" xml:space="preserve"><value>AI プレビュー</value></data>
   <data name="UserGuide_Inbox_Feature1_Description.Text" xml:space="preserve"><value>[AI プレビューを生成] は、まだプレビューのない待機中の各項目について、テキストの先頭 2,000 文字をもとにアクティブな AI プロバイダーに問い合わせます。2、3 文の要約を書き、コレクションと最大 5 個のタグを提案します。提案されたコレクションが既存のコレクションと一致すれば、承認時にそのコレクションが使われます。提案されたタグは表示されるだけで、ドキュメントにはインデックス作成時に独自のタグが付きます。ボタンをクリックするまで何も生成されません。</value></data>
   <data name="UserGuide_Inbox_Feature2_Title.Text" xml:space="preserve"><value>承認・延期・却下</value></data>
-  <data name="UserGuide_Inbox_Feature2_Description.Text" xml:space="preserve"><value>[承認] は項目を Knowledge Vault にインポートします。インポート先は「対象コレクション」で選んだコレクション、選んでいなければ提案されたコレクションです。[延期] と [却下] は項目の状態を変えるだけで、何もインポートしません。「ステータス」の一覧 (待機中、承認済み、却下済み、延期、すべて) で、表示する項目を選びます。[待機中をすべて承認] は待機中のすべての項目を、それぞれ提案されたコレクションに承認します。[承認済みと却下済みを削除] は、確認のうえで承認または却下した項目を一覧から削除し、延期した項目は残します。インポート済みのドキュメントは Vault に残ります。</value></data>
+  <data name="UserGuide_Inbox_Feature2_Description.Text" xml:space="preserve"><value>[承認] は項目を Knowledge Vault にインポートします。インポート先は「対象コレクション」で選んだコレクション、選んでいなければ提案されたコレクションです。[延期] と [却下] は項目の状態を変えるだけで、何もインポートしません。「ステータス」の一覧 (待機中、承認済み、却下済み、延期、すべて) で、表示する項目を選びます。[待機中をすべて承認] は、待機中のすべての項目を同じように承認します。[承認済みと却下済みを削除] は、確認のうえで承認または却下した項目を一覧から削除し、延期した項目は残します。インポート済みのドキュメントは Vault に残ります。</value></data>
   <data name="UserGuide_Inbox_Feature3_Title.Text" xml:space="preserve"><value>キャプチャソース</value></data>
   <data name="UserGuide_Inbox_Feature3_Description.Text" xml:space="preserve"><value>「Web クリップ」の項目はブラウザー拡張機能から届き (ページ全体、選択範囲、リーダー ビューのいずれか)、判断を待ちます。カレンダーとメールのコネクタ、および Smart Inbox に項目を送るデータ コネクタ プラグインからの項目は、届いた時点で Vault にインポートされるため、承認済みの状態で表示されます。監視フォルダーのファイルは Smart Inbox を通りません。</value></data>
   <data name="UserGuide_Analytics_Title.Text" xml:space="preserve"><value>Analytics</value></data>
@@ -601,7 +601,7 @@
   <data name="ModelMgr_PreparingDownload" xml:space="preserve"><value>{0} のダウンロードを準備しています</value></data>
   <data name="ModelMgr_Downloaded" xml:space="preserve"><value>ダウンロードしました: {0}</value></data>
   <data name="ModelMgr_DownloadCancelled" xml:space="preserve"><value>ダウンロードをキャンセルしました</value></data>
-  <data name="ModelMgr_DownloadFailed" xml:space="preserve"><value>{0} はダウンロードされませんでした。Ollama が実行中で、名前がライブラリにあることを確認して、もう一度お試しください。理由はログに記録されています。</value></data>
+  <data name="ModelMgr_DownloadFailed" xml:space="preserve"><value>{0} はダウンロードされませんでした。名前、インターネット接続、ディスクの空き容量、Ollama を使用している場合は Ollama が実行中であることを確認して、もう一度お試しください。理由はログに記録されています。</value></data>
   <data name="ModelMgr_DeleteFailed" xml:space="preserve"><value>{0} は削除されませんでした。もう一度お試しください。理由はログに記録されています。</value></data>
   <data name="ModelMgr_SetActiveFailed" xml:space="preserve"><value>{0} は有効になりませんでした。もう一度お試しください。理由はログに記録されています。</value></data>
   <data name="Ops_SummaryRefreshError" xml:space="preserve"><value>作成できませんでした</value></data>
@@ -809,7 +809,7 @@
   <data name="Dash_PrivacySurfaceEmailSync" xml:space="preserve"><value>メール同期</value></data>
   <data name="Dash_PrivacyDetailCloudAi" xml:space="preserve"><value>プロンプトと会話の内容は処理のために {0} に送信されます。</value></data>
   <data name="Dash_PrivacyDetailRemoteOllama" xml:space="preserve"><value>プロンプトと会話の内容は {0} の Ollama サーバーに送信されます。</value></data>
-  <data name="Dash_PrivacyDetailModelRouting" xml:space="preserve"><value>スマート モデル ルーティングにより、プロンプトが構成済みのクラウド AI プロバイダーに送信される場合があります。</value></data>
+  <data name="Dash_PrivacyDetailModelRouting" xml:space="preserve"><value>自動ルーティングにより、プロンプトが構成済みのクラウド AI プロバイダーに送信される場合があります。</value></data>
   <data name="Dash_PrivacyDetailWebSearch" xml:space="preserve"><value>チャットでリサーチ モードがオンの間は、質問が {0} に送信されます。</value></data>
   <data name="Dash_PrivacyDetailSearXng" xml:space="preserve"><value>チャットでリサーチ モードがオンの間は、質問が {0} の SearXNG インスタンスに送信され、そこから公開検索エンジンに転送されます。</value></data>
   <data name="Dash_PrivacyDetailCalendarSync" xml:space="preserve"><value>カレンダー同期は、接続済みの Google または Microsoft アカウントとデータをやり取りします。</value></data>
@@ -855,7 +855,7 @@
   <data name="Ops_SummarySeparator" xml:space="preserve"><value>、</value></data>
   <data name="Ops_FixRefreshSummaries" xml:space="preserve"><value>要約を更新</value></data>
   <data name="Ops_FixRunSyncTitle" xml:space="preserve"><value>もう一度同期する</value></data>
-  <data name="Ops_FixRunSyncDetail" xml:space="preserve"><value>前回の同期が失敗したか、競合が見つかりました。</value></data>
+  <data name="Ops_FixRunSyncDetail" xml:space="preserve"><value>前回の同期が失敗しました。</value></data>
   <data name="Ops_FixRunSyncNow" xml:space="preserve"><value>今すぐ同期</value></data>
   <data name="Ops_FixPreviewsTitle" xml:space="preserve"><value>Smart Inbox のプレビューを生成</value></data>
   <data name="Ops_FixPreviewsDetail" xml:space="preserve"><value>待機中の各項目の内容をプレビューで確認できます。</value></data>
@@ -882,7 +882,7 @@
   <data name="Chat_ExplainCompressionExceeded" xml:space="preserve"><value>古いメッセージは短くまとめても長すぎたため、省きました。</value></data>
   <data name="Chat_ExplainRecallNoMatches" xml:space="preserve"><value>ほかの会話に一致するものはありませんでした。</value></data>
   <data name="Chat_ExplainRecallDuplicate" xml:space="preserve"><value>一致したものはすでに使われています。</value></data>
-  <data name="Settings_LocalApiDescription.Text" xml:space="preserve"><value>ローカル API を使うと、Agent-X ブラウザー拡張機能で Web ページを Smart Inbox にクリップできます。http://localhost:9846 で動作し、下のトークンが必要です。ペアリングするには、拡張機能のポップアップにトークンを貼り付けてください。使用できるのは Agent-X 拡張機能のみで、Web ページからのアクセスはブロックされます。</value></data>
+  <data name="Settings_LocalApiDescription.Text" xml:space="preserve"><value>ローカル API を使うと、ブラウザー拡張機能で Web ページを Smart Inbox にクリップし、Android アプリで Vault を検索できます。http://localhost:9846 で動作し、下のトークンが必要です。トークンは拡張機能のポップアップまたはアプリに貼り付けてください。Web ページからは使用できません。</value></data>
   <data name="Settings_ThemeDark" xml:space="preserve"><value>ダーク</value></data>
   <data name="Settings_ThemeLight" xml:space="preserve"><value>ライト</value></data>
   <data name="Settings_ThemeSystemDefault" xml:space="preserve"><value>システム既定</value></data>
@@ -890,7 +890,7 @@
   <data name="Chat_PrivacyLocalUnnamed" xml:space="preserve"><value>AI モデルはこの PC 上で動作するため、メッセージはこのデバイスから出ません。</value></data>
   <data name="Chat_PrivacyCloud" xml:space="preserve"><value>メッセージは処理のために {0} に送信されます。</value></data>
   <data name="Chat_PrivacyRemoteOllama" xml:space="preserve"><value>メッセージは {0} の Ollama サーバーに送信されます。</value></data>
-  <data name="Chat_PrivacyRouting" xml:space="preserve"><value>スマート モデル ルーティングにより、メッセージがクラウド AI プロバイダーに送信される場合があります。</value></data>
+  <data name="Chat_PrivacyRouting" xml:space="preserve"><value>自動ルーティングにより、メッセージがクラウド AI プロバイダーに送信される場合があります。</value></data>
   <data name="Chat_PrivacyWebSearch" xml:space="preserve"><value>リサーチ モードがオンの間は、質問が {0} に送信されます。</value></data>
   <data name="Chat_PrivacySearXng" xml:space="preserve"><value>リサーチ モードがオンの間は、質問が {0} の SearXNG インスタンスに送信され、そこから公開検索エンジンに転送されます。</value></data>
   <data name="Chat_PrivacyUnknown" xml:space="preserve"><value>Agent-X はメッセージの送信先を確認できませんでした。設定で AI プロバイダーを確認してください。</value></data>
@@ -1485,7 +1485,7 @@
   <data name="Dash_ActionSyncDetail" xml:space="preserve"><value>共有フォルダーを選ぶと、複数のコンピューターの内容がそろいます。</value></data>
   <data name="Dash_ActionOpenSync" xml:space="preserve"><value>同期設定を開く</value></data>
   <data name="Dash_ActionConnectTitle" xml:space="preserve"><value>プラグインを追加</value></data>
-  <data name="Dash_ActionConnectDetail" xml:space="preserve"><value>プラグインを使うと、メールや予定表などの外部コンテンツを取り込めます。</value></data>
+  <data name="Dash_ActionConnectDetail" xml:space="preserve"><value>プラグインを使うと、読み取れるファイル形式を増やしたり、外部のコンテンツを取り込んだりできます。</value></data>
   <data name="Dash_ActionOpenPlugins" xml:space="preserve"><value>プラグインを開く</value></data>
   <data name="Dash_ActionOpenConnector" xml:space="preserve"><value>コネクタを開く</value></data>
   <data name="Dash_ActionRecallTitle" xml:space="preserve"><value>会話の要約を更新</value></data>
@@ -1598,7 +1598,7 @@
   <data name="Settings_ApiKey2.Text" xml:space="preserve"><value>API キー</value></data>
   <data name="Settings_Endpoint3.Text" xml:space="preserve"><value>API のアドレス</value></data>
   <data name="Settings_DefaultModel2.Text" xml:space="preserve"><value>既定のモデル</value></data>
-  <data name="Settings_NoteAnthropicDoesNot.Text" xml:space="preserve"><value>注: Anthropic は埋め込みに対応していません。ドキュメントのインデックス作成には Ollama または OpenAI をご利用ください。</value></data>
+  <data name="Settings_NoteAnthropicDoesNot.Text" xml:space="preserve"><value>注: Anthropic には埋め込みがありません。ドキュメントのインデックスは、内蔵モデル、Ollama、OpenAI のいずれかで作成されます。</value></data>
   <data name="Settings_TestConnection3.Content" xml:space="preserve"><value>接続をテスト</value></data>
   <data name="Settings_Appearance.Text" xml:space="preserve"><value>外観</value></data>
   <data name="Settings_Theme.Text" xml:space="preserve"><value>テーマ</value></data>
@@ -2551,7 +2551,7 @@
   <data name="Ops_SyncPassChanges" xml:space="preserve"><value>変更：{0}</value></data>
   <data name="Ops_Took" xml:space="preserve"><value>所要時間 {0}</value></data>
   <data name="Ops_BacklogWaiting" xml:space="preserve"><value>整理待ち：{0}</value></data>
-  <data name="Ops_BacklogHint" xml:space="preserve"><value>監視フォルダーとコネクタからの新しいアイテムがここに届きます。</value></data>
+  <data name="Ops_BacklogHint" xml:space="preserve"><value>ブラウザー拡張機能でクリップしたページは、ここで確認を待ちます。</value></data>
   <data name="Ops_InboxSuggestedFor" xml:space="preserve"><value>{0} に提案</value></data>
   <data name="Ops_HealthNotSearchable" xml:space="preserve"><value>検索できません</value></data>
   <data name="Ops_WorkflowsNotRun" xml:space="preserve"><value>まだ実行されていません</value></data>
@@ -2563,7 +2563,7 @@
   <data name="Ops_WorkflowAverage" xml:space="preserve"><value>平均時間：{0}</value></data>
   <data name="Ops_ConnectorsEnabled" xml:space="preserve"><value>有効なコネクタ：{0}</value></data>
   <data name="Ops_PluginsEnabled" xml:space="preserve"><value>有効なプラグイン：{0}</value></data>
-  <data name="Ops_NoPluginsHint" xml:space="preserve"><value>プラグインは外部のコンテンツを取り込んだり、ワークフローにステップを追加したりできます。</value></data>
+  <data name="Ops_NoPluginsHint" xml:space="preserve"><value>プラグインを使うと、読み取れるファイル形式を増やしたり、外部のコンテンツを取り込んだりできます。</value></data>
   <data name="Ops_ConnectorVersion" xml:space="preserve"><value>バージョン {0}</value></data>
   <data name="Ops_ActionSummariesWritten" xml:space="preserve"><value>作成した要約：{0}</value></data>
   <data name="Inbox_PreviewsPartly" xml:space="preserve"><value>生成したプレビュー: {0}。生成できなかったもの: {1}。モデルが動作していることと、ファイルにテキストが含まれていることを確認してください。</value></data>
@@ -3008,4 +3008,13 @@
   <data name="OAuth_RefusedBody" xml:space="preserve"><value>プロバイダーからの応答: {0}。Agent-X に戻って、もう一度お試しください。</value></data>
   <data name="OAuth_OldTabBody" xml:space="preserve"><value>このページは以前のサインインのものです。最新のタブで続けるか、Agent-X でやり直してください。</value></data>
   <data name="Main_LampBackupFailed" xml:space="preserve"><value>前回のスケジュール バックアップに失敗しました</value></data>
+  <data name="UserGuide_Welcome_Description4.Text" xml:space="preserve"><value>ウィンドウ下端の帯はすべてのページに共通です。[メニュー] ボタンでナビゲーション レールの表示と非表示を切り替えます。ウィンドウが狭いときは、レールは自動でたたまれます。その隣には、使用中のモデル、インデックス待ちのドキュメント数、Vault のドキュメント数が並び、続いてモデル、Smart Inbox、同期、ワークフロー、バックアップのランプと、作業内容がこのコンピューターにとどまるかどうかを示すランプがあります。緑は準備完了、黄は対応待ち、赤は異常です。ランプにポインターを合わせると意味が表示され、クリックするとそのページが開きます。</value></data>
+  <data name="UserGuide_AiChat_Advanced6.Text" xml:space="preserve"><value>クイック チャット：どのプログラムからでも Win+Shift+A を押すと、使用中のモデルに短い質問をするための小さなウィンドウが開きます。Enter または [質問] で送信し、Esc で閉じます。質問は 1 つずつ独立しており、何も保存されず、ドキュメントも読み取られません。設定で「クイック チャットの画面コンテキスト」をオンにすると、前面にあったウィンドウのテキストがこのコンピューターで読み取られ、質問と一緒に送信されます。クラウド プロバイダーを使っている場合、そのテキストはコンピューターの外に送られます。</value></data>
+  <data name="QuickAct_Stop.Content" xml:space="preserve"><value>停止</value></data>
+  <data name="QuickAct_Stopped" xml:space="preserve"><value>停止しました。</value></data>
+  <data name="Dash_PrivacySurfaceEmbeddings" xml:space="preserve"><value>埋め込みモデル</value></data>
+  <data name="Dash_PrivacyDetailCloudEmbeddings" xml:space="preserve"><value>ドキュメント、検索、メッセージのテキストは、インデックス作成と検索のために {0} に送信されます。</value></data>
+  <data name="Dash_PrivacyDetailRemoteOllamaEmbeddings" xml:space="preserve"><value>ドキュメント、検索、メッセージのテキストは、インデックス作成と検索のために {0} の Ollama サーバーに送信されます。</value></data>
+  <data name="Chat_PrivacyCloudEmbeddings" xml:space="preserve"><value>メッセージは、インデックス作成と検索のために {0} にも送信されます。</value></data>
+  <data name="Chat_PrivacyRemoteOllamaEmbeddings" xml:space="preserve"><value>メッセージは、インデックス作成と検索のために {0} の Ollama サーバーにも送信されます。</value></data>
 </root>

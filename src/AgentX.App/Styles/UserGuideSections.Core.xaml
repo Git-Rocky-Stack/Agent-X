@@ -26,6 +26,9 @@
 
             <TextBlock Style="{StaticResource BodySecondaryStyle}"
                        x:Uid="UserGuide_Welcome_Description3" />
+
+            <TextBlock Style="{StaticResource BodyStyle}"
+                       x:Uid="UserGuide_Welcome_Description4" />
         </StackPanel>
     </DataTemplate>
 

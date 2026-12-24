@@ -11,6 +11,7 @@
     NavigationCacheMode="Enabled">
 
     <Page.Resources>
+        <converters:BoolToVisibilityConverter x:Key="BoolToVis" />
         <converters:InverseBoolConverter x:Key="InverseBool" />
         <converters:StringToVisibilityConverter x:Key="StringToVis" />
     </Page.Resources>
@@ -167,10 +168,17 @@
                     </StackPanel>
 
                     <!-- What is running, or why there is no result -->
-                    <controls:StatusLamp Status="{x:Bind ViewModel.Status, Mode=OneWay}"
-                                         Text="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"
-                                         AutomationProperties.LiveSetting="Polite"
-                                         Visibility="{x:Bind ViewModel.StatusMessage, Mode=OneWay, Converter={StaticResource StringToVis}}" />
+                    <controls:FlowPanel ColumnSpacing="24" RowSpacing="12"
+                                        Visibility="{x:Bind ViewModel.StatusMessage, Mode=OneWay, Converter={StaticResource StringToVis}}">
+                        <controls:StatusLamp Status="{x:Bind ViewModel.Status, Mode=OneWay}"
+                                             Text="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"
+                                             AutomationProperties.LiveSetting="Polite"
+                                             MinHeight="36" />
+                        <Button x:Uid="QuickAct_Stop" Content="Stop"
+                                Command="{x:Bind ViewModel.StopCommand}"
+                                Style="{StaticResource CompactButtonStyle}"
+                                Visibility="{x:Bind ViewModel.IsProcessing, Mode=OneWay, Converter={StaticResource BoolToVis}}" />
+                    </controls:FlowPanel>
 
                     <!-- Each tab keeps its own result -->
                     <controls:Display Padding="20,16"

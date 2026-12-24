@@ -119,7 +119,8 @@ public sealed class ModelManagerViewModelTests
 
         sut.Download.Outcome!.IsFailure.Should().BeTrue();
         sut.Download.Outcome.Text.Should()
-            .StartWith("llama3 was not downloaded. Check that Ollama is running")
+            .StartWith("llama3 was not downloaded. Check the name")
+            .And.Contain("if you use Ollama")
             .And.NotContain("manifest not found", "the reason a program gives goes to the log");
         sut.DownloadModelName.Should().Be("llama3", "the name can be corrected and tried again");
     }

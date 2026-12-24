@@ -1,5 +1,6 @@
 using System.Threading;
 using System.Threading.Tasks;
+using AgentX.Core.AI;
 using AgentX.Core.Services.Privacy;
 using AgentX.Core.Services.Search;
 using AgentX.Core.Services.Settings;
@@ -18,8 +19,11 @@ namespace AgentX.Tests.Services.Privacy;
 /// </summary>
 public class PrivacyStatusServiceTests
 {
-    private static PrivacyStatusService CreateService()
-        => new(Mock.Of<ISettingsService>());
+    private static PrivacyStatusService CreateService(string embeddingProvider = "local")
+        => new(Mock.Of<ISettingsService>(), EmbeddingWith(embeddingProvider));
+
+    private static IAiService EmbeddingWith(string providerId)
+        => Mock.Of<IAiService>(ai => ai.ResolveEmbeddingTarget() == new EmbeddingTarget(providerId, "any-model"));
 
     [Fact]
     public void Default_settings_are_fully_local()
@@ -180,6 +184,54 @@ public class PrivacyStatusServiceTests
         status.IsFullyLocal.Should().BeTrue();
     }
 
+    // The embedding model is chosen apart from the AI model: with a local chat and an OpenAI
+    // embedding model the status said that everything ran on this computer.
+    [Fact]
+    public void An_openai_embedding_model_is_disclosed_with_a_local_ai_model()
+    {
+        var status = CreateService(embeddingProvider: "openai").Evaluate(new AppSettings { ActiveProviderId = "local" });
+
+        status.IsFullyLocal.Should().BeFalse();
+        status.Disclosures.Should().Equal(new PrivacyDisclosure(
+            "Embedding model",
+            "The text of your documents, searches and messages is sent to OpenAI for indexing and search."));
+    }
+
+    [Fact]
+    public void An_ollama_embedding_model_is_disclosed_only_on_another_machine()
+    {
+        var service = CreateService(embeddingProvider: "ollama");
+
+        service.Evaluate(new AppSettings { ActiveProviderId = "local" }).IsFullyLocal.Should().BeTrue();
+        service.Evaluate(new AppSettings { ActiveProviderId = "local", OllamaEndpoint = "http://192.168.1.40:11434" })
+            .Disclosures.Should().Equal(new PrivacyDisclosure(
+                "Embedding model",
+                "The text of your documents, searches and messages is sent to the Ollama server at 192.168.1.40 for indexing and search."));
+    }
+
+    [Fact]
+    public void The_embedding_model_is_disclosed_beside_the_ai_model_of_the_same_service()
+    {
+        // Documents that are never asked about go there too.
+        CreateService(embeddingProvider: "openai").Evaluate(new AppSettings { ActiveProviderId = "openai" })
+            .Disclosures.Select(d => d.Surface).Should().Equal("AI model", "Embedding model");
+    }
+
+    [Fact]
+    public void Chat_message_embedded_somewhere_else_than_it_is_answered_names_both()
+    {
+        var service = CreateService(embeddingProvider: "openai");
+
+        service.EvaluateChatMessage(new AppSettings(), "local", researchModeOn: false)
+            .Should().Equal(new PromptRecipient(PromptRecipientKind.CloudEmbeddings, "OpenAI"));
+        service.EvaluateChatMessage(new AppSettings(), "anthropic", researchModeOn: false)
+            .Should().Equal(
+                new PromptRecipient(PromptRecipientKind.CloudAiProvider, "Anthropic"),
+                new PromptRecipient(PromptRecipientKind.CloudEmbeddings, "OpenAI"));
+        service.EvaluateChatMessage(new AppSettings(), "openai", researchModeOn: false)
+            .Should().Equal([new PromptRecipient(PromptRecipientKind.CloudAiProvider, "OpenAI")], "it goes to one place");
+    }
+
     [Fact]
     public void Calendar_sync_is_disclosed()
     {
@@ -233,7 +285,7 @@ public class PrivacyStatusServiceTests
         settingsService.Setup(s => s.GetSettingsAsync())
             .ReturnsAsync(new AppSettings { ActiveProviderId = "anthropic" });
 
-        var status = await new PrivacyStatusService(settingsService.Object).GetCurrentAsync();
+        var status = await new PrivacyStatusService(settingsService.Object, EmbeddingWith("local")).GetCurrentAsync();
 
         status.IsFullyLocal.Should().BeFalse();
         status.Disclosures.Should().Contain(d => d.Surface == "AI model");
@@ -252,7 +304,7 @@ public class PrivacyStatusServiceTests
             .Disclosures.Single().Detail
             .Should().Be("Your prompts and conversation content are sent to the Ollama server at 192.168.1.40.");
         service.Evaluate(new AppSettings { EnableModelRouting = true, AnthropicApiKey = "key" }).Disclosures.Single().Detail
-            .Should().Be("Smart model routing may send prompts to your configured cloud AI provider.");
+            .Should().Be("Automatic routing may send prompts to your configured cloud AI provider.");
         service.Evaluate(new AppSettings { WebSearchProvider = WebSearchProvider.Serper, WebSearchApiKey = "key" })
             .Disclosures.Single().Detail
             .Should().Be("When Research Mode is on in chat, your questions are sent to Serper (Google Search).");
@@ -376,7 +428,7 @@ public class PrivacyStatusServiceTests
         settingsService.Setup(s => s.GetSettingsAsync())
             .ReturnsAsync(new AppSettings { ActiveProviderId = "anthropic" });
 
-        var recipients = await new PrivacyStatusService(settingsService.Object)
+        var recipients = await new PrivacyStatusService(settingsService.Object, EmbeddingWith("local"))
             .GetChatMessageRecipientsAsync(activeProviderId: null, researchModeOn: false);
 
         recipients.Should().Equal(new PromptRecipient(PromptRecipientKind.CloudAiProvider, "Anthropic"));

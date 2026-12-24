@@ -26,6 +26,7 @@ public sealed partial class QuickActionsViewModel : ObservableObject
     private readonly ILogger _logger;
     private readonly ILocalizationService _localization;
     private long _readDocumentId;
+    private CancellationTokenSource? _stop;
 
     [ObservableProperty] private int _selectedTabIndex;
 
@@ -38,6 +39,7 @@ public sealed partial class QuickActionsViewModel : ObservableObject
     [NotifyCanExecuteChangedFor(nameof(FindDuplicatesCommand))]
     [NotifyCanExecuteChangedFor(nameof(FindNearDuplicatesCommand))]
     [NotifyCanExecuteChangedFor(nameof(SuggestOrganizationCommand))]
+    [NotifyCanExecuteChangedFor(nameof(StopCommand))]
     private bool _isProcessing;
 
     [ObservableProperty] private string _statusMessage = string.Empty;
@@ -222,9 +224,9 @@ public sealed partial class QuickActionsViewModel : ObservableObject
 
         return RunAsync(
             _localization.GetString("QuickAct_Summarizing", document.FileName),
-            async () =>
+            async ct =>
             {
-                SummaryResult = await _summaryService.SummarizeDocumentAsync(document.Id);
+                SummaryResult = await _summaryService.SummarizeDocumentAsync(document.Id, ct);
                 return string.IsNullOrWhiteSpace(SummaryResult) ? _localization.GetString("QuickAct_NothingWritten") : string.Empty;
             },
             _localization.GetString("QuickAct_JobFailed"));
@@ -238,9 +240,9 @@ public sealed partial class QuickActionsViewModel : ObservableObject
 
         return RunAsync(
             _localization.GetString("QuickAct_Extracting", document.FileName),
-            async () =>
+            async ct =>
             {
-                KeyPoints = await _summaryService.ExtractKeyPointsAsync(document.Id);
+                KeyPoints = await _summaryService.ExtractKeyPointsAsync(document.Id, ct);
                 return KeyPoints.Count == 0 ? _localization.GetString("QuickAct_NothingWritten") : string.Empty;
             },
             _localization.GetString("QuickAct_JobFailed"));
@@ -254,9 +256,9 @@ public sealed partial class QuickActionsViewModel : ObservableObject
 
         return RunAsync(
             _localization.GetString("QuickAct_Translating", language.DisplayName),
-            async () =>
+            async ct =>
             {
-                TranslationOutput = await _summaryService.TranslateTextAsync(TranslationInput, language.PromptName);
+                TranslationOutput = await _summaryService.TranslateTextAsync(TranslationInput, language.PromptName, ct);
                 return string.IsNullOrWhiteSpace(TranslationOutput) ? _localization.GetString("QuickAct_NothingWritten") : string.Empty;
             },
             _localization.GetString("QuickAct_JobFailed"));
@@ -269,9 +271,9 @@ public sealed partial class QuickActionsViewModel : ObservableObject
 
         return RunAsync(
             _localization.GetString("QuickAct_ScanningExact"),
-            async () =>
+            async ct =>
             {
-                DuplicateGroups = (await _duplicateDetectionService.FindDuplicatesAsync()).Select(BuildDuplicateGroup).ToList();
+                DuplicateGroups = (await _duplicateDetectionService.FindDuplicatesAsync(ct)).Select(BuildDuplicateGroup).ToList();
                 return DuplicateGroups.Count == 0 ? _localization.GetString("QuickAct_NoExact") : string.Empty;
             },
             _localization.GetString("QuickAct_ScanFailed"));
@@ -284,9 +286,9 @@ public sealed partial class QuickActionsViewModel : ObservableObject
 
         return RunAsync(
             _localization.GetString("QuickAct_ScanningSemantic"),
-            async () =>
+            async ct =>
             {
-                DuplicateGroups = (await _duplicateDetectionService.FindNearDuplicatesAsync()).Select(BuildDuplicateGroup).ToList();
+                DuplicateGroups = (await _duplicateDetectionService.FindNearDuplicatesAsync(ct: ct)).Select(BuildDuplicateGroup).ToList();
                 return DuplicateGroups.Count == 0 ? _localization.GetString("QuickAct_NoSemantic") : string.Empty;
             },
             _localization.GetString("QuickAct_ScanFailed"));
@@ -299,26 +301,36 @@ public sealed partial class QuickActionsViewModel : ObservableObject
 
         return RunAsync(
             _localization.GetString("QuickAct_Analyzing"),
-            async () =>
+            async ct =>
             {
-                Suggestions = (await _organizationSuggestionService.SuggestOrganizationAsync()).Select(BuildSuggestion).ToList();
+                Suggestions = (await _organizationSuggestionService.SuggestOrganizationAsync(ct: ct)).Select(BuildSuggestion).ToList();
                 return Suggestions.Count == 0 ? _localization.GetString("QuickAct_AllOrganized") : string.Empty;
             },
             _localization.GetString("QuickAct_JobFailed"));
     }
 
+    /// <summary>Ends the running job. What it would have written is not kept.</summary>
+    [RelayCommand(CanExecute = nameof(IsProcessing))]
+    private void Stop() => _stop?.Cancel();
+
     /// <summary>Runs one job with its words on the lamp: at work, then what it could not do, or nothing.</summary>
     /// <param name="running">What is being done.</param>
     /// <param name="job">Does it, and returns a remark when there is no result to show.</param>
     /// <param name="failed">What to say when it fails. The reason goes to the log.</param>
-    private async Task RunAsync(string running, Func<Task<string>> job, string failed)
+    private async Task RunAsync(string running, Func<CancellationToken, Task<string>> job, string failed)
     {
+        using var stop = new CancellationTokenSource();
+        _stop = stop;
         IsProcessing = true;
         ShowStatus("running", running);
 
         try
         {
-            ShowStatus("idle", await job());
+            ShowStatus("idle", await job(stop.Token));
+        }
+        catch (OperationCanceledException) when (stop.IsCancellationRequested)
+        {
+            ShowStatus("idle", _localization.GetString("QuickAct_Stopped"));
         }
         catch (Exception ex)
         {
@@ -327,6 +339,7 @@ public sealed partial class QuickActionsViewModel : ObservableObject
         }
         finally
         {
+            _stop = null;
             IsProcessing = false;
         }
     }

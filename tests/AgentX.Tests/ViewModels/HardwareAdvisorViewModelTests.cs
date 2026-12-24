@@ -198,7 +198,7 @@ public sealed class HardwareAdvisorViewModelTests
 
         model.IsInstalled.Should().BeFalse();
         model.Download.Outcome!.IsFailure.Should().BeTrue();
-        model.Download.Outcome.Text.Should().Contain("Check that Ollama is running").And.NotContain("refused");
+        model.Download.Outcome.Text.Should().Contain("if you use Ollama, that it is running").And.NotContain("refused");
     }
 
     private void UseProvider(string id)
