@@ -8,9 +8,9 @@
 [![UI](https://img.shields.io/badge/WinUI-3-blue)](https://learn.microsoft.com/windows/apps/winui/)
 [![Build and test](https://github.com/Git-Rocky-Stack/Agent-X/actions/workflows/build-test.yml/badge.svg)](docs/CI.md)
 
-[![The film: a question about a lease, the answer from the built-in model, and the clause it comes from](docs/media/agent-x-2.3.0-preview.webp)](docs/media/agent-x-2.3.0.mp4)
+[![The film: a question about a lease, the answer from the built-in model, and the clause it comes from](docs/media/agent-x-2.3.0-preview.webp)](https://github.com/Git-Rocky-Stack/Agent-X/raw/main/docs/media/agent-x-2.3.0.mp4)
 
-*The app at work, 38 seconds. Select the picture for the [film with sound](docs/media/agent-x-2.3.0.mp4). The lease is a sample; the answer is the built-in model's own, with the waiting time cut.*
+*The app at work, 38 seconds. With sound: [download the film](https://github.com/Git-Rocky-Stack/Agent-X/raw/main/docs/media/agent-x-2.3.0.mp4) (MP4, 7 MB). The lease is a sample; the answer is the built-in model's own, with the waiting time cut.*
 
 > **This version:** 2.3.0 "Solid State", source only. **Latest installers:** [v2.1.1](https://github.com/Git-Rocky-Stack/Agent-X/releases/tag/v2.1.1). They are not code-signed yet, so Windows SmartScreen shows an "unknown publisher" prompt. Installers for later versions wait for a code-signing certificate; see [`docs/RELEASE-SIGNING.md`](docs/RELEASE-SIGNING.md).
 >
