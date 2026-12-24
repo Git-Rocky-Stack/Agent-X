@@ -1031,7 +1031,13 @@ Settings (`Ctrl+,`) is one scrolling page of sections. **Save Settings** (`Ctrl+
 
 ### Multi-Model Routing
 
-**Automatic routing** (off by default) chooses the provider for each message by what it asks. **Routing Profile** is Cost Optimized, Quality Optimized, or Balanced (the default). With cloud keys set, routing can send messages to a cloud provider.
+**Automatic routing** (off by default) chooses the provider for each AI Chat message by what it asks. Other pages keep using the active provider. **Routing Profile** decides where a message goes:
+
+- **Balanced** (the default) sends analysis to OpenAI and code and creative writing to Anthropic, and leaves the rest to Ollama or the built-in model.
+- **Quality Optimized** sends analysis, code, and all writing to OpenAI, or to Anthropic without an OpenAI key.
+- **Cost Optimized** leaves everything to Ollama or the built-in model.
+
+If none of the providers a profile prefers can be reached, the active provider answers.
 
 ### Cost Tracking
 

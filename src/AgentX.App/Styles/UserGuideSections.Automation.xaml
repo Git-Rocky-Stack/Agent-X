@@ -98,6 +98,13 @@
                     <TextBlock x:Uid="UserGuide_Workflows_Trigger3_Description"
                                Style="{StaticResource BodySecondaryStyle}" />
                 </StackPanel>
+
+                <StackPanel Spacing="4">
+                    <TextBlock x:Uid="UserGuide_Workflows_Trigger4_Title"
+                               Style="{StaticResource BodyStrongStyle}" />
+                    <TextBlock x:Uid="UserGuide_Workflows_Trigger4_Description"
+                               Style="{StaticResource BodySecondaryStyle}" />
+                </StackPanel>
             </StackPanel>
 
             <!-- Example Workflows -->
