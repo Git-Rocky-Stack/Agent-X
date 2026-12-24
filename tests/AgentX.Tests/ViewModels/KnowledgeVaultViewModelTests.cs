@@ -780,17 +780,16 @@ public sealed class KnowledgeVaultViewModelTests
         // ImportedAt is stored in UTC but was compared with the picked day's local
         // midnight, and "before" stopped at the start of the chosen day.
         SetupVault();
-        DateTime? importedAfter = null;
-        DateTime? importedBefore = null;
+
+        // Each filter change starts a load of its own, and the calls reach the service in any
+        // order, so the one with both bounds is looked for among all of them.
+        var bounds = new ConcurrentBag<(DateTime? After, DateTime? Before)>();
         _documentService
             .Setup(service => service.GetAllDocumentsAsync(
                 It.IsAny<string?>(), It.IsAny<string?>(), It.IsAny<string?>(), It.IsAny<long?>(),
                 It.IsAny<DateTime?>(), It.IsAny<DateTime?>(), It.IsAny<string?>(), It.IsAny<CancellationToken>()))
             .Callback((string? _, string? _, string? _, long? _, DateTime? after, DateTime? before, string? _, CancellationToken _) =>
-            {
-                importedAfter = after;
-                importedBefore = before;
-            })
+                bounds.Add((after, before)))
             .ReturnsAsync(Array.Empty<DocumentEntity>());
         var viewModel = CreateViewModel();
 
@@ -798,9 +797,9 @@ public sealed class KnowledgeVaultViewModelTests
         viewModel.DateBeforeFilter = new DateTime(2026, 3, 5);
         await viewModel.RefreshCommand.ExecuteAsync(null);
 
-        importedAfter.Should().Be(LocalDayRange.StartUtc(new DateTime(2026, 3, 2)));
-        importedBefore.Should().Be(LocalDayRange.EndUtc(new DateTime(2026, 3, 5)));
-        importedBefore!.Value.Should().BeAfter(LocalDayRange.StartUtc(new DateTime(2026, 3, 5)).AddHours(23));
+        var endOfLastDay = LocalDayRange.EndUtc(new DateTime(2026, 3, 5));
+        bounds.Should().Contain((LocalDayRange.StartUtc(new DateTime(2026, 3, 2)), endOfLastDay));
+        endOfLastDay.Should().BeAfter(LocalDayRange.StartUtc(new DateTime(2026, 3, 5)).AddHours(23));
     }
 
     [Fact]

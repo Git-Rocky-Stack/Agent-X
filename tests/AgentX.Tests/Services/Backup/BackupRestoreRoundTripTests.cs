@@ -476,7 +476,7 @@ public sealed class BackupRestoreRoundTripTests : IDisposable
             keys.Set(key);
             Factory = new RecordingFactory(keys);
 
-            var options = new DbContextOptionsBuilder<AgentXDbContext>().UseSqlite($"Data Source={DbPath}").Options;
+            var options = new DbContextOptionsBuilder<AgentXDbContext>().UseSqlite($"Data Source={DbPath};Pooling=False").Options;
             Db = new AgentXDbContext(options, Factory);
             Db.EnsureKeyApplied();
             Db.Database.EnsureCreated();

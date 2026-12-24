@@ -138,7 +138,7 @@ public sealed class HnswVectorStoreEncryptionTests : IDisposable
     public void Plaintext_database_header_is_recognized()
     {
         var dbPath = Path.Combine(_tempPath, "plain.db");
-        using (var conn = new SqliteConnection($"Data Source={dbPath}"))
+        using (var conn = new SqliteConnection($"Data Source={dbPath};Pooling=False"))
         {
             conn.Open();
             using var cmd = conn.CreateCommand();

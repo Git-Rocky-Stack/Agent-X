@@ -19,7 +19,7 @@ public class MigrationRunnerTests
     {
         var dbPath = Path.Combine(Path.GetTempPath(), $"agentx-migtest-{System.Guid.NewGuid():N}.db");
         var options = new DbContextOptionsBuilder<AgentXDbContext>()
-            .UseSqlite($"Data Source={dbPath}")
+            .UseSqlite($"Data Source={dbPath};Pooling=False")
             .Options;
         return (new AgentXDbContext(options), dbPath);
     }
@@ -128,7 +128,7 @@ public class MigrationRunnerTests
             await seedCtx.DisposeAsync();
             SqliteConnection.ClearAllPools();
             await using var ctx = new AgentXDbContext(
-                new DbContextOptionsBuilder<AgentXDbContext>().UseSqlite($"Data Source={dbPath}").Options);
+                new DbContextOptionsBuilder<AgentXDbContext>().UseSqlite($"Data Source={dbPath};Pooling=False").Options);
 
             var result = await new Core.Data.MigrationRunner.MigrationRunner(ctx).RunAsync();
 
@@ -542,7 +542,7 @@ public class MigrationRunnerTests
 
             // Reopen against the same file as a brand-new context (no in-memory carry-over) and run.
             var options = new DbContextOptionsBuilder<AgentXDbContext>()
-                .UseSqlite($"Data Source={dbPath}")
+                .UseSqlite($"Data Source={dbPath};Pooling=False")
                 .Options;
             await using var ctx = new AgentXDbContext(options);
             IMigrationRunner runner = new Core.Data.MigrationRunner.MigrationRunner(ctx);
@@ -589,7 +589,7 @@ public class MigrationRunnerTests
             SqliteConnection.ClearAllPools();
 
             var options = new DbContextOptionsBuilder<AgentXDbContext>()
-                .UseSqlite($"Data Source={dbPath}")
+                .UseSqlite($"Data Source={dbPath};Pooling=False")
                 .Options;
             await using var ctx = new AgentXDbContext(options);
             IMigrationRunner runner = new Core.Data.MigrationRunner.MigrationRunner(ctx);

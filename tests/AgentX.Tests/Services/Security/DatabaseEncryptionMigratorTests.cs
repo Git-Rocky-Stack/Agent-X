@@ -41,7 +41,7 @@ public class DatabaseEncryptionMigratorTests
         try
         {
             // Arrange: create plaintext DB with data
-            using (var plain = new SqliteConnection($"Data Source={dbPath}"))
+            using (var plain = new SqliteConnection($"Data Source={dbPath};Pooling=False"))
             {
                 plain.Open();
                 using var cmd = plain.CreateCommand();
@@ -58,7 +58,7 @@ public class DatabaseEncryptionMigratorTests
 
             // Assert 1: plaintext open of the converted file throws ErrorCode 26
             SqliteConnection.ClearAllPools();
-            using (var plainAfter = new SqliteConnection($"Data Source={dbPath}"))
+            using (var plainAfter = new SqliteConnection($"Data Source={dbPath};Pooling=False"))
             {
                 plainAfter.Open();
                 using var cmd = plainAfter.CreateCommand();
@@ -70,7 +70,7 @@ public class DatabaseEncryptionMigratorTests
             SqliteConnection.ClearAllPools();
 
             // Assert 2: opening with PRAGMA key returns the original rows
-            using (var encr = new SqliteConnection($"Data Source={dbPath}"))
+            using (var encr = new SqliteConnection($"Data Source={dbPath};Pooling=False"))
             {
                 encr.Open();
                 using var keyCmd = encr.CreateCommand();
@@ -152,7 +152,7 @@ public class DatabaseEncryptionMigratorTests
         var dbPath = Path.Combine(Path.GetTempPath(), $"agentx-mig-{Guid.NewGuid():N}.db");
         try
         {
-            using (var plain = new SqliteConnection($"Data Source={dbPath}"))
+            using (var plain = new SqliteConnection($"Data Source={dbPath};Pooling=False"))
             {
                 plain.Open();
                 using var cmd = plain.CreateCommand();
@@ -175,7 +175,7 @@ public class DatabaseEncryptionMigratorTests
             new FileInfo(dbPath).Length.Should().Be(originalSize);
 
             SqliteConnection.ClearAllPools();
-            using var plainAfter = new SqliteConnection($"Data Source={dbPath}");
+            using var plainAfter = new SqliteConnection($"Data Source={dbPath};Pooling=False");
             plainAfter.Open();
             using var readCmd = plainAfter.CreateCommand();
             readCmd.CommandText = "SELECT id FROM docs";
@@ -211,7 +211,7 @@ public class DatabaseEncryptionMigratorTests
         try
         {
             // Create DB in WAL mode, insert a row, deliberately skip checkpoint.
-            using (var conn = new SqliteConnection($"Data Source={dbPath}"))
+            using (var conn = new SqliteConnection($"Data Source={dbPath};Pooling=False"))
             {
                 await conn.OpenAsync();
                 using var walCmd = conn.CreateCommand();
@@ -233,7 +233,7 @@ public class DatabaseEncryptionMigratorTests
 
             // Verify encrypted DB has the WAL-originated row.
             SqliteConnection.ClearAllPools();
-            using (var verify = new SqliteConnection($"Data Source={dbPath}"))
+            using (var verify = new SqliteConnection($"Data Source={dbPath};Pooling=False"))
             {
                 await verify.OpenAsync();
                 using var k = verify.CreateCommand();
