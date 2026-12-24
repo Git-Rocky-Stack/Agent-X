@@ -308,6 +308,33 @@
                         </StackPanel>
 
                         <StackPanel Spacing="12">
+                            <controls:EngravedLabel x:Uid="Ops_AreaWorkflows" Text="Workflows"
+                                                    Style="{StaticResource SectionTitleStyle}" />
+                            <StackPanel Spacing="4">
+                                <controls:StatusLamp Status="{x:Bind ViewModel.WorkflowActivity.StatusToneToken, Mode=OneWay}"
+                                                     Text="{x:Bind ViewModel.WorkflowActivity.Status, Mode=OneWay}"
+                                                     HorizontalAlignment="Left" />
+                                <TextBlock Text="{x:Bind ViewModel.WorkflowActivity.Detail, Mode=OneWay}"
+                                           Style="{StaticResource BodySecondaryStyle}"
+                                           Visibility="{x:Bind ViewModel.WorkflowActivity.Detail, Mode=OneWay, Converter={StaticResource StringToVis}}" />
+                            </StackPanel>
+                            <StackPanel Spacing="4"
+                                        Visibility="{x:Bind views:OperationsPage.WhenAny(ViewModel.RecentWorkflowRuns), Mode=OneWay}">
+                                <TextBlock x:Uid="Ops_RecentRunsLabel" Text="Recent runs"
+                                           Style="{StaticResource CaptionStyle}" />
+                                <ItemsControl ItemsSource="{x:Bind ViewModel.RecentWorkflowRuns, Mode=OneWay}"
+                                              ItemTemplate="{StaticResource OperationsWorkflowPreviewTemplate}" />
+                            </StackPanel>
+                            <controls:FlowPanel ColumnSpacing="8" RowSpacing="8">
+                                <Button x:Uid="Ops_OpenWorkflowsBtn" Content="Open Workflows"
+                                        Style="{StaticResource ToolbarButtonStyle}"
+                                        Command="{x:Bind ViewModel.NavigateToWorkflowsCommand}" />
+                            </controls:FlowPanel>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1" Spacing="36">
+                        <StackPanel Spacing="12">
                             <controls:EngravedLabel x:Uid="Ops_AreaInbox" Text="Smart Inbox"
                                                     Style="{StaticResource SectionTitleStyle}" />
                             <StackPanel Spacing="4">
@@ -341,9 +368,7 @@
                                         Command="{x:Bind ViewModel.NavigateToKnowledgeVaultCommand}" />
                             </controls:FlowPanel>
                         </StackPanel>
-                    </StackPanel>
 
-                    <StackPanel Grid.Column="1" Spacing="36">
                         <StackPanel Spacing="12">
                             <controls:EngravedLabel x:Uid="Ops_AreaSync" Text="Collaborative Sync"
                                                     Style="{StaticResource SectionTitleStyle}" />
@@ -366,31 +391,6 @@
                                 <Button x:Uid="Ops_OpenSyncBtn" Content="Open Sync"
                                         Style="{StaticResource ToolbarButtonStyle}"
                                         Command="{x:Bind ViewModel.NavigateToSyncSettingsCommand}" />
-                            </controls:FlowPanel>
-                        </StackPanel>
-
-                        <StackPanel Spacing="12">
-                            <controls:EngravedLabel x:Uid="Ops_AreaWorkflows" Text="Workflows"
-                                                    Style="{StaticResource SectionTitleStyle}" />
-                            <StackPanel Spacing="4">
-                                <controls:StatusLamp Status="{x:Bind ViewModel.WorkflowActivity.StatusToneToken, Mode=OneWay}"
-                                                     Text="{x:Bind ViewModel.WorkflowActivity.Status, Mode=OneWay}"
-                                                     HorizontalAlignment="Left" />
-                                <TextBlock Text="{x:Bind ViewModel.WorkflowActivity.Detail, Mode=OneWay}"
-                                           Style="{StaticResource BodySecondaryStyle}"
-                                           Visibility="{x:Bind ViewModel.WorkflowActivity.Detail, Mode=OneWay, Converter={StaticResource StringToVis}}" />
-                            </StackPanel>
-                            <StackPanel Spacing="4"
-                                        Visibility="{x:Bind views:OperationsPage.WhenAny(ViewModel.RecentWorkflowRuns), Mode=OneWay}">
-                                <TextBlock x:Uid="Ops_RecentRunsLabel" Text="Recent runs"
-                                           Style="{StaticResource CaptionStyle}" />
-                                <ItemsControl ItemsSource="{x:Bind ViewModel.RecentWorkflowRuns, Mode=OneWay}"
-                                              ItemTemplate="{StaticResource OperationsWorkflowPreviewTemplate}" />
-                            </StackPanel>
-                            <controls:FlowPanel ColumnSpacing="8" RowSpacing="8">
-                                <Button x:Uid="Ops_OpenWorkflowsBtn" Content="Open Workflows"
-                                        Style="{StaticResource ToolbarButtonStyle}"
-                                        Command="{x:Bind ViewModel.NavigateToWorkflowsCommand}" />
                             </controls:FlowPanel>
                         </StackPanel>
 

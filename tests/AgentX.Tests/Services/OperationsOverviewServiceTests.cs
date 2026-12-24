@@ -5,6 +5,7 @@ using AgentX.Core.Documents;
 using AgentX.Core.Services.Analytics;
 using AgentX.Core.Services.Analytics.Models;
 using AgentX.Core.Services.Inbox;
+using AgentX.Core.Services.Indexing;
 using AgentX.Core.Services.Localization;
 using AgentX.Core.Services.Plugins;
 using AgentX.Core.Services.Sync;
@@ -22,6 +23,7 @@ public sealed class OperationsOverviewServiceTests
 {
     private readonly Mock<IAnalyticsService> _analyticsService = new();
     private readonly Mock<IDocumentService> _documentService = new();
+    private readonly Mock<IIndexingService> _indexingService = new();
     private readonly Mock<IInboxService> _inboxService = new();
     private readonly Mock<IPluginService> _pluginService = new();
     private readonly Mock<ISyncService> _syncService = new();
@@ -182,6 +184,39 @@ public sealed class OperationsOverviewServiceTests
         snapshot.SyncNeedsAttention.Should().BeTrue();
     }
 
+    [Theory]
+    [InlineData(12, 9, 0, 3, false)]
+    [InlineData(12, 9, 2, 1, false)] // two are on their way and need nobody
+    [InlineData(12, 9, 5, 0, false)] // the queue may hold a document that is being indexed again
+    [InlineData(0, 0, 0, 0, true)]
+    public async Task Documents_nobody_is_indexing_are_counted(
+        long documents, int indexed, int queued, int unindexed, bool isEmpty)
+    {
+        ArrangeBusyWorkspace();
+        _documentService.Setup(service => service.GetTotalDocumentCountAsync()).ReturnsAsync(documents);
+        _indexingService.Setup(service => service.GetIndexedDocumentCountAsync()).ReturnsAsync(indexed);
+        _indexingService.Setup(service => service.GetQueueLengthAsync()).ReturnsAsync(queued);
+
+        var snapshot = await CreateSut().GetSnapshotAsync();
+
+        snapshot.UnindexedDocuments.Should().Be(unindexed);
+        snapshot.VaultIsEmpty.Should().Be(isEmpty);
+    }
+
+    [Fact]
+    public async Task Counts_that_cannot_be_read_claim_nothing()
+    {
+        ArrangeBusyWorkspace();
+        _documentService.Setup(service => service.GetTotalDocumentCountAsync()).ReturnsAsync(12);
+        _indexingService.Setup(service => service.GetIndexedDocumentCountAsync())
+            .ThrowsAsync(new InvalidOperationException("index unavailable"));
+
+        var snapshot = await CreateSut().GetSnapshotAsync();
+
+        snapshot.UnindexedDocuments.Should().Be(0);
+        snapshot.VaultIsEmpty.Should().BeFalse();
+    }
+
     [Fact]
     public async Task An_imported_document_that_left_the_vault_is_not_listed()
     {
@@ -288,6 +323,7 @@ public sealed class OperationsOverviewServiceTests
         new(
             _analyticsService.Object,
             _documentService.Object,
+            _indexingService.Object,
             _inboxService.Object,
             _pluginService.Object,
             _syncService.Object,

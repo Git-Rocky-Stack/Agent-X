@@ -392,7 +392,7 @@
   <data name="UserGuide_Workflows_Title.Text" xml:space="preserve"><value>ワークフロー</value></data>
   <data name="UserGuide_Workflows_Description.Text" xml:space="preserve"><value>ワークフローは、5 種類のステップ (AI プロンプト、ドキュメント検索、テキスト変換、条件分岐、出力フォーマット) から組み立て、好きなときに実行する多段階のパイプラインです。各ステップの出力が次のステップに渡されるので、たとえばテキストを要約し、要点を抜き出し、それを行動項目にまとめる、といった処理ができます。ワークフローの作成と実行はワークフロー ページ (Ctrl+Shift+W または Ctrl+7) で行います。</value></data>
   <data name="UserGuide_Workflows_Creating_Title.Text" xml:space="preserve"><value>ワークフローの作成</value></data>
-  <data name="UserGuide_Workflows_CreateStep1.Text" xml:space="preserve"><value>ナビゲーション レールから Workflows を開き (または Ctrl+Shift+W を押し)、[新しいワークフロー] をクリックします。組み込みテンプレートのいずれかを選んで [コピーを編集] をクリックし、それを基に始めることもできます。</value></data>
+  <data name="UserGuide_Workflows_CreateStep1.Text" xml:space="preserve"><value>ナビゲーション レールから「ワークフロー」を開き (または Ctrl+Shift+W を押し)、[新しいワークフロー] をクリックします。組み込みテンプレートのいずれかを選んで [コピーを編集] をクリックし、それを基に始めることもできます。</value></data>
   <data name="UserGuide_Workflows_CreateStep2.Text" xml:space="preserve"><value>ワークフローに名前を付け、ステップごとに [ステップを追加] をクリックします。[ステップの種類] (一覧での表記は AI プロンプト、ドキュメント検索、テキスト変換、条件、出力形式) を選び、プロンプトを書きます。プロンプトでは {{input}} がワークフローの入力を、{{previous_output}} が前のステップの出力を表します。オプションのある種類は「ステップの設定 (JSON)」からオプションを読み取ります。欄の下のヒントにオプションが表示され、入力中に誤りも指摘されます。各ステップの出力は次のステップに渡されます。</value></data>
   <data name="UserGuide_Workflows_CreateStep3.Text" xml:space="preserve"><value>上へ移動と下へ移動のボタンでステップの順序を整え、不要なステップを削除して保存します。ステップはテキストを変換するもので、通知やメッセージを送信するステップはありません。</value></data>
   <data name="UserGuide_Workflows_CreateStep4.Text" xml:space="preserve"><value>ワークフローを実行します。入力テキストを入力して [実行] をクリックすると、最後のステップが終わった時点で最終出力が表示され、Knowledge Vault に保存できます。各実行は実行履歴にも保存されます。ワークフローはユーザーが開始したときにだけ実行され、スケジュールやイベント トリガーはありません。</value></data>
@@ -471,7 +471,7 @@
   <data name="UserGuide_Integrations_Calendar_Title.Text" xml:space="preserve"><value>カレンダー統合</value></data>
   <data name="UserGuide_Integrations_Calendar1.Text" xml:space="preserve"><value>Outlook (Microsoft Graph 経由の OAuth) または Google カレンダー (Google 経由の OAuth) を接続します。カレンダー コネクタは、選択した過去と未来の日数 (既定は 90 日と 30 日) の範囲にわたって、スケジュールに従って (既定では 15 分ごとに) イベントを同期します。手動同期もいつでも実行できます。</value></data>
   <data name="UserGuide_Integrations_Calendar2.Text" xml:space="preserve"><value>Google の資格情報 (Gmail と Google カレンダー用)：Google Cloud コンソール ([API とサービス] &gt; [認証情報]) で、Gmail API と Google Calendar API を有効にし、自分のアカウントをテスト ユーザーに追加したプロジェクトに、種類が「デスクトップ アプリ」の OAuth クライアント ID を作成します。そのクライアント ID (末尾が .apps.googleusercontent.com) とクライアント シークレットを入力します。シークレットは [表示] をクリックするまで伏せ字で表示され、暗号化して保存されます。Google を削除するには、クライアント ID を空にして保存します。シークレットも一緒に削除されます。</value></data>
-  <data name="UserGuide_Integrations_Calendar3.Text" xml:space="preserve"><value>イベントが何かを起動することはありません。カレンダーをきっかけに動くワークフロー、自動の会議ブリーフ、他のサービスへの投稿はありません。同期されたイベントは他と同じドキュメントなので、チャットや Ask Your Files で質問できます。</value></data>
+  <data name="UserGuide_Integrations_Calendar3.Text" xml:space="preserve"><value>イベントが何かを起動することはありません。カレンダーをきっかけに動くワークフロー、自動の会議ブリーフ、他のサービスへの投稿はありません。同期されたイベントは他と同じドキュメントなので、「セマンティック検索」で見つけ、「ファイルに質問する」で質問できます。</value></data>
   <data name="UserGuide_Integrations_Email_Title.Text" xml:space="preserve"><value>Email 統合</value></data>
   <data name="UserGuide_Integrations_Email1.Text" xml:space="preserve"><value>Outlook (Microsoft Graph 経由の OAuth) または Gmail (Google 経由の OAuth) を接続します。IMAP には対応していません。同期するフォルダー、1 回の同期で取得するメッセージ数 (既定は 50)、さかのぼる日数 (既定は 30) を選択します。メールは既定で 10 分ごとに同期され、各メッセージは検索可能なドキュメントになります。</value></data>
   <data name="UserGuide_Integrations_Email2.Text" xml:space="preserve"><value>Microsoft の資格情報 (Outlook のメールと予定表用)：Microsoft Entra 管理センター ([アプリの登録]) で、任意の組織ディレクトリ内のアカウントと個人用 Microsoft アカウント向けのアプリを登録し、[認証] で「モバイル アプリケーションとデスクトップ アプリケーション」プラットフォームを、ページに表示されるリダイレクト URI (既定は http://localhost:8401/oauth/callback) とともに追加します。そのアプリケーション (クライアント) ID を入力します。シークレットは不要です。フォームは、スペースや改行を含む値、末尾が .apps.googleusercontent.com でない Google クライアント ID、シークレットのない Google クライアント ID、00000000-0000-0000-0000-000000000000 の形式でない Microsoft ID を受け付けず、フィールドの下にメッセージを表示します。クライアント ID を変更するには、まずアカウントの横の [切断] をクリックし、保存してから接続し直します。Google のシークレットだけを変更した場合、アカウントは接続されたままです。</value></data>
@@ -867,7 +867,6 @@
   <data name="Ops_FixRetryIndex" xml:space="preserve"><value>インデックスを再試行</value></data>
   <data name="Ops_FixEnableConnectorTitle" xml:space="preserve"><value>{0} を有効化</value></data>
   <data name="Ops_FixEnableConnectorDetail" xml:space="preserve"><value>インストール済みですがオフのため、何も取り込みません。</value></data>
-  <data name="Ops_FixEnableConnector" xml:space="preserve"><value>コネクタを有効化</value></data>
   <data name="Chat_StoryLegacy" xml:space="preserve"><value>入りきる範囲で新しいメッセージを使いました。</value></data>
   <data name="Chat_StoryLeadLexical" xml:space="preserve"><value>この会話のメッセージを単語の一致で選びました。</value></data>
   <data name="Chat_StoryLeadStale" xml:space="preserve"><value>会話の要約を使いましたが、内容が古くなっています。</value></data>
@@ -1505,7 +1504,7 @@
   <data name="Dash_ActionWorkflowDetail" xml:space="preserve"><value>Agent-X が作業を繰り返し、結果をVault に残します。</value></data>
   <data name="Dash_ActionOpenWorkflows" xml:space="preserve"><value>ワークフローを開く</value></data>
   <data name="Dash_ActionImportTitle" xml:space="preserve"><value>ドキュメントを取り込む</value></data>
-  <data name="Dash_ActionImportDetail" xml:space="preserve"><value>チャットと検索はVault の内容をもとに回答します。</value></data>
+  <data name="Dash_ActionImportDetail" xml:space="preserve"><value>「セマンティック検索」と「ファイルに質問する」は、Knowledge Vault の内容をもとに回答します。</value></data>
   <data name="Dash_ActionOpenVault" xml:space="preserve"><value>Knowledge Vault を開く</value></data>
   <data name="Dash_DrillInSourceLabel" xml:space="preserve"><value>ダッシュボードから開きました：{0}</value></data>
   <data name="Dash_UnknownTopic" xml:space="preserve"><value>不明なトピック</value></data>
@@ -1667,7 +1666,7 @@
   <data name="Backup_RestoreThisBackupTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>このバックアップを復元</value></data>
   <data name="Backup_DeleteBackupTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>バックアップを削除</value></data>
   <data name="EmailSet_EmailConnector.Text" xml:space="preserve"><value>メール</value></data>
-  <data name="EmailSet_SyncGmailAndOutlook.Text" xml:space="preserve"><value>Gmail と Outlook のメールを Knowledge Vault に取り込み、検索とチャットで使えるようにします。</value></data>
+  <data name="EmailSet_SyncGmailAndOutlook.Text" xml:space="preserve"><value>Gmail と Outlook のメールを Knowledge Vault に取り込み、検索や質問ができるようにします。</value></data>
   <data name="EmailSet_SyncSettings.Text" xml:space="preserve"><value>同期設定</value></data>
   <data name="EmailSet_SyncIntervalMinutes.Text" xml:space="preserve"><value>間隔 (分)</value></data>
   <data name="EmailSet_MaxMessagesPerSync.Text" xml:space="preserve"><value>1 回の同期の最大件数</value></data>
@@ -1680,7 +1679,7 @@
   <data name="EmailSet_SaveSettings.Content" xml:space="preserve"><value>設定を保存</value></data>
   <data name="EmailSet_SyncNow.Content" xml:space="preserve"><value>今すぐ同期</value></data>
   <data name="CalSet_CalendarConnector.Text" xml:space="preserve"><value>カレンダー</value></data>
-  <data name="CalSet_SyncGoogleCalendarAnd.Text" xml:space="preserve"><value>Google カレンダーと Outlook の予定を Knowledge Vault に取り込み、検索とチャットで使えるようにします。</value></data>
+  <data name="CalSet_SyncGoogleCalendarAnd.Text" xml:space="preserve"><value>Google カレンダーと Outlook の予定を Knowledge Vault に取り込み、検索や質問ができるようにします。</value></data>
   <data name="CalSet_SyncSettings.Text" xml:space="preserve"><value>同期設定</value></data>
   <data name="CalSet_SyncIntervalMinutes.Text" xml:space="preserve"><value>間隔 (分)</value></data>
   <data name="CalSet_SyncRangePastDays.Text" xml:space="preserve"><value>さかのぼる日数</value></data>

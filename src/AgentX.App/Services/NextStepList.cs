@@ -9,8 +9,7 @@ public enum NextStepKind
     RefreshConversationSummaries,
     RunManualSync,
     GenerateInboxPreviews,
-    RetryImportedDocumentIndexing,
-    EnableConnector
+    RetryImportedDocumentIndexing
 }
 
 /// <summary>One thing to do next.</summary>
@@ -34,14 +33,19 @@ public sealed record NextStep(
 /// </summary>
 public static class NextStepList
 {
-    /// <summary>First what is at fault or waiting, then what could still be set up.</summary>
-    public static IReadOnlyList<NextStep> From(OperationsOverviewSnapshot snapshot, ILocalizationService localization)
+    /// <summary>What is at fault or waiting: the work Operations is for.</summary>
+    public static IReadOnlyList<NextStep> Waiting(OperationsOverviewSnapshot snapshot, ILocalizationService localization)
     {
         ArgumentNullException.ThrowIfNull(snapshot);
         ArgumentNullException.ThrowIfNull(localization);
 
-        return [.. Waiting(snapshot, localization), .. Offers(snapshot, localization)];
+        return [.. Faults(snapshot, localization), .. Backlog(snapshot, localization)];
     }
+
+    /// <summary>The same steps in the same order, then what could still be set up: where the Dashboard starts.</summary>
+    public static IReadOnlyList<NextStep> WaitingAndOffers(
+        OperationsOverviewSnapshot snapshot, ILocalizationService localization) =>
+        [.. Waiting(snapshot, localization), .. Offers(snapshot, localization)];
 
     /// <summary>Tells the page behind a step which item to open.</summary>
     public static void StageTarget(this IOperationsDrillInService drillIn, NextStep step, string sourceLabel)
@@ -67,7 +71,7 @@ public static class NextStepList
         }
     }
 
-    private static IEnumerable<NextStep> Waiting(OperationsOverviewSnapshot snapshot, ILocalizationService localization)
+    private static IEnumerable<NextStep> Faults(OperationsOverviewSnapshot snapshot, ILocalizationService localization)
     {
         if (snapshot.SyncNeedsAttention)
         {
@@ -105,6 +109,21 @@ public static class NextStepList
                 document.DocumentId);
         }
 
+        if (snapshot.UnindexedDocuments > (snapshot.DocumentToIndex is null ? 0 : 1))
+        {
+            var openVault = localization.GetString("Dash_ActionOpenVault");
+            yield return new NextStep(
+                localization.GetString("Dash_ActionIndexingTitle"),
+                localization.GetString("Dash_ActionIndexingDetail", snapshot.UnindexedDocuments),
+                openVault,
+                openVault,
+                "KnowledgeVault",
+                Intent: NavigationIntents.UnindexedDocuments);
+        }
+    }
+
+    private static IEnumerable<NextStep> Backlog(OperationsOverviewSnapshot snapshot, ILocalizationService localization)
+    {
         if (snapshot.IngestionBacklog.Count > 0)
         {
             var openInbox = localization.GetString("Dash_ActionOpenInbox");
@@ -142,16 +161,27 @@ public static class NextStepList
 
     private static IEnumerable<NextStep> Offers(OperationsOverviewSnapshot snapshot, ILocalizationService localization)
     {
+        if (snapshot.VaultIsEmpty)
+        {
+            var openVault = localization.GetString("Dash_ActionOpenVault");
+            yield return new NextStep(
+                localization.GetString("Dash_ActionImportTitle"),
+                localization.GetString("Dash_ActionImportDetail"),
+                openVault,
+                openVault,
+                "KnowledgeVault");
+        }
+
         if (snapshot.ConnectorToEnable is { } connector)
         {
+            var openConnector = localization.GetString("Dash_ActionOpenConnector");
             yield return new NextStep(
                 localization.GetString("Ops_FixEnableConnectorTitle", connector.Title),
                 localization.GetString("Ops_FixEnableConnectorDetail"),
-                localization.GetString("Ops_FixEnableConnector"),
-                localization.GetString("Dash_ActionOpenConnector"),
+                openConnector,
+                openConnector,
                 "PluginManager",
-                NextStepKind.EnableConnector,
-                connector.PluginId);
+                TargetId: connector.PluginId);
         }
         else if (snapshot.Connectors.StatusKind == OperationsStatusKind.NoPluginsInstalled)
         {

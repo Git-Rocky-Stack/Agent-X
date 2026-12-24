@@ -13,6 +13,15 @@ public sealed record OperationsOverviewSnapshot
     /// <summary>Waiting items that have no preview yet; the others gain nothing from another run.</summary>
     public int InboxItemsWithoutPreview { get; init; }
 
+    /// <summary>
+    /// Documents that cannot be searched and are not on their way to be: the indexer is done with
+    /// them, or never got them. Zero when the counts could not be read.
+    /// </summary>
+    public int UnindexedDocuments { get; init; }
+
+    /// <summary>The vault was read and holds nothing yet.</summary>
+    public bool VaultIsEmpty { get; init; }
+
     public OperationsCardSnapshot WorkflowActivity { get; init; } = new();
     public OperationsCardSnapshot Connectors { get; init; } = new();
     public IReadOnlyList<OperationsConversationPreview> RecentConversationSummaries { get; init; } = Array.Empty<OperationsConversationPreview>();
@@ -35,8 +44,11 @@ public sealed record OperationsOverviewSnapshot
     public OperationsImportedDocumentPreview? DocumentToIndex =>
         RecentImportedDocuments.FirstOrDefault(preview => preview.CanRetryIndexingFromOperations);
 
-    /// <summary>Items wait in the Smart Inbox, or an accepted one cannot be searched.</summary>
-    public bool InboxNeedsAttention => IngestionBacklog.Count > 0 || DocumentToIndex is not null;
+    /// <summary>Items wait in the Smart Inbox to be sorted.</summary>
+    public bool InboxNeedsAttention => IngestionBacklog.Count > 0;
+
+    /// <summary>Documents in the vault cannot be searched.</summary>
+    public bool VaultNeedsAttention => UnindexedDocuments > 0 || DocumentToIndex is not null;
 
     /// <summary>The latest run that failed or was cancelled.</summary>
     public OperationsWorkflowRunPreview? RunToReview =>

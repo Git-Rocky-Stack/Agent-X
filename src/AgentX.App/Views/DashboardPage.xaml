@@ -223,10 +223,10 @@
                         </StackPanel>
 
                         <StackPanel Grid.Column="1" Spacing="2">
-                            <TextBlock x:Uid="Ops_AreaSync" Text="Collaborative Sync"
+                            <TextBlock x:Uid="Ops_AreaWorkflows" Text="Workflows"
                                        Style="{StaticResource BodyStrongStyle}" />
-                            <controls:StatusLamp Status="{x:Bind ViewModel.Operations.SyncHealth.StatusToneToken, Mode=OneWay}"
-                                                 Text="{x:Bind ViewModel.Operations.SyncHealth.Status, Mode=OneWay}" />
+                            <controls:StatusLamp Status="{x:Bind ViewModel.Operations.WorkflowActivity.StatusToneToken, Mode=OneWay}"
+                                                 Text="{x:Bind ViewModel.Operations.WorkflowActivity.Status, Mode=OneWay}" />
                         </StackPanel>
 
                         <StackPanel Grid.Column="2" Spacing="2">
@@ -237,10 +237,10 @@
                         </StackPanel>
 
                         <StackPanel Grid.Column="3" Spacing="2">
-                            <TextBlock x:Uid="Ops_AreaWorkflows" Text="Workflows"
+                            <TextBlock x:Uid="Ops_AreaSync" Text="Collaborative Sync"
                                        Style="{StaticResource BodyStrongStyle}" />
-                            <controls:StatusLamp Status="{x:Bind ViewModel.Operations.WorkflowActivity.StatusToneToken, Mode=OneWay}"
-                                                 Text="{x:Bind ViewModel.Operations.WorkflowActivity.Status, Mode=OneWay}" />
+                            <controls:StatusLamp Status="{x:Bind ViewModel.Operations.SyncHealth.StatusToneToken, Mode=OneWay}"
+                                                 Text="{x:Bind ViewModel.Operations.SyncHealth.Status, Mode=OneWay}" />
                         </StackPanel>
 
                         <StackPanel Grid.Column="4" Spacing="2">

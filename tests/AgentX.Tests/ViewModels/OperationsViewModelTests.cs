@@ -191,13 +191,10 @@ public sealed class OperationsViewModelTests
             .Should().Equal(
                 NextStepKind.Navigate,
                 NextStepKind.GenerateInboxPreviews,
-                NextStepKind.RefreshConversationSummaries,
-                NextStepKind.Navigate,
-                NextStepKind.Navigate,
-                NextStepKind.Navigate);
+                NextStepKind.RefreshConversationSummaries);
         viewModel.NextSteps.Select(action => action.Route).Should().Equal(
-            ["Inbox", "Inbox", "Analytics", "PluginManager", "SyncSettings", "Workflows"],
-            "what could still be set up comes after what is waiting");
+            ["Inbox", "Inbox", "Analytics"],
+            "what could still be set up is offered on the Dashboard");
     }
 
     [Fact]
@@ -257,9 +254,7 @@ public sealed class OperationsViewModelTests
         viewModel.NextSteps.Select(action => action.Kind).Should().Equal(
             NextStepKind.Navigate,
             NextStepKind.RetryImportedDocumentIndexing,
-            NextStepKind.RefreshConversationSummaries,
-            NextStepKind.Navigate,
-            NextStepKind.Navigate);
+            NextStepKind.RefreshConversationSummaries);
         viewModel.NextSteps[0].Route.Should().Be("Workflows", "a failed run comes first");
         viewModel.ConversationIntelligence.StatusToneToken.Should().Be("pending");
         viewModel.SyncHealth.StatusToneToken.Should().Be("idle");
@@ -340,15 +335,9 @@ public sealed class OperationsViewModelTests
             NextStepKind.RetryImportedDocumentIndexing,
             NextStepKind.Navigate,
             NextStepKind.GenerateInboxPreviews,
-            NextStepKind.RefreshConversationSummaries,
-            NextStepKind.EnableConnector,
-            NextStepKind.Navigate,
-            NextStepKind.Navigate);
+            NextStepKind.RefreshConversationSummaries);
         viewModel.NextSteps[0].TargetId.Should().Be(501);
         viewModel.NextSteps[1].Title.Should().Be("Sort the Smart Inbox");
-        viewModel.NextSteps[4].TargetId.Should().Be(301);
-        viewModel.NextSteps[5].Route.Should().Be("SyncSettings");
-        viewModel.NextSteps[6].Route.Should().Be("Workflows", "there are none yet");
         viewModel.HasNextSteps.Should().BeTrue();
     }
 
@@ -423,7 +412,7 @@ public sealed class OperationsViewModelTests
         await viewModel.LoadAsync();
 
         viewModel.SummaryHeadline.Should().Be("Needs attention: 1");
-        viewModel.SummaryDetail.Should().Be("Smart Inbox", "a connector the user switched off is no fault");
+        viewModel.SummaryDetail.Should().Be("Knowledge Vault", "a connector the user switched off is no fault");
     }
 
     [Fact]
@@ -571,8 +560,8 @@ public sealed class OperationsViewModelTests
 
         await viewModel.LoadAsync();
 
-        viewModel.SummaryHeadline.Should().Be("Needs attention: 3");
-        viewModel.SummaryDetail.Should().Be("Conversation Summaries, Smart Inbox, Workflows");
+        viewModel.SummaryHeadline.Should().Be("Needs attention: 4");
+        viewModel.SummaryDetail.Should().Be("Conversation Summaries, Workflows, Smart Inbox, Knowledge Vault");
     }
 
     [Fact]
@@ -917,74 +906,19 @@ public sealed class OperationsViewModelTests
     }
 
     [Fact]
-    public async Task RunNextStepAsync_dispatches_enable_connector_fix()
+    public async Task Documents_that_cannot_be_searched_are_named_and_opened_as_a_list()
     {
-        _operationsOverviewService.SetupSequence(service => service.GetSnapshotAsync(It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new OperationsOverviewSnapshot
-            {
-                ConversationIntelligence = new OperationsCardSnapshot(),
-                SyncHealth = new OperationsCardSnapshot { Status = "Standing by", StatusKind = OperationsStatusKind.SyncStandingBy, Detail = "Ready" },
-                IngestionBacklog = new OperationsCardSnapshot(),
-                WorkflowActivity = new OperationsCardSnapshot(),
-                Connectors = new OperationsCardSnapshot
-                {
-                    Count = 1,
-                    Status = "1 plugin installed",
-                    StatusKind = OperationsStatusKind.NoPluginsEnabled,
-                    Detail = "Open Plugin Manager to enable connectors."
-                },
-                ConnectorPreviews =
-                [
-                    new OperationsConnectorPreview
-                    {
-                        PluginId = 301,
-                        IsEnabled = false,
-                        CanEnableFromOperations = true,
-                        Title = "Email Connector",
-                        Status = "Disabled",
-                        StatusKind = OperationsStatusKind.ConnectorDisabled,
-                        Detail = "Connector | Brings inbox mail into Agent-X."
-                    }
-                ]
-            })
-            .ReturnsAsync(new OperationsOverviewSnapshot
-            {
-                ConversationIntelligence = new OperationsCardSnapshot(),
-                SyncHealth = new OperationsCardSnapshot { Status = "Standing by", StatusKind = OperationsStatusKind.SyncStandingBy, Detail = "Ready" },
-                IngestionBacklog = new OperationsCardSnapshot(),
-                WorkflowActivity = new OperationsCardSnapshot(),
-                Connectors = new OperationsCardSnapshot
-                {
-                    Count = 1,
-                    Status = "1 connector enabled",
-                    StatusKind = OperationsStatusKind.ConnectorsEnabled,
-                    Detail = "Email Connector"
-                },
-                ConnectorPreviews =
-                [
-                    new OperationsConnectorPreview
-                    {
-                        PluginId = 301,
-                        IsEnabled = true,
-                        CanEnableFromOperations = false,
-                        Title = "Email Connector",
-                        Status = "Enabled",
-                        StatusKind = OperationsStatusKind.ConnectorEnabled,
-                        Detail = "Connector | Brings inbox mail into Agent-X."
-                    }
-                ]
-            });
-        _operationsActionService.Setup(service => service.EnableConnectorAsync(301, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(Outcome.Done("Enabled Email Connector."));
-
+        _operationsOverviewService.Setup(service => service.GetSnapshotAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new OperationsOverviewSnapshot { UnindexedDocuments = 3 });
         var viewModel = CreateViewModel();
+        var navigations = new List<(string Page, object? Parameter)>();
+        viewModel.NavigateRequested = (page, parameter) => navigations.Add((page, parameter));
         await viewModel.LoadAsync();
 
-        var action = viewModel.NextSteps.Single(item => item.Kind == NextStepKind.EnableConnector);
-        await viewModel.RunNextStepCommand.ExecuteAsync(action);
+        await viewModel.RunNextStepCommand.ExecuteAsync(viewModel.NextSteps.Single());
 
-        _operationsActionService.Verify(service => service.EnableConnectorAsync(301, It.IsAny<CancellationToken>()), Times.Once);
-        viewModel.ActionOutcome!.Text.Should().Be("Enabled Email Connector.");
+        viewModel.SummaryDetail.Should().Be("Knowledge Vault", "the Dashboard says it too");
+        navigations.Should().Equal(("KnowledgeVault", (object?)NavigationIntents.UnindexedDocuments));
     }
 
     [Fact]

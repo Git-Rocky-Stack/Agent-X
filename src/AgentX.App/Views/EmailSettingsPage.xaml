@@ -42,7 +42,7 @@
                             <controls:EngravedLabel x:Uid="EmailSet_EmailConnector" Text="Email"
                                        Style="{StaticResource PageTitleStyle}"
                                        AutomationProperties.HeadingLevel="Level1"/>
-                            <TextBlock x:Uid="EmailSet_SyncGmailAndOutlook" Text="Brings emails from Gmail and Outlook into the Knowledge Vault, where search and chat can use them."
+                            <TextBlock x:Uid="EmailSet_SyncGmailAndOutlook" Text="Brings emails from Gmail and Outlook into the Knowledge Vault, so you can search them and ask about them."
                                        Style="{StaticResource BodySecondaryStyle}"/>
                         </StackPanel>
                         <Button Grid.Column="1" x:Uid="EmailSet_SyncNow" Content="Sync Now"

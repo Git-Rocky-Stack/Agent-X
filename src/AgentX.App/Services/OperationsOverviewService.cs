@@ -7,6 +7,7 @@ using AgentX.Core.Helpers;
 using AgentX.Core.Services.Analytics;
 using AgentX.Core.Services.Analytics.Models;
 using AgentX.Core.Services.Inbox;
+using AgentX.Core.Services.Indexing;
 using AgentX.Core.Services.Localization;
 using AgentX.Core.Services.Plugins;
 using AgentX.Core.Services.Sync;
@@ -29,6 +30,7 @@ public sealed class OperationsOverviewService : IOperationsOverviewService
 
     private readonly IAnalyticsService _analyticsService;
     private readonly IDocumentService _documentService;
+    private readonly IIndexingService _indexingService;
     private readonly IInboxService _inboxService;
     private readonly IPluginService _pluginService;
     private readonly ISyncService _syncService;
@@ -39,6 +41,7 @@ public sealed class OperationsOverviewService : IOperationsOverviewService
     public OperationsOverviewService(
         IAnalyticsService analyticsService,
         IDocumentService documentService,
+        IIndexingService indexingService,
         IInboxService inboxService,
         IPluginService pluginService,
         ISyncService syncService,
@@ -48,6 +51,7 @@ public sealed class OperationsOverviewService : IOperationsOverviewService
     {
         _analyticsService = analyticsService ?? throw new ArgumentNullException(nameof(analyticsService));
         _documentService = documentService ?? throw new ArgumentNullException(nameof(documentService));
+        _indexingService = indexingService ?? throw new ArgumentNullException(nameof(indexingService));
         _inboxService = inboxService ?? throw new ArgumentNullException(nameof(inboxService));
         _pluginService = pluginService ?? throw new ArgumentNullException(nameof(pluginService));
         _syncService = syncService ?? throw new ArgumentNullException(nameof(syncService));
@@ -69,6 +73,8 @@ public sealed class OperationsOverviewService : IOperationsOverviewService
                 recentActivityDays: 30,
                 ct),
             "workflow runs");
+        var documentCountTask = ReadAsync(() => _documentService.GetTotalDocumentCountAsync(), "document count");
+        var indexedCountTask = ReadAsync(() => _indexingService.GetIndexedDocumentCountAsync(), "indexed documents");
         var inboxTask = ReadAsync(() => _inboxService.GetPendingCountAsync(), "inbox count");
         var withoutPreviewTask = ReadAsync(() => _inboxService.GetWithoutPreviewCountAsync(), "inbox previews");
         var pendingItemsTask = ReadAsync(
@@ -85,6 +91,8 @@ public sealed class OperationsOverviewService : IOperationsOverviewService
         await Task.WhenAll(
             conversationTask,
             workflowTask,
+            documentCountTask,
+            indexedCountTask,
             inboxTask,
             withoutPreviewTask,
             pendingItemsTask,
@@ -103,6 +111,9 @@ public sealed class OperationsOverviewService : IOperationsOverviewService
         var syncHistory = (await syncHistoryTask.ConfigureAwait(false)).Value ?? [];
         var plugins = await pluginTask.ConfigureAwait(false);
         var workflows = await workflowListTask.ConfigureAwait(false);
+        var documentCount = await documentCountTask.ConfigureAwait(false);
+        var indexedCount = await indexedCountTask.ConfigureAwait(false);
+        var queued = await _indexingService.GetQueueLengthAsync().ConfigureAwait(false);
 
         return new OperationsOverviewSnapshot
         {
@@ -117,6 +128,10 @@ public sealed class OperationsOverviewService : IOperationsOverviewService
             Connectors = plugins is { IsRead: true, Value: { } installed } ? BuildConnectorCard(installed) : NotRead(),
             RecentConversationSummaries = BuildConversationPreviews(conversation.Value),
             RecentSyncPasses = BuildSyncPreviews(syncHistory),
+            VaultIsEmpty = documentCount is { IsRead: true, Value: 0 },
+            UnindexedDocuments = documentCount.IsRead && indexedCount.IsRead
+                ? (int)Math.Max(0, documentCount.Value - indexedCount.Value - queued)
+                : 0,
             InboxItemsWithoutPreview = (await withoutPreviewTask.ConfigureAwait(false)).Value,
             PendingInboxItems = BuildInboxPreviews(pendingItems),
             RecentImportedDocuments = await BuildImportedDocumentPreviewsAsync(importedItems, ct).ConfigureAwait(false),

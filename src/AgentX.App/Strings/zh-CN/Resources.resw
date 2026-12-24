@@ -392,7 +392,7 @@
   <data name="UserGuide_Workflows_Title.Text" xml:space="preserve"><value>工作流</value></data>
   <data name="UserGuide_Workflows_Description.Text" xml:space="preserve"><value>工作流是由五种步骤类型（AI 提示、文档查找、文本转换、条件分支和输出格式化）组成、可在您需要时运行的多步骤管道。每个步骤的输出都会传给下一个步骤，因此工作流可以先总结一段文本，再提取要点，然后把要点变成行动项。在“工作流”页面（Ctrl+Shift+W 或 Ctrl+7）创建和运行工作流。</value></data>
   <data name="UserGuide_Workflows_Creating_Title.Text" xml:space="preserve"><value>创建工作流</value></data>
-  <data name="UserGuide_Workflows_CreateStep1.Text" xml:space="preserve"><value>从导航栏打开 Workflows（或按 Ctrl+Shift+W），点击“新建工作流”；也可以选择一个内置模板并点击“自定义副本”，以它为起点。</value></data>
+  <data name="UserGuide_Workflows_CreateStep1.Text" xml:space="preserve"><value>从导航栏打开“工作流”（或按 Ctrl+Shift+W），点击“新建工作流”；也可以选择一个内置模板并点击“自定义副本”，以它为起点。</value></data>
   <data name="UserGuide_Workflows_CreateStep2.Text" xml:space="preserve"><value>为工作流命名，并为每个步骤点击“添加步骤”。选择其“步骤类型”（列表中显示为 AI 提示词、文档检索、文本转换、条件 或 输出格式）并编写提示，其中 {{input}} 表示工作流的输入，{{previous_output}} 表示上一步的输出。带选项的类型从“步骤设置 (JSON)”中读取选项；输入框下方的提示会列出这些选项，并在您输入时指出错误。每个步骤的输出都会传给下一个步骤。</value></data>
   <data name="UserGuide_Workflows_CreateStep3.Text" xml:space="preserve"><value>使用上移和下移按钮调整步骤顺序，删除不需要的步骤，然后保存。步骤用于转换文本；没有任何步骤会发送通知或消息。</value></data>
   <data name="UserGuide_Workflows_CreateStep4.Text" xml:space="preserve"><value>运行工作流：输入文本并点击“运行”。最后一个步骤完成后会显示最终输出，您可以将其保存到 Knowledge Vault；每次运行也会保存在运行历史中。工作流只在您启动时运行：没有计划任务或事件触发器。</value></data>
@@ -471,7 +471,7 @@
   <data name="UserGuide_Integrations_Calendar_Title.Text" xml:space="preserve"><value>日历集成</value></data>
   <data name="UserGuide_Integrations_Calendar1.Text" xml:space="preserve"><value>连接 Outlook（通过 Microsoft Graph 进行 OAuth）或 Google 日历（通过 Google 进行 OAuth）。日历连接器会按计划（默认每 15 分钟）同步您所选过去和未来天数范围内（默认分别为 90 天和 30 天）的事件，您也可以随时手动同步。</value></data>
   <data name="UserGuide_Integrations_Calendar2.Text" xml:space="preserve"><value>Google 凭据（用于 Gmail 和 Google 日历）：在 Google Cloud 控制台（“API 和服务”&gt;“凭据”）中，在已启用 Gmail API 和 Google Calendar API 并已将您的账户添加为测试用户的项目里，创建类型为“桌面应用”的 OAuth 客户端 ID。输入其客户端 ID（以 .apps.googleusercontent.com 结尾）和客户端密钥；点击“显示”之前密钥保持隐藏，并以加密方式保存。要移除 Google，请清空客户端 ID 并保存，密钥会一并删除。</value></data>
-  <data name="UserGuide_Integrations_Calendar3.Text" xml:space="preserve"><value>事件不会触发任何操作：没有由日历驱动的工作流、自动会议简报，也不会向其他服务发布内容。同步后，事件与其他文档一样，因此您可以在聊天或 Ask Your Files 中询问它们。</value></data>
+  <data name="UserGuide_Integrations_Calendar3.Text" xml:space="preserve"><value>事件不会触发任何操作：没有由日历驱动的工作流、自动会议简报，也不会向其他服务发布内容。同步后，事件与其他文档一样，因此您可以用“语义搜索”找到它们，并在“向您的文件提问”中询问它们。</value></data>
   <data name="UserGuide_Integrations_Email_Title.Text" xml:space="preserve"><value>邮件集成</value></data>
   <data name="UserGuide_Integrations_Email1.Text" xml:space="preserve"><value>连接 Outlook（通过 Microsoft Graph 进行 OAuth）或 Gmail（通过 Google 进行 OAuth）；不支持 IMAP。选择要同步的文件夹、每次同步获取的邮件数（默认 50 封）以及向前追溯的天数（默认 30 天）。邮件默认每 10 分钟同步一次，每封邮件都会成为可搜索的文档。</value></data>
   <data name="UserGuide_Integrations_Email2.Text" xml:space="preserve"><value>Microsoft 凭据（用于 Outlook 邮件和日历）：在 Microsoft Entra 管理中心（“应用注册”）中，为“任何组织目录中的账户和个人 Microsoft 账户”注册一个应用，并在“身份验证”下添加“移动和桌面应用程序”平台，使用页面上显示的重定向 URI（默认为 http://localhost:8401/oauth/callback）。输入其应用程序（客户端）ID；不需要密钥。表单会拒绝含有空格或换行的值、不以 .apps.googleusercontent.com 结尾的 Google 客户端 ID、缺少密钥的 Google 客户端 ID，以及不符合 00000000-0000-0000-0000-000000000000 格式的 Microsoft ID，并在字段下方显示提示。要更改客户端 ID，请先点击账户旁的“断开连接”，然后保存并重新连接；只更改 Google 密钥时，账户保持连接。</value></data>
@@ -867,7 +867,6 @@
   <data name="Ops_FixRetryIndex" xml:space="preserve"><value>重试索引</value></data>
   <data name="Ops_FixEnableConnectorTitle" xml:space="preserve"><value>启用 {0}</value></data>
   <data name="Ops_FixEnableConnectorDetail" xml:space="preserve"><value>它已安装但处于关闭状态，因此不会导入任何内容。</value></data>
-  <data name="Ops_FixEnableConnector" xml:space="preserve"><value>启用连接器</value></data>
   <data name="Chat_StoryLegacy" xml:space="preserve"><value>使用了放得下的最新消息。</value></data>
   <data name="Chat_StoryLeadLexical" xml:space="preserve"><value>按词语匹配从此对话中挑选了消息。</value></data>
   <data name="Chat_StoryLeadStale" xml:space="preserve"><value>使用了对话摘要，但它已过时。</value></data>
@@ -1505,7 +1504,7 @@
   <data name="Dash_ActionWorkflowDetail" xml:space="preserve"><value>让 Agent-X 重复执行任务，并将结果保存到 Vault 。</value></data>
   <data name="Dash_ActionOpenWorkflows" xml:space="preserve"><value>打开工作流</value></data>
   <data name="Dash_ActionImportTitle" xml:space="preserve"><value>导入文档</value></data>
-  <data name="Dash_ActionImportDetail" xml:space="preserve"><value>聊天和搜索根据 Vault 中的内容回答。</value></data>
+  <data name="Dash_ActionImportDetail" xml:space="preserve"><value>“语义搜索”和“向您的文件提问”根据 Knowledge Vault 中的内容回答。</value></data>
   <data name="Dash_ActionOpenVault" xml:space="preserve"><value>打开 Knowledge Vault</value></data>
   <data name="Dash_DrillInSourceLabel" xml:space="preserve"><value>从仪表板打开：{0}</value></data>
   <data name="Dash_UnknownTopic" xml:space="preserve"><value>未知主题</value></data>
@@ -1667,7 +1666,7 @@
   <data name="Backup_RestoreThisBackupTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>还原此备份</value></data>
   <data name="Backup_DeleteBackupTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>删除备份</value></data>
   <data name="EmailSet_EmailConnector.Text" xml:space="preserve"><value>邮件</value></data>
-  <data name="EmailSet_SyncGmailAndOutlook.Text" xml:space="preserve"><value>将 Gmail 和 Outlook 的邮件导入 Knowledge Vault，供搜索和对话使用。</value></data>
+  <data name="EmailSet_SyncGmailAndOutlook.Text" xml:space="preserve"><value>将 Gmail 和 Outlook 的邮件导入 Knowledge Vault，供您搜索和提问。</value></data>
   <data name="EmailSet_SyncSettings.Text" xml:space="preserve"><value>同步设置</value></data>
   <data name="EmailSet_SyncIntervalMinutes.Text" xml:space="preserve"><value>间隔（分钟）</value></data>
   <data name="EmailSet_MaxMessagesPerSync.Text" xml:space="preserve"><value>每次同步最多邮件数</value></data>
@@ -1680,7 +1679,7 @@
   <data name="EmailSet_SaveSettings.Content" xml:space="preserve"><value>保存设置</value></data>
   <data name="EmailSet_SyncNow.Content" xml:space="preserve"><value>立即同步</value></data>
   <data name="CalSet_CalendarConnector.Text" xml:space="preserve"><value>日历</value></data>
-  <data name="CalSet_SyncGoogleCalendarAnd.Text" xml:space="preserve"><value>将 Google 日历和 Outlook 的事件导入 Knowledge Vault，供搜索和对话使用。</value></data>
+  <data name="CalSet_SyncGoogleCalendarAnd.Text" xml:space="preserve"><value>将 Google 日历和 Outlook 的事件导入 Knowledge Vault，供您搜索和提问。</value></data>
   <data name="CalSet_SyncSettings.Text" xml:space="preserve"><value>同步设置</value></data>
   <data name="CalSet_SyncIntervalMinutes.Text" xml:space="preserve"><value>间隔（分钟）</value></data>
   <data name="CalSet_SyncRangePastDays.Text" xml:space="preserve"><value>回溯天数</value></data>

@@ -5,7 +5,7 @@ using Xunit;
 
 namespace AgentX.Tests.Services;
 
-/// <summary>The one list of next steps that Operations and the Dashboard share.</summary>
+/// <summary>The one list of next steps that Operations and the Dashboard share: the same steps in the same order.</summary>
 public class NextStepListTests
 {
     [Fact]
@@ -14,13 +14,44 @@ public class NextStepListTests
         var snapshot = new OperationsOverviewSnapshot
         {
             SyncHealth = new OperationsCardSnapshot { StatusKind = OperationsStatusKind.SyncError },
+            UnindexedDocuments = 3,
             ConversationIntelligence = new OperationsCardSnapshot { Count = 4, StatusKind = OperationsStatusKind.SummariesWaiting },
             IngestionBacklog = new OperationsCardSnapshot { Count = 3, StatusKind = OperationsStatusKind.BacklogWaiting },
             Connectors = new OperationsCardSnapshot { StatusKind = OperationsStatusKind.NoPluginsInstalled },
             WorkflowActivity = new OperationsCardSnapshot { StatusKind = OperationsStatusKind.WorkflowsNone },
         };
 
-        Routes(snapshot).Should().Equal("SyncSettings", "Inbox", "Analytics", "PluginManager", "Workflows");
+        Routes(snapshot).Should().Equal(
+            "SyncSettings", "KnowledgeVault", "Inbox", "Analytics", "PluginManager", "Workflows");
+        NextStepList.Waiting(snapshot, ReswLocalization.For()).Select(step => step.Route).Should().Equal(
+            ["SyncSettings", "KnowledgeVault", "Inbox", "Analytics"], "Operations lists work, not offers");
+    }
+
+    [Fact]
+    public void An_empty_vault_is_an_offer_to_import()
+    {
+        var steps = NextStepList.WaitingAndOffers(
+            new OperationsOverviewSnapshot { VaultIsEmpty = true }, ReswLocalization.For());
+
+        steps[0].Title.Should().Be("Import documents");
+        NextStepList.Waiting(new OperationsOverviewSnapshot { VaultIsEmpty = true }, ReswLocalization.For())
+            .Should().BeEmpty();
+    }
+
+    [Fact]
+    public void A_document_that_can_be_retried_is_not_counted_a_second_time()
+    {
+        var failed = new OperationsImportedDocumentPreview
+        {
+            DocumentId = 501,
+            Title = "Sprint planning email",
+            Health = OperationsDocumentHealth.NeedsAttention,
+        };
+
+        Kinds(new OperationsOverviewSnapshot { RecentImportedDocuments = [failed], UnindexedDocuments = 1 })
+            .Should().Equal(NextStepKind.RetryImportedDocumentIndexing);
+        Kinds(new OperationsOverviewSnapshot { RecentImportedDocuments = [failed], UnindexedDocuments = 2 })
+            .Should().Equal(NextStepKind.RetryImportedDocumentIndexing, NextStepKind.Navigate);
     }
 
     [Fact]
@@ -50,8 +81,8 @@ public class NextStepListTests
     }
 
     private static IEnumerable<string> Routes(OperationsOverviewSnapshot snapshot) =>
-        NextStepList.From(snapshot, ReswLocalization.For()).Select(step => step.Route);
+        NextStepList.WaitingAndOffers(snapshot, ReswLocalization.For()).Select(step => step.Route);
 
     private static IEnumerable<NextStepKind> Kinds(OperationsOverviewSnapshot snapshot) =>
-        NextStepList.From(snapshot, ReswLocalization.For()).Select(step => step.Kind);
+        NextStepList.WaitingAndOffers(snapshot, ReswLocalization.For()).Select(step => step.Kind);
 }

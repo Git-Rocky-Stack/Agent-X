@@ -81,6 +81,7 @@ public sealed class DashboardViewModelTests
         _operationsOverviewService.Setup(service => service.GetSnapshotAsync(It.IsAny<CancellationToken>()))
             .ReturnsAsync(new OperationsOverviewSnapshot
             {
+                UnindexedDocuments = 2,
                 ConversationIntelligence = new OperationsCardSnapshot
                 {
                     Count = 5,
@@ -151,6 +152,7 @@ public sealed class DashboardViewModelTests
         _operationsOverviewService.Setup(service => service.GetSnapshotAsync(It.IsAny<CancellationToken>()))
             .ReturnsAsync(new OperationsOverviewSnapshot
             {
+                VaultIsEmpty = true,
                 ConversationIntelligence = new OperationsCardSnapshot
                 {
                     Count = 0,
@@ -558,8 +560,6 @@ public sealed class DashboardViewModelTests
     [Fact]
     public async Task The_indexing_step_opens_the_vault_on_the_documents_it_counts()
     {
-        _documentService.Setup(service => service.GetTotalDocumentCountAsync()).ReturnsAsync(12);
-        _indexingService.Setup(service => service.GetIndexedDocumentCountAsync()).ReturnsAsync(9);
         var viewModel = CreateViewModel();
         var navigations = new List<(string Page, object? Parameter)>();
         viewModel.NavigateRequested = (page, parameter) => navigations.Add((page, parameter));
@@ -633,6 +633,8 @@ public sealed class DashboardViewModelTests
     [Fact]
     public async Task InitializeAsync_with_an_empty_vault_recommends_importing_first()
     {
+        _operationsOverviewService.Setup(service => service.GetSnapshotAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new OperationsOverviewSnapshot { VaultIsEmpty = true });
         _documentService.Setup(service => service.GetTotalDocumentCountAsync()).ReturnsAsync(0L);
         _indexingService.Setup(service => service.GetIndexedDocumentCountAsync()).ReturnsAsync(0);
         var viewModel = CreateViewModel();

@@ -471,7 +471,7 @@
   <data name="UserGuide_Integrations_Calendar_Title.Text" xml:space="preserve"><value>Kalender-Integration</value></data>
   <data name="UserGuide_Integrations_Calendar1.Text" xml:space="preserve"><value>Verbinden Sie Outlook (OAuth über Microsoft Graph) oder Google Kalender (OAuth über Google). Der Kalender-Connector synchronisiert Ereignisse zeitgesteuert (standardmäßig alle 15 Minuten) über einen von Ihnen gewählten Zeitraum vergangener und künftiger Tage (standardmäßig 90 und 30), und Sie können jederzeit manuell synchronisieren.</value></data>
   <data name="UserGuide_Integrations_Calendar2.Text" xml:space="preserve"><value>Google-Anmeldedaten (für Gmail und Google Kalender): Erstellen Sie in der Google Cloud Console (APIs &amp; Dienste &gt; Anmeldedaten) eine OAuth-Client-ID vom Typ „Desktop-App“ in einem Projekt, in dem die Gmail API und die Google Calendar API aktiviert sind und Ihr Konto als Testnutzer eingetragen ist. Geben Sie ihre Client-ID (sie endet auf .apps.googleusercontent.com) und den Clientschlüssel ein; der Schlüssel bleibt verdeckt, bis Sie auf „Anzeigen“ klicken, und wird verschlüsselt gespeichert. Um Google zu entfernen, leeren Sie die Client-ID und speichern; der Schlüssel wird mit entfernt.</value></data>
-  <data name="UserGuide_Integrations_Calendar3.Text" xml:space="preserve"><value>Ereignisse lösen nichts aus: Es gibt keine kalendergesteuerten Workflows, keine automatischen Meeting-Briefings und keine Beiträge an andere Dienste. Nach der Synchronisierung sind Ereignisse Dokumente wie alle anderen, sodass Sie im Chat oder unter „Ask Your Files“ danach fragen können.</value></data>
+  <data name="UserGuide_Integrations_Calendar3.Text" xml:space="preserve"><value>Ereignisse lösen nichts aus: Es gibt keine kalendergesteuerten Workflows, keine automatischen Meeting-Briefings und keine Beiträge an andere Dienste. Nach der Synchronisierung sind Ereignisse Dokumente wie alle anderen, sodass Sie sie mit „Semantische Suche“ finden und unter „Fragen Sie Ihre Dateien“ danach fragen können.</value></data>
   <data name="UserGuide_Integrations_Email_Title.Text" xml:space="preserve"><value>E-Mail-Integration</value></data>
   <data name="UserGuide_Integrations_Email1.Text" xml:space="preserve"><value>Verbinden Sie Outlook (OAuth über Microsoft Graph) oder Gmail (OAuth über Google); IMAP wird nicht unterstützt. Wählen Sie, welche Ordner synchronisiert werden, wie viele Nachrichten pro Synchronisierung abgerufen werden (standardmäßig 50) und wie viele Tage zurück (standardmäßig 30). E-Mails werden standardmäßig alle 10 Minuten synchronisiert, und jede Nachricht wird zu einem durchsuchbaren Dokument.</value></data>
   <data name="UserGuide_Integrations_Email2.Text" xml:space="preserve"><value>Microsoft-Anmeldedaten (für Outlook-E-Mail und -Kalender): Registrieren Sie im Microsoft Entra Admin Center (App-Registrierungen) eine App für Konten in einem beliebigen Organisationsverzeichnis und persönliche Microsoft-Konten, und fügen Sie unter „Authentifizierung“ die Plattform „Mobile Anwendungen und Desktopanwendungen“ mit der auf der Seite angezeigten Umleitungs-URI hinzu (standardmäßig http://localhost:8401/oauth/callback). Geben Sie ihre Anwendungs-ID (Client) ein; ein Schlüssel ist nicht nötig. Das Formular lehnt Leerzeichen oder Zeilenumbrüche ab, ebenso eine Google-Client-ID, die nicht auf .apps.googleusercontent.com endet, eine Google-Client-ID ohne ihren Schlüssel und eine Microsoft-ID, die nicht die Form 00000000-0000-0000-0000-000000000000 hat, jeweils mit einer Meldung unter dem Feld. Um eine Client-ID zu ändern, klicken Sie zuerst neben dem Konto auf „Trennen“, speichern dann und verbinden erneut; ändern Sie nur den Google-Schlüssel, bleibt das Konto verbunden.</value></data>
@@ -867,7 +867,6 @@
   <data name="Ops_FixRetryIndex" xml:space="preserve"><value>Indexierung wiederholen</value></data>
   <data name="Ops_FixEnableConnectorTitle" xml:space="preserve"><value>{0} aktivieren</value></data>
   <data name="Ops_FixEnableConnectorDetail" xml:space="preserve"><value>Er ist installiert, aber ausgeschaltet, und liefert daher nichts.</value></data>
-  <data name="Ops_FixEnableConnector" xml:space="preserve"><value>Connector aktivieren</value></data>
   <data name="Chat_StoryLegacy" xml:space="preserve"><value>Verwendet wurden die neuesten Nachrichten, die Platz fanden.</value></data>
   <data name="Chat_StoryLeadLexical" xml:space="preserve"><value>Nachrichten dieser Unterhaltung wurden nach übereinstimmenden Wörtern gewählt.</value></data>
   <data name="Chat_StoryLeadStale" xml:space="preserve"><value>Verwendet wurde die Zusammenfassung der Unterhaltung, die veraltet ist.</value></data>
@@ -1505,7 +1504,7 @@
   <data name="Dash_ActionWorkflowDetail" xml:space="preserve"><value>Lassen Sie Agent-X eine Aufgabe wiederholen und das Ergebnis im Tresor ablegen.</value></data>
   <data name="Dash_ActionOpenWorkflows" xml:space="preserve"><value>Workflows öffnen</value></data>
   <data name="Dash_ActionImportTitle" xml:space="preserve"><value>Dokumente importieren</value></data>
-  <data name="Dash_ActionImportDetail" xml:space="preserve"><value>Chat und Suche antworten aus dem Inhalt des Tresors.</value></data>
+  <data name="Dash_ActionImportDetail" xml:space="preserve"><value>„Semantische Suche“ und „Fragen Sie Ihre Dateien“ antworten aus dem Inhalt des Tresors.</value></data>
   <data name="Dash_ActionOpenVault" xml:space="preserve"><value>Tresor öffnen</value></data>
   <data name="Dash_DrillInSourceLabel" xml:space="preserve"><value>Aus dem Dashboard geöffnet: {0}</value></data>
   <data name="Dash_UnknownTopic" xml:space="preserve"><value>Unbekanntes Thema</value></data>
@@ -1667,7 +1666,7 @@
   <data name="Backup_RestoreThisBackupTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Dieses Backup wiederherstellen</value></data>
   <data name="Backup_DeleteBackupTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Backup löschen</value></data>
   <data name="EmailSet_EmailConnector.Text" xml:space="preserve"><value>E-Mail</value></data>
-  <data name="EmailSet_SyncGmailAndOutlook.Text" xml:space="preserve"><value>Holt E-Mails aus Gmail und Outlook in den Wissens-Tresor, wo Suche und Chat sie verwenden können.</value></data>
+  <data name="EmailSet_SyncGmailAndOutlook.Text" xml:space="preserve"><value>Holt E-Mails aus Gmail und Outlook in den Wissens-Tresor, damit Sie sie durchsuchen und Fragen dazu stellen können.</value></data>
   <data name="EmailSet_SyncSettings.Text" xml:space="preserve"><value>Synchronisierungseinstellungen</value></data>
   <data name="EmailSet_SyncIntervalMinutes.Text" xml:space="preserve"><value>Intervall (Minuten)</value></data>
   <data name="EmailSet_MaxMessagesPerSync.Text" xml:space="preserve"><value>Nachrichten pro Sync, höchstens</value></data>
@@ -1680,7 +1679,7 @@
   <data name="EmailSet_SaveSettings.Content" xml:space="preserve"><value>Einstellungen speichern</value></data>
   <data name="EmailSet_SyncNow.Content" xml:space="preserve"><value>Jetzt synchronisieren</value></data>
   <data name="CalSet_CalendarConnector.Text" xml:space="preserve"><value>Kalender</value></data>
-  <data name="CalSet_SyncGoogleCalendarAnd.Text" xml:space="preserve"><value>Holt Termine aus Google Kalender und Outlook in den Wissens-Tresor, wo Suche und Chat sie verwenden können.</value></data>
+  <data name="CalSet_SyncGoogleCalendarAnd.Text" xml:space="preserve"><value>Holt Termine aus Google Kalender und Outlook in den Wissens-Tresor, damit Sie sie durchsuchen und Fragen dazu stellen können.</value></data>
   <data name="CalSet_SyncSettings.Text" xml:space="preserve"><value>Synchronisierungseinstellungen</value></data>
   <data name="CalSet_SyncIntervalMinutes.Text" xml:space="preserve"><value>Intervall (Minuten)</value></data>
   <data name="CalSet_SyncRangePastDays.Text" xml:space="preserve"><value>Tage zurück</value></data>

@@ -102,7 +102,7 @@ public partial class OperationsViewModel : ObservableObject, IDisposable
         RecentImportedDocuments = snapshot.RecentImportedDocuments;
         RecentWorkflowRuns = snapshot.RecentWorkflowRuns;
         ConnectorPreviews = snapshot.ConnectorPreviews;
-        NextSteps = NextStepList.From(snapshot, _localization);
+        NextSteps = NextStepList.Waiting(snapshot, _localization);
 
         var areas = NameAreasToAttend(snapshot);
         SummaryHeadline = areas.Count > 0
@@ -111,7 +111,7 @@ public partial class OperationsViewModel : ObservableObject, IDisposable
         SummaryDetail = string.Join(_localization.GetString("Ops_SummarySeparator"), areas);
     }
 
-    /// <summary>The areas that need attention, by the titles they have on the page.</summary>
+    /// <summary>The areas that need attention, by the names they have on the page and the rail.</summary>
     private List<string> NameAreasToAttend(OperationsOverviewSnapshot snapshot)
     {
         var areas = new List<string>();
@@ -121,19 +121,24 @@ public partial class OperationsViewModel : ObservableObject, IDisposable
             areas.Add(_localization.GetString("Ops_AreaSummaries/Text"));
         }
 
+        if (snapshot.RunToReview is not null)
+        {
+            areas.Add(_localization.GetString("Ops_AreaWorkflows/Text"));
+        }
+
         if (snapshot.InboxNeedsAttention)
         {
             areas.Add(_localization.GetString("Ops_AreaInbox/Text"));
         }
 
+        if (snapshot.VaultNeedsAttention)
+        {
+            areas.Add(_localization.GetString("Vault_PageTitle/Text"));
+        }
+
         if (snapshot.SyncNeedsAttention)
         {
             areas.Add(_localization.GetString("Ops_AreaSync/Text"));
-        }
-
-        if (snapshot.RunToReview is not null)
-        {
-            areas.Add(_localization.GetString("Ops_AreaWorkflows/Text"));
         }
 
         return areas;
@@ -267,20 +272,6 @@ public partial class OperationsViewModel : ObservableObject, IDisposable
                     if (preview is not null && CanRetryImportedDocumentIndexing(preview))
                     {
                         await RetryImportedDocumentIndexingAsync(preview, ct);
-                        break;
-                    }
-
-                    OpenNextStep(action);
-
-                    break;
-                }
-
-            case NextStepKind.EnableConnector:
-                {
-                    var preview = ConnectorPreviews.FirstOrDefault(item => item.PluginId == action.TargetId);
-                    if (preview is not null && CanEnableConnector(preview))
-                    {
-                        await EnableConnectorAsync(preview, ct);
                         break;
                     }
 
@@ -457,6 +448,6 @@ public partial class OperationsViewModel : ObservableObject, IDisposable
         }
 
         _operationsDrillInService.StageTarget(action, _localization.GetString("Ops_DrillIn", action.Title));
-        NavigateRequested?.Invoke(action.Route);
+        NavigateRequested?.Invoke(action.Route, action.Intent);
     }
 }

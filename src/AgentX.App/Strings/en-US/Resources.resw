@@ -651,7 +651,7 @@
   <data name="UserGuide_Integrations_Calendar_Title.Text" xml:space="preserve"><value>Calendar Integration</value></data>
   <data name="UserGuide_Integrations_Calendar1.Text" xml:space="preserve"><value>Connect Outlook (OAuth via Microsoft Graph) or Google Calendar (OAuth via Google). The calendar connector syncs events on a schedule (every 15 minutes by default) across a window of past and future days you choose (90 and 30 by default), and you can run a manual sync at any time.</value></data>
   <data name="UserGuide_Integrations_Calendar2.Text" xml:space="preserve"><value>Google credentials (for Gmail and Google Calendar): In the Google Cloud Console (APIs &amp; Services &gt; Credentials), create an OAuth client ID of type Desktop app in a project with the Gmail API and Google Calendar API enabled and your account added as a test user. Enter its Client ID (it ends with .apps.googleusercontent.com) and Client secret; the secret is masked until you click Show and is stored encrypted. To remove Google, clear the Client ID and save; the secret goes with it.</value></data>
-  <data name="UserGuide_Integrations_Calendar3.Text" xml:space="preserve"><value>Events do not trigger anything: there are no calendar-driven Workflows, automatic meeting briefs, or posts to other services. Once synced, events are documents like any other, so you can ask about them in Chat or Ask Your Files.</value></data>
+  <data name="UserGuide_Integrations_Calendar3.Text" xml:space="preserve"><value>Events do not trigger anything: there are no calendar-driven Workflows, automatic meeting briefs, or posts to other services. Once synced, events are documents like any other, so you can find them in Semantic Search and ask about them in Ask Your Files.</value></data>
   <data name="UserGuide_Integrations_Email_Title.Text" xml:space="preserve"><value>Email Integration</value></data>
   <data name="UserGuide_Integrations_Email1.Text" xml:space="preserve"><value>Connect Outlook (OAuth via Microsoft Graph) or Gmail (OAuth via Google); IMAP is not supported. Choose which folders to sync, how many messages to fetch per sync (50 by default), and how many days back to go (30 by default). Mail syncs every 10 minutes by default, and each message becomes a searchable document.</value></data>
   <data name="UserGuide_Integrations_Email2.Text" xml:space="preserve"><value>Microsoft credentials (for Outlook mail and calendar): In the Microsoft Entra admin center (App registrations), register an app for accounts in any organizational directory and personal Microsoft accounts, and under Authentication add the Mobile and desktop applications platform with the Redirect URI shown on the page (http://localhost:8401/oauth/callback by default). Enter its Application (client) ID; no secret is needed. The form refuses spaces or line breaks, a Google Client ID that does not end with .apps.googleusercontent.com, a Google Client ID without its secret and a Microsoft ID that is not in the form 00000000-0000-0000-0000-000000000000, with a message under the field. To change a client ID, first click Disconnect beside the account, then save and connect again; changing only the Google secret keeps the account connected.</value></data>
@@ -1053,7 +1053,6 @@
   <data name="Ops_FixRetryIndex" xml:space="preserve"><value>Retry Index</value></data>
   <data name="Ops_FixEnableConnectorTitle" xml:space="preserve"><value>Enable {0}</value></data>
   <data name="Ops_FixEnableConnectorDetail" xml:space="preserve"><value>It is installed but switched off, so it brings nothing in.</value></data>
-  <data name="Ops_FixEnableConnector" xml:space="preserve"><value>Enable Connector</value></data>
   <data name="Chat_StoryLegacy" xml:space="preserve"><value>Used the newest messages that fit.</value></data>
   <data name="Chat_StoryLeadLexical" xml:space="preserve"><value>Picked messages from this conversation by matching words.</value></data>
   <data name="Chat_StoryLeadStale" xml:space="preserve"><value>Used the conversation summary, which is out of date.</value></data>
@@ -1691,7 +1690,7 @@
   <data name="Dash_ActionWorkflowDetail" xml:space="preserve"><value>Let Agent-X repeat a task and keep the result in the vault.</value></data>
   <data name="Dash_ActionOpenWorkflows" xml:space="preserve"><value>Open Workflows</value></data>
   <data name="Dash_ActionImportTitle" xml:space="preserve"><value>Import documents</value></data>
-  <data name="Dash_ActionImportDetail" xml:space="preserve"><value>Chat and search answer from what is in the vault.</value></data>
+  <data name="Dash_ActionImportDetail" xml:space="preserve"><value>Semantic Search and Ask Your Files answer from what is in the vault.</value></data>
   <data name="Dash_ActionOpenVault" xml:space="preserve"><value>Open Vault</value></data>
   <data name="Dash_DrillInSourceLabel" xml:space="preserve"><value>Opened from the Dashboard: {0}</value></data>
   <data name="Dash_UnknownTopic" xml:space="preserve"><value>Unknown Topic</value></data>
@@ -1853,7 +1852,7 @@
   <data name="Backup_RestoreThisBackupTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Restore this backup</value></data>
   <data name="Backup_DeleteBackupTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Delete backup</value></data>
   <data name="EmailSet_EmailConnector.Text" xml:space="preserve"><value>Email</value></data>
-  <data name="EmailSet_SyncGmailAndOutlook.Text" xml:space="preserve"><value>Brings emails from Gmail and Outlook into the Knowledge Vault, where search and chat can use them.</value></data>
+  <data name="EmailSet_SyncGmailAndOutlook.Text" xml:space="preserve"><value>Brings emails from Gmail and Outlook into the Knowledge Vault, so you can search them and ask about them.</value></data>
   <data name="EmailSet_SyncSettings.Text" xml:space="preserve"><value>Sync Settings</value></data>
   <data name="EmailSet_SyncIntervalMinutes.Text" xml:space="preserve"><value>Interval (minutes)</value></data>
   <data name="EmailSet_MaxMessagesPerSync.Text" xml:space="preserve"><value>Messages per sync, at most</value></data>
@@ -1866,7 +1865,7 @@
   <data name="EmailSet_SaveSettings.Content" xml:space="preserve"><value>Save Settings</value></data>
   <data name="EmailSet_SyncNow.Content" xml:space="preserve"><value>Sync Now</value></data>
   <data name="CalSet_CalendarConnector.Text" xml:space="preserve"><value>Calendar</value></data>
-  <data name="CalSet_SyncGoogleCalendarAnd.Text" xml:space="preserve"><value>Brings events from Google Calendar and Outlook into the Knowledge Vault, where search and chat can use them.</value></data>
+  <data name="CalSet_SyncGoogleCalendarAnd.Text" xml:space="preserve"><value>Brings events from Google Calendar and Outlook into the Knowledge Vault, so you can search them and ask about them.</value></data>
   <data name="CalSet_SyncSettings.Text" xml:space="preserve"><value>Sync Settings</value></data>
   <data name="CalSet_SyncIntervalMinutes.Text" xml:space="preserve"><value>Interval (minutes)</value></data>
   <data name="CalSet_SyncRangePastDays.Text" xml:space="preserve"><value>Days back</value></data>

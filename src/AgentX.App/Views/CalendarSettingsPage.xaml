@@ -40,7 +40,7 @@
                             <controls:EngravedLabel x:Uid="CalSet_CalendarConnector" Text="Calendar"
                                        Style="{StaticResource PageTitleStyle}"
                                        AutomationProperties.HeadingLevel="Level1"/>
-                            <TextBlock x:Uid="CalSet_SyncGoogleCalendarAnd" Text="Brings events from Google Calendar and Outlook into the Knowledge Vault, where search and chat can use them."
+                            <TextBlock x:Uid="CalSet_SyncGoogleCalendarAnd" Text="Brings events from Google Calendar and Outlook into the Knowledge Vault, so you can search them and ask about them."
                                        Style="{StaticResource BodySecondaryStyle}"/>
                         </StackPanel>
                         <Button Grid.Column="1" x:Uid="CalSet_SyncNow" Content="Sync Now"

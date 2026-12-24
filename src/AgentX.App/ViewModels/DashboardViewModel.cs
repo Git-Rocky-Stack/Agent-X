@@ -112,9 +112,6 @@ public partial class DashboardViewModel : ObservableObject, IDisposable
         ? _localization.GetString("Docs_IndexedOf", indexed, TotalDocuments)
         : string.Empty;
 
-    /// <summary>Documents that are in the vault but not searchable: waiting or failed.</summary>
-    private int UnindexedDocuments => IndexedDocuments is { } indexed ? Math.Max(0, TotalDocuments - indexed) : 0;
-
     // -- Quick Actions ---------------------------------------
     [ObservableProperty] private string _quickSearchQuery = string.Empty;
     [ObservableProperty, NotifyPropertyChangedFor(nameof(HasNextSteps))] private IReadOnlyList<NextStep> _nextSteps = Array.Empty<NextStep>();
@@ -487,56 +484,18 @@ public partial class DashboardViewModel : ObservableObject, IDisposable
     }
 
     /// <summary>
-    /// Up to three things to do next, one for each page: the vault first, then what Operations lists.
+    /// Up to three things to do next, one for each page, from the list Operations reads too.
     /// Setting up AI is not among them: the status at the top of the page already says so and has the
     /// key for it.
     /// </summary>
-    private void BuildNextSteps()
-    {
-        var steps = new List<NextStep>();
-        if (VaultStep() is { } vaultStep)
-        {
-            steps.Add(vaultStep);
-        }
-
-        if (Operations is not null)
-        {
-            steps.AddRange(NextStepList.From(Operations, _localization)
-                .Select(step => step with { CommandText = step.OpenText, Kind = NextStepKind.Navigate }));
-        }
-
-        NextSteps = steps.DistinctBy(step => step.Route).Take(3).ToList();
-    }
-
-    private NextStep? VaultStep()
-    {
-        var openVault = _localization.GetString("Dash_ActionOpenVault");
-        if (IndexedDocuments is not null && TotalDocuments == 0)
-        {
-            return new NextStep(
-                _localization.GetString("Dash_ActionImportTitle"),
-                _localization.GetString("Dash_ActionImportDetail"),
-                openVault,
-                openVault,
-                "KnowledgeVault");
-        }
-
-        if (UnindexedDocuments <= 0)
-        {
-            return null;
-        }
-
-        var document = Operations?.DocumentToIndex;
-        var command = document is null ? openVault : _localization.GetString("Dash_ActionReviewDocument");
-        return new NextStep(
-            _localization.GetString("Dash_ActionIndexingTitle"),
-            _localization.GetString("Dash_ActionIndexingDetail", UnindexedDocuments),
-            command,
-            command,
-            "KnowledgeVault",
-            TargetId: document?.DocumentId ?? 0,
-            Intent: document is null ? NavigationIntents.UnindexedDocuments : null);
-    }
+    private void BuildNextSteps() =>
+        NextSteps = Operations is null
+            ? []
+            : NextStepList.WaitingAndOffers(Operations, _localization)
+                .DistinctBy(step => step.Route)
+                .Take(3)
+                .Select(step => step with { CommandText = step.OpenText, Kind = NextStepKind.Navigate })
+                .ToList();
 
     // -- Commands ---------------------------------------------
 
