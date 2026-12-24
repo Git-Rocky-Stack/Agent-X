@@ -164,5 +164,16 @@ public sealed class ReleaseScriptsMatchTheAppTests
         return match.Groups[1].Value;
     }
 
+    [Fact]
+    public void TheInstaller_LetsTheUserCloseTheApp()
+    {
+        // Ending the process from the setup script comes before the page that asks, takes the copies
+        // of other accounts too, and cuts off whatever is being written.
+        var iss = Read("installer", "AgentX-Setup.iss");
+
+        iss.Should().NotContain("taskkill");
+        iss.Should().Contain("\nCloseApplications=force\n");
+    }
+
     private static string Read(params string[] path) => File.ReadAllText(Path.Combine([RepositoryFiles.Root, .. path]));
 }

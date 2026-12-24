@@ -1829,8 +1829,9 @@ The script sets:
 - **install folder** `{autopf}\Agent-X`, with `PrivilegesRequired=lowest` (a per-user install
   without elevation unless the user chooses otherwise);
 - **architecture** x64 only, **minimum Windows** `10.0.19041`, **compression** `lzma2/max` (solid);
-- after install, `%LocalAppData%\AgentX\Logs` and `Models` are created; a running `AgentX.App.exe`
-  is closed before files are replaced;
+- after install, `%LocalAppData%\AgentX\Logs` and `Models` are created;
+- **running copy**: Setup lists a running Agent-X and asks before it closes it (a silent install
+  closes it without asking), and ends it by force only when it does not close;
 - uninstall removes the log files and leaves the database, settings and models.
 
 Output goes to `installer-output\AgentX-Setup-<version>-x64.exe` (OFFLINE adds `-offline`).

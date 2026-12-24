@@ -82,6 +82,8 @@ UninstallDisplayIcon={app}\{#MyAppExeName}
 MinVersion=10.0.19041
 ; Misc
 DisableProgramGroupPage=yes
+; A running Agent-X is listed on a page that asks before closing it. It is told to end, so it can
+; finish writing, and is ended by force only if it does not.
 CloseApplications=force
 RestartApplications=no
 
@@ -142,20 +144,6 @@ begin
     ForceDirectories(ExpandConstant('{localappdata}\AgentX\Models'));
     Log('Created AgentX runtime directories');
   end;
-end;
-
-function PrepareToInstall(var NeedsRestart: Boolean): String;
-var
-  ExitCode: Integer;
-begin
-  Result := '';
-  NeedsRestart := False;
-
-  // Kill any running instances of Agent-X before installing
-  if Exec('taskkill', '/F /IM AgentX.App.exe', '', SW_HIDE, ewWaitUntilTerminated, ExitCode) then
-    Log('Terminated running Agent-X instance (exit code: ' + IntToStr(ExitCode) + ')')
-  else
-    Log('No running Agent-X instance found or taskkill failed');
 end;
 
 [Messages]
