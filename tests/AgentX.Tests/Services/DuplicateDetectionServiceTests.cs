@@ -138,6 +138,24 @@ public sealed class DuplicateDetectionServiceTests : IDisposable
         groups.Should().HaveCount(duplicates ? 1 : 0, because);
     }
 
+    [Fact]
+    public async Task FindNearDuplicatesAsync_looks_at_every_document()
+    {
+        using var db = _dbFactory.CreateContext();
+        var vectors = new Dictionary<long, float[]>();
+        await SeedPassagesAsync(db, vectors, "first.md", [1]);
+        db.Documents.AddRange(Enumerable.Range(0, 600).Select(i =>
+            CreateDocument($"other-{i}.md", $"hash-other-{i}", DateTime.UtcNow)));
+        await db.SaveChangesAsync();
+        await SeedPassagesAsync(db, vectors, "copy.md", [1]);
+        await using var vectorStore = new StubVectorStore(vectors);
+
+        var groups = await new DuplicateDetectionService(db, vectorStore, _logger).FindNearDuplicatesAsync();
+
+        groups.Should().ContainSingle().Which.Documents.Select(document => document.FileName)
+            .Should().Equal("first.md", "copy.md");
+    }
+
     private static async Task SeedPassagesAsync(
         AgentXDbContext db, Dictionary<long, float[]> vectors, string fileName, int[] passages)
     {

@@ -28,9 +28,6 @@ public static class AppConstants
     // -- Plugin ------------------------------------------------------
     public const int MaxPluginReadmeBytes = 10_240; // 10 KB
 
-    // -- Duplicate Detection -----------------------------------------
-    public const int MaxNearDuplicateScanDocuments = 500;
-
     // -- Conversation ------------------------------------------------
     public const int ContextWindowTokenReserve = 1024;
     public const int MaxConversationSummarySourceChars = 12_000;

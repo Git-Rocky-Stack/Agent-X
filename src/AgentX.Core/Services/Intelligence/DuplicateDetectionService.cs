@@ -22,12 +22,6 @@ public class DuplicateDetectionService : IDuplicateDetectionService
     private readonly IFeatureFlagService? _featureFlags;
 
     /// <summary>
-    /// Maximum number of documents to scan for near-duplicate detection.
-    /// Limits the O(N^2) pairwise comparison to avoid excessive computation.
-    /// </summary>
-    private const int MaxNearDuplicateScanDocuments = 500;
-
-    /// <summary>
     /// How many chunks of a document are looked up. Each costs a vector search, so they are a
     /// sample spread over the whole document.
     /// </summary>
@@ -158,7 +152,6 @@ public class DuplicateDetectionService : IDuplicateDetectionService
             var documents = await _db.Documents
                 .AsNoTracking()
                 .OrderBy(d => d.ImportedAt)
-                .Take(MaxNearDuplicateScanDocuments)
                 .Select(d => new
                 {
                     d.Id,
@@ -194,8 +187,8 @@ public class DuplicateDetectionService : IDuplicateDetectionService
             }
 
             _log.Debug(
-                "Scanning {Count} documents with embeddings for near-duplicates (capped at {Max})",
-                documentsWithEmbeddings.Count, MaxNearDuplicateScanDocuments);
+                "Scanning {Count} documents with embeddings for near-duplicates",
+                documentsWithEmbeddings.Count);
 
             // Build a lookup: chunkId -> documentId for quick reverse mapping
             var chunkToDocument = documentsWithEmbeddings
