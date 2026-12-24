@@ -477,7 +477,15 @@ public sealed class AiService : IAiService
         string? providerId;
         lock (_stateLock)
         {
-            _state = _state with { ActiveModelId = modelId, ProfileModelId = null };
+            // While a profile's model answers, a pick takes its place and Settings keep the model
+            // the user returns to when the profile is stopped.
+            if (_state.ProfileModelId is not null)
+            {
+                _state = _state with { ActiveModelId = modelId, ProfileModelId = modelId };
+                return;
+            }
+
+            _state = _state with { ActiveModelId = modelId };
             providerId = _state.Active?.ProviderId;
         }
 

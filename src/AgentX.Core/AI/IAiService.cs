@@ -49,19 +49,23 @@ public interface IAiService : IDisposable
 
     /// <summary>
     /// Sets the active model for subsequent inference operations and persists the choice in
-    /// the active provider's own model setting.
+    /// the active provider's own model setting. While the model of a workspace profile answers,
+    /// the choice takes its place until the profile is stopped, and the setting stays.
     /// </summary>
     /// <param name="modelId">The model identifier to activate.</param>
     /// <param name="ct">Cancellation token.</param>
     Task SetActiveModelAsync(string modelId, CancellationToken ct = default);
 
-    /// <summary>The model the workspace profile in use asks for, or null when none does.</summary>
+    /// <summary>
+    /// The model that answers in place of the one in Settings while a workspace profile is in use:
+    /// the profile's own, or one picked since. Null when the profile names none, or none is in use.
+    /// </summary>
     string? ProfileModelId { get; }
 
     /// <summary>
     /// Lets the model of a workspace profile answer in place of the one in Settings, which is not
     /// changed. It is used with every provider that has it, also after the settings are saved, until
-    /// it is taken back with null or the user picks a model (<see cref="SetActiveModelAsync"/>).
+    /// it is taken back with null or the user picks another (<see cref="SetActiveModelAsync"/>).
     /// While the active provider does not have it, the model from Settings answers.
     /// </summary>
     Task UseProfileModelAsync(string? modelId, CancellationToken ct = default);

@@ -383,7 +383,7 @@ public sealed class AiServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task A_model_the_user_picks_takes_the_place_of_the_profiles()
+    public async Task A_model_picked_while_a_profile_is_in_use_answers_until_the_profile_is_stopped()
     {
         FakeWithModels("ollama", "llama3.2:latest", "mistral:latest", "gemma3:latest");
         var service = CreateService();
@@ -393,10 +393,12 @@ public sealed class AiServiceTests : IDisposable
         await service.SetActiveModelAsync("gemma3:latest");
 
         service.ActiveModelId.Should().Be("gemma3:latest");
-        service.ProfileModelId.Should().BeNull();
-        _settings.DefaultModel.Should().Be("gemma3:latest");
+        _settings.DefaultModel.Should().Be("llama3.2", "a profile leaves Settings alone");
         await service.InitializeAsync();
-        service.ActiveModelId.Should().Be("gemma3:latest");
+        service.ActiveModelId.Should().Be("gemma3:latest", "saving Settings does not undo the pick");
+
+        await service.UseProfileModelAsync(null);
+        service.ActiveModelId.Should().Be("llama3.2");
     }
 
     [Fact]
