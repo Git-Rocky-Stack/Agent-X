@@ -377,7 +377,7 @@ public sealed class TranscriptionService : ITranscriptionService
 
         // -- Phase 0: Validate inputs (0%) ------------------------------------
 
-        ReportProgress(progress, 0.0, "Validating file...");
+        ReportProgress(progress, 0.0, TranscriptionPhase.ValidatingFile);
 
         if (string.IsNullOrWhiteSpace(audioFilePath))
             throw new ArgumentException("Audio file path must not be null or whitespace.", nameof(audioFilePath));
@@ -400,7 +400,7 @@ public sealed class TranscriptionService : ITranscriptionService
 
         // -- Phase 1: Check model availability (5%) ----------------------------
 
-        ReportProgress(progress, 5.0, "Checking model...");
+        ReportProgress(progress, 5.0, TranscriptionPhase.CheckingModel);
 
         var modelPath = GetModelFilePath(options.ModelSize);
         if (!File.Exists(modelPath))
@@ -424,7 +424,7 @@ public sealed class TranscriptionService : ITranscriptionService
             var whisperInputPath = audioFilePath;
             if (!WhisperAudioConverter.IsWhisperReadyWav(audioFilePath))
             {
-                ReportProgress(progress, 10.0, "Preparing audio...");
+                ReportProgress(progress, 10.0, TranscriptionPhase.PreparingAudio);
                 convertedPath = Path.Combine(PathHelper.GetTempPath(), $"whisper-{Guid.NewGuid():N}.wav");
                 await ConvertForWhisperAsync(audioFilePath, convertedPath, ct).ConfigureAwait(false);
                 whisperInputPath = convertedPath;
@@ -439,7 +439,7 @@ public sealed class TranscriptionService : ITranscriptionService
             var result = await RunWhisperAsync(
                 whisperInputPath, modelPath, options, progress, ct).ConfigureAwait(false);
 
-            ReportProgress(progress, 100.0, "Complete");
+            ReportProgress(progress, 100.0, TranscriptionPhase.Complete);
 
             _log.Information(
                 "Transcription complete - file: {FileName}, segments: {SegmentCount}, language: {Language}, durationMs: {DurationMs}",
@@ -471,7 +471,7 @@ public sealed class TranscriptionService : ITranscriptionService
         CancellationToken ct)
     {
         ct.ThrowIfCancellationRequested();
-        ReportProgress(progress, 20.0, "Loading model...");
+        ReportProgress(progress, 20.0, TranscriptionPhase.LoadingModel);
 
         // FromPath loads the native whisper library before anything reads the model, and the
         // model itself is read by the native side, which reports a bad file only when a builder
@@ -512,7 +512,7 @@ public sealed class TranscriptionService : ITranscriptionService
             .WithProgressHandler(whisperPercent =>
             {
                 percent.Value = 30.0 + (Math.Clamp(whisperPercent, 0, 100) * 0.6);
-                ReportProgress(progress, percent.Value, "Transcribing...");
+                ReportProgress(progress, percent.Value, TranscriptionPhase.Transcribing);
             });
 
         var segments = new List<TranscriptionSegment>();
@@ -521,7 +521,7 @@ public sealed class TranscriptionService : ITranscriptionService
         await using var processor = builder.Build();
 
         ct.ThrowIfCancellationRequested();
-        ReportProgress(progress, 30.0, "Transcribing...");
+        ReportProgress(progress, 30.0, TranscriptionPhase.Transcribing);
 
         await using var fileStream = new FileStream(
             wavFilePath,
@@ -547,10 +547,10 @@ public sealed class TranscriptionService : ITranscriptionService
                 detectedLanguage = segment.Language;
             }
 
-            ReportProgress(progress, percent.Value, "Transcribing...", transcriptSegment);
+            ReportProgress(progress, percent.Value, TranscriptionPhase.Transcribing, transcriptSegment);
         }
 
-        ReportProgress(progress, 90.0, "Finalizing...");
+        ReportProgress(progress, 90.0, TranscriptionPhase.Finalizing);
 
         var fullText = string.Join(" ", segments.Select(s => s.Text));
 
@@ -652,7 +652,7 @@ public sealed class TranscriptionService : ITranscriptionService
     private static void ReportProgress(
         IProgress<TranscriptionProgress>? progress,
         double percent,
-        string phase,
+        TranscriptionPhase phase,
         TranscriptionSegment? segment = null)
     {
         progress?.Report(new TranscriptionProgress

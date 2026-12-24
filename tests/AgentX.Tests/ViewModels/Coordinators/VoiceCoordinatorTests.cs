@@ -219,36 +219,12 @@ public class VoiceCoordinatorTests : IDisposable
     }
 
     [Fact]
-    public void DescribePhase_ShowsEveryPhaseTheTranscriptionServiceReports_InTheUsersLanguage()
+    public void Every_phase_has_its_own_words()
     {
-        // The service names its phases in English; each one it reports must map to a resource.
-        var phases = TranscriptionServicePhases();
-        phases.Should().Contain(new[] { "Loading model...", "Transcribing..." }, "the scan must find the phases");
+        var words = Enum.GetValues<TranscriptionPhase>().Select(_coordinator.DescribePhase).ToList();
 
-        foreach (var phase in phases)
-        {
-            _coordinator.DescribePhase(phase).Should().StartWith("Voice_", "\"{0}\" is shown to the user", phase);
-        }
-
-        _coordinator.DescribePhase("Transcribing...").Should().Be("Voice_Transcribing");
-    }
-
-    [Fact]
-    public void DescribePhase_ShowsAnUnknownPhaseAsItCame()
-    {
-        _coordinator.DescribePhase("Warming up...").Should().Be("Warming up...");
-    }
-
-    private static IReadOnlyList<string> TranscriptionServicePhases()
-    {
-        var source = File.ReadAllText(
-            Path.Combine(RepositoryFiles.Source, "AgentX.Core", "Services", "Audio", "TranscriptionService.cs"));
-
-        return System.Text.RegularExpressions.Regex
-            .Matches(source, @"ReportProgress\(\s*progress\s*,[^,]+,\s*""(?<phase>[^""]+)""")
-            .Select(match => match.Groups["phase"].Value)
-            .Distinct()
-            .ToList();
+        words.Should().OnlyHaveUniqueItems().And.OnlyContain(key => key.StartsWith("Voice_"));
+        _coordinator.DescribePhase(TranscriptionPhase.LoadingModel).Should().Be("Voice_PhaseLoadingModel");
     }
 
     // -- NotificationRequested event -------------------------------

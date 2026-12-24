@@ -273,7 +273,7 @@ public sealed class TranscriptionServiceTests : IDisposable
     {
         var progress = new TranscriptionProgress();
         progress.PercentComplete.Should().Be(0);
-        progress.CurrentPhase.Should().BeEmpty();
+        progress.CurrentPhase.Should().Be(TranscriptionPhase.ValidatingFile);
         progress.Segment.Should().BeNull();
     }
 }
