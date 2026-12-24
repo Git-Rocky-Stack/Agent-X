@@ -3,41 +3,14 @@ namespace AgentX.Core.Services.Chat;
 using AgentX.Core.Data.Entities;
 
 /// <summary>
-/// Manages system prompt templates. Provides CRUD operations, favorites,
-/// usage tracking, and seeding of built-in prompts.
+/// Lists the system prompts the user can choose from, counts their use and seeds the built-in ones.
 /// </summary>
 public interface ISystemPromptService
 {
     /// <summary>
-    /// Returns all prompts, optionally filtered by category.
-    /// Results are ordered by IsFavorite descending, then UsageCount descending.
+    /// Returns all prompts: favorites first, then the most used.
     /// </summary>
-    Task<IReadOnlyList<SystemPromptEntity>> GetAllPromptsAsync(string? category = null);
-
-    /// <summary>
-    /// Retrieves a single prompt by ID.
-    /// </summary>
-    Task<SystemPromptEntity?> GetPromptAsync(long id);
-
-    /// <summary>
-    /// Creates a new user-defined prompt.
-    /// </summary>
-    Task<SystemPromptEntity> CreatePromptAsync(string name, string content, string category);
-
-    /// <summary>
-    /// Updates an existing prompt's name, content, and category.
-    /// </summary>
-    Task UpdatePromptAsync(long id, string name, string content, string category);
-
-    /// <summary>
-    /// Deletes a prompt. Built-in prompts cannot be deleted.
-    /// </summary>
-    Task DeletePromptAsync(long id);
-
-    /// <summary>
-    /// Toggles the favorite status of a prompt.
-    /// </summary>
-    Task ToggleFavoriteAsync(long id);
+    Task<IReadOnlyList<SystemPromptEntity>> GetAllPromptsAsync();
 
     /// <summary>
     /// Increments the usage counter for a prompt.

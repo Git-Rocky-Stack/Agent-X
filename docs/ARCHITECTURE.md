@@ -701,7 +701,8 @@ The multi-agent modes do not go through `ChatService`: `MessagingCoordinator` ca
 **`ConversationService`**: CRUD for conversations and messages, and message ordering
 (`SortOrder`).
 
-**`SystemPromptService`**: CRUD for system prompts, by category.
+**`SystemPromptService`**: the system prompts to choose from; seeds the built-in ones and counts
+their use.
 
 **`ConversationMemoryService`** and **`SemanticMemoryService`**: extract facts from recent turns
 with the AI model (the basic service asks for `category|content` lines with the categories

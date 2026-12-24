@@ -7,7 +7,6 @@ namespace AgentX.Core.Services.Chat;
 
 /// <summary>
 /// EF Core-backed implementation of <see cref="ISystemPromptService"/>.
-/// Manages system prompt templates including built-in seeding, CRUD, favorites, and usage tracking.
 /// </summary>
 public class SystemPromptService : ISystemPromptService
 {
@@ -22,200 +21,23 @@ public class SystemPromptService : ISystemPromptService
     }
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<SystemPromptEntity>> GetAllPromptsAsync(string? category = null)
+    public async Task<IReadOnlyList<SystemPromptEntity>> GetAllPromptsAsync()
     {
         try
         {
-            var query = _db.SystemPrompts.AsQueryable();
-
-            if (!string.IsNullOrWhiteSpace(category))
-            {
-                query = query.Where(p => p.Category == category);
-            }
-
-            var prompts = await query
+            var prompts = await _db.SystemPrompts
                 .OrderByDescending(p => p.IsFavorite)
                 .ThenByDescending(p => p.UsageCount)
                 .ThenBy(p => p.Name)
                 .ToListAsync();
 
-            _log.Debug(
-                "Retrieved {Count} prompts (category={Category})",
-                prompts.Count, category ?? "all");
+            _log.Debug("Retrieved {Count} prompts", prompts.Count);
 
             return prompts;
         }
         catch (Exception ex)
         {
-            _log.Error(ex, "Failed to get system prompts (category={Category})", category);
-            throw;
-        }
-    }
-
-    /// <inheritdoc />
-    public async Task<SystemPromptEntity?> GetPromptAsync(long id)
-    {
-        try
-        {
-            return await _db.SystemPrompts.FindAsync(id);
-        }
-        catch (Exception ex)
-        {
-            _log.Error(ex, "Failed to get system prompt {PromptId}", id);
-            throw;
-        }
-    }
-
-    /// <inheritdoc />
-    public async Task<SystemPromptEntity> CreatePromptAsync(
-        string name,
-        string content,
-        string category)
-    {
-        try
-        {
-            if (string.IsNullOrWhiteSpace(name))
-                throw new ArgumentException("Prompt name cannot be empty.", nameof(name));
-            if (string.IsNullOrWhiteSpace(content))
-                throw new ArgumentException("Prompt content cannot be empty.", nameof(content));
-            if (string.IsNullOrWhiteSpace(category))
-                throw new ArgumentException("Prompt category cannot be empty.", nameof(category));
-
-            var now = DateTime.UtcNow;
-
-            var prompt = new SystemPromptEntity
-            {
-                Name = name.Trim(),
-                Content = content.Trim(),
-                Category = category.Trim(),
-                IsBuiltIn = false,
-                IsFavorite = false,
-                CreatedAt = now,
-                UpdatedAt = now,
-                UsageCount = 0,
-            };
-
-            _db.SystemPrompts.Add(prompt);
-            await _db.SaveChangesAsync();
-
-            _log.Information(
-                "Created system prompt {PromptId} '{Name}' in category '{Category}'",
-                prompt.Id, prompt.Name, prompt.Category);
-
-            return prompt;
-        }
-        catch (ArgumentException)
-        {
-            throw;
-        }
-        catch (Exception ex)
-        {
-            _log.Error(ex, "Failed to create system prompt '{Name}'", name);
-            throw;
-        }
-    }
-
-    /// <inheritdoc />
-    public async Task UpdatePromptAsync(long id, string name, string content, string category)
-    {
-        try
-        {
-            if (string.IsNullOrWhiteSpace(name))
-                throw new ArgumentException("Prompt name cannot be empty.", nameof(name));
-            if (string.IsNullOrWhiteSpace(content))
-                throw new ArgumentException("Prompt content cannot be empty.", nameof(content));
-            if (string.IsNullOrWhiteSpace(category))
-                throw new ArgumentException("Prompt category cannot be empty.", nameof(category));
-
-            var prompt = await _db.SystemPrompts.FindAsync(id);
-            if (prompt is null)
-            {
-                _log.Warning("Cannot update: system prompt {PromptId} not found", id);
-                return;
-            }
-
-            prompt.Name = name.Trim();
-            prompt.Content = content.Trim();
-            prompt.Category = category.Trim();
-            prompt.UpdatedAt = DateTime.UtcNow;
-
-            await _db.SaveChangesAsync();
-
-            _log.Information(
-                "Updated system prompt {PromptId} '{Name}'",
-                id, prompt.Name);
-        }
-        catch (ArgumentException)
-        {
-            throw;
-        }
-        catch (Exception ex)
-        {
-            _log.Error(ex, "Failed to update system prompt {PromptId}", id);
-            throw;
-        }
-    }
-
-    /// <inheritdoc />
-    public async Task DeletePromptAsync(long id)
-    {
-        try
-        {
-            var prompt = await _db.SystemPrompts.FindAsync(id);
-            if (prompt is null)
-            {
-                _log.Warning("Cannot delete: system prompt {PromptId} not found", id);
-                return;
-            }
-
-            if (prompt.IsBuiltIn)
-            {
-                _log.Warning(
-                    "Cannot delete built-in system prompt {PromptId} '{Name}'",
-                    id, prompt.Name);
-                throw new InvalidOperationException(
-                    $"Built-in prompt '{prompt.Name}' cannot be deleted.");
-            }
-
-            _db.SystemPrompts.Remove(prompt);
-            await _db.SaveChangesAsync();
-
-            _log.Information("Deleted system prompt {PromptId} '{Name}'", id, prompt.Name);
-        }
-        catch (InvalidOperationException)
-        {
-            throw;
-        }
-        catch (Exception ex)
-        {
-            _log.Error(ex, "Failed to delete system prompt {PromptId}", id);
-            throw;
-        }
-    }
-
-    /// <inheritdoc />
-    public async Task ToggleFavoriteAsync(long id)
-    {
-        try
-        {
-            var prompt = await _db.SystemPrompts.FindAsync(id);
-            if (prompt is null)
-            {
-                _log.Warning("Cannot toggle favorite: system prompt {PromptId} not found", id);
-                return;
-            }
-
-            prompt.IsFavorite = !prompt.IsFavorite;
-            prompt.UpdatedAt = DateTime.UtcNow;
-            await _db.SaveChangesAsync();
-
-            _log.Debug(
-                "Toggled favorite for prompt {PromptId} '{Name}' to {IsFavorite}",
-                id, prompt.Name, prompt.IsFavorite);
-        }
-        catch (Exception ex)
-        {
-            _log.Error(ex, "Failed to toggle favorite for prompt {PromptId}", id);
+            _log.Error(ex, "Failed to get system prompts");
             throw;
         }
     }

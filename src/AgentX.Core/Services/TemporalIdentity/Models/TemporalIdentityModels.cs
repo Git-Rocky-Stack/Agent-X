@@ -407,19 +407,6 @@ public class PastSelfResponse
 public sealed record RecordedTopic(string Topic, DateTime FirstRecordedAt, DateTime LastRecordedAt);
 
 /// <summary>
-/// Response for temporal queries about problem-solving patterns.
-/// "How did I solve similar problems before?"
-/// </summary>
-public class ProblemSolvingPattern
-{
-    public required string ProblemType { get; set; }
-    public DateTime[] SolvedAt { get; set; } = [];
-    public required string[] Solutions { get; set; }
-    public required string[] Outcomes { get; set; }
-    public double SuccessRate { get; set; }
-}
-
-/// <summary>
 /// Insight that should be resurfaced based on current context.
 /// </summary>
 public class ResurfacedInsight

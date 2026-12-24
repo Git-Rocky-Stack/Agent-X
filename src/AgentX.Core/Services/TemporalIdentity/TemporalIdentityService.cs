@@ -318,8 +318,6 @@ public class TemporalIdentityService : ITemporalIdentityService
             await InsertAsync(new EngagementMetricsEntity
             {
                 FirstEngagedAt = now,
-                // Left at DateTime.MinValue before, so GetMostEngagedContentAsync (which filters
-                // on LastEngagedAt) skipped content engaged with only once.
                 LastEngagedAt = now,
                 UpdatedAt = now,
                 TargetType = targetType,
@@ -358,20 +356,6 @@ public class TemporalIdentityService : ITemporalIdentityService
                         : e.TotalSecondsSpent + secondsSpent > 60
                             ? EngagementDepth.Engaged
                             : e.Depth), ct);
-    }
-
-    public async Task<List<EngagementMetricsEntity>> GetMostEngagedContentAsync(
-        DateTime start,
-        DateTime end,
-        int count = 10,
-        CancellationToken ct = default)
-    {
-        return await _db.Set<EngagementMetricsEntity>()
-            .AsNoTracking()
-            .Where(e => e.LastEngagedAt >= start && e.LastEngagedAt <= end)
-            .OrderByDescending(e => e.TotalSecondsSpent * (int)e.Depth)
-            .Take(count)
-            .ToListAsync(ct);
     }
 
     // --- Voice Learning ---------------------------------------------------------
@@ -436,50 +420,7 @@ public class TemporalIdentityService : ITemporalIdentityService
     // active AI provider. A template generator used to live here and returned canned sentences
     // around the user's context as if they had been written in their voice.
 
-    // --- Pattern Recognition -----------------------------------------------------
-
-    public async Task<List<ProblemSolvingPattern>> FindSimilarProblemsAsync(
-        string currentProblem,
-        CancellationToken ct = default)
-    {
-        // Search past conversations for similar problem patterns
-        var keywords = ExtractKeywords(currentProblem);
-
-        var similarConversations = await _db.Conversations
-            .AsNoTracking()
-            .Where(c => c.Title != null && keywords.Any(k => c.Title.Contains(k)))
-            .OrderByDescending(c => c.CreatedAt)
-            .Take(5)
-            .ToListAsync(ct);
-
-        return similarConversations.Select(c => new ProblemSolvingPattern
-        {
-            ProblemType = ExtractProblemType(c.Title ?? ""),
-            SolvedAt = new[] { c.CreatedAt },
-            Solutions = new[] { c.Title ?? "" },
-            Outcomes = new[] { "View conversation for details" },
-            SuccessRate = c.TokensUsed > 1000 ? 0.8 : 0.5, // Heuristic
-        }).ToList();
-    }
-
-    public async Task<double> GetExpertiseLevelAsync(
-        string topic,
-        CancellationToken ct = default)
-    {
-        // Calculate based on:
-        // - Number of conversations about this topic
-        // - Depth of engagement with related documents
-        // - Recency of activity
-        var conversationCount = await _db.Conversations
-            .CountAsync(c => c.Title != null && c.Title.Contains(topic), ct);
-
-        var engagement = await _db.Set<EngagementMetricsEntity>()
-            .Where(e => e.TopicsJson.Contains(topic))
-            .SumAsync(e => e.TotalSecondsSpent, ct);
-
-        // Normalize to 0-1
-        return Math.Min(1.0, (conversationCount * 0.1) + (engagement / 3600.0));
-    }
+    // --- Recorded Topics ---------------------------------------------------------
 
     public Task<List<RecordedTopic>> GetRecordedTopicsAsync(CancellationToken ct = default) =>
         _db.Set<TemporalBeliefEntity>()
@@ -679,26 +620,6 @@ public class TemporalIdentityService : ITemporalIdentityService
         return new VoiceAnalysis(wordsPerSentence.Average(), formality);
     }
 
-    private string[] ExtractKeywords(string text)
-    {
-        // Simple keyword extraction
-        return text.Split(' ', StringSplitOptions.RemoveEmptyEntries)
-            .Where(w => w.Length > 4)
-            .Select(w => w.Trim().ToLower())
-            .Distinct()
-            .Take(10)
-            .ToArray()!;
-    }
-
-    private string ExtractProblemType(string title)
-    {
-        // Extract the core problem type from a title
-        if (title.Contains("error", StringComparison.OrdinalIgnoreCase)) return "Error Resolution";
-        if (title.Contains("how to", StringComparison.OrdinalIgnoreCase)) return "How-To";
-        if (title.Contains("best", StringComparison.OrdinalIgnoreCase)) return "Optimization";
-        return "General Problem";
-    }
-
     // --- Full Implementation of Placeholder Methods -------------------------------
 
     public async Task ProcessAnnotationAsync(long annotationId, CancellationToken ct = default)
@@ -743,9 +664,6 @@ public class TemporalIdentityService : ITemporalIdentityService
             annotationId,
             ct: ct);
     }
-
-    public Task<TemporalBeliefEntity?> GetBeliefEvolutionAsync(string topic, CancellationToken ct = default)
-        => FindBeliefAsync(topic, ct);
 
     /// <summary>
     /// The belief recorded under <paramref name="topic"/>, ignoring surrounding spaces and the
@@ -831,35 +749,6 @@ public class TemporalIdentityService : ITemporalIdentityService
                     ct);
             }
         }
-    }
-
-    public async Task<List<InsightMomentEntity>> GetTopInsightsAsync(int count = 10, CancellationToken ct = default)
-    {
-        return await _db.Set<InsightMomentEntity>()
-            .AsNoTracking()
-            .OrderByDescending(i => i.SignificanceScore)
-            .ThenByDescending(i => i.CapturedAt)
-            .Take(count)
-            .ToListAsync(ct);
-    }
-
-    public async Task<List<EngagementMetricsEntity>> GetEngagedContentForTopicAsync(string topic, CancellationToken ct = default)
-    {
-        // Get content with engagement metrics related to the topic
-        var allMetrics = await _db.Set<EngagementMetricsEntity>()
-            .AsNoTracking()
-            .Where(e => e.TopicsJson != null)
-            .OrderByDescending(e => e.TotalSecondsSpent)
-            .ThenByDescending(e => e.Depth)
-            .ToListAsync(ct);
-
-        // Filter by topic in JSON (requires client-side filtering)
-        var related = allMetrics
-            .Where(e => e.TopicsJson.Contains(topic, StringComparison.OrdinalIgnoreCase))
-            .Take(10)
-            .ToList();
-
-        return related;
     }
 
     public Task<VoiceProfileEntity?> GetVoiceProfileAsync(CancellationToken ct = default)

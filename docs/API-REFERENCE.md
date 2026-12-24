@@ -1664,18 +1664,13 @@ namespace AgentX.Core.Services.Chat;
 public interface ISystemPromptService
 ```
 
-Manages reusable system prompts.
+The system prompts the user can choose from in the chat.
 
 **Implementation:** `SystemPromptService`
 
 | Member | Description |
 |--------|-------------|
-| `Task<IReadOnlyList<SystemPromptEntity>> GetAllPromptsAsync(string? category = null)` | All prompts, or one category; favorites first, then by `UsageCount` descending. |
-| `Task<SystemPromptEntity?> GetPromptAsync(long id)` | One prompt. |
-| `Task<SystemPromptEntity> CreatePromptAsync(string name, string content, string category)` | Creates a user prompt. `ArgumentException` when any argument is blank. |
-| `Task UpdatePromptAsync(long id, string name, string content, string category)` | Updates a prompt. `ArgumentException` when any argument is blank. |
-| `Task DeletePromptAsync(long id)` | Deletes a prompt. Built-in prompts cannot be deleted (`InvalidOperationException`). |
-| `Task ToggleFavoriteAsync(long id)` | Toggles `IsFavorite`. |
+| `Task<IReadOnlyList<SystemPromptEntity>> GetAllPromptsAsync()` | All prompts; favorites first, then by `UsageCount` descending. |
 | `Task IncrementUsageAsync(long id)` | Adds one to `UsageCount`. |
 | `Task SeedBuiltInPromptsAsync()` | Adds the built-in prompts when they do not exist yet (categories `General`, `Writing`, `Code`, `Analysis` and `Creative`). |
 

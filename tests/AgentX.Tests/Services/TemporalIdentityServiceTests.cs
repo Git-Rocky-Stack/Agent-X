@@ -298,23 +298,6 @@ public sealed class TemporalIdentityServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task GetTopInsights_orders_by_significance_then_recency_and_caps()
-    {
-        using var db = _dbFactory.CreateContext();
-        db.Set<InsightMomentEntity>().AddRange(
-            new InsightMomentEntity { Topic = "a", InsightText = "older-high", SignificanceScore = 0.9, CapturedAt = DateTime.UtcNow.AddDays(-2) },
-            new InsightMomentEntity { Topic = "b", InsightText = "newer-high", SignificanceScore = 0.9, CapturedAt = DateTime.UtcNow.AddDays(-1) },
-            new InsightMomentEntity { Topic = "c", InsightText = "low", SignificanceScore = 0.5, CapturedAt = DateTime.UtcNow });
-        await db.SaveChangesAsync();
-
-        var top = await new TemporalIdentityService(db).GetTopInsightsAsync(count: 2);
-
-        top.Should().HaveCount(2);
-        top[0].InsightText.Should().Be("newer-high");
-        top[1].InsightText.Should().Be("older-high");
-    }
-
-    [Fact]
     public async Task GetRelevantInsights_matches_by_topic_overlap_or_text_and_returns_top_five()
     {
         using var db = _dbFactory.CreateContext();
@@ -403,59 +386,6 @@ public sealed class TemporalIdentityServiceTests : IDisposable
         final.Depth.Should().Be(EngagementDepth.Deep);
     }
 
-    [Fact]
-    public async Task GetMostEngagedContent_filters_window_and_orders_by_time_weighted_depth()
-    {
-        using var db = _dbFactory.CreateContext();
-        var now = DateTime.UtcNow;
-        db.Set<EngagementMetricsEntity>().AddRange(
-            new EngagementMetricsEntity
-            {
-                TargetType = EngagementTargetType.Document,
-                TargetId = 1,
-                LastEngagedAt = now.AddDays(-1),
-                TotalSecondsSpent = 100,
-                Depth = EngagementDepth.Deep
-            },   // 100*3=300
-            new EngagementMetricsEntity
-            {
-                TargetType = EngagementTargetType.Document,
-                TargetId = 2,
-                LastEngagedAt = now.AddDays(-2),
-                TotalSecondsSpent = 200,
-                Depth = EngagementDepth.Read
-            },   // 200*1=200
-            new EngagementMetricsEntity
-            {
-                TargetType = EngagementTargetType.Document,
-                TargetId = 3,
-                LastEngagedAt = now.AddDays(-40),
-                TotalSecondsSpent = 9999,
-                Depth = EngagementDepth.Core
-            }); // outside window
-        await db.SaveChangesAsync();
-
-        var top = await new TemporalIdentityService(db)
-            .GetMostEngagedContentAsync(now.AddDays(-7), now, count: 5);
-
-        top.Select(e => e.TargetId).Should().Equal(1, 2);
-    }
-
-    [Fact]
-    public async Task GetEngagedContentForTopic_filters_topics_json_client_side()
-    {
-        using var db = _dbFactory.CreateContext();
-        db.Set<EngagementMetricsEntity>().AddRange(
-            new EngagementMetricsEntity { TargetId = 1, TotalSecondsSpent = 300, TopicsJson = """["Docker","ci"]""" },
-            new EngagementMetricsEntity { TargetId = 2, TotalSecondsSpent = 100, TopicsJson = """["docker"]""" },
-            new EngagementMetricsEntity { TargetId = 3, TotalSecondsSpent = 900, TopicsJson = """["php"]""" });
-        await db.SaveChangesAsync();
-
-        var rows = await new TemporalIdentityService(db).GetEngagedContentForTopicAsync("docker");
-
-        rows.Select(r => r.TargetId).Should().Equal(1, 2); // ordered by time desc, php excluded
-    }
-
     // --- Voice learning ----------------------------------------------------------
 
     [Fact]
@@ -521,48 +451,7 @@ public sealed class TemporalIdentityServiceTests : IDisposable
         profile.FormalityScore.Should().BeApproximately(0.5 * 0.95 + 0.8 * 0.05, 0.001); // 0.515
     }
 
-    // --- Pattern recognition -----------------------------------------------------
-
-    [Fact]
-    public async Task FindSimilarProblems_maps_matching_titles_to_typed_patterns()
-    {
-        using var db = _dbFactory.CreateContext();
-        db.Conversations.AddRange(
-            new ConversationEntity { Title = "nightly build error triage", CreatedAt = DateTime.UtcNow.AddDays(-1), TokensUsed = 2000 },
-            new ConversationEntity { Title = "how to deploy workers", CreatedAt = DateTime.UtcNow.AddDays(-2), TokensUsed = 500 },
-            new ConversationEntity { Title = "best practices for retries", CreatedAt = DateTime.UtcNow.AddDays(-3), TokensUsed = 1500 },
-            new ConversationEntity { Title = "random chatter", CreatedAt = DateTime.UtcNow, TokensUsed = 9000 });
-        await db.SaveChangesAsync();
-
-        // keywords (>4 chars, lowered): "error", "deploy", "retries" - titles are lowercase on purpose
-        // because string.Contains translates case-sensitively.
-        var patterns = await new TemporalIdentityService(db)
-            .FindSimilarProblemsAsync("error deploy retries");
-
-        patterns.Should().HaveCount(3);
-        patterns.Select(p => p.ProblemType)
-            .Should().BeEquivalentTo("Error Resolution", "How-To", "Optimization");
-        patterns.Single(p => p.ProblemType == "Error Resolution").SuccessRate.Should().Be(0.8); // TokensUsed > 1000
-        patterns.Single(p => p.ProblemType == "How-To").SuccessRate.Should().Be(0.5);
-    }
-
-    [Fact]
-    public async Task GetExpertiseLevel_combines_conversation_count_and_engagement_hours()
-    {
-        using var db = _dbFactory.CreateContext();
-        db.Conversations.AddRange(
-            new ConversationEntity { Title = "docker networking", CreatedAt = DateTime.UtcNow },
-            new ConversationEntity { Title = "docker compose tips", CreatedAt = DateTime.UtcNow });
-        db.Set<EngagementMetricsEntity>().AddRange(
-            new EngagementMetricsEntity { TargetId = 1, TotalSecondsSpent = 1000, TopicsJson = """["docker"]""" },
-            new EngagementMetricsEntity { TargetId = 2, TotalSecondsSpent = 800, TopicsJson = """["docker"]""" });
-        await db.SaveChangesAsync();
-
-        var level = await new TemporalIdentityService(db).GetExpertiseLevelAsync("docker");
-
-        level.Should().BeApproximately(2 * 0.1 + 1800 / 3600.0, 0.001); // 0.7
-        (await new TemporalIdentityService(db).GetExpertiseLevelAsync("cobol")).Should().Be(0.0);
-    }
+    // --- Recorded topics ---------------------------------------------------------
 
     [Fact]
     public async Task GetRecordedTopics_lists_every_topic_with_when_it_was_recorded_the_latest_first()
@@ -672,18 +561,6 @@ public sealed class TemporalIdentityServiceTests : IDisposable
         var insights = await db.Set<InsightMomentEntity>().OrderBy(i => i.Id).ToListAsync();
         insights[0].InsightText.Should().Be("Latency budgets matter");
         insights[1].InsightText.Should().Be("Annotation on document: empty-ann.pdf");
-    }
-
-    [Fact]
-    public async Task GetBeliefEvolution_returns_row_or_null()
-    {
-        using var db = _dbFactory.CreateContext();
-        db.Set<TemporalBeliefEntity>().Add(new TemporalBeliefEntity { Topic = "graphql" });
-        await db.SaveChangesAsync();
-        var svc = new TemporalIdentityService(db);
-
-        (await svc.GetBeliefEvolutionAsync("graphql"))!.Topic.Should().Be("graphql");
-        (await svc.GetBeliefEvolutionAsync("missing")).Should().BeNull();
     }
 
     [Fact]
@@ -811,8 +688,9 @@ public sealed class TemporalIdentityServiceTests : IDisposable
 
         await svc.RecordEngagementAsync(EngagementTargetType.Document, 42, 30);
 
-        var recent = await svc.GetMostEngagedContentAsync(DateTime.UtcNow.AddDays(-1), DateTime.UtcNow.AddMinutes(1));
-        recent.Select(e => e.TargetId).Should().Equal(42);
+        var engagement = await db.Set<EngagementMetricsEntity>().AsNoTracking().SingleAsync();
+        engagement.TargetId.Should().Be(42);
+        engagement.LastEngagedAt.Should().BeCloseTo(DateTime.UtcNow, TimeSpan.FromMinutes(1));
     }
 
     [Fact]
@@ -952,7 +830,6 @@ public sealed class TemporalIdentityServiceTests : IDisposable
         past.Stance.Should().Be("I think that AI safety matters");
         past.RelatedConversations.Should().Equal("Reading group: AI SAFETY MATTERS");
         past.RelatedDocuments.Should().Equal("ai safety matters - notes.pdf");
-        (await svc.GetBeliefEvolutionAsync("ai SAFETY matters"))!.Topic.Should().Be("Ai safety matters");
         (await svc.GetPastSelfAsync("   ")).Should().BeNull();
     }
 
@@ -1010,7 +887,7 @@ public sealed class TemporalIdentityServiceTests : IDisposable
         (await db.Set<BeliefConflictEntity>().CountAsync()).Should().Be(1);
         (await db.Set<InsightMomentEntity>().CountAsync()).Should().Be(2);
         (await svc.GetVoiceProfileAsync())!.SampleCount.Should().Be(2);
-        var engagement = (await svc.GetMostEngagedContentAsync(DateTime.UtcNow.AddDays(-1), DateTime.UtcNow.AddMinutes(1))).Single();
+        var engagement = await db.Set<EngagementMetricsEntity>().AsNoTracking().SingleAsync();
         engagement.TotalSecondsSpent.Should().Be(75);
         engagement.RevisitCount.Should().Be(1);
         engagement.Depth.Should().Be(EngagementDepth.Engaged);

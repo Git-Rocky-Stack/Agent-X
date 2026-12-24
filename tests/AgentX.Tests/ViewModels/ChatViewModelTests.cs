@@ -753,7 +753,7 @@ public sealed class ChatViewModelTests
     public async Task OpeningAConversation_ShowsTheSystemPromptItFollows()
     {
         // The key kept showing the prompt of the conversation opened before
-        _systemPromptService.Setup(service => service.GetAllPromptsAsync(It.IsAny<string?>())).ReturnsAsync(
+        _systemPromptService.Setup(service => service.GetAllPromptsAsync()).ReturnsAsync(
             [new SystemPromptEntity { Id = 3, Name = "Code Helper", Content = "Write code." }]);
         _conversationCoordinator.Setup(service => service.LoadConversationsAsync(It.IsAny<string?>())).ReturnsAsync(
         [
@@ -783,7 +783,7 @@ public sealed class ChatViewModelTests
     public async Task ChoosingAPrompt_InAnOpenConversation_IsStoredWithIt(bool stored, string? shown)
     {
         _conversationCoordinator.Setup(service => service.SetSystemPromptAsync(42, "Write code.")).ReturnsAsync(stored);
-        _systemPromptService.Setup(service => service.GetAllPromptsAsync(It.IsAny<string?>())).ReturnsAsync(
+        _systemPromptService.Setup(service => service.GetAllPromptsAsync()).ReturnsAsync(
             [new SystemPromptEntity { Id = 3, Name = "Code Helper", Content = "Write code." }]);
         var viewModel = CreateViewModel();
         await viewModel.InitializeAsync();
