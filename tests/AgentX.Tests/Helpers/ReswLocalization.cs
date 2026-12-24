@@ -21,7 +21,6 @@ internal static class ReswLocalization
     /// <param name="settings">Where a change of the language is saved, for a test that makes one.</param>
     public static ILocalizationService For(string locale = "en-US", ISettingsService? settings = null) => new LocalizationService(
         settings ?? Mock.Of<ISettingsService>(),
-        Mock.Of<IPluralRuleProvider>(),
         new DictionaryResourceLoader(locale, Values(locale)));
 
     /// <summary>The resources themselves, by name.</summary>

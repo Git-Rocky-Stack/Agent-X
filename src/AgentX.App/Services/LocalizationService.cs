@@ -1,4 +1,3 @@
-using System.Globalization;
 using AgentX.Core.Services.Localization;
 using AgentX.Core.Services.Settings;
 using Serilog;
@@ -15,7 +14,6 @@ namespace AgentX.App.Services;
 public sealed class LocalizationService : ILocalizationService
 {
     private readonly ISettingsService _settingsService;
-    private readonly IPluralRuleProvider _pluralRules;
     private readonly IResourceLoaderAdapter _resourceLoader;
     private string _currentLanguage;
 
@@ -34,11 +32,9 @@ public sealed class LocalizationService : ILocalizationService
 
     public LocalizationService(
         ISettingsService settingsService,
-        IPluralRuleProvider pluralRules,
         IResourceLoaderAdapter resourceLoader)
     {
         _settingsService = settingsService;
-        _pluralRules = pluralRules;
         _resourceLoader = resourceLoader;
         _currentLanguage = "en-US";
     }
@@ -121,48 +117,6 @@ public sealed class LocalizationService : ILocalizationService
         }
         catch
         {
-            return template;
-        }
-    }
-
-    /// <summary>
-    /// True-miss-aware variant of <see cref="GetString(string)"/>. Returns the resource
-    /// value only when the loader produced a non-empty string; returns null when the key
-    /// is absent or the loader is unavailable. This avoids confusing "key present whose
-    /// value equals the key" with "key absent" (which <see cref="GetString(string)"/> can't
-    /// distinguish because it returns the key itself on miss).
-    /// </summary>
-    private string? TryGetString(string resourceKey)
-    {
-        var value = _resourceLoader.GetString(resourceKey);
-        return string.IsNullOrEmpty(value) ? null : value;
-    }
-
-    public string FormatPlural(string baseKey, double count, params object[] args)
-    {
-        // GetString returns the resource key itself on miss, which cannot be distinguished
-        // from a legitimate "present resource equal to its key" lookup. We use a private
-        // TryGetString helper that returns null on miss so the fallback ladder is unambiguous.
-        var culture = CultureInfo.CurrentUICulture;
-        var category = _pluralRules.GetCategory(culture, count);
-        var specificKey = $"{baseKey}_{category}";
-
-        var template = TryGetString(specificKey)
-                       ?? TryGetString($"{baseKey}_other")
-                       ?? throw new KeyNotFoundException(
-                           $"No plural resource for '{baseKey}' in category '{category}' or '_other' fallback (culture '{culture.Name}').");
-
-        try
-        {
-            return string.Format(culture, template, args);
-        }
-        catch (FormatException ex)
-        {
-            // Malformed format string in the .resw template - surface the issue so
-            // mis-authored placeholders don't silently render garbled to the user.
-            Log.Warning(ex,
-                "FormatPlural template for '{BaseKey}' (category '{Category}', culture '{Culture}') had an invalid format string; returning raw template.",
-                baseKey, category, culture.Name);
             return template;
         }
     }

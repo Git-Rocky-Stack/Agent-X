@@ -111,8 +111,7 @@ public sealed class WinUIResourceLoaderAdapter : IResourceLoaderAdapter
         catch
         {
             // Loader failure, including an exception for an unknown resource name, is
-            // treated as a miss; callers see null and fall back through their own
-            // resolution ladder (e.g., FormatPlural's _other).
+            // treated as a miss: callers see null and fall back to the key.
         }
         return null;
     }

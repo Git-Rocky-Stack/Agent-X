@@ -725,7 +725,6 @@ public partial class App : Application
         services.AddSingleton<IAnnotationService, AnnotationService>();
 
         // -- Localization ------------------------------------
-        services.AddSingleton<IPluralRuleProvider, CldrPluralRuleProvider>();
         services.AddSingleton<IResourceLoaderAdapter, WinUIResourceLoaderAdapter>();
         services.AddSingleton<ILocalizationService, LocalizationService>();
 

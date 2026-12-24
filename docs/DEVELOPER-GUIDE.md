@@ -2129,9 +2129,8 @@ var title = _localization.GetString("Startup_FailedTitle");
 var status = _localization.GetString("Provider_NotAvailable", providerName);   // with format args
 ```
 
-**Plurals.** Define `<key>_one` and `<key>_other` (and other CLDR categories where a language needs
-them) and call `FormatPlural(baseKey, count, args)`; a missing category falls back to `_other`
-(`CldrPluralRuleProvider`).
+**Counts.** Word a text with a count so that it fits any number, such as `Documents: {0}`: the
+languages have different plural forms.
 
 **Checks:**
 

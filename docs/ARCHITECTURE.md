@@ -1419,7 +1419,7 @@ options bindings. Pages and view models are not registered (section 4.1). Groupe
 | Workflows | `IWorkflowService`, `IWorkflowEngine`, `IWorkflowLaunchService` |
 | Web | `IWebContentFetcher`, `IHtmlParser`, `IStructuredDataExtractor`, `IWebScraperService`, `IWebImportService`, `IFeedService`, `ISitemapParser`, `IJsRenderingService` |
 | Features | `IScreenCaptureService`, `IBackupService`, `IAnnotationService`, `IInboxService`, `IWorkspaceProfileService`, `ITranscriptionService`, `IAnalyticsService`, `IFeedbackService`, `ITemporalIdentityService`, `IVoiceDraftService` |
-| Localization | `IPluralRuleProvider` -> `CldrPluralRuleProvider`, `IResourceLoaderAdapter` -> `WinUIResourceLoaderAdapter`, `ILocalizationService` -> `LocalizationService` |
+| Localization | `IResourceLoaderAdapter` -> `WinUIResourceLoaderAdapter`, `ILocalizationService` -> `LocalizationService` |
 | Plugins and connectors | `IPluginService` -> `PluginService`, `IPluginDocumentProcessorSource` (the same `PluginService` instance), `CalendarPlugin`, `ICalendarService` (factory), `EmailPlugin`, `IEmailService` (factory), `IBuiltinConnectorLifecycleService` |
 | Collaborative Sync | `ISyncTransport`, `ISyncPackageCodec`, `ISyncConflictResolver`, `ISyncService` (factory) |
 | Local REST API | `IApiHostService`, `IApiHostLifecycleService` |
@@ -1783,7 +1783,7 @@ translations.
 **Two ways strings are referenced:**
 
 1. **XAML `x:Uid`**: WinUI resolves `<Uid>.<Property>` keys (for example `Settings_Connections.Text`).
-2. **C# `ILocalizationService.GetString(key)`** (and `GetString(key, args)`, `FormatPlural`) for text
+2. **C# `ILocalizationService.GetString(key)`** (and `GetString(key, args)`) for text
    built in code: navigation labels, the status strip, dialogs, notifications, view model
    messages. Keys have no dot.
 
@@ -1800,9 +1800,8 @@ service.
 **Fallback behavior.** A key missing in the current language returns the key itself, a visible
 failure that the audit gate is meant to prevent.
 
-**Pluralization.** `FormatPlural(baseKey, count, args)` asks `CldrPluralRuleProvider` for the CLDR
-category and reads `<baseKey>_<category>`, falling back to `<baseKey>_other`; if that is missing too
-it throws `KeyNotFoundException`, so the defect shows in tests.
+**Counts.** A text with a count is worded so that it fits any number ("Documents: {0}"), because the
+languages have different plural forms.
 
 **RTL readiness.** `RtlDetector` (Core) tells whether a culture is right-to-left, and
 `FlowDirectionHelper` (App) turns that into a `FlowDirection`; `MainWindow` sets
@@ -1817,7 +1816,6 @@ coverage table on pull requests.
 | Layer | Path |
 |---|---|
 | Core detector | `src/AgentX.Core/Services/Localization/RtlDetector.cs` |
-| Core pluralization | `src/AgentX.Core/Services/Localization/CldrPluralRuleProvider.cs` |
 | Service interface | `src/AgentX.Core/Services/Localization/ILocalizationService.cs` |
 | Service implementation | `src/AgentX.App/Services/LocalizationService.cs` |
 | Resource adapter | `src/AgentX.App/Services/WinUIResourceLoaderAdapter.cs` |

@@ -1761,7 +1761,6 @@ UI languages: English (`en-US`), Spanish (`es`), German (`de`), French (`fr`), J
 | `Task SetLanguageAsync(string? languageCode)` | Saves the language (null follows the Windows display language) and applies it to resources loaded from now on. Throws when the settings cannot be saved. |
 | `string GetString(string resourceKey)` | A string from `Resources.resw`, falling back to English. |
 | `string GetString(string resourceKey, params object[] args)` | The same, formatted. |
-| `string FormatPlural(string baseKey, double count, params object[] args)` | Picks `<baseKey>_<category>` by the CLDR plural category of `count` (from `IPluralRuleProvider`), falling back to `<baseKey>_other`; throws when neither exists. |
 
 ---
 
@@ -2091,7 +2090,7 @@ Every service registered in `App.xaml.cs`, with the class registered for it and 
 | `IDpapiEncryptionService` | `DpapiEncryptionService` | [IDpapiEncryptionService](#idpapiencryptionservice) |
 | `ISettingsService` | `SettingsService` | [ISettingsService](#isettingsservice) |
 | `IPrivacyStatusService` | `PrivacyStatusService` | [IPrivacyStatusService](#iprivacystatusservice) |
-| `ILocalizationService`, `IPluralRuleProvider`, `IResourceLoaderAdapter` | `LocalizationService`, `CldrPluralRuleProvider`, `WinUIResourceLoaderAdapter` | [ILocalizationService](#ilocalizationservice) |
+| `ILocalizationService`, `IResourceLoaderAdapter` | `LocalizationService`, `WinUIResourceLoaderAdapter` | [ILocalizationService](#ilocalizationservice) |
 | `IFeatureFlagService` | `FeatureFlagService` | [IFeatureFlagService](#ifeatureflagservice) |
 | `IWorkspaceProfileService` | `WorkspaceProfileService` | [IWorkspaceProfileService](#iworkspaceprofileservice) |
 | `IShortcutRegistry`, `ShortcutCatalog`, `ChordStateMachine` | `ShortcutRegistry` | [IShortcutRegistry](#ishortcutregistry) |
