@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net8.0-windows10.0.22621.0</TargetFramework>
+    <TargetFramework>net10.0-windows10.0.22621.0</TargetFramework>
     <TargetPlatformMinVersion>10.0.19041.0</TargetPlatformMinVersion>
     <RootNamespace>AgentX.Plugins.Sample</RootNamespace>
     <Platforms>x86;x64;ARM64</Platforms>
@@ -18,7 +18,7 @@
     ignores a bundled copy, so shipping one would only make the package larger.
   -->
   <ItemGroup>
-    <PackageReference Include="Serilog" Version="4.0.2">
+    <PackageReference Include="Serilog" Version="4.4.2">
       <ExcludeAssets>runtime</ExcludeAssets>
     </PackageReference>
   </ItemGroup>

@@ -264,6 +264,13 @@ public sealed class MigrationRunner : IMigrationRunner
     {
         var dbPath = ExtractDbPath(_context);
 
+        // EF Core marks a running migration with a row in this table and waits for as long as the
+        // row is there. A process that is killed never removes it, and every later start would
+        // hang. One Agent-X runs for each data folder (SingleInstance), so a mark found here is
+        // always left over. It must also not count as an application table below.
+        await _context.Database.ExecuteSqlRawAsync(
+            "DROP TABLE IF EXISTS \"__EFMigrationsLock\";", cancellationToken);
+
         // Determine the database's prior state from actual SCHEMA presence, not from
         // file/connection existence. App startup opens the SQLite connection
         // (EnsureKeyApplied applies the SQLCipher PRAGMA) BEFORE this runner, which creates

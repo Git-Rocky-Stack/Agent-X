@@ -40,10 +40,10 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Setup .NET 8
+      - name: Setup .NET 10
         uses: actions/setup-dotnet@v5
         with:
-          dotnet-version: '8.0.x'
+          dotnet-version: '10.0.x'
 
       # The sample plugin is a standalone project outside AgentX.sln (it has its own .csproj and
       # manifest), so it is restored and scanned explicitly. AgentX.Mobile needs the MAUI Android
@@ -101,7 +101,7 @@ jobs:
 
   # AgentX.Mobile is not in AgentX.sln (its MAUI workloads would break the Windows desktop build),
   # so the job above never saw its package graph. Restoring it needs the MAUI Android workload,
-  # installed the same way android-build.yml does; on Linux the project targets net8.0-android only.
+  # installed the same way android-build.yml does; on Linux the project targets net10.0-android only.
   nuget-audit-mobile:
     name: NuGet vulnerable packages (AgentX.Mobile)
     runs-on: ubuntu-latest
@@ -115,10 +115,10 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Setup .NET 8
+      - name: Setup .NET 10
         uses: actions/setup-dotnet@v5
         with:
-          dotnet-version: '8.0.x'
+          dotnet-version: '10.0.x'
 
       - name: Install MAUI Android workload
         run: dotnet workload install maui-android

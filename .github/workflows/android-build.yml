@@ -1,6 +1,6 @@
 name: Android Build
 
-# AX-QA-004: compile-verify the AgentX.Mobile MAUI companion (net8.0-android). The mobile
+# AX-QA-004: compile-verify the AgentX.Mobile MAUI companion (net10.0-android). The mobile
 # project is intentionally NOT in AgentX.sln - its MAUI workloads would break the Windows
 # desktop build - so this dedicated job installs the maui-android workload and builds the
 # Android target. The mobile code (incl. the AX-QA-005 transport hardening) can no longer
@@ -29,12 +29,9 @@ permissions:
 
 jobs:
   android:
-    name: Build AgentX.Mobile (net8.0-android)
+    name: Build AgentX.Mobile (net10.0-android)
     runs-on: ubuntu-latest
-    # Hard gate (blocking). The mobile project - including the AX-QA-005 transport hardening - builds
-    # clean for net8.0-android. The earlier "compile-unverified" status (AX-QA-004) was a wrong-API
-    # bug in MauiProgram.cs (a non-existent parameterless `.UseMaui()`), now fixed to `.UseMauiApp<App>()`
-    # and verified by a local MAUI build loop (Debug + Release, 0 warnings). See docs/MOBILE-TRANSPORT.md.
+    # Hard gate (blocking). See docs/MOBILE-TRANSPORT.md.
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -45,13 +42,13 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Setup .NET 8
+      - name: Setup .NET 10
         uses: actions/setup-dotnet@v5
         with:
-          dotnet-version: '8.0.x'
+          dotnet-version: '10.0.x'
 
       - name: Install MAUI Android workload
         run: dotnet workload install maui-android
 
-      - name: Build (Release, net8.0-android)
+      - name: Build (Release, net10.0-android)
         run: dotnet build src/AgentX.Mobile/AgentX.Mobile.csproj -c Release

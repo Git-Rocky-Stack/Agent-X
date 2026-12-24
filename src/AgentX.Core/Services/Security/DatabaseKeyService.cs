@@ -154,12 +154,12 @@ public sealed class DatabaseKeyService : IDatabaseKeyService
 
     private static DatabaseKeyMaterial DerivePassphraseKey(string passphrase, byte[] salt)
     {
-        using var pbkdf2 = new Rfc2898DeriveBytes(
+        var keyBytes = Rfc2898DeriveBytes.Pbkdf2(
             Encoding.UTF8.GetBytes(passphrase),
             salt,
             Pbkdf2Iterations,
-            HashAlgorithmName.SHA256);
-        var keyBytes = pbkdf2.GetBytes(KeyLengthBytes);
+            HashAlgorithmName.SHA256,
+            KeyLengthBytes);
         return DatabaseKeyMaterial.FromBytes(keyBytes, KeyStorageMode.UserPassphrase);
     }
 }

@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net8.0-windows10.0.22621.0</TargetFramework>
+    <TargetFramework>net10.0-windows10.0.22621.0</TargetFramework>
     <TargetPlatformMinVersion>10.0.19041.0</TargetPlatformMinVersion>
     <RootNamespace>AgentX.Core</RootNamespace>
     <Platforms>x86;x64;ARM64</Platforms>
@@ -31,13 +31,13 @@
       native provider is supplied by SQLitePCLRaw.bundle_e_sqlcipher below and registered
       explicitly via Batteries_V2.Init() (App.xaml.cs / SqlCipherFixture). AX-QA-010.
     -->
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite.Core" Version="8.0.11" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="8.0.11">
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite.Core" Version="10.0.16" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.16">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
-    <PackageReference Include="Microsoft.Data.Sqlite.Core" Version="8.0.11" />
-    <PackageReference Include="SQLitePCLRaw.bundle_e_sqlcipher" Version="2.1.7" />
+    <PackageReference Include="Microsoft.Data.Sqlite.Core" Version="10.0.16" />
+    <PackageReference Include="SQLitePCLRaw.bundle_e_sqlcipher" Version="2.1.11" />
 
     <!-- Document Processing -->
     <PackageReference Include="PdfPig" Version="0.1.16" />
@@ -47,10 +47,9 @@
     <PackageReference Include="HtmlAgilityPack" Version="1.11.67" />
 
     <!-- System -->
-    <PackageReference Include="System.Drawing.Common" Version="8.0.0" />
-    <PackageReference Include="System.IO.FileSystem.AccessControl" Version="5.0.0" />
-    <PackageReference Include="System.Management" Version="8.0.0" />
-    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="10.0.6" />
+    <PackageReference Include="System.Drawing.Common" Version="10.0.16" />
+    <PackageReference Include="System.Management" Version="10.0.16" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="10.0.16" />
 
     <!-- Audio Transcription (Whisper local speech-to-text) -->
     <PackageReference Include="Whisper.Net" Version="1.5.0" />
@@ -68,9 +67,8 @@
     <PackageReference Include="HnswLite" Version="1.0.6" />
 
     <!-- Utilities -->
-    <PackageReference Include="Serilog" Version="4.0.2" />
+    <PackageReference Include="Serilog" Version="4.4.2" />
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.2.2" />
-    <PackageReference Include="System.Text.Json" Version="8.0.5" />
 
     <!--
       Analyzers - surface threading gaps (missing ConfigureAwait, sync-over-async,

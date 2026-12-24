@@ -20,7 +20,7 @@ public sealed partial class CitationService : ICitationService
     /// <summary>
     /// Compiled regex pattern matching citation references in the form [N],
     /// where N is one or more digits representing a positive integer.
-    /// Uses source-generated regex for optimal performance on .NET 8.
+    /// Uses source-generated regular expressions.
     /// </summary>
     [GeneratedRegex(@"\[(\d+)\]", RegexOptions.Compiled)]
     private static partial Regex CitationPattern();

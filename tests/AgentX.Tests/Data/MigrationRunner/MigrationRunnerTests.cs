@@ -334,6 +334,50 @@ public class MigrationRunnerTests
         }
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task RunAsync_finishes_after_a_start_that_was_killed_while_migrating(bool historyExists)
+    {
+        // EF Core marks a running migration with a row in __EFMigrationsLock and waits for as long
+        // as the row is there. A process that is killed never removes it.
+        var (ctx, dbPath) = CreateContextAtTempPath();
+        try
+        {
+            await ctx.Database.ExecuteSqlRawAsync(
+                """
+                CREATE TABLE "__EFMigrationsLock" (
+                    "Id" INTEGER NOT NULL CONSTRAINT "PK___EFMigrationsLock" PRIMARY KEY,
+                    "Timestamp" TEXT NOT NULL
+                );
+                INSERT INTO "__EFMigrationsLock" ("Id", "Timestamp") VALUES (1, '2026-12-01 10:00:00+00:00');
+                """);
+            if (historyExists)
+            {
+                await ctx.Database.ExecuteSqlRawAsync(
+                    """
+                    CREATE TABLE "__EFMigrationsHistory" (
+                        "MigrationId" TEXT NOT NULL CONSTRAINT "PK___EFMigrationsHistory" PRIMARY KEY,
+                        "ProductVersion" TEXT NOT NULL
+                    );
+                    """);
+            }
+
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(20));
+            var result = await new Core.Data.MigrationRunner.MigrationRunner(ctx).RunAsync(timeout.Token);
+
+            result.AppliedMigrations.Should().BeEquivalentTo(ctx.Database.GetMigrations());
+            (await ctx.Database.GetPendingMigrationsAsync()).Should().BeEmpty();
+            (await ctx.Documents.CountAsync()).Should().Be(0);
+        }
+        finally
+        {
+            await ctx.DisposeAsync();
+            SqliteConnection.ClearAllPools();
+            if (File.Exists(dbPath)) File.Delete(dbPath);
+        }
+    }
+
     [Fact]
     public async Task GetPendingMigrationsAsync_returns_empty_when_up_to_date()
     {

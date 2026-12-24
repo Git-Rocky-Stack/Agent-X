@@ -197,14 +197,6 @@ public sealed class SyncPackageCodec : ISyncPackageCodec
     /// <paramref name="salt"/> using PBKDF2-HMAC-SHA256 with
     /// <see cref="Pbkdf2Iterations"/> iterations.
     /// </summary>
-    private static byte[] DeriveKey(string passphrase, byte[] salt)
-    {
-        using var kdf = new Rfc2898DeriveBytes(
-            passphrase,
-            salt,
-            Pbkdf2Iterations,
-            HashAlgorithmName.SHA256);
-
-        return kdf.GetBytes(AesKeyBytes); // 32 bytes = 256 bits
-    }
+    private static byte[] DeriveKey(string passphrase, byte[] salt) =>
+        Rfc2898DeriveBytes.Pbkdf2(passphrase, salt, Pbkdf2Iterations, HashAlgorithmName.SHA256, AesKeyBytes);
 }

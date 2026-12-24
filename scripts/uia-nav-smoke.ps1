@@ -79,7 +79,7 @@
 param(
     [ValidateSet('Dark', 'Light', 'Both')]
     [string]$Theme = 'Both',
-    [string]$Exe = (Join-Path $PSScriptRoot '..\src\AgentX.App\bin\x64\Debug\net8.0-windows10.0.22621.0\win-x64\AgentX.App.exe'),
+    [string]$Exe = (Join-Path $PSScriptRoot '..\src\AgentX.App\bin\x64\Debug\net10.0-windows10.0.22621.0\win-x64\AgentX.App.exe'),
     [string]$CaptureDir,
     [string]$PaletteQuery = 'sync',
     [switch]$Onboarding,
