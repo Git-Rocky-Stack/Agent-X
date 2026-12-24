@@ -134,7 +134,7 @@ public partial class OnboardingViewModel : ObservableObject
     [ObservableProperty] private string _noModelText = string.Empty;
     [ObservableProperty] private Outcome? _saveOutcome;
 
-    public string DataFolder => PathHelper.GetAppDataPath();
+    public string DataFolder => PathHelper.AppDataRoot;
 
     // -- Steps --
 

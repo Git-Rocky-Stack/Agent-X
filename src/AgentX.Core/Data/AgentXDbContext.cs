@@ -51,18 +51,16 @@ public class AgentXDbContext : DbContext
     public DbSet<BeliefConflictEntity> BeliefConflicts => Set<BeliefConflictEntity>();
     public DbSet<VoiceProfileEntity> VoiceProfiles => Set<VoiceProfileEntity>();
 
-    private readonly string _dbPath;
     private readonly IEncryptedConnectionFactory? _connectionFactory;
 
+    /// <summary>Opens the user's own database; see <see cref="OnConfiguring"/>.</summary>
     public AgentXDbContext()
     {
-        _dbPath = PathHelper.GetDatabasePath();
     }
 
     public AgentXDbContext(DbContextOptions<AgentXDbContext> options)
         : base(options)
     {
-        _dbPath = PathHelper.GetDatabasePath();
     }
 
     /// <summary>
@@ -80,7 +78,9 @@ public class AgentXDbContext : DbContext
     {
         if (!optionsBuilder.IsConfigured)
         {
-            optionsBuilder.UseSqlite($"Data Source={_dbPath}");
+            // Asked for only here: it creates the profile folder, which a context over another database
+            // has no business doing.
+            optionsBuilder.UseSqlite($"Data Source={PathHelper.GetDatabasePath()}");
         }
 
         // One context instance is shared by the UI and by background work (App.xaml.cs), so
