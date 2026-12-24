@@ -1,4 +1,6 @@
 using System.Text.RegularExpressions;
+using System.Xml;
+using System.Xml.Linq;
 using AgentX.App.ViewModels;
 using AgentX.Tests.Helpers;
 using FluentAssertions;
@@ -11,8 +13,8 @@ namespace AgentX.Tests.CodeQuality;
 /// and some rows showed stored tokens ("manual", "Research"), so those texts stayed English in
 /// every language. The pages live in the WinUI project, which this test project cannot compile,
 /// so the rules are checked on their source: the texts are read from the localization service,
-/// the rows bind the translated names, and every text that names something keeps its
-/// placeholder in all six languages.
+/// the rows bind the translated names, every text in the markup has a translation, and every text
+/// that names something keeps its placeholder in all six languages.
 /// </summary>
 public sealed class PageTextsAreLocalizedTests
 {
@@ -21,6 +23,66 @@ public sealed class PageTextsAreLocalizedTests
     /// <summary>A dialog or control text assigned a string literal.</summary>
     private static readonly Regex LiteralText = new(
         @"\b(Title|Content|PrimaryButtonText|CloseButtonText|SecondaryButtonText|PlaceholderText|Header|Text|StatusMessage)\s*=\s*\$?""");
+
+    /// <summary>The attributes a user reads or hears, whichever control has them.</summary>
+    private static readonly string[] TextAttributes =
+    [
+        "Text", "Content", "Label", "Code", "Header", "Title", "Description", "Message", "PlaceholderText",
+        "OnContent", "OffContent", "PrimaryButtonText", "SecondaryButtonText", "CloseButtonText",
+        "ToolTipService.ToolTip", "AutomationProperties.Name", "AutomationProperties.HelpText",
+    ];
+
+    /// <summary>Names of products, models and formats, and the "v" of a version. They read the same in every language.</summary>
+    private static readonly string[] Names =
+    [
+        "Agent-X", "Agent-X v", ", v", "AX", "Strategia-X", "OpenAI", "Anthropic Claude", "Gmail", "PDF", "Word", "Markdown",
+        "llama3.2", "mistral", "phi3", "qwen2.5", "gemma2", "deepseek-r1", "whisper-base", "all-minilm", "gpt-4o-mini",
+        "claude-sonnet-5",
+    ];
+
+    /// <summary>What is typed as it stands: shortcuts, addresses, folders, file endings, commands, keys.</summary>
+    private static readonly Regex Typed = new(
+        @"^(Ctrl\+\S+|Esc|F\d+|https?://\S+|\S+@\S+|docs\.strategia-x\.com|%LOCALAPPDATA%\S+|\.[a-z]+( \.\w+)*|ollama [\w .-]+|sk-\S*)$");
+
+    [Fact]
+    public void Every_text_in_the_markup_has_a_translation()
+    {
+        XNamespace x = "http://schemas.microsoft.com/winfx/2006/xaml";
+        var app = Path.Combine(RepositoryFiles.Source, "AgentX.App");
+        var texts = 0;
+        var offenders = new List<string>();
+
+        foreach (var file in Directory.EnumerateFiles(app, "*.xaml", SearchOption.AllDirectories)
+            .Where(path => !Path.GetRelativePath(app, path).StartsWith("obj", StringComparison.Ordinal))
+            .Where(path => !Path.GetRelativePath(app, path).StartsWith("bin", StringComparison.Ordinal)))
+        {
+            foreach (var element in XDocument.Load(file, LoadOptions.SetLineInfo).Descendants())
+            {
+                var uid = (string?)element.Attribute(x + "Uid");
+                foreach (var attribute in element.Attributes().Where(attribute => TextAttributes.Contains(attribute.Name.LocalName)))
+                {
+                    var text = attribute.Value.Trim();
+                    if (text.StartsWith('{') || !text.Any(char.IsLetter) || Names.Contains(text) || Typed.IsMatch(text.TrimEnd('.', ' ')))
+                        continue;
+
+                    texts++;
+                    if (uid is null || !Locales.All(locale => HasText(locale, uid, attribute.Name.LocalName)))
+                    {
+                        offenders.Add($"{Path.GetRelativePath(app, file)}:{((IXmlLineInfo)element).LineNumber} " +
+                                      $"<{element.Name.LocalName}> {attribute.Name.LocalName}=\"{text}\"");
+                    }
+                }
+            }
+        }
+
+        texts.Should().BeGreaterThan(1000, "the scan must find the texts, otherwise this guard passes forever");
+        offenders.Should().BeEmpty(
+            "without a key in every language these stay English:\n  " + string.Join("\n  ", offenders));
+    }
+
+    private static bool HasText(string locale, string uid, string property) =>
+        ReswLocalization.Values(locale).ContainsKey($"{uid}.{property}") ||
+        ReswLocalization.Values(locale).ContainsKey($"{uid}.[using:Microsoft.UI.Xaml.Automation]{property}");
 
     [Theory]
     [InlineData("BackupRestorePage.xaml.cs")]

@@ -16,7 +16,7 @@ namespace AgentX.Tests.CodeQuality;
 /// </para>
 /// <para>
 /// The rule: a Margin, Padding, Spacing, RowSpacing or ColumnSpacing component of 5 or
-/// more, or a <c>new Thickness(...)</c> component of 5 or more, must be a multiple of 4.
+/// more must be a multiple of 4, whether an element, a style, a resource or code sets it.
 /// Components 0 to 4 are optical fine adjustments (hairline offsets, 1px bevels, 2px
 /// stacks between a label and its value) and negatives are overlaps; both are left to
 /// the designer.
@@ -48,6 +48,9 @@ public sealed class SpacingIsOnTheFourPixelGridTests
         "MainWindow.Rail.cs",
     ];
 
+    /// <summary>The gap between two plates, the one exception DESIGN.md makes.</summary>
+    private static readonly string[] PlateGaps = ["ChassisEdge", "PlateGap"];
+
     private static readonly Regex XamlSpacingAttribute = new(
         @"\b(?<attr>Margin|Padding|Spacing|RowSpacing|ColumnSpacing)=""(?<value>-?[0-9][0-9,\-\s\.]*)""",
         RegexOptions.Compiled);
@@ -58,11 +61,16 @@ public sealed class SpacingIsOnTheFourPixelGridTests
     /// button, badge, chip and input while this guard reported a clean grid.
     /// </summary>
     private static readonly Regex XamlSpacingSetter = new(
-        @"<Setter\s+Property=""(?<attr>Margin|Padding|Spacing|RowSpacing|ColumnSpacing)""\s+Value=""(?<value>-?[0-9][0-9,\-\s\.]*)""",
+        @"<Setter\s+(?:Property|Target)=""(?:\w+\.)?(?<attr>Margin|Padding|Spacing|RowSpacing|ColumnSpacing)""\s+Value=""(?<value>-?[0-9][0-9,\-\s\.]*)""",
         RegexOptions.Compiled);
 
-    private static readonly Regex CodeThickness = new(
-        @"new Thickness\((?<args>[^)]*)\)",
+    /// <summary>A thickness or a gap that pages take from a resource.</summary>
+    private static readonly Regex XamlSpacingResource = new(
+        @"<(?:Thickness\s+x:Key=""(?<key>\w+)""|x:Double\s+x:Key=""(?<key>\w*(?:Gap|Spacing|Margin|Padding))"")\s*>(?<value>[^<]+)<",
+        RegexOptions.Compiled);
+
+    private static readonly Regex CodeSpacing = new(
+        @"new Thickness\((?<value>[^)]*)\)|\b(?:Row|Column)?Spacing\s*=\s*(?<value>[0-9.]+)",
         RegexOptions.Compiled);
 
     [Fact]
@@ -86,18 +94,9 @@ public sealed class SpacingIsOnTheFourPixelGridTests
 
             for (var i = 0; i < lines.Length; i++)
             {
-                var matches = isXaml
-                    ? XamlSpacingAttribute.Matches(lines[i])
-                        .Concat(XamlSpacingSetter.Matches(lines[i]))
-                        .Select(m => m.Groups["value"].Value)
-                    : CodeThickness.Matches(lines[i]).Select(m => m.Groups["args"].Value);
-
-                foreach (var raw in matches)
+                if (IsOffGrid(lines[i], isXaml))
                 {
-                    if (OffGrid(raw))
-                    {
-                        offenders.Add($"{Path.GetRelativePath(sourceRoot, path)}:{i + 1} -> {lines[i].Trim()}");
-                    }
+                    offenders.Add($"{Path.GetRelativePath(sourceRoot, path)}:{i + 1} -> {lines[i].Trim()}");
                 }
             }
         }
@@ -110,6 +109,31 @@ public sealed class SpacingIsOnTheFourPixelGridTests
             "stops and is drift, not cadence. Run scripts/normalize-spacing.py --apply, or " +
             "pick a stop. Offenders:\n  " + string.Join("\n  ", offenders));
     }
+
+    [Theory]
+    [InlineData("<Border Margin=\"4 6 4 6\" />", true)]
+    [InlineData("<Setter Property=\"Padding\" Value=\"12,6\" />", true)]
+    [InlineData("<Setter Target=\"Root.Margin\" Value=\"0,10,0,0\" />", true)]
+    [InlineData("<Thickness x:Key=\"CardPadding\">12,6,12,6</Thickness>", true)]
+    [InlineData("<x:Double x:Key=\"SectionGap\">18</x:Double>", true)]
+    [InlineData("Margin = new Thickness(0, 6, 0, 0),", false)]
+    [InlineData("var panel = new StackPanel { Spacing = 10 };", false)]
+    [InlineData("grid.RowSpacing = 6;", false)]
+    public void TheScan_RecognizesEverySpelling(string line, bool isXaml) => IsOffGrid(line, isXaml).Should().BeTrue();
+
+    [Theory]
+    [InlineData("<Border Margin=\"0,3,0,-6\" Padding=\"12,8\" />", true)]
+    [InlineData("<Thickness x:Key=\"ChassisEdge\">6,0,6,6</Thickness>", true)]
+    [InlineData("<x:Double x:Key=\"RailWidth\">250</x:Double>", true)]
+    [InlineData("var panel = new StackPanel { Spacing = 12, Width = 250 };", false)]
+    public void TheScan_LeavesTheGridAlone(string line, bool isXaml) => IsOffGrid(line, isXaml).Should().BeFalse();
+
+    private static bool IsOffGrid(string line, bool isXaml) => isXaml
+        ? XamlSpacingAttribute.Matches(line)
+            .Concat(XamlSpacingSetter.Matches(line))
+            .Concat(XamlSpacingResource.Matches(line).Where(match => !PlateGaps.Contains(match.Groups["key"].Value)))
+            .Any(match => OffGrid(match.Groups["value"].Value))
+        : CodeSpacing.Matches(line).Any(match => OffGrid(match.Groups["value"].Value));
 
     private static readonly char[] ComponentSeparators = [',', ' ', '	'];
 

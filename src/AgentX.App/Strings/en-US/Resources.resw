@@ -2788,6 +2788,7 @@
   <data name="AskFiles_ScopeBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Collection to ask</value></data>
   <data name="OpenVaultBtn.Content" xml:space="preserve"><value>Open Vault</value></data>
   <data name="ShowInFolderBtn.Content" xml:space="preserve"><value>Show in Folder</value></data>
+  <data name="ShowInFolderBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Show the original file in File Explorer</value></data>
   <data name="OriginalFileMissing" xml:space="preserve"><value>The original file is no longer where it was imported from.</value></data>
   <data name="AskFiles_NothingReady" xml:space="preserve"><value>No document can be searched yet. The Knowledge Vault shows how far each one is.</value></data>
   <data name="AskFiles_NoDocuments" xml:space="preserve"><value>There are no documents to ask about yet. Add some in the Knowledge Vault.</value></data>

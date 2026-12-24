@@ -10,7 +10,7 @@ namespace AgentX.Tests.CodeQuality;
 /// Guards against interactive controls that a screen reader cannot identify.
 /// <para>
 /// WinUI derives a control's automation name from its <c>Content</c> only when that content
-/// is a string. A button holding a panel, the common icon-plus-label and icon-only shapes,
+/// is a string. A button holding a panel, such as a row that opens an item,
 /// therefore reaches assistive technology as an unlabelled button, and a user navigating by
 /// screen reader hears nothing that distinguishes it from any other. Nothing in the build or
 /// the visual design surfaces this, which is why it needs a structural check.
@@ -35,6 +35,7 @@ public sealed class InteractiveControlsHaveAccessibleNamesTests
     private static readonly string[] InteractiveControls =
     {
         "Button",
+        "CopyButton",
         "HyperlinkButton",
         "AppBarButton",
         "ToggleButton",
@@ -112,7 +113,7 @@ public sealed class InteractiveControlsHaveAccessibleNamesTests
         foreach (var tag in InteractiveControls.Concat(Fields))
         {
             foreach (Match match in Regex.Matches(
-                text, $@"<{tag}(?<attrs>\s[^<]*?)?>", RegexOptions.Singleline))
+                text, $@"<(?:\w+:)?{tag}(?<attrs>\s[^<]*?)?>", RegexOptions.Singleline))
             {
                 var attributes = match.Groups["attrs"].Value;
 

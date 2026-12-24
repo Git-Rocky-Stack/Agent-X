@@ -2678,6 +2678,7 @@
   <data name="AskFiles_ScopeBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>質問するコレクション</value></data>
   <data name="OpenVaultBtn.Content" xml:space="preserve"><value>Knowledge Vault を開く</value></data>
   <data name="ShowInFolderBtn.Content" xml:space="preserve"><value>フォルダーで表示</value></data>
+  <data name="ShowInFolderBtn.ToolTipService.ToolTip" xml:space="preserve"><value>元のファイルをエクスプローラーで表示</value></data>
   <data name="OriginalFileMissing" xml:space="preserve"><value>元のファイルはインポート元の場所にありません。</value></data>
   <data name="AskFiles_NothingReady" xml:space="preserve"><value>検索できるドキュメントはまだありません。Knowledge Vault で各ドキュメントの進み具合を確認できます。</value></data>
   <data name="AskFiles_NoDocuments" xml:space="preserve"><value>質問できるドキュメントがまだありません。Knowledge Vault で追加してください。</value></data>

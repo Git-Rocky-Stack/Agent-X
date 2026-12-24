@@ -2678,6 +2678,7 @@
   <data name="AskFiles_ScopeBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Collection à interroger</value></data>
   <data name="OpenVaultBtn.Content" xml:space="preserve"><value>Ouvrir le coffre-fort</value></data>
   <data name="ShowInFolderBtn.Content" xml:space="preserve"><value>Afficher dans le dossier</value></data>
+  <data name="ShowInFolderBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Afficher le fichier d'origine dans l'Explorateur de fichiers</value></data>
   <data name="OriginalFileMissing" xml:space="preserve"><value>Le fichier d'origine n'est plus à l'emplacement d'où il a été importé.</value></data>
   <data name="AskFiles_NothingReady" xml:space="preserve"><value>Aucun document n'est encore prêt pour la recherche. Le Coffre-fort montre où en est chacun.</value></data>
   <data name="AskFiles_NoDocuments" xml:space="preserve"><value>Il n'y a pas encore de documents à interroger. Ajoutez-en dans le Coffre-fort.</value></data>

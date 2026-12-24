@@ -2678,6 +2678,7 @@
   <data name="AskFiles_ScopeBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Colección a consultar</value></data>
   <data name="OpenVaultBtn.Content" xml:space="preserve"><value>Abrir bóveda</value></data>
   <data name="ShowInFolderBtn.Content" xml:space="preserve"><value>Mostrar en carpeta</value></data>
+  <data name="ShowInFolderBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Mostrar el archivo original en el Explorador de archivos</value></data>
   <data name="OriginalFileMissing" xml:space="preserve"><value>El archivo original ya no está donde se importó.</value></data>
   <data name="AskFiles_NothingReady" xml:space="preserve"><value>Todavía no se puede buscar en ningún documento. La Bóveda de Conocimiento muestra cómo va cada uno.</value></data>
   <data name="AskFiles_NoDocuments" xml:space="preserve"><value>Todavía no hay documentos sobre los que preguntar. Añádalos en la Bóveda de Conocimiento.</value></data>

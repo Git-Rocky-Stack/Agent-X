@@ -8,7 +8,7 @@ namespace AgentX.Tests.CodeQuality;
 /// <summary>
 /// Guards against interactive controls that render as actionable but do nothing.
 /// <para>
-/// A button that ships with an icon, a tooltip, and an AutomationProperties.Name but no
+/// A button that ships with a label, a tooltip, and an AutomationProperties.Name but no
 /// Click handler and no Command binding is indistinguishable from a working button until
 /// a user presses it. WinUI reports no error for this: the control simply absorbs the
 /// press. That failure mode is invisible to the compiler, invisible to XAML validation,
@@ -22,7 +22,8 @@ namespace AgentX.Tests.CodeQuality;
 /// A control counts as wired when it carries any of: a Click handler, a Command binding,
 /// a NavigateUri, a checked/toggled state binding, an explicit IsEnabled="False"
 /// (deliberately inert, e.g. a progress affordance), or a nested attached Flyout that the
-/// press opens.
+/// press opens. A CopyButton handles its own press, so what it needs is something to copy: its Text,
+/// or a FetchText from the code behind the page.
 /// </para>
 /// </summary>
 public sealed class NoUnwiredInteractiveControlsTests
@@ -33,6 +34,7 @@ public sealed class NoUnwiredInteractiveControlsTests
     private static readonly string[] InteractiveControls =
     {
         "Button",
+        "CopyButton",
         "HyperlinkButton",
         "AppBarButton",
         "SplitButton",
@@ -90,13 +92,18 @@ public sealed class NoUnwiredInteractiveControlsTests
         {
             // Match an element instance only: the tag name must be followed by whitespace,
             // '/' or '>'. This excludes attached-property syntax such as <Button.Flyout>.
-            var pattern = $@"<{tag}(?<attrs>\s[^<]*?)?(?<close>/>|>)";
+            var pattern = $@"<(?:\w+:)?{tag}(?<attrs>\s[^<]*?)?(?<close>/>|>)";
 
             foreach (Match match in Regex.Matches(text, pattern, RegexOptions.Singleline))
             {
                 var attributes = match.Groups["attrs"].Value;
 
                 if (WiringAttributes.Any(a => attributes.Contains(a, StringComparison.Ordinal)))
+                {
+                    continue;
+                }
+
+                if (tag == "CopyButton" && HasSomethingToCopy(path, attributes))
                 {
                     continue;
                 }
@@ -125,6 +132,13 @@ public sealed class NoUnwiredInteractiveControlsTests
                     DescribeControl(attributes));
             }
         }
+    }
+
+    private static bool HasSomethingToCopy(string path, string attributes)
+    {
+        var name = Regex.Match(attributes, @"x:Name\s*=\s*""(?<name>\w+)""").Groups["name"].Value;
+        return Regex.IsMatch(attributes, @"\bText\s*=\s*""") ||
+               (name.Length > 0 && File.ReadAllText(path + ".cs").Contains($"{name}.FetchText =", StringComparison.Ordinal));
     }
 
     /// <summary>

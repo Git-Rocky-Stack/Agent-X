@@ -2678,6 +2678,7 @@
   <data name="AskFiles_ScopeBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>要提问的集合</value></data>
   <data name="OpenVaultBtn.Content" xml:space="preserve"><value>打开 Knowledge Vault</value></data>
   <data name="ShowInFolderBtn.Content" xml:space="preserve"><value>在文件夹中显示</value></data>
+  <data name="ShowInFolderBtn.ToolTipService.ToolTip" xml:space="preserve"><value>在文件资源管理器中显示原始文件</value></data>
   <data name="OriginalFileMissing" xml:space="preserve"><value>原始文件已不在导入时的位置。</value></data>
   <data name="AskFiles_NothingReady" xml:space="preserve"><value>目前还没有可搜索的文档。Knowledge Vault 会显示每个文档的进度。</value></data>
   <data name="AskFiles_NoDocuments" xml:space="preserve"><value>还没有可提问的文档。请在 Knowledge Vault 中添加。</value></data>

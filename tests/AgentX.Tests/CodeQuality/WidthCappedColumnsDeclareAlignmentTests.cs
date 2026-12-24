@@ -8,20 +8,15 @@ namespace AgentX.Tests.CodeQuality;
 /// <summary>
 /// A content column that caps its width must say where it sits.
 /// <para>
-/// Rocky's report, 2026-09-06: "weekly digest and model manager screens render too far
-/// to the right". Both pages wrap their content in a 1200px MaxWidth grid inside a
-/// ScrollViewer, exactly as Dashboard does, except Dashboard's grid declares
-/// <c>HorizontalAlignment="Center"</c> and theirs did not. Sixteen such columns across
-/// twelve pages had no alignment; UI Automation captures measured six of them 230 to
-/// 540px right of center, one running off the window. Every column that did declare an
-/// alignment was placed correctly.
+/// A column with a MaxWidth and no alignment is stretched, and a stretched element that may not
+/// fill its space is put in the middle of it. Sixteen columns on twelve pages stood like that, up
+/// to 540 pixels away from where the page's title was, one running off the window. Every column
+/// that did declare an alignment was placed correctly.
 /// </para>
 /// <para>
 /// The rule: a Grid, StackPanel or Border with a MaxWidth of 600 or more (a page-level
-/// content column, not a chat bubble) declares HorizontalAlignment. Center is the
-/// design intent for a content column; the guard only insists the choice is written
-/// down, because a column with no declared alignment is placed by whatever its parent
-/// measured last.
+/// content column, not a chat bubble) declares HorizontalAlignment. DESIGN.md starts every
+/// column at the plate's left margin; the guard only insists the choice is written down.
 /// </para>
 /// <para>
 /// The scan covers every XAML file under AgentX.App. It used to read Views at the top
@@ -72,10 +67,9 @@ public sealed class WidthCappedColumnsDeclareAlignmentTests
             "the scan must find the page columns, otherwise this guard passes forever");
 
         offenders.Should().BeEmpty(
-            "a width-capped content column with no declared alignment is placed by whatever " +
-            "its parent measured last; Weekly Digest and Model Manager rendered 275 and 540px " +
-            "right of center that way. Declare HorizontalAlignment (Center for a content " +
-            "column). Offenders:\n  " + string.Join("\n  ", offenders));
+            "a width-capped content column with no declared alignment stands in the middle of what " +
+            "is left instead of at the plate's margin. Declare HorizontalAlignment (Left for a " +
+            "content column). Offenders:\n  " + string.Join("\n  ", offenders));
     }
 
     private static IEnumerable<string> EnumerateXamlFiles(string root) =>

@@ -29,9 +29,18 @@ public sealed class MachinedRadiusStopsTests
     private static readonly XNamespace XamlNamespace =
         "http://schemas.microsoft.com/winfx/2006/xaml";
 
+    /// <summary>A radius an element, a style or a visual state sets without a token.</summary>
     private static readonly Regex LiteralCornerRadius = new(
-        @"CornerRadius=""(?<value>[0-9][0-9,\s]*)""",
+        @"CornerRadius""?(?:\s+Value)?=""(?<value>[0-9][0-9.,\s]*)""",
         RegexOptions.Compiled);
+
+    [Theory]
+    [InlineData("<Border CornerRadius=\"1\" />", "1")]
+    [InlineData("<Border CornerRadius=\"4,4,0.5,0\" />", "4,4,0.5,0")]
+    [InlineData("<Setter Property=\"CornerRadius\" Value=\"1\" />", "1")]
+    [InlineData("<Setter Target=\"Root.CornerRadius\" Value=\"3 3 0 0\" />", "3 3 0 0")]
+    public void TheScan_RecognizesEverySpelling(string line, string value) =>
+        LiteralCornerRadius.Match(line).Groups["value"].Value.Should().Be(value);
 
     [Fact]
     public void EveryRadiusToken_ResolvesToAMachinedStop()
@@ -93,7 +102,7 @@ public sealed class MachinedRadiusStopsTests
                 foreach (Match match in LiteralCornerRadius.Matches(lines[i]))
                 {
                     var parts = match.Groups["value"].Value
-                        .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+                        .Split([',', ' '], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
                     foreach (var part in parts)
                     {
