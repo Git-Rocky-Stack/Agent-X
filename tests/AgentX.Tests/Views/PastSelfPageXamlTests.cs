@@ -1,5 +1,6 @@
 using System.Xml.Linq;
 using AgentX.App.ViewModels;
+using AgentX.Tests.Helpers;
 using FluentAssertions;
 using Xunit;
 
@@ -60,27 +61,10 @@ public sealed class PastSelfPageXamlTests
     private static XElement Named(XDocument page, string name) =>
         page.Descendants().Single(element => (string?)element.Attribute(Xaml + "Name") == name);
 
-    private static XDocument LoadPastSelfPage() => XDocument.Load(ResolvePastSelfFile("PastSelfPage.xaml"));
+    private static XDocument LoadPastSelfPage() => XDocument.Load(Path.Combine(RepositoryFiles.Source, "AgentX.App", "Views", "PastSelfPage.xaml"));
 
     private static string ReadPastSelfPageCodeBehind()
     {
-        return File.ReadAllText(ResolvePastSelfFile("PastSelfPage.xaml.cs"));
-    }
-
-    private static string ResolvePastSelfFile(string fileName)
-    {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        while (directory is not null)
-        {
-            var candidate = Path.Combine(directory.FullName, "src", "AgentX.App", "Views", fileName);
-            if (File.Exists(candidate))
-            {
-                return candidate;
-            }
-
-            directory = directory.Parent;
-        }
-
-        throw new FileNotFoundException($"Could not locate {fileName} from test output directory.");
+        return File.ReadAllText(Path.Combine(RepositoryFiles.Source, "AgentX.App", "Views", "PastSelfPage.xaml.cs"));
     }
 }

@@ -18,7 +18,7 @@ public sealed class CopyKeysAreOneControlTests
     public void Only_the_copy_key_and_the_export_dialog_write_to_the_clipboard()
     {
         var separator = Path.DirectorySeparatorChar;
-        Directory.EnumerateFiles(Path.Combine(ReswLocalization.SourceRoot(), "AgentX.App"), "*.cs", SearchOption.AllDirectories)
+        Directory.EnumerateFiles(Path.Combine(RepositoryFiles.Source, "AgentX.App"), "*.cs", SearchOption.AllDirectories)
             .Where(path => !path.Contains($"{separator}obj{separator}") && !path.Contains($"{separator}bin{separator}"))
             .Where(path => File.ReadAllText(path).Contains("Clipboard.SetContent"))
             .Select(Path.GetFileName)
@@ -27,6 +27,6 @@ public sealed class CopyKeysAreOneControlTests
 
     [Fact]
     public void Code_blocks_in_answers_use_it_too() =>
-        File.ReadAllText(Path.Combine(ReswLocalization.SourceRoot(), "AgentX.App", "Controls", "MarkdownMessageControl.xaml.cs"))
+        File.ReadAllText(Path.Combine(RepositoryFiles.Source, "AgentX.App", "Controls", "MarkdownMessageControl.xaml.cs"))
             .Should().Contain("new CopyButton");
 }

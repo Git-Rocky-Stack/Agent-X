@@ -12,7 +12,7 @@ namespace AgentX.Tests.CodeQuality;
 /// </summary>
 public sealed class DialogsWearThePlateTests
 {
-    private static readonly string AppRoot = Path.Combine(ReswLocalization.SourceRoot(), "AgentX.App");
+    private static readonly string AppRoot = Path.Combine(RepositoryFiles.Source, "AgentX.App");
 
     public static TheoryData<string> Dialogs()
     {

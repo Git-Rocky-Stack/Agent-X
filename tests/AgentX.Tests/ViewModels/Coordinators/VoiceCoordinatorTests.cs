@@ -2,6 +2,7 @@ using AgentX.App.ViewModels.Coordinators;
 using AgentX.Core.Services.Audio;
 using AgentX.Core.Services.Audio.Models;
 using AgentX.Core.Services.Localization;
+using AgentX.Tests.Helpers;
 using FluentAssertions;
 using Moq;
 using Xunit;
@@ -240,16 +241,8 @@ public class VoiceCoordinatorTests : IDisposable
 
     private static IReadOnlyList<string> TranscriptionServicePhases()
     {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        while (directory is not null &&
-               !File.Exists(Path.Combine(directory.FullName, "src", "AgentX.Core", "Services", "Audio", "TranscriptionService.cs")))
-        {
-            directory = directory.Parent;
-        }
-
-        directory.Should().NotBeNull("the transcription service source must be found");
         var source = File.ReadAllText(
-            Path.Combine(directory!.FullName, "src", "AgentX.Core", "Services", "Audio", "TranscriptionService.cs"));
+            Path.Combine(RepositoryFiles.Source, "AgentX.Core", "Services", "Audio", "TranscriptionService.cs"));
 
         return System.Text.RegularExpressions.Regex
             .Matches(source, @"ReportProgress\(\s*progress\s*,[^,]+,\s*""(?<phase>[^""]+)""")

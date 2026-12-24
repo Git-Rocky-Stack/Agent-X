@@ -414,7 +414,7 @@ public sealed class CalendarSettingsViewModelTests
             .Select(property => property.Name)
             .Should().NotContain(name => name.StartsWith("ConflictResolution", StringComparison.Ordinal));
 
-        var page = File.ReadAllText(Path.Combine(ResolveSourceRoot(), "AgentX.App", "Views", "CalendarSettingsPage.xaml"));
+        var page = File.ReadAllText(Path.Combine(RepositoryFiles.Source, "AgentX.App", "Views", "CalendarSettingsPage.xaml"));
         page.Should().NotContain("ConflictResolution").And.NotContain("CalSet_Conflict");
     }
 
@@ -433,23 +433,5 @@ public sealed class CalendarSettingsViewModelTests
             It.Is<string?>(scopes => scopes != null && scopes.Split(' ', StringSplitOptions.None).Contains("offline_access")),
             It.IsAny<string?>(),
             It.IsAny<CancellationToken>()), Times.Once);
-    }
-
-    private static string ResolveSourceRoot()
-    {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        while (directory is not null)
-        {
-            var candidate = Path.Combine(directory.FullName, "src");
-            if (Directory.Exists(Path.Combine(candidate, "AgentX.App")) &&
-                Directory.Exists(Path.Combine(candidate, "AgentX.Core")))
-            {
-                return candidate;
-            }
-
-            directory = directory.Parent;
-        }
-
-        throw new DirectoryNotFoundException("Could not locate the Agent-X source root from the test output directory.");
     }
 }

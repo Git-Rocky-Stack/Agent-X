@@ -12,6 +12,9 @@
     <PackageReference Include="FluentAssertions" Version="6.12.2" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="..\AgentX.Tests\Helpers\RepositoryFiles.cs" Link="RepositoryFiles.cs" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\..\tools\LocaleAudit\LocaleAudit.Tool.csproj" />
   </ItemGroup>
 </Project>

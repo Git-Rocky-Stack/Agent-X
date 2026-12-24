@@ -21,7 +21,7 @@ public sealed class OllamaConnectionTestsProbeOllamaTests
     }
 
     private static string ReadViewModel(string fileName) =>
-        File.ReadAllText(Path.Combine(ReswLocalization.SourceRoot(), "AgentX.App", "ViewModels", fileName));
+        File.ReadAllText(Path.Combine(RepositoryFiles.Source, "AgentX.App", "ViewModels", fileName));
 
     /// <summary>Returns the method starting at <paramref name="signature"/>, up to its closing brace.</summary>
     private static string ExtractMethod(string source, string signature)

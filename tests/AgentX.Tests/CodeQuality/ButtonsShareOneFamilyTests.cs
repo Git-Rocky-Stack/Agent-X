@@ -1,5 +1,6 @@
 using System.Xml;
 using System.Xml.Linq;
+using AgentX.Tests.Helpers;
 using FluentAssertions;
 using Xunit;
 
@@ -21,7 +22,7 @@ public sealed class ButtonsShareOneFamilyTests
     [Fact]
     public void LabelledButtons_TakeTheirSizeFromTheStyle()
     {
-        var root = Path.Combine(ResolveSourceRoot(), "AgentX.App");
+        var root = Path.Combine(RepositoryFiles.Source, "AgentX.App");
         var buttons = 0;
         var offenders = new[] { "Views", "Controls" }
             .SelectMany(folder => Directory.EnumerateFiles(Path.Combine(root, folder), "*.xaml", SearchOption.AllDirectories))
@@ -44,21 +45,4 @@ public sealed class ButtonsShareOneFamilyTests
 
     private static bool WrapsARow(XElement button) =>
         button.Elements().Any(child => child.Name.LocalName is "Grid" or "StackPanel" or "Border");
-
-    private static string ResolveSourceRoot()
-    {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        while (directory is not null)
-        {
-            var candidate = Path.Combine(directory.FullName, "src");
-            if (Directory.Exists(Path.Combine(candidate, "AgentX.App")))
-            {
-                return candidate;
-            }
-
-            directory = directory.Parent;
-        }
-
-        throw new DirectoryNotFoundException("Could not locate the src directory from " + AppContext.BaseDirectory);
-    }
 }

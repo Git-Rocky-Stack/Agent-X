@@ -20,7 +20,7 @@ public sealed class RepeaterRowsBindToTheirItemTests
     {
         var separator = Path.DirectorySeparatorChar;
         var pages = Directory
-            .EnumerateFiles(Path.Combine(ReswLocalization.SourceRoot(), "AgentX.App"), "*.xaml", SearchOption.AllDirectories)
+            .EnumerateFiles(Path.Combine(RepositoryFiles.Source, "AgentX.App"), "*.xaml", SearchOption.AllDirectories)
             .Where(path => !path.Contains($"{separator}obj{separator}") && !path.Contains($"{separator}bin{separator}"))
             .ToList();
         pages.Should().NotBeEmpty();

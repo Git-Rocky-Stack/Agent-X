@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
+using AgentX.Tests.Helpers;
 using FluentAssertions;
 using Xunit;
 
@@ -32,7 +33,7 @@ public sealed class NoIconsAnywhereTests
     [Fact]
     public void NoAppSurface_UsesAnIconAGlyphOrAnEmDash()
     {
-        var appRoot = Path.Combine(ResolveSourceRoot(), "AgentX.App");
+        var appRoot = Path.Combine(RepositoryFiles.Source, "AgentX.App");
         var files = Directory.EnumerateFiles(appRoot, "*.*", SearchOption.AllDirectories)
             .Where(IsScanned)
             .ToList();
@@ -118,23 +119,4 @@ public sealed class NoIconsAnywhereTests
          path.EndsWith(".resw", StringComparison.OrdinalIgnoreCase)) &&
         !path.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}") &&
         !path.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}");
-
-    private static string ResolveSourceRoot()
-    {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        while (directory is not null)
-        {
-            var candidate = Path.Combine(directory.FullName, "src");
-            if (Directory.Exists(Path.Combine(candidate, "AgentX.App")) &&
-                Directory.Exists(Path.Combine(candidate, "AgentX.Core")))
-            {
-                return candidate;
-            }
-
-            directory = directory.Parent;
-        }
-
-        throw new DirectoryNotFoundException(
-            "Could not locate the src directory from " + AppContext.BaseDirectory);
-    }
 }

@@ -1,5 +1,6 @@
 using AgentX.Core.Services.Search;
 using AgentX.Core.Services.Settings;
+using AgentX.Tests.Helpers;
 using FluentAssertions;
 using Xunit;
 
@@ -51,7 +52,7 @@ public sealed class WebSearchProviderChoicesTests
     {
         // SettingsPage and SettingsViewModel live in the WinUI project, which this test project
         // cannot compile, so the binding is checked on their source.
-        var app = Path.Combine(ResolveSourceRoot(), "AgentX.App");
+        var app = Path.Combine(RepositoryFiles.Source, "AgentX.App");
         var xaml = File.ReadAllText(Path.Combine(app, "Views", "SettingsPage.xaml"));
         var viewModel = File.ReadAllText(Path.Combine(app, "ViewModels", "SettingsViewModel.cs"));
 
@@ -61,23 +62,5 @@ public sealed class WebSearchProviderChoicesTests
             .And.Contain("WebSearchProviderIndex = WebSearchProviderChoices.IndexOf(settings.WebSearchProvider);")
             .And.Contain("settings.WebSearchProvider = WebSearchProviderChoices.ResolveSelection(WebSearchProviderIndex, settings.WebSearchProvider);")
             .And.NotContain("Enum.GetValues<WebSearchProvider>()");
-    }
-
-    private static string ResolveSourceRoot()
-    {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        while (directory is not null)
-        {
-            var candidate = Path.Combine(directory.FullName, "src");
-            if (Directory.Exists(Path.Combine(candidate, "AgentX.App")) &&
-                Directory.Exists(Path.Combine(candidate, "AgentX.Core")))
-            {
-                return candidate;
-            }
-
-            directory = directory.Parent;
-        }
-
-        throw new DirectoryNotFoundException("Could not locate the Agent-X source root from the test output directory.");
     }
 }

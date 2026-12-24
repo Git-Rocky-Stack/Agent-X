@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using AgentX.Tests.Helpers;
 using FluentAssertions;
 using Xunit;
 
@@ -40,7 +41,7 @@ public sealed class NoUnreachableViewModelCommandsTests
     [Fact]
     public void EveryViewModelCommand_IsReachableFromTheApplication()
     {
-        var appRoot = Path.Combine(ResolveSourceRoot(), "AgentX.App");
+        var appRoot = Path.Combine(RepositoryFiles.Source, "AgentX.App");
         var sources = LoadAppSources(appRoot);
 
         var unreachable = new List<string>();
@@ -228,22 +229,4 @@ public sealed class NoUnreachableViewModelCommandsTests
                 !path.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}") &&
                 !path.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}"))
             .ToDictionary(path => path, File.ReadAllText, StringComparer.OrdinalIgnoreCase);
-
-    private static string ResolveSourceRoot()
-    {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        while (directory is not null)
-        {
-            var candidate = Path.Combine(directory.FullName, "src");
-            if (Directory.Exists(Path.Combine(candidate, "AgentX.App")) &&
-                Directory.Exists(Path.Combine(candidate, "AgentX.Core")))
-            {
-                return candidate;
-            }
-
-            directory = directory.Parent;
-        }
-
-        throw new DirectoryNotFoundException("Could not locate Agent-X source root from test output directory.");
-    }
 }

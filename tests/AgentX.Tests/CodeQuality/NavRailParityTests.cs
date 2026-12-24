@@ -146,7 +146,7 @@ public sealed class NavRailParityTests
     {
         // The rail said "AI Chat" and "Calendar" where the pages said "Chat" and "Calendar Connector".
         var texts = ReswLocalization.Values(locale);
-        var codeBehind = File.ReadAllText(Path.Combine(ReswLocalization.SourceRoot(), "AgentX.App", "MainWindow.xaml.cs"));
+        var codeBehind = File.ReadAllText(Path.Combine(RepositoryFiles.Source, "AgentX.App", "MainWindow.xaml.cs"));
         var pages = Regex.Matches(codeBehind, @"\[""(?<tag>\w+)""\]\s*=\s*typeof\(Views\.(?<page>\w+)\)")
             .ToDictionary(match => match.Groups["tag"].Value, match => match.Groups["page"].Value);
         var problems = new List<string>();
@@ -160,7 +160,7 @@ public sealed class NavRailParityTests
                 continue;
             }
 
-            var page = XDocument.Load(Path.Combine(ReswLocalization.SourceRoot(), "AgentX.App", "Views", pages[tag] + ".xaml"));
+            var page = XDocument.Load(Path.Combine(RepositoryFiles.Source, "AgentX.App", "Views", pages[tag] + ".xaml"));
             var title = page.Descendants()
                 .FirstOrDefault(element => element.Attribute("Style")?.Value == "{StaticResource PageTitleStyle}");
             if (title is null)
@@ -248,7 +248,7 @@ public sealed class NavRailParityTests
         // other place that shows the same text.
         var texts = ReswLocalization.Values(locale);
         var shouted = new List<string>();
-        foreach (var file in Directory.EnumerateFiles(Path.Combine(ReswLocalization.SourceRoot(), "AgentX.App"), "*.xaml", SearchOption.AllDirectories)
+        foreach (var file in Directory.EnumerateFiles(Path.Combine(RepositoryFiles.Source, "AgentX.App"), "*.xaml", SearchOption.AllDirectories)
                      .Where(file => !file.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal)
                          && !file.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}", StringComparison.Ordinal)))
         {
@@ -274,7 +274,7 @@ public sealed class NavRailParityTests
     public void ThePalette_DerivesItsPagesFromTheRail_NotFromALiteralList()
     {
         var palette = File.ReadAllText(
-            Path.Combine(ResolveSourceRoot(), "AgentX.App", "MainWindow.CommandPalette.cs"));
+            Path.Combine(RepositoryFiles.Source, "AgentX.App", "MainWindow.CommandPalette.cs"));
 
         var tags = RailItems().Select(item => item.Tag).Where(tag => tag is not null).ToList();
         tags.Should().NotBeEmpty();
@@ -329,27 +329,8 @@ public sealed class NavRailParityTests
             .First();
 
     private static string MainWindowXamlPath() =>
-        Path.Combine(ResolveSourceRoot(), "AgentX.App", "MainWindow.xaml");
+        Path.Combine(RepositoryFiles.Source, "AgentX.App", "MainWindow.xaml");
 
     private static string MainWindowCodeBehindPath() =>
-        Path.Combine(ResolveSourceRoot(), "AgentX.App", "MainWindow.xaml.cs");
-
-    private static string ResolveSourceRoot()
-    {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        while (directory is not null)
-        {
-            var candidate = Path.Combine(directory.FullName, "src");
-            if (Directory.Exists(Path.Combine(candidate, "AgentX.App")) &&
-                Directory.Exists(Path.Combine(candidate, "AgentX.Core")))
-            {
-                return candidate;
-            }
-
-            directory = directory.Parent;
-        }
-
-        throw new DirectoryNotFoundException(
-            "Could not locate the src directory from " + AppContext.BaseDirectory);
-    }
+        Path.Combine(RepositoryFiles.Source, "AgentX.App", "MainWindow.xaml.cs");
 }

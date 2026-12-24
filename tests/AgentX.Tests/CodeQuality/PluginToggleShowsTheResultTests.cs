@@ -1,3 +1,4 @@
+using AgentX.Tests.Helpers;
 using FluentAssertions;
 using Xunit;
 
@@ -46,7 +47,7 @@ public sealed class PluginToggleShowsTheResultTests
     }
 
     private static string ReadPage() =>
-        File.ReadAllText(Path.Combine(ResolveSourceRoot(), "AgentX.App", "Views", "PluginManagerPage.xaml.cs"));
+        File.ReadAllText(Path.Combine(RepositoryFiles.Source, "AgentX.App", "Views", "PluginManagerPage.xaml.cs"));
 
     /// <summary>Returns the method starting at <paramref name="signature"/>, up to its closing brace.</summary>
     private static string ExtractMethod(string source, string signature)
@@ -69,24 +70,5 @@ public sealed class PluginToggleShowsTheResultTests
         }
 
         throw new InvalidOperationException($"Unbalanced braces after {signature}.");
-    }
-
-    private static string ResolveSourceRoot()
-    {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        while (directory is not null)
-        {
-            var candidate = Path.Combine(directory.FullName, "src");
-            if (Directory.Exists(Path.Combine(candidate, "AgentX.App")) &&
-                Directory.Exists(Path.Combine(candidate, "AgentX.Core")))
-            {
-                return candidate;
-            }
-
-            directory = directory.Parent;
-        }
-
-        throw new DirectoryNotFoundException(
-            $"Could not locate the source root from {AppContext.BaseDirectory}.");
     }
 }

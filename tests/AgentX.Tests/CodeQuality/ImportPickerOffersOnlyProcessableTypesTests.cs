@@ -4,6 +4,7 @@ using AgentX.Core.Documents;
 using AgentX.Core.Documents.Processors;
 using AgentX.Core.Services.Audio;
 using AgentX.Core.Services.Web;
+using AgentX.Tests.Helpers;
 using FluentAssertions;
 using Moq;
 using Xunit;
@@ -35,7 +36,7 @@ public sealed class ImportPickerOffersOnlyProcessableTypesTests
     public void EveryImportPicker_OffersTheProcessorsFormats_NotAFixedList(string page, string handler)
     {
         var source = File.ReadAllText(Path.Combine(
-            ResolveSourceRoot(), "AgentX.App", "Views", page));
+            RepositoryFiles.Source, "AgentX.App", "Views", page));
         var picker = ExtractMethod(source, handler);
 
         picker.Should().Contain("ViewModel.GetImportFileTypes()");
@@ -94,24 +95,5 @@ public sealed class ImportPickerOffersOnlyProcessableTypesTests
         }
 
         throw new InvalidOperationException($"Unbalanced braces after {signature}.");
-    }
-
-    private static string ResolveSourceRoot()
-    {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        while (directory is not null)
-        {
-            var candidate = Path.Combine(directory.FullName, "src");
-            if (Directory.Exists(Path.Combine(candidate, "AgentX.App")) &&
-                Directory.Exists(Path.Combine(candidate, "AgentX.Core")))
-            {
-                return candidate;
-            }
-
-            directory = directory.Parent;
-        }
-
-        throw new DirectoryNotFoundException(
-            $"Could not locate the source root from {AppContext.BaseDirectory}.");
     }
 }

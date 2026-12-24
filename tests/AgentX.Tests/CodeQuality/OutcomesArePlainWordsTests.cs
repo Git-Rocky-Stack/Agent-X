@@ -14,7 +14,7 @@ public sealed class OutcomesArePlainWordsTests
 {
     private static IEnumerable<(string Name, string Text)> AppSources()
     {
-        var app = Path.Combine(ReswLocalization.SourceRoot(), "AgentX.App");
+        var app = Path.Combine(RepositoryFiles.Source, "AgentX.App");
         return new[] { "ViewModels", "Views", "Controls", "Services", "Helpers" }
             .SelectMany(folder => Directory.EnumerateFiles(Path.Combine(app, folder), "*.cs", SearchOption.AllDirectories))
             .Select(path => (Path.GetFileName(path), File.ReadAllText(path)));

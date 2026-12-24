@@ -1290,7 +1290,7 @@ public sealed class PluginServiceTests
     public async Task SamplePlugin_BuildsAgainstTheHost_AndServesTextFilesAsADocumentProcessor()
     {
         using var h = new PluginHarness();
-        var sampleDir = Path.Combine(ResolveRepositoryRoot(), "plugins", "sample-plugin");
+        var sampleDir = Path.Combine(RepositoryFiles.Root, "plugins", "sample-plugin");
         var dll = TestPluginAssemblies.CompileSamplePlugin(sampleDir);
 
         // The shipped manifest, with a unique ID so parallel runs never share an install folder.
@@ -1317,7 +1317,7 @@ public sealed class PluginServiceTests
     [Fact]
     public void SamplePluginProject_ShipsItsManifest_AndNoHostAssemblies()
     {
-        var project = XDocument.Load(Path.Combine(ResolveRepositoryRoot(), "plugins", "sample-plugin", "SamplePlugin.csproj"));
+        var project = XDocument.Load(Path.Combine(RepositoryFiles.Root, "plugins", "sample-plugin", "SamplePlugin.csproj"));
 
         var core = project.Descendants("ProjectReference")
             .Single(r => ((string?)r.Attribute("Include"))!.EndsWith("AgentX.Core.csproj", StringComparison.Ordinal));
@@ -1330,23 +1330,6 @@ public sealed class PluginServiceTests
         project.Descendants("None")
             .Should().Contain(n => (string?)n.Attribute("Update") == "manifest.json"
                                    && (string?)n.Attribute("CopyToOutputDirectory") == "PreserveNewest");
-    }
-
-    private static string ResolveRepositoryRoot()
-    {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        while (directory is not null)
-        {
-            if (Directory.Exists(Path.Combine(directory.FullName, "plugins", "sample-plugin")) &&
-                Directory.Exists(Path.Combine(directory.FullName, "src", "AgentX.Core")))
-            {
-                return directory.FullName;
-            }
-
-            directory = directory.Parent;
-        }
-
-        throw new DirectoryNotFoundException("Could not locate the repository root from the test output directory.");
     }
 }
 

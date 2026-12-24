@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
+using AgentX.Tests.Helpers;
 using FluentAssertions;
 using Xunit;
 
@@ -21,7 +22,7 @@ public sealed class ListItemsHaveASpokenNameTests
     public void Every_item_type_with_a_row_template_says_its_own_name()
     {
         var sources = Directory
-            .EnumerateFiles(Path.Combine(RepoRoot(), "src"), "*.cs", SearchOption.AllDirectories)
+            .EnumerateFiles(Path.Combine(RepositoryFiles.Root, "src"), "*.cs", SearchOption.AllDirectories)
             .Where(path => !IsBuildOutput(path))
             .Select(File.ReadAllText)
             .ToList();
@@ -29,7 +30,7 @@ public sealed class ListItemsHaveASpokenNameTests
         var offenders = new List<string>();
         var checkedTypes = 0;
 
-        foreach (var file in Directory.EnumerateFiles(Path.Combine(RepoRoot(), "src", "AgentX.App"), "*.xaml", SearchOption.AllDirectories))
+        foreach (var file in Directory.EnumerateFiles(Path.Combine(RepositoryFiles.Root, "src", "AgentX.App"), "*.xaml", SearchOption.AllDirectories))
         {
             if (IsBuildOutput(file))
             {
@@ -55,7 +56,7 @@ public sealed class ListItemsHaveASpokenNameTests
     {
         // The path is shown but not spoken: an item without a ToString() of its own is then
         // announced by its class name, and nothing on screen gives that away.
-        Directory.EnumerateFiles(Path.Combine(RepoRoot(), "src", "AgentX.App"), "*.xaml", SearchOption.AllDirectories)
+        Directory.EnumerateFiles(Path.Combine(RepositoryFiles.Root, "src", "AgentX.App"), "*.xaml", SearchOption.AllDirectories)
             .Where(path => !IsBuildOutput(path) && File.ReadAllText(path).Contains("DisplayMemberPath=", StringComparison.Ordinal))
             .Select(Path.GetFileName)
             .Should().BeEmpty("a row shows and says its item's ToString()");
@@ -101,15 +102,4 @@ public sealed class ListItemsHaveASpokenNameTests
     private static bool IsBuildOutput(string path) =>
         path.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal)
         || path.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}", StringComparison.Ordinal);
-
-    private static string RepoRoot()
-    {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "AgentX.sln")))
-        {
-            directory = directory.Parent;
-        }
-
-        return directory?.FullName ?? throw new InvalidOperationException("AgentX.sln not found above the test output.");
-    }
 }

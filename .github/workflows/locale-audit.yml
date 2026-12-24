@@ -9,6 +9,7 @@ on:
       - 'scripts/translations/**'
       - 'tools/LocaleAudit/**'
       - 'tests/LocaleAudit.Tests/**'
+      - 'tests/AgentX.Tests/Helpers/RepositoryFiles.cs'
       - 'Directory.Build.props'
       - 'global.json'
       - '.github/workflows/locale-audit.yml'

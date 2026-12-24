@@ -26,28 +26,12 @@ internal static class ReswLocalization
     public static IReadOnlyDictionary<string, string> Values(string locale) => Languages.GetOrAdd(locale, Load);
 
     private static IReadOnlyDictionary<string, string> Load(string locale) =>
-        XDocument.Load(Path.Combine(SourceRoot(), "AgentX.App", "Strings", locale, "Resources.resw"))
+        XDocument.Load(Path.Combine(RepositoryFiles.Source, "AgentX.App", "Strings", locale, "Resources.resw"))
             .Root!.Elements("data")
             .ToDictionary(
                 data => (string)data.Attribute("name")!,
                 data => (string?)data.Element("value") ?? string.Empty,
                 StringComparer.Ordinal);
-
-    /// <summary>The repository's src directory.</summary>
-    public static string SourceRoot()
-    {
-        for (var directory = new DirectoryInfo(AppContext.BaseDirectory); directory is not null; directory = directory.Parent)
-        {
-            var candidate = Path.Combine(directory.FullName, "src");
-            if (Directory.Exists(Path.Combine(candidate, "AgentX.App")) &&
-                Directory.Exists(Path.Combine(candidate, "AgentX.Core")))
-            {
-                return candidate;
-            }
-        }
-
-        throw new DirectoryNotFoundException("Could not locate the Agent-X source root from the test output directory.");
-    }
 
     /// <summary>Serves resources from a dictionary, answering a missing one with null as MRT Core does.</summary>
     private sealed class DictionaryResourceLoader(string locale, IReadOnlyDictionary<string, string> values)

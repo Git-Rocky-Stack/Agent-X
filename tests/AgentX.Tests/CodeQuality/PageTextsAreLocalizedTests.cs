@@ -100,7 +100,7 @@ public sealed class PageTextsAreLocalizedTests
     public void Theme_names_come_from_the_resources_and_match_the_caption()
     {
         var viewModel = File.ReadAllText(
-            Path.Combine(ResolveSourceRoot(), "AgentX.App", "ViewModels", "SettingsViewModel.cs"));
+            Path.Combine(RepositoryFiles.Source, "AgentX.App", "ViewModels", "SettingsViewModel.cs"));
         viewModel.Should().NotContain("\"System Default\"")
             .And.Contain("GetString(\"Settings_ThemeDark\")")
             .And.Contain("GetString(\"Settings_ThemeLight\")")
@@ -239,10 +239,10 @@ public sealed class PageTextsAreLocalizedTests
     }
 
     private static string ReadView(string fileName) =>
-        File.ReadAllText(Path.Combine(ResolveSourceRoot(), "AgentX.App", "Views", fileName));
+        File.ReadAllText(Path.Combine(RepositoryFiles.Source, "AgentX.App", "Views", fileName));
 
     private static string ReadViewModel(string fileName) =>
-        File.ReadAllText(Path.Combine(ResolveSourceRoot(), "AgentX.App", "ViewModels", fileName));
+        File.ReadAllText(Path.Combine(RepositoryFiles.Source, "AgentX.App", "ViewModels", fileName));
 
     /// <summary>Returns the method starting at <paramref name="signature"/>, up to its closing brace.</summary>
     private static string ExtractMethod(string source, string signature)
@@ -265,23 +265,5 @@ public sealed class PageTextsAreLocalizedTests
         }
 
         throw new InvalidOperationException($"Unbalanced braces after {signature}.");
-    }
-
-    private static string ResolveSourceRoot()
-    {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        while (directory is not null)
-        {
-            var candidate = Path.Combine(directory.FullName, "src");
-            if (Directory.Exists(Path.Combine(candidate, "AgentX.App")) &&
-                Directory.Exists(Path.Combine(candidate, "AgentX.Core")))
-            {
-                return candidate;
-            }
-
-            directory = directory.Parent;
-        }
-
-        throw new DirectoryNotFoundException("Could not locate the Agent-X source root from the test output directory.");
     }
 }

@@ -1,4 +1,5 @@
 using System.Xml.Linq;
+using AgentX.Tests.Helpers;
 using FluentAssertions;
 using Xunit;
 
@@ -17,7 +18,7 @@ public sealed class DropDownListsSizeThemselvesTests
     public void EveryDropDownTemplate_PutsTheScrollerDirectlyInThePopupBorder()
     {
         var templates = Directory
-            .EnumerateFiles(Path.Combine(FindRepoRoot(), "src", "AgentX.App"), "*.xaml", SearchOption.AllDirectories)
+            .EnumerateFiles(Path.Combine(RepositoryFiles.Root, "src", "AgentX.App"), "*.xaml", SearchOption.AllDirectories)
             .Where(file => !file.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")
                            && !file.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}"))
             .SelectMany(file => XDocument.Load(file).Descendants())
@@ -30,16 +31,5 @@ public sealed class DropDownListsSizeThemselvesTests
             var border = template.Descendants().Single(element => (string?)element.Attribute(X + "Name") == "PopupBorder");
             border.Elements().Select(child => child.Name.LocalName).Should().Equal("ScrollViewer");
         }
-    }
-
-    private static string FindRepoRoot()
-    {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "AgentX.sln")))
-        {
-            directory = directory.Parent;
-        }
-
-        return directory?.FullName ?? throw new InvalidOperationException("Repository root not found.");
     }
 }

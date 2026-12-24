@@ -18,7 +18,7 @@ public sealed class NoDashPlaceholdersTests
     [Fact]
     public void No_view_model_page_or_export_fills_a_gap_with_dashes()
     {
-        var root = ReswLocalization.SourceRoot();
+        var root = RepositoryFiles.Source;
         var folders = new[] { "AgentX.App/ViewModels", "AgentX.App/Views", "AgentX.App/Helpers", "AgentX.Core/Services/Export" };
 
         var found = folders

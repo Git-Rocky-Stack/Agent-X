@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
+using AgentX.Tests.Helpers;
 using FluentAssertions;
 using Xunit;
 
@@ -35,7 +36,7 @@ public sealed class MachinedRadiusStopsTests
     [Fact]
     public void EveryRadiusToken_ResolvesToAMachinedStop()
     {
-        var colors = Path.Combine(ResolveSourceRoot(), "AgentX.App", "Styles", "Colors.xaml");
+        var colors = Path.Combine(RepositoryFiles.Source, "AgentX.App", "Styles", "Colors.xaml");
         var document = XDocument.Load(colors);
 
         var tokens = document
@@ -65,7 +66,7 @@ public sealed class MachinedRadiusStopsTests
     [Fact]
     public void NoView_HardcodesARadiusOffTheMachinedScale()
     {
-        var sourceRoot = ResolveSourceRoot();
+        var sourceRoot = RepositoryFiles.Source;
         var appRoot = Path.Combine(sourceRoot, "AgentX.App");
 
         var offenders = new List<string>();
@@ -127,7 +128,7 @@ public sealed class MachinedRadiusStopsTests
     [Fact]
     public void NoCodeBehind_ConstructsARadiusOffTheMachinedScale()
     {
-        var sourceRoot = ResolveSourceRoot();
+        var sourceRoot = RepositoryFiles.Source;
         var appRoot = Path.Combine(sourceRoot, "AgentX.App");
         var offenders = new List<string>();
         var scanned = 0;
@@ -166,24 +167,5 @@ public sealed class MachinedRadiusStopsTests
         offenders.Should().BeEmpty(
             "a code-behind radius off the machined scale is the same defect as a XAML one. " +
             "Offenders:\n  " + string.Join("\n  ", offenders));
-    }
-
-    private static string ResolveSourceRoot()
-    {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        while (directory is not null)
-        {
-            var candidate = Path.Combine(directory.FullName, "src");
-            if (Directory.Exists(Path.Combine(candidate, "AgentX.App")) &&
-                Directory.Exists(Path.Combine(candidate, "AgentX.Core")))
-            {
-                return candidate;
-            }
-
-            directory = directory.Parent;
-        }
-
-        throw new DirectoryNotFoundException(
-            "Could not locate the src directory from " + AppContext.BaseDirectory);
     }
 }

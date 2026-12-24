@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using AgentX.Tests.Helpers;
 using FluentAssertions;
 using Xunit;
 
@@ -31,7 +32,7 @@ public sealed class PagesCreateDisposableViewModelsUntrackedTests
     [Fact]
     public void DisposableViewModels_AreNotResolvedFromTheRootProvider()
     {
-        var appRoot = Path.Combine(ResolveSourceRoot(), "AgentX.App");
+        var appRoot = Path.Combine(RepositoryFiles.Source, "AgentX.App");
         var sources = Directory
             .EnumerateFiles(appRoot, "*.cs", SearchOption.AllDirectories)
             .Where(path =>
@@ -65,23 +66,5 @@ public sealed class PagesCreateDisposableViewModelsUntrackedTests
             "a transient IDisposable resolved from the root provider is kept until shutdown, so each " +
             "page rebuild leaks the previous view model. Use PageViewModelFactory.Create<T>() instead. " +
             "Offenders:\n  " + string.Join("\n  ", offenders));
-    }
-
-    private static string ResolveSourceRoot()
-    {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        while (directory is not null)
-        {
-            var candidate = Path.Combine(directory.FullName, "src");
-            if (Directory.Exists(Path.Combine(candidate, "AgentX.App")) &&
-                Directory.Exists(Path.Combine(candidate, "AgentX.Core")))
-            {
-                return candidate;
-            }
-
-            directory = directory.Parent;
-        }
-
-        throw new DirectoryNotFoundException("Could not locate the src directory from " + AppContext.BaseDirectory);
     }
 }

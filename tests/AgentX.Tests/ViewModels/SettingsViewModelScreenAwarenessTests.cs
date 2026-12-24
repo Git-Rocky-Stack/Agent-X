@@ -67,22 +67,8 @@ public sealed class SettingsViewModelScreenAwarenessTests
 
     private static string ReadApp(params string[] parts) => File.ReadAllText(AppPath(parts));
 
-    private static string AppPath(params string[] parts)
-    {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        while (directory is not null)
-        {
-            var candidate = Path.Combine(new[] { directory.FullName, "src", "AgentX.App" }.Concat(parts).ToArray());
-            if (File.Exists(candidate))
-            {
-                return candidate;
-            }
-
-            directory = directory.Parent;
-        }
-
-        throw new FileNotFoundException($"Could not locate src/AgentX.App/{string.Join('/', parts)}.");
-    }
+    private static string AppPath(params string[] parts) =>
+        Path.Combine([RepositoryFiles.Source, "AgentX.App", .. parts]);
 
     /// <summary>Returns the method starting at <paramref name="signature"/>, up to its closing brace.</summary>
     private static string ExtractMethod(string source, string signature)

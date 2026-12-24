@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
+using AgentX.Tests.Helpers;
 using FluentAssertions;
 using Xunit;
 
@@ -41,7 +42,7 @@ public sealed class ThemeVaryingBrushesAreResolvedPerRootTests
     [Fact]
     public void NoCodeBehindLookup_ResolvesAThemeVaryingResourceAgainstTheApplication()
     {
-        var sourceRoot = ResolveSourceRoot();
+        var sourceRoot = RepositoryFiles.Source;
         var appRoot = Path.Combine(sourceRoot, "AgentX.App");
 
         var themeVarying = ThemeVaryingKeys(
@@ -91,7 +92,7 @@ public sealed class ThemeVaryingBrushesAreResolvedPerRootTests
     [InlineData("BranchCompareWindow.cs")]
     public void ASecondWindow_FollowsTheShiftOfTheMainOne(string window)
     {
-        var source = File.ReadAllText(Path.Combine(ResolveSourceRoot(), "AgentX.App", "Views", window));
+        var source = File.ReadAllText(Path.Combine(RepositoryFiles.Source, "AgentX.App", "Views", window));
 
         source.Should().Contain(".ConfigureCompanion(", "that is where a window is tied to the main window's shift");
     }
@@ -133,23 +134,4 @@ public sealed class ThemeVaryingBrushesAreResolvedPerRootTests
             .Where(path =>
                 !path.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}") &&
                 !path.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}"));
-
-    private static string ResolveSourceRoot()
-    {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        while (directory is not null)
-        {
-            var candidate = Path.Combine(directory.FullName, "src");
-            if (Directory.Exists(Path.Combine(candidate, "AgentX.App")) &&
-                Directory.Exists(Path.Combine(candidate, "AgentX.Core")))
-            {
-                return candidate;
-            }
-
-            directory = directory.Parent;
-        }
-
-        throw new DirectoryNotFoundException(
-            "Could not locate the src directory from " + AppContext.BaseDirectory);
-    }
 }

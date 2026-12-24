@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using AgentX.Tests.Helpers;
 using FluentAssertions;
 using Xunit;
 
@@ -41,7 +42,7 @@ public sealed class WidthCappedColumnsDeclareAlignmentTests
     [Fact]
     public void EveryWidthCappedContentColumn_DeclaresItsHorizontalAlignment()
     {
-        var sourceRoot = ResolveSourceRoot();
+        var sourceRoot = RepositoryFiles.Source;
         var appRoot = Path.Combine(sourceRoot, "AgentX.App");
         var offenders = new List<string>();
         var files = 0;
@@ -82,23 +83,4 @@ public sealed class WidthCappedColumnsDeclareAlignmentTests
             .Where(path =>
                 !path.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}") &&
                 !path.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}"));
-
-    private static string ResolveSourceRoot()
-    {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        while (directory is not null)
-        {
-            var candidate = Path.Combine(directory.FullName, "src");
-            if (Directory.Exists(Path.Combine(candidate, "AgentX.App")) &&
-                Directory.Exists(Path.Combine(candidate, "AgentX.Core")))
-            {
-                return candidate;
-            }
-
-            directory = directory.Parent;
-        }
-
-        throw new DirectoryNotFoundException(
-            "Could not locate the src directory from " + AppContext.BaseDirectory);
-    }
 }

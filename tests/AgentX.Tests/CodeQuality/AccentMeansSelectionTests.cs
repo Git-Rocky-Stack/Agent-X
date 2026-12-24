@@ -1,5 +1,6 @@
 using System.Xml;
 using System.Xml.Linq;
+using AgentX.Tests.Helpers;
 using FluentAssertions;
 using Xunit;
 
@@ -22,7 +23,7 @@ public sealed class AccentMeansSelectionTests
     [Fact]
     public void OrdinaryWords_NeverTakeTheAccent()
     {
-        var root = Path.Combine(ResolveSourceRoot(), "AgentX.App");
+        var root = Path.Combine(RepositoryFiles.Source, "AgentX.App");
         var texts = 0;
         var offenders = Directory.EnumerateFiles(root, "*.xaml", SearchOption.AllDirectories)
             .Where(file => !Path.GetRelativePath(root, file).StartsWith("obj", StringComparison.Ordinal) &&
@@ -50,21 +51,4 @@ public sealed class AccentMeansSelectionTests
     private static bool Uses(XElement element, string property, params string[] brushes) =>
         element.Attribute(property)?.Value is { } value &&
         brushes.Any(brush => value.EndsWith($" {brush}}}", StringComparison.Ordinal));
-
-    private static string ResolveSourceRoot()
-    {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        while (directory is not null)
-        {
-            var candidate = Path.Combine(directory.FullName, "src");
-            if (Directory.Exists(Path.Combine(candidate, "AgentX.App")))
-            {
-                return candidate;
-            }
-
-            directory = directory.Parent;
-        }
-
-        throw new DirectoryNotFoundException("Could not locate the src directory from " + AppContext.BaseDirectory);
-    }
 }

@@ -69,6 +69,6 @@ public partial class TextKeysExistTests
     private static IEnumerable<string> SourceFiles() =>
         new[] { "AgentX.App", "AgentX.Core" }
             .SelectMany(project => Directory.EnumerateFiles(
-                Path.Combine(ReswLocalization.SourceRoot(), project), "*.cs", SearchOption.AllDirectories))
+                Path.Combine(RepositoryFiles.Source, project), "*.cs", SearchOption.AllDirectories))
             .Where(file => !file.Split(Path.DirectorySeparatorChar).Any(part => part is "bin" or "obj"));
 }

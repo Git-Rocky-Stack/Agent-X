@@ -61,7 +61,7 @@ public sealed class CaptionButtonPaletteTests
     [Fact]
     public void ChromeService_PaintsCaptionsFromTokens_NotLiterals()
     {
-        var source = File.ReadAllText(Path.Combine(ResolveSourceRoot(), "AgentX.App", "Services", "ChromeService.cs"));
+        var source = File.ReadAllText(Path.Combine(RepositoryFiles.Source, "AgentX.App", "Services", "ChromeService.cs"));
 
         source.Should().NotContain("Color.FromArgb(", "caption colors come from CaptionButtonPalette tokens");
         source.Should().NotContain("Colors.White", "caption colors come from CaptionButtonPalette tokens");
@@ -82,7 +82,7 @@ public sealed class CaptionButtonPaletteTests
     /// <summary>x:Key to ARGB for every SolidColorBrush with a literal color in one ThemeDictionary.</summary>
     private static Dictionary<string, uint> SolidBrushes(string shift)
     {
-        var colorsXaml = Path.Combine(ResolveSourceRoot(), "AgentX.App", "Styles", "Colors.xaml");
+        var colorsXaml = Path.Combine(RepositoryFiles.Source, "AgentX.App", "Styles", "Colors.xaml");
         var dictionary = XDocument.Load(colorsXaml)
             .Descendants()
             .Where(e => e.Name.LocalName == "ResourceDictionary.ThemeDictionaries")
@@ -140,23 +140,5 @@ public sealed class CaptionButtonPaletteTests
         return 0.2126 * Linear((argb >> 16) & 0xFF)
              + 0.7152 * Linear((argb >> 8) & 0xFF)
              + 0.0722 * Linear(argb & 0xFF);
-    }
-
-    private static string ResolveSourceRoot()
-    {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        while (directory is not null)
-        {
-            var candidate = Path.Combine(directory.FullName, "src");
-            if (Directory.Exists(Path.Combine(candidate, "AgentX.App")) &&
-                Directory.Exists(Path.Combine(candidate, "AgentX.Core")))
-            {
-                return candidate;
-            }
-
-            directory = directory.Parent;
-        }
-
-        throw new DirectoryNotFoundException("Could not locate the src directory from " + AppContext.BaseDirectory);
     }
 }

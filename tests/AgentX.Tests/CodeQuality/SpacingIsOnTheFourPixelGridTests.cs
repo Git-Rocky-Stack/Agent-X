@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
+using AgentX.Tests.Helpers;
 using FluentAssertions;
 using Xunit;
 
@@ -67,7 +68,7 @@ public sealed class SpacingIsOnTheFourPixelGridTests
     [Fact]
     public void EverySpacingComponentOfFiveOrMore_IsAMultipleOfFour()
     {
-        var sourceRoot = ResolveSourceRoot();
+        var sourceRoot = RepositoryFiles.Source;
         var appRoot = Path.Combine(sourceRoot, "AgentX.App");
         var offenders = new List<string>();
         var scanned = 0;
@@ -137,23 +138,4 @@ public sealed class SpacingIsOnTheFourPixelGridTests
                  path.EndsWith(".xaml", StringComparison.OrdinalIgnoreCase)) &&
                 !path.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}") &&
                 !path.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}"));
-
-    private static string ResolveSourceRoot()
-    {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        while (directory is not null)
-        {
-            var candidate = Path.Combine(directory.FullName, "src");
-            if (Directory.Exists(Path.Combine(candidate, "AgentX.App")) &&
-                Directory.Exists(Path.Combine(candidate, "AgentX.Core")))
-            {
-                return candidate;
-            }
-
-            directory = directory.Parent;
-        }
-
-        throw new DirectoryNotFoundException(
-            "Could not locate the src directory from " + AppContext.BaseDirectory);
-    }
 }

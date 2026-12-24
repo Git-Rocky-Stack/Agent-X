@@ -1,6 +1,7 @@
 using System.Text.RegularExpressions;
 using AgentX.Core.Documents;
 using AgentX.Core.Documents.Processors;
+using AgentX.Tests.Helpers;
 using FluentAssertions;
 using Xunit;
 
@@ -38,7 +39,7 @@ public sealed class DocumentFileTypeFilterTests
     {
         // The keys carry their filter in Tag, and light up when the filter has that value; the
         // category names must stay in step with the filter or a key silently matches nothing.
-        var xaml = File.ReadAllText(Path.Combine(ResolveSourceRoot(), "AgentX.App", "Views", "KnowledgeVaultPage.xaml"));
+        var xaml = File.ReadAllText(Path.Combine(RepositoryFiles.Source, "AgentX.App", "Views", "KnowledgeVaultPage.xaml"));
         var keys = Regex.Matches(xaml, @"<RadioButton\b[^>]*GroupName=""VaultFileType""[^>]*>").Select(match => match.Value).ToList();
         var tags = keys.Select(key => Regex.Match(key, @"\bTag=""(?<tag>[^""]*)""").Groups["tag"].Value).ToList();
 
@@ -46,23 +47,5 @@ public sealed class DocumentFileTypeFilterTests
         keys.Zip(tags).Where(key => key.Second.Length > 0).Should().OnlyContain(
             key => key.First.Contains($"IsLit(ViewModel.FileTypeFilter, '{key.Second}')"),
             "a key lights for the same value it filters by");
-    }
-
-    private static string ResolveSourceRoot()
-    {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        while (directory is not null)
-        {
-            var candidate = Path.Combine(directory.FullName, "src");
-            if (Directory.Exists(Path.Combine(candidate, "AgentX.App")) &&
-                Directory.Exists(Path.Combine(candidate, "AgentX.Core")))
-            {
-                return candidate;
-            }
-
-            directory = directory.Parent;
-        }
-
-        throw new DirectoryNotFoundException("Could not locate the src directory from " + AppContext.BaseDirectory);
     }
 }

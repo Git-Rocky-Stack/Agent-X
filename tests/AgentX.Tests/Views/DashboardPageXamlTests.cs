@@ -36,7 +36,7 @@ public sealed class DashboardPageXamlTests
     {
         // The placeholder read "Search your knowledge vault...  (Ctrl+K)" and a key badge in the
         // search well repeated it, but Ctrl+K opens the Command Palette, not this search box.
-        var page = XDocument.Load(ResolveAppFile("Views", "DashboardPage.xaml"));
+        var page = XDocument.Load(Path.Combine(RepositoryFiles.Source, "AgentX.App", "Views", "DashboardPage.xaml"));
         var searchBox = page.Descendants(Presentation + "TextBox")
             .Single(box => (string?)box.Attribute(Xaml + "Uid") == "Dash_SearchBox");
 
@@ -55,26 +55,9 @@ public sealed class DashboardPageXamlTests
 
     private static XElement ConnectionStatusRow()
     {
-        var page = XDocument.Load(ResolveAppFile("Views", "DashboardPage.xaml"));
+        var page = XDocument.Load(Path.Combine(RepositoryFiles.Source, "AgentX.App", "Views", "DashboardPage.xaml"));
         var status = page.Descendants(Presentation + "TextBlock")
             .Single(text => (string?)text.Attribute("Text") == "{x:Bind ViewModel.ConnectionStatus, Mode=OneWay}");
         return status.Parent!;
-    }
-
-    private static string ResolveAppFile(params string[] parts)
-    {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        while (directory is not null)
-        {
-            var candidate = Path.Combine(new[] { directory.FullName, "src", "AgentX.App" }.Concat(parts).ToArray());
-            if (File.Exists(candidate))
-            {
-                return candidate;
-            }
-
-            directory = directory.Parent;
-        }
-
-        throw new FileNotFoundException($"Could not locate src/AgentX.App/{string.Join('/', parts)}.");
     }
 }
