@@ -14,5 +14,8 @@
     <FileVersion>2.3.0.0</FileVersion>
     <InformationalVersion>2.3.0+solid-state</InformationalVersion>
     <Authors>Rocky Elsalaymeh</Authors>
+    <!-- Playwright brings a Node.js for each of five platforms. Left to itself it copies them all,
+         because the Windows SDK pack hides the platform from its guess: 460 MB nothing can start. -->
+    <PlaywrightPlatform>win</PlaywrightPlatform>
   </PropertyGroup>
 </Project>
