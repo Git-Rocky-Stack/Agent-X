@@ -426,7 +426,7 @@ public sealed class InboxViewModelTests
     {
         _inboxService.Setup(service => service.GetAllItemsAsync("pending", 0, int.MaxValue))
             .ReturnsAsync(Array.Empty<InboxItemEntity>());
-        _inboxService.Setup(service => service.AcceptAllPendingAsync())
+        _inboxService.Setup(service => service.AcceptAllPendingAsync(null))
             .ReturnsAsync(new InboxBatchAcceptResult(2, 1, 0, 1));
         var viewModel = new InboxViewModel(_inboxService.Object, _collectionService.Object, ReswLocalization.For(), _operationsDrillInService.Object);
 
@@ -442,7 +442,7 @@ public sealed class InboxViewModelTests
     {
         _inboxService.Setup(service => service.GetAllItemsAsync("pending", 0, int.MaxValue))
             .ReturnsAsync(Array.Empty<InboxItemEntity>());
-        _inboxService.Setup(service => service.AcceptAllPendingAsync())
+        _inboxService.Setup(service => service.AcceptAllPendingAsync(null))
             .ReturnsAsync(new InboxBatchAcceptResult(0, 0, 0, 2));
         var viewModel = new InboxViewModel(_inboxService.Object, _collectionService.Object, ReswLocalization.For(), _operationsDrillInService.Object);
 
@@ -464,7 +464,7 @@ public sealed class InboxViewModelTests
             .Returns((string _, object[] args) => $"{args[0]}, bereits im Tresor: {args[1]}");
         _inboxService.Setup(service => service.GetAllItemsAsync("pending", 0, int.MaxValue))
             .ReturnsAsync(Array.Empty<InboxItemEntity>());
-        _inboxService.Setup(service => service.AcceptAllPendingAsync())
+        _inboxService.Setup(service => service.AcceptAllPendingAsync(null))
             .ReturnsAsync(new InboxBatchAcceptResult(0, 1, 0, 0));
         var viewModel = new InboxViewModel(_inboxService.Object, _collectionService.Object, localization.Object, _operationsDrillInService.Object);
 

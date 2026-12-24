@@ -289,7 +289,7 @@ public partial class InboxViewModel : ObservableObject
 
     [RelayCommand(CanExecute = nameof(HasPendingItems))]
     private Task AcceptAllAsync() => ActAsync(
-        async () => DescribeBatchAccept(await _inboxService.AcceptAllPendingAsync()),
+        async () => DescribeBatchAccept(await _inboxService.AcceptAllPendingAsync(TargetCollection.SelectedId)),
         _ => _localization.GetString("Inbox_AcceptAllFailed"));
 
     [RelayCommand(IncludeCancelCommand = true)]

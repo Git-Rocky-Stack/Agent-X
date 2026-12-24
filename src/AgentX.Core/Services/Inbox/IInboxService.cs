@@ -83,10 +83,13 @@ public interface IInboxService
 
     /// <summary>
     /// Accepts every item currently in "pending" status, each exactly as
-    /// <see cref="AcceptItemAsync"/> does, using the item's own suggested collection.
-    /// Items that fail stay pending and are reported in the result.
+    /// <see cref="AcceptItemAsync"/> does. Items that fail stay pending and are reported in the
+    /// result.
     /// </summary>
-    Task<InboxBatchAcceptResult> AcceptAllPendingAsync();
+    /// <param name="collectionId">
+    /// If provided, every item goes into this collection, otherwise into its own suggested one.
+    /// </param>
+    Task<InboxBatchAcceptResult> AcceptAllPendingAsync(long? collectionId = null);
 
     /// <summary>
     /// Rejects a single pending item, setting its status to "rejected" and

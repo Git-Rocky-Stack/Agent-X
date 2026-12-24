@@ -228,17 +228,7 @@ public sealed class InboxService : IInboxService
         {
             var item = await RequireItemAsync(itemId).ConfigureAwait(false);
 
-            // A caller-supplied collectionId overrides the AI suggestion.
-            string? overrideName = null;
-            if (collectionId.HasValue)
-            {
-                // Refresh the denormalized name if the override differs.
-                var collection = await _collectionService
-                    .GetCollectionAsync(collectionId.Value)
-                    .ConfigureAwait(false);
-                overrideName = collection?.Name;
-            }
-
+            var overrideName = await NameOfCollectionAsync(collectionId).ConfigureAwait(false);
             var result = await AcceptIntoVaultAsync(item, collectionId, overrideName).ConfigureAwait(false);
 
             Log.Information(
@@ -256,7 +246,7 @@ public sealed class InboxService : IInboxService
     }
 
     /// <inheritdoc />
-    public async Task<InboxBatchAcceptResult> AcceptAllPendingAsync()
+    public async Task<InboxBatchAcceptResult> AcceptAllPendingAsync(long? collectionId = null)
     {
         try
         {
@@ -272,7 +262,7 @@ public sealed class InboxService : IInboxService
                 return InboxBatchAcceptResult.Empty;
             }
 
-            var result = await AcceptBatchAsync(pending).ConfigureAwait(false);
+            var result = await AcceptBatchAsync(pending, collectionId).ConfigureAwait(false);
 
             Log.Information(
                 "InboxService: Accept-all finished. Imported={Imported} AlreadyInVault={Linked} Failed={Failed}",
@@ -1023,15 +1013,16 @@ public sealed class InboxService : IInboxService
     /// Accepts each item in turn. One failure does not stop the batch: the failed item keeps
     /// its status and the reason goes to the log.
     /// </summary>
-    private async Task<InboxBatchAcceptResult> AcceptBatchAsync(IReadOnlyList<InboxItemEntity> items)
+    private async Task<InboxBatchAcceptResult> AcceptBatchAsync(IReadOnlyList<InboxItemEntity> items, long? collectionId)
     {
         int imported = 0, linked = 0, alreadyAccepted = 0, failed = 0;
+        var overrideName = await NameOfCollectionAsync(collectionId).ConfigureAwait(false);
 
         foreach (var item in items)
         {
             try
             {
-                var result = await AcceptIntoVaultAsync(item, collectionId: null, overrideName: null).ConfigureAwait(false);
+                var result = await AcceptIntoVaultAsync(item, collectionId, overrideName).ConfigureAwait(false);
                 switch (result.Outcome)
                 {
                     case InboxAcceptOutcome.Imported: imported++; break;
@@ -1049,6 +1040,12 @@ public sealed class InboxService : IInboxService
 
         return new InboxBatchAcceptResult(imported, linked, alreadyAccepted, failed);
     }
+
+    /// <summary>The name an item keeps beside the id of the collection chosen for it.</summary>
+    private async Task<string?> NameOfCollectionAsync(long? collectionId) =>
+        collectionId is { } id
+            ? (await _collectionService.GetCollectionAsync(id).ConfigureAwait(false))?.Name
+            : null;
 
     /// <summary>
     /// Moves one inbox item into the knowledge vault and marks it accepted. The row is only

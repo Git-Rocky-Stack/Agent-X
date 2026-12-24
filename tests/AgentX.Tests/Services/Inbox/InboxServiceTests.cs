@@ -657,6 +657,33 @@ public sealed class InboxServiceTests : IDisposable
         (await fresh.InboxItems.CountAsync(i => i.Status == "accepted")).Should().Be(2);
     }
 
+    [Theory]
+    [InlineData(42L, 42L, "Taxes")]
+    [InlineData(null, 7L, "Suggested")]
+    public async Task AcceptAllPendingAsync_PutsEveryItemIntoTheChosenCollection_OrTheSuggestedOne(
+        long? chosen, long expectedId, string expectedName)
+    {
+        var h = NewHarness();
+        h.Collections.Setup(c => c.GetCollectionAsync(42)).ReturnsAsync(Coll(42, "Taxes"));
+        h.Seed(ctx =>
+        {
+            foreach (var name in new[] { "p1.txt", "p2.txt" })
+            {
+                var item = NewItem(status: "pending", fileName: name, filePath: h.WriteFile(name));
+                item.SuggestedCollectionId = 7;
+                item.SuggestedCollectionName = "Suggested";
+                ctx.InboxItems.Add(item);
+            }
+        });
+        h.SetupSuccessfulImport();
+
+        await h.Service.AcceptAllPendingAsync(chosen);
+
+        using var fresh = h.Fresh();
+        (await fresh.InboxItems.ToListAsync()).Should().HaveCount(2).And.OnlyContain(item =>
+            item.SuggestedCollectionId == expectedId && item.SuggestedCollectionName == expectedName);
+    }
+
     [Fact]
     public async Task AcceptAllPendingAsync_PartialFailure_ReportsFailureAndKeepsItPending()
     {

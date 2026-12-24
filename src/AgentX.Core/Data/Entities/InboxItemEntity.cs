@@ -73,7 +73,7 @@ public class InboxItemEntity
 
     /// <summary>
     /// Identifies how the item entered the inbox.
-    /// Valid values: "file-watcher", "browser-extension", "manual".
+    /// Written values: "browser-extension", "calendar-connector", "email-connector".
     /// Null for items created before this field was introduced.
     /// </summary>
     public string? SourceType { get; set; }
