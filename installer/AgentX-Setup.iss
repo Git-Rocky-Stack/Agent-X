@@ -20,7 +20,7 @@
 ; -----------------------------------------------------------------------------
 
 #define MyAppName "Agent-X"
-#define MyAppVersion "2.2.0"
+#define MyAppVersion "2.3.0"
 #define MyAppPublisher "Rocky Elsalaymeh"
 #define MyAppURL "https://github.com/Git-Rocky-Stack/Agent-X"
 #define MyAppExeName "AgentX.App.exe"
@@ -92,7 +92,6 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
-Name: "startmenuicon"; Description: "Create a Start Menu shortcut"; GroupDescription: "{cm:AdditionalIcons}"
 
 [Files]
 ; Install all published files
