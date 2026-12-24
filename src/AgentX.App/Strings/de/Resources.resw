@@ -123,7 +123,7 @@
   <data name="UserGuide_QuickActions_Description.Text" xml:space="preserve"><value>Quick Actions führt KI- und Pflegeaufgaben für Ihren Tresor auf einer Seite aus. Wählen Sie ein Dokument aus der Liste (jeweils eines), um es zusammenzufassen oder seine Kernpunkte zu extrahieren, übersetzen Sie eingefügten Text, durchsuchen Sie den gesamten Tresor nach Duplikaten, oder lassen Sie sich Sammlungen und Tags für Dokumente vorschlagen, die noch in keiner Sammlung sind. Die Ergebnisse erscheinen auf der Seite; nichts wird am Dokument gespeichert oder automatisch angewendet.</value></data>
   <data name="UserGuide_QuickActions_Available_Title.Text" xml:space="preserve"><value>Verfügbare Aktionen</value></data>
   <data name="UserGuide_QuickActions_Action1_Title.Text" xml:space="preserve"><value>Zusammenfassen</value></data>
-  <data name="UserGuide_QuickActions_Action1_Description.Text" xml:space="preserve"><value>Schreibt einen kurzen Überblick über das ausgewählte Dokument. Ein langes Dokument wird zuerst Abschnitt für Abschnitt und dann als Ganzes zusammengefasst, sodass nichts ausgelassen wird. Das Dokument muss indexiert sein.</value></data>
+  <data name="UserGuide_QuickActions_Action1_Description.Text" xml:space="preserve"><value>Schreibt einen kurzen Überblick über das ausgewählte Dokument. Ein langes Dokument wird zuerst Teil für Teil und dann als Ganzes zusammengefasst. Bei einem sehr langen Dokument, ab etwa 300 Seiten, werden 40 über den ganzen Text verteilte Teile gelesen. Das Dokument muss indexiert sein.</value></data>
   <data name="UserGuide_QuickActions_Action2_Title.Text" xml:space="preserve"><value>Kernpunkte extrahieren</value></data>
   <data name="UserGuide_QuickActions_Action2_Description.Text" xml:space="preserve"><value>Listet die wichtigsten Fakten, Zahlen und Schlussfolgerungen des ausgewählten Dokuments als normalen Text auf, den Sie markieren und kopieren können. Das Dokument muss indexiert sein.</value></data>
   <data name="UserGuide_QuickActions_Action3_Title.Text" xml:space="preserve"><value>Übersetzen</value></data>
@@ -3007,4 +3007,5 @@
   <data name="OAuth_NotSignedInTitle" xml:space="preserve"><value>Nicht angemeldet</value></data>
   <data name="OAuth_RefusedBody" xml:space="preserve"><value>Der Anbieter antwortete: {0}. Kehren Sie zu Agent-X zurück, um es erneut zu versuchen.</value></data>
   <data name="OAuth_OldTabBody" xml:space="preserve"><value>Diese Seite gehört zu einer früheren Anmeldung. Fahren Sie im neuesten Tab fort oder beginnen Sie in Agent-X von vorn.</value></data>
+  <data name="Main_LampBackupFailed" xml:space="preserve"><value>Das letzte geplante Backup ist fehlgeschlagen</value></data>
 </root>

@@ -11,7 +11,7 @@ using Serilog;
 namespace AgentX.App.Services;
 
 /// <summary>
-/// Shared execution layer for safe Operations-page remediation actions.
+/// Default <see cref="IOperationsActionService"/>.
 /// </summary>
 public sealed class OperationsActionService : IOperationsActionService
 {

@@ -114,6 +114,12 @@ public interface IBackupService
     Task StartScheduledBackupsAsync(CancellationToken ct = default);
 
     /// <summary>
+    /// Whether the latest scheduled backup since the schedule started could not be made. It is
+    /// tried again within the hour.
+    /// </summary>
+    bool LastScheduledBackupFailed { get; }
+
+    /// <summary>
     /// Signals the currently running scheduled-backup loop to stop after the current cycle completes.
     /// Safe to call when no scheduled loop is active.
     /// </summary>

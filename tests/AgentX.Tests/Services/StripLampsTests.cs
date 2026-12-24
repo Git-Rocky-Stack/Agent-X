@@ -19,7 +19,8 @@ public class StripLampsTests
         JobsRunning: false,
         JobsLastRunFailed: false,
         LastBackupUtc: null,
-        BackupFilesMissing: false);
+        BackupFilesMissing: false,
+        ScheduledBackupFailed: false);
 
     [Fact]
     public void Nothing_to_report_leaves_every_lamp_dark_and_says_why()
@@ -75,6 +76,11 @@ public class StripLampsTests
     public void A_backup_whose_files_are_gone_is_a_fault() =>
         StripLamps.Backup(Quiet with { BackupFilesMissing = true }, Now, ReswLocalization.For())
             .Should().Be(new StripLamp(LampState.NoGo, "The backup files cannot be found"));
+
+    [Fact]
+    public void A_scheduled_backup_that_failed_is_a_fault_even_when_a_recent_one_exists() =>
+        StripLamps.Backup(Quiet with { LastBackupUtc = Now.AddDays(-1), ScheduledBackupFailed = true }, Now, ReswLocalization.For())
+            .Should().Be(new StripLamp(LampState.NoGo, "The last scheduled backup failed"));
 
     [Fact]
     public void The_model_lamp_names_the_model_or_the_provider_that_does_not_answer()

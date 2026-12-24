@@ -940,13 +940,9 @@ public partial class App : Application
 
     private static void ConfigureLogging()
     {
-        var logDirectory = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "AgentX", "Logs");
+        var logDirectory = AgentX.Core.Helpers.PathHelper.GetLogsPath();
         var logPath = Path.Combine(logDirectory, "agentx-.log");
         var currentLogPath = Path.Combine(logDirectory, $"agentx-{DateTime.Now:yyyyMMdd}.log");
-
-        Directory.CreateDirectory(logDirectory);
 
         Log.Logger = new LoggerConfiguration()
             .MinimumLevel.Debug()

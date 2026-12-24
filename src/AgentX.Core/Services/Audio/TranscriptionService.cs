@@ -118,9 +118,7 @@ public sealed class TranscriptionService : ITranscriptionService
     public TranscriptionService(ILogger logger)
         : this(
             logger,
-            Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "AgentX", "Models", "Whisper"),
+            Path.Combine(PathHelper.AppDataRoot, "Models", "Whisper"),
             httpHandler: null)
     {
     }

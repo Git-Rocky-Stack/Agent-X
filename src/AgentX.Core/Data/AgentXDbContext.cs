@@ -1,5 +1,6 @@
 using System.Data;
 using AgentX.Core.Data.Entities;
+using AgentX.Core.Helpers;
 using AgentX.Core.Services.TemporalIdentity.Models;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
@@ -55,19 +56,13 @@ public class AgentXDbContext : DbContext
 
     public AgentXDbContext()
     {
-        var localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-        var appDataDir = Path.Combine(localAppData, "AgentX");
-        Directory.CreateDirectory(appDataDir);
-        _dbPath = Path.Combine(appDataDir, "agentx.db");
+        _dbPath = PathHelper.GetDatabasePath();
     }
 
     public AgentXDbContext(DbContextOptions<AgentXDbContext> options)
         : base(options)
     {
-        var localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-        var appDataDir = Path.Combine(localAppData, "AgentX");
-        Directory.CreateDirectory(appDataDir);
-        _dbPath = Path.Combine(appDataDir, "agentx.db");
+        _dbPath = PathHelper.GetDatabasePath();
     }
 
     /// <summary>

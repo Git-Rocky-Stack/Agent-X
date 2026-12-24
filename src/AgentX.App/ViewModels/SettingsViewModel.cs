@@ -4,6 +4,7 @@ using AgentX.App.Services;
 using AgentX.Core.AI;
 using AgentX.Core.AI.Models;
 using AgentX.Core.AI.Routing;
+using AgentX.Core.Helpers;
 using AgentX.Core.Services.Api;
 using AgentX.Core.Services.Indexing;
 using AgentX.Core.Services.Localization;
@@ -216,9 +217,7 @@ public partial class SettingsViewModel : ObservableObject
         LanguageOptions.AddRange(localization.SupportedLanguages.Select(l => l.NativeName));
         WatchFolders = new WatchFolderSettingsViewModel(fileWatcherService, settingsService, localization);
 
-        StoragePath = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "AgentX");
+        StoragePath = PathHelper.AppDataRoot;
 
         BuiltInModel.PropertyChanged += (_, _) => OnChoiceChanged();
 

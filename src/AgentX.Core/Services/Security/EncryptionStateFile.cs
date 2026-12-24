@@ -6,6 +6,7 @@ using System.Security.Principal;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Threading.Tasks;
+using AgentX.Core.Helpers;
 
 namespace AgentX.Core.Services.Security;
 
@@ -103,9 +104,5 @@ public sealed class EncryptionStateFile : IEncryptionStateFile
         return target;
     }
 
-    private static string DefaultPath()
-    {
-        var localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-        return Path.Combine(localAppData, "AgentX", "encryption.info.json");
-    }
+    private static string DefaultPath() => Path.Combine(PathHelper.AppDataRoot, "encryption.info.json");
 }

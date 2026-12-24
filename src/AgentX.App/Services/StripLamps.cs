@@ -43,6 +43,9 @@ public static class StripLamps
 
     public static StripLamp Backup(AnnunciatorState state, DateTime utcNow, ILocalizationService localization)
     {
+        if (state.ScheduledBackupFailed)
+            return new(LampState.NoGo, localization.GetString("Main_LampBackupFailed"));
+
         if (state.LastBackupUtc is not { } latest)
         {
             return state.BackupFilesMissing

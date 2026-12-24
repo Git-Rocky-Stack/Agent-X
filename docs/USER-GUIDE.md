@@ -833,7 +833,7 @@ Scheduled backups are off by default. To turn them on, open **Backup & Restore**
 
 The schedule is kept in the `backupSchedule` section of `%LocalAppData%\AgentX\settings.json`.
 
-Backups raise no notifications; the `BAK` lamp on the instrument strip shows how old your latest backup is.
+Backups raise no notifications; the Backup lamp on the instrument strip shows how old your latest backup is. It turns red when a scheduled backup fails, for example because the drive is not connected; Agent-X then tries again within the hour.
 
 ### Restore behavior
 

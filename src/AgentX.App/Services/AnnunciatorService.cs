@@ -37,6 +37,7 @@ public sealed class AnnunciatorService : IAnnunciatorService
     private bool? _jobsLastRunFailed;
     private DateTime? _lastBackupUtc;
     private bool _backupFilesMissing;
+    private bool _scheduledBackupFailed;
 
     public AnnunciatorService(IServiceProvider serviceProvider)
     {
@@ -120,6 +121,7 @@ public sealed class AnnunciatorService : IAnnunciatorService
             try
             {
                 var backup = scope.ServiceProvider.GetRequiredService<IBackupService>();
+                _scheduledBackupFailed = backup.LastScheduledBackupFailed;
                 var history = await backup.GetBackupHistoryAsync().ConfigureAwait(false);
 
                 // Only a backup whose file is still there can be restored.
@@ -163,7 +165,8 @@ public sealed class AnnunciatorService : IAnnunciatorService
             _jobsRunning,
             _jobsLastRunFailed,
             _lastBackupUtc,
-            _backupFilesMissing));
+            _backupFilesMissing,
+            _scheduledBackupFailed));
     }
 
     public void Dispose()

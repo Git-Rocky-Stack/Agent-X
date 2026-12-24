@@ -3,7 +3,7 @@ using AgentX.App.ViewModels;
 namespace AgentX.App.Services;
 
 /// <summary>
-/// Executes safe remediation actions surfaced from the Operations hub.
+/// Carries out the actions the Operations page offers.
 /// These actions are intentionally bounded so the page can trigger them
 /// without needing to reach into view-specific orchestration code.
 /// </summary>

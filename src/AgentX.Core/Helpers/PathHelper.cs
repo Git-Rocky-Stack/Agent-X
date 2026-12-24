@@ -12,7 +12,8 @@ public static class PathHelper
     private const string SettingsFileName = "settings.json";
     private const string TempFolderName = "Temp";
 
-    private static readonly string AppDataRoot = Path.Combine(
+    /// <summary>The root of everything Agent-X keeps (%LOCALAPPDATA%/AgentX/), which may not exist yet.</summary>
+    public static readonly string AppDataRoot = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
         AppFolderName);
 
@@ -112,8 +113,7 @@ public static class PathHelper
     /// guarantees the result stays strictly inside the base directory. Throws
     /// <see cref="UnauthorizedAccessException"/> when the entry would escape - via <c>..</c>
     /// segments, an absolute/rooted path, or alternate separators. This is the canonical guard
-    /// for writing untrusted archive entries or loading plugin assemblies; unlike
-    /// <see cref="GetRelativePath"/>, it fails closed rather than returning the original path.
+    /// for writing untrusted archive entries or loading plugin assemblies.
     /// </summary>
     /// <param name="baseDirectory">The directory the resolved path must remain within.</param>
     /// <param name="relativePath">An untrusted, base-relative path (e.g. a ZIP entry name).</param>

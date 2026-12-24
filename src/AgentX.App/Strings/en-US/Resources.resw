@@ -216,7 +216,7 @@
   <data name="UserGuide_QuickActions_Description.Text" xml:space="preserve"><value>Quick Actions runs AI and maintenance tasks on your vault from one page. Pick a document from the list (one at a time) to summarize it or extract its key points, translate text you paste in, scan the whole vault for duplicates, or get Collection and tag suggestions for documents that are not in a Collection yet. Results appear on the page; nothing is saved to the document or applied automatically.</value></data>
   <data name="UserGuide_QuickActions_Available_Title.Text" xml:space="preserve"><value>Available Actions</value></data>
   <data name="UserGuide_QuickActions_Action1_Title.Text" xml:space="preserve"><value>Summarize</value></data>
-  <data name="UserGuide_QuickActions_Action1_Description.Text" xml:space="preserve"><value>Writes a short brief of the selected document. A long document is summarized section by section first, then as a whole, so nothing is skipped. The document must be indexed.</value></data>
+  <data name="UserGuide_QuickActions_Action1_Description.Text" xml:space="preserve"><value>Writes a short brief of the selected document. A long document is summarized section by section first, then as a whole. Of a very long one, beyond roughly 300 pages, 40 sections spread over the whole text are read. The document must be indexed.</value></data>
   <data name="UserGuide_QuickActions_Action2_Title.Text" xml:space="preserve"><value>Extract Key Points</value></data>
   <data name="UserGuide_QuickActions_Action2_Description.Text" xml:space="preserve"><value>Lists the main facts, figures and conclusions of the selected document as plain text that you can select and copy. The document must be indexed.</value></data>
   <data name="UserGuide_QuickActions_Action3_Title.Text" xml:space="preserve"><value>Translate</value></data>
@@ -3117,4 +3117,5 @@
   <data name="OAuth_NotSignedInTitle" xml:space="preserve"><value>Not signed in</value></data>
   <data name="OAuth_RefusedBody" xml:space="preserve"><value>The provider answered: {0}. Go back to Agent-X to try again.</value></data>
   <data name="OAuth_OldTabBody" xml:space="preserve"><value>This page belongs to an earlier sign-in. Go on in the newest tab, or start again in Agent-X.</value></data>
+  <data name="Main_LampBackupFailed" xml:space="preserve"><value>The last scheduled backup failed</value></data>
 </root>

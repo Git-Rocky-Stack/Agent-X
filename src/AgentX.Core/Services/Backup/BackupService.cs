@@ -96,6 +96,18 @@ public sealed class BackupService : IBackupService
     /// </summary>
     internal TimeSpan ScheduledStartupDelay { get; set; } = TimeSpan.FromMinutes(5);
 
+    /// <summary>
+    /// Wait before a scheduled backup that failed is tried again, when the interval is not shorter.
+    /// The cause is usually passing: a drive that is not plugged in, a full disk. Internal so
+    /// tests can shorten it.
+    /// </summary>
+    internal TimeSpan ScheduledRetryDelay { get; set; } = TimeSpan.FromHours(1);
+
+    private volatile bool _lastScheduledBackupFailed;
+
+    /// <inheritdoc />
+    public bool LastScheduledBackupFailed => _lastScheduledBackupFailed;
+
     private static readonly JsonSerializerOptions ManifestJsonOptions = new()
     {
         WriteIndented = true,
@@ -767,6 +779,7 @@ public sealed class BackupService : IBackupService
         {
             // Cancel any already-running loop
             StopScheduledLoop();
+            _lastScheduledBackupFailed = false;
 
             var config = await LoadScheduleConfigAsync().ConfigureAwait(false);
 
@@ -838,8 +851,11 @@ public sealed class BackupService : IBackupService
             while (true)
             {
                 await Task.Delay(delay, ct).ConfigureAwait(false);
-                await RunScheduledBackupAsync(config, ct).ConfigureAwait(false);
-                delay = interval;
+                var made = await RunScheduledBackupAsync(config, ct).ConfigureAwait(false);
+                // A stopped loop has nothing more to say: a new schedule may be running already.
+                ct.ThrowIfCancellationRequested();
+                _lastScheduledBackupFailed = !made;
+                delay = _lastScheduledBackupFailed && ScheduledRetryDelay < interval ? ScheduledRetryDelay : interval;
             }
         }
         catch (OperationCanceledException)
@@ -848,9 +864,11 @@ public sealed class BackupService : IBackupService
         }
     }
 
-    private async Task RunScheduledBackupAsync(BackupScheduleConfig config, CancellationToken ct)
+    /// <summary>Makes one scheduled backup and returns whether it was made.</summary>
+    private async Task<bool> RunScheduledBackupAsync(BackupScheduleConfig config, CancellationToken ct)
     {
         Log.Information("Scheduled backup triggered");
+        var made = false;
 
         try
         {
@@ -865,7 +883,8 @@ public sealed class BackupService : IBackupService
 
             var result = await CreateBackupAsync(options, progress: null, ct).ConfigureAwait(false);
 
-            if (result.Success)
+            made = result.Success;
+            if (made)
             {
                 Log.Information(
                     "Scheduled backup succeeded: {FilePath} ({SizeMB:F2} MB)",
@@ -888,6 +907,8 @@ public sealed class BackupService : IBackupService
             // Never let a single backup failure crash the loop
             Log.Error(ex, "Unhandled error during scheduled backup cycle; loop continues");
         }
+
+        return made;
     }
 
     /// <summary>
@@ -1517,16 +1538,13 @@ public sealed class BackupService : IBackupService
             IntervalHours = Math.Clamp(stored.IntervalHours, 1, BackupScheduleConfig.MaxIntervalHours),
             MaxBackupsToKeep = Math.Max(0, stored.MaxBackupsToKeep),
             DestinationPath = string.IsNullOrWhiteSpace(stored.DestinationPath)
-                ? GetDefaultStoragePath()
+                ? PathHelper.AppDataRoot
                 : stored.DestinationPath,
             EncryptionPassword = stored.EncryptionPassword,
         };
     }
 
     // --- Private: path helpers ---
-
-    private static string GetDefaultStoragePath() =>
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AgentX");
 
     /// <summary>
     /// The database to copy. The shared context's own file when it is file-backed; the default
@@ -1551,7 +1569,7 @@ public sealed class BackupService : IBackupService
         if (!string.IsNullOrWhiteSpace(requestedPath))
             return requestedPath;
 
-        return GetDefaultStoragePath();
+        return PathHelper.AppDataRoot;
     }
 
     /// <summary>Two backups in the same second must not overwrite each other.</summary>

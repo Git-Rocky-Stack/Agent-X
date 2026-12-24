@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text;
 using System.Text.Json;
+using AgentX.Core.Helpers;
 using AgentX.Core.Services.Backup.Models;
 using AgentX.Core.Services.Security;
 using AgentX.Core.Validation;
@@ -63,7 +64,7 @@ public class SettingsService : ISettingsService
     };
 
     public SettingsService(IDpapiEncryptionService encryptionService, IValidator<AppSettings>? validator = null)
-        : this(encryptionService, validator, DefaultSettingsPath())
+        : this(encryptionService, validator, PathHelper.GetSettingsPath())
     {
     }
 
@@ -408,16 +409,6 @@ public class SettingsService : ISettingsService
     {
         var stamp = DateTime.UtcNow.ToString("yyyyMMdd-HHmmss-fff", CultureInfo.InvariantCulture);
         return $"{_settingsPath}.{reason}-{stamp}";
-    }
-
-    private static string DefaultSettingsPath()
-    {
-        var appDataDir = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "AgentX");
-
-        Directory.CreateDirectory(appDataDir);
-        return Path.Combine(appDataDir, "settings.json");
     }
 
     /// <summary>

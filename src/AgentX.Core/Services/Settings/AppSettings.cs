@@ -1,4 +1,5 @@
 using AgentX.Core.AI.Providers;
+using AgentX.Core.Helpers;
 using AgentX.Core.Services.Backup.Models;
 using AgentX.Core.Services.Search;
 
@@ -98,9 +99,7 @@ public class AppSettings
     public BackupScheduleConfig BackupSchedule { get; set; } = new();
 
     // Storage
-    public string StoragePath { get; set; } = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "AgentX");
+    public string StoragePath { get; set; } = PathHelper.AppDataRoot;
 }
 
 /// <summary>

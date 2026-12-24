@@ -123,7 +123,7 @@
   <data name="UserGuide_QuickActions_Description.Text" xml:space="preserve"><value>Quick Actions 在一个页面上对您的 Vault 执行 AI 和维护任务。从列表中选择一个文档（每次一个）进行总结或提取要点，翻译您粘贴的文本，扫描整个 Vault 中的重复项，或为尚未加入任何合集的文档获取合集和标签建议。结果显示在页面上；不会保存到文档中，也不会自动应用。</value></data>
   <data name="UserGuide_QuickActions_Available_Title.Text" xml:space="preserve"><value>可用操作</value></data>
   <data name="UserGuide_QuickActions_Action1_Title.Text" xml:space="preserve"><value>总结</value></data>
-  <data name="UserGuide_QuickActions_Action1_Description.Text" xml:space="preserve"><value>为所选文档撰写简短概述。长文档会先逐节总结，再整体总结，因此不会遗漏内容。文档必须已编入索引。</value></data>
+  <data name="UserGuide_QuickActions_Action1_Description.Text" xml:space="preserve"><value>为所选文档撰写简短概述。长文档会先逐节总结，再整体总结。对于超过约 300 页的超长文档，会读取均匀分布在全文中的 40 节。文档必须已编入索引。</value></data>
   <data name="UserGuide_QuickActions_Action2_Title.Text" xml:space="preserve"><value>提取要点</value></data>
   <data name="UserGuide_QuickActions_Action2_Description.Text" xml:space="preserve"><value>以可选择和复制的普通文本列出所选文档的主要事实、数字和结论。文档必须已编入索引。</value></data>
   <data name="UserGuide_QuickActions_Action3_Title.Text" xml:space="preserve"><value>翻译</value></data>
@@ -3007,4 +3007,5 @@
   <data name="OAuth_NotSignedInTitle" xml:space="preserve"><value>未登录</value></data>
   <data name="OAuth_RefusedBody" xml:space="preserve"><value>提供商的答复：{0}。请返回 Agent-X 重试。</value></data>
   <data name="OAuth_OldTabBody" xml:space="preserve"><value>此页面属于之前的登录。请在最新的标签页中继续，或在 Agent-X 中重新开始。</value></data>
+  <data name="Main_LampBackupFailed" xml:space="preserve"><value>上次计划备份失败</value></data>
 </root>

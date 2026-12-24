@@ -1871,7 +1871,7 @@
   "UserGuide_AskYourFiles_Citations_Description.Text": "“来源”面板列出每个被引用的段落，包括编号、文档名称、页码（如果格式有页）和一段简短摘录。“在文件夹中显示”会在文件资源管理器中显示该文件，但不会跳转到被引用的段落。",
   "UserGuide_AiChat_Advanced4.Text": "建议的追问与 Token 计数：每次回复后，Agent-X 会让模型生成最多三个追问，并显示在“接着问”下；单击其中一个即可将其放入消息框。这是一次额外的模型调用，云提供商会像其他调用一样计费。每条回复都会显示其 Token 数和速度，“设置”中的“成本跟踪”会根据应用内置的价格表估算 OpenAI 和 Anthropic 的花费（总计和今日），并在重启后保留；本地模型不产生费用。",
   "UserGuide_QuickActions_Description.Text": "Quick Actions 在一个页面上对您的 Vault 执行 AI 和维护任务。从列表中选择一个文档（每次一个）进行总结或提取要点，翻译您粘贴的文本，扫描整个 Vault 中的重复项，或为尚未加入任何合集的文档获取合集和标签建议。结果显示在页面上；不会保存到文档中，也不会自动应用。",
-  "UserGuide_QuickActions_Action1_Description.Text": "为所选文档撰写简短概述。长文档会先逐节总结，再整体总结，因此不会遗漏内容。文档必须已编入索引。",
+  "UserGuide_QuickActions_Action1_Description.Text": "为所选文档撰写简短概述。长文档会先逐节总结，再整体总结。对于超过约 300 页的超长文档，会读取均匀分布在全文中的 40 节。文档必须已编入索引。",
   "UserGuide_QuickActions_Action2_Description.Text": "以可选择和复制的普通文本列出所选文档的主要事实、数字和结论。文档必须已编入索引。",
   "UserGuide_QuickActions_Action3_Description.Text": "将您粘贴到“文本”框中的文本翻译为十种语言之一：西班牙语、法语、德语、中文、日语、韩语、葡萄牙语、意大利语、俄语或阿拉伯语。较长的文本会在段落、换行或句子处拆分后分段翻译，再按原顺序拼接。翻译使用当前的聊天模型，不会翻译 Vault 中的文档。",
   "UserGuide_QuickActions_Action4_Title.Text": "查找重复项",

@@ -123,7 +123,7 @@
   <data name="UserGuide_QuickActions_Description.Text" xml:space="preserve"><value>Quick Actions では、Vault に対する AI 処理やメンテナンス作業を 1 つのページで実行できます。一覧からドキュメントを 1 つずつ選んで要約したり要点を抽出したりできるほか、貼り付けたテキストの翻訳、Vault 全体の重複のスキャン、まだどのコレクションにも入っていないドキュメントに対するコレクションとタグの提案を行えます。結果はページに表示されるだけで、ドキュメントに保存されたり自動的に適用されたりはしません。</value></data>
   <data name="UserGuide_QuickActions_Available_Title.Text" xml:space="preserve"><value>利用可能なアクション</value></data>
   <data name="UserGuide_QuickActions_Action1_Title.Text" xml:space="preserve"><value>要約</value></data>
-  <data name="UserGuide_QuickActions_Action1_Description.Text" xml:space="preserve"><value>選択したドキュメントの短い概要を作成します。長いドキュメントはまずセクションごとに、次に全体として要約されるため、抜け落ちがありません。ドキュメントはインデックス済みである必要があります。</value></data>
+  <data name="UserGuide_QuickActions_Action1_Description.Text" xml:space="preserve"><value>選択したドキュメントの短い概要を作成します。長いドキュメントはまずセクションごとに、次に全体として要約されます。約 300 ページを超える非常に長いドキュメントでは、全体から均等に選んだ 40 セクションを読み取ります。ドキュメントはインデックス済みである必要があります。</value></data>
   <data name="UserGuide_QuickActions_Action2_Title.Text" xml:space="preserve"><value>要点の抽出</value></data>
   <data name="UserGuide_QuickActions_Action2_Description.Text" xml:space="preserve"><value>選択したドキュメントの主な事実、数値、結論を、選択してコピーできる通常のテキストで一覧にします。ドキュメントはインデックス済みである必要があります。</value></data>
   <data name="UserGuide_QuickActions_Action3_Title.Text" xml:space="preserve"><value>翻訳</value></data>
@@ -3007,4 +3007,5 @@
   <data name="OAuth_NotSignedInTitle" xml:space="preserve"><value>サインインしていません</value></data>
   <data name="OAuth_RefusedBody" xml:space="preserve"><value>プロバイダーからの応答: {0}。Agent-X に戻って、もう一度お試しください。</value></data>
   <data name="OAuth_OldTabBody" xml:space="preserve"><value>このページは以前のサインインのものです。最新のタブで続けるか、Agent-X でやり直してください。</value></data>
+  <data name="Main_LampBackupFailed" xml:space="preserve"><value>前回のスケジュール バックアップに失敗しました</value></data>
 </root>

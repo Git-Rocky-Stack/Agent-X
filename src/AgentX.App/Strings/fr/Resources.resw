@@ -123,7 +123,7 @@
   <data name="UserGuide_QuickActions_Description.Text" xml:space="preserve"><value>Quick Actions exécute des tâches d'IA et de maintenance sur votre coffre-fort depuis une seule page. Choisissez un document dans la liste (un à la fois) pour le résumer ou en extraire les points clés, traduisez du texte collé, recherchez les doublons dans tout le coffre-fort ou obtenez des suggestions de collections et de tags pour les documents qui ne sont encore dans aucune collection. Les résultats s'affichent sur la page ; rien n'est enregistré dans le document ni appliqué automatiquement.</value></data>
   <data name="UserGuide_QuickActions_Available_Title.Text" xml:space="preserve"><value>Actions disponibles</value></data>
   <data name="UserGuide_QuickActions_Action1_Title.Text" xml:space="preserve"><value>Résumer</value></data>
-  <data name="UserGuide_QuickActions_Action1_Description.Text" xml:space="preserve"><value>Rédige une synthèse courte du document sélectionné. Un long document est d'abord résumé section par section, puis dans son ensemble, afin de ne rien omettre. Le document doit être indexé.</value></data>
+  <data name="UserGuide_QuickActions_Action1_Description.Text" xml:space="preserve"><value>Rédige une synthèse courte du document sélectionné. Un long document est d'abord résumé section par section, puis dans son ensemble. D'un document très long, au-delà d'environ 300 pages, 40 sections réparties sur tout le texte sont lues. Le document doit être indexé.</value></data>
   <data name="UserGuide_QuickActions_Action2_Title.Text" xml:space="preserve"><value>Extraire les points clés</value></data>
   <data name="UserGuide_QuickActions_Action2_Description.Text" xml:space="preserve"><value>Liste les principaux faits, chiffres et conclusions du document sélectionné sous forme de texte simple que vous pouvez sélectionner et copier. Le document doit être indexé.</value></data>
   <data name="UserGuide_QuickActions_Action3_Title.Text" xml:space="preserve"><value>Traduire</value></data>
@@ -3007,4 +3007,5 @@
   <data name="OAuth_NotSignedInTitle" xml:space="preserve"><value>Connexion non établie</value></data>
   <data name="OAuth_RefusedBody" xml:space="preserve"><value>Le fournisseur a répondu : {0}. Revenez à Agent-X pour réessayer.</value></data>
   <data name="OAuth_OldTabBody" xml:space="preserve"><value>Cette page appartient à une connexion antérieure. Continuez dans l'onglet le plus récent ou recommencez dans Agent-X.</value></data>
+  <data name="Main_LampBackupFailed" xml:space="preserve"><value>La dernière sauvegarde planifiée a échoué</value></data>
 </root>

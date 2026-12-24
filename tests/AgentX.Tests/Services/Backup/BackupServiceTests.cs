@@ -880,6 +880,42 @@ public sealed class BackupServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task ScheduledBackups_ThatFail_SayItAndAreTriedAgainBeforeTheNextInterval()
+    {
+        var h = NewHarness();
+        // A file where the folder should be, as a drive that is not there would fail.
+        var destination = Path.Combine(h.DestDir, "backups");
+        await File.WriteAllTextAsync(destination, "in the way");
+        h.CurrentSettings.BackupSchedule = new BackupScheduleConfig { Enabled = true, IntervalHours = 168, DestinationPath = destination };
+        h.Service.ScheduledStartupDelay = TimeSpan.FromMilliseconds(20);
+        h.Service.ScheduledRetryDelay = TimeSpan.FromMilliseconds(100);
+
+        await h.Service.StartScheduledBackupsAsync();
+        try
+        {
+            await WaitUntilAsync(() => h.Service.LastScheduledBackupFailed);
+            h.Service.LastScheduledBackupFailed.Should().BeTrue();
+
+            File.Delete(destination);
+            await WaitUntilAsync(() => !h.Service.LastScheduledBackupFailed);
+
+            h.Service.LastScheduledBackupFailed.Should().BeFalse();
+            Directory.EnumerateFiles(destination, "*.agentxbak").Should().ContainSingle();
+        }
+        finally
+        {
+            h.Service.StopScheduledBackups();
+        }
+
+        static async Task WaitUntilAsync(Func<bool> condition)
+        {
+            var deadline = DateTime.UtcNow.AddSeconds(20);
+            while (DateTime.UtcNow < deadline && !condition())
+                await Task.Delay(20);
+        }
+    }
+
+    [Fact]
     public async Task ScheduledBackups_WaitWhenTheLastScheduledBackupIsRecent()
     {
         var h = NewHarness();
