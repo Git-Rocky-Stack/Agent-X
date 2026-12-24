@@ -58,7 +58,7 @@ code.
 | Built-in model | LLamaSharp 0.19.0 (CPU and CUDA 12 backends) |
 | Ollama | OllamaSharp 4.0.6 |
 | Cloud providers | `HttpClient` with server-sent events (OpenAI, Anthropic) |
-| Document processing | PDFsharp 6.1.1, DocumentFormat.OpenXml 3.2.0, Markdig 0.37.0, Windows OCR |
+| Document processing | PdfPig 0.1.16, DocumentFormat.OpenXml 3.2.0, Markdig 0.37.0, Windows OCR |
 | Audio | Whisper.Net 1.5.0, NAudio 2.2.1 |
 | Web | HtmlAgilityPack 1.11.67, Microsoft.Playwright 1.59.0 |
 | Export | QuestPDF 2024.12.2 (PDF), DocumentFormat.OpenXml (DOCX, PPTX) |
@@ -1935,7 +1935,7 @@ example "Ollama not available" or "Built-in model not available") and the Model 
   documents that failed for this reason are queued again automatically.
 - **Embedding errors**: the embedding provider (see [7.3](#73-embedding-service)) is not reachable or
   the model is missing.
-- **Unreadable PDF**: encrypted or malformed files PDFsharp cannot open fail with its message.
+- **Unreadable PDF**: encrypted or malformed files PdfPig cannot open fail with its message.
 
 Re-index (in the preview panel, or for several selected documents) indexes the document again from its
 original file; Retry Index on the Operations page does the same for a failed import.

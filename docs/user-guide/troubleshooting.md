@@ -288,7 +288,7 @@ This prompt appears only for a database that an earlier version encrypted with a
 | Reason | Solution |
 |--------|----------|
 | No extractable text layer (scanned PDF) | Run the PDF through OCR software first; Agent-X has no OCR for PDFs |
-| Font encodings the PDF reader cannot decode | Print or export the PDF again from its source application |
+| Font encodings the PDF reader cannot decode | If the PDF was imported before version 2.3.0, open it and select **Re-index**. Otherwise print or export it again from its source application |
 | Encrypted or damaged file | Open it in its own application and save an unprotected copy |
 | No Windows OCR language is installed (image) | Add a Windows language that includes optical character recognition |
 | The speech-to-text model is not installed (audio) | Install it on the Model Manager page; the file is transcribed afterwards |

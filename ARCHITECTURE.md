@@ -27,7 +27,7 @@ the table reference is [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md), and the local R
 | **Built-in model** | LLamaSharp 0.19 (llama.cpp), CPU backend plus an optional CUDA 12 backend |
 | **Ollama** | OllamaSharp 4.0.6 |
 | **Speech to text** | Whisper.Net 1.5 |
-| **Documents** | PDFsharp 6.1.1, DocumentFormat.OpenXml 3.2.0, Markdig 0.37, Windows OCR for images |
+| **Documents** | PdfPig 0.1.16, DocumentFormat.OpenXml 3.2.0, Markdig 0.37, Windows OCR for images |
 | **Mobile companion** | .NET MAUI (`net8.0-android`), a separate project outside `AgentX.sln` |
 
 ## Solution Layout
@@ -289,7 +289,7 @@ IndexingService (one background loop over a Channel<long>)
     - mark "completed" (or "failed" with the reason), then auto-tag
 ```
 
-Built-in processors: PDF (PDFsharp), DOCX (OpenXML), text and data files, Markdown (Markdig), code
+Built-in processors: PDF (PdfPig), DOCX (OpenXML), text and data files, Markdown (Markdig), code
 files, images (Windows OCR), audio (Whisper speech-to-text) and web shortcuts (`.url`, `.webloc`).
 
 ### 5. Conversation Memory

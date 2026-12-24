@@ -2,23 +2,17 @@ using System.Globalization;
 using System.Text;
 using AgentX.Core.Documents.Models;
 using AgentX.Core.Helpers;
-using PdfSharp.Pdf;
-using PdfSharp.Pdf.Content;
-using PdfSharp.Pdf.Content.Objects;
-using PdfSharp.Pdf.IO;
 using Serilog;
+using UglyToad.PdfPig;
+using UglyToad.PdfPig.Content;
+using UglyToad.PdfPig.DocumentLayoutAnalysis.TextExtractor;
 
 namespace AgentX.Core.Documents.Processors;
 
 /// <summary>
-/// Extracts text content from PDF files using PDFsharp 6.1.1.
-/// <para>
-/// PDFsharp is primarily a PDF creation/manipulation library with limited text extraction
-/// capabilities. This processor uses the content stream parser to walk PDF content operators
-/// and extract text-show operator strings (Tj, TJ, ', "). For production use with complex
-/// PDFs (scanned documents, advanced encodings, CIDFonts), consider substituting a more
-/// robust extraction library such as PdfPig or iText7.
-/// </para>
+/// Reads the text layer of PDF files with PdfPig, which applies the fonts' encodings and Unicode
+/// maps and puts words and lines back together from the positions on the page. There is no OCR: a
+/// scanned PDF without a text layer is reported as a failed extraction.
 /// </summary>
 public class PdfProcessor : IDocumentProcessor
 {
@@ -59,8 +53,8 @@ public class PdfProcessor : IDocumentProcessor
             // Compute file hash in parallel with PDF processing
             var hashTask = HashHelper.ComputeFileHashAsync(filePath, ct);
 
-            // PDFsharp requires synchronous file access; offload to thread pool
-            var (text, pageCount, metadata) = await Task.Run(() => ExtractPdfContent(filePath), ct);
+            // PdfPig reads synchronously; offload to the thread pool
+            var (text, pageCount, metadata) = await Task.Run(() => ExtractPdfContent(filePath, ct), ct);
 
             // An empty or undecodable result is a failed extraction, not an empty document:
             // importing it as a "successful" zero-word file hides the problem from the user.
@@ -109,10 +103,9 @@ public class PdfProcessor : IDocumentProcessor
     }
 
     /// <summary>
-    /// Heuristic for text-show strings that were never mapped to Unicode. This reader does
-    /// not apply ToUnicode CMaps, so content drawn with CID (Identity-H) or custom-encoded
-    /// fonts comes out as control, private-use or unassigned characters. Real text is almost
-    /// entirely letters, digits, punctuation and whitespace.
+    /// Heuristic for text whose font does not say which characters its glyphs stand for. It comes
+    /// out as control, private-use or unassigned characters, while real text is almost entirely
+    /// letters, digits, punctuation and whitespace.
     /// </summary>
     internal static bool LooksUndecodable(string text)
     {
@@ -157,362 +150,87 @@ public class PdfProcessor : IDocumentProcessor
     }
 
     /// <summary>
-    /// Opens the PDF and extracts text content from all pages using the content stream parser.
-    /// </summary>
-    private static (string Text, int PageCount, DocumentMetadata Metadata) ExtractPdfContent(string filePath)
-    {
-        using var pdfDocument = PdfReader.Open(filePath, PdfDocumentOpenMode.Import);
-
-        var pageCount = pdfDocument.PageCount;
-        var fullText = new StringBuilder();
-        var metadata = new DocumentMetadata();
-
-        // Extract document-level metadata from the Info dictionary
-        ExtractMetadata(pdfDocument, metadata);
-
-        for (var i = 0; i < pageCount; i++)
-        {
-            var page = pdfDocument.Pages[i];
-            var pageText = ExtractTextFromPage(page, i + 1);
-
-            // Pages are separated by a form feed, and empty pages keep theirs, so the chunker
-            // (which splits on '\f') can attach the right page number to every chunk.
-            if (i > 0)
-                fullText.Append(PageSeparator);
-
-            fullText.Append(pageText);
-        }
-
-        return (fullText.ToString(), pageCount, metadata);
-    }
-
-    /// <summary>
     /// Page break marker understood by <see cref="ChunkingService"/>.
     /// </summary>
     internal const char PageSeparator = '\f';
 
     /// <summary>
-    /// Extracts text from a single PDF page by parsing its content stream operators.
-    /// Handles Tj (show string), TJ (show array of strings), ' (move to next line and show string),
-    /// and " (set spacing, move to next line, and show string) operators.
+    /// Real files break the specification in small ways, and neither a font that is not embedded nor
+    /// a clipped area matters to the text.
     /// </summary>
-    private static string ExtractTextFromPage(PdfPage page, int pageNumber)
+    private static readonly ParsingOptions Lenient = new()
+    {
+        UseLenientParsing = true,
+        SkipMissingFonts = true,
+        ClipPaths = false,
+    };
+
+    /// <summary>Paragraphs are kept apart, because the chunker prefers to split between them.</summary>
+    private static readonly ContentOrderTextExtractor.Options ReadingOrder = new()
+    {
+        ReplaceWhitespaceWithSpace = true,
+        SeparateParagraphsWithDoubleNewline = true,
+    };
+
+    private static (string Text, int PageCount, DocumentMetadata Metadata) ExtractPdfContent(
+        string filePath, CancellationToken ct)
+    {
+        using var pdf = PdfDocument.Open(filePath, Lenient);
+        var text = new StringBuilder();
+
+        for (var number = 1; number <= pdf.NumberOfPages; number++)
+        {
+            ct.ThrowIfCancellationRequested();
+
+            // Pages are separated by a form feed, and empty pages keep theirs, so the chunker
+            // (which splits on '\f') can attach the right page number to every chunk.
+            if (number > 1)
+                text.Append(PageSeparator);
+
+            text.Append(ReadPage(pdf, number));
+        }
+
+        return (text.ToString(), pdf.NumberOfPages, ReadMetadata(pdf.Information));
+    }
+
+    /// <summary>One damaged page does not cost the reader the rest of the document.</summary>
+    private static string ReadPage(PdfDocument pdf, int number)
     {
         try
         {
-            var content = ContentReader.ReadContent(page);
-            var sb = new StringBuilder();
-
-            ExtractTextFromContentObjects(content, sb);
-
-            return sb.ToString().Trim();
+            return ContentOrderTextExtractor.GetText(pdf.GetPage(number), ReadingOrder).Trim();
         }
         catch (Exception ex)
         {
-            Log.Warning(
-                ex,
-                "Failed to extract text from PDF page {PageNumber}, attempting fallback extraction",
-                pageNumber);
-
-            return TryFallbackExtraction(page, pageNumber);
-        }
-    }
-
-    /// <summary>
-    /// Recursively walks the content object tree extracting text from CString operands
-    /// of text-show operators.
-    /// </summary>
-    private static void ExtractTextFromContentObjects(CSequence sequence, StringBuilder sb)
-    {
-        foreach (var obj in sequence)
-        {
-            switch (obj)
-            {
-                case COperator op:
-                    HandleOperator(op, sb);
-                    break;
-
-                case CSequence nestedSequence:
-                    ExtractTextFromContentObjects(nestedSequence, sb);
-                    break;
-            }
-        }
-    }
-
-    /// <summary>
-    /// Processes a PDF content operator. Text-show operators (Tj, TJ, ', ")
-    /// have their string operands extracted.
-    /// </summary>
-    private static void HandleOperator(COperator op, StringBuilder sb)
-    {
-        var opName = op.OpCode?.OpCodeName;
-
-        switch (opName)
-        {
-            // Tj: Show a text string
-            case OpCodeName.Tj:
-                AppendOperands(op.Operands, sb);
-                break;
-
-            // TJ: Show one or more text strings, allowing individual glyph positioning
-            case OpCodeName.TJ:
-                AppendTjArrayOperands(op.Operands, sb);
-                break;
-
-            // ' (single quote): Move to next line and show text string
-            case OpCodeName.QuoteSingle:
-                sb.AppendLine();
-                AppendOperands(op.Operands, sb);
-                break;
-
-            // " (double quote): Set word and character spacing, move to next line, show text
-            case OpCodeName.QuoteDouble:
-                sb.AppendLine();
-                AppendOperands(op.Operands, sb);
-                break;
-
-            // Td/TD/T*: Text positioning - insert a space to separate words
-            case OpCodeName.Td:
-            case OpCodeName.TD:
-            case OpCodeName.Tx:
-                if (sb.Length > 0 && sb[sb.Length - 1] != ' ' && sb[sb.Length - 1] != '\n')
-                    sb.Append(' ');
-                break;
-        }
-    }
-
-    /// <summary>
-    /// Appends string operands from a simple operator (Tj, ', ").
-    /// </summary>
-    private static void AppendOperands(CSequence operands, StringBuilder sb)
-    {
-        foreach (var operand in operands)
-        {
-            if (operand is CString cString)
-            {
-                sb.Append(cString.Value);
-            }
-        }
-    }
-
-    /// <summary>
-    /// Handles the TJ operator's array operands, which interleave strings with numeric
-    /// positioning adjustments. Large negative adjustments typically indicate word boundaries.
-    /// </summary>
-    private static void AppendTjArrayOperands(CSequence operands, StringBuilder sb)
-    {
-        foreach (var operand in operands)
-        {
-            switch (operand)
-            {
-                case CString cString:
-                    sb.Append(cString.Value);
-                    break;
-
-                case CArray array:
-                    foreach (var element in array)
-                    {
-                        if (element is CString arrayString)
-                        {
-                            sb.Append(arrayString.Value);
-                        }
-                        else if (element is CInteger intVal && intVal.Value < -100)
-                        {
-                            // Large negative adjustment typically represents a space
-                            sb.Append(' ');
-                        }
-                        else if (element is CReal realVal && realVal.Value < -100)
-                        {
-                            sb.Append(' ');
-                        }
-                    }
-                    break;
-
-                case CSequence nestedSeq:
-                    foreach (var nested in nestedSeq)
-                    {
-                        if (nested is CString ns)
-                            sb.Append(ns.Value);
-                    }
-                    break;
-            }
-        }
-    }
-
-    /// <summary>
-    /// Fallback text extraction that attempts to read raw stream bytes and extract
-    /// literal string objects between parentheses for Tj operators.
-    /// This is a last-resort approach when the content parser fails.
-    /// </summary>
-    private static string TryFallbackExtraction(PdfPage page, int pageNumber)
-    {
-        try
-        {
-            // Attempt to get the raw content stream data
-            var contents = page.Contents;
-            if (contents is null || contents.Elements.Count == 0)
-                return string.Empty;
-
-            var sb = new StringBuilder();
-
-            for (var i = 0; i < contents.Elements.Count; i++)
-            {
-                if (contents.Elements.GetObject(i) is PdfDictionary streamDict)
-                {
-                    // Try to access stream bytes if available
-                    var stream = streamDict.Stream;
-                    if (stream?.Value is not null)
-                    {
-                        var streamText = ExtractStringsFromStreamBytes(stream.Value);
-                        if (!string.IsNullOrWhiteSpace(streamText))
-                            sb.Append(streamText);
-                    }
-                }
-            }
-
-            return sb.ToString().Trim();
-        }
-        catch (Exception ex)
-        {
-            Log.Warning(
-                ex,
-                "Fallback text extraction also failed for PDF page {PageNumber}",
-                pageNumber);
+            Log.Warning(ex, "Failed to read the text of PDF page {PageNumber}", number);
             return string.Empty;
         }
     }
 
-    /// <summary>
-    /// Extracts text strings from raw PDF stream bytes by looking for literal string
-    /// objects (text between parentheses) that appear before Tj/TJ operators.
-    /// </summary>
-    private static string ExtractStringsFromStreamBytes(byte[] bytes)
+    private static DocumentMetadata ReadMetadata(DocumentInformation info)
     {
-        var sb = new StringBuilder();
-        var text = Encoding.ASCII.GetString(bytes);
-        var inString = false;
-        var parenDepth = 0;
-        var current = new StringBuilder();
-
-        for (var i = 0; i < text.Length; i++)
+        var metadata = new DocumentMetadata
         {
-            var c = text[i];
+            Author = Filled(info.Author),
+            Subject = Filled(info.Subject),
+            CreatedDate = info.GetCreatedDateTimeOffset()?.LocalDateTime,
+            ModifiedDate = info.GetModifiedDateTimeOffset()?.LocalDateTime,
+        };
 
-            if (inString)
-            {
-                if (c == '\\' && i + 1 < text.Length)
-                {
-                    // Handle escape sequences
-                    var next = text[i + 1];
-                    switch (next)
-                    {
-                        case 'n': current.Append('\n'); break;
-                        case 'r': current.Append('\r'); break;
-                        case 't': current.Append('\t'); break;
-                        case '(': current.Append('('); break;
-                        case ')': current.Append(')'); break;
-                        case '\\': current.Append('\\'); break;
-                        default: current.Append(next); break;
-                    }
-                    i++;
-                }
-                else if (c == '(')
-                {
-                    parenDepth++;
-                    current.Append(c);
-                }
-                else if (c == ')')
-                {
-                    if (parenDepth > 0)
-                    {
-                        parenDepth--;
-                        current.Append(c);
-                    }
-                    else
-                    {
-                        // End of string - emit if it contains printable text
-                        var extracted = current.ToString();
-                        if (extracted.Any(ch => char.IsLetterOrDigit(ch)))
-                        {
-                            if (sb.Length > 0)
-                                sb.Append(' ');
-                            sb.Append(extracted);
-                        }
-                        current.Clear();
-                        inString = false;
-                    }
-                }
-                else
-                {
-                    current.Append(c);
-                }
-            }
-            else if (c == '(')
-            {
-                inString = true;
-                parenDepth = 0;
-                current.Clear();
-            }
-        }
+        Keep("Author", info.Author);
+        Keep("Title", info.Title);
+        Keep("Subject", info.Subject);
+        Keep("Creator", info.Creator);
+        Keep("Producer", info.Producer);
+        Keep("Keywords", info.Keywords);
+        return metadata;
 
-        return sb.ToString();
-    }
+        static string? Filled(string? value) => string.IsNullOrWhiteSpace(value) ? null : value;
 
-    /// <summary>
-    /// Extracts document metadata from the PDF Info dictionary.
-    /// </summary>
-    private static void ExtractMetadata(PdfDocument pdfDocument, DocumentMetadata metadata)
-    {
-        try
+        void Keep(string name, string? value)
         {
-            var info = pdfDocument.Info;
-            if (info is null) return;
-
-            if (!string.IsNullOrWhiteSpace(info.Author))
-            {
-                metadata.Author = info.Author;
-                metadata.Custom["Author"] = info.Author;
-            }
-
-            if (!string.IsNullOrWhiteSpace(info.Title))
-            {
-                metadata.Custom["Title"] = info.Title;
-            }
-
-            if (!string.IsNullOrWhiteSpace(info.Subject))
-            {
-                metadata.Subject = info.Subject;
-                metadata.Custom["Subject"] = info.Subject;
-            }
-
-            if (!string.IsNullOrWhiteSpace(info.Creator))
-            {
-                metadata.Custom["Creator"] = info.Creator;
-            }
-
-            if (!string.IsNullOrWhiteSpace(info.Producer))
-            {
-                metadata.Custom["Producer"] = info.Producer;
-            }
-
-            if (!string.IsNullOrWhiteSpace(info.Keywords))
-            {
-                metadata.Custom["Keywords"] = info.Keywords;
-            }
-
-            if (info.CreationDate != DateTime.MinValue)
-            {
-                metadata.CreatedDate = info.CreationDate;
-            }
-
-            if (info.ModificationDate != DateTime.MinValue)
-            {
-                metadata.ModifiedDate = info.ModificationDate;
-            }
-        }
-        catch (Exception ex)
-        {
-            Log.Warning(ex, "Failed to extract PDF metadata");
+            if (Filled(value) is { } filled)
+                metadata.Custom[name] = filled;
         }
     }
 

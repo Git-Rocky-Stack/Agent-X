@@ -81,13 +81,47 @@ public sealed class PdfProcessorTests : IDisposable
     [Fact]
     public async Task ProcessAsync_TextThatCannotBeDecoded_ThrowsInsteadOfIndexingGarbage()
     {
-        // Two-byte glyph ids shown with a hex string come out as control characters when the
-        // font's ToUnicode map is not applied.
-        var path = WritePdf("cid.pdf", "BT /F1 12 Tf 72 720 Td <000100020003000400050006000700080009> Tj ET");
+        // Two-byte glyph numbers of a font that does not say which characters they stand for.
+        var path = WritePdf(
+            "cid.pdf",
+            GlyphFont(unicodeMap: null),
+            "BT /F1 12 Tf 72 720 Td <000100020003000400050006000700080009> Tj ET");
 
         var act = () => _processor.ProcessAsync(path);
 
         await act.Should().ThrowAsync<DocumentExtractionException>().WithMessage("*cannot decode*");
+    }
+
+    // The fonts that office programs and browsers write
+
+    [Fact]
+    public async Task ProcessAsync_FontWithAUnicodeMap_ReadsTheText()
+    {
+        // Edge, Chrome and Word store glyph numbers and a map to the characters. The reader did
+        // not apply the map, so every PDF saved from them was recorded as Failed.
+        var path = WritePdf(
+            "browser.pdf",
+            GlyphFont(UnicodeMap),
+            "BT /F1 12 Tf 72 720 Td <00010002000300040005> Tj ET");
+
+        var document = await _processor.ProcessAsync(path);
+
+        document.ExtractedText.Should().Be("Miete");
+        document.WordCount.Should().Be(1);
+    }
+
+    [Fact]
+    public async Task ProcessAsync_WordsPlacedOnePerCommand_KeepsTheSpacesAndTheLines()
+    {
+        // Many programs write no space characters and move the pen instead.
+        var path = WritePdf(
+            "placed.pdf",
+            "BT /F1 12 Tf 72 720 Td (Break) Tj 60 0 Td (option) Tj -60 -16 Td (Rent) Tj ET");
+
+        var document = await _processor.ProcessAsync(path);
+
+        document.ExtractedText.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)
+            .Should().Equal("Break", "option", "Rent");
     }
 
     [Theory]
@@ -104,16 +138,51 @@ public sealed class PdfProcessorTests : IDisposable
 
     private static string ShowText(string text) => $"BT /F1 12 Tf 72 720 Td ({text}) Tj ET";
 
-    /// <summary>Writes a minimal PDF with one content stream per page and a valid xref table.</summary>
-    private string WritePdf(string name, params string[] pageStreams)
+    /// <summary>Glyphs 1 to 5 stand for the letters of "Miete".</summary>
+    private const string UnicodeMap =
+        "/CIDInit /ProcSet findresource begin 12 dict begin begincmap /CMapName /Sample def /CMapType 2 def\n" +
+        "1 begincodespacerange <0000> <FFFF> endcodespacerange\n" +
+        "5 beginbfchar <0001> <004D> <0002> <0069> <0003> <0065> <0004> <0074> <0005> <0065> endbfchar\n" +
+        "endcmap end end";
+
+    /// <summary>
+    /// The objects 3 to 6: a composite font whose strings hold glyph numbers, with or without the
+    /// map from those numbers to characters.
+    /// </summary>
+    private static string[] GlyphFont(string? unicodeMap) =>
+    [
+        "<< /Type /Font /Subtype /Type0 /BaseFont /Sample /Encoding /Identity-H /DescendantFonts [4 0 R]" +
+            (unicodeMap is null ? " >>" : " /ToUnicode 6 0 R >>"),
+        "<< /Type /Font /Subtype /CIDFontType2 /BaseFont /Sample /DW 500 /FontDescriptor 5 0 R " +
+            "/CIDSystemInfo << /Registry (Adobe) /Ordering (Identity) /Supplement 0 >> >>",
+        "<< /Type /FontDescriptor /FontName /Sample /Flags 4 /FontBBox [0 -200 1000 800] /ItalicAngle 0 " +
+            "/Ascent 800 /Descent -200 /CapHeight 700 /StemV 80 >>",
+        Stream(unicodeMap ?? string.Empty),
+    ];
+
+    private static string Stream(string content) =>
+        $"<< /Length {Encoding.ASCII.GetByteCount(content)} >>\nstream\n{content}\nendstream";
+
+    private string WritePdf(string name, params string[] pageStreams) =>
+        WritePdf(name, ["<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>"], pageStreams);
+
+    /// <summary>
+    /// Writes a minimal PDF with one content stream per page and a valid xref table. The font
+    /// objects are numbered from 3; the first of them is the font of every page.
+    /// </summary>
+    private string WritePdf(string name, string[] fontObjects, params string[] pageStreams)
     {
         var bodies = new Dictionary<int, string>
         {
             [1] = "<< /Type /Catalog /Pages 2 0 R >>",
-            [3] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
         };
 
-        var nextObject = 4;
+        var nextObject = 3;
+        foreach (var fontObject in fontObjects)
+        {
+            bodies[nextObject++] = fontObject;
+        }
+
         var pageObjects = new List<int>();
         foreach (var stream in pageStreams)
         {
@@ -123,8 +192,7 @@ public sealed class PdfProcessorTests : IDisposable
             bodies[pageObject] =
                 "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] " +
                 $"/Resources << /Font << /F1 3 0 R >> >> /Contents {contentObject} 0 R >>";
-            bodies[contentObject] =
-                $"<< /Length {Encoding.ASCII.GetByteCount(stream)} >>\nstream\n{stream}\nendstream";
+            bodies[contentObject] = Stream(stream);
         }
 
         bodies[2] = $"<< /Type /Pages /Kids [{string.Join(" ", pageObjects.Select(n => $"{n} 0 R"))}] /Count {pageObjects.Count} >>";

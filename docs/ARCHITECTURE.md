@@ -777,7 +777,7 @@ lists them.
 
 | Processor | Extensions | Library | Notes |
 |---|---|---|---|
-| `PdfProcessor` | `.pdf` | PDFsharp 6.1.1 | Page-by-page text; pages separated for page numbers |
+| `PdfProcessor` | `.pdf` | PdfPig 0.1.16 | Page-by-page text; pages separated for page numbers |
 | `DocxProcessor` | `.docx` | DocumentFormat.OpenXml 3.2.0 | Paragraph text with headings |
 | `TextProcessor` | `.txt`, `.csv`, `.log`, `.json`, `.xml`, `.yaml`, `.yml`, `.toml`, `.ini`, `.cfg` | (built-in) | UTF-8 text |
 | `MarkdownProcessor` | `.md`, `.mdx`, `.markdown` | Markdig 0.37 | Markdown to text |

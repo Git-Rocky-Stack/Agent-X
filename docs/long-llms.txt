@@ -49,7 +49,7 @@ https://github.com/Git-Rocky-Stack/Agent-X.
 | Built-in model | LLamaSharp 0.19 (CPU backend, CUDA 12 backend when the NVIDIA CUDA 12 Toolkit is installed) |
 | Other AI providers | Ollama (OllamaSharp), OpenAI and Anthropic HTTP APIs |
 | Speech to text | Whisper.Net with the Whisper base model, run locally |
-| Document parsing | PDFsharp (PDF), DocumentFormat.OpenXml (DOCX), Markdig (Markdown), HtmlAgilityPack (HTML), Windows OCR (images), Playwright Chromium (JavaScript-rendered web pages) |
+| Document parsing | PdfPig (PDF), DocumentFormat.OpenXml (DOCX), Markdig (Markdown), HtmlAgilityPack (HTML), Windows OCR (images), Playwright Chromium (JavaScript-rendered web pages) |
 | Logging | Serilog, daily files, seven kept |
 | Tests | xUnit, FluentAssertions, Moq; coverage gate on AgentX.Core |
 

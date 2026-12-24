@@ -619,7 +619,7 @@ Turns one file into text (`ProcessedDocument`). A processor that cannot read a f
 
 | Processor | Extensions | How |
 |-----------|------------|-----|
-| `PdfProcessor` | `.pdf` | PDFsharp content-stream parser (text-show operators). A PDF without a text layer (scanned) or with font encodings it cannot decode fails with a reason; there is no OCR for PDF files. |
+| `PdfProcessor` | `.pdf` | PdfPig, with the fonts' Unicode maps and the words and lines put together from their positions. A PDF without a text layer (scanned) or with font encodings it cannot decode fails with a reason; there is no OCR for PDF files. |
 | `DocxProcessor` | `.docx` | OpenXML paragraphs, with heading styles as sections. The legacy `.doc` format is not claimed. |
 | `TextProcessor` | `.txt`, `.csv`, `.log`, `.json`, `.xml`, `.yaml`, `.yml`, `.toml`, `.ini`, `.cfg` | Raw text. A byte order mark names the encoding; without one it is UTF-8, or the Windows code page when the bytes are not valid UTF-8. The Markdown and code processors read files the same way. |
 | `MarkdownProcessor` | `.md`, `.mdx`, `.markdown` | Markdig plain text; the first H1 becomes the title. |
