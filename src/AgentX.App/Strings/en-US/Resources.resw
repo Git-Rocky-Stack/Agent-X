@@ -2025,7 +2025,7 @@
   <data name="Terms_YourDocumentsAndData.Text" xml:space="preserve"><value>Your documents and data remain your property at all times. We claim no ownership of content you process through Agent-X. You retain all rights to your intellectual property.</value></data>
   <data name="Terms_6ThirdPartySoftware.Text" xml:space="preserve"><value>6. Third-Party Software</value></data>
   <data name="Terms_AgentXIntegratesWith.Text" xml:space="preserve"><value>Agent-X can work with software and services of others: the built-in Llama 3.2 model by Meta, Ollama, OpenAI, Anthropic, Google, Microsoft, Brave Search, Serper and SearXNG. Each is subject to its own license or terms of service, which are separate from these Terms. You are responsible for reviewing and complying with the terms of those you use.</value></data>
-  <data name="Terms_AgentXAlsoUses.Text" xml:space="preserve"><value>Agent-X also uses various open-source libraries and fonts, each governed by its own license. Your use of Agent-X constitutes acceptance of these third-party license terms.</value></data>
+  <data name="Terms_AgentXAlsoUses.Text" xml:space="preserve"><value>Agent-X also uses various open-source libraries and fonts, each governed by its own license. Your use of Agent-X constitutes acceptance of these third-party license terms. Their notices and license texts are installed with Agent-X. Built with Llama.</value></data>
   <data name="Terms_7Privacy.Text" xml:space="preserve"><value>7. Privacy</value></data>
   <data name="Terms_YourUseOfAgent.Text" xml:space="preserve"><value>Your use of Agent-X is also governed by our Privacy Policy, which is accessible within the application. The Privacy Policy describes how we handle data, what information (if any) is collected, and your rights regarding your personal data.</value></data>
   <data name="Terms_ByUsingAgentX.Text" xml:space="preserve"><value>By using Agent-X, you acknowledge and agree to our data practices as described in the Privacy Policy. The Privacy Policy is incorporated into these Terms by reference.</value></data>
@@ -3152,4 +3152,5 @@
   <data name="Workspace_StopFailed" xml:space="preserve"><value>The profile is still in use. Try again; the log has the reason.</value></data>
   <data name="Collections_OfProfile" xml:space="preserve"><value>Profile: {0}</value></data>
   <data name="Main_LampModelProfile" xml:space="preserve"><value>{0}. Profile in use: {1}</value></data>
+  <data name="Terms_OpenNotices.Content" xml:space="preserve"><value>Open Third-Party Notices</value></data>
 </root>

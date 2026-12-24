@@ -1585,7 +1585,7 @@
   "Terms_YourDocumentsAndData.Text": "お客様のドキュメントとデータは、常にお客様の財産です。Agent-X で処理されたコンテンツについて、当社が所有権を主張することはありません。知的財産に関するすべての権利はお客様に帰属します。",
   "Terms_6ThirdPartySoftware.Text": "6. サードパーティ ソフトウェア",
   "Terms_AgentXIntegratesWith.Text": "Agent-X は他社のソフトウェアやサービスと連携できます: Meta の内蔵モデル Llama 3.2、Ollama、OpenAI、Anthropic、Google、Microsoft、Brave Search、Serper、SearXNG。それぞれに、本規約とは別の独自のライセンスまたは利用規約が適用されます。使用するものの規約の確認と遵守はお客様の責任となります。",
-  "Terms_AgentXAlsoUses.Text": "Agent-X は、それぞれ固有のライセンスが適用される各種オープンソース ライブラリとフォントも使用しています。Agent-X の使用は、これらのサードパーティ ライセンス条件への同意を意味します。",
+  "Terms_AgentXAlsoUses.Text": "Agent-X は、それぞれ固有のライセンスが適用される各種オープンソース ライブラリとフォントも使用しています。Agent-X の使用は、これらのサードパーティ ライセンス条件への同意を意味します。それらの通知とライセンス全文は Agent-X と一緒にインストールされます。Built with Llama.",
   "Terms_7Privacy.Text": "7. プライバシー",
   "Terms_YourUseOfAgent.Text": "Agent-X のご利用には、アプリケーション内で確認できる当社のプライバシー ポリシーも適用されます。プライバシー ポリシーでは、データの取り扱い、収集される情報 (ある場合)、および個人データに関するお客様の権利について説明しています。",
   "Terms_ByUsingAgentX.Text": "Agent-X を使用することにより、プライバシー ポリシーに記載されたデータの取り扱いを認め、これに同意したものとみなされます。プライバシー ポリシーは、参照により本規約に組み込まれます。",

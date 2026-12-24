@@ -1839,7 +1839,7 @@
   <data name="Terms_YourDocumentsAndData.Text" xml:space="preserve"><value>Sus documentos y datos siguen siendo de su propiedad en todo momento. No reclamamos la propiedad del contenido que procese a través de Agent-X. Usted conserva todos los derechos sobre su propiedad intelectual.</value></data>
   <data name="Terms_6ThirdPartySoftware.Text" xml:space="preserve"><value>6. Software de terceros</value></data>
   <data name="Terms_AgentXIntegratesWith.Text" xml:space="preserve"><value>Agent-X puede trabajar con software y servicios de otros: el modelo integrado Llama 3.2 de Meta, Ollama, OpenAI, Anthropic, Google, Microsoft, Brave Search, Serper y SearXNG. Cada uno está sujeto a su propia licencia o a sus propios términos de servicio, independientes de estos Términos. Usted es responsable de revisar y cumplir los términos de los que utilice.</value></data>
-  <data name="Terms_AgentXAlsoUses.Text" xml:space="preserve"><value>Agent-X también usa varias bibliotecas y fuentes tipográficas de código abierto, cada una regida por su propia licencia. Su uso de Agent-X constituye la aceptación de estos términos de licencia de terceros.</value></data>
+  <data name="Terms_AgentXAlsoUses.Text" xml:space="preserve"><value>Agent-X también usa varias bibliotecas y fuentes tipográficas de código abierto, cada una regida por su propia licencia. Su uso de Agent-X constituye la aceptación de estos términos de licencia de terceros. Sus avisos y textos de licencia se instalan con Agent-X. Built with Llama.</value></data>
   <data name="Terms_7Privacy.Text" xml:space="preserve"><value>7. Privacidad</value></data>
   <data name="Terms_YourUseOfAgent.Text" xml:space="preserve"><value>Su uso de Agent-X también se rige por nuestra Política de privacidad, accesible desde la aplicación. La Política de privacidad describe cómo tratamos los datos, qué información (si la hay) se recopila y sus derechos respecto a sus datos personales.</value></data>
   <data name="Terms_ByUsingAgentX.Text" xml:space="preserve"><value>Al usar Agent-X, reconoce y acepta nuestras prácticas de datos descritas en la Política de privacidad. La Política de privacidad se incorpora a estos Términos por referencia.</value></data>
@@ -3042,4 +3042,5 @@
   <data name="Workspace_StopFailed" xml:space="preserve"><value>El perfil sigue en uso. Inténtelo de nuevo; el motivo está en el registro.</value></data>
   <data name="Collections_OfProfile" xml:space="preserve"><value>Perfil: {0}</value></data>
   <data name="Main_LampModelProfile" xml:space="preserve"><value>{0}. Perfil en uso: {1}</value></data>
+  <data name="Terms_OpenNotices.Content" xml:space="preserve"><value>Abrir avisos de terceros</value></data>
 </root>

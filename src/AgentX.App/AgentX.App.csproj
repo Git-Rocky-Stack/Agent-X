@@ -59,6 +59,10 @@
     <Content Include="RagPrompts.json" Condition="Exists('RagPrompts.json')">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
+    <!-- The licenses of what the app ships ask for their notices beside it. The Terms page opens them. -->
+    <Content Include="..\..\LICENSE;..\..\THIRD-PARTY-NOTICES.txt" Link="%(Filename)%(Extension)">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
   </ItemGroup>
 
   <Target Name="ExcludePlaywrightRuntimeFilesFromPriIndex" BeforeTargets="_GenerateProjectPriConfigurationFiles">

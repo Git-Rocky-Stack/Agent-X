@@ -1839,7 +1839,7 @@
   <data name="Terms_YourDocumentsAndData.Text" xml:space="preserve"><value>Ihre Dokumente und Daten bleiben jederzeit Ihr Eigentum. Wir beanspruchen kein Eigentum an Inhalten, die Sie mit Agent-X verarbeiten. Sie behalten alle Rechte an Ihrem geistigen Eigentum.</value></data>
   <data name="Terms_6ThirdPartySoftware.Text" xml:space="preserve"><value>6. Software von Drittanbietern</value></data>
   <data name="Terms_AgentXIntegratesWith.Text" xml:space="preserve"><value>Agent-X kann mit Software und Diensten anderer zusammenarbeiten: dem integrierten Modell Llama 3.2 von Meta, Ollama, OpenAI, Anthropic, Google, Microsoft, Brave Search, Serper und SearXNG. Für jeden Anbieter gelten eigene Lizenz- oder Nutzungsbedingungen, die von diesen Bedingungen getrennt sind. Sie sind dafür verantwortlich, die Bedingungen der von Ihnen genutzten Angebote zu prüfen und einzuhalten.</value></data>
-  <data name="Terms_AgentXAlsoUses.Text" xml:space="preserve"><value>Agent-X verwendet außerdem verschiedene Open-Source-Bibliotheken und Schriftarten, die jeweils ihrer eigenen Lizenz unterliegen. Mit der Nutzung von Agent-X akzeptieren Sie diese Drittanbieter-Lizenzbedingungen.</value></data>
+  <data name="Terms_AgentXAlsoUses.Text" xml:space="preserve"><value>Agent-X verwendet außerdem verschiedene Open-Source-Bibliotheken und Schriftarten, die jeweils ihrer eigenen Lizenz unterliegen. Mit der Nutzung von Agent-X akzeptieren Sie diese Drittanbieter-Lizenzbedingungen. Ihre Hinweise und Lizenztexte werden mit Agent-X installiert. Built with Llama.</value></data>
   <data name="Terms_7Privacy.Text" xml:space="preserve"><value>7. Datenschutz</value></data>
   <data name="Terms_YourUseOfAgent.Text" xml:space="preserve"><value>Ihre Nutzung von Agent-X unterliegt außerdem unserer Datenschutzerklärung, die in der Anwendung einsehbar ist. Die Datenschutzerklärung beschreibt, wie wir mit Daten umgehen, welche Informationen (falls überhaupt) erfasst werden und welche Rechte Sie in Bezug auf Ihre personenbezogenen Daten haben.</value></data>
   <data name="Terms_ByUsingAgentX.Text" xml:space="preserve"><value>Mit der Nutzung von Agent-X erkennen Sie unsere in der Datenschutzerklärung beschriebenen Datenpraktiken an und stimmen ihnen zu. Die Datenschutzerklärung ist durch Verweis Bestandteil dieser Bedingungen.</value></data>
@@ -3042,4 +3042,5 @@
   <data name="Workspace_StopFailed" xml:space="preserve"><value>Das Profil wird weiterhin verwendet. Versuchen Sie es erneut; der Grund steht im Protokoll.</value></data>
   <data name="Collections_OfProfile" xml:space="preserve"><value>Profil: {0}</value></data>
   <data name="Main_LampModelProfile" xml:space="preserve"><value>{0}. Verwendetes Profil: {1}</value></data>
+  <data name="Terms_OpenNotices.Content" xml:space="preserve"><value>Hinweise zu Drittanbietern öffnen</value></data>
 </root>

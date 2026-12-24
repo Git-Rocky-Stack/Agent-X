@@ -1839,7 +1839,7 @@
   <data name="Terms_YourDocumentsAndData.Text" xml:space="preserve"><value>お客様のドキュメントとデータは、常にお客様の財産です。Agent-X で処理されたコンテンツについて、当社が所有権を主張することはありません。知的財産に関するすべての権利はお客様に帰属します。</value></data>
   <data name="Terms_6ThirdPartySoftware.Text" xml:space="preserve"><value>6. サードパーティ ソフトウェア</value></data>
   <data name="Terms_AgentXIntegratesWith.Text" xml:space="preserve"><value>Agent-X は他社のソフトウェアやサービスと連携できます: Meta の内蔵モデル Llama 3.2、Ollama、OpenAI、Anthropic、Google、Microsoft、Brave Search、Serper、SearXNG。それぞれに、本規約とは別の独自のライセンスまたは利用規約が適用されます。使用するものの規約の確認と遵守はお客様の責任となります。</value></data>
-  <data name="Terms_AgentXAlsoUses.Text" xml:space="preserve"><value>Agent-X は、それぞれ固有のライセンスが適用される各種オープンソース ライブラリとフォントも使用しています。Agent-X の使用は、これらのサードパーティ ライセンス条件への同意を意味します。</value></data>
+  <data name="Terms_AgentXAlsoUses.Text" xml:space="preserve"><value>Agent-X は、それぞれ固有のライセンスが適用される各種オープンソース ライブラリとフォントも使用しています。Agent-X の使用は、これらのサードパーティ ライセンス条件への同意を意味します。それらの通知とライセンス全文は Agent-X と一緒にインストールされます。Built with Llama.</value></data>
   <data name="Terms_7Privacy.Text" xml:space="preserve"><value>7. プライバシー</value></data>
   <data name="Terms_YourUseOfAgent.Text" xml:space="preserve"><value>Agent-X のご利用には、アプリケーション内で確認できる当社のプライバシー ポリシーも適用されます。プライバシー ポリシーでは、データの取り扱い、収集される情報 (ある場合)、および個人データに関するお客様の権利について説明しています。</value></data>
   <data name="Terms_ByUsingAgentX.Text" xml:space="preserve"><value>Agent-X を使用することにより、プライバシー ポリシーに記載されたデータの取り扱いを認め、これに同意したものとみなされます。プライバシー ポリシーは、参照により本規約に組み込まれます。</value></data>
@@ -3042,4 +3042,5 @@
   <data name="Workspace_StopFailed" xml:space="preserve"><value>プロファイルはまだ使用中です。もう一度お試しください。理由はログに記録されています。</value></data>
   <data name="Collections_OfProfile" xml:space="preserve"><value>プロファイル: {0}</value></data>
   <data name="Main_LampModelProfile" xml:space="preserve"><value>{0}。使用中のプロファイル: {1}</value></data>
+  <data name="Terms_OpenNotices.Content" xml:space="preserve"><value>サードパーティ通知を開く</value></data>
 </root>
