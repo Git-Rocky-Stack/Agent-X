@@ -6,6 +6,7 @@ using AgentX.Core.AI.Models;
 using AgentX.Core.Data;
 using AgentX.Core.Data.Entities;
 using AgentX.Core.Search;
+using AgentX.Core.Services.Collections;
 using AgentX.Core.Services.Workflows.Models;
 using Serilog;
 
@@ -562,7 +563,7 @@ public class WorkflowEngine : IWorkflowEngine
         }
 
         // Parse optional collection ID from ConfigJson
-        long? collectionId = null;
+        CollectionSet? collections = null;
         if (!string.IsNullOrWhiteSpace(step.ConfigJson))
         {
             try
@@ -571,7 +572,7 @@ public class WorkflowEngine : IWorkflowEngine
                 if (configDoc.RootElement.TryGetProperty("collectionId", out var collectionIdElement)
                     && collectionIdElement.TryGetInt64(out var parsedId))
                 {
-                    collectionId = parsedId;
+                    collections = CollectionSet.Of(parsedId);
                 }
             }
             catch (JsonException ex)
@@ -582,7 +583,7 @@ public class WorkflowEngine : IWorkflowEngine
             }
         }
 
-        var ragResponse = await _ragPipeline.AskAsync(query, collectionId, ct: ct);
+        var ragResponse = await _ragPipeline.AskAsync(query, collections, ct: ct);
 
         stopwatch.Stop();
 

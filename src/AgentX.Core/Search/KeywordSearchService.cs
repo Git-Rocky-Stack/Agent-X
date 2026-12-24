@@ -188,8 +188,8 @@ public sealed class KeywordSearchService : IKeywordSearchService
         }
 
         _logger.Information(
-            "Keyword search started: Query={QueryText}, TopK={TopK}, CollectionId={CollectionId}, FileType={FileType}",
-            query.QueryText, query.TopK, query.CollectionId, query.FileTypeFilter);
+            "Keyword search started: Query={QueryText}, TopK={TopK}, Collections={Collections}, FileType={FileType}",
+            query.QueryText, query.TopK, query.Collections, query.FileTypeFilter);
 
         var stopwatch = System.Diagnostics.Stopwatch.StartNew();
 
@@ -226,11 +226,11 @@ public sealed class KeywordSearchService : IKeywordSearchService
                 cmd, "@fileTypes", JsonSerializer.Serialize(DocumentFileTypeFilter.Resolve(query.FileTypeFilter))));
         }
 
-        if (query.CollectionId.HasValue)
+        if (query.Collections is not null)
         {
-            sql.Append(" AND CAST(document_id AS INTEGER) IN " +
-                       "(SELECT DocumentId FROM document_collections WHERE CollectionId = @collectionId)");
-            cmd.Parameters.Add(CreateParameter(cmd, "@collectionId", query.CollectionId.Value));
+            sql.Append(" AND CAST(document_id AS INTEGER) IN (SELECT DocumentId FROM document_collections " +
+                       "WHERE CollectionId IN (SELECT value FROM json_each(@collectionIds)))");
+            cmd.Parameters.Add(CreateParameter(cmd, "@collectionIds", JsonSerializer.Serialize(query.Collections.Ids)));
         }
 
         if (query.CreatedAfter.HasValue || query.CreatedBefore.HasValue)

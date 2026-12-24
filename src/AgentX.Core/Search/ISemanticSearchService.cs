@@ -1,4 +1,5 @@
 using AgentX.Core.Search.Models;
+using AgentX.Core.Services.Collections;
 
 namespace AgentX.Core.Search;
 
@@ -65,8 +66,8 @@ public class SearchHistoryEntry
     /// <summary>The mode the search ran in: "semantic", "keyword" or "hybrid".</summary>
     public string SearchType { get; init; } = "semantic";
 
-    /// <summary>The collection the search was narrowed to; null for all of them.</summary>
-    public long? CollectionId { get; init; }
+    /// <summary>The collections the search was narrowed to; null for every document.</summary>
+    public CollectionSet? Collections { get; init; }
 
     /// <summary>The kind of document the search was narrowed to; null for every kind.</summary>
     public string? FileType { get; init; }

@@ -8,6 +8,7 @@ using AgentX.Core.Search;
 using AgentX.Core.Search.Models;
 using AgentX.Core.Services.Collections;
 using AgentX.Core.Services.Localization;
+using AgentX.Core.Services.Workspace;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Serilog;
@@ -24,7 +25,6 @@ public partial class SearchViewModel : ObservableObject
 {
     private readonly ISemanticSearchService _searchService;
     private readonly IHybridSearchOrchestrator _hybridSearchOrchestrator;
-    private readonly ICollectionService _collectionService;
     private readonly ILogger _logger;
     private readonly ILocalizationService _localization;
     private readonly IWorkflowLaunchService _workflowLaunchService;
@@ -46,7 +46,6 @@ public partial class SearchViewModel : ObservableObject
     [ObservableProperty, NotifyPropertyChangedFor(nameof(HasFilters), nameof(AdvancedLabel))] private int _topKFilter = DefaultMaxResults;
     [ObservableProperty, NotifyPropertyChangedFor(nameof(HasFilters), nameof(AdvancedLabel))] private DateTimeOffset? _createdAfterDate;
     [ObservableProperty, NotifyPropertyChangedFor(nameof(HasFilters), nameof(AdvancedLabel))] private DateTimeOffset? _createdBeforeDate;
-    [ObservableProperty, NotifyPropertyChangedFor(nameof(HasFilters))] private long? _selectedCollectionId;
 
     private const double DefaultMinScore = 30;
     private const int DefaultMaxResults = 20;
@@ -54,7 +53,7 @@ public partial class SearchViewModel : ObservableObject
     /// <summary>True when any filter is set, so there is something for Clear Filters to lift.</summary>
     public bool HasFilters =>
         SelectedFileTypeFilter is not null
-        || SelectedCollectionId is not null
+        || Scope.Collections is not null
         || AdvancedFilterCount > 0;
 
     /// <summary>
@@ -81,20 +80,20 @@ public partial class SearchViewModel : ObservableObject
     public ObservableCollection<SavedFilterItem> SavedFilters { get; } = new();
 
     /// <summary>The collections to search in, after the entry that searches everything.</summary>
-    public ObservableCollection<FilterOption<long?>> CollectionOptions { get; }
+    public ScopePicker Scope { get; }
 
     /// <summary>
-    /// The entry <see cref="SelectedCollectionId"/> stands on. Choosing another one searches
-    /// again. The drop-down sets null while its entries are being replaced, which is ignored.
+    /// The entry the user chose from <see cref="Scope"/>. Choosing another one searches again. The
+    /// drop-down sets null while its entries are being replaced, which is ignored.
     /// </summary>
-    public FilterOption<long?>? SelectedCollectionOption
+    public FilterOption<CollectionSet>? ChosenScope
     {
-        get => CollectionOptions.FirstOrDefault(option => option.Value == SelectedCollectionId);
+        get => Scope.Selected;
         set
         {
-            if (value is not null && value.Value != SelectedCollectionId)
+            if (value is not null && value != Scope.Selected)
             {
-                SelectedCollectionId = value.Value;
+                Scope.Selected = value;
                 _ = SearchAgainAsync();
             }
         }
@@ -122,16 +121,21 @@ public partial class SearchViewModel : ObservableObject
         ISemanticSearchService searchService,
         IHybridSearchOrchestrator hybridSearchOrchestrator,
         ICollectionService collectionService,
+        IActiveProfileService activeProfile,
         ILogger logger,
         ILocalizationService localization,
         IWorkflowLaunchService workflowLaunchService)
     {
         _searchService = searchService;
         _hybridSearchOrchestrator = hybridSearchOrchestrator;
-        _collectionService = collectionService;
         _logger = logger;
         _localization = localization;
-        CollectionOptions = new(CollectionPicker.List(_localization.GetString("Collections_All"), []));
+        Scope = new ScopePicker(collectionService, activeProfile, localization, withCounts: true);
+        Scope.PropertyChanged += (_, _) =>
+        {
+            OnPropertyChanged(nameof(ChosenScope));
+            OnPropertyChanged(nameof(HasFilters));
+        };
         _workflowLaunchService = workflowLaunchService;
         StatusMessage = string.Empty;
         _logger.Debug("SearchViewModel created with services");
@@ -157,7 +161,7 @@ public partial class SearchViewModel : ObservableObject
         try
         {
             await LoadSearchHistoryAsync();
-            await LoadCollectionFiltersAsync(); // a saved search is shown with its collection's name
+            await Scope.LoadAsync(); // a saved search is shown with the names of its collections
             await LoadSavedFiltersAsync();
             StatusMessage = string.Empty;
         }
@@ -247,7 +251,7 @@ public partial class SearchViewModel : ObservableObject
                 QueryText = query,
                 TopK = TopKFilter,
                 MinScore = (float)(MinScoreFilter / 100.0),
-                CollectionId = SelectedCollectionId,
+                Collections = Scope.Collections,
                 FileTypeFilter = SelectedFileTypeFilter,
                 CreatedAfter = CreatedAfterDate.HasValue ? LocalDayRange.StartUtc(CreatedAfterDate.Value.DateTime) : null,
                 CreatedBefore = CreatedBeforeDate.HasValue ? LocalDayRange.EndUtc(CreatedBeforeDate.Value.DateTime) : null,
@@ -421,13 +425,10 @@ public partial class SearchViewModel : ObservableObject
     private async Task ClearFiltersAsync()
     {
         SelectedFileTypeFilter = null;
-        SelectedCollectionId = null;
+        Scope.Choose(null);
         ClearAdvancedFilters();
         await SearchAgainAsync();
     }
-
-    partial void OnSelectedCollectionIdChanged(long? value) =>
-        OnPropertyChanged(nameof(SelectedCollectionOption));
 
     /// <summary>Repeats the search after a filter changed; without a question there is nothing to do.</summary>
     private Task SearchAgainAsync() =>
@@ -451,7 +452,7 @@ public partial class SearchViewModel : ObservableObject
                 ResultCount = TotalResults,
                 IsSaved = true,
                 SearchType = SearchTypeName(SearchMode),
-                CollectionId = SelectedCollectionId,
+                Collections = Scope.Collections,
                 FileType = SelectedFileTypeFilter,
                 MinScore = MinScoreFilter,
                 MaxResults = TopKFilter,
@@ -504,10 +505,7 @@ public partial class SearchViewModel : ObservableObject
         SearchMode = filter.Mode;
         SelectedFileTypeFilter = filter.FileType;
 
-        // A collection deleted since then can hold nothing; the drop-down then shows that every one is searched
-        SelectedCollectionId = CollectionOptions.Any(option => option.Value == filter.CollectionId)
-            ? filter.CollectionId
-            : null;
+        Scope.Choose(filter.Collections);
 
         MinScoreFilter = filter.MinScore ?? DefaultMinScore;
         TopKFilter = filter.MaxResults ?? DefaultMaxResults;
@@ -748,10 +746,8 @@ public partial class SearchViewModel : ObservableObject
                     QueryText = entry.QueryText,
                     Mode = mode,
                     SearchType = SearchModeLabel(mode),
-                    CollectionId = entry.CollectionId,
-                    CollectionName = entry.CollectionId is { } collectionId
-                        ? CollectionOptions.FirstOrDefault(option => option.Value == collectionId)?.Name ?? string.Empty
-                        : string.Empty,
+                    Collections = entry.Collections,
+                    CollectionNames = Scope.NameOf(entry.Collections),
                     FileType = entry.FileType,
                     FileTypeName = FileTypeName(entry.FileType),
                     SavedAt = FormatHelper.TimeAgoWithMonths(entry.SearchedAt),
@@ -768,32 +764,6 @@ public partial class SearchViewModel : ObservableObject
         catch (Exception ex)
         {
             _logger.Warning(ex, "Failed to load saved filters");
-        }
-    }
-
-    private async Task LoadCollectionFiltersAsync()
-    {
-        try
-        {
-            var collections = await _collectionService.GetAllCollectionsAsync();
-            var options = CollectionPicker.List(_localization.GetString("Collections_All"), collections, withCounts: true);
-
-            CollectionOptions.Clear();
-            foreach (var option in options)
-            {
-                CollectionOptions.Add(option);
-            }
-
-            if (SelectedCollectionOption is null)
-            {
-                SelectedCollectionId = null;
-            }
-
-            OnPropertyChanged(nameof(SelectedCollectionOption));
-        }
-        catch (Exception ex)
-        {
-            _logger.Warning(ex, "Failed to load collection filters");
         }
     }
 }
@@ -840,9 +810,9 @@ public class SavedFilterItem
 
     public string SavedAt { get; init; } = string.Empty;
 
-    /// <summary>The collection the search is narrowed to, and its name; null and empty for all of them.</summary>
-    public long? CollectionId { get; init; }
-    public string CollectionName { get; init; } = string.Empty;
+    /// <summary>The collections the search is narrowed to, and their names; null and empty for all of them.</summary>
+    public CollectionSet? Collections { get; init; }
+    public string CollectionNames { get; init; } = string.Empty;
 
     /// <summary>The kind of document the search is narrowed to, and the word on its key.</summary>
     public string? FileType { get; init; }

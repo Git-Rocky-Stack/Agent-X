@@ -314,6 +314,17 @@ public partial class App : Application
             Log.Warning(ex, "Could not reconcile interrupted workflow runs at startup");
         }
 
+        // 1d. The workspace profile that is marked for the start. Before the AI service, which then
+        //     starts with the profile's model.
+        try
+        {
+            await GetService<IActiveProfileService>().UseDefaultAsync();
+        }
+        catch (Exception ex)
+        {
+            Log.Warning(ex, "The workspace profile for the start could not be used");
+        }
+
         // 2. Initialize the AI service (creates provider, tests connection)
         try
         {
@@ -328,7 +339,9 @@ public partial class App : Application
         // 2b. The strip along the bottom of the window reads the database and the AI provider, so it
         //     starts here: before the migration it would read an old schema or a locked database, and
         //     while the model loads it would report the provider as not available.
-        GetService<IStatusBarService>().StartPolling();
+        var statusBar = GetService<IStatusBarService>();
+        statusBar.StartPolling();
+        GetService<IActiveProfileService>().Changed += (_, _) => _ = statusBar.PollAsync();
         GetService<IAnnunciatorService>().StartPolling();
 
         // 3. Initialize feature flags
@@ -761,6 +774,7 @@ public partial class App : Application
 
         // -- Workspace Profiles --------------------------------
         services.AddSingleton<IWorkspaceProfileService, WorkspaceProfileService>();
+        services.AddSingleton<IActiveProfileService, ActiveProfileService>();
 
         // -- Plugin API ------------------------------------------
         services.AddSingleton<IPluginService, PluginService>();

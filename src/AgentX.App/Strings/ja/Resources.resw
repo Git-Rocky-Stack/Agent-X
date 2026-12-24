@@ -446,15 +446,15 @@
   <data name="UserGuide_AudioTranscription_Note_Label.Text" xml:space="preserve"><value>注意</value></data>
   <data name="UserGuide_AudioTranscription_Note.Text" xml:space="preserve"><value>文字起こしには音声認識モデル (Whisper base モデル) が必要です。モデル マネージャー ページの「音声認識モデル」で [ダウンロード] を選んでインストールしてください。自動ではダウンロードされません。モデルがない場合、AI Chat の音声入力はモデル マネージャーでインストールするよう案内し、インポートした音声ファイルは失敗として扱われ、理由として英語で「The speech-to-text model is not installed. Install it on the Model Manager page to transcribe this audio file.」と表示されます。ダウンロード後は、それらのファイルと、以前のバージョンが仮のトランスクリプトでインポートした音声が、再び文字起こしのキューに入ります。デコードできない音声や、この PC で Whisper ランタイムを読み込めない場合も、ファイルは理由付きで失敗として扱われます。文字起こしのオン/オフを切り替える機能フラグや設定はありません。</value></data>
   <data name="UserGuide_WorkspaceProfiles_Title.Text" xml:space="preserve"><value>プロファイル</value></data>
-  <data name="UserGuide_WorkspaceProfiles_Description.Text" xml:space="preserve"><value>プロファイルには、名前、説明、モデル、使うコレクション、メモという、1 つの作業に関する情報をまとめておけます。プロファイルは記録にすぎません。開いたり既定に設定したりしても、モデル、使用するコレクション、設定は変わりません。すべてのプロファイルは同じドキュメント、会話、設定を共有します。</value></data>
+  <data name="UserGuide_WorkspaceProfiles_Description.Text" xml:space="preserve"><value>プロファイルには、モデル、使うコレクション、メモという、1 つの作業に必要なものをまとめておけます。プロファイルの使用中は、そのモデルが回答し、「ファイルに質問する」と「セマンティック検索」はそのコレクションから始まります。使用できるプロファイルは一度に 1 つで、画面下部のバーに名前が表示されます。すべてのプロファイルは、同じドキュメント、会話、設定を共有します。</value></data>
   <data name="UserGuide_WorkspaceProfiles_Creating_Title.Text" xml:space="preserve"><value>プロファイルの作成</value></data>
   <data name="UserGuide_WorkspaceProfiles_Create1.Text" xml:space="preserve"><value>サイドバーから「プロファイル」を開き、左側のパネルに名前と説明 (省略可) を入力して「プロファイルを作成」をクリックします。新しいプロファイルがエディターに表示されます。</value></data>
-  <data name="UserGuide_WorkspaceProfiles_Create2.Text" xml:space="preserve"><value>モデル (例: llama3.2) とメモを入力し、プロファイルに含めるコレクションにチェックを付けます。「プロファイルを保存」をクリックすると保存されます。</value></data>
-  <data name="UserGuide_WorkspaceProfiles_Create3.Text" xml:space="preserve"><value>「既定のプロファイル」は 1 つのプロファイルを既定としてマークします。保存すると、他のプロファイルのマークは外れます。「複製」は最後に保存した内容でプロファイルをコピーします。「プロファイルを削除」は確認のうえ、プロファイルのみを削除します。Agent-X は起動時にプロファイルを読み込みません。</value></data>
+  <data name="UserGuide_WorkspaceProfiles_Create2.Text" xml:space="preserve"><value>モデルを選び、プロファイルに含めるコレクションにチェックを付け、自分用のメモを追加します。「プロファイルを保存」をクリックすると保存され、「プロファイルを使う」をクリックすると保存してすぐに使い始められます。</value></data>
+  <data name="UserGuide_WorkspaceProfiles_Create3.Text" xml:space="preserve"><value>「使用をやめる」で終了すると、再び「設定」のモデルが回答します。プロファイルを使ったまま、AI Chat で別のモデルを選んだり、質問の横で別のコレクションを選んだりすることもできます。毎回このプロファイルから始めるには、「Agent-X の起動時にこのプロファイルを使う」にチェックを付けます。「複製」は最後に保存した内容でプロファイルをコピーし、「プロファイルを削除」は確認のうえ、プロファイルのみを削除します。</value></data>
   <data name="UserGuide_WorkspaceProfiles_UseCases_Title.Text" xml:space="preserve"><value>ユース ケース</value></data>
-  <data name="UserGuide_WorkspaceProfiles_UseCase1.Text" xml:space="preserve"><value>モデルのメモ: プロジェクトごとに適した Ollama モデルを記録しておき、プロジェクトを切り替えるときに「設定」でそのモデルを自分で選択します。</value></data>
-  <data name="UserGuide_WorkspaceProfiles_UseCase2.Text" xml:space="preserve"><value>プロジェクトの参照情報: クライアントやプロジェクトに属するコレクションやメモを 1 か所にまとめ、その作業を再開するときにすぐ参照できるようにします。</value></data>
-  <data name="UserGuide_WorkspaceProfiles_UseCase3.Text" xml:space="preserve"><value>バリエーション: プロファイルを複製して、元のプロファイルを変更せずにバリエーションを記録します。</value></data>
+  <data name="UserGuide_WorkspaceProfiles_UseCase1.Text" xml:space="preserve"><value>クライアントやプロジェクトごと: 質問はそのコレクションだけを対象にするので、回答に別の作業の内容が混ざりません。</value></data>
+  <data name="UserGuide_WorkspaceProfiles_UseCase2.Text" xml:space="preserve"><value>作業に合ったモデル: 手早い質問には小さなモデル、じっくり読むときは大きなモデルを使います。使用をやめると、「設定」のモデルに戻ります。</value></data>
+  <data name="UserGuide_WorkspaceProfiles_UseCase3.Text" xml:space="preserve"><value>バリエーション: プロファイルを複製すると、元のプロファイルを変更せずに、別のモデルやコレクションを試せます。</value></data>
   <data name="UserGuide_Plugins_Title.Text" xml:space="preserve"><value>プラグイン</value></data>
   <data name="UserGuide_Plugins_Description.Text" xml:space="preserve"><value>プラグインは Agent-X に機能を追加します。プラグインは .agentx-plugin パッケージ (ルートに manifest.json を含む ZIP アーカイブ。通常の .zip でもかまいません) で、プラグイン ページでインストールと管理を行います。現在アプリが組み込んでいるのは 2 種類です。Knowledge Vault に新しいファイル形式を読み込ませるドキュメント プロセッサーと、Smart Inbox に項目を送るデータ コネクタです。プラグインは Agent-X の内部で Windows アカウントの権限で動作し、サンドボックス化されていないため、信頼できるプラグインだけをインストールしてください。組み込みのカレンダーとメールのコネクタには専用のページがあり、ここでは管理しません。</value></data>
   <data name="UserGuide_Plugins_Manager_Title.Text" xml:space="preserve"><value>プラグインの管理</value></data>
@@ -1388,21 +1388,20 @@
   <data name="WfBuilder_OpenVault.Content" xml:space="preserve"><value>Knowledge Vault を開く</value></data>
   <data name="Workspace_Profiles.Text" xml:space="preserve"><value>プロファイル</value></data>
   <data name="Workspace_LoadingProfiles.Text" xml:space="preserve"><value>プロファイルを読み込んでいます</value></data>
-  <data name="Workspace_Default.Text" xml:space="preserve"><value>既定</value></data>
+  <data name="Workspace_Default.Text" xml:space="preserve"><value>起動時</value></data>
   <data name="Workspace_NoProfilesYet.Text" xml:space="preserve"><value>プロファイルはまだありません</value></data>
   <data name="Workspace_SelectAProfile.Text" xml:space="preserve"><value>プロファイルを選択</value></data>
-  <data name="Workspace_ChooseAWorkspaceProfile.Text" xml:space="preserve"><value>プロファイルには、1 つの作業に使うモデル、コレクション、メモをまとめておけます。</value></data>
+  <data name="Workspace_ChooseAWorkspaceProfile.Text" xml:space="preserve"><value>プロファイルには、1 つの作業に使うモデルとコレクションをまとめておけます。使用中は、そのモデルが回答し、質問はそのコレクションの中から調べられます。</value></data>
   <data name="Workspace_Created.Text" xml:space="preserve"><value>作成: </value></data>
   <data name="Workspace_Updated.Text" xml:space="preserve"><value>更新: </value></data>
   <data name="Workspace_ProfileConfiguration.Text" xml:space="preserve"><value>詳細</value></data>
-  <data name="Workspace_EditThisProfileS.Text" xml:space="preserve"><value>プロファイルは記録です。Agent-X が内容に合わせてモデル、コレクション、設定を切り替えることはありません。</value></data>
+  <data name="Workspace_EditThisProfileS.Text" xml:space="preserve"><value>この内容は、プロファイルの使用中に適用されます。「設定」の内容は変わりません。</value></data>
   <data name="Workspace_ProfileName.Text" xml:space="preserve"><value>名前</value></data>
   <data name="Workspace_Description.Text" xml:space="preserve"><value>説明</value></data>
   <data name="Workspace_ActiveModelId.Text" xml:space="preserve"><value>モデル</value></data>
-  <data name="Workspace_EGLlama32Ph.PlaceholderText" xml:space="preserve"><value>例: llama3.2</value></data>
   <data name="Workspace_ActiveCollectionIds.Text" xml:space="preserve"><value>コレクション</value></data>
   <data name="Workspace_CustomSettings.Text" xml:space="preserve"><value>メモ</value></data>
-  <data name="Workspace_JsonOrKeyValuePh.PlaceholderText" xml:space="preserve"><value>例: 温度 0.2、短い回答</value></data>
+  <data name="Workspace_JsonOrKeyValuePh.PlaceholderText" xml:space="preserve"><value>例: 未解決の質問、問い合わせ先</value></data>
   <data name="Settings_Settings.Text" xml:space="preserve"><value>設定</value></data>
   <data name="Settings_ConfigureYourAiProviders.Text" xml:space="preserve"><value>変更は保存すると反映されます。テーマ、言語、監視フォルダー、暗号化はすぐに切り替わります。</value></data>
   <data name="Settings_AiProviders.Text" xml:space="preserve"><value>AI プロバイダー</value></data>
@@ -2980,7 +2979,7 @@
   <data name="Settings_EnableResearchMode.Content" xml:space="preserve"><value>チャットの Web 検索</value></data>
   <data name="Settings_EnableScreenAwareness.Content" xml:space="preserve"><value>クイック チャットの画面コンテキスト</value></data>
   <data name="Settings_EnableLocalApi.Content" xml:space="preserve"><value>ローカル API</value></data>
-  <data name="Workspace_DefaultProfile.Content" xml:space="preserve"><value>既定のプロファイル</value></data>
+  <data name="Workspace_DefaultProfile.Content" xml:space="preserve"><value>Agent-X の起動時にこのプロファイルを使う</value></data>
   <data name="CalSet_IncludeAttendeeDetails.Content" xml:space="preserve"><value>参加者の詳細を含める</value></data>
   <data name="CalSet_IncludeEventDescriptions.Content" xml:space="preserve"><value>予定の説明を含める</value></data>
   <data name="EmailSet_IncludeAttachmentNamesIn.Content" xml:space="preserve"><value>添付ファイル名を検索インデックスに含める</value></data>
@@ -3028,4 +3027,18 @@
   <data name="Dash_PrivacyDetailRemoteOllamaEmbeddings" xml:space="preserve"><value>ドキュメント、検索、メッセージのテキストは、インデックス作成と検索のために {0} の Ollama サーバーに送信されます。</value></data>
   <data name="Chat_PrivacyCloudEmbeddings" xml:space="preserve"><value>メッセージは、インデックス作成と検索のために {0} にも送信されます。</value></data>
   <data name="Chat_PrivacyRemoteOllamaEmbeddings" xml:space="preserve"><value>メッセージは、インデックス作成と検索のために {0} の Ollama サーバーにも送信されます。</value></data>
+  <data name="Workspace_NotesHint.Text" xml:space="preserve"><value>ご自身のためのメモです。モデルには渡されません。</value></data>
+  <data name="Workspace_CollectionsHint.Text" xml:space="preserve"><value>「ファイルに質問する」と「セマンティック検索」は、チェックを付けたコレクションから始まります。何も選ばない場合は、すべてのドキュメントが対象です。</value></data>
+  <data name="Workspace_InUse.Text" xml:space="preserve"><value>使用中</value></data>
+  <data name="Workspace_UseProfile.Content" xml:space="preserve"><value>プロファイルを使う</value></data>
+  <data name="Workspace_StopProfile.Content" xml:space="preserve"><value>使用をやめる</value></data>
+  <data name="Workspace_ModelFromSettings" xml:space="preserve"><value>「設定」のモデル</value></data>
+  <data name="Workspace_ModelMissing" xml:space="preserve"><value>{0} にこのモデルがないため、「設定」のモデルが回答します。</value></data>
+  <data name="Workspace_ModelsFailed" xml:space="preserve"><value>モデルの一覧を取得できませんでした。{0}</value></data>
+  <data name="Workspace_InUseModel" xml:space="preserve"><value>{0} が回答します。</value></data>
+  <data name="Workspace_InUseCollections" xml:space="preserve"><value>「ファイルに質問する」と「セマンティック検索」の対象: {0}</value></data>
+  <data name="Workspace_InUseEverything" xml:space="preserve"><value>「ファイルに質問する」と「セマンティック検索」は、すべてのドキュメントが対象です。</value></data>
+  <data name="Workspace_UseFailed" xml:space="preserve"><value>プロファイルを使用できませんでした。もう一度お試しください。理由はログに記録されています。</value></data>
+  <data name="Workspace_StopFailed" xml:space="preserve"><value>プロファイルはまだ使用中です。もう一度お試しください。理由はログに記録されています。</value></data>
+  <data name="Collections_OfProfile" xml:space="preserve"><value>プロファイル: {0}</value></data>
 </root>

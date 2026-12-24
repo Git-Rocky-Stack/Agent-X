@@ -1,4 +1,5 @@
 using AgentX.Core.Search.Models;
+using AgentX.Core.Services.Collections;
 
 namespace AgentX.Core.Search;
 
@@ -16,7 +17,7 @@ public interface IRagPipeline
     /// Executes the full RAG pipeline: search for context, build prompt, stream response.
     /// </summary>
     /// <param name="question">The user's natural language question.</param>
-    /// <param name="collectionId">Optional collection scope (null = search all).</param>
+    /// <param name="collections">The collections to look in, or null for every document.</param>
     /// <param name="onToken">Callback invoked for each streamed token.</param>
     /// <param name="enableResearchMode">
     /// When <c>true</c>, augments the vault context with web search results (Deep Research Mode).
@@ -26,7 +27,7 @@ public interface IRagPipeline
     /// <returns>The complete RAG response with citations and optional web citations.</returns>
     Task<RagResponse> AskAsync(
         string question,
-        long? collectionId = null,
+        CollectionSet? collections = null,
         Action<string>? onToken = null,
         bool enableResearchMode = false,
         CancellationToken ct = default);

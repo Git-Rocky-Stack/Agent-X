@@ -4,6 +4,7 @@ using AgentX.Core.AI;
 using AgentX.Core.Documents;
 using AgentX.Core.Services.Indexing;
 using AgentX.Core.Services.Localization;
+using AgentX.Core.Services.Workspace;
 using Serilog;
 
 namespace AgentX.App.Services;
@@ -26,8 +27,8 @@ public sealed class StatusBarService : IStatusBarService
 
     /// <summary>
     /// Creates a new StatusBarService.
-    /// The <paramref name="serviceProvider"/> is used to resolve IAiService,
-    /// IIndexingService, and IDocumentService on each poll cycle.
+    /// The <paramref name="serviceProvider"/> is used to resolve IAiService, IIndexingService,
+    /// IDocumentService and IActiveProfileService on each poll cycle.
     /// </summary>
     public StatusBarService(IServiceProvider serviceProvider, ILocalizationService localization)
     {
@@ -68,10 +69,7 @@ public sealed class StatusBarService : IStatusBarService
         Log.Debug("StatusBarService polling stopped");
     }
 
-    /// <summary>
-    /// Performs a single poll cycle and raises <see cref="StateChanged"/>.
-    /// Called by the polling loop.
-    /// </summary>
+    /// <inheritdoc/>
     public async Task PollAsync()
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
@@ -95,6 +93,12 @@ public sealed class StatusBarService : IStatusBarService
 
             if (connected)
             {
+                if (!_isConnected && aiService.ProfileModelId is { } asked)
+                {
+                    // The provider is back, so it can say now whether it has the profile's model
+                    await aiService.UseProfileModelAsync(asked);
+                }
+
                 modelId = aiService.ActiveModelId ?? string.Empty;
             }
         }
@@ -140,7 +144,8 @@ public sealed class StatusBarService : IStatusBarService
             modelId,
             isIndexing,
             indexingQueueLength,
-            docCount);
+            docCount,
+            (_serviceProvider.GetService(typeof(IActiveProfileService)) as IActiveProfileService)?.Current?.Name ?? string.Empty);
 
         StateChanged?.Invoke(this, state);
     }

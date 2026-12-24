@@ -1,6 +1,7 @@
 using AgentX.Core.Configuration;
 using AgentX.Core.Search;
 using AgentX.Core.Search.Models;
+using AgentX.Core.Services.Collections;
 using AgentX.Core.Services.Search;
 using FluentAssertions;
 using Moq;
@@ -532,7 +533,7 @@ public sealed class HybridSearchOrchestratorTests
             Mode = SearchMode.Semantic,
             QueryText = "test",
             TopK = 10,
-            CollectionId = 123,
+            Collections = CollectionSet.Of(123, 124),
             FileTypeFilter = "pdf",
             CreatedAfter = DateTime.UtcNow.AddDays(-7)
         };
@@ -553,7 +554,7 @@ public sealed class HybridSearchOrchestratorTests
 
         // Assert
         capturedQuery.Should().NotBeNull();
-        capturedQuery!.CollectionId.Should().Be(123);
+        capturedQuery!.Collections.Should().Be(CollectionSet.Of(123, 124));
         capturedQuery.FileTypeFilter.Should().Be("pdf");
         capturedQuery.CreatedAfter.Should().BeCloseTo(query.CreatedAfter.Value, TimeSpan.FromSeconds(1));
     }

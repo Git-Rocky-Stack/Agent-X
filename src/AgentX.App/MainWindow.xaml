@@ -276,7 +276,7 @@
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" />
                         <!-- 320 holds "Built-in model not available" in every language; a narrow window takes some of it -->
-                        <ColumnDefinition Width="1000*" MaxWidth="320" />
+                        <ColumnDefinition x:Name="ModelColumn" Width="1000*" MaxWidth="320" />
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
@@ -295,10 +295,23 @@
                     </StackPanel>
 
                     <controls:Display Grid.Column="1" Padding="12,0" Height="32" VerticalAlignment="Center">
-                        <controls:GlowText x:Name="StatusText"
-                                           x:Uid="Main_Initializing" Text="Starting"
-                                           FontSize="14"
-                                           VerticalAlignment="Center" />
+                        <Grid ColumnSpacing="16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <controls:GlowText x:Name="StatusText"
+                                               x:Uid="Main_Initializing" Text="Starting"
+                                               FontSize="14"
+                                               VerticalAlignment="Center" />
+                            <!-- The workspace profile in use -->
+                            <controls:GlowText x:Name="ProfileText"
+                                               Grid.Column="1"
+                                               MaxWidth="140"
+                                               FontSize="14"
+                                               VerticalAlignment="Center"
+                                               Visibility="Collapsed" />
+                        </Grid>
                     </controls:Display>
 
                     <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">

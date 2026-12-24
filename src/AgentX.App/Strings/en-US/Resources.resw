@@ -622,15 +622,15 @@
 
   <!-- UserGuide: Workspace Profiles -->
   <data name="UserGuide_WorkspaceProfiles_Title.Text" xml:space="preserve"><value>Profiles</value></data>
-  <data name="UserGuide_WorkspaceProfiles_Description.Text" xml:space="preserve"><value>A profile keeps what belongs to one piece of work: a name, a description, a model, the collections it uses and your notes. Profiles are records only: opening one or marking it as the default does not switch the model, the collections in use or any setting. All profiles share the same documents, conversations and settings.</value></data>
+  <data name="UserGuide_WorkspaceProfiles_Description.Text" xml:space="preserve"><value>A profile holds what belongs to one piece of work: a model, the collections it uses and your notes. While a profile is in use, its model answers, and Ask Your Files and Semantic Search start with its collections. One profile is in use at a time, and the strip along the bottom names it. All profiles share the same documents, conversations and settings.</value></data>
   <data name="UserGuide_WorkspaceProfiles_Creating_Title.Text" xml:space="preserve"><value>Creating Profiles</value></data>
   <data name="UserGuide_WorkspaceProfiles_Create1.Text" xml:space="preserve"><value>Open Profiles from the sidebar, enter a name and an optional description in the left panel, and click Create Profile. The new profile opens in the editor.</value></data>
-  <data name="UserGuide_WorkspaceProfiles_Create2.Text" xml:space="preserve"><value>Enter the model (for example llama3.2) and any notes, and check the collections that belong to the profile. Click Save Profile to store them.</value></data>
-  <data name="UserGuide_WorkspaceProfiles_Create3.Text" xml:space="preserve"><value>Default profile marks one profile as your default; saving it removes the mark from the others. Duplicate copies a profile as it was last saved. Delete Profile asks first and removes only the profile. Agent-X does not load any profile at startup.</value></data>
+  <data name="UserGuide_WorkspaceProfiles_Create2.Text" xml:space="preserve"><value>Pick the model, check the collections that belong to the profile, and add notes for yourself. Click Save Profile to store them, or Use Profile to store them and start right away.</value></data>
+  <data name="UserGuide_WorkspaceProfiles_Create3.Text" xml:space="preserve"><value>Stop Using ends it: the model from Settings answers again. You can also pick another model in AI Chat, or another collection beside your question, without leaving the profile. Check "Use this profile when Agent-X starts" to begin every session with it. Duplicate copies a profile as it was last saved, and Delete Profile asks first and removes only the profile.</value></data>
   <data name="UserGuide_WorkspaceProfiles_UseCases_Title.Text" xml:space="preserve"><value>Use Cases</value></data>
-  <data name="UserGuide_WorkspaceProfiles_UseCase1.Text" xml:space="preserve"><value>Model notes: record which Ollama model suits each project, then choose that model yourself in Settings when you switch projects.</value></data>
-  <data name="UserGuide_WorkspaceProfiles_UseCase2.Text" xml:space="preserve"><value>Project references: keep the collections and notes that belong to a client or project in one place, so they are at hand when you pick that work up again.</value></data>
-  <data name="UserGuide_WorkspaceProfiles_UseCase3.Text" xml:space="preserve"><value>Variations: duplicate a profile to record a variation without changing the original.</value></data>
+  <data name="UserGuide_WorkspaceProfiles_UseCase1.Text" xml:space="preserve"><value>A client or a project: questions look only in its collections, so answers do not mix with other work.</value></data>
+  <data name="UserGuide_WorkspaceProfiles_UseCase2.Text" xml:space="preserve"><value>A model for the task: a small one for quick questions, a larger one for careful reading. The model set in Settings stays the one you return to.</value></data>
+  <data name="UserGuide_WorkspaceProfiles_UseCase3.Text" xml:space="preserve"><value>Variations: duplicate a profile to try another model or set of collections without changing the original.</value></data>
 
   <!-- UserGuide: Plugins -->
   <data name="UserGuide_Plugins_Title.Text" xml:space="preserve"><value>Plugins</value></data>
@@ -1574,21 +1574,20 @@
   <data name="WfBuilder_OpenVault.Content" xml:space="preserve"><value>Open Vault</value></data>
   <data name="Workspace_Profiles.Text" xml:space="preserve"><value>Profiles</value></data>
   <data name="Workspace_LoadingProfiles.Text" xml:space="preserve"><value>Loading profiles</value></data>
-  <data name="Workspace_Default.Text" xml:space="preserve"><value>Default</value></data>
+  <data name="Workspace_Default.Text" xml:space="preserve"><value>At start</value></data>
   <data name="Workspace_NoProfilesYet.Text" xml:space="preserve"><value>No profiles yet</value></data>
   <data name="Workspace_SelectAProfile.Text" xml:space="preserve"><value>Pick a profile</value></data>
-  <data name="Workspace_ChooseAWorkspaceProfile.Text" xml:space="preserve"><value>A profile keeps the model, the collections and the notes that belong to one piece of work.</value></data>
+  <data name="Workspace_ChooseAWorkspaceProfile.Text" xml:space="preserve"><value>A profile holds the model and the collections of one piece of work. While it is in use, its model answers and your questions look in its collections.</value></data>
   <data name="Workspace_Created.Text" xml:space="preserve"><value>Created </value></data>
   <data name="Workspace_Updated.Text" xml:space="preserve"><value>Updated </value></data>
   <data name="Workspace_ProfileConfiguration.Text" xml:space="preserve"><value>Details</value></data>
-  <data name="Workspace_EditThisProfileS.Text" xml:space="preserve"><value>A profile is a record: Agent-X does not switch the model, the collections or any setting to match it.</value></data>
+  <data name="Workspace_EditThisProfileS.Text" xml:space="preserve"><value>These hold while the profile is in use. Settings stay as they are.</value></data>
   <data name="Workspace_ProfileName.Text" xml:space="preserve"><value>Name</value></data>
   <data name="Workspace_Description.Text" xml:space="preserve"><value>Description</value></data>
   <data name="Workspace_ActiveModelId.Text" xml:space="preserve"><value>Model</value></data>
-  <data name="Workspace_EGLlama32Ph.PlaceholderText" xml:space="preserve"><value>Example: llama3.2</value></data>
   <data name="Workspace_ActiveCollectionIds.Text" xml:space="preserve"><value>Collections</value></data>
   <data name="Workspace_CustomSettings.Text" xml:space="preserve"><value>Notes</value></data>
-  <data name="Workspace_JsonOrKeyValuePh.PlaceholderText" xml:space="preserve"><value>Example: temperature 0.2, short answers</value></data>
+  <data name="Workspace_JsonOrKeyValuePh.PlaceholderText" xml:space="preserve"><value>Example: open questions, people to ask</value></data>
   <data name="Settings_Settings.Text" xml:space="preserve"><value>Settings</value></data>
   <data name="Settings_ConfigureYourAiProviders.Text" xml:space="preserve"><value>Changes take effect when you save them. Theme, language, watch folders and encryption change at once.</value></data>
   <data name="Settings_AiProviders.Text" xml:space="preserve"><value>AI Providers</value></data>
@@ -3090,7 +3089,7 @@
   <data name="Settings_EnableResearchMode.Content" xml:space="preserve"><value>Web search in chat</value></data>
   <data name="Settings_EnableScreenAwareness.Content" xml:space="preserve"><value>Screen awareness in Quick Chat</value></data>
   <data name="Settings_EnableLocalApi.Content" xml:space="preserve"><value>Local API</value></data>
-  <data name="Workspace_DefaultProfile.Content" xml:space="preserve"><value>Default profile</value></data>
+  <data name="Workspace_DefaultProfile.Content" xml:space="preserve"><value>Use this profile when Agent-X starts</value></data>
   <data name="CalSet_IncludeAttendeeDetails.Content" xml:space="preserve"><value>Include attendee details</value></data>
   <data name="CalSet_IncludeEventDescriptions.Content" xml:space="preserve"><value>Include event descriptions</value></data>
   <data name="EmailSet_IncludeAttachmentNamesIn.Content" xml:space="preserve"><value>Include attachment names in search index</value></data>
@@ -3138,4 +3137,18 @@
   <data name="Dash_PrivacyDetailRemoteOllamaEmbeddings" xml:space="preserve"><value>The text of your documents, searches and messages is sent to the Ollama server at {0} for indexing and search.</value></data>
   <data name="Chat_PrivacyCloudEmbeddings" xml:space="preserve"><value>Your messages are also sent to {0} for indexing and search.</value></data>
   <data name="Chat_PrivacyRemoteOllamaEmbeddings" xml:space="preserve"><value>Your messages are also sent to the Ollama server at {0} for indexing and search.</value></data>
+  <data name="Workspace_NotesHint.Text" xml:space="preserve"><value>For you to read. They are not part of what the model is told.</value></data>
+  <data name="Workspace_CollectionsHint.Text" xml:space="preserve"><value>Ask Your Files and Semantic Search start with the ones you check. With none checked, they look in every document.</value></data>
+  <data name="Workspace_InUse.Text" xml:space="preserve"><value>In use</value></data>
+  <data name="Workspace_UseProfile.Content" xml:space="preserve"><value>Use Profile</value></data>
+  <data name="Workspace_StopProfile.Content" xml:space="preserve"><value>Stop Using</value></data>
+  <data name="Workspace_ModelFromSettings" xml:space="preserve"><value>Model from Settings</value></data>
+  <data name="Workspace_ModelMissing" xml:space="preserve"><value>{0} does not have this model, so the one from Settings answers.</value></data>
+  <data name="Workspace_ModelsFailed" xml:space="preserve"><value>The models could not be listed. {0}</value></data>
+  <data name="Workspace_InUseModel" xml:space="preserve"><value>Answers come from {0}.</value></data>
+  <data name="Workspace_InUseCollections" xml:space="preserve"><value>Ask Your Files and Semantic Search start with: {0}</value></data>
+  <data name="Workspace_InUseEverything" xml:space="preserve"><value>Ask Your Files and Semantic Search look in every document.</value></data>
+  <data name="Workspace_UseFailed" xml:space="preserve"><value>The profile was not put into use. Try again; the log has the reason.</value></data>
+  <data name="Workspace_StopFailed" xml:space="preserve"><value>The profile is still in use. Try again; the log has the reason.</value></data>
+  <data name="Collections_OfProfile" xml:space="preserve"><value>Profile: {0}</value></data>
 </root>

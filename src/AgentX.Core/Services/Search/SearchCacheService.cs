@@ -335,7 +335,7 @@ public sealed class SearchCacheService : ISearchCacheService, IDisposable
     {
         var normalizedText = (query.QueryText ?? string.Empty).Trim().ToLower(CultureInfo.InvariantCulture);
         var fileType = (query.FileTypeFilter ?? "_null_").Trim().ToLower(CultureInfo.InvariantCulture);
-        var collectionId = query.CollectionId?.ToString(CultureInfo.InvariantCulture) ?? "_null_";
+        var collections = query.Collections?.ToString() ?? "_null_";
         var createdAfter = query.CreatedAfter?.ToString("O", CultureInfo.InvariantCulture) ?? "_null_";
         var createdBefore = query.CreatedBefore?.ToString("O", CultureInfo.InvariantCulture) ?? "_null_";
 
@@ -343,7 +343,7 @@ public sealed class SearchCacheService : ISearchCacheService, IDisposable
             normalizedText,
             query.TopK.ToString(CultureInfo.InvariantCulture),
             query.MinScore.ToString("F4", CultureInfo.InvariantCulture),
-            collectionId,
+            collections,
             fileType,
             createdAfter,
             createdBefore,

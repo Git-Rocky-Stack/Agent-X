@@ -7,6 +7,7 @@ using AgentX.Core.AI.Models;
 using AgentX.Core.Documents;
 using AgentX.Core.Services.Indexing;
 using AgentX.Core.Services.Localization;
+using AgentX.Core.Services.Workspace;
 using AgentX.Tests.Helpers;
 using FluentAssertions;
 using Moq;
@@ -86,6 +87,42 @@ public class StatusBarServiceTests
         capturedState.ActiveModelName.Should().Be("llama3.1:8b");
         capturedState.ConnectionStatus.Should().Contain("llama3.1:8b");
         capturedState.DocumentCount.Should().Be(42);
+    }
+
+    [Fact]
+    public async Task PollAsync_NamesTheWorkspaceProfileInUse()
+    {
+        _providerMock.Setup(p => p.CheckConnectionAsync(It.IsAny<CancellationToken>())).ReturnsAsync(true);
+        var profiles = new Mock<IActiveProfileService>();
+        profiles.SetupGet(p => p.Current).Returns(new ProfileInUse(1, "Harbor", null, null));
+        _serviceProviderMock.Setup(sp => sp.GetService(typeof(IActiveProfileService))).Returns(profiles.Object);
+        var service = CreateService();
+        StatusBarState? state = null;
+        service.StateChanged += (_, shown) => state = shown;
+
+        await service.PollAsync();
+        state!.ProfileName.Should().Be("Harbor");
+
+        profiles.SetupGet(p => p.Current).Returns((ProfileInUse?)null);
+        await service.PollAsync();
+        state!.ProfileName.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task PollAsync_WhenTheProviderComesBack_AsksForTheProfilesModelAgain()
+    {
+        // While the provider was away it could not say whether it has the model.
+        _providerMock.Setup(p => p.CheckConnectionAsync(It.IsAny<CancellationToken>())).ReturnsAsync(false);
+        _aiServiceMock.SetupGet(a => a.ProfileModelId).Returns("mistral:latest");
+        var service = CreateService();
+        await service.PollAsync();
+        _aiServiceMock.Verify(a => a.UseProfileModelAsync(It.IsAny<string?>(), It.IsAny<CancellationToken>()), Times.Never);
+
+        _providerMock.Setup(p => p.CheckConnectionAsync(It.IsAny<CancellationToken>())).ReturnsAsync(true);
+        await service.PollAsync();
+        await service.PollAsync();
+
+        _aiServiceMock.Verify(a => a.UseProfileModelAsync("mistral:latest", It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact]

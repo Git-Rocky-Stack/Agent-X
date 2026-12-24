@@ -4,6 +4,7 @@ using AgentX.Core.Data.Entities;
 using AgentX.Core.Documents;
 using AgentX.Core.Search;
 using AgentX.Core.Search.Models;
+using AgentX.Core.Services.Collections;
 using AgentX.Core.Services.Settings;
 using AgentX.Tests.Helpers;
 using FluentAssertions;
@@ -111,7 +112,7 @@ public sealed class KeywordSearchServiceTests : IDisposable
         string text,
         int topK = 10,
         float minScore = 0.0f,
-        long? collectionId = null,
+        CollectionSet? collections = null,
         string? fileType = null,
         DateTime? createdAfter = null,
         DateTime? createdBefore = null)
@@ -120,7 +121,7 @@ public sealed class KeywordSearchServiceTests : IDisposable
             QueryText = text,
             TopK = topK,
             MinScore = minScore,
-            CollectionId = collectionId,
+            Collections = collections,
             FileTypeFilter = fileType,
             CreatedAfter = createdAfter,
             CreatedBefore = createdBefore,
@@ -533,7 +534,7 @@ public sealed class KeywordSearchServiceTests : IDisposable
         _db.SaveChanges();
         await _service.IndexDocumentChunksAsync(member.Id);
 
-        var results = await _service.SearchAsync(Q("budget", topK: 2, collectionId: collection.Id));
+        var results = await _service.SearchAsync(Q("budget", topK: 2, collections: CollectionSet.Of(collection.Id)));
 
         results.Should().ContainSingle().Which.DocumentId.Should().Be(member.Id);
     }
@@ -619,11 +620,40 @@ public sealed class KeywordSearchServiceTests : IDisposable
         await _service.IndexDocumentChunksAsync(inside.Id);
         await _service.IndexDocumentChunksAsync(outside.Id);
 
-        var results = await _service.SearchAsync(Q("topic keyword", collectionId: research.Id));
+        var results = await _service.SearchAsync(Q("topic keyword", collections: CollectionSet.Of(research.Id)));
 
         results.Should().HaveCount(1);
         results[0].DocumentId.Should().Be(inside.Id);
         results[0].CollectionNames.Should().BeEquivalentTo("Research", "Archive");
+    }
+
+    [Fact]
+    public async Task Search_in_several_collections_finds_the_documents_of_each_once()
+    {
+        await _service.InitializeFtsAsync();
+        var both = SeedDocument("both.pdf", chunkContents: new[] { "topic keyword payload" });
+        var second = SeedDocument("second.pdf", chunkContents: new[] { "topic keyword payload" });
+        var other = SeedDocument("other.pdf", chunkContents: new[] { "topic keyword payload" });
+        var research = new CollectionEntity { Name = "Research" };
+        var archive = new CollectionEntity { Name = "Archive" };
+        var drafts = new CollectionEntity { Name = "Drafts" };
+        _db.Set<CollectionEntity>().AddRange(research, archive, drafts);
+        _db.SaveChanges();
+        _db.Set<DocumentCollectionEntity>().AddRange(
+            new DocumentCollectionEntity { DocumentId = both.Id, CollectionId = research.Id },
+            new DocumentCollectionEntity { DocumentId = both.Id, CollectionId = archive.Id },
+            new DocumentCollectionEntity { DocumentId = second.Id, CollectionId = archive.Id },
+            new DocumentCollectionEntity { DocumentId = other.Id, CollectionId = drafts.Id });
+        _db.SaveChanges();
+        foreach (var document in new[] { both, second, other })
+        {
+            await _service.IndexDocumentChunksAsync(document.Id);
+        }
+
+        var results = await _service.SearchAsync(
+            Q("topic keyword", collections: CollectionSet.Of(research.Id, archive.Id)));
+
+        results.Select(result => result.DocumentId).Should().BeEquivalentTo([both.Id, second.Id]);
     }
 
     [Fact]

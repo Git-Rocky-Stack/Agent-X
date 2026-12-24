@@ -50,7 +50,8 @@ public sealed class AiService : IAiService
         IAiProvider? Active,
         string ActiveModelId,
         bool IsConnected,
-        AppSettings? Settings)
+        AppSettings? Settings,
+        string? ProfileModelId)
     {
         public static ServiceState Empty { get; } = new(
             new Dictionary<string, IAiProvider>(StringComparer.OrdinalIgnoreCase),
@@ -58,6 +59,7 @@ public sealed class AiService : IAiService
             null,
             string.Empty,
             false,
+            null,
             null);
     }
 
@@ -73,6 +75,9 @@ public sealed class AiService : IAiService
 
     /// <inheritdoc />
     public string ActiveModelId => _state.ActiveModelId;
+
+    /// <inheritdoc />
+    public string? ProfileModelId => _state.ProfileModelId;
 
     /// <inheritdoc />
     public IReadOnlyCollection<string> RegisteredProviderIds => _state.Providers.Keys.ToList().AsReadOnly();
@@ -202,11 +207,20 @@ public sealed class AiService : IAiService
                 connected = await CheckConnectionUncachedAsync(active, ct).ConfigureAwait(false);
             }
 
-            var activeModelId = active is null ? string.Empty : ResolveDefaultModel(settings, active.ProviderId);
+            var profileModelId = _state.ProfileModelId;
+            var activeModelId = active is null
+                ? string.Empty
+                : await ResolveModelAsync(active, profileModelId, settings, ct).ConfigureAwait(false);
             List<IAiProvider> retired;
             lock (_stateLock)
             {
                 var current = _state;
+                if (active is not null && current.ProfileModelId != profileModelId)
+                {
+                    // The user picked a model meanwhile
+                    activeModelId = ResolveDefaultModel(settings, active.ProviderId);
+                }
+
                 retired = current.Providers.Values
                     .Where(p => !providers.Values.Any(n => ReferenceEquals(n, p)))
                     .ToList();
@@ -214,7 +228,8 @@ public sealed class AiService : IAiService
                 foreach (var provider in retired)
                     _connectionCache.Remove(provider);
 
-                _state = new ServiceState(providers, fingerprints, active, activeModelId, connected, settings);
+                _state = new ServiceState(
+                    providers, fingerprints, active, activeModelId, connected, settings, current.ProfileModelId);
             }
 
             foreach (var provider in retired)
@@ -269,6 +284,76 @@ public sealed class AiService : IAiService
             "anthropic" => Or(settings?.AnthropicDefaultModel, AnthropicProvider.DefaultModelId),
             _ => Or(settings?.DefaultModel, "llama3.2")
         };
+    }
+
+    /// <summary>
+    /// The model that answers with <paramref name="provider"/>: the one the workspace profile asks
+    /// for when the provider has it, otherwise the one from Settings.
+    /// </summary>
+    private async Task<string> ResolveModelAsync(
+        IAiProvider provider, string? profileModelId, AppSettings? settings, CancellationToken ct)
+    {
+        var configured = ResolveDefaultModel(settings, provider.ProviderId);
+        if (profileModelId is null)
+            return configured;
+
+        try
+        {
+            var models = await provider.ListModelsAsync(ct).ConfigureAwait(false);
+            var model = models.FirstOrDefault(model => model.IsNamed(profileModelId))?.Id;
+            if (model is null)
+            {
+                _logger.Information(
+                    "{Provider} does not have the profile's model {ModelId}; {Configured} answers",
+                    provider.ProviderId, profileModelId, configured);
+            }
+
+            return model ?? configured;
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            // The provider is not running, so nothing answers yet. The model was there when it was
+            // chosen, and the status strip asks again once the provider is back.
+            _logger.Debug(ex, "Could not look up the profile's model with {Provider}", provider.ProviderId);
+            return profileModelId;
+        }
+    }
+
+    /// <inheritdoc />
+    public async Task UseProfileModelAsync(string? modelId, CancellationToken ct = default)
+    {
+        ThrowIfDisposed();
+        var asked = string.IsNullOrWhiteSpace(modelId) ? null : modelId.Trim();
+
+        // Not while the providers are set up, which reads what is asked for here
+        await _initLock.WaitAsync(ct).ConfigureAwait(false);
+        try
+        {
+            ServiceState state;
+            lock (_stateLock)
+            {
+                if (asked is null && _state.ProfileModelId is null)
+                    return; // the model in use is the user's own pick
+
+                state = _state = _state with { ProfileModelId = asked };
+            }
+
+            if (state.Active is not { } active)
+                return; // the start resolves it
+
+            var model = await ResolveModelAsync(active, asked, state.Settings, ct).ConfigureAwait(false);
+            lock (_stateLock)
+            {
+                if (ReferenceEquals(_state.Active, active) && _state.ProfileModelId == asked)
+                    _state = _state with { ActiveModelId = model };
+            }
+
+            _logger.Information("Model in use: {ModelId} (profile asks for {Asked})", model, asked ?? "none");
+        }
+        finally
+        {
+            _initLock.Release();
+        }
     }
 
     /// <inheritdoc />
@@ -349,6 +434,9 @@ public sealed class AiService : IAiService
             return false;
         }
 
+        var asked = _state;
+        var model = await ResolveModelAsync(provider, asked.ProfileModelId, asked.Settings, ct).ConfigureAwait(false);
+
         lock (_stateLock)
         {
             var current = _state;
@@ -362,7 +450,7 @@ public sealed class AiService : IAiService
                 _state = current with
                 {
                     Active = provider,
-                    ActiveModelId = ResolveDefaultModel(current.Settings, provider.ProviderId),
+                    ActiveModelId = model,
                     IsConnected = true
                 };
             }
@@ -389,7 +477,7 @@ public sealed class AiService : IAiService
         string? providerId;
         lock (_stateLock)
         {
-            _state = _state with { ActiveModelId = modelId };
+            _state = _state with { ActiveModelId = modelId, ProfileModelId = null };
             providerId = _state.Active?.ProviderId;
         }
 

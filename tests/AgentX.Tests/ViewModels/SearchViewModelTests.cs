@@ -5,6 +5,7 @@ using AgentX.Core.Documents;
 using AgentX.Core.Search;
 using AgentX.Core.Search.Models;
 using AgentX.Core.Services.Collections;
+using AgentX.Core.Services.Workspace;
 using AgentX.Tests.Helpers;
 using FluentAssertions;
 using Moq;
@@ -18,6 +19,7 @@ public sealed class SearchViewModelTests
     private readonly Mock<ISemanticSearchService> _searchService = new();
     private readonly Mock<IHybridSearchOrchestrator> _hybridSearch = new();
     private readonly Mock<ICollectionService> _collectionService = new();
+    private readonly Mock<IActiveProfileService> _activeProfile = new();
     private readonly Mock<ILogger> _logger = new();
     private readonly Mock<IWorkflowLaunchService> _workflowLaunchService = new();
 
@@ -56,6 +58,7 @@ public sealed class SearchViewModelTests
             _searchService.Object,
             _hybridSearch.Object,
             _collectionService.Object,
+            _activeProfile.Object,
             _logger.Object,
             ReswLocalization.For(),
             _workflowLaunchService.Object)
@@ -130,7 +133,7 @@ public sealed class SearchViewModelTests
         await viewModel.ApplySavedFilterCommand.ExecuteAsync(filter);
 
         viewModel.SearchMode.Should().Be(SearchMode.Hybrid);
-        viewModel.CollectionOptions.First().Name.Should().Be("All collections");
+        viewModel.Scope.Options.First().Name.Should().Be("All collections");
     }
 
     // -- Filters --------------------------------------------------------------
@@ -158,32 +161,35 @@ public sealed class SearchViewModelTests
         await viewModel.InitializeAsync();
         viewModel.QueryText = "plan";
         viewModel.SelectedFileTypeFilter = "pdf";
-        viewModel.SelectedCollectionOption = viewModel.CollectionOptions[1];
+        viewModel.ChosenScope = viewModel.Scope.Options[1];
         await searched.Task.WaitAsync(TimeSpan.FromSeconds(10));
-        queries.Should().ContainSingle().Which.CollectionId.Should().Be(7);
+        queries.Should().ContainSingle().Which.Collections.Should().Be(CollectionSet.Of(7));
         queries.Clear();
         viewModel.HasFilters.Should().BeTrue();
 
         await viewModel.ClearFiltersCommand.ExecuteAsync(null);
 
         viewModel.SelectedFileTypeFilter.Should().BeNull();
-        viewModel.SelectedCollectionOption.Should().Be(viewModel.CollectionOptions[0]);
-        queries.Should().ContainSingle().Which.CollectionId.Should().BeNull();
+        viewModel.Scope.Selected.Should().Be(viewModel.Scope.Options[0]);
+        queries.Should().ContainSingle().Which.Collections.Should().BeNull();
         viewModel.HasFilters.Should().BeFalse("nothing is left for Clear Filters to lift");
     }
 
     [Fact]
-    public void ResetOfTheAdvancedFilters_LeavesTheFiltersOutsideTheTrayAlone()
+    public async Task ResetOfTheAdvancedFilters_LeavesTheFiltersOutsideTheTrayAlone()
     {
         // The Reset key stands in the Advanced tray, and used to lift the collection above it too.
+        _collectionService.Setup(service => service.GetAllCollectionsAsync())
+            .ReturnsAsync([new CollectionEntity { Id = 7, Name = "Research" }]);
         var viewModel = CreateViewModel();
-        viewModel.SelectedCollectionId = 7;
+        await viewModel.InitializeAsync();
+        viewModel.Scope.Choose(CollectionSet.Of(7));
         viewModel.SelectedFileTypeFilter = "pdf";
         viewModel.TopKFilter = 50;
 
         viewModel.ClearAdvancedFiltersCommand.Execute(null);
 
-        viewModel.SelectedCollectionId.Should().Be(7);
+        viewModel.Scope.Collections.Should().Be(CollectionSet.Of(7));
         viewModel.SelectedFileTypeFilter.Should().Be("pdf");
         viewModel.TopKFilter.Should().Be(20);
     }
@@ -282,7 +288,7 @@ public sealed class SearchViewModelTests
         viewModel.QueryText = "invoice 2231";
         viewModel.SearchMode = SearchMode.Keyword;
         viewModel.SelectedFileTypeFilter = "image";
-        viewModel.SelectedCollectionId = 7;
+        viewModel.Scope.Choose(CollectionSet.Of(7));
         viewModel.TopKFilter = 5;
         viewModel.CreatedAfterDate = new DateTimeOffset(new DateTime(2026, 3, 1));
 
@@ -291,7 +297,7 @@ public sealed class SearchViewModelTests
         viewModel.StatusMessage.Should().Be("Search saved");
         var saved = viewModel.SavedFilters.Should().ContainSingle().Subject;
         saved.FileTypeName.Should().Be("Images");
-        saved.CollectionName.Should().Be("Research");
+        saved.CollectionNames.Should().Be("Research");
 
         await viewModel.ClearFiltersCommand.ExecuteAsync(null);
         viewModel.SearchMode = SearchMode.Semantic;
@@ -302,7 +308,7 @@ public sealed class SearchViewModelTests
         asked.QueryText.Should().Be("invoice 2231");
         asked.Mode.Should().Be(SearchMode.Keyword);
         asked.FileTypeFilter.Should().Be("image");
-        asked.CollectionId.Should().Be(7);
+        asked.Collections.Should().Be(CollectionSet.Of(7));
         asked.TopK.Should().Be(5);
         viewModel.CreatedAfterDate!.Value.Date.Should().Be(new DateTime(2026, 3, 1));
         viewModel.IsAdvancedFiltersOpen.Should().BeTrue();
@@ -318,10 +324,10 @@ public sealed class SearchViewModelTests
             .ReturnsAsync(Array.Empty<SearchResult>());
         var viewModel = CreateViewModel();
 
-        await viewModel.ApplySavedFilterCommand.ExecuteAsync(new SavedFilterItem { QueryText = "plan", CollectionId = 7 });
+        await viewModel.ApplySavedFilterCommand.ExecuteAsync(new SavedFilterItem { QueryText = "plan", Collections = CollectionSet.Of(7) });
 
-        asked!.CollectionId.Should().BeNull();
-        viewModel.SelectedCollectionOption.Should().Be(viewModel.CollectionOptions[0]);
+        asked!.Collections.Should().BeNull();
+        viewModel.Scope.Selected.Should().Be(viewModel.Scope.Options[0]);
         viewModel.IsAdvancedFiltersOpen.Should().BeFalse("nothing behind the Advanced key was changed");
     }
 
@@ -537,6 +543,7 @@ public sealed class SearchViewModelTests
             _searchService.Object,
             _hybridSearch.Object,
             _collectionService.Object,
+            _activeProfile.Object,
             _logger.Object,
             ReswLocalization.For(),
             _workflowLaunchService.Object);

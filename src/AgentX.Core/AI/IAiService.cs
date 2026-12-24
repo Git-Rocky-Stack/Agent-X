@@ -55,6 +55,17 @@ public interface IAiService : IDisposable
     /// <param name="ct">Cancellation token.</param>
     Task SetActiveModelAsync(string modelId, CancellationToken ct = default);
 
+    /// <summary>The model the workspace profile in use asks for, or null when none does.</summary>
+    string? ProfileModelId { get; }
+
+    /// <summary>
+    /// Lets the model of a workspace profile answer in place of the one in Settings, which is not
+    /// changed. It is used with every provider that has it, also after the settings are saved, until
+    /// it is taken back with null or the user picks a model (<see cref="SetActiveModelAsync"/>).
+    /// While the active provider does not have it, the model from Settings answers.
+    /// </summary>
+    Task UseProfileModelAsync(string? modelId, CancellationToken ct = default);
+
     /// <summary>The ids of the currently registered providers.</summary>
     IReadOnlyCollection<string> RegisteredProviderIds { get; }
 

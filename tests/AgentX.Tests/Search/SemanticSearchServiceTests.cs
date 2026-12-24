@@ -5,6 +5,7 @@ using AgentX.Core.Data.Entities;
 using AgentX.Core.Data.VectorDb;
 using AgentX.Core.Search;
 using AgentX.Core.Search.Models;
+using AgentX.Core.Services.Collections;
 using AgentX.Tests.Helpers;
 using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
@@ -112,7 +113,7 @@ public sealed class SemanticSearchServiceTests : IDisposable
         string text,
         int topK = 10,
         float minScore = 0.3f,
-        long? collectionId = null,
+        CollectionSet? collections = null,
         string? fileType = null,
         DateTime? createdAfter = null,
         DateTime? createdBefore = null)
@@ -121,7 +122,7 @@ public sealed class SemanticSearchServiceTests : IDisposable
             QueryText = text,
             TopK = topK,
             MinScore = minScore,
-            CollectionId = collectionId,
+            Collections = collections,
             FileTypeFilter = fileType,
             CreatedAfter = createdAfter,
             CreatedBefore = createdBefore,
@@ -523,9 +524,31 @@ public sealed class SemanticSearchServiceTests : IDisposable
 
         h.SetVector(Vec(inChunk, 0.9), Vec(outChunk, 0.95));
 
-        var results = await h.Service.SearchAsync(Q("term", collectionId: colId));
+        var results = await h.Service.SearchAsync(Q("term", collections: CollectionSet.Of(colId)));
 
         results.Should().ContainSingle().Which.ChunkId.Should().Be(inChunk);
+    }
+
+    [Fact]
+    public async Task SearchAsync_InSeveralCollections_FindsTheMembersOfEachOnce()
+    {
+        var h = NewHarness();
+        var first = SeedCollection(h, "First");
+        var second = SeedCollection(h, "Second");
+        var inBoth = SeedDoc(h, fileName: "both.pdf");
+        var inBothChunk = SeedChunk(h, inBoth, content: "in both", chunkIndex: 0);
+        Link(h, inBoth, first);
+        Link(h, inBoth, second);
+        var inSecond = SeedDoc(h, fileName: "second.pdf");
+        var inSecondChunk = SeedChunk(h, inSecond, content: "in the second", chunkIndex: 0);
+        Link(h, inSecond, second);
+        var outside = SeedDoc(h, fileName: "out.pdf");
+        var outsideChunk = SeedChunk(h, outside, content: "in neither", chunkIndex: 0);
+        h.SetVector(Vec(inBothChunk, 0.9), Vec(inSecondChunk, 0.8), Vec(outsideChunk, 0.95));
+
+        var results = await h.Service.SearchAsync(Q("term", collections: CollectionSet.Of(first, second)));
+
+        results.Select(result => result.ChunkId).Should().Equal(inBothChunk, inSecondChunk);
     }
 
     [Fact]
@@ -612,7 +635,7 @@ public sealed class SemanticSearchServiceTests : IDisposable
         h.SetVector(Vec(matchChunk, 0.9), Vec(wrongTypeChunk, 0.95));
 
         var results = await h.Service.SearchAsync(
-            Q("term", collectionId: colId, fileType: "pdf", createdAfter: cutoff));
+            Q("term", collections: CollectionSet.Of(colId), fileType: "pdf", createdAfter: cutoff));
 
         results.Should().ContainSingle().Which.ChunkId.Should().Be(matchChunk);
     }
@@ -747,7 +770,7 @@ public sealed class SemanticSearchServiceTests : IDisposable
                 return (IReadOnlyList<VectorSearchResult>)candidates.Take(topK).ToList();
             });
 
-        var results = await h.Service.SearchAsync(Q("inside", topK: 2, collectionId: collection));
+        var results = await h.Service.SearchAsync(Q("inside", topK: 2, collections: CollectionSet.Of(collection)));
 
         results.Should().ContainSingle().Which.ChunkId.Should().Be(insideChunk);
         requested.Should().Equal(6, 24); // 2 x 3, then widened once; the store then ran out
@@ -838,7 +861,7 @@ public sealed class SemanticSearchServiceTests : IDisposable
             ResultCount = 5,
             IsSaved = true,
             SearchType = "Hybrid",
-            CollectionId = 42,
+            Collections = CollectionSet.Of(42, 43),
             FileType = "pdf",
             MinScore = 0.4,
             MaxResults = 20,
@@ -852,7 +875,7 @@ public sealed class SemanticSearchServiceTests : IDisposable
         entry.ResultCount.Should().Be(5);
         entry.IsSaved.Should().BeTrue();
         entry.SearchType.Should().Be("hybrid");
-        entry.CollectionId.Should().Be(42);
+        entry.Collections.Should().Be(CollectionSet.Of(42, 43));
         entry.FileType.Should().Be("pdf");
         entry.MinScore.Should().Be(0.4);
         entry.MaxResults.Should().Be(20);

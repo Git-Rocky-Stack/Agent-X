@@ -8,6 +8,7 @@ using AgentX.Core.Data;
 using AgentX.Core.Helpers;
 using AgentX.Core.Observability;
 using AgentX.Core.Search.Models;
+using AgentX.Core.Services.Collections;
 using AgentX.Core.Services.Search;
 using AgentX.Core.Services.Settings;
 using Microsoft.EntityFrameworkCore;
@@ -206,7 +207,7 @@ public sealed class RagPipeline : IRagPipeline
     /// <inheritdoc />
     public async Task<RagResponse> AskAsync(
         string question,
-        long? collectionId = null,
+        CollectionSet? collections = null,
         Action<string>? onToken = null,
         bool enableResearchMode = false,
         CancellationToken ct = default)
@@ -216,8 +217,8 @@ public sealed class RagPipeline : IRagPipeline
 
         var totalStopwatch = Stopwatch.StartNew();
 
-        _logger.Information("RAG pipeline started for question (length={Length}, collection={CollectionId})",
-            question.Length, collectionId?.ToString() ?? "all");
+        _logger.Information("RAG pipeline started for question (length={Length}, collections={Collections})",
+            question.Length, collections?.ToString() ?? "all");
 
         var topK = await ResolveTopKAsync().ConfigureAwait(false);
 
@@ -283,7 +284,7 @@ public sealed class RagPipeline : IRagPipeline
                     QueryText = q,
                     TopK = topK,
                     MinScore = _ragConfiguration.DefaultMinScore,
-                    CollectionId = collectionId,
+                    Collections = collections,
                     Mode = searchMode
                 };
 
@@ -343,8 +344,7 @@ public sealed class RagPipeline : IRagPipeline
                 ContextChunksUsed = 0,
                 IsStreaming = false,
                 TotalLatencyMs = totalStopwatch.Elapsed.TotalMilliseconds,
-                SearchLatencyMs = searchLatencyMs,
-                CollectionScope = collectionId
+                SearchLatencyMs = searchLatencyMs
             };
         }
 
@@ -484,8 +484,7 @@ public sealed class RagPipeline : IRagPipeline
             Question = question,
             ContextChunksUsed = contextChunks.Count,
             IsStreaming = true,
-            SearchLatencyMs = searchLatencyMs,
-            CollectionScope = collectionId
+            SearchLatencyMs = searchLatencyMs
         };
 
         try

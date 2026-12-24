@@ -4,6 +4,7 @@ using AgentX.Core.Documents;
 using AgentX.Core.Search;
 using AgentX.Core.Search.Models;
 using AgentX.Core.Services.Collections;
+using AgentX.Core.Services.Workspace;
 using AgentX.Tests.Helpers;
 using FluentAssertions;
 using Moq;
@@ -16,6 +17,7 @@ public sealed class AskFilesViewModelTests
     private readonly Mock<IRagPipeline> _ragPipeline = new();
     private readonly Mock<IDocumentService> _documentService = new();
     private readonly Mock<ICollectionService> _collectionService = new();
+    private readonly Mock<IActiveProfileService> _activeProfile = new();
     private readonly Mock<Serilog.ILogger> _logger = new();
 
     public AskFilesViewModelTests()
@@ -34,7 +36,7 @@ public sealed class AskFilesViewModelTests
         _ragPipeline
             .Setup(pipeline => pipeline.AskAsync(
                 It.IsAny<string>(),
-                It.IsAny<long?>(),
+                It.IsAny<CollectionSet?>(),
                 It.IsAny<Action<string>?>(),
                 It.IsAny<bool>(),
                 It.IsAny<CancellationToken>()))
@@ -78,7 +80,7 @@ public sealed class AskFilesViewModelTests
         _ragPipeline
             .Setup(pipeline => pipeline.AskAsync(
                 It.IsAny<string>(),
-                It.IsAny<long?>(),
+                It.IsAny<CollectionSet?>(),
                 It.IsAny<Action<string>?>(),
                 It.IsAny<bool>(),
                 It.IsAny<CancellationToken>()))
@@ -120,11 +122,11 @@ public sealed class AskFilesViewModelTests
         _ragPipeline
             .Setup(pipeline => pipeline.AskAsync(
                 It.IsAny<string>(),
-                It.IsAny<long?>(),
+                It.IsAny<CollectionSet?>(),
                 It.IsAny<Action<string>?>(),
                 It.IsAny<bool>(),
                 It.IsAny<CancellationToken>()))
-            .Returns(async (string _, long? _, Action<string>? onToken, bool _, CancellationToken _) =>
+            .Returns(async (string _, CollectionSet? _, Action<string>? onToken, bool _, CancellationToken _) =>
             {
                 await Task.Run(() =>
                 {
@@ -174,7 +176,7 @@ public sealed class AskFilesViewModelTests
         _ragPipeline
             .Setup(pipeline => pipeline.AskAsync(
                 It.IsAny<string>(),
-                It.IsAny<long?>(),
+                It.IsAny<CollectionSet?>(),
                 It.IsAny<Action<string>?>(),
                 It.IsAny<bool>(),
                 It.IsAny<CancellationToken>()))
@@ -273,7 +275,7 @@ public sealed class AskFilesViewModelTests
         _ragPipeline
             .Setup(pipeline => pipeline.AskAsync(
                 It.IsAny<string>(),
-                It.IsAny<long?>(),
+                It.IsAny<CollectionSet?>(),
                 It.IsAny<Action<string>?>(),
                 It.IsAny<bool>(),
                 It.IsAny<CancellationToken>()))
@@ -302,7 +304,7 @@ public sealed class AskFilesViewModelTests
         _ragPipeline
             .Setup(pipeline => pipeline.AskAsync(
                 It.IsAny<string>(),
-                It.IsAny<long?>(),
+                It.IsAny<CollectionSet?>(),
                 It.IsAny<Action<string>?>(),
                 It.IsAny<bool>(),
                 It.IsAny<CancellationToken>()))
@@ -401,8 +403,8 @@ public sealed class AskFilesViewModelTests
     {
         _ragPipeline
             .Setup(pipeline => pipeline.AskAsync(
-                It.IsAny<string>(), It.IsAny<long?>(), It.IsAny<Action<string>?>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
-            .Returns((string _, long? _, Action<string>? onToken, bool _, CancellationToken _) =>
+                It.IsAny<string>(), It.IsAny<CollectionSet?>(), It.IsAny<Action<string>?>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+            .Returns((string _, CollectionSet? _, Action<string>? onToken, bool _, CancellationToken _) =>
             {
                 onToken!("Revenue grew");
                 return Task.FromException<RagResponse>(new TaskCanceledException("The model did not answer in time."));
@@ -422,7 +424,7 @@ public sealed class AskFilesViewModelTests
     {
         _ragPipeline
             .Setup(pipeline => pipeline.AskAsync(
-                It.IsAny<string>(), It.IsAny<long?>(), It.IsAny<Action<string>?>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+                It.IsAny<string>(), It.IsAny<CollectionSet?>(), It.IsAny<Action<string>?>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new RagResponse { AnswerText = "The passages do not say." });
         var viewModel = CreateViewModel();
         viewModel.SourcesNote.Should().Be("The passages an answer cites are listed here.");
@@ -448,19 +450,43 @@ public sealed class AskFilesViewModelTests
     private void AnswerUntilStopped(string start) =>
         _ragPipeline
             .Setup(pipeline => pipeline.AskAsync(
-                It.IsAny<string>(), It.IsAny<long?>(), It.IsAny<Action<string>?>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
-            .Returns(async (string _, long? _, Action<string>? onToken, bool _, CancellationToken ct) =>
+                It.IsAny<string>(), It.IsAny<CollectionSet?>(), It.IsAny<Action<string>?>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+            .Returns(async (string _, CollectionSet? _, Action<string>? onToken, bool _, CancellationToken ct) =>
             {
                 onToken!(start);
                 await Task.Delay(Timeout.Infinite, ct);
                 return new RagResponse();
             });
 
+    [Fact]
+    public async Task AskQuestionAsync_LooksInTheCollectionsOfTheProfileInUse()
+    {
+        _collectionService.Setup(service => service.GetAllCollectionsAsync())
+            .ReturnsAsync([new CollectionEntity { Id = 4, Name = "Contracts" }, new CollectionEntity { Id = 9, Name = "Drafts" }]);
+        _activeProfile.SetupGet(service => service.Current)
+            .Returns(new ProfileInUse(1, "Harbor", null, CollectionSet.Of(4, 9)));
+        CollectionSet? asked = null;
+        _ragPipeline
+            .Setup(pipeline => pipeline.AskAsync(
+                It.IsAny<string>(), It.IsAny<CollectionSet?>(), It.IsAny<Action<string>?>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+            .Callback((string _, CollectionSet? collections, Action<string>? _, bool _, CancellationToken _) => asked = collections)
+            .ReturnsAsync(new RagResponse { AnswerText = "On Friday." });
+        var viewModel = CreateViewModel();
+        await viewModel.InitializeAsync();
+        viewModel.Scope.Selected!.Name.Should().Be("Profile: Harbor");
+
+        viewModel.QuestionText = "When is it due?";
+        await viewModel.AskCommand.ExecuteAsync(null);
+
+        asked.Should().Be(CollectionSet.Of(4, 9));
+    }
+
     private AskFilesViewModel CreateViewModel() =>
         new(
             _ragPipeline.Object,
             _documentService.Object,
             _collectionService.Object,
+            _activeProfile.Object,
             _logger.Object,
             ReswLocalization.For());
 }

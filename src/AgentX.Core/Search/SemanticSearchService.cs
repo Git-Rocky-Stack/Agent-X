@@ -7,6 +7,7 @@ using AgentX.Core.Data.VectorDb;
 using AgentX.Core.Documents;
 using AgentX.Core.Helpers;
 using AgentX.Core.Search.Models;
+using AgentX.Core.Services.Collections;
 using Microsoft.EntityFrameworkCore;
 using Serilog;
 
@@ -76,8 +77,8 @@ public sealed class SemanticSearchService : ISemanticSearchService
         }
 
         _logger.Information(
-            "Semantic search started: Query={QueryText}, TopK={TopK}, MinScore={MinScore}, CollectionId={CollectionId}, FileType={FileType}",
-            query.QueryText, query.TopK, query.MinScore, query.CollectionId, query.FileTypeFilter);
+            "Semantic search started: Query={QueryText}, TopK={TopK}, MinScore={MinScore}, Collections={Collections}, FileType={FileType}",
+            query.QueryText, query.TopK, query.MinScore, query.Collections, query.FileTypeFilter);
 
         var stopwatch = System.Diagnostics.Stopwatch.StartNew();
 
@@ -99,7 +100,7 @@ public sealed class SemanticSearchService : ISemanticSearchService
         // below the global top candidates, so the pool is widened, up to a bounded ceiling,
         // until enough in-scope results remain or the store has no more candidates above
         // MinScore. Unscoped searches keep the single fetch.
-        bool isScoped = query.CollectionId.HasValue
+        bool isScoped = query.Collections is not null
             || !string.IsNullOrWhiteSpace(query.FileTypeFilter)
             || query.CreatedAfter.HasValue
             || query.CreatedBefore.HasValue;
@@ -152,10 +153,10 @@ public sealed class SemanticSearchService : ISemanticSearchService
                     .ThenInclude(dc => dc.Collection)
             .Where(c => chunkIds.Contains(c.Id));
 
-        if (query.CollectionId.HasValue)
+        if (query.Collections is { } collections)
         {
-            long collectionId = query.CollectionId.Value;
-            chunkQuery = chunkQuery.Where(c => c.Document.DocumentCollections.Any(dc => dc.CollectionId == collectionId));
+            var ids = collections.Ids.ToArray();
+            chunkQuery = chunkQuery.Where(c => c.Document.DocumentCollections.Any(dc => ids.Contains(dc.CollectionId)));
         }
 
         if (!string.IsNullOrWhiteSpace(query.FileTypeFilter))
@@ -341,7 +342,7 @@ public sealed class SemanticSearchService : ISemanticSearchService
             ResultCount = entry.ResultCount,
             SearchedAt = DateTime.UtcNow,
             IsSaved = entry.IsSaved,
-            CollectionFilter = entry.CollectionId?.ToString(CultureInfo.InvariantCulture),
+            CollectionFilter = entry.Collections?.ToString(),
             FileTypeFilter = string.IsNullOrWhiteSpace(entry.FileType) ? null : entry.FileType,
             MinScore = entry.MinScore,
             MaxResults = entry.MaxResults,
@@ -436,9 +437,7 @@ public sealed class SemanticSearchService : ISemanticSearchService
         SearchedAt = stored.SearchedAt,
         IsSaved = stored.IsSaved,
         SearchType = stored.SearchType,
-        CollectionId = long.TryParse(stored.CollectionFilter, NumberStyles.None, CultureInfo.InvariantCulture, out var id)
-            ? id
-            : null,
+        Collections = CollectionSet.Parse(stored.CollectionFilter),
         FileType = stored.FileTypeFilter,
         MinScore = stored.MinScore,
         MaxResults = stored.MaxResults,

@@ -446,15 +446,15 @@
   <data name="UserGuide_AudioTranscription_Note_Label.Text" xml:space="preserve"><value>Hinweis</value></data>
   <data name="UserGuide_AudioTranscription_Note.Text" xml:space="preserve"><value>Für die Transkription wird das Spracherkennungsmodell (das Whisper-Basismodell) benötigt. Installieren Sie es mit „Herunterladen“ unter „Spracherkennungsmodell“ auf der Seite „Modellverwaltung“; von selbst lädt es nichts herunter. Fehlt es, fordert die Spracheingabe in AI Chat dazu auf, es dort zu installieren, und eine importierte Audiodatei wird mit dem (englischen) Grund „The speech-to-text model is not installed. Install it on the Model Manager page to transcribe this audio file.“ als fehlgeschlagen markiert. Nach dem Download werden diese Dateien sowie Audio, das frühere Versionen mit einem Platzhalter-Transkript importiert haben, erneut zur Transkription eingereiht. Audio, das sich nicht dekodieren lässt, oder eine Whisper-Laufzeit, die auf diesem Computer nicht geladen werden kann, markiert die Datei ebenfalls mit Angabe des Grundes als fehlgeschlagen. Kein Feature-Flag und keine Einstellung schaltet die Transkription ein oder aus.</value></data>
   <data name="UserGuide_WorkspaceProfiles_Title.Text" xml:space="preserve"><value>Profile</value></data>
-  <data name="UserGuide_WorkspaceProfiles_Description.Text" xml:space="preserve"><value>Ein Profil hält fest, was zu einer Arbeit gehört: einen Namen, eine Beschreibung, ein Modell, die verwendeten Sammlungen und Ihre Notizen. Profile sind reine Aufzeichnungen: Das Öffnen eines Profils oder das Festlegen als Standard wechselt weder das Modell noch die verwendeten Sammlungen und ändert keine Einstellung. Alle Profile teilen sich dieselben Dokumente, Unterhaltungen und Einstellungen.</value></data>
+  <data name="UserGuide_WorkspaceProfiles_Description.Text" xml:space="preserve"><value>Ein Profil enthält, was zu einer Arbeit gehört: ein Modell, die verwendeten Sammlungen und Ihre Notizen. Solange ein Profil verwendet wird, antwortet sein Modell, und „Fragen Sie Ihre Dateien“ und „Semantische Suche“ beginnen mit seinen Sammlungen. Es wird immer nur ein Profil verwendet; die Leiste am unteren Rand nennt es. Alle Profile teilen sich dieselben Dokumente, Unterhaltungen und Einstellungen.</value></data>
   <data name="UserGuide_WorkspaceProfiles_Creating_Title.Text" xml:space="preserve"><value>Profile erstellen</value></data>
   <data name="UserGuide_WorkspaceProfiles_Create1.Text" xml:space="preserve"><value>Öffnen Sie „Profile“ in der Seitenleiste, geben Sie im linken Bereich einen Namen und optional eine Beschreibung ein und klicken Sie auf „Profil erstellen“. Das neue Profil wird im Editor geöffnet.</value></data>
-  <data name="UserGuide_WorkspaceProfiles_Create2.Text" xml:space="preserve"><value>Geben Sie das Modell (zum Beispiel llama3.2) und Notizen ein, und wählen Sie die Sammlungen aus, die zum Profil gehören. Klicken Sie auf „Profil speichern“, um alles zu speichern.</value></data>
-  <data name="UserGuide_WorkspaceProfiles_Create3.Text" xml:space="preserve"><value>„Standardprofil“ markiert ein Profil als Standard; beim Speichern wird die Markierung von allen anderen entfernt. „Duplizieren“ kopiert ein Profil in dem Stand, in dem es zuletzt gespeichert wurde. „Profil löschen“ fragt zuerst nach und entfernt nur das Profil. Agent-X lädt beim Start kein Profil.</value></data>
+  <data name="UserGuide_WorkspaceProfiles_Create2.Text" xml:space="preserve"><value>Wählen Sie das Modell und die Sammlungen aus, die zum Profil gehören, und fügen Sie Notizen für sich hinzu. Klicken Sie auf „Profil speichern“, um alles zu speichern, oder auf „Profil verwenden“, um es zu speichern und gleich damit zu arbeiten.</value></data>
+  <data name="UserGuide_WorkspaceProfiles_Create3.Text" xml:space="preserve"><value>„Nicht mehr verwenden“ beendet es: Dann antwortet wieder das Modell aus den Einstellungen. Sie können auch im AI Chat ein anderes Modell oder neben Ihrer Frage eine andere Sammlung wählen, ohne das Profil zu verlassen. Mit „Dieses Profil beim Start von Agent-X verwenden“ beginnt jede Sitzung damit. „Duplizieren“ kopiert ein Profil in dem Stand, in dem es zuletzt gespeichert wurde, und „Profil löschen“ fragt zuerst nach und entfernt nur das Profil.</value></data>
   <data name="UserGuide_WorkspaceProfiles_UseCases_Title.Text" xml:space="preserve"><value>Anwendungsfälle</value></data>
-  <data name="UserGuide_WorkspaceProfiles_UseCase1.Text" xml:space="preserve"><value>Modellnotizen: Halten Sie fest, welches Ollama-Modell zu welchem Projekt passt, und wählen Sie dieses Modell beim Projektwechsel selbst in den Einstellungen aus.</value></data>
-  <data name="UserGuide_WorkspaceProfiles_UseCase2.Text" xml:space="preserve"><value>Projektreferenzen: Bewahren Sie die Sammlungen und Notizen eines Kunden oder Projekts an einem Ort auf, damit Sie sie griffbereit haben, wenn Sie diese Arbeit wieder aufnehmen.</value></data>
-  <data name="UserGuide_WorkspaceProfiles_UseCase3.Text" xml:space="preserve"><value>Varianten: Duplizieren Sie ein Profil, um eine Variante festzuhalten, ohne das Original zu ändern.</value></data>
+  <data name="UserGuide_WorkspaceProfiles_UseCase1.Text" xml:space="preserve"><value>Kunde oder Projekt: Fragen gelten nur den zugehörigen Sammlungen, sodass sich Antworten nicht mit anderer Arbeit vermischen.</value></data>
+  <data name="UserGuide_WorkspaceProfiles_UseCase2.Text" xml:space="preserve"><value>Ein Modell für die Aufgabe: ein kleines für schnelle Fragen, ein größeres für gründliches Lesen. Das Modell in den Einstellungen bleibt das, zu dem Sie zurückkehren.</value></data>
+  <data name="UserGuide_WorkspaceProfiles_UseCase3.Text" xml:space="preserve"><value>Varianten: Duplizieren Sie ein Profil, um ein anderes Modell oder andere Sammlungen auszuprobieren, ohne das Original zu ändern.</value></data>
   <data name="UserGuide_Plugins_Title.Text" xml:space="preserve"><value>Plugins</value></data>
   <data name="UserGuide_Plugins_Description.Text" xml:space="preserve"><value>Plugins erweitern Agent-X um zusätzliche Fähigkeiten. Ein Plugin ist ein .agentx-plugin-Paket (ein ZIP-Archiv mit einer manifest.json im Stammverzeichnis; eine normale .zip-Datei funktioniert ebenfalls), das Sie auf der Seite „Plugins“ installieren und verwalten. Derzeit bindet die App zwei Arten ein: Dokumentprozessoren, die dem Wissens-Tresor neue Dateiformate beibringen, und Datenconnectoren, die Einträge in die Smart Inbox übertragen. Plugins laufen innerhalb von Agent-X mit den Rechten Ihres Windows-Kontos und nicht in einer Sandbox; installieren Sie daher nur Plugins, denen Sie vertrauen. Die integrierten Kalender- und E-Mail-Connectoren haben eigene Seiten und werden hier nicht verwaltet.</value></data>
   <data name="UserGuide_Plugins_Manager_Title.Text" xml:space="preserve"><value>Plugins verwalten</value></data>
@@ -1388,21 +1388,20 @@
   <data name="WfBuilder_OpenVault.Content" xml:space="preserve"><value>Tresor öffnen</value></data>
   <data name="Workspace_Profiles.Text" xml:space="preserve"><value>Profile</value></data>
   <data name="Workspace_LoadingProfiles.Text" xml:space="preserve"><value>Profile werden geladen</value></data>
-  <data name="Workspace_Default.Text" xml:space="preserve"><value>Standard</value></data>
+  <data name="Workspace_Default.Text" xml:space="preserve"><value>Beim Start</value></data>
   <data name="Workspace_NoProfilesYet.Text" xml:space="preserve"><value>Noch keine Profile</value></data>
   <data name="Workspace_SelectAProfile.Text" xml:space="preserve"><value>Wählen Sie ein Profil</value></data>
-  <data name="Workspace_ChooseAWorkspaceProfile.Text" xml:space="preserve"><value>Ein Profil hält fest, welches Modell, welche Sammlungen und welche Notizen zu einer Arbeit gehören.</value></data>
+  <data name="Workspace_ChooseAWorkspaceProfile.Text" xml:space="preserve"><value>Ein Profil enthält das Modell und die Sammlungen einer Arbeit. Solange es verwendet wird, antwortet sein Modell, und Ihre Fragen gelten seinen Sammlungen.</value></data>
   <data name="Workspace_Created.Text" xml:space="preserve"><value>Erstellt </value></data>
   <data name="Workspace_Updated.Text" xml:space="preserve"><value>Aktualisiert </value></data>
   <data name="Workspace_ProfileConfiguration.Text" xml:space="preserve"><value>Details</value></data>
-  <data name="Workspace_EditThisProfileS.Text" xml:space="preserve"><value>Ein Profil ist nur eine Aufzeichnung: Agent-X stellt weder das Modell noch die Sammlungen oder andere Einstellungen danach um.</value></data>
+  <data name="Workspace_EditThisProfileS.Text" xml:space="preserve"><value>Diese Angaben gelten, solange das Profil verwendet wird. Die Einstellungen bleiben, wie sie sind.</value></data>
   <data name="Workspace_ProfileName.Text" xml:space="preserve"><value>Name</value></data>
   <data name="Workspace_Description.Text" xml:space="preserve"><value>Beschreibung</value></data>
   <data name="Workspace_ActiveModelId.Text" xml:space="preserve"><value>Modell</value></data>
-  <data name="Workspace_EGLlama32Ph.PlaceholderText" xml:space="preserve"><value>Beispiel: llama3.2</value></data>
   <data name="Workspace_ActiveCollectionIds.Text" xml:space="preserve"><value>Sammlungen</value></data>
   <data name="Workspace_CustomSettings.Text" xml:space="preserve"><value>Notizen</value></data>
-  <data name="Workspace_JsonOrKeyValuePh.PlaceholderText" xml:space="preserve"><value>Beispiel: Temperatur 0,2, kurze Antworten</value></data>
+  <data name="Workspace_JsonOrKeyValuePh.PlaceholderText" xml:space="preserve"><value>Beispiel: offene Fragen, Ansprechpersonen</value></data>
   <data name="Settings_Settings.Text" xml:space="preserve"><value>Einstellungen</value></data>
   <data name="Settings_ConfigureYourAiProviders.Text" xml:space="preserve"><value>Änderungen gelten, sobald Sie sie speichern. Design, Sprache, überwachte Ordner und Verschlüsselung ändern sich sofort.</value></data>
   <data name="Settings_AiProviders.Text" xml:space="preserve"><value>KI-Anbieter</value></data>
@@ -2980,7 +2979,7 @@
   <data name="Settings_EnableResearchMode.Content" xml:space="preserve"><value>Websuche im Chat</value></data>
   <data name="Settings_EnableScreenAwareness.Content" xml:space="preserve"><value>Bildschirmkontext in Quick Chat</value></data>
   <data name="Settings_EnableLocalApi.Content" xml:space="preserve"><value>Lokale API</value></data>
-  <data name="Workspace_DefaultProfile.Content" xml:space="preserve"><value>Standardprofil</value></data>
+  <data name="Workspace_DefaultProfile.Content" xml:space="preserve"><value>Dieses Profil beim Start von Agent-X verwenden</value></data>
   <data name="CalSet_IncludeAttendeeDetails.Content" xml:space="preserve"><value>Teilnehmerdetails einbeziehen</value></data>
   <data name="CalSet_IncludeEventDescriptions.Content" xml:space="preserve"><value>Terminbeschreibungen einbeziehen</value></data>
   <data name="EmailSet_IncludeAttachmentNamesIn.Content" xml:space="preserve"><value>Anhangsnamen in Suchindex aufnehmen</value></data>
@@ -3028,4 +3027,18 @@
   <data name="Dash_PrivacyDetailRemoteOllamaEmbeddings" xml:space="preserve"><value>Der Text Ihrer Dokumente, Suchen und Nachrichten wird für die Indexierung und Suche an den Ollama-Server unter {0} gesendet.</value></data>
   <data name="Chat_PrivacyCloudEmbeddings" xml:space="preserve"><value>Ihre Nachrichten werden außerdem für die Indexierung und Suche an {0} gesendet.</value></data>
   <data name="Chat_PrivacyRemoteOllamaEmbeddings" xml:space="preserve"><value>Ihre Nachrichten werden außerdem für die Indexierung und Suche an den Ollama-Server unter {0} gesendet.</value></data>
+  <data name="Workspace_NotesHint.Text" xml:space="preserve"><value>Nur für Sie. Das Modell erhält sie nicht.</value></data>
+  <data name="Workspace_CollectionsHint.Text" xml:space="preserve"><value>„Fragen Sie Ihre Dateien“ und „Semantische Suche“ beginnen mit den ausgewählten Sammlungen. Ist keine ausgewählt, gelten sie für alle Dokumente.</value></data>
+  <data name="Workspace_InUse.Text" xml:space="preserve"><value>In Verwendung</value></data>
+  <data name="Workspace_UseProfile.Content" xml:space="preserve"><value>Profil verwenden</value></data>
+  <data name="Workspace_StopProfile.Content" xml:space="preserve"><value>Nicht mehr verwenden</value></data>
+  <data name="Workspace_ModelFromSettings" xml:space="preserve"><value>Modell aus den Einstellungen</value></data>
+  <data name="Workspace_ModelMissing" xml:space="preserve"><value>{0} hat dieses Modell nicht, daher antwortet das aus den Einstellungen.</value></data>
+  <data name="Workspace_ModelsFailed" xml:space="preserve"><value>Die Modelle konnten nicht aufgelistet werden. {0}</value></data>
+  <data name="Workspace_InUseModel" xml:space="preserve"><value>Es antwortet {0}.</value></data>
+  <data name="Workspace_InUseCollections" xml:space="preserve"><value>„Fragen Sie Ihre Dateien“ und „Semantische Suche“ beginnen mit: {0}</value></data>
+  <data name="Workspace_InUseEverything" xml:space="preserve"><value>„Fragen Sie Ihre Dateien“ und „Semantische Suche“ gelten für alle Dokumente.</value></data>
+  <data name="Workspace_UseFailed" xml:space="preserve"><value>Das Profil wird nicht verwendet. Versuchen Sie es erneut; der Grund steht im Protokoll.</value></data>
+  <data name="Workspace_StopFailed" xml:space="preserve"><value>Das Profil wird weiterhin verwendet. Versuchen Sie es erneut; der Grund steht im Protokoll.</value></data>
+  <data name="Collections_OfProfile" xml:space="preserve"><value>Profil: {0}</value></data>
 </root>

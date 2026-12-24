@@ -5,6 +5,7 @@ using AgentX.Core.Data;
 using AgentX.Core.Data.Entities;
 using AgentX.Core.Search;
 using AgentX.Core.Search.Models;
+using AgentX.Core.Services.Collections;
 using AgentX.Core.Services.Workflows;
 using AgentX.Core.Services.Workflows.Models;
 using AgentX.Tests.Helpers;
@@ -61,7 +62,7 @@ public sealed class WorkflowEngineTests
             RagPipeline
                 .Setup(r => r.AskAsync(
                     It.IsAny<string>(),
-                    It.IsAny<long?>(),
+                    It.IsAny<CollectionSet?>(),
                     It.IsAny<Action<string>?>(),
                     It.IsAny<bool>(),
                     It.IsAny<CancellationToken>()))
@@ -438,15 +439,15 @@ public sealed class WorkflowEngineTests
             Step("DocumentLookup", template: "find {{input}}", config: config));
 
         string? capturedQuery = null;
-        long? capturedCollection = null;
+        CollectionSet? capturedCollection = null;
         harness.RagPipeline
             .Setup(r => r.AskAsync(
                 It.IsAny<string>(),
-                It.IsAny<long?>(),
+                It.IsAny<CollectionSet?>(),
                 It.IsAny<Action<string>?>(),
                 It.IsAny<bool>(),
                 It.IsAny<CancellationToken>()))
-            .Callback((string q, long? cid, Action<string>? _, bool _, CancellationToken _) =>
+            .Callback((string q, CollectionSet? cid, Action<string>? _, bool _, CancellationToken _) =>
             {
                 capturedQuery = q;
                 capturedCollection = cid;
@@ -459,7 +460,7 @@ public sealed class WorkflowEngineTests
         result.FinalOutput.Should().Be("DOC_ANSWER");
         result.Steps[0].ModelUsed.Should().Be(DefaultModel);
         capturedQuery.Should().Be("find neurons");
-        capturedCollection.Should().Be(42L);
+        capturedCollection.Should().Be(CollectionSet.Of(42));
     }
 
     [Fact]
@@ -469,15 +470,15 @@ public sealed class WorkflowEngineTests
         var id = harness.ConfigureWorkflow("wf",
             Step("DocumentLookup", template: "{{input}}"));
 
-        long? capturedCollection = 7L;
+        CollectionSet? capturedCollection = CollectionSet.Of(7);
         harness.RagPipeline
             .Setup(r => r.AskAsync(
                 It.IsAny<string>(),
-                It.IsAny<long?>(),
+                It.IsAny<CollectionSet?>(),
                 It.IsAny<Action<string>?>(),
                 It.IsAny<bool>(),
                 It.IsAny<CancellationToken>()))
-            .Callback((string _, long? cid, Action<string>? _, bool _, CancellationToken _) => capturedCollection = cid)
+            .Callback((string _, CollectionSet? cid, Action<string>? _, bool _, CancellationToken _) => capturedCollection = cid)
             .ReturnsAsync(new RagResponse { AnswerText = "A" });
 
         await harness.Engine.ExecuteWorkflowAsync(id, "q");
@@ -493,15 +494,15 @@ public sealed class WorkflowEngineTests
         var id = harness.ConfigureWorkflow("wf",
             Step("DocumentLookup", template: "{{input}}", config: config));
 
-        long? capturedCollection = 7L;
+        CollectionSet? capturedCollection = CollectionSet.Of(7);
         harness.RagPipeline
             .Setup(r => r.AskAsync(
                 It.IsAny<string>(),
-                It.IsAny<long?>(),
+                It.IsAny<CollectionSet?>(),
                 It.IsAny<Action<string>?>(),
                 It.IsAny<bool>(),
                 It.IsAny<CancellationToken>()))
-            .Callback((string _, long? cid, Action<string>? _, bool _, CancellationToken _) => capturedCollection = cid)
+            .Callback((string _, CollectionSet? cid, Action<string>? _, bool _, CancellationToken _) => capturedCollection = cid)
             .ReturnsAsync(new RagResponse { AnswerText = "A" });
 
         await harness.Engine.ExecuteWorkflowAsync(id, "q");
@@ -534,7 +535,7 @@ public sealed class WorkflowEngineTests
         result.Success.Should().BeFalse();
         result.Steps[0].ErrorMessage.Should().Contain("query was empty");
         harness.RagPipeline.Verify(r => r.AskAsync(
-            It.IsAny<string>(), It.IsAny<long?>(), It.IsAny<Action<string>?>(),
+            It.IsAny<string>(), It.IsAny<CollectionSet?>(), It.IsAny<Action<string>?>(),
             It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 

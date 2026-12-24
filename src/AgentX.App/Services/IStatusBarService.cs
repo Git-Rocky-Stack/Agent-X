@@ -7,13 +7,15 @@ namespace AgentX.App.Services;
 /// Subscribers use this to update UI elements (connection indicator, model name,
 /// indexing progress, document count).
 /// </summary>
+/// <param name="ProfileName">The workspace profile in use; empty when there is none.</param>
 public sealed record StatusBarState(
     bool IsConnected,
     string ConnectionStatus,
     string ActiveModelName,
     bool IsIndexing,
     int IndexingQueueLength,
-    long DocumentCount);
+    long DocumentCount,
+    string ProfileName = "");
 
 /// <summary>
 /// Manages periodic polling of AI service connection, indexing status, and document count.
@@ -37,6 +39,9 @@ public interface IStatusBarService : IDisposable
     /// the AI provider are ready.
     /// </summary>
     void StartPolling(int intervalMs = 30_000);
+
+    /// <summary>Reads the status once, without waiting for the next interval.</summary>
+    Task PollAsync();
 
     /// <summary>
     /// Stops polling and releases the timer.

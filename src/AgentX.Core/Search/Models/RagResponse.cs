@@ -31,9 +31,6 @@ public class RagResponse
     /// <summary>Time taken for the semantic search portion in milliseconds.</summary>
     public double SearchLatencyMs { get; set; }
 
-    /// <summary>The collection scope used for the query (null = all collections).</summary>
-    public long? CollectionScope { get; init; }
-
     /// <summary>
     /// RAG quality evaluation metrics (populated asynchronously after response generation).
     /// Null if the evaluator is not available or has not yet completed.

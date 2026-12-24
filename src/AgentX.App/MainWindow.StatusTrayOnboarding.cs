@@ -89,6 +89,10 @@ public sealed partial class MainWindow
             state.IsConnected ? "LcdPhosphorBrush" : "LcdAmberBrush"];
         Light(MdlLamp, StripLamps.Model(state, App.GetService<ILocalizationService>()));
 
+        ProfileText.Text = state.ProfileName;
+        ProfileText.Visibility = state.ProfileName.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+        ModelColumn.MaxWidth = state.ProfileName.Length > 0 ? 480 : 320;
+
         // Counts always read a number, zero included: a dark readout would look broken.
         QueueDigits.Value = state.IsIndexing ? state.IndexingQueueLength : 0;
         VaultDigits.Value = (int)Math.Min(state.DocumentCount, int.MaxValue);

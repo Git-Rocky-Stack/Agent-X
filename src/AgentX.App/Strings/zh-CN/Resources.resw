@@ -446,15 +446,15 @@
   <data name="UserGuide_AudioTranscription_Note_Label.Text" xml:space="preserve"><value>提示</value></data>
   <data name="UserGuide_AudioTranscription_Note.Text" xml:space="preserve"><value>转录需要语音转文字模型（Whisper base 模型）。请在“模型管理器”页面的“语音转文字模型”下点击“下载”进行安装；不会自动下载。缺少该模型时，AI Chat 的语音输入会提示您到那里安装，导入的音频文件会被标记为失败，原因（英文）为“The speech-to-text model is not installed. Install it on the Model Manager page to transcribe this audio file.”。下载完成后，这些文件以及早期版本以占位转录导入的音频都会重新排队转录。无法解码的音频，或在本机上无法加载的 Whisper 运行时，也会使文件被标记为失败并注明原因。没有用于开启或关闭转录的功能开关或设置。</value></data>
   <data name="UserGuide_WorkspaceProfiles_Title.Text" xml:space="preserve"><value>配置文件</value></data>
-  <data name="UserGuide_WorkspaceProfiles_Description.Text" xml:space="preserve"><value>配置文件保存某项工作的相关信息：名称、描述、模型、所用的合集以及您的备注。配置文件只是记录：打开配置文件或将其设为默认不会切换模型、不会更改所用的合集，也不会更改任何设置。所有配置文件共享相同的文档、对话和设置。</value></data>
+  <data name="UserGuide_WorkspaceProfiles_Description.Text" xml:space="preserve"><value>配置文件包含某项工作所需的内容：模型、所用的合集以及您的备注。使用配置文件期间，由其中的模型回答，“向您的文件提问”和“语义搜索”从其合集开始。一次只能使用一个配置文件，底部的状态栏会显示其名称。所有配置文件共享相同的文档、对话和设置。</value></data>
   <data name="UserGuide_WorkspaceProfiles_Creating_Title.Text" xml:space="preserve"><value>创建配置文件</value></data>
   <data name="UserGuide_WorkspaceProfiles_Create1.Text" xml:space="preserve"><value>从侧边栏打开“配置文件”，在左侧面板中输入名称和可选的描述，然后单击“创建配置文件”。新配置文件会在编辑器中打开。</value></data>
-  <data name="UserGuide_WorkspaceProfiles_Create2.Text" xml:space="preserve"><value>输入模型（例如 llama3.2）和备注，并勾选属于该配置文件的合集。单击“保存配置文件”进行保存。</value></data>
-  <data name="UserGuide_WorkspaceProfiles_Create3.Text" xml:space="preserve"><value>“默认配置文件”会将一个配置文件标记为默认；保存后，其他配置文件的标记会被移除。“复制”会按上次保存的内容复制配置文件。“删除配置文件”会先请求确认，并且只删除该配置文件。Agent-X 启动时不会加载任何配置文件。</value></data>
+  <data name="UserGuide_WorkspaceProfiles_Create2.Text" xml:space="preserve"><value>选择模型，勾选属于该配置文件的合集，并为自己添加备注。单击“保存配置文件”进行保存，或单击“使用配置文件”保存并立即开始使用。</value></data>
+  <data name="UserGuide_WorkspaceProfiles_Create3.Text" xml:space="preserve"><value>“停止使用”会结束使用：重新由“设置”中的模型回答。您也可以在不退出配置文件的情况下，在 AI Chat 中选择其他模型，或在问题旁选择其他合集。勾选“Agent-X 启动时使用此配置文件”，即可每次都从它开始。“复制”会按上次保存的内容复制配置文件；“删除配置文件”会先请求确认，并且只删除该配置文件。</value></data>
   <data name="UserGuide_WorkspaceProfiles_UseCases_Title.Text" xml:space="preserve"><value>使用场景</value></data>
-  <data name="UserGuide_WorkspaceProfiles_UseCase1.Text" xml:space="preserve"><value>模型备注：记录每个项目适用的 Ollama 模型，切换项目时在“设置”中自行选择该模型。</value></data>
-  <data name="UserGuide_WorkspaceProfiles_UseCase2.Text" xml:space="preserve"><value>项目参考：将某个客户或项目的合集和备注集中保存，以便重新开展该工作时随时查阅。</value></data>
-  <data name="UserGuide_WorkspaceProfiles_UseCase3.Text" xml:space="preserve"><value>变体：复制配置文件以记录一个变体，而不修改原始配置文件。</value></data>
+  <data name="UserGuide_WorkspaceProfiles_UseCase1.Text" xml:space="preserve"><value>客户或项目：问题只在其合集中查找，因此答案不会与其他工作混淆。</value></data>
+  <data name="UserGuide_WorkspaceProfiles_UseCase2.Text" xml:space="preserve"><value>适合任务的模型：快速提问用小模型，仔细阅读用大模型。停止使用后，会回到“设置”中的模型。</value></data>
+  <data name="UserGuide_WorkspaceProfiles_UseCase3.Text" xml:space="preserve"><value>变体：复制配置文件，即可在不修改原始配置文件的情况下尝试其他模型或合集。</value></data>
   <data name="UserGuide_Plugins_Title.Text" xml:space="preserve"><value>插件</value></data>
   <data name="UserGuide_Plugins_Description.Text" xml:space="preserve"><value>插件为 Agent-X 增加功能。插件是一个 .agentx-plugin 包（根目录包含 manifest.json 的 ZIP 压缩包；普通 .zip 文件也可以），在插件页面中安装和管理。目前应用集成了两类插件：文档处理器，让 Knowledge Vault 支持新的文件格式；数据连接器，将条目推送到 Smart Inbox。插件在 Agent-X 内部以您的 Windows 帐户权限运行，没有沙盒隔离，因此请只安装您信任的插件。内置的日历和邮件连接器有各自的页面，不在此处管理。</value></data>
   <data name="UserGuide_Plugins_Manager_Title.Text" xml:space="preserve"><value>管理插件</value></data>
@@ -1388,21 +1388,20 @@
   <data name="WfBuilder_OpenVault.Content" xml:space="preserve"><value>打开 Knowledge Vault</value></data>
   <data name="Workspace_Profiles.Text" xml:space="preserve"><value>配置文件</value></data>
   <data name="Workspace_LoadingProfiles.Text" xml:space="preserve"><value>正在加载配置文件</value></data>
-  <data name="Workspace_Default.Text" xml:space="preserve"><value>默认</value></data>
+  <data name="Workspace_Default.Text" xml:space="preserve"><value>启动时</value></data>
   <data name="Workspace_NoProfilesYet.Text" xml:space="preserve"><value>暂无配置文件</value></data>
   <data name="Workspace_SelectAProfile.Text" xml:space="preserve"><value>选择一个配置文件</value></data>
-  <data name="Workspace_ChooseAWorkspaceProfile.Text" xml:space="preserve"><value>配置文件保存某项工作所用的模型、合集和备注。</value></data>
+  <data name="Workspace_ChooseAWorkspaceProfile.Text" xml:space="preserve"><value>配置文件包含某项工作所用的模型和合集。使用期间，由其中的模型回答，您的问题在其合集中查找。</value></data>
   <data name="Workspace_Created.Text" xml:space="preserve"><value>创建于 </value></data>
   <data name="Workspace_Updated.Text" xml:space="preserve"><value>更新于 </value></data>
   <data name="Workspace_ProfileConfiguration.Text" xml:space="preserve"><value>详细信息</value></data>
-  <data name="Workspace_EditThisProfileS.Text" xml:space="preserve"><value>配置文件只是记录：Agent-X 不会据此切换模型、合集或任何设置。</value></data>
+  <data name="Workspace_EditThisProfileS.Text" xml:space="preserve"><value>这些内容在使用配置文件期间生效。“设置”保持不变。</value></data>
   <data name="Workspace_ProfileName.Text" xml:space="preserve"><value>名称</value></data>
   <data name="Workspace_Description.Text" xml:space="preserve"><value>描述</value></data>
   <data name="Workspace_ActiveModelId.Text" xml:space="preserve"><value>模型</value></data>
-  <data name="Workspace_EGLlama32Ph.PlaceholderText" xml:space="preserve"><value>示例：llama3.2</value></data>
   <data name="Workspace_ActiveCollectionIds.Text" xml:space="preserve"><value>合集</value></data>
   <data name="Workspace_CustomSettings.Text" xml:space="preserve"><value>备注</value></data>
-  <data name="Workspace_JsonOrKeyValuePh.PlaceholderText" xml:space="preserve"><value>示例：温度 0.2，简短回答</value></data>
+  <data name="Workspace_JsonOrKeyValuePh.PlaceholderText" xml:space="preserve"><value>示例：待解决的问题、联系人</value></data>
   <data name="Settings_Settings.Text" xml:space="preserve"><value>设置</value></data>
   <data name="Settings_ConfigureYourAiProviders.Text" xml:space="preserve"><value>更改在保存后生效。主题、语言、监视文件夹和加密会立即更改。</value></data>
   <data name="Settings_AiProviders.Text" xml:space="preserve"><value>AI 提供商</value></data>
@@ -2980,7 +2979,7 @@
   <data name="Settings_EnableResearchMode.Content" xml:space="preserve"><value>聊天中的网络搜索</value></data>
   <data name="Settings_EnableScreenAwareness.Content" xml:space="preserve"><value>快速聊天的屏幕上下文</value></data>
   <data name="Settings_EnableLocalApi.Content" xml:space="preserve"><value>本地 API</value></data>
-  <data name="Workspace_DefaultProfile.Content" xml:space="preserve"><value>默认配置文件</value></data>
+  <data name="Workspace_DefaultProfile.Content" xml:space="preserve"><value>Agent-X 启动时使用此配置文件</value></data>
   <data name="CalSet_IncludeAttendeeDetails.Content" xml:space="preserve"><value>包含参与者详情</value></data>
   <data name="CalSet_IncludeEventDescriptions.Content" xml:space="preserve"><value>包含事件描述</value></data>
   <data name="EmailSet_IncludeAttachmentNamesIn.Content" xml:space="preserve"><value>将附件名称纳入搜索索引</value></data>
@@ -3028,4 +3027,18 @@
   <data name="Dash_PrivacyDetailRemoteOllamaEmbeddings" xml:space="preserve"><value>您的文档、搜索和消息的文本会发送到位于 {0} 的 Ollama 服务器，用于编入索引和搜索。</value></data>
   <data name="Chat_PrivacyCloudEmbeddings" xml:space="preserve"><value>您的消息还会发送到 {0}，用于编入索引和搜索。</value></data>
   <data name="Chat_PrivacyRemoteOllamaEmbeddings" xml:space="preserve"><value>您的消息还会发送到位于 {0} 的 Ollama 服务器，用于编入索引和搜索。</value></data>
+  <data name="Workspace_NotesHint.Text" xml:space="preserve"><value>仅供您自己查看，不会提供给模型。</value></data>
+  <data name="Workspace_CollectionsHint.Text" xml:space="preserve"><value>“向您的文件提问”和“语义搜索”从您勾选的合集开始。如果一个都不勾选，则查找所有文档。</value></data>
+  <data name="Workspace_InUse.Text" xml:space="preserve"><value>使用中</value></data>
+  <data name="Workspace_UseProfile.Content" xml:space="preserve"><value>使用配置文件</value></data>
+  <data name="Workspace_StopProfile.Content" xml:space="preserve"><value>停止使用</value></data>
+  <data name="Workspace_ModelFromSettings" xml:space="preserve"><value>“设置”中的模型</value></data>
+  <data name="Workspace_ModelMissing" xml:space="preserve"><value>{0} 没有此模型，因此由“设置”中的模型回答。</value></data>
+  <data name="Workspace_ModelsFailed" xml:space="preserve"><value>无法列出模型。{0}</value></data>
+  <data name="Workspace_InUseModel" xml:space="preserve"><value>由 {0} 回答。</value></data>
+  <data name="Workspace_InUseCollections" xml:space="preserve"><value>“向您的文件提问”和“语义搜索”从以下合集开始：{0}</value></data>
+  <data name="Workspace_InUseEverything" xml:space="preserve"><value>“向您的文件提问”和“语义搜索”查找所有文档。</value></data>
+  <data name="Workspace_UseFailed" xml:space="preserve"><value>未能使用配置文件。请重试；原因见日志。</value></data>
+  <data name="Workspace_StopFailed" xml:space="preserve"><value>配置文件仍在使用中。请重试；原因见日志。</value></data>
+  <data name="Collections_OfProfile" xml:space="preserve"><value>配置文件：{0}</value></data>
 </root>
