@@ -141,17 +141,17 @@
   <data name="UserGuide_KnowledgeVault_Import2.Text" xml:space="preserve"><value>Importer des fichiers : Cliquez sur Importer des fichiers et choisissez un ou plusieurs fichiers ; la même vérification des doublons s'applique. Le sélecteur propose tous les formats qu'Agent-X sait lire, y compris les images, l'audio et les formats ajoutés par les plugins actifs. Les pages web arrivent par la page Import Web ou par l'extension de navigateur.</value></data>
   <data name="UserGuide_KnowledgeVault_Import3.Text" xml:space="preserve"><value>Import de dossier : Cliquez sur Importer un dossier pour importer en une seule fois tous les fichiers pris en charge d'un dossier et de ses sous-dossiers. Pour continuer à importer depuis un dossier, ajoutez-le dans Dossiers surveillés, sous Paramètres &gt; Coffre-fort : tant que Indexer automatiquement les dossiers surveillés est activé, Agent-X importe les fichiers pris en charge qui s'y trouvent déjà, puis les fichiers nouveaux et modifiés tant qu'il est en cours d'exécution.</value></data>
   <data name="UserGuide_KnowledgeVault_Managing_Title.Text" xml:space="preserve"><value>Gérer les documents</value></data>
-  <data name="UserGuide_KnowledgeVault_Managing_Description.Text" xml:space="preserve"><value>Chaque carte affiche le nom du fichier, le titre extrait ou généré, le nombre de pages et de mots, la taille, la date d'import, l'état d'indexation et les tags ; une carte en échec indique aussi pourquoi l'indexation a échoué (le texte complet s'affiche au survol). La zone de recherche filtre sur une partie d'un nom de fichier ou d'un tag, sans tenir compte des majuscules ; elle ne cherche pas dans le contenu des documents, ce que font la Recherche sémantique et Interroger vos fichiers. Vous pouvez aussi filtrer par type de fichier, état, tag, collection ou date d'import, et trier par nom, date, taille ou type. Pour chaque document, vous pouvez :</value></data>
-  <data name="UserGuide_KnowledgeVault_Manage1.Text" xml:space="preserve"><value>Afficher les détails : Cliquez sur Détails sur un document pour ouvrir le panneau Aperçu du document avec le type de fichier et l'état d'indexation, la raison de l'échec de l'indexation, le titre, le nombre de pages, de mots et de passages, la taille, la date d'import et les tags. Afficher dans le dossier affiche le fichier d'origine, et Workflow ouvre la page Workflows avec le document.</value></data>
-  <data name="UserGuide_KnowledgeVault_Manage2.Text" xml:space="preserve"><value>Réindexer : Réindexer (dans le menu Plus d'une carte, dans le panneau d'aperçu ou pour plusieurs documents sélectionnés) supprime les fragments, embeddings et entrées de mots-clés du document et l'indexe à nouveau à partir du fichier d'origine, qui doit toujours se trouver au chemin d'où il a été importé. Réindexez après avoir modifié dans les Paramètres le modèle d'embeddings, ou la longueur ou le chevauchement des passages.</value></data>
-  <data name="UserGuide_KnowledgeVault_Manage3.Text" xml:space="preserve"><value>Supprimer : Supprimer, dans le menu Plus d'une carte ou pour plusieurs documents sélectionnés, demande d'abord confirmation en nommant le document ou en indiquant leur nombre ; Annuler est le choix par défaut. La suppression retire du coffre-fort le document avec son texte, ses fragments, ses embeddings, ses entrées de mots-clés, ses tags, ses appartenances aux collections et ses annotations, et elle est irréversible ; le fichier d'origine sur le disque n'est pas modifié. Supprimer le document affiché dans l'aperçu ferme l'aperçu. Appuyez sur Sélectionner et cochez des documents, ou utilisez Tout sélectionner, pour réindexer ou supprimer plusieurs documents à la fois.</value></data>
+  <data name="UserGuide_KnowledgeVault_Managing_Description.Text" xml:space="preserve"><value>Chaque ligne affiche le nom du fichier et, en dessous, le titre du document, ainsi que le type de fichier, la taille, la date d'import et l'état d'indexation ; pour un document en échec, la raison remplace le titre. Cliquez sur une ligne pour ouvrir le document à côté de la liste. La zone de recherche filtre sur une partie d'un nom de fichier ou d'un tag, sans tenir compte des majuscules ; elle ne cherche pas dans le contenu des documents, ce que font la Recherche sémantique et Interroger vos fichiers. Vous pouvez aussi filtrer par type de fichier, état, tag, collection ou date d'import, et trier par nom, date, taille ou type. Pour chaque document, vous pouvez :</value></data>
+  <data name="UserGuide_KnowledgeVault_Manage1.Text" xml:space="preserve"><value>Afficher les détails : Cliquez sur un document pour ouvrir le panneau Aperçu du document avec le type de fichier et l'état d'indexation, la raison de l'échec de l'indexation, le titre, le nombre de pages, de mots et de passages, la taille, la date d'import et les tags. Afficher dans le dossier affiche le fichier d'origine, et Workflow ouvre la page Workflows avec le document.</value></data>
+  <data name="UserGuide_KnowledgeVault_Manage2.Text" xml:space="preserve"><value>Réindexer : Réindexer (dans le panneau d'aperçu ou pour plusieurs documents sélectionnés) supprime les fragments, embeddings et entrées de mots-clés du document et l'indexe à nouveau à partir du fichier d'origine, qui doit toujours se trouver au chemin d'où il a été importé. Réindexez après avoir modifié dans les Paramètres le modèle d'embeddings, ou la longueur ou le chevauchement des passages.</value></data>
+  <data name="UserGuide_KnowledgeVault_Manage3.Text" xml:space="preserve"><value>Supprimer : Supprimer, dans le panneau d'aperçu ou pour plusieurs documents sélectionnés, demande d'abord confirmation en nommant le document ou en indiquant leur nombre ; Annuler est le choix par défaut. La suppression retire du coffre-fort le document avec son texte, ses fragments, ses embeddings, ses entrées de mots-clés, ses tags, ses appartenances aux collections et ses annotations, et elle est irréversible ; le fichier d'origine sur le disque n'est pas modifié. Supprimer le document affiché dans l'aperçu ferme l'aperçu. Appuyez sur Sélectionner et cochez des documents, ou utilisez Tout sélectionner, pour réindexer ou supprimer plusieurs documents à la fois.</value></data>
   <data name="UserGuide_KnowledgeVault_Advanced_Title.Text" xml:space="preserve"><value>Fonctionnalités avancées</value></data>
-  <data name="UserGuide_KnowledgeVault_Advanced1.Text" xml:space="preserve"><value>Tags automatiques : Après l'indexation d'un document, le modèle d'IA actif est interrogé pour obtenir jusqu'à cinq tags qui le décrivent ; ils apparaissent sur sa carte et dans l'aperçu, et le filtre Tag ainsi que la zone de recherche les trouvent. C'est un appel supplémentaire au modèle par document, que les fournisseurs cloud facturent. Les tags ne peuvent pas être ajoutés ni modifiés à la main.</value></data>
+  <data name="UserGuide_KnowledgeVault_Advanced1.Text" xml:space="preserve"><value>Tags automatiques : Après l'indexation d'un document, le modèle d'IA actif est interrogé pour obtenir jusqu'à cinq tags qui le décrivent ; ils apparaissent dans l'aperçu, et le filtre Tag ainsi que la zone de recherche les trouvent. C'est un appel supplémentaire au modèle par document, que les fournisseurs cloud facturent. Les tags ne peuvent pas être ajoutés ni modifiés à la main.</value></data>
   <data name="UserGuide_KnowledgeVault_Advanced2.Text" xml:space="preserve"><value>Détection des doublons : Avant un import, les fichiers dont le contenu est identique à celui d'un document déjà présent dans le coffre-fort sont signalés pour que vous puissiez les ignorer. Les quasi-doublons ne sont pas vérifiés à l'import ; recherchez-les avec Quick Actions &gt; Doublons, qui se contente de les signaler.</value></data>
   <data name="UserGuide_KnowledgeVault_Advanced3.Text" xml:space="preserve"><value>Opérations par lot : Appuyez sur Sélectionner pour cocher plusieurs documents, ou utilisez Tout sélectionner, puis réindexez-les ou supprimez-les en une seule fois. Les tags ne s'ajoutent pas à plusieurs documents à la fois ; ils viennent de l'indexation.</value></data>
-  <data name="UserGuide_KnowledgeVault_Advanced4.Text" xml:space="preserve"><value>Filtrage : Filtrez par type de fichier (PDF, Word, Texte, Code ou Images), état, tag, collection et date d'import (Importé après, Importé avant), et triez par date, nom, taille ou type ; Tout effacer réinitialise les filtres.</value></data>
+  <data name="UserGuide_KnowledgeVault_Advanced4.Text" xml:space="preserve"><value>Filtrage : Filtrez par type de fichier (PDF, Word, Texte, Code, Images, Audio, Pages web, Calendrier ou E-mail) et par état. Avancé regroupe les filtres de collection, de tag et de date d'import (Importé après, Importé avant) et indique combien sont actifs. Tout effacer lève tous les filtres. Trier par, au-dessus de la liste, la trie par date, nom, taille ou type.</value></data>
   <data name="UserGuide_KnowledgeVault_Advanced5.Text" xml:space="preserve"><value>Texte du document et annotations : Dans l'Aperçu du document, Texte du document affiche le texte indexé passage par passage (Passage N / M, avec Passage précédent et Passage suivant). Sélectionnez du texte dans le passage pour ouvrir Nouvelle annotation avec la sélection, ajoutez une note si vous le souhaitez et cliquez sur Enregistrer l'annotation ; les annotations sont enregistrées en jaune, et passer à un autre passage ou document abandonne une sélection non enregistrée. Annotations liste les annotations du document, les plus récentes d'abord, chacune avec Supprimer, qui demande confirmation. Un document qui n'est pas encore indexé n'a pas de texte à annoter.</value></data>
-  <data name="UserGuide_KnowledgeVault_Advanced6.Text" xml:space="preserve"><value>Titres générés par l'IA : Générer un titre, sous Plus sur un document et dans le panneau d'aperçu, demande au modèle un titre court à partir du début du document et l'affiche sous le nom du fichier. Le nom du fichier lui-même ne change pas.</value></data>
+  <data name="UserGuide_KnowledgeVault_Advanced6.Text" xml:space="preserve"><value>Titres générés par l'IA : Générer le titre, dans le panneau d'aperçu, demande au modèle un titre court à partir du début du document et l'affiche sous le nom du fichier. Le nom du fichier lui-même ne change pas.</value></data>
   <data name="UserGuide_Collections_Title.Text" xml:space="preserve"><value>Collections</value></data>
   <data name="UserGuide_Collections_Description.Text" xml:space="preserve"><value>Les collections regroupent des documents de votre Coffre-fort. Un document peut appartenir à plusieurs collections à la fois, une collection peut contenir des sous-collections sur un seul niveau, et supprimer une collection ne supprime jamais ses documents. La Recherche sémantique et Interroger vos fichiers peuvent être limitées à une collection, le Coffre-fort peut filtrer sur une collection, et le Graphe de connaissances affiche chaque collection comme un nœud central relié à ses documents.</value></data>
   <data name="UserGuide_Collections_Working_Title.Text" xml:space="preserve"><value>Travailler avec les collections</value></data>
@@ -164,7 +164,7 @@
   <data name="UserGuide_KnowledgeGraph_Elements_Title.Text" xml:space="preserve"><value>Éléments du graphe</value></data>
   <data name="UserGuide_KnowledgeGraph_Element1.Text" xml:space="preserve"><value>Documents : cercles de la couleur indiquée à côté de Documents, d'autant plus grands qu'ils contiennent de texte. Placez le pointeur sur un cercle pour voir son nom complet et son nombre de connexions ; cliquez dessus et le panneau de droite liste ce à quoi il est relié.</value></data>
   <data name="UserGuide_KnowledgeGraph_Element2.Text" xml:space="preserve"><value>Collections : carrés de taille unique, chacun relié aux documents de la collection.</value></data>
-  <data name="UserGuide_KnowledgeGraph_Element3.Text" xml:space="preserve"><value>Tags : petits losanges, un par tag, reliés aux documents qui le portent. Les documents ayant un tag en commun sont aussi reliés et se retrouvent donc proches les uns des autres.</value></data>
+  <data name="UserGuide_KnowledgeGraph_Element3.Text" xml:space="preserve"><value>Tags : petits losanges, un par tag, reliés aux documents qui le portent. Les documents ayant un tag en commun sont aussi reliés et se retrouvent donc proches les uns des autres. Dans une collection ou un tag de plus de 50 documents, les documents ne sont reliés que par son intermédiaire.</value></data>
   <data name="UserGuide_KnowledgeGraph_Element4.Text" xml:space="preserve"><value>Lignes : une ligne vers une collection ou un tag en prend la couleur. Une ligne entre deux documents est neutre et s'épaissit avec le nombre de collections et de tags partagés. Le graphe montre les collections et les tags, pas la ressemblance entre les contenus de deux documents.</value></data>
   <data name="UserGuide_KnowledgeGraph_Interaction_Title.Text" xml:space="preserve"><value>Interaction</value></data>
   <data name="UserGuide_KnowledgeGraph_Interaction1.Text" xml:space="preserve"><value>Choisir un élément : cliquez dessus dans le graphe ou sur sa ligne dans la liste de droite. Il s'allume avec tout ce à quoi il est relié, et la liste montre ces éléments par type. Ouvrir dans le Coffre-fort ouvre le document choisi. Cliquez dans un espace vide ou choisissez Fermer pour revenir aux éléments les plus reliés et à ceux qui ne le sont pas du tout.</value></data>
@@ -423,7 +423,7 @@
   <data name="UserGuide_PerformanceTuning_Local_Title.Text" xml:space="preserve"><value>Réglage du modèle local</value></data>
   <data name="UserGuide_PerformanceTuning_Local.Text" xml:space="preserve"><value>Pour les modèles Ollama, une quantification Q4_K_M demande bien moins de mémoire que Q8_0 ou FP16, pour une faible perte de qualité. Fenêtre de contexte, sous Réponses dans les Paramètres (8 192 par défaut), est transmise à Ollama et limite la quantité de contexte de conversation assemblée ; réduisez-la pour des questions courtes et augmentez-la pour de longs documents si la mémoire le permet. Ollama décide seul du déchargement sur le GPU. Le modèle intégré décharge des couches sur un GPU NVIDIA quand le CUDA 12 Toolkit est installé : Couches GPU automatiques choisit 16, 28 ou 33 couches pour 2 à 4, 4 à 6, ou 6 Go et plus de mémoire vidéo (aucune en dessous de 2 Go), ou réglez vous-même Couches GPU, où 0 le garde sur le processeur. Pour les embeddings, all-minilm est beaucoup plus petit et plus rapide que mxbai-embed-large. Chaque réponse d'AI Chat indique son nombre de tokens et sa vitesse, ce qui permet de comparer les modèles sur votre ordinateur.</value></data>
   <data name="UserGuide_Annotations_Title.Text" xml:space="preserve"><value>Annotations</value></data>
-  <data name="UserGuide_Annotations_Description.Text" xml:space="preserve"><value>Les annotations sont des surlignages et des notes sur le texte des documents du coffre-fort. Pour en ajouter une, ouvrez l'aperçu d'un document dans le Coffre-fort avec Détails, sélectionnez du texte dans le passage affiché sous Texte du document, ajoutez une note si vous le souhaitez et cliquez sur Enregistrer l'annotation. La page Annotations liste toutes les annotations et permet de les rechercher, de les modifier, de les supprimer et de les exporter.</value></data>
+  <data name="UserGuide_Annotations_Description.Text" xml:space="preserve"><value>Les annotations sont des surlignages et des notes sur le texte des documents du coffre-fort. Pour en ajouter une, ouvrez un document dans le Coffre-fort, sélectionnez du texte dans le passage affiché sous Texte du document, ajoutez une note si vous le souhaitez et cliquez sur Enregistrer l'annotation. La page Annotations liste toutes les annotations et permet de les rechercher, de les modifier, de les supprimer et de les exporter.</value></data>
   <data name="UserGuide_Annotations_Creating_Title.Text" xml:space="preserve"><value>Travailler avec les annotations</value></data>
   <data name="UserGuide_Annotations_Create1.Text" xml:space="preserve"><value>Rechercher et filtrer : Tapez dans la zone de recherche pour trouver les annotations dont le texte surligné ou la note contient vos mots, ou choisissez une couleur sous Filtrer par couleur ; chaque couleur indique combien d'annotations elle compte.</value></data>
   <data name="UserGuide_Annotations_Create2.Text" xml:space="preserve"><value>Modifier et supprimer : Modifiez une annotation pour changer sa note et sa couleur. Supprimer demande d'abord une confirmation ; le document lui-même n'est pas modifié. Les tags, le Markdown dans les notes et les liens entre annotations ne sont pas pris en charge.</value></data>
@@ -1046,9 +1046,6 @@
   <data name="Search_ModeHybrid.Content" xml:space="preserve"><value>Hybride</value></data>
   <data name="Search_ModeHybrid.ToolTipService.ToolTip" xml:space="preserve"><value>Utilise les deux</value></data>
   <data name="Search_CollectionOverline.Text" xml:space="preserve"><value>Collection</value></data>
-  <data name="Search_AdvancedBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Afficher/masquer les filtres de recherche avancés</value></data>
-  <data name="Search_FileTypeOverline.Text" xml:space="preserve"><value>Type de fichier</value></data>
-  <data name="Search_FilterAllTypes.Content" xml:space="preserve"><value>Tous les types</value></data>
   <data name="Search_MinRelevanceOverline.Text" xml:space="preserve"><value>Pertinence min.</value></data>
   <data name="Search_MaxResultsOverline.Text" xml:space="preserve"><value>Résultats max.</value></data>
   <data name="Search_ResetBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Réinitialiser tous les filtres avancés</value></data>
@@ -1095,8 +1092,6 @@
   <data name="Vault_RefreshDocumentsTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Actualiser les documents</value></data>
   <data name="Vault_SkipDuplicates.Content" xml:space="preserve"><value>Ignorer les doublons</value></data>
   <data name="Vault_ImportAll.Content" xml:space="preserve"><value>Tout importer</value></data>
-  <data name="Vault_FileType.Text" xml:space="preserve"><value>Type de fichier</value></data>
-  <data name="Vault_All.Content" xml:space="preserve"><value>Tous</value></data>
   <data name="Vault_Status.Text" xml:space="preserve"><value>Statut</value></data>
   <data name="Vault_All2.Content" xml:space="preserve"><value>Tous</value></data>
   <data name="Vault_Tags.Text" xml:space="preserve"><value>Tag</value></data>
@@ -1115,7 +1110,6 @@
   <data name="Vault_ClearAllFiltersTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Effacer tous les filtres</value></data>
   <data name="Vault_SelectAll.Content" xml:space="preserve"><value>Tout sélectionner</value></data>
   <data name="Vault_LoadingDocuments.Text" xml:space="preserve"><value>Chargement des documents</value></data>
-  <data name="Vault_ViewDetailsTip.ToolTipService.ToolTip" xml:space="preserve"><value>Afficher les détails, le texte et les annotations de ce document</value></data>
   <data name="Vault_UseThisDocumentInTip.ToolTipService.ToolTip" xml:space="preserve"><value>Utiliser ce document dans un workflow</value></data>
   <data name="Vault_NoDocumentsYet.Text" xml:space="preserve"><value>Pas encore de documents</value></data>
   <data name="Vault_IndexingInProgress.Text" xml:space="preserve"><value>Indexation en cours</value></data>
@@ -2229,21 +2223,11 @@
   <data name="WfBuilder_RemoveStepTip.Content" xml:space="preserve"><value>Supprimer</value></data>
   <data name="Chat_StopRecordingTip.Content" xml:space="preserve"><value>Arrêter</value></data>
   <data name="StatusBar_Close.Content" xml:space="preserve"><value>Ignorer</value></data>
-  <data name="Vault_MenuAiTitle.Text" xml:space="preserve"><value>Générer un titre</value></data>
-  <data name="Vault_MenuReindex.Text" xml:space="preserve"><value>Réindexer</value></data>
-  <data name="Vault_MenuShowInFolder.Text" xml:space="preserve"><value>Afficher dans le dossier</value></data>
-  <data name="Vault_MenuDelete.Text" xml:space="preserve"><value>Supprimer</value></data>
   <data name="CollMgr_MenuRename.Text" xml:space="preserve"><value>Renommer</value></data>
   <data name="CollMgr_MenuExport.Text" xml:space="preserve"><value>Exporter</value></data>
   <data name="CollMgr_MenuDelete.Text" xml:space="preserve"><value>Supprimer</value></data>
-  <data name="Vault_MoreActionsBtn.Content" xml:space="preserve"><value>Plus</value></data>
   <data name="CollMgr_MoreActionsBtn.Content" xml:space="preserve"><value>Plus</value></data>
-  <data name="Vault_MoreActionsBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Plus d'actions sur le document</value></data>
   <data name="CollMgr_MoreActionsBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Plus d'actions sur la collection</value></data>
-  <data name="Vault_SpecPages.Text" xml:space="preserve"><value>Pages</value></data>
-  <data name="Vault_SpecWords.Text" xml:space="preserve"><value>Mots</value></data>
-  <data name="Vault_SpecSize.Text" xml:space="preserve"><value>Taille</value></data>
-  <data name="Vault_SpecAdded.Text" xml:space="preserve"><value>Ajouté</value></data>
   <data name="Main_LampModel.Code" xml:space="preserve"><value>Modèle</value></data>
   <data name="Main_LampInbox.Code" xml:space="preserve"><value>Réception</value></data>
   <data name="Main_LampSync.Code" xml:space="preserve"><value>Synchro</value></data>
@@ -2315,10 +2299,6 @@
   <data name="Vault_ImportFiles.Content" xml:space="preserve"><value>Importer des fichiers</value></data>
   <data name="Vault_ImportFolder.Content" xml:space="preserve"><value>Importer un dossier</value></data>
   <data name="Vault_ToggleMultiSelectModeTip.Content" xml:space="preserve"><value>Sélectionner</value></data>
-  <data name="Vault_Documents2.Content" xml:space="preserve"><value>Word</value></data>
-  <data name="Vault_Text.Content" xml:space="preserve"><value>Texte</value></data>
-  <data name="Vault_Code.Content" xml:space="preserve"><value>Code</value></data>
-  <data name="Vault_Images.Content" xml:space="preserve"><value>Images</value></data>
   <data name="Vault_Completed.Content" xml:space="preserve"><value>Indexé</value></data>
   <data name="Vault_Failed.Content" xml:space="preserve"><value>Échec</value></data>
   <data name="Vault_ClearAllFiltersTip.Content" xml:space="preserve"><value>Tout effacer</value></data>
@@ -2336,11 +2316,6 @@
   <data name="QuickAct_Duplicates.Content" xml:space="preserve"><value>Doublons</value></data>
   <data name="QuickAct_Organize.Content" xml:space="preserve"><value>Organiser</value></data>
   <data name="Search_SearchBtn.Content" xml:space="preserve"><value>Rechercher</value></data>
-  <data name="Search_AdvancedBtn.Content" xml:space="preserve"><value>Avancé</value></data>
-  <data name="Search_FilterText.Content" xml:space="preserve"><value>Texte</value></data>
-  <data name="Search_FilterCode.Content" xml:space="preserve"><value>Code</value></data>
-  <data name="Search_FilterCalendar.Content" xml:space="preserve"><value>Calendrier</value></data>
-  <data name="Search_FilterEmail.Content" xml:space="preserve"><value>E-mail</value></data>
   <data name="Search_ResetBtn.Content" xml:space="preserve"><value>Réinitialiser</value></data>
   <data name="Search_SaveFilterBtn.Content" xml:space="preserve"><value>Enregistrer la recherche</value></data>
   <data name="Search_WorkflowBtn.Content" xml:space="preserve"><value>Workflow</value></data>
@@ -2356,7 +2331,6 @@
   <data name="Search_RelevanceReadout.Label" xml:space="preserve"><value>Pertinence</value></data>
   <data name="Ops_CurrentStatusReadout.Label" xml:space="preserve"><value>État</value></data>
   <data name="Onb_ModelSizeUpTo" xml:space="preserve"><value>La mémoire de cet ordinateur convient à des modèles allant jusqu'à {0} paramètres.</value></data>
-  <data name="Vault_ViewDetailsTip.Content" xml:space="preserve"><value>Détails</value></data>
   <data name="Plugin_UninstallButton.Content" xml:space="preserve"><value>Désinstaller le plugin</value></data>
   <data name="Plugin_RowDisabled.Text" xml:space="preserve"><value>Désactivé</value></data>
   <data name="AskFiles_Example1.Content" xml:space="preserve"><value>Quelles sont les principales conclusions de mes recherches ?</value></data>
@@ -2481,7 +2455,6 @@
   <data name="QuickAct_Confidence" xml:space="preserve"><value>Confiance : {0}</value></data>
   <data name="QuickAct_JobFailed" xml:space="preserve"><value>L'opération n'a pas pu être terminée. Vérifiez qu'un modèle d'IA est connecté. Le journal contient les détails.</value></data>
   <data name="Vault_AllTags" xml:space="preserve"><value>Tous les tags</value></data>
-  <data name="Vault_All.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Tous les types de fichiers</value></data>
   <data name="Vault_All2.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Tous les statuts</value></data>
   <data name="Vault_DropFiles.Text" xml:space="preserve"><value>Déposez des fichiers ou des dossiers ici, ou utilisez Importer des fichiers. Les PDF, Word, Markdown, textes, pages web, code, images et fichiers audio peuvent être lus.</value></data>
   <data name="Vault_NoMatches.Text" xml:space="preserve"><value>Aucun document ne correspond à ces filtres.</value></data>
@@ -3016,4 +2989,18 @@
   <data name="EmailSet_FoldersFailed" xml:space="preserve"><value>Les dossiers n'ont pas pu être lus. Vérifiez la connexion Internet, puis choisissez « Actualiser les dossiers » ; le journal en donne la raison.</value></data>
   <data name="Dash_Collections" xml:space="preserve"><value>Collections : {0}</value></data>
   <data name="Dash_TokensUsed" xml:space="preserve"><value>Tokens dans les conversations : {0}</value></data>
+  <data name="FileTypeKeys_Label.Text" xml:space="preserve"><value>Type de fichier</value></data>
+  <data name="FileTypeKeys_All.Content" xml:space="preserve"><value>Tous</value></data>
+  <data name="FileTypeKeys_All.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Tous les types de fichiers</value></data>
+  <data name="FileTypeKeys_Text.Content" xml:space="preserve"><value>Texte</value></data>
+  <data name="FileTypeKeys_Code.Content" xml:space="preserve"><value>Code</value></data>
+  <data name="FileTypeKeys_Images.Content" xml:space="preserve"><value>Images</value></data>
+  <data name="FileTypeKeys_Calendar.Content" xml:space="preserve"><value>Calendrier</value></data>
+  <data name="FileTypeKeys_Email.Content" xml:space="preserve"><value>E-mail</value></data>
+  <data name="Filters_Advanced" xml:space="preserve"><value>Avancé</value></data>
+  <data name="FileTypeKeys_Audio.Content" xml:space="preserve"><value>Audio</value></data>
+  <data name="FileTypeKeys_WebPages.Content" xml:space="preserve"><value>Pages web</value></data>
+  <data name="FileType_WebPage" xml:space="preserve"><value>Page web</value></data>
+  <data name="Filters_AdvancedCount" xml:space="preserve"><value>Avancé ({0})</value></data>
+  <data name="Filters_AdvancedBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Afficher ou masquer d'autres filtres</value></data>
 </root>

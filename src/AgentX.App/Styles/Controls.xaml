@@ -2241,6 +2241,24 @@
         </Setter>
     </Style>
 
+    <!-- Behind the row of a list that is open beside it -->
+    <Style x:Key="OpenRowStyle" TargetType="Border">
+        <Setter Property="Background" Value="{ThemeResource ListViewItemBackgroundSelected}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource SelectedEdgeBrush}" />
+        <Setter Property="BorderThickness" Value="2" />
+        <Setter Property="CornerRadius" Value="{StaticResource RControl}" />
+    </Style>
+
+    <!-- Under each row of a list as wide as its plate: the name stands at one end, figures or keys at the other -->
+    <Style x:Key="RowLineStyle" TargetType="Border">
+        <Setter Property="Height" Value="2" />
+        <Setter Property="Margin" Value="12,0,12,0" />
+        <Setter Property="VerticalAlignment" Value="Bottom" />
+        <Setter Property="Background" Value="{ThemeResource MilledLineLowBrush}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource MilledLineHighBrush}" />
+        <Setter Property="BorderThickness" Value="0,0,0,1" />
+    </Style>
+
     <!-- Side plates: a page's second pane. Six pixels of chassis show between
          two plates, and the first line of both sits at the same height. -->
     <!-- The main plate of a page that fills its window instead of scrolling: same margins as PaddingPage -->

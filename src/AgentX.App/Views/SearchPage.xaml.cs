@@ -82,21 +82,6 @@ public sealed partial class SearchPage : Page
     private void OnSearchOrClearClick(object sender, RoutedEventArgs e) =>
         SearchInputBox.Focus(FocusState.Programmatic);
 
-    // -- File type keys --
-
-    /// <summary>
-    /// Filters by the key that was just latched. A key also reports in when the page lights it to
-    /// match the filter, which needs no new search.
-    /// </summary>
-    private void OnFileTypeKeyChecked(object sender, RoutedEventArgs e)
-    {
-        var filter = FilterKey.ValueOf(sender);
-        if (filter != ViewModel.SelectedFileTypeFilter)
-        {
-            ViewModel.FilterByFileTypeCommand.Execute(filter);
-        }
-    }
-
     // -- Search mode toggle --
 
     /// <summary>

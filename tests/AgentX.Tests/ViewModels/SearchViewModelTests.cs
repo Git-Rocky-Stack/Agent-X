@@ -174,6 +174,38 @@ public sealed class SearchViewModelTests
         viewModel.HasFilters.Should().BeFalse("nothing is left for Clear Filters to lift");
     }
 
+    [Fact]
+    public void ResetOfTheAdvancedFilters_LeavesTheFiltersOutsideTheTrayAlone()
+    {
+        // The Reset key stands in the Advanced tray, and used to lift the collection above it too.
+        var viewModel = CreateViewModel();
+        viewModel.SelectedCollectionId = 7;
+        viewModel.SelectedFileTypeFilter = "pdf";
+        viewModel.TopKFilter = 50;
+
+        viewModel.ClearAdvancedFiltersCommand.Execute(null);
+
+        viewModel.SelectedCollectionId.Should().Be(7);
+        viewModel.SelectedFileTypeFilter.Should().Be("pdf");
+        viewModel.TopKFilter.Should().Be(20);
+    }
+
+    [Fact]
+    public void AdvancedLabel_CountsTheSettingsBehindTheKey()
+    {
+        var viewModel = CreateViewModel();
+        viewModel.AdvancedLabel.Should().Be("Advanced");
+        var announced = new List<string?>();
+        viewModel.PropertyChanged += (_, e) => announced.Add(e.PropertyName);
+
+        viewModel.SelectedFileTypeFilter = "pdf";
+        viewModel.TopKFilter = 50;
+        viewModel.CreatedAfterDate = new DateTimeOffset(2026, 3, 2, 0, 0, 0, TimeSpan.Zero);
+
+        viewModel.AdvancedLabel.Should().Be("Advanced (2)", "the file type has its own keys");
+        announced.Count(name => name == nameof(SearchViewModel.AdvancedLabel)).Should().Be(2);
+    }
+
     // -- Navigation payload ---------------------------------------------------
     // Search is reachable from the dashboard search box and the command palette, both of
     // which know what the user typed. Arriving without that query means an empty page.
@@ -345,20 +377,21 @@ public sealed class SearchViewModelTests
     }
 
     [Fact]
-    public async Task SearchAsync_CategoryChipIsAppliedToResultsInsteadOfSentAsAFileType()
+    public async Task SearchAsync_AFileTypeKeyGoesToTheSearch()
     {
-        // "code" is not a stored file type, so sending it to the services matched nothing.
+        // The page used to pick the documents of a family such as "code" out of the best matches,
+        // so it found none when ten other documents matched better.
         SearchQuery? sent = null;
         _hybridSearch
             .Setup(service => service.SearchAsync(It.IsAny<SearchQuery>(), It.IsAny<CancellationToken>()))
             .Callback((SearchQuery query, CancellationToken _) => sent = query)
-            .ReturnsAsync(new[] { Result(1, "Program.cs", 0.9f, "cs"), Result(2, "notes.md", 0.8f, "md") });
+            .ReturnsAsync(new[] { Result(1, "Program.cs", 0.9f, "cs") });
         var viewModel = CreateViewModel();
         viewModel.QueryText = "retry loop";
 
         await viewModel.FilterByFileTypeCommand.ExecuteAsync("code");
 
-        sent!.FileTypeFilter.Should().BeNull();
+        sent!.FileTypeFilter.Should().Be("code");
         viewModel.Results.Select(r => r.FileName).Should().Equal("Program.cs");
     }
 

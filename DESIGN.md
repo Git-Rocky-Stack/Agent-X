@@ -131,7 +131,7 @@ One line at the bottom: the model in use, two counts, and one lamp each for the 
 - **Keys** are 44 high, 36 in toolbars. One lit key per page: the thing most people came to do. Everything else is unlit. In a confirmation, Cancel is the lit default.
 - **A key is live only when it can do something.** Save lights up once something changed.
 - **Keys that act on a thing** appear when the thing exists: a reply's keys come when the reply is finished.
-- **Lists of one choice** are vertical radio lamps. Lists that open an item show a lit row. A short fixed set of filters is a bank of latching keys. A long list the user made is a drop-down whose first entry is "all" or "none".
+- **Lists of one choice** are vertical radio lamps. Lists that open an item show a lit row. A list as wide as its plate has one row per thing, not a card: the name with one line below it, the figures in columns, the lamp or key at the end, and a milled line under each row (`RowLineStyle`). A short fixed set of filters is a bank of latching keys. A long list the user made is a drop-down whose first entry is "all" or "none". Rarer filters stand in a tray behind an Advanced key, which says how many of them are set (`AdvancedFilters.Label`).
 - **Pickers over everything** (command palette, Jump To) are a dialog with one field over one display. The best match is first and lit.
 - **Results** stand beside the key that caused them (`OutcomeNote`), say what happened, and are announced to screen readers. A failure says what to try next; the reason goes to the log.
 - **Copy keys** say "Copied" on themselves (`CopyButton`).

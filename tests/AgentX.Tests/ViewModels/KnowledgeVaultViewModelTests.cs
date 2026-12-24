@@ -803,6 +803,61 @@ public sealed class KnowledgeVaultViewModelTests
         importedBefore!.Value.Should().BeAfter(LocalDayRange.StartUtc(new DateTime(2026, 3, 5)).AddHours(23));
     }
 
+    [Fact]
+    public async Task SortBy_IsNoFilter_AndOutlivesClearAll()
+    {
+        // Any order but the default one used to light Clear All, which then put the order back.
+        SetupVault();
+        var viewModel = CreateViewModel();
+
+        viewModel.SortBy = "name";
+        viewModel.HasActiveFilters.Should().BeFalse("an order hides no document");
+
+        viewModel.TagFilter = "budget";
+        await viewModel.ClearFiltersCommand.ExecuteAsync(null);
+
+        viewModel.HasActiveFilters.Should().BeFalse();
+        viewModel.SortBy.Should().Be("name");
+    }
+
+    [Fact]
+    public void AdvancedLabel_CountsTheFiltersBehindTheKey()
+    {
+        SetupVault();
+        var viewModel = CreateViewModel();
+        viewModel.AdvancedLabel.Should().Be("Advanced");
+
+        viewModel.StatusFilter = "failed";
+        viewModel.TagFilter = "budget";
+        viewModel.DateAfterFilter = new DateTime(2026, 3, 2);
+
+        viewModel.AdvancedLabel.Should().Be("Advanced (2)", "the status has its own keys");
+    }
+
+    [Fact]
+    public async Task IsFirstLoad_IsTrueOnlyWhileThereIsNoListToLookAt()
+    {
+        SetupVault(new DocumentEntity { Id = 1, FileName = "a.pdf", FilePath = "C:\\a.pdf", FileType = "pdf", IndexingStatus = "completed" });
+        var viewModel = CreateViewModel();
+        var seen = new List<bool>();
+        viewModel.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(KnowledgeVaultViewModel.IsLoading))
+            {
+                seen.Add(viewModel.IsFirstLoad);
+            }
+        };
+
+        await viewModel.InitializeAsync();
+        seen.Should().StartWith(true);
+        viewModel.HasDocuments.Should().BeTrue();
+        seen.Clear();
+
+        await viewModel.RefreshCommand.ExecuteAsync(null);
+
+        seen.Should().NotBeEmpty().And.OnlyContain(first => !first, "the list stays in sight while it is read again");
+    }
+
     // Live indexing updates
     // Rows kept the status they were loaded with: a document imported as "pending" stayed
     // "Pending" with 0 chunks after the background pipeline had indexed it, or failed it.
@@ -1486,15 +1541,22 @@ public sealed class KnowledgeVaultViewModelTests
         SetupVault(CreateDocument(1, "alpha.md"));
         var viewModel = CreateViewModel();
         await viewModel.InitializeAsync();
+        var typesAskedFor = new ConcurrentQueue<string?>();
+        _documentService
+            .Setup(service => service.GetAllDocumentsAsync(
+                It.IsAny<string?>(), It.IsAny<string?>(), It.IsAny<string?>(), It.IsAny<long?>(),
+                It.IsAny<DateTime?>(), It.IsAny<DateTime?>(), It.IsAny<string?>(), It.IsAny<CancellationToken>()))
+            .Callback((string? fileType, string? _, string? _, long? _, DateTime? _, DateTime? _, string? _, CancellationToken _) =>
+                typesAskedFor.Enqueue(fileType))
+            .ReturnsAsync(Array.Empty<DocumentEntity>());
         viewModel.FileTypeFilter = "pdf";
         viewModel.StatusFilter = "failed";
         viewModel.TagFilter = "policy";
         viewModel.CollectionFilter = 7;
         viewModel.DateAfterFilter = new DateTime(2026, 1, 1);
         viewModel.HasActiveFilters.Should().BeTrue();
-        _documentService.Invocations.Clear();
 
-        viewModel.ClearFiltersCommand.Execute(null);
+        await viewModel.ClearFiltersCommand.ExecuteAsync(null);
 
         viewModel.HasActiveFilters.Should().BeFalse();
         viewModel.FileTypeFilter.Should().BeNull();
@@ -1502,8 +1564,8 @@ public sealed class KnowledgeVaultViewModelTests
         viewModel.TagFilter.Should().BeNull();
         viewModel.CollectionFilter.Should().BeNull();
         viewModel.DateAfterFilter.Should().BeNull();
-        _documentService.Invocations.Count(call => call.Method.Name == nameof(IDocumentService.GetAllDocumentsAsync))
-            .Should().Be(1);
+        typesAskedFor.Count(fileType => fileType is null).Should().Be(
+            1, "setting the filters above asked for PDFs each time, and lifting them asks once");
     }
 
     // Duplicates

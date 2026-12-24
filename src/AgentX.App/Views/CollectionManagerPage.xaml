@@ -332,46 +332,45 @@
                                            VerticalAlignment="Center" />
                             </Grid>
 
-                            <!-- Documents grid -->
-                            <ItemsRepeater x:Name="CollectionDocumentsRepeater"
-                                           ItemsSource="{x:Bind ViewModel.SelectedCollectionDocuments, Mode=OneWay}"
+                            <!-- One row each, as in the Knowledge Vault, where a click opens the document -->
+                            <ItemsRepeater ItemsSource="{x:Bind ViewModel.SelectedCollectionDocuments, Mode=OneWay}"
+                                           Margin="-12,-8,-12,0"
                                            Visibility="{x:Bind ViewModel.SelectedCollectionDocuments.Count, Mode=OneWay, Converter={StaticResource CountToVis}}">
                                 <ItemsRepeater.Layout>
-                                    <StackLayout Spacing="12" />
+                                    <StackLayout />
                                 </ItemsRepeater.Layout>
                                 <ItemsRepeater.ItemTemplate>
                                     <DataTemplate x:DataType="vm:DocumentDisplayItem">
-                                        <Border Style="{StaticResource DocumentSimpleCardStyle}">
-                                            <Grid ColumnSpacing="12">
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="*" />
-                                                    <ColumnDefinition Width="Auto" />
-                                                </Grid.ColumnDefinitions>
-
-                                                <!-- File info -->
-                                                <StackPanel Spacing="4" VerticalAlignment="Center">
+                                        <Grid ColumnSpacing="8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <Border Grid.ColumnSpan="2" Style="{StaticResource RowLineStyle}" />
+                                            <Button Style="{StaticResource RowButtonStyle}" MinHeight="56"
+                                                    Tag="{x:Bind Id}"
+                                                    Click="OnDocumentClick"
+                                                    AutomationProperties.Name="{x:Bind FileName}">
+                                                <StackPanel Spacing="2">
                                                     <TextBlock Text="{x:Bind FileName}"
-                                                               Style="{StaticResource BodyStrongStyle}"
-                                                               MaxLines="1"
+                                                               ToolTipService.ToolTip="{x:Bind FileName}"
+                                                               Style="{StaticResource BodyStyle}"
+                                                               TextWrapping="NoWrap"
                                                                TextTrimming="CharacterEllipsis" />
-                                                    <StackPanel Orientation="Horizontal" Spacing="16">
-                                                        <TextBlock VerticalAlignment="Center" Style="{StaticResource CaptionStyle}" Text="{x:Bind FileTypeLabel}" />
-                                                        <TextBlock Text="{x:Bind FileSizeFormatted}"
-                                                                   Style="{StaticResource CaptionStyle}" />
-                                                        <TextBlock Text="{x:Bind ImportedAtFormatted}"
-                                                                   Style="{StaticResource CaptionStyle}" />
-                                                    </StackPanel>
+                                                    <TextBlock Style="{StaticResource CaptionStyle}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis">
+                                                        <Run Text="{x:Bind FileTypeLabel}" /><Run Text=", " /><Run Text="{x:Bind FileSizeFormatted}" /><Run Text=", " /><Run Text="{x:Bind ImportedAtFormatted}" />
+                                                    </TextBlock>
                                                 </StackPanel>
-
-                                                <!-- Remove button -->
-                                                <Button Grid.Column="1"
-                                                        Style="{StaticResource ToolbarButtonStyle}"
-                                                        Tag="{x:Bind Id}"
-                                                        Click="OnRemoveDocumentFromCollectionClick"
-                                                        x:Uid="CollMgr_RemoveFromCollectionTip" Content="Remove" ToolTipService.ToolTip="Remove from collection"
-                                                        AutomationProperties.Name="Remove from collection" />
-                                            </Grid>
-                                        </Border>
+                                            </Button>
+                                            <Button Grid.Column="1"
+                                                    Style="{StaticResource ToolbarButtonStyle}"
+                                                    Margin="0,0,12,0"
+                                                    VerticalAlignment="Center"
+                                                    Tag="{x:Bind Id}"
+                                                    Click="OnRemoveDocumentFromCollectionClick"
+                                                    x:Uid="CollMgr_RemoveFromCollectionTip" Content="Remove" ToolTipService.ToolTip="Remove from collection"
+                                                    AutomationProperties.Name="Remove from collection" />
+                                        </Grid>
                                     </DataTemplate>
                                 </ItemsRepeater.ItemTemplate>
                             </ItemsRepeater>

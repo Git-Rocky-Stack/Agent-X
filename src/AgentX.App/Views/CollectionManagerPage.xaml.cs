@@ -136,9 +136,15 @@ public sealed partial class CollectionManagerPage : Page
         }
     }
 
-    /// <summary>
-    /// Handles the remove document from collection button click.
-    /// </summary>
+    /// <summary>Opens the document of a row in the Knowledge Vault.</summary>
+    private void OnDocumentClick(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button { Tag: long documentId } && App.MainWindow is MainWindow window)
+        {
+            window.NavigateToPage("KnowledgeVault", documentId);
+        }
+    }
+
     private void OnRemoveDocumentFromCollectionClick(object sender, RoutedEventArgs e)
     {
         if (sender is Button button && button.Tag is long docId)

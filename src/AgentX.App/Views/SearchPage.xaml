@@ -3,7 +3,6 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:controls="using:AgentX.App.Controls"
-    xmlns:helpers="using:AgentX.App.Helpers"
     xmlns:vm="using:AgentX.App.ViewModels"
     xmlns:converters="using:AgentX.App.Converters"
     xmlns:local="using:AgentX.App.Views"
@@ -173,8 +172,8 @@
                             </StackPanel>
 
                             <ToggleButton Grid.Column="2"
-                                          x:Uid="Search_AdvancedBtn" Content="Advanced"
-                                          ToolTipService.ToolTip="Toggle advanced search filters"
+                                          x:Uid="Filters_AdvancedBtn" Content="{x:Bind ViewModel.AdvancedLabel, Mode=OneWay}"
+                                          ToolTipService.ToolTip="Show or hide more filters"
                                           Style="{StaticResource GhostToggleButtonStyle}"
                                           HorizontalAlignment="Right"
                                           VerticalAlignment="Bottom"
@@ -182,44 +181,8 @@
                                           Command="{x:Bind ViewModel.ToggleAdvancedFiltersCommand}" />
                         </Grid>
 
-                        <StackPanel Spacing="8">
-                            <controls:EngravedLabel x:Uid="Search_FileTypeOverline" Text="File Type"
-                                       Style="{StaticResource PlateLabelStyle}" />
-                            <controls:FlowPanel ColumnSpacing="4" RowSpacing="4">
-                                <RadioButton x:Uid="Search_FilterAllTypes" Content="All Types" Tag=""
-                                             Style="{StaticResource FilterKeyStyle}" GroupName="SearchFileType"
-                                             IsChecked="{x:Bind helpers:FilterKey.IsOpen(ViewModel.SelectedFileTypeFilter), Mode=OneWay}"
-                                             Checked="OnFileTypeKeyChecked" />
-                                <RadioButton Content="PDF" Tag="pdf"
-                                             Style="{StaticResource FilterKeyStyle}" GroupName="SearchFileType"
-                                             IsChecked="{x:Bind helpers:FilterKey.IsLit(ViewModel.SelectedFileTypeFilter, 'pdf'), Mode=OneWay}"
-                                             Checked="OnFileTypeKeyChecked" />
-                                <RadioButton Content="Word" Tag="docx"
-                                             Style="{StaticResource FilterKeyStyle}" GroupName="SearchFileType"
-                                             IsChecked="{x:Bind helpers:FilterKey.IsLit(ViewModel.SelectedFileTypeFilter, 'docx'), Mode=OneWay}"
-                                             Checked="OnFileTypeKeyChecked" />
-                                <RadioButton x:Uid="Search_FilterText" Content="Text" Tag="txt"
-                                             Style="{StaticResource FilterKeyStyle}" GroupName="SearchFileType"
-                                             IsChecked="{x:Bind helpers:FilterKey.IsLit(ViewModel.SelectedFileTypeFilter, 'txt'), Mode=OneWay}"
-                                             Checked="OnFileTypeKeyChecked" />
-                                <RadioButton x:Uid="Search_FilterCode" Content="Code" Tag="code"
-                                             Style="{StaticResource FilterKeyStyle}" GroupName="SearchFileType"
-                                             IsChecked="{x:Bind helpers:FilterKey.IsLit(ViewModel.SelectedFileTypeFilter, 'code'), Mode=OneWay}"
-                                             Checked="OnFileTypeKeyChecked" />
-                                <RadioButton Content="Markdown" Tag="md"
-                                             Style="{StaticResource FilterKeyStyle}" GroupName="SearchFileType"
-                                             IsChecked="{x:Bind helpers:FilterKey.IsLit(ViewModel.SelectedFileTypeFilter, 'md'), Mode=OneWay}"
-                                             Checked="OnFileTypeKeyChecked" />
-                                <RadioButton x:Uid="Search_FilterCalendar" Content="Calendar" Tag="CalendarEvent"
-                                             Style="{StaticResource FilterKeyStyle}" GroupName="SearchFileType"
-                                             IsChecked="{x:Bind helpers:FilterKey.IsLit(ViewModel.SelectedFileTypeFilter, 'CalendarEvent'), Mode=OneWay}"
-                                             Checked="OnFileTypeKeyChecked" />
-                                <RadioButton x:Uid="Search_FilterEmail" Content="Email" Tag="EmailMessage"
-                                             Style="{StaticResource FilterKeyStyle}" GroupName="SearchFileType"
-                                             IsChecked="{x:Bind helpers:FilterKey.IsLit(ViewModel.SelectedFileTypeFilter, 'EmailMessage'), Mode=OneWay}"
-                                             Checked="OnFileTypeKeyChecked" />
-                            </controls:FlowPanel>
-                        </StackPanel>
+                        <controls:FileTypeKeys Filter="{x:Bind ViewModel.SelectedFileTypeFilter, Mode=OneWay}"
+                                               Command="{x:Bind ViewModel.FilterByFileTypeCommand}" />
 
                         <!-- The finer settings, behind the Advanced key -->
                         <controls:Tray Visibility="{x:Bind ViewModel.IsAdvancedFiltersOpen, Mode=OneWay, Converter={StaticResource BoolToVis}}">

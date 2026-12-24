@@ -236,17 +236,17 @@
   <data name="UserGuide_KnowledgeVault_Import2.Text" xml:space="preserve"><value>Import Files: Click Import Files and pick one or more files; the same duplicate check runs. The picker offers every format Agent-X can read, including images, audio and formats added by active plugins. Web pages come in through the Web Import page or the browser extension.</value></data>
   <data name="UserGuide_KnowledgeVault_Import3.Text" xml:space="preserve"><value>Folder import: Click Import Folder to import every supported file in a folder and its subfolders in one pass. To keep importing from a folder, add it under Watch Folders in Settings &gt; Knowledge Vault: while Auto-index watch folders is on, Agent-X imports the supported files already there, then new and changed ones while it runs.</value></data>
   <data name="UserGuide_KnowledgeVault_Managing_Title.Text" xml:space="preserve"><value>Managing Documents</value></data>
-  <data name="UserGuide_KnowledgeVault_Managing_Description.Text" xml:space="preserve"><value>Each card shows the file name, the extracted or generated title, page and word counts, size, import date, indexing status and tags; a Failed card also shows why indexing failed (hover for the full text). The search box filters by part of a file name or tag, ignoring case; it does not search document content, which Semantic Search and Ask Your Files do. You can also filter by file type, status, tag, Collection or import date, and sort by name, date, size or type. For each document you can:</value></data>
-  <data name="UserGuide_KnowledgeVault_Manage1.Text" xml:space="preserve"><value>View details: Click Details on a document to open the Document Preview panel with the file type and indexing status, the reason indexing failed, the title, page, word and passage counts, size, import date and tags. Show in Folder shows the original file, and Workflow opens the Workflows page with the document.</value></data>
-  <data name="UserGuide_KnowledgeVault_Manage2.Text" xml:space="preserve"><value>Re-index: Re-index (in a card's More menu, in the preview panel, or for several selected documents) removes the document's chunks, embeddings and keyword entries and indexes it again from the original file, which must still be at the path it was imported from. Re-index after changing the embedding model or the passage length or overlap in Settings.</value></data>
-  <data name="UserGuide_KnowledgeVault_Manage3.Text" xml:space="preserve"><value>Delete: Delete, in a card's More menu or for several selected documents, asks first, naming the document or giving the count; Cancel is the default. Deleting removes the document from the vault together with its text, chunks, embeddings, keyword entries, tags, Collection memberships and annotations, and cannot be undone; the original file on disk is not touched. Deleting the document shown in the preview closes the preview. Press Select and mark documents, or use Select All, to re-index or delete several documents together.</value></data>
+  <data name="UserGuide_KnowledgeVault_Managing_Description.Text" xml:space="preserve"><value>Each row shows the file name with the document's title below it, the file type, size, import date and indexing status; for a document marked Failed, the reason stands in place of the title. Click a row to open the document beside the list. The search box filters by part of a file name or tag, ignoring case; it does not search document content, which Semantic Search and Ask Your Files do. You can also filter by file type, status, tag, Collection or import date, and sort by name, date, size or type. For each document you can:</value></data>
+  <data name="UserGuide_KnowledgeVault_Manage1.Text" xml:space="preserve"><value>View details: Click a document to open the Document Preview panel with the file type and indexing status, the reason indexing failed, the title, page, word and passage counts, size, import date and tags. Show in Folder shows the original file, and Workflow opens the Workflows page with the document.</value></data>
+  <data name="UserGuide_KnowledgeVault_Manage2.Text" xml:space="preserve"><value>Re-index: Re-index (in the preview panel, or for several selected documents) removes the document's chunks, embeddings and keyword entries and indexes it again from the original file, which must still be at the path it was imported from. Re-index after changing the embedding model or the passage length or overlap in Settings.</value></data>
+  <data name="UserGuide_KnowledgeVault_Manage3.Text" xml:space="preserve"><value>Delete: Delete, in the preview panel or for several selected documents, asks first, naming the document or giving the count; Cancel is the default. Deleting removes the document from the vault together with its text, chunks, embeddings, keyword entries, tags, Collection memberships and annotations, and cannot be undone; the original file on disk is not touched. Deleting the document shown in the preview closes the preview. Press Select and mark documents, or use Select All, to re-index or delete several documents together.</value></data>
   <data name="UserGuide_KnowledgeVault_Advanced_Title.Text" xml:space="preserve"><value>Advanced Features</value></data>
-  <data name="UserGuide_KnowledgeVault_Advanced1.Text" xml:space="preserve"><value>Auto-Tagging: After a document is indexed, the active AI model is asked for up to five tags that describe it; they appear on its card and in the preview, and the Tag filter and the search box can find them. That is one more model call per document, which cloud providers bill. Tags cannot be added or edited by hand.</value></data>
+  <data name="UserGuide_KnowledgeVault_Advanced1.Text" xml:space="preserve"><value>Auto-Tagging: After a document is indexed, the active AI model is asked for up to five tags that describe it; they appear in the preview, and the Tag filter and the search box can find them. That is one more model call per document, which cloud providers bill. Tags cannot be added or edited by hand.</value></data>
   <data name="UserGuide_KnowledgeVault_Advanced2.Text" xml:space="preserve"><value>Duplicate Detection: Before an import, files whose content is identical to a document already in the vault are flagged so you can skip them. Near-duplicates are not checked at import; look for them with Quick Actions &gt; Duplicates, which only reports them.</value></data>
   <data name="UserGuide_KnowledgeVault_Advanced3.Text" xml:space="preserve"><value>Batch Operations: Press Select to mark several documents, or use Select All, then Re-index or Delete them in one step. There is no bulk tagging; tags come from auto-tagging.</value></data>
-  <data name="UserGuide_KnowledgeVault_Advanced4.Text" xml:space="preserve"><value>Filtering: Filter by file type (PDF, Word, Text, Code or Images), status, tag, Collection and import date (Imported After, Imported Before), and sort by date, name, size or type; Clear All resets the filters.</value></data>
+  <data name="UserGuide_KnowledgeVault_Advanced4.Text" xml:space="preserve"><value>Filtering: Filter by file type (PDF, Word, Text, Code, Images, Audio, Web Pages, Calendar or Email) and by status. Advanced holds the filters for Collection, tag and import date (Imported After, Imported Before) and shows how many of them are set. Clear All lifts every filter. Sort By, above the list, orders it by date, name, size or type.</value></data>
   <data name="UserGuide_KnowledgeVault_Advanced5.Text" xml:space="preserve"><value>Document Text and Annotations: In the Document Preview, Document Text shows the indexed text one passage at a time (Passage N / M, with Previous passage and Next passage). Select text in the passage to open New Annotation with the selection, add a note if you like and click Save Annotation; annotations are saved in yellow, and moving to another passage or document drops an unsaved selection. Annotations lists the document's annotations, newest first, each with Delete, which asks first. A document that is not indexed yet has no text to annotate.</value></data>
-  <data name="UserGuide_KnowledgeVault_Advanced6.Text" xml:space="preserve"><value>AI-Generated Titles: Generate title, under More on a document and in the preview panel, asks the model for a short title based on the start of the document and shows it under the file name. The file name itself does not change.</value></data>
+  <data name="UserGuide_KnowledgeVault_Advanced6.Text" xml:space="preserve"><value>AI-Generated Titles: Generate Title, in the preview panel, asks the model for a short title based on the start of the document and shows it under the file name. The file name itself does not change.</value></data>
 
   <!-- UserGuide: Collections (Row 8) -->
   <data name="UserGuide_Collections_Title.Text" xml:space="preserve"><value>Collections</value></data>
@@ -263,7 +263,7 @@
   <data name="UserGuide_KnowledgeGraph_Elements_Title.Text" xml:space="preserve"><value>Graph Elements</value></data>
   <data name="UserGuide_KnowledgeGraph_Element1.Text" xml:space="preserve"><value>Documents: Circles in the color shown beside Documents, larger the more text they hold. Rest the pointer on one to see its full name and its number of connections; click it and the plate at the right lists what it is connected to.</value></data>
   <data name="UserGuide_KnowledgeGraph_Element2.Text" xml:space="preserve"><value>Collections: Squares of one size, each joined to the documents in the collection.</value></data>
-  <data name="UserGuide_KnowledgeGraph_Element3.Text" xml:space="preserve"><value>Tags: Small diamonds, one for each tag, joined to the documents that carry it. Documents with a tag in common are joined too, so they end up close to each other.</value></data>
+  <data name="UserGuide_KnowledgeGraph_Element3.Text" xml:space="preserve"><value>Tags: Small diamonds, one for each tag, joined to the documents that carry it. Documents with a tag in common are joined too, so they end up close to each other. In a collection or tag with more than 50 documents, the documents are joined through it only.</value></data>
   <data name="UserGuide_KnowledgeGraph_Element4.Text" xml:space="preserve"><value>Lines: A line to a collection or tag has its color. A line between two documents is plain and gets thicker the more collections and tags they share. The graph shows collections and tags, not how alike the contents of two documents are.</value></data>
   <data name="UserGuide_KnowledgeGraph_Interaction_Title.Text" xml:space="preserve"><value>Interaction</value></data>
   <data name="UserGuide_KnowledgeGraph_Interaction1.Text" xml:space="preserve"><value>Pick an Item: Click it in the graph, or click its row in the list at the right. It lights up with everything it is connected to, and the list shows those items by kind. Open in Vault opens a picked document. Click empty space or choose Close to go back to the most connected items and the ones that are not connected at all.</value></data>
@@ -595,7 +595,7 @@
 
   <!-- UserGuide: Annotations & Highlights -->
   <data name="UserGuide_Annotations_Title.Text" xml:space="preserve"><value>Annotations</value></data>
-  <data name="UserGuide_Annotations_Description.Text" xml:space="preserve"><value>Annotations are highlights and notes on the text of vault documents. To add one, open a document's preview in the Knowledge Vault with Details, select text in the passage shown under Document Text, add a note if you like and click Save Annotation. The Annotations page lists every annotation and lets you search, edit, delete and export them.</value></data>
+  <data name="UserGuide_Annotations_Description.Text" xml:space="preserve"><value>Annotations are highlights and notes on the text of vault documents. To add one, open a document in the Knowledge Vault, select text in the passage shown under Document Text, add a note if you like and click Save Annotation. The Annotations page lists every annotation and lets you search, edit, delete and export them.</value></data>
   <data name="UserGuide_Annotations_Creating_Title.Text" xml:space="preserve"><value>Working with Annotations</value></data>
   <data name="UserGuide_Annotations_Create1.Text" xml:space="preserve"><value>Search and filter: Type in the search box to find annotations whose highlighted text or note contains your words, or pick a color under Filter by color; each color says how many annotations it has.</value></data>
   <data name="UserGuide_Annotations_Create2.Text" xml:space="preserve"><value>Edit and delete: Edit an annotation to change its note and color. Delete asks for confirmation first; the document itself is not changed. Tags, Markdown in notes and links between annotations are not supported.</value></data>
@@ -1232,9 +1232,6 @@
   <data name="Search_ModeHybrid.Content" xml:space="preserve"><value>Hybrid</value></data>
   <data name="Search_ModeHybrid.ToolTipService.ToolTip" xml:space="preserve"><value>Uses both</value></data>
   <data name="Search_CollectionOverline.Text" xml:space="preserve"><value>Collection</value></data>
-  <data name="Search_AdvancedBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Toggle advanced search filters</value></data>
-  <data name="Search_FileTypeOverline.Text" xml:space="preserve"><value>File Type</value></data>
-  <data name="Search_FilterAllTypes.Content" xml:space="preserve"><value>All Types</value></data>
   <data name="Search_MinRelevanceOverline.Text" xml:space="preserve"><value>Min relevance</value></data>
   <data name="Search_MaxResultsOverline.Text" xml:space="preserve"><value>Max results</value></data>
   <data name="Search_ResetBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Reset all advanced filters</value></data>
@@ -1281,8 +1278,6 @@
   <data name="Vault_RefreshDocumentsTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Refresh documents</value></data>
   <data name="Vault_SkipDuplicates.Content" xml:space="preserve"><value>Skip Duplicates</value></data>
   <data name="Vault_ImportAll.Content" xml:space="preserve"><value>Import All</value></data>
-  <data name="Vault_FileType.Text" xml:space="preserve"><value>File Type</value></data>
-  <data name="Vault_All.Content" xml:space="preserve"><value>All</value></data>
   <data name="Vault_Status.Text" xml:space="preserve"><value>Status</value></data>
   <data name="Vault_All2.Content" xml:space="preserve"><value>All</value></data>
   <data name="Vault_Tags.Text" xml:space="preserve"><value>Tag</value></data>
@@ -1301,7 +1296,6 @@
   <data name="Vault_ClearAllFiltersTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Clear all filters</value></data>
   <data name="Vault_SelectAll.Content" xml:space="preserve"><value>Select All</value></data>
   <data name="Vault_LoadingDocuments.Text" xml:space="preserve"><value>Loading documents</value></data>
-  <data name="Vault_ViewDetailsTip.ToolTipService.ToolTip" xml:space="preserve"><value>Show this document's details, text and annotations</value></data>
   <data name="Vault_UseThisDocumentInTip.ToolTipService.ToolTip" xml:space="preserve"><value>Use this document in a workflow</value></data>
   <data name="Vault_NoDocumentsYet.Text" xml:space="preserve"><value>No documents yet</value></data>
   <data name="Vault_IndexingInProgress.Text" xml:space="preserve"><value>Indexing</value></data>
@@ -2339,21 +2333,11 @@
   <data name="WfBuilder_RemoveStepTip.Content" xml:space="preserve"><value>Delete</value></data>
   <data name="Chat_StopRecordingTip.Content" xml:space="preserve"><value>Stop</value></data>
   <data name="StatusBar_Close.Content" xml:space="preserve"><value>Dismiss</value></data>
-  <data name="Vault_MenuAiTitle.Text" xml:space="preserve"><value>Generate title</value></data>
-  <data name="Vault_MenuReindex.Text" xml:space="preserve"><value>Re-index</value></data>
-  <data name="Vault_MenuShowInFolder.Text" xml:space="preserve"><value>Show in folder</value></data>
-  <data name="Vault_MenuDelete.Text" xml:space="preserve"><value>Delete</value></data>
   <data name="CollMgr_MenuRename.Text" xml:space="preserve"><value>Rename</value></data>
   <data name="CollMgr_MenuExport.Text" xml:space="preserve"><value>Export</value></data>
   <data name="CollMgr_MenuDelete.Text" xml:space="preserve"><value>Delete</value></data>
-  <data name="Vault_MoreActionsBtn.Content" xml:space="preserve"><value>More</value></data>
   <data name="CollMgr_MoreActionsBtn.Content" xml:space="preserve"><value>More</value></data>
-  <data name="Vault_MoreActionsBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>More document actions</value></data>
   <data name="CollMgr_MoreActionsBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>More collection actions</value></data>
-  <data name="Vault_SpecPages.Text" xml:space="preserve"><value>Pages</value></data>
-  <data name="Vault_SpecWords.Text" xml:space="preserve"><value>Words</value></data>
-  <data name="Vault_SpecSize.Text" xml:space="preserve"><value>Size</value></data>
-  <data name="Vault_SpecAdded.Text" xml:space="preserve"><value>Added</value></data>
   <data name="Main_LampModel.Code" xml:space="preserve"><value>Model</value></data>
   <data name="Main_LampInbox.Code" xml:space="preserve"><value>Inbox</value></data>
   <data name="Main_LampSync.Code" xml:space="preserve"><value>Sync</value></data>
@@ -2425,10 +2409,6 @@
   <data name="Vault_ImportFiles.Content" xml:space="preserve"><value>Import Files</value></data>
   <data name="Vault_ImportFolder.Content" xml:space="preserve"><value>Import Folder</value></data>
   <data name="Vault_ToggleMultiSelectModeTip.Content" xml:space="preserve"><value>Select</value></data>
-  <data name="Vault_Documents2.Content" xml:space="preserve"><value>Word</value></data>
-  <data name="Vault_Text.Content" xml:space="preserve"><value>Text</value></data>
-  <data name="Vault_Code.Content" xml:space="preserve"><value>Code</value></data>
-  <data name="Vault_Images.Content" xml:space="preserve"><value>Images</value></data>
   <data name="Vault_Completed.Content" xml:space="preserve"><value>Indexed</value></data>
   <data name="Vault_Failed.Content" xml:space="preserve"><value>Failed</value></data>
   <data name="Vault_ClearAllFiltersTip.Content" xml:space="preserve"><value>Clear All</value></data>
@@ -2446,11 +2426,6 @@
   <data name="QuickAct_Duplicates.Content" xml:space="preserve"><value>Duplicates</value></data>
   <data name="QuickAct_Organize.Content" xml:space="preserve"><value>Organize</value></data>
   <data name="Search_SearchBtn.Content" xml:space="preserve"><value>Search</value></data>
-  <data name="Search_AdvancedBtn.Content" xml:space="preserve"><value>Advanced</value></data>
-  <data name="Search_FilterText.Content" xml:space="preserve"><value>Text</value></data>
-  <data name="Search_FilterCode.Content" xml:space="preserve"><value>Code</value></data>
-  <data name="Search_FilterCalendar.Content" xml:space="preserve"><value>Calendar</value></data>
-  <data name="Search_FilterEmail.Content" xml:space="preserve"><value>Email</value></data>
   <data name="Search_ResetBtn.Content" xml:space="preserve"><value>Reset</value></data>
   <data name="Search_SaveFilterBtn.Content" xml:space="preserve"><value>Save Search</value></data>
   <data name="Search_WorkflowBtn.Content" xml:space="preserve"><value>Workflow</value></data>
@@ -2466,7 +2441,6 @@
   <data name="Search_RelevanceReadout.Label" xml:space="preserve"><value>Relevance</value></data>
   <data name="Ops_CurrentStatusReadout.Label" xml:space="preserve"><value>Status</value></data>
   <data name="Onb_ModelSizeUpTo" xml:space="preserve"><value>The memory of this computer suits models of up to {0} parameters.</value></data>
-  <data name="Vault_ViewDetailsTip.Content" xml:space="preserve"><value>Details</value></data>
   <data name="Plugin_UninstallButton.Content" xml:space="preserve"><value>Uninstall Plugin</value></data>
   <data name="Plugin_RowDisabled.Text" xml:space="preserve"><value>Disabled</value></data>
   <data name="AskFiles_Example1.Content" xml:space="preserve"><value>What are the key findings in my research?</value></data>
@@ -2591,7 +2565,6 @@
   <data name="QuickAct_Confidence" xml:space="preserve"><value>Confidence: {0}</value></data>
   <data name="QuickAct_JobFailed" xml:space="preserve"><value>This could not be finished. Check that an AI model is connected. The log has the details.</value></data>
   <data name="Vault_AllTags" xml:space="preserve"><value>All tags</value></data>
-  <data name="Vault_All.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>All file types</value></data>
   <data name="Vault_All2.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Any status</value></data>
   <data name="Vault_DropFiles.Text" xml:space="preserve"><value>Drop files or folders here, or use Import Files. PDF, Word, Markdown, text, web pages, code, images and audio can be read.</value></data>
   <data name="Vault_NoMatches.Text" xml:space="preserve"><value>No document matches these filters.</value></data>
@@ -3126,4 +3099,18 @@
   <data name="EmailSet_FoldersFailed" xml:space="preserve"><value>The folders could not be read. Check the internet connection, then choose Refresh folders; the log has the reason.</value></data>
   <data name="Dash_Collections" xml:space="preserve"><value>Collections: {0}</value></data>
   <data name="Dash_TokensUsed" xml:space="preserve"><value>Tokens in conversations: {0}</value></data>
+  <data name="FileTypeKeys_Label.Text" xml:space="preserve"><value>File Type</value></data>
+  <data name="FileTypeKeys_All.Content" xml:space="preserve"><value>All</value></data>
+  <data name="FileTypeKeys_All.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>All file types</value></data>
+  <data name="FileTypeKeys_Text.Content" xml:space="preserve"><value>Text</value></data>
+  <data name="FileTypeKeys_Code.Content" xml:space="preserve"><value>Code</value></data>
+  <data name="FileTypeKeys_Images.Content" xml:space="preserve"><value>Images</value></data>
+  <data name="FileTypeKeys_Calendar.Content" xml:space="preserve"><value>Calendar</value></data>
+  <data name="FileTypeKeys_Email.Content" xml:space="preserve"><value>Email</value></data>
+  <data name="Filters_Advanced" xml:space="preserve"><value>Advanced</value></data>
+  <data name="FileTypeKeys_Audio.Content" xml:space="preserve"><value>Audio</value></data>
+  <data name="FileTypeKeys_WebPages.Content" xml:space="preserve"><value>Web Pages</value></data>
+  <data name="FileType_WebPage" xml:space="preserve"><value>Web page</value></data>
+  <data name="Filters_AdvancedCount" xml:space="preserve"><value>Advanced ({0})</value></data>
+  <data name="Filters_AdvancedBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Show or hide more filters</value></data>
 </root>

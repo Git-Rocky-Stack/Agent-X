@@ -16,7 +16,7 @@ namespace AgentX.App.Views;
 /// <summary>
 /// The Knowledge Vault: every imported document, the filters over them and one document's
 /// details. The page itself only handles what needs a window or an element: the file and folder
-/// pickers, drag and drop, and the keys inside the document cards.
+/// pickers, drag and drop, and the rows of the list.
 /// </summary>
 public sealed partial class KnowledgeVaultPage : Page
 {
@@ -224,9 +224,6 @@ public sealed partial class KnowledgeVaultPage : Page
 
     // -- Filters --
 
-    private void OnFileTypeKeyChecked(object sender, RoutedEventArgs e) =>
-        ViewModel.FilterByTypeCommand.Execute(FilterKey.ValueOf(sender));
-
     private void OnStatusKeyChecked(object sender, RoutedEventArgs e) =>
         ViewModel.FilterByStatusCommand.Execute(FilterKey.ValueOf(sender));
 
@@ -267,56 +264,36 @@ public sealed partial class KnowledgeVaultPage : Page
         }
     }
 
-    // Document action button handlers
-    // These bridge the DataTemplate button clicks to ViewModel commands,
-    // since x:Bind with CommandParameter inside ItemsRepeater DataTemplates
-    // does not support binding to ViewModel commands directly.
+    // -- The list --
 
-    private void OnViewDetailClick(object sender, RoutedEventArgs e)
+    /// <summary>The least width of a row that has room for type, size and date beside a name.</summary>
+    private const double WidthForFigures = 760;
+
+    public static readonly DependencyProperty ShowsFiguresProperty = DependencyProperty.Register(
+        nameof(ShowsFigures), typeof(bool), typeof(KnowledgeVaultPage), new PropertyMetadata(true));
+
+    /// <summary>
+    /// Whether the rows show type, size and date. A narrow list leaves them to the preview, so the
+    /// names stay readable.
+    /// </summary>
+    public bool ShowsFigures
+    {
+        get => (bool)GetValue(ShowsFiguresProperty);
+        set => SetValue(ShowsFiguresProperty, value);
+    }
+
+    private void OnListSizeChanged(object sender, SizeChangedEventArgs e) =>
+        ShowsFigures = e.NewSize.Width >= WidthForFigures;
+
+    /// <summary>
+    /// Opens the document of a row. A key bound to an asynchronous command is switched off while
+    /// the command runs, and the row that was clicked would lose the keyboard focus.
+    /// </summary>
+    private void OnDocumentClick(object sender, RoutedEventArgs e)
     {
         if (sender is FrameworkElement { Tag: long id })
         {
             ViewModel.SelectDocumentCommand.Execute(id);
-        }
-    }
-
-    private void OnReindexClick(object sender, RoutedEventArgs e)
-    {
-        if (sender is FrameworkElement { Tag: long id })
-        {
-            ViewModel.ReindexDocumentCommand.Execute(id);
-        }
-    }
-
-    private void OnShowInFolderClick(object sender, RoutedEventArgs e)
-    {
-        if (sender is FrameworkElement { Tag: string filePath })
-        {
-            ViewModel.ShowInFolderCommand.Execute(filePath);
-        }
-    }
-
-    private async void OnLaunchDocumentInWorkflowClick(object sender, RoutedEventArgs e)
-    {
-        if (sender is FrameworkElement { Tag: long id })
-        {
-            await ViewModel.LaunchDocumentInWorkflowCommand.ExecuteAsync(id);
-        }
-    }
-
-    private void OnGenerateTitleClick(object sender, RoutedEventArgs e)
-    {
-        if (sender is FrameworkElement { Tag: long id })
-        {
-            ViewModel.GenerateTitleCommand.Execute(id);
-        }
-    }
-
-    private void OnDeleteDocumentClick(object sender, RoutedEventArgs e)
-    {
-        if (sender is FrameworkElement { Tag: long id })
-        {
-            ViewModel.DeleteDocumentCommand.Execute(id);
         }
     }
 

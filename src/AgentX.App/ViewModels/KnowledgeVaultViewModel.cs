@@ -75,6 +75,7 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
 
     // -- Page State ---------------------------------------------
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsFirstLoad))]
     [NotifyPropertyChangedFor(nameof(IsVaultEmpty))]
     [NotifyPropertyChangedFor(nameof(HasNoMatches))]
     private bool _isLoading;
@@ -106,7 +107,8 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
     [ObservableProperty] private string? _tagFilter;
     [ObservableProperty] private string _searchQuery = string.Empty;
 
-    // -- Advanced Filters (Feature 9) -------------------------
+    // -- Advanced Filters -------------------------------------
+    [ObservableProperty] private bool _isAdvancedFiltersOpen;
     [ObservableProperty] private long? _collectionFilter;
     [ObservableProperty] private DateTime? _dateAfterFilter;
     [ObservableProperty] private DateTime? _dateBeforeFilter;
@@ -181,6 +183,10 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
 
     // -- Computed Properties ----------------------------------
     public bool HasDocuments => Documents.Count > 0;
+
+    /// <summary>True while the vault is read and there is no list to look at yet.</summary>
+    public bool IsFirstLoad => IsLoading && Documents.Count == 0;
+
     public bool HasSelection => SelectedCount > 0;
     public string SelectedCountText => _localization.GetString("Vault_SelectedCount", SelectedCount);
 
@@ -193,15 +199,22 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
     /// <summary>True when the vault holds documents and the filters show none of them.</summary>
     public bool HasNoMatches => !IsLoading && _documentsWereRead && Documents.Count == 0 && TotalDocuments > 0;
 
+    /// <summary>True when something hides documents. The order of the list hides none.</summary>
     public bool HasActiveFilters =>
         FileTypeFilter is not null
         || StatusFilter is not null
-        || TagFilter is not null
-        || CollectionFilter is not null
-        || DateAfterFilter is not null
-        || DateBeforeFilter is not null
-        || SortBy != "date"
+        || AdvancedFilterCount > 0
         || !string.IsNullOrEmpty(SearchQuery);
+
+    /// <summary>
+    /// The name of the key in front of the tag, collection and date filters. It counts the ones that
+    /// are set, so they are not forgotten while they are out of sight.
+    /// </summary>
+    public string AdvancedLabel => AdvancedFilters.Label(_localization, AdvancedFilterCount);
+
+    private int AdvancedFilterCount => AdvancedFilters.Count(
+        TagFilter is not null, CollectionFilter is not null, DateAfterFilter is not null, DateBeforeFilter is not null);
+
     public bool HasSelectedDocument => SelectedDocument is not null;
     public NavigateHandler? NavigateRequested { get; set; }
 
@@ -400,6 +413,7 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
     private void NotifyDocumentsChanged()
     {
         OnPropertyChanged(nameof(HasDocuments));
+        OnPropertyChanged(nameof(IsFirstLoad));
         OnPropertyChanged(nameof(IsVaultEmpty));
         OnPropertyChanged(nameof(HasNoMatches));
     }
@@ -644,6 +658,7 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
     private void OnFilterChanged()
     {
         OnPropertyChanged(nameof(HasActiveFilters));
+        OnPropertyChanged(nameof(AdvancedLabel));
         if (!_suppressFilterRefresh)
         {
             // LoadDocumentsAsync reports its own failures, and the newest of overlapping loads wins.
@@ -1110,6 +1125,9 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
     }
 
     [RelayCommand]
+    private void ToggleAdvancedFilters() => IsAdvancedFiltersOpen = !IsAdvancedFiltersOpen;
+
+    [RelayCommand]
     private async Task ClearFiltersAsync()
     {
         ResetFilters();
@@ -1533,7 +1551,7 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
         }
     }
 
-    /// <summary>Sets every filter to what a fresh page shows, without reloading for each one.</summary>
+    /// <summary>Lifts every filter without reloading for each one. The order of the list stays.</summary>
     private void ResetFilters()
     {
         _suppressFilterRefresh = true;
@@ -1545,7 +1563,6 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
             CollectionFilter = null;
             DateAfterFilter = null;
             DateBeforeFilter = null;
-            SortBy = "date";
             SearchQuery = string.Empty;
         }
         finally

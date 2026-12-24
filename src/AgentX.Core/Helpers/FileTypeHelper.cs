@@ -86,6 +86,7 @@ public static partial class FileTypeHelper
         var type = (fileType ?? string.Empty).Trim().TrimStart('.');
         return type.ToLowerInvariant() switch
         {
+            "web" => LocalizedWords.Current.GetString("FileType_WebPage", "Web page"),
             "calendarevent" => LocalizedWords.Current.GetString("FileType_CalendarEvent", "Calendar event"),
             "emailmessage" => LocalizedWords.Current.GetString("FileType_EmailMessage", "Email"),
             "workflowresult" => LocalizedWords.Current.GetString("FileType_WorkflowResult", "Workflow result"),

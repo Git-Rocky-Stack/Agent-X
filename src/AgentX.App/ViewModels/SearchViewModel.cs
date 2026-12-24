@@ -43,10 +43,10 @@ public partial class SearchViewModel : ObservableObject
 
     // -- Advanced Filters -----------------------------------------
     [ObservableProperty] private bool _isAdvancedFiltersOpen;
-    [ObservableProperty, NotifyPropertyChangedFor(nameof(HasFilters))] private double _minScoreFilter = DefaultMinScore;
-    [ObservableProperty, NotifyPropertyChangedFor(nameof(HasFilters))] private int _topKFilter = DefaultMaxResults;
-    [ObservableProperty, NotifyPropertyChangedFor(nameof(HasFilters))] private DateTimeOffset? _createdAfterDate;
-    [ObservableProperty, NotifyPropertyChangedFor(nameof(HasFilters))] private DateTimeOffset? _createdBeforeDate;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(HasFilters), nameof(AdvancedLabel))] private double _minScoreFilter = DefaultMinScore;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(HasFilters), nameof(AdvancedLabel))] private int _topKFilter = DefaultMaxResults;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(HasFilters), nameof(AdvancedLabel))] private DateTimeOffset? _createdAfterDate;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(HasFilters), nameof(AdvancedLabel))] private DateTimeOffset? _createdBeforeDate;
     [ObservableProperty, NotifyPropertyChangedFor(nameof(HasFilters))] private long? _selectedCollectionId;
 
     private const double DefaultMinScore = 30;
@@ -56,10 +56,19 @@ public partial class SearchViewModel : ObservableObject
     public bool HasFilters =>
         SelectedFileTypeFilter is not null
         || SelectedCollectionId is not null
-        || CreatedAfterDate is not null
-        || CreatedBeforeDate is not null
-        || MinScoreFilter != DefaultMinScore
-        || TopKFilter != DefaultMaxResults;
+        || AdvancedFilterCount > 0;
+
+    /// <summary>
+    /// The name of the key in front of the finer settings. It counts the ones that are set, so they
+    /// are not forgotten while they are out of sight.
+    /// </summary>
+    public string AdvancedLabel => AdvancedFilters.Label(_localization, AdvancedFilterCount);
+
+    private int AdvancedFilterCount => AdvancedFilters.Count(
+        MinScoreFilter != DefaultMinScore,
+        TopKFilter != DefaultMaxResults,
+        CreatedAfterDate is not null,
+        CreatedBeforeDate is not null);
 
     // -- Sort -----------------------------------------------------
     [ObservableProperty] private int _selectedSortIndex;
@@ -242,16 +251,15 @@ public partial class SearchViewModel : ObservableObject
                 TopK = TopKFilter,
                 MinScore = (float)(MinScoreFilter / 100.0),
                 CollectionId = SelectedCollectionId,
-                FileTypeFilter = ToServiceFileTypeFilter(SelectedFileTypeFilter),
+                FileTypeFilter = SelectedFileTypeFilter,
                 CreatedAfter = CreatedAfterDate.HasValue ? LocalDayRange.StartUtc(CreatedAfterDate.Value.DateTime) : null,
                 CreatedBefore = CreatedBeforeDate.HasValue ? LocalDayRange.EndUtc(CreatedBeforeDate.Value.DateTime) : null,
                 Mode = SearchMode
             };
-            var fileTypeFilter = SelectedFileTypeFilter;
 
             // SQLite reads on the thread that asks, so the whole look-up leaves the UI thread
             var (displayResults, latencyMs) = await Task.Run(
-                () => FindAsync(searchQuery, fileTypeFilter, cts.Token), cts.Token);
+                () => FindAsync(searchQuery, cts.Token), cts.Token);
 
             if (generation != Volatile.Read(ref _searchGeneration))
             {
@@ -301,8 +309,7 @@ public partial class SearchViewModel : ObservableObject
     }
 
     /// <summary>Runs the search and names the collections of each document it found.</summary>
-    private async Task<(List<SearchResultItem> Items, double LatencyMs)> FindAsync(
-        SearchQuery query, string? fileTypeFilter, CancellationToken ct)
+    private async Task<(List<SearchResultItem> Items, double LatencyMs)> FindAsync(SearchQuery query, CancellationToken ct)
     {
         var stopwatch = Stopwatch.StartNew();
         var rawResults = await _hybridSearchOrchestrator.SearchAsync(query, ct).ConfigureAwait(false);
@@ -318,11 +325,6 @@ public partial class SearchViewModel : ObservableObject
             var fileType = !string.IsNullOrWhiteSpace(r.FileType)
                 ? r.FileType.Trim().ToLowerInvariant()
                 : ExtractFileType(r.FileName);
-
-            if (!string.IsNullOrEmpty(fileTypeFilter) && !MatchesFileTypeFilter(fileType, fileTypeFilter))
-            {
-                continue;
-            }
 
             items.Add(new SearchResultItem
             {
@@ -440,6 +442,7 @@ public partial class SearchViewModel : ObservableObject
     private async Task ClearFiltersAsync()
     {
         SelectedFileTypeFilter = null;
+        SelectedCollectionId = null;
         ClearAdvancedFilters();
         await SearchAgainAsync();
     }
@@ -536,8 +539,8 @@ public partial class SearchViewModel : ObservableObject
         SearchMode = filter.Mode;
 
         // Restore advanced filter settings
-        MinScoreFilter = filter.MinScore ?? 30;
-        TopKFilter = filter.MaxResults ?? 20;
+        MinScoreFilter = filter.MinScore ?? DefaultMinScore;
+        TopKFilter = filter.MaxResults ?? DefaultMaxResults;
         CreatedAfterDate = filter.DateAfter.HasValue
             ? new DateTimeOffset(filter.DateAfter.Value)
             : null;
@@ -579,7 +582,6 @@ public partial class SearchViewModel : ObservableObject
         TopKFilter = DefaultMaxResults;
         CreatedAfterDate = null;
         CreatedBeforeDate = null;
-        SelectedCollectionId = null;
     }
 
     // -- Sort --
@@ -698,41 +700,10 @@ public partial class SearchViewModel : ObservableObject
         _ => _localization.GetString("Search_SavedFilterModeSemantic")
     };
 
-    /// <summary>
-    /// The file type the search services filter on before the top-K cut. A key that stands
-    /// for one stored file type is passed through; a category such as "code" spans
-    /// several stored types, so it is not sent (an exact match on "code" finds nothing) and
-    /// <see cref="MatchesFileTypeFilter"/> applies it to the results instead.
-    /// </summary>
-    internal static string? ToServiceFileTypeFilter(string? fileType)
-    {
-        if (string.IsNullOrWhiteSpace(fileType))
-        {
-            return null;
-        }
-
-        return fileType.Equals("code", StringComparison.OrdinalIgnoreCase) ? null : fileType;
-    }
-
     private static string ExtractFileType(string fileName)
     {
         var ext = Path.GetExtension(fileName);
         return string.IsNullOrEmpty(ext) ? "unknown" : ext.TrimStart('.').ToLowerInvariant();
-    }
-
-    private static bool MatchesFileTypeFilter(string fileType, string filter)
-    {
-        return filter.ToLowerInvariant() switch
-        {
-            "pdf" => fileType == "pdf",
-            "docx" => fileType is "docx" or "doc",
-            "txt" => fileType is "txt" or "text",
-            "code" => fileType is "cs" or "py" or "js" or "ts" or "java" or "cpp" or "c" or "go" or "rs" or "rb" or "php" or "swift" or "kt",
-            "md" => fileType is "md" or "markdown",
-            "calendarevent" => fileType is "calendarevent",
-            "emailmessage" => fileType is "emailmessage",
-            _ => true
-        };
     }
 
     private void AddToHistory(string query, int resultCount)
