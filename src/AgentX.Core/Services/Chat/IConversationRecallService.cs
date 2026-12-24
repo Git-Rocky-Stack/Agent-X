@@ -9,22 +9,10 @@ namespace AgentX.Core.Services.Chat;
 public interface IConversationRecallService
 {
     /// <summary>
-    /// Refreshes the embedding for a single message when the message is eligible
-    /// for recall. Returns true when an embedding was created or replaced.
+    /// Has a saved message embedded in the background and returns at once. Messages are embedded
+    /// one after the other; one that could not be embedded is tried again later.
     /// </summary>
-    Task<bool> RefreshMessageEmbeddingAsync(
-        long messageId,
-        bool forceRefresh = false,
-        CancellationToken ct = default);
-
-    /// <summary>
-    /// Refreshes missing or stale embeddings for one conversation. Returns the
-    /// number of messages whose embeddings were created or replaced.
-    /// </summary>
-    Task<int> RefreshConversationEmbeddingsAsync(
-        long conversationId,
-        bool forceRefresh = false,
-        CancellationToken ct = default);
+    void EmbedInBackground(long messageId);
 
     /// <summary>
     /// Backfills embeddings for a bounded set of recent conversations that still

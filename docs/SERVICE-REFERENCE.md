@@ -428,7 +428,7 @@ Starting a new generation cancels one that is still running. An empty reply is n
 
 **Namespace**: `AgentX.Core.Services.Chat` | **Implementation**: `ConversationService`
 
-Conversation and message persistence. Saving a message also refreshes its recall embedding ([IConversationRecallService](#iconversationrecallservice)) and marks the durable summary stale ([IConversationSummaryService](#iconversationsummaryservice)); failures of those steps are logged, not thrown.
+Conversation and message persistence. Saving a message also has it embedded for recall in the background ([IConversationRecallService](#iconversationrecallservice)) and marks the durable summary stale ([IConversationSummaryService](#iconversationsummaryservice)); failures of those steps are logged, not thrown.
 
 | Member | Description |
 |--------|-------------|
@@ -445,7 +445,6 @@ Conversation and message persistence. Saving a message also refreshes its recall
 | `Task<IReadOnlyList<MessageEntity>> GetMessagesAsync(long conversationId)` | Messages in `SortOrder`. |
 | `Task AddMessageAsync(long conversationId, string role, string content, int? tokenCount = null, double? generationTimeMs = null, string? modelId = null, string? citationsJson = null)` | Adds a message (`user`, `assistant` or `system`) and updates the conversation. `modelId` is the model that wrote an assistant message; `citationsJson` its sources in the `MessageCitations` format (web pages or documents). |
 | `Task DeleteMessageAsync(long messageId)` | Deletes one message. |
-| `Task UpdateMessageContentAsync(long messageId, string newContent)` | Edits a message and refreshes its embedding. |
 | `Task<int> DeleteMessageAndFollowingAsync(long conversationId, long messageId)` | Deletes a message and every later message in one save (used when an edited prompt is resent); returns the count, 0 when the message is not in the conversation. |
 | `Task<int> GetConversationCountAsync()` | Number of non-archived conversations. |
 | `Task<long> GetTotalTokensUsedAsync()` | Sum of `TokensUsed` over all conversations. |
@@ -521,9 +520,8 @@ Stores an embedding per message so replies can recall relevant messages from oth
 
 | Member | Description |
 |--------|-------------|
-| `Task<bool> RefreshMessageEmbeddingAsync(long messageId, bool forceRefresh = false, CancellationToken ct = default)` | Embeds one eligible message; true when an embedding was created or replaced. |
-| `Task<int> RefreshConversationEmbeddingsAsync(long conversationId, bool forceRefresh = false, CancellationToken ct = default)` | Embeds the missing or stale messages of one conversation. |
-| `Task<int> RefreshRecentConversationEmbeddingsAsync(int maxConversations = 4, CancellationToken ct = default)` | Backfills a few recent conversations. |
+| `void EmbedInBackground(long messageId)` | Has a saved message embedded by a background worker and returns at once. One message after the other; what could not be embedded (the model did not answer, the app closed) is embedded once the model has answered again. |
+| `Task<int> RefreshRecentConversationEmbeddingsAsync(int maxConversations = 4, CancellationToken ct = default)` | Embeds the messages without an embedding in a few recent conversations; returns how many. |
 | `Task<IReadOnlyList<ConversationRecallResult>> SearchRelevantMessagesAsync(string query, int maxResults = 6, float minSimilarity = 0.65f, long? excludeConversationId = null, CancellationToken ct = default)` | Past messages similar to the query, most similar first. |
 
 ---

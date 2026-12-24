@@ -697,7 +697,7 @@ public sealed class ConversationServiceTests : IDisposable
         conv!.MessageCount.Should().Be(1);
         conv.TokensUsed.Should().Be(12);
 
-        h.Recall.Verify(r => r.RefreshMessageEmbeddingAsync(msg.Id, false, It.IsAny<CancellationToken>()), Times.Once);
+        h.Recall.Verify(r => r.EmbedInBackground(msg.Id), Times.Once);
         h.Summary.Verify(s => s.MarkConversationStaleAsync(id, false, It.IsAny<CancellationToken>()), Times.Once);
     }
 
@@ -768,12 +768,10 @@ public sealed class ConversationServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task AddMessageAsync_CollaboratorsThrow_StillPersists()
+    public async Task AddMessageAsync_SummaryServiceThrows_StillPersists()
     {
         var h = NewHarness();
         var id = SeedConv(h, NewConv());
-        h.Recall.Setup(r => r.RefreshMessageEmbeddingAsync(It.IsAny<long>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
-            .ThrowsAsync(new InvalidOperationException("recall down"));
         h.Summary.Setup(s => s.MarkConversationStaleAsync(It.IsAny<long>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
             .ThrowsAsync(new InvalidOperationException("summary down"));
 
@@ -887,45 +885,6 @@ public sealed class ConversationServiceTests : IDisposable
     {
         var h = NewHarness();
         await h.Service.Invoking(s => s.DeleteMessageAsync(404)).Should().NotThrowAsync();
-    }
-
-    [Fact]
-    public async Task UpdateMessageContentAsync_Existing_UpdatesAndClearsEmbedding()
-    {
-        var h = NewHarness();
-        long convId = 0;
-        long msgId = 0;
-        h.Seed(ctx =>
-        {
-            var c = NewConv();
-            ctx.Conversations.Add(c);
-            ctx.SaveChanges();
-            convId = c.Id;
-            var m = NewMsg(convId, content: "old");
-            m.Embedding = "[0.1,0.2]";
-            m.EmbeddingModel = "test";
-            m.EmbeddedAt = DateTime.UtcNow;
-            ctx.Messages.Add(m);
-            ctx.SaveChanges();
-            msgId = m.Id;
-        });
-
-        await h.Service.UpdateMessageContentAsync(msgId, "new content");
-
-        using var fresh = h.Fresh();
-        var msg = await fresh.Messages.FindAsync(msgId);
-        msg!.Content.Should().Be("new content");
-        msg.Embedding.Should().BeNull();
-        msg.EmbeddingModel.Should().BeNull();
-        msg.EmbeddedAt.Should().BeNull();
-        h.Recall.Verify(r => r.RefreshMessageEmbeddingAsync(msgId, true, It.IsAny<CancellationToken>()), Times.Once);
-    }
-
-    [Fact]
-    public async Task UpdateMessageContentAsync_Missing_NoThrow()
-    {
-        var h = NewHarness();
-        await h.Service.Invoking(s => s.UpdateMessageContentAsync(404, "x")).Should().NotThrowAsync();
     }
 
     // -- Stats --
@@ -1140,7 +1099,6 @@ public sealed class ConversationServiceTests : IDisposable
             () => h.Service.GetMessagesAsync(1),
             () => h.Service.AddMessageAsync(1, "user", "c"),
             () => h.Service.DeleteMessageAsync(1),
-            () => h.Service.UpdateMessageContentAsync(1, "c"),
             () => h.Service.DeleteMessageAndFollowingAsync(1, 1),
             () => h.Service.GetConversationCountAsync(),
             () => h.Service.GetTotalTokensUsedAsync(),

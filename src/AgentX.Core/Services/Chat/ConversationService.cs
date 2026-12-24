@@ -397,7 +397,7 @@ public class ConversationService : IConversationService
             conversation.UpdatedAt = DateTime.UtcNow;
 
             await _db.SaveChangesAsync();
-            await TryRefreshMessageEmbeddingAsync(message.Id).ConfigureAwait(false);
+            _conversationRecallService?.EmbedInBackground(message.Id);
             await TryMarkSummaryStaleAsync(conversationId);
 
             _log.Debug(
@@ -451,36 +451,6 @@ public class ConversationService : IConversationService
         catch (Exception ex)
         {
             _log.Error(ex, "Failed to delete message {MessageId}", messageId);
-            throw;
-        }
-    }
-
-    /// <inheritdoc />
-    public async Task UpdateMessageContentAsync(long messageId, string newContent)
-    {
-        try
-        {
-            var message = await _db.Messages.FindAsync(messageId);
-            if (message is null)
-            {
-                _log.Warning("Cannot update: message {MessageId} not found", messageId);
-                return;
-            }
-
-            message.Content = newContent;
-            message.Timestamp = DateTime.UtcNow;
-            message.Embedding = null;
-            message.EmbeddingModel = null;
-            message.EmbeddedAt = null;
-            await _db.SaveChangesAsync();
-            await TryRefreshMessageEmbeddingAsync(message.Id, forceRefresh: true).ConfigureAwait(false);
-            await TryMarkSummaryStaleAsync(message.ConversationId, forceFullRefresh: true);
-
-            _log.Information("Updated content of message {MessageId}", messageId);
-        }
-        catch (Exception ex)
-        {
-            _log.Error(ex, "Failed to update message {MessageId}", messageId);
             throw;
         }
     }
@@ -771,28 +741,6 @@ public class ConversationService : IConversationService
                 ex,
                 "Failed to update conversation summary state for conversation {ConversationId}",
                 conversationId);
-        }
-    }
-
-    private async Task TryRefreshMessageEmbeddingAsync(long messageId, bool forceRefresh = false)
-    {
-        if (_conversationRecallService is null)
-        {
-            return;
-        }
-
-        try
-        {
-            await _conversationRecallService
-                .RefreshMessageEmbeddingAsync(messageId, forceRefresh)
-                .ConfigureAwait(false);
-        }
-        catch (Exception ex)
-        {
-            _log.Warning(
-                ex,
-                "Failed to refresh message embedding for message {MessageId}",
-                messageId);
         }
     }
 }

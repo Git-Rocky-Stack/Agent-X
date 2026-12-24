@@ -1644,7 +1644,6 @@ Stores conversations and messages with EF Core.
 | `Task<IReadOnlyList<MessageEntity>> GetMessagesAsync(long conversationId)` | Messages in `SortOrder`. |
 | `Task AddMessageAsync(long conversationId, string role, string content, int? tokenCount = null, double? generationTimeMs = null, string? modelId = null, string? citationsJson = null)` | Appends a message and updates `MessageCount`, `TokensUsed` (when `tokenCount` is given) and `UpdatedAt`. A blank `modelId` or `citationsJson` is stored as `null`. |
 | `Task DeleteMessageAsync(long messageId)` | Deletes one message and updates the conversation. |
-| `Task UpdateMessageContentAsync(long messageId, string newContent)` | Changes a message's text (message editing). |
 | `Task<int> DeleteMessageAndFollowingAsync(long conversationId, long messageId)` | Deletes a message and every message after it in one save (used when an edited prompt is resent). Returns the number deleted, 0 when the message is not in the conversation. |
 
 #### Folders and tags

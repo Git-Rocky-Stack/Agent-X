@@ -101,11 +101,6 @@ public interface IConversationService
     Task DeleteMessageAsync(long messageId);
 
     /// <summary>
-    /// Updates the content of an existing message. Used for message editing.
-    /// </summary>
-    Task UpdateMessageContentAsync(long messageId, string newContent);
-
-    /// <summary>
     /// Deletes a message and every message after it in the same conversation, updating the
     /// conversation metadata in one save. Used when an edited prompt is resent: the edited row
     /// goes too, because sending persists the new text as a fresh message.
