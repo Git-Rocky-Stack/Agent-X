@@ -13,13 +13,15 @@
     <!-- Welcome to agent-x -->
     <DataTemplate x:Key="WelcomeTemplate">
         <StackPanel Spacing="16">
-            <!-- Section Header -->
-            <controls:EngravedLabel x:Uid="UserGuide_Welcome_Title"
-                       Style="{StaticResource SectionTitleStyle}"
-                       AutomationProperties.HeadingLevel="Level2" />
+            <!-- The first title of the plate stands on the line of the page's title -->
+            <StackPanel Spacing="4">
+                <controls:EngravedLabel x:Uid="UserGuide_Welcome_Title"
+                           Style="{StaticResource SidePlateTitleStyle}"
+                           AutomationProperties.HeadingLevel="Level2" />
 
-            <TextBlock Style="{StaticResource BodyStyle}"
-                       x:Uid="UserGuide_Welcome_Description1" />
+                <TextBlock Style="{StaticResource BodyStyle}"
+                           x:Uid="UserGuide_Welcome_Description1" />
+            </StackPanel>
 
             <TextBlock Style="{StaticResource BodyStyle}"
                        x:Uid="UserGuide_Welcome_Description2" />
