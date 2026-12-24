@@ -1,6 +1,7 @@
 using System.Text.Json;
 using AgentX.Core.Data;
 using AgentX.Core.Helpers;
+using AgentX.Core.Search.Models;
 using AgentX.Core.Services.Analytics.Models;
 using Microsoft.EntityFrameworkCore;
 
@@ -10,7 +11,8 @@ namespace AgentX.Core.Services.Analytics;
 /// EF Core-backed implementation of <see cref="IAnalyticsService"/>.
 /// All queries use AsNoTracking for read-only performance and run one after the other: they
 /// share one context, which runs one operation at a time.
-/// Gap-filling for daily metrics is performed in-process after a single database round-trip.
+/// A day is a calendar day of the user. Timestamps are stored in UTC and SQLite does not know the
+/// user's time zone, so they are put into days here, after they have been read.
 /// </summary>
 public sealed class AnalyticsService : IAnalyticsService
 {
@@ -22,10 +24,14 @@ public sealed class AnalyticsService : IAnalyticsService
     };
 
     private readonly AgentXDbContext _db;
+    private readonly TimeProvider _clock;
 
-    public AnalyticsService(AgentXDbContext db)
+    /// <param name="db">The database the figures are read from.</param>
+    /// <param name="clock">The time and the time zone that say which day it is; the system's when null.</param>
+    public AnalyticsService(AgentXDbContext db, TimeProvider? clock = null)
     {
         _db = db ?? throw new ArgumentNullException(nameof(db));
+        _clock = clock ?? TimeProvider.System;
     }
 
     // -- Summary -------------------------------------------------------------
@@ -79,45 +85,24 @@ public sealed class AnalyticsService : IAnalyticsService
     public async Task<IReadOnlyList<DailyMetric>> GetDailyConversationMetricsAsync(
         int days = 30, CancellationToken ct = default)
     {
-        var cutoff = DateTime.UtcNow.Date.AddDays(-(days - 1));
-
-        var raw = await _db.Conversations.AsNoTracking()
-            .Where(c => c.CreatedAt >= cutoff)
-            .GroupBy(c => c.CreatedAt.Date)
-            .Select(g => new { Date = g.Key, Count = g.Count() })
-            .ToListAsync(ct);
-
-        return FillGaps(raw.Select(r => (r.Date, r.Count)), days);
+        return await CountPerDayAsync(
+            _db.Conversations.AsNoTracking().Select(c => c.CreatedAt), days, ct);
     }
 
     /// <inheritdoc />
     public async Task<IReadOnlyList<DailyMetric>> GetDailyDocumentMetricsAsync(
         int days = 30, CancellationToken ct = default)
     {
-        var cutoff = DateTime.UtcNow.Date.AddDays(-(days - 1));
-
-        var raw = await _db.Documents.AsNoTracking()
-            .Where(d => d.ImportedAt >= cutoff)
-            .GroupBy(d => d.ImportedAt.Date)
-            .Select(g => new { Date = g.Key, Count = g.Count() })
-            .ToListAsync(ct);
-
-        return FillGaps(raw.Select(r => (r.Date, r.Count)), days);
+        return await CountPerDayAsync(
+            _db.Documents.AsNoTracking().Select(d => d.ImportedAt), days, ct);
     }
 
     /// <inheritdoc />
     public async Task<IReadOnlyList<DailyMetric>> GetDailySearchMetricsAsync(
         int days = 30, CancellationToken ct = default)
     {
-        var cutoff = DateTime.UtcNow.Date.AddDays(-(days - 1));
-
-        var raw = await _db.SearchHistory.AsNoTracking()
-            .Where(s => s.SearchedAt >= cutoff)
-            .GroupBy(s => s.SearchedAt.Date)
-            .Select(g => new { Date = g.Key, Count = g.Count() })
-            .ToListAsync(ct);
-
-        return FillGaps(raw.Select(r => (r.Date, r.Count)), days);
+        return await CountPerDayAsync(
+            _db.SearchHistory.AsNoTracking().Select(s => s.SearchedAt), days, ct);
     }
 
     // -- Model Usage ----------------------------------------------------------
@@ -258,7 +243,7 @@ public sealed class AnalyticsService : IAnalyticsService
         maxTopWorkflows = Math.Max(0, maxTopWorkflows);
         recentActivityDays = Math.Max(1, recentActivityDays);
 
-        var recentCutoff = DateTime.UtcNow.Date.AddDays(-(recentActivityDays - 1));
+        var recentCutoff = LocalDayRange.StartUtc(FirstDay(recentActivityDays), _clock.LocalTimeZone);
 
         var totalRuns = await _db.WorkflowRuns.AsNoTracking()
             .CountAsync(ct);
@@ -397,15 +382,8 @@ public sealed class AnalyticsService : IAnalyticsService
         int days = 30,
         CancellationToken ct = default)
     {
-        var cutoff = DateTime.UtcNow.Date.AddDays(-(days - 1));
-
-        var raw = await _db.WorkflowRuns.AsNoTracking()
-            .Where(run => run.StartedAt >= cutoff)
-            .GroupBy(run => run.StartedAt.Date)
-            .Select(group => new { Date = group.Key, Count = group.Count() })
-            .ToListAsync(ct);
-
-        return FillGaps(raw.Select(row => (row.Date, row.Count)), days);
+        return await CountPerDayAsync(
+            _db.WorkflowRuns.AsNoTracking().Select(run => run.StartedAt), days, ct);
     }
 
     // -- Conversation Intelligence ------------------------------------------
@@ -522,7 +500,7 @@ public sealed class AnalyticsService : IAnalyticsService
         int maxClusters = 6,
         CancellationToken ct = default)
     {
-        var sevenDaysAgo = DateTime.UtcNow.AddDays(-7);
+        var sevenDaysAgo = _clock.GetUtcNow().UtcDateTime.AddDays(-7);
 
         var activeThemeClusters = await _db.ConversationThemeClusters.AsNoTracking()
             .CountAsync(ct);
@@ -621,7 +599,7 @@ public sealed class AnalyticsService : IAnalyticsService
             return new ConversationThemeTrendOverview();
         }
 
-        var windowStart = DateTime.UtcNow.Date.AddDays(-(days - 1));
+        var windowStart = FirstDay(days);
 
         var clusters = await _db.ConversationThemeClusters.AsNoTracking()
             .Select(cluster => new
@@ -718,32 +696,28 @@ public sealed class AnalyticsService : IAnalyticsService
 
     // -- Private Helpers ------------------------------------------------------
 
+    /// <summary>The first of the last <paramref name="days"/> calendar days, today included.</summary>
+    private DateTime FirstDay(int days) => _clock.GetLocalNow().Date.AddDays(-(days - 1));
+
     /// <summary>
-    /// Produces a contiguous list of <see cref="DailyMetric"/> records covering the last
-    /// <paramref name="days"/> calendar days (today inclusive), filling missing dates with
-    /// a count of zero. Input sequence is not required to be sorted.
+    /// How many of <paramref name="timestamps"/>, stored in UTC, fall on each of the last
+    /// <paramref name="days"/> calendar days, today included. A day without any has a count of zero.
     /// </summary>
-    private static IReadOnlyList<DailyMetric> FillGaps(
-        IEnumerable<(DateTime Date, int Count)> raw,
-        int days)
+    private async Task<IReadOnlyList<DailyMetric>> CountPerDayAsync(
+        IQueryable<DateTime> timestamps, int days, CancellationToken ct)
     {
-        var lookup = raw.ToDictionary(r => r.Date.Date, r => r.Count);
-        var today = DateTime.UtcNow.Date;
-        var result = new List<DailyMetric>(days);
+        var zone = _clock.LocalTimeZone;
+        var firstDay = FirstDay(days);
+        var start = LocalDayRange.StartUtc(firstDay, zone);
 
-        for (var i = days - 1; i >= 0; i--)
-        {
-            var date = today.AddDays(-i);
-            var count = lookup.GetValueOrDefault(date, 0);
+        var counts = (await timestamps.Where(timestamp => timestamp >= start).ToListAsync(ct))
+            .GroupBy(timestamp => LocalDayRange.DayOf(timestamp, zone))
+            .ToDictionary(day => day.Key, day => day.Count());
 
-            result.Add(new DailyMetric
-            {
-                Date = date,
-                Count = count,
-            });
-        }
-
-        return result;
+        return Enumerable.Range(0, days)
+            .Select(offset => firstDay.AddDays(offset))
+            .Select(day => new DailyMetric { Date = day, Count = counts.GetValueOrDefault(day) })
+            .ToList();
     }
 
     private static IReadOnlyList<ConversationThemeDailyPoint> BuildThemeTrendSeries(

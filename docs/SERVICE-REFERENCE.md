@@ -1041,7 +1041,7 @@ Compare Documents. For each call: duplicate ids are removed and each document ge
 
 **Namespace**: `AgentX.Core.Services.Intelligence` | **Implementations**: `ConversationThemeClusterService`, `ConversationThemeTrendService`
 
-Durable conversation themes for the Analytics page. A theme cluster is assigned from each conversation's latest summary snapshot with deterministic heuristics (no separate model call); the trend service keeps a trailing window of daily activity rows per cluster.
+Durable conversation themes for the Analytics page. A theme cluster is assigned from each conversation's latest summary snapshot with deterministic heuristics (no separate model call); the trend service keeps a trailing window of daily activity rows per cluster, one for each calendar day in the time zone of the computer.
 
 | Member | Description |
 |--------|-------------|
@@ -1056,7 +1056,7 @@ Durable conversation themes for the Analytics page. A theme cluster is assigned 
 
 **Namespace**: `AgentX.Core.Services.Analytics` | **Implementation**: `AnalyticsService`
 
-Read-only aggregates for the Analytics page, the annunciator lamps and the Operations overview. Daily series include days without activity as zero. A read that fails throws, so that a caller can say the figures could not be read instead of showing zeros.
+Read-only aggregates for the Analytics page, the annunciator lamps and the Operations overview. Daily series include days without activity as zero; a day is a calendar day in the time zone of the computer. A read that fails throws, so that a caller can say the figures could not be read instead of showing zeros.
 
 | Member | Description |
 |--------|-------------|

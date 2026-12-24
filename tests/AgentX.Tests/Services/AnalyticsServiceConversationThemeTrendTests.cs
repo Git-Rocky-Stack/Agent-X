@@ -79,7 +79,7 @@ public sealed class AnalyticsServiceConversationThemeTrendTests : IDisposable
 
         await db.SaveChangesAsync();
 
-        var sut = new AnalyticsService(db);
+        var sut = new AnalyticsService(db, FixedClock.UtcNow);
 
         var overview = await sut.GetConversationThemeTrendOverviewAsync(maxThemes: 5, days: 30);
 

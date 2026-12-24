@@ -165,7 +165,7 @@ public sealed class AnalyticsServiceWorkflowIntelligenceTests : IDisposable
             });
         await db.SaveChangesAsync();
 
-        var sut = new AnalyticsService(db);
+        var sut = new AnalyticsService(db, FixedClock.UtcNow);
 
         var metrics = await sut.GetDailyWorkflowRunMetricsAsync(days: 3);
 

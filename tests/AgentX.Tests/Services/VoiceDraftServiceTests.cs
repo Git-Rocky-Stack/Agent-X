@@ -5,6 +5,7 @@ using AgentX.Core.AI.Models;
 using AgentX.Core.Services.Localization;
 using AgentX.Core.Services.TemporalIdentity;
 using AgentX.Core.Services.TemporalIdentity.Models;
+using AgentX.Tests.Helpers;
 using FluentAssertions;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
@@ -115,6 +116,17 @@ public sealed class VoiceDraftServiceTests
             .And.NotContain("Average sentence length");
         draft!.Basis.VoiceProfile.Should().BeNull();
         draft.Basis.Views.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void The_prompt_names_the_users_own_days()
+    {
+        var evening = new DateTime(2026, 12, 24, 0, 4, 0, DateTimeKind.Utc); // December 23, 16:04
+        var basis = new VoiceDraftBasis(
+            "llama3.2 (Ollama)", evening, null, [], [new VoiceDraftInsight("Async standups", evening.AddDays(-1))]);
+
+        VoiceDraftService.BuildInstructions(basis, FixedClock.Pacific).Should()
+            .Contain("HAD SAID BY 2026-12-23").And.Contain("(saved 2026-12-22)");
     }
 
     [Fact]

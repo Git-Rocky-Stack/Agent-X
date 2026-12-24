@@ -4,6 +4,7 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using AgentX.Core.AI;
 using AgentX.Core.AI.Models;
+using AgentX.Core.Search.Models;
 using AgentX.Core.Services.TemporalIdentity.Models;
 using Serilog;
 using static System.FormattableString;
@@ -185,9 +186,11 @@ public sealed class VoiceDraftService : IVoiceDraftService
     /// The system prompt: how the person writes, what they had said on related topics and what
     /// they had saved by the chosen time, and the rules, among them not to invent facts.
     /// </summary>
-    internal static string BuildInstructions(VoiceDraftBasis basis)
+    internal static string BuildInstructions(VoiceDraftBasis basis, TimeZoneInfo? zone = null)
     {
-        var asOf = basis.AsOf.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        string Day(DateTime utc) => LocalDayRange.DayOf(utc, zone).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+
+        var asOf = Day(basis.AsOf);
         var prompt = new StringBuilder();
         prompt.AppendLine("You write drafts for one person, in their own voice, so that each draft reads as if they had written it themselves.");
 
@@ -231,7 +234,7 @@ public sealed class VoiceDraftService : IVoiceDraftService
             prompt.AppendLine($"BACKGROUND THEY HAD SAVED BY {asOf}");
             prompt.AppendLine("Notes, highlights and points from past conversations. They are not necessarily their own words or views; use them only as background.");
             foreach (var insight in basis.Insights)
-                prompt.AppendLine(Invariant($"- {Quote(insight.Text)} (saved {insight.SavedAt:yyyy-MM-dd})"));
+                prompt.AppendLine(Invariant($"- {Quote(insight.Text)} (saved {Day(insight.SavedAt)})"));
         }
 
         prompt.AppendLine();

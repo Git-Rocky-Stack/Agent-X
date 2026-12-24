@@ -414,7 +414,7 @@ public sealed class PastSelfViewModelTests
         await viewModel.GenerateDraftAsMeCommand.ExecuteAsync(null);
 
         _instructions.Should().Contain("\"I think that remote work is lonely\"")
-            .And.Contain("BY " + monthAgo.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture))
+            .And.Contain("BY " + monthAgo.ToLocalTime().ToString("yyyy-MM-dd", CultureInfo.InvariantCulture))
             .And.NotContain("a view from another time");
     }
 
