@@ -936,11 +936,11 @@ Highlights and notes on documents. They are created from the Document Preview in
 
 **Namespace**: `AgentX.Core.Services.Intelligence` | **Implementation**: `SummaryService`
 
-Document summaries, key points and translation with the active model (temperature 0.3, up to 2,048 tokens per request). Used by Quick Actions and the Smart Inbox. For a document, the indexed chunks are taken in order up to 8,000 characters and passed to [IHierarchicalSummaryService](#ihierarchicalsummaryservice).
+Document summaries, key points and translation with the active model (temperature 0.3, up to 2,048 tokens per request). Used by Quick Actions and the Smart Inbox. For a document, all indexed chunks are passed in order to [IHierarchicalSummaryService](#ihierarchicalsummaryservice).
 
 | Member | Description |
 |--------|-------------|
-| `Task<string> SummarizeDocumentAsync(long documentId, CancellationToken ct = default)` | Summary of an indexed document, also saved as the document's `Summary` (shown in the Knowledge Vault preview and sent by its Workflow action); a failed save is logged and the summary is still returned. Throws `InvalidOperationException` when the document does not exist or has no chunks. |
+| `Task<string> SummarizeDocumentAsync(long documentId, CancellationToken ct = default)` | Summary of an indexed document, also saved as the document's `Summary` (shown in the Knowledge Vault preview and sent by its Workflow action); a failed save is logged and the summary is still returned. It is not saved when the document's text changed meanwhile, and indexing a changed file drops it. Throws `InvalidOperationException` when the document does not exist or has no chunks. |
 | `Task<IReadOnlyList<string>> ExtractKeyPointsAsync(long documentId, CancellationToken ct = default)` | One-sentence key points (numbers in the text are kept). Same exceptions. |
 | `Task<string> TranslateTextAsync(string text, string targetLanguage, CancellationToken ct = default)` | Translates into the named language. Text longer than 4,000 characters is translated in parts split at paragraph, line or sentence breaks, and the parts are joined in order, so nothing is cut off. Throws `ArgumentException` for empty text or language. |
 
@@ -950,11 +950,11 @@ Document summaries, key points and translation with the active model (temperatur
 
 **Namespace**: `AgentX.Core.Services.Intelligence` | **Implementation**: `HierarchicalSummaryService`
 
-Summarizes a document from its sections: each of the first 6 non-empty sections is summarized, the section summaries are combined into one document summary (a single section's summary is used as it is), and key points are extracted from the section summaries.
+Summarizes a document section by section and then as a whole. The text is split into sections of half the context window (the smaller of the Context Window and the built-in model's context size), each section is summarized, and neighbouring summaries are combined, in several rounds when they do not fit in one request. A single section's summary is used as it is. Key points come from the last round of summaries, or from the text itself when it is one section. At most 40 sections are read, about 160,000 tokens with the default window; of a longer document 40 sections spread evenly from its beginning to its end (`WasSectionLimitApplied`).
 
 | Member | Description |
 |--------|-------------|
-| `Task<HierarchicalSummaryResult> BuildSummaryAsync(string documentTitle, IReadOnlyList<string> sections, CancellationToken ct = default)` | Section summaries, document summary, key points, and how many sections were included out of the total. |
+| `Task<HierarchicalSummaryResult> BuildSummaryAsync(string documentTitle, IReadOnlyList<string> passages, CancellationToken ct = default)` | Section summaries, document summary, key points, and how many sections were included out of the total. |
 | `Task<string> SummarizeAsync(string documentTitle, IReadOnlyList<string> sections, CancellationToken ct = default)` | Just the document summary. |
 | `Task<IReadOnlyList<string>> ExtractKeyPointsAsync(string documentTitle, IReadOnlyList<string> sections, CancellationToken ct = default)` | Just the key points. |
 

@@ -909,8 +909,8 @@ web citations, the number of context chunks, and search and total latency.
 **`SummaryService`**: document summaries, key points and translation (long text is translated in
 parts split at paragraph, line or sentence breaks). Used by Quick Actions.
 
-**`HierarchicalSummaryService`**: builds summaries and key points of long documents in levels;
-`SummaryService` uses it. **`DocumentSynthesisService`**: the synthesis step of
+**`HierarchicalSummaryService`**: builds summaries and key points of long documents in levels, from
+at most 40 sections that each fit in the context window; `SummaryService` uses it. **`DocumentSynthesisService`**: the synthesis step of
 `ComparisonService`.
 
 **`DuplicateDetectionService`** with **`DuplicateEvidenceService`**: exact duplicates by content

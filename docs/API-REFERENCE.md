@@ -898,7 +898,7 @@ Returns documents with optional filters. The documents are not tracked by the da
 |--------|-------------|
 | `Task<IReadOnlyList<DocumentEntity>> GetRecentDocumentsAsync(int limit = 5, CancellationToken ct = default)` | The most recently imported documents, newest first (at least 1). |
 | `Task DeleteDocumentAsync(long documentId)` | Deletes the document with its chunks, vectors and keyword index rows, and lowers the document count of every collection it belonged to. A missing id is logged and ignored. |
-| `Task ReindexDocumentAsync(long documentId, CancellationToken ct = default)` | Extracts the text again first. On success it removes the old chunks, vectors and keyword rows, resets the status to `"pending"` and raises `DocumentPendingIndexing`. A title the document has, and metadata that records its source address, are kept. When the source file is missing or extraction fails, the document is marked `"failed"` and its current index data is kept. |
+| `Task ReindexDocumentAsync(long documentId, CancellationToken ct = default)` | Extracts the text again first. On success it removes the old chunks, vectors and keyword rows, resets the status to `"pending"` and raises `DocumentPendingIndexing`. A title the document has, and metadata that records its source address, are kept; a summary is dropped when the file changed. When the source file is missing or extraction fails, the document is marked `"failed"` and its current index data is kept. |
 | `Task<DocumentEntity?> GetDocumentByHashAsync(string contentHash)` | Finds a document by its SHA-256 content hash. |
 | `Task<long> GetTotalDocumentCountAsync()` | Number of documents. |
 | `Task<long> GetTotalStorageBytesAsync()` | Sum of `FileSizeBytes`. |
@@ -1955,7 +1955,7 @@ Document summaries, key points and translation.
 
 | Member | Description |
 |--------|-------------|
-| `Task<string> SummarizeDocumentAsync(long documentId, CancellationToken ct = default)` | Reads the document's chunks in order, up to 8,000 characters, and builds the summary with `IHierarchicalSummaryService` (section summaries combined into one). `InvalidOperationException` when the document does not exist or has no indexed chunks. |
+| `Task<string> SummarizeDocumentAsync(long documentId, CancellationToken ct = default)` | Reads all of the document's chunks in order and builds the summary with `IHierarchicalSummaryService` (section summaries combined into one). The summary is kept on the document until its text changes. `InvalidOperationException` when the document does not exist or has no indexed chunks. |
 | `Task<IReadOnlyList<string>> ExtractKeyPointsAsync(long documentId, CancellationToken ct = default)` | Key points from the same hierarchical summary. Same exceptions. |
 | `Task<string> TranslateTextAsync(string text, string targetLanguage, CancellationToken ct = default)` | Translates `text` into `targetLanguage` (for example `"Spanish"`). Text longer than 4,000 characters is translated in parts split at paragraph, line or sentence breaks, and the parts are joined in order, so nothing is cut off. Each request uses temperature 0.3 and at most 2,048 output tokens. `ArgumentException` when either argument is blank. |
 

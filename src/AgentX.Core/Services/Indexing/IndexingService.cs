@@ -772,6 +772,12 @@ public sealed class IndexingService : IIndexingService
         // an import recorded (a web page's title and source URL) and stay as they are.
         if (file is not null)
         {
+            // A summary describes the text it was written from
+            if (document.ContentHash != file.ContentHash)
+            {
+                document.Summary = null;
+            }
+
             document.ContentHash = file.ContentHash;
             document.FileSizeBytes = file.SizeBytes;
             document.FileModifiedAt = file.ModifiedAtUtc;

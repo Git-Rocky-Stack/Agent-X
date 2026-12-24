@@ -282,6 +282,11 @@ public sealed class IndexingServiceTests : IDisposable
         // vault would take the indexed version for a new file, and the watcher for a changed one.
         var path = WriteFile("late.txt", "the version that was imported");
         var id = SeedDocument("late.txt", path, status: "pending");
+        using (var db = NewContext())
+        {
+            await db.Documents.ExecuteUpdateAsync(set => set.SetProperty(d => d.Summary, "About the imported version."));
+        }
+
         File.WriteAllText(path, "the version that is indexed, which is longer");
 
         var service = NewService();
@@ -290,12 +295,13 @@ public sealed class IndexingServiceTests : IDisposable
         await indexed.WaitAsync(WaitLimit);
         await StopAsync(service);
 
-        using var db = NewContext();
-        var document = await db.Documents.SingleAsync(d => d.Id == id);
+        using var fresh = NewContext();
+        var document = await fresh.Documents.SingleAsync(d => d.Id == id);
         var file = new FileInfo(path);
         document.ContentHash.Should().Be(await HashHelper.ComputeFileHashAsync(path));
         document.FileSizeBytes.Should().Be(file.Length);
         document.FileModifiedAt.Ticks.Should().Be(file.LastWriteTimeUtc.Ticks);
+        document.Summary.Should().BeNull("it described the other version");
     }
 
     // Recovery and queue state

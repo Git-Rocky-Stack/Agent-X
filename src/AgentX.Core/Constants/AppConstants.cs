@@ -10,7 +10,6 @@ public static class AppConstants
     public const int EmbeddingBatchSize = 16;
 
     // -- Document Processing -----------------------------------------
-    public const int MaxDocumentCharsForSummary = 8000;
     public const int MaxTranslationChars = 4000;
     public const int MaxContentPreviewChars = 100;
 

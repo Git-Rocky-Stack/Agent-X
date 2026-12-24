@@ -1640,6 +1640,24 @@ public sealed class DocumentServiceTests : IDisposable
         (await fresh.Documents.SingleAsync()).ExtractedTitle.Should().Be("Stub Title");
     }
 
+    [Theory]
+    [InlineData("changed text", null)]
+    [InlineData("the text", "A summary of the text.")]
+    public async Task ReindexDocumentAsync_DropsTheSummaryOfATextThatChanged(string newText, string? expected)
+    {
+        var h = NewHarness();
+        var path = h.WriteFile("summarized.txt", "the text");
+        var imported = await h.Service.ImportFileAsync(path);
+        imported.Summary = "A summary of the text.";
+        await h.Db.SaveChangesAsync();
+        File.WriteAllText(path, newText);
+
+        await h.Service.ReindexDocumentAsync(imported.Id);
+
+        using var fresh = h.Fresh();
+        (await fresh.Documents.SingleAsync()).Summary.Should().Be(expected);
+    }
+
     [Fact]
     public async Task FileSavedWhileItsTextIsRead_IsRecordedWithTheSizeThatWasRead()
     {

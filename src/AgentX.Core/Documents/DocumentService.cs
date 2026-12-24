@@ -771,6 +771,12 @@ public sealed class DocumentService : IDocumentService
             await RemoveFromKeywordIndexAsync(documentId, "re-index", ct);
             await _db.DocumentChunks.Where(c => c.DocumentId == documentId).ExecuteDeleteAsync(ct);
 
+            // A summary describes the text it was written from
+            if (document.ContentHash != file.ContentHash)
+            {
+                document.Summary = null;
+            }
+
             document.ContentHash = file.ContentHash;
             document.FileSizeBytes = file.SizeBytes;
             document.FileModifiedAt = file.ModifiedAtUtc;
