@@ -140,6 +140,28 @@ public sealed class OpenAiProviderTests
     }
 
     [Fact]
+    public async Task An_answer_the_connection_cut_off_is_a_failure()
+    {
+        var handler = new StubHttpHandler((_, _) => StubHttpHandler.Sse(
+            "data: {\"choices\":[{\"delta\":{\"content\":\"The deadline is\"},\"finish_reason\":null}]}", ""));
+
+        var act = () => Create(handler).ChatAsync(Hello, new ChatOptions { ModelId = "gpt-4o-mini" });
+
+        (await act.Should().ThrowAsync<HttpRequestException>()).Which.Message.Should().Contain("gpt-4o-mini");
+    }
+
+    [Theory]
+    [InlineData("data: {\"choices\":[{\"delta\":{},\"finish_reason\":\"stop\"}]}")]
+    [InlineData("data: [DONE]")]
+    public async Task One_of_the_two_end_marks_is_enough(string end)
+    {
+        var handler = new StubHttpHandler((_, _) => StubHttpHandler.Sse(
+            "data: {\"choices\":[{\"delta\":{\"content\":\"Hi\"}}]}", "", end, ""));
+
+        (await Create(handler).ChatAsync(Hello, new ChatOptions { ModelId = "local-model" })).Should().Be("Hi");
+    }
+
+    [Fact]
     public async Task Custom_compatible_endpoints_do_not_receive_stream_options()
     {
         var handler = new StubHttpHandler((_, _) => StubHttpHandler.Sse("data: [DONE]", ""));

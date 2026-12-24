@@ -241,6 +241,7 @@ public sealed class OpenAiProvider : IAiProvider
             // "content_filter", "tool_calls"; anything other than "stop"/"tool_calls"
             // typically means the response is degraded.
             string? finishReason = null;
+            var done = false;
             var usage = new UsageTotals();
 
             try
@@ -262,7 +263,10 @@ public sealed class OpenAiProvider : IAiProvider
                     var data = line["data: ".Length..];
 
                     if (data == "[DONE]")
+                    {
+                        done = true;
                         break;
+                    }
 
                     var text = ParseChunk(data, ref finishReason, usage);
                     if (!string.IsNullOrEmpty(text))
@@ -272,6 +276,14 @@ public sealed class OpenAiProvider : IAiProvider
             finally
             {
                 RecordUsage(modelId, usage);
+            }
+
+            // A connection that closes early looks like the end of the stream, and the half answer
+            // would pass for a whole one. Compatible servers may leave out one of the two marks.
+            if (!done && string.IsNullOrEmpty(finishReason))
+            {
+                throw new HttpRequestException(
+                    $"The connection to OpenAI ended before model '{modelId}' finished its answer. Try again.");
             }
 
             // P0-6: warn the operator on truncation so silent eval / rerank failures

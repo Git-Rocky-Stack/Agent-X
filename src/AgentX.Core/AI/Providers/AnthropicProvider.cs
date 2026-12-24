@@ -337,6 +337,15 @@ public sealed class AnthropicProvider : IAiProvider
 
             // P0-6: surface truncation. "end_turn" / "stop_sequence" / "tool_use" are healthy.
             var stopReason = stream.StopReason;
+
+            // A connection that closes early looks like the end of the stream, and the half answer
+            // would pass for a whole one.
+            if (!stream.Completed && string.IsNullOrEmpty(stopReason))
+            {
+                throw new HttpRequestException(
+                    $"The connection to Anthropic ended before model '{modelId}' finished its answer. Try again.");
+            }
+
             if (!string.IsNullOrEmpty(stopReason)
                 && !string.Equals(stopReason, "end_turn", StringComparison.OrdinalIgnoreCase)
                 && !string.Equals(stopReason, "stop_sequence", StringComparison.OrdinalIgnoreCase)
