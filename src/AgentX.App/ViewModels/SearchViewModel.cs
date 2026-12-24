@@ -297,7 +297,6 @@ public partial class SearchViewModel : ObservableObject
                 displayResults.Add(new SearchResultItem
                 {
                     DocumentId = r.DocumentId,
-                    ChunkId = r.ChunkId,
                     FileName = r.FileName,
                     FilePath = r.FilePath,
                     FileType = fileType,
@@ -839,7 +838,6 @@ public partial class SearchViewModel : ObservableObject
 public partial class SearchResultItem : ObservableObject
 {
     public long DocumentId { get; init; }
-    public long ChunkId { get; init; }
     public string FileName { get; init; } = string.Empty;
     public string FilePath { get; init; } = string.Empty;
     public string FileType { get; init; } = string.Empty;

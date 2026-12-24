@@ -163,15 +163,7 @@ public sealed partial class MainWindow
     private void ConfigureSystemTray()
     {
         _systemTrayService.ConfigureTray(this, TrayIcon, new DelegateCommand(_systemTrayService.RestoreFromTray));
-
-        _systemTrayService.RestoreRequested += _systemTrayService.RestoreFromTray;
-        _systemTrayService.QuitRequested += _systemTrayService.CloseAppForReal;
         _systemTrayService.QuickChatRequested += OpenQuickChat;
-        _systemTrayService.SettingsRequested += () =>
-        {
-            _systemTrayService.RestoreFromTray();
-            _navigationService.NavigateToPage("Settings");
-        };
     }
 
     private void OpenQuickChat()
@@ -209,7 +201,13 @@ public sealed partial class MainWindow
 
     private void TrayMenu_OpenAgentX(object sender, RoutedEventArgs e) => _systemTrayService.RestoreFromTray();
     private void TrayMenu_QuickChat(object sender, RoutedEventArgs e) => OpenQuickChat();
-    private void TrayMenu_Settings(object sender, RoutedEventArgs e) => _systemTrayService.InvokeSettingsRequested();
+
+    private void TrayMenu_Settings(object sender, RoutedEventArgs e)
+    {
+        _systemTrayService.RestoreFromTray();
+        _navigationService.NavigateToPage("Settings");
+    }
+
     private void TrayMenu_Exit(object sender, RoutedEventArgs e) => _systemTrayService.CloseAppForReal();
 
     private async Task CheckOnboardingAsync()

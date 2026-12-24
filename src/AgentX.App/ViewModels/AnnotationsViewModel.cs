@@ -126,8 +126,7 @@ public partial class AnnotationsViewModel : ObservableObject
                     HighlightedText = a.HighlightedText,
                     NoteText = a.NoteText ?? string.Empty,
                     Color = a.Color,
-                    CreatedAt = a.CreatedAt,
-                    UpdatedAt = a.UpdatedAt
+                    CreatedAt = a.CreatedAt
                 });
             }
 
@@ -329,5 +328,4 @@ public partial class AnnotationDisplayItem : ObservableObject
     [ObservableProperty] private string _noteText = string.Empty;
     [ObservableProperty] private string _color = "yellow";
     [ObservableProperty] private DateTime _createdAt;
-    [ObservableProperty] private DateTime _updatedAt;
 }

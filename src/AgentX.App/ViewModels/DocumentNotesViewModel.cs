@@ -388,6 +388,5 @@ public partial class DocumentNotesViewModel : ObservableObject
         NoteText = annotation.NoteText ?? string.Empty,
         Color = annotation.Color,
         CreatedAt = annotation.CreatedAt,
-        UpdatedAt = annotation.UpdatedAt,
     };
 }

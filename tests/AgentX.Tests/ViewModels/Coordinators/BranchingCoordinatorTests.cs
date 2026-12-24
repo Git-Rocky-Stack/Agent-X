@@ -29,7 +29,7 @@ public class BranchingCoordinatorTests
     // -- BranchFromMessageAsync --------------------------------------
 
     [Fact]
-    public async Task BranchFromMessageAsync_ReturnsResult_OnSuccess()
+    public async Task BranchFromMessageAsync_ReturnsTheBranchsId_OnSuccess()
     {
         // Arrange
         var branchEntity = new ConversationEntity
@@ -47,9 +47,7 @@ public class BranchingCoordinatorTests
         var result = await _coordinator.BranchFromMessageAsync(10, 5, "label");
 
         // Assert
-        result.Should().NotBeNull();
-        result!.BranchConversationId.Should().Be(100);
-        result.Title.Should().Be("Branch from msg 5");
+        result.Should().Be(100);
     }
 
     [Fact]

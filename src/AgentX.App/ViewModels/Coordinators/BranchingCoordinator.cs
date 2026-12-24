@@ -29,7 +29,7 @@ public sealed class BranchingCoordinator : IBranchingCoordinator
     }
 
     /// <inheritdoc />
-    public async Task<BranchResult?> BranchFromMessageAsync(
+    public async Task<long?> BranchFromMessageAsync(
         long conversationId, long messageId, string? label)
     {
         Log.Debug("Branch from message {MessageId} in conversation {ConversationId}", messageId, conversationId);
@@ -39,11 +39,7 @@ public sealed class BranchingCoordinator : IBranchingCoordinator
             var branch = await _branchService.BranchAtMessageAsync(
                 conversationId, messageId, label);
 
-            return new BranchResult
-            {
-                BranchConversationId = branch.Id,
-                Title = branch.Title
-            };
+            return branch.Id;
         }
         catch (Exception ex)
         {

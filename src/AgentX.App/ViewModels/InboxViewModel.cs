@@ -116,21 +116,16 @@ public partial class InboxViewModel : ObservableObject
                 {
                     Id = item.Id,
                     FileName = item.FileName,
-                    FilePath = item.FilePath,
                     FileTypeText = item.SourceType == "browser-extension"
                         ? string.Empty
                         : FileTypeHelper.GetLabel(Path.GetExtension(item.FileName)),
-                    FileSizeBytes = item.FileSizeBytes,
                     Status = item.Status,
                     StatusLabel = DescribeStatus(item.Status),
                     Preview = item.Preview ?? string.Empty,
                     SuggestedCollectionName = item.SuggestedCollectionName ?? string.Empty,
                     SuggestedTags = string.Join(", ", (item.SuggestedTags ?? string.Empty).Split(
                         ',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)),
-                    AddedAt = item.AddedAt,
                     HasPreview = !string.IsNullOrEmpty(item.Preview),
-                    SourceType = item.SourceType ?? string.Empty,
-                    SourceUrl = item.SourceUrl ?? string.Empty,
                     IsBrowserClip = item.SourceType == "browser-extension",
                     IsFocused = false
                 });
@@ -448,17 +443,12 @@ public partial class InboxDisplayItem : ObservableObject
 
     [ObservableProperty] private long _id;
     [ObservableProperty] private string _fileName = string.Empty;
-    [ObservableProperty] private string _filePath = string.Empty;
-    [ObservableProperty] private long _fileSizeBytes;
     [ObservableProperty] private string _status = "pending";
     [ObservableProperty] private string _statusLabel = string.Empty;
     [ObservableProperty] private string _preview = string.Empty;
     [ObservableProperty] private string _suggestedCollectionName = string.Empty;
     [ObservableProperty] private string _suggestedTags = string.Empty;
-    [ObservableProperty] private DateTime _addedAt;
     [ObservableProperty] private bool _hasPreview;
-    [ObservableProperty] private string _sourceType = string.Empty;
-    [ObservableProperty] private string _sourceUrl = string.Empty;
     [ObservableProperty] private bool _isBrowserClip;
     [ObservableProperty] private bool _isFocused;
 }

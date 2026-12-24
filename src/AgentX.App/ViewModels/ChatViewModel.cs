@@ -54,7 +54,6 @@ public partial class ChatViewModel : ObservableObject, IDisposable
     /// </summary>
     [ObservableProperty] private ChatConnectionState _connectionState = ChatConnectionState.Disconnected;
     [ObservableProperty] private string _userInput = string.Empty;
-    [ObservableProperty] private string _currentStreamingResponse = string.Empty;
 
     // -- Active Conversation ------------------------------------
     [ObservableProperty] private long? _activeConversationId;
@@ -143,9 +142,8 @@ public partial class ChatViewModel : ObservableObject, IDisposable
     public Func<ConfirmationRequest, Task<bool>>? ConfirmBranchActionAsync { get; set; }
 
     // --- Privacy claim (empty chat) ---
-    // The empty chat claims "100% Private" only while nothing a message sends leaves this
-    // computer; otherwise its hint names where messages go instead.
-    [ObservableProperty] private bool _isChatPrivate;
+    // The empty chat says that messages stay on this computer only while nothing a message sends
+    // leaves it; otherwise its hint names where messages go instead.
     [ObservableProperty] private string _privacyHint = string.Empty;
     private int _privacyClaimVersion;
 
@@ -492,7 +490,6 @@ public partial class ChatViewModel : ObservableObject, IDisposable
         if (_activeGeneration is { IsLive: true } generation)
         {
             generation.AssistantMessage.Content += token;
-            CurrentStreamingResponse = generation.AssistantMessage.Content;
             OnPropertyChanged(nameof(Messages));
         }
     }
@@ -807,12 +804,10 @@ public partial class ChatViewModel : ObservableObject, IDisposable
         if (recipients is null)
         {
             // A local claim that could not be confirmed is not made.
-            IsChatPrivate = false;
             PrivacyHint = _localization.GetString("Chat_PrivacyUnknown");
             return;
         }
 
-        IsChatPrivate = recipients.Count == 0;
         if (recipients.Count == 0)
         {
             PrivacyHint = providerName is null || providerId == "local"
@@ -998,7 +993,6 @@ public partial class ChatViewModel : ObservableObject, IDisposable
             Timestamp = DateTime.UtcNow,
             IsUser = true,
             IsAssistant = false,
-            IsSystem = false,
             IsStreaming = false,
             Localization = _localization
         };
@@ -1035,7 +1029,6 @@ public partial class ChatViewModel : ObservableObject, IDisposable
         Timestamp = DateTime.UtcNow,
         IsUser = false,
         IsAssistant = true,
-        IsSystem = false,
         IsStreaming = true,
         Localization = _localization
     };
@@ -1152,7 +1145,6 @@ public partial class ChatViewModel : ObservableObject, IDisposable
 
         generation.AssistantMessage.IsStreaming = false;
         IsGenerating = false;
-        CurrentStreamingResponse = string.Empty;
     }
 
     private void ApplyCompletion(ChatGeneration generation, CompletionData completion)
@@ -1350,7 +1342,6 @@ public partial class ChatViewModel : ObservableObject, IDisposable
         }
 
         IsGenerating = false;
-        CurrentStreamingResponse = string.Empty;
     }
 
     private void NotifyGenerationInProgress() =>
@@ -1860,16 +1851,18 @@ public partial class ChatViewModel : ObservableObject, IDisposable
             return;
         }
 
-        var result = await _branchingCoordinator.BranchFromMessageAsync(ActiveConversationId.Value, messageId, label);
-        if (result is null) return;
+        if (await _branchingCoordinator.BranchFromMessageAsync(ActiveConversationId.Value, messageId, label) is not { } branchId)
+        {
+            return;
+        }
 
         // The branch was made to be continued, so it is what comes on screen
-        if (await _conversationCoordinator.LoadConversationSummaryAsync(result.BranchConversationId) is { } summary)
+        if (await _conversationCoordinator.LoadConversationSummaryAsync(branchId) is { } summary)
         {
             Conversations.Insert(Conversations.Count(c => c.IsPinned), MapToConversationListItem(summary));
         }
 
-        await SelectConversationAsync(result.BranchConversationId);
+        await SelectConversationAsync(branchId);
     }
 
     [RelayCommand]
@@ -2209,7 +2202,6 @@ public partial class ChatViewModel : ObservableObject, IDisposable
         Timestamp = ms.Timestamp,
         IsUser = ms.Role == "user",
         IsAssistant = ms.Role == "assistant",
-        IsSystem = ms.Role == "system",
         TokenCount = ms.TokenCount,
         GenerationTimeMs = ms.GenerationTimeMs,
         FeedbackRating = ms.FeedbackRating,

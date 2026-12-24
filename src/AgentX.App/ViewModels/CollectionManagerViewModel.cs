@@ -926,9 +926,4 @@ public class CollectionDisplayItem : ObservableObject
     }
 
     public ObservableCollection<CollectionDisplayItem> Children { get; set; } = new();
-
-    /// <summary>
-    /// Whether this collection has child collections.
-    /// </summary>
-    public bool HasChildren => Children.Count > 0;
 }

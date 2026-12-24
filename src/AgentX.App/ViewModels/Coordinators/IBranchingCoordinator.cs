@@ -21,8 +21,8 @@ public interface IBranchingCoordinator
     /// <param name="conversationId">The source conversation to branch from.</param>
     /// <param name="messageId">The message ID at which to fork.</param>
     /// <param name="label">Optional label for the branch.</param>
-    /// <returns>A <see cref="BranchResult"/> describing the newly created branch, or null on failure.</returns>
-    Task<BranchResult?> BranchFromMessageAsync(long conversationId, long messageId, string? label);
+    /// <returns>The id of the conversation that is the new branch, or null on failure.</returns>
+    Task<long?> BranchFromMessageAsync(long conversationId, long messageId, string? label);
 
     /// <summary>
     /// Loads the full branch tree for a conversation.
@@ -42,16 +42,4 @@ public interface IBranchingCoordinator
     /// </summary>
     /// <returns>False when it could not be deleted; the user has been told.</returns>
     Task<bool> DeleteBranchAsync(long branchConversationId);
-}
-
-/// <summary>
-/// Result of a branch-from-message operation.
-/// </summary>
-public sealed class BranchResult
-{
-    /// <summary>The newly created branch conversation ID.</summary>
-    public long BranchConversationId { get; init; }
-
-    /// <summary>The title/label of the new branch.</summary>
-    public string Title { get; init; } = string.Empty;
 }

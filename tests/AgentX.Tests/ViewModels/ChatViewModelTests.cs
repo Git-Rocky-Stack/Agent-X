@@ -1363,7 +1363,7 @@ public sealed class ChatViewModelTests
         var viewModel = await SendFirstExchangeAsync();
         _branchingCoordinator
             .Setup(coordinator => coordinator.BranchFromMessageAsync(42, 1001, null))
-            .ReturnsAsync(new BranchResult { BranchConversationId = 77, Title = "Branch" });
+            .ReturnsAsync(77);
 
         await viewModel.BranchFromMessageCommand.ExecuteAsync(viewModel.Messages[0].MessageId);
 
@@ -1377,7 +1377,7 @@ public sealed class ChatViewModelTests
         viewModel.Conversations[0].IsPinned = true;
         _branchingCoordinator
             .Setup(coordinator => coordinator.BranchFromMessageAsync(42, 5, "Shorter"))
-            .ReturnsAsync(new BranchResult { BranchConversationId = 78, Title = "Shorter" });
+            .ReturnsAsync(78);
         _conversationCoordinator
             .Setup(coordinator => coordinator.LoadConversationSummaryAsync(78))
             .ReturnsAsync(new ConversationSummary { Id = 78, Title = "Shorter" });
@@ -2233,7 +2233,6 @@ public sealed class ChatViewModelTests
 
         await viewModel.InitializeAsync();
 
-        viewModel.IsChatPrivate.Should().BeTrue();
         viewModel.PrivacyHint.Should().Be("The AI model runs on this computer, so your messages stay on this device.");
         _privacyStatusService.Verify(
             service => service.GetChatMessageRecipientsAsync("local", false, It.IsAny<CancellationToken>()),
@@ -2249,7 +2248,6 @@ public sealed class ChatViewModelTests
 
         await viewModel.InitializeAsync();
 
-        viewModel.IsChatPrivate.Should().BeFalse();
         viewModel.PrivacyHint.Should().Be("Your messages are sent to OpenAI for processing.");
     }
 
@@ -2266,7 +2264,6 @@ public sealed class ChatViewModelTests
 
         await viewModel.InitializeAsync();
 
-        viewModel.IsChatPrivate.Should().BeFalse();
         viewModel.PrivacyHint.Should().Be(
             "Your messages are sent to the Ollama server at 192.168.1.40. " +
             "Smart model routing may send your messages to your cloud AI provider.");
@@ -2279,18 +2276,16 @@ public sealed class ChatViewModelTests
         SetupRecipients("local", researchModeOn: true, new PromptRecipient(PromptRecipientKind.SearXng, "searx.example.org"));
         var viewModel = CreateViewModel();
         await viewModel.InitializeAsync();
-        viewModel.IsChatPrivate.Should().BeTrue();
+        viewModel.PrivacyHint.Should().Contain("stay on this device");
 
         viewModel.IsResearchMode = true;
 
-        viewModel.IsChatPrivate.Should().BeFalse();
         viewModel.PrivacyHint.Should().Be(
             "With Research Mode on, your questions are sent to the SearXNG instance at searx.example.org, " +
             "which forwards them to public search engines.");
 
         viewModel.IsResearchMode = false;
 
-        viewModel.IsChatPrivate.Should().BeTrue();
         viewModel.PrivacyHint.Should().Contain("stay on this device");
     }
 
@@ -2300,7 +2295,7 @@ public sealed class ChatViewModelTests
         var provider = SetupActiveProvider("local", "Built-in model");
         var viewModel = CreateViewModel();
         await viewModel.InitializeAsync();
-        viewModel.IsChatPrivate.Should().BeTrue();
+        viewModel.PrivacyHint.Should().Contain("stay on this device");
 
         // Settings switched the provider to Anthropic; the page initializes on every visit.
         provider.SetupGet(p => p.ProviderId).Returns("anthropic");
@@ -2308,7 +2303,6 @@ public sealed class ChatViewModelTests
         SetupRecipients("anthropic", researchModeOn: false, new PromptRecipient(PromptRecipientKind.CloudAiProvider, "Anthropic"));
         await viewModel.InitializeAsync();
 
-        viewModel.IsChatPrivate.Should().BeFalse();
         viewModel.PrivacyHint.Should().Be("Your messages are sent to Anthropic for processing.");
     }
 
@@ -2322,7 +2316,6 @@ public sealed class ChatViewModelTests
 
         await viewModel.RefreshConnectionCommand.ExecuteAsync(null);
 
-        viewModel.IsChatPrivate.Should().BeFalse();
         viewModel.PrivacyHint.Should().Be("Smart model routing may send your messages to your cloud AI provider.");
     }
 
@@ -2337,7 +2330,6 @@ public sealed class ChatViewModelTests
 
         await viewModel.InitializeAsync();
 
-        viewModel.IsChatPrivate.Should().BeFalse();
         viewModel.PrivacyHint.Should().Be(
             "Agent-X could not confirm where your messages are sent. Review the AI provider in Settings.");
     }
@@ -2354,7 +2346,6 @@ public sealed class ChatViewModelTests
         _privacyStatusService.Verify(
             service => service.GetChatMessageRecipientsAsync(null, false, It.IsAny<CancellationToken>()),
             Times.Once);
-        viewModel.IsChatPrivate.Should().BeTrue();
         viewModel.PrivacyHint.Should().Be("The AI model runs on this computer, so your messages stay on this device.");
     }
 

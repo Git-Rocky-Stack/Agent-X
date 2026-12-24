@@ -54,7 +54,6 @@ public class ChatMessageItem : ObservableObject
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
     public bool IsUser { get; set; }
     public bool IsAssistant { get; set; }
-    public bool IsSystem { get; set; }
 
     /// <summary>
     /// Words the response stats in the user's language.
@@ -254,7 +253,6 @@ public sealed class WebSourceLink
     public Uri? Link { get; init; }
 
     public bool HasLink => Link is not null;
-    public bool HasNoLink => Link is null;
 
     /// <summary>The link text, for example "[1] Release notes (example.org)".</summary>
     public string Label
