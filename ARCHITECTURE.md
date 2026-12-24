@@ -241,10 +241,12 @@ Question
      document diversity)
   6. LLM reranking (LlmReranker, when more than 2 chunks)
   7. Parent document retrieval (neighboring chunks), redacted again
-  8. Contextual compression (ContextualCompressor)
+  8. Contextual compression (ContextualCompressor), only when the passages do not fit the
+     context window
   9. Research Mode web search, when requested and configured
  10. Numbered-context system prompt; the answer streams at temperature 0.3
- 11. Citation extraction ([1], [2] mapped to documents and pages)
+ 11. Citation check against the passages (CitationCheck), then citation extraction ([1], [2]
+     mapped to documents and pages)
  12. Sampled answer evaluation (RagEvaluator)
 ```
 

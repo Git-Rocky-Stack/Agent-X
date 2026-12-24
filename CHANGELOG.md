@@ -150,6 +150,20 @@ describe what the app does today, in plain ASCII punctuation.
 - The built-in model ran several times slower than the processor allows. Only the llama.cpp build
   without AVX was installed; the AVX, AVX2, AVX-512 and CUDA 12 builds were missing. On the test
   computer, indexing a short note went from 16 seconds to 1.2.
+- On a slow start Agent-X could report a failed database upgrade and close, because the strip along
+  the bottom read the database while it was still being set up. The strip now starts after the
+  database and the model, and no longer says that the provider is not available while it loads.
+- A source in Ask Your Files showed the text before the passage it names, so page 4 came with the words
+  of page 3. It now shows the passage itself, and the model no longer reads the same page up to three
+  times when neighbouring passages were found.
+- With a small model, Ask Your Files could answer that the documents do not say, and list the question
+  itself as the text of the sources. The model shortens each passage before it answers, and whatever
+  it returned replaced the passage. Now only text of the passage does, and passages that fit the
+  model's context window are not shortened at all, which also saves the built-in model most of the wait.
+- The built-in model often cites the first passage, or the number of a clause in it, instead of the
+  passage it read. Agent-X now compares each cited sentence with the passages and moves the citation to
+  the one that contains its words and figures.
+  Its instructions also named the wrong place for the passages; they are corrected.
 - A document could stay on Processing until the next start when the indexer began while the app was
   reading a list from the database.
 

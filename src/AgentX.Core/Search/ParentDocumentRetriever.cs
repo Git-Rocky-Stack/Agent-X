@@ -36,14 +36,18 @@ public sealed class ParentDocumentRetriever : IParentDocumentRetriever
             childChunks.Count, AdjacentChunkRadius);
 
         var expandedChunks = new List<RagContextChunk>(childChunks.Count);
-        var processedDocChunks = new HashSet<string>(); // Track "docId:chunkIndex" to avoid duplicates
+        var processedDocChunks = new HashSet<(long DocumentId, int ChunkIndex)>();
+
+        // Text the model already gets. Hits next to each other are common, and each used to bring
+        // the other's text along: the same page up to three times in one prompt. A hit keeps its
+        // own text, a neighbour goes to the best hit beside it.
+        var given = childChunks.Select(c => (c.DocumentId, c.ChunkIndex)).ToHashSet();
 
         foreach (var child in childChunks)
         {
             ct.ThrowIfCancellationRequested();
 
-            var dedupeKey = $"{child.DocumentId}:{child.ChunkIndex}";
-            if (!processedDocChunks.Add(dedupeKey))
+            if (!processedDocChunks.Add((child.DocumentId, child.ChunkIndex)))
                 continue;
 
             try
@@ -52,14 +56,19 @@ public sealed class ParentDocumentRetriever : IParentDocumentRetriever
                 var minIndex = Math.Max(0, child.ChunkIndex - AdjacentChunkRadius);
                 var maxIndex = child.ChunkIndex + AdjacentChunkRadius;
 
-                var adjacentChunks = await _dbContext.DocumentChunks
+                var loadedChunks = await _dbContext.DocumentChunks
                     .Where(c => c.DocumentId == child.DocumentId
                                 && c.ChunkIndex >= minIndex
                                 && c.ChunkIndex <= maxIndex)
                     .OrderBy(c => c.ChunkIndex)
-                    .Select(c => c.Content)
+                    .Select(c => new { c.ChunkIndex, c.Content })
                     .ToListAsync(ct)
                     .ConfigureAwait(false);
+
+                var adjacentChunks = loadedChunks
+                    .Where(c => c.ChunkIndex == child.ChunkIndex || given.Add((child.DocumentId, c.ChunkIndex)))
+                    .Select(c => c.Content)
+                    .ToList();
 
                 if (adjacentChunks.Count > 1)
                 {
@@ -75,6 +84,7 @@ public sealed class ParentDocumentRetriever : IParentDocumentRetriever
                         PageNumber = child.PageNumber,
                         ChunkIndex = child.ChunkIndex,
                         ChunkText = mergedText,
+                        SourceText = child.ChunkText,
                         RelevanceScore = child.RelevanceScore
                     });
                 }

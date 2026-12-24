@@ -31,5 +31,12 @@ public class RagContextChunk
     public int? PageNumber { get; init; }
     public int ChunkIndex { get; init; }
     public string ChunkText { get; init; } = string.Empty;
+
+    /// <summary>
+    /// The text that was found, when <see cref="ChunkText"/> also holds the passages around it.
+    /// It is what a source shows: the page number belongs to this text.
+    /// </summary>
+    public string? SourceText { get; init; }
+
     public float RelevanceScore { get; init; }
 }

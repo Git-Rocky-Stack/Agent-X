@@ -528,8 +528,8 @@ Plugins can add formats that no built-in processor handles. The Import Files pic
 3. **Hybrid search** for every query, and the results are merged.
 4. **PII redaction:** email addresses, phone numbers, social security numbers, credit card numbers, API keys and IP addresses in the passages are masked before any text is sent to the model (again after parent retrieval).
 5. **Reranking:** a heuristic pass (duplicates, diversity, query terms), then a model pass when more than two passages remain.
-6. **Parent retrieval** widens passages with their neighbors, and **compression** trims them to what answers the question.
-7. The model writes the answer from the numbered passages, and the citations are extracted from it.
+6. **Parent retrieval** widens passages with their neighbors, and **compression** trims them to what answers the question when they do not fit the context window.
+7. The model writes the answer from the numbered passages. Each citation is checked against the passages, moved when another passage contains the words and figures of its sentence, and then resolved to the document and page.
 
 The number of passages kept is Passages per Answer (Settings, default 5). The prompts are in `RagPrompts.json`.
 

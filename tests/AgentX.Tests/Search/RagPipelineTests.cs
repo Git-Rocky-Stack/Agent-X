@@ -89,6 +89,21 @@ public sealed class RagPipelineTests
             settingsService: settingsService);
     }
 
+    /// <summary>A context window that no passage fits, so the compressor runs.</summary>
+    private const int TooSmall = 256;
+
+    private static ISettingsService SettingsWithWindow(int contextWindow, string provider = "ollama", int localContext = 8192)
+    {
+        var settings = new Mock<ISettingsService>();
+        settings.Setup(s => s.GetSettingsAsync()).ReturnsAsync(new AppSettings
+        {
+            ActiveProviderId = provider,
+            ContextWindow = contextWindow,
+            LocalContextSize = localContext,
+        });
+        return settings.Object;
+    }
+
     private void SetupSearchReturns(params SearchResult[] results)
     {
         _searchOrchestrator
@@ -283,7 +298,7 @@ public sealed class RagPipelineTests
         SetupAiStreamReturns("answer");
 
         var pipeline = BuildPipeline(llmReranker: reranker.Object, compressor: compressor.Object,
-            piiDetector: new PiiDetector(_logger));
+            piiDetector: new PiiDetector(_logger), settingsService: SettingsWithWindow(TooSmall));
 
         await pipeline.AskAsync("question");
 
@@ -321,7 +336,7 @@ public sealed class RagPipelineTests
         SetupAiStreamReturns("answer");
 
         var pipeline = BuildPipeline(parentRetriever: parent.Object, compressor: compressor.Object,
-            piiDetector: new PiiDetector(_logger));
+            piiDetector: new PiiDetector(_logger), settingsService: SettingsWithWindow(TooSmall));
 
         await pipeline.AskAsync("question");
 
@@ -620,6 +635,41 @@ public sealed class RagPipelineTests
     }
 
     [Fact]
+    public async Task AskAsync_Prompt_HeadsEachPassageWithItsNumberAndEndsWithTheCitationRule()
+    {
+        string? prompt = null;
+        _aiService
+            .Setup(a => a.StreamChatAsync(It.IsAny<IReadOnlyList<ChatMessage>>(), It.IsAny<string>(), It.IsAny<ChatOptions>(), It.IsAny<CancellationToken>()))
+            .Callback<IReadOnlyList<ChatMessage>, string?, ChatOptions?, CancellationToken>((_, system, _, _) => prompt = system)
+            .Returns((IReadOnlyList<ChatMessage> _, string? _, ChatOptions? _, CancellationToken ct) => ToAsyncEnumerable("answer", ct));
+        var withPage = new SearchResult { ChunkId = 1, DocumentId = 10, FileName = "doc1.txt", PageNumber = 4, MatchedText = "First text.", Score = 0.9f };
+        SetupSearchReturns(withPage, MakeResult(2, text: "Second text."));
+
+        await BuildPipeline().AskAsync("question");
+
+        // Small models copied the "(Source: ..., Page: 4)" that used to stand here into the answer,
+        // and forgot the rules above the passages.
+        prompt.Should().Contain("[1] doc1.txt, page 4" + Environment.NewLine + "First text.");
+        prompt.Should().Contain("[2] doc2.txt" + Environment.NewLine + "Second text.");
+        prompt!.IndexOf("write the number of the passage", StringComparison.Ordinal)
+            .Should().BeGreaterThan(prompt.IndexOf("Second text.", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task AskAsync_CitationOfTheWrongPassage_IsCorrectedBeforeTheSourcesAreListed()
+    {
+        SetupSearchReturns(
+            MakeResult(1, text: "Tomas will read the lease before the next meeting."),
+            MakeResult(2, text: "The Tenant may end this Lease on 30 June 2027 with six months written notice."));
+        SetupAiStreamReturns("The Tenant may end this Lease on 30 June 2027 [1].");
+
+        var response = await BuildPipeline().AskAsync("question");
+
+        response.AnswerText.Should().Be("The Tenant may end this Lease on 30 June 2027 [2].");
+        _citationService.Verify(c => c.ExtractCitations(response.AnswerText, It.IsAny<IReadOnlyList<RagContextChunk>>()));
+    }
+
+    [Fact]
     public async Task AskAsync_CompressorThrows_FailsOpenAndUsesUncompressedChunks()
     {
         var compressor = new Mock<IContextualCompressor>();
@@ -630,12 +680,46 @@ public sealed class RagPipelineTests
         SetupSearchReturns(MakeResult(1));
         SetupAiStreamReturns("answer");
 
-        var pipeline = BuildPipeline(compressor: compressor.Object);
+        var pipeline = BuildPipeline(compressor: compressor.Object, settingsService: SettingsWithWindow(TooSmall));
 
         var response = await pipeline.AskAsync("question");
 
         response.AnswerText.Should().Be("answer");
         response.ContextChunksUsed.Should().BeGreaterThan(0,
             "the pipeline should fall back to uncompressed chunks rather than dropping them");
+        compressor.Verify(c => c.CompressAsync(
+            It.IsAny<List<RagContextChunk>>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Theory]
+    [InlineData("local", 8192, 8192, false)]
+    [InlineData("local", 8192, 4096, true)] // the built-in model is loaded with the smaller context
+    [InlineData("ollama", 8192, 4096, false)]
+    [InlineData("ollama", 4096, 8192, true)]
+    public async Task AskAsync_ShortensThePassagesOnlyWhenTheyDoNotFit(
+        string provider, int contextWindow, int localContext, bool shortened)
+    {
+        // About 3,000 tokens: they fit a window of 8,192 beside the answer, not one of 4,096.
+        var compressor = new Mock<IContextualCompressor>();
+        compressor
+            .Setup(c => c.CompressAsync(It.IsAny<List<RagContextChunk>>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((List<RagContextChunk> chunks, string _, CancellationToken _) => chunks);
+        SetupSearchReturns(MakeResult(1, text: new string('a', 6_000)), MakeResult(2, text: new string('b', 6_000)));
+        SetupAiStreamReturns("answer");
+
+        await BuildPipeline(compressor: compressor.Object, settingsService: SettingsWithWindow(contextWindow, provider, localContext))
+            .AskAsync("question");
+
+        compressor.Verify(
+            c => c.CompressAsync(It.IsAny<List<RagContextChunk>>(), It.IsAny<string>(), It.IsAny<CancellationToken>()),
+            shortened ? Times.Once() : Times.Never());
+
+        // The provider has to be told the window that was reckoned with: Ollama cuts the prompt otherwise.
+        var expected = provider == "local" ? Math.Min(contextWindow, localContext) : contextWindow;
+        _aiService.Verify(a => a.StreamChatAsync(
+            It.IsAny<IReadOnlyList<ChatMessage>>(),
+            It.IsAny<string>(),
+            It.Is<ChatOptions>(o => o.ContextWindow == expected),
+            It.IsAny<CancellationToken>()));
     }
 }

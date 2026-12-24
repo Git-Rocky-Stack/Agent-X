@@ -1441,11 +1441,13 @@ other backend's results are returned. If both fail, the search throws, and the p
 4. PII redaction of the context chunks before any stage sends them to a model.
 5. `RagReranker` (near-duplicate removal, query-term boost, document diversity), then `LlmReranker`
    when enabled and more than two chunks remain.
-6. Parent-document expansion (redacted again) and contextual compression.
+6. Parent-document expansion (redacted again), and contextual compression when the passages do not
+   fit the context window.
 7. Research Mode web results, when requested and a web search provider is configured.
 8. The prompt, with numbered sources `[1]`, `[2]` and prompt texts from `RagPrompts.json`.
 9. The answer streams through `onToken` (temperature 0.3, at most 2,048 tokens, top-p 0.9).
-10. `CitationService.ExtractCitations` maps `[N]` to documents and pages; `RagEvaluator` scores a
+10. `CitationCheck` moves a citation to the passage that contains the words and figures of its
+    sentence; `CitationService.ExtractCitations` maps `[N]` to documents and pages; `RagEvaluator` scores a
     sample of answers in the background.
 
 Each optional stage that fails is logged and skipped. The full list, with the `Rag` options that

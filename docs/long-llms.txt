@@ -149,10 +149,12 @@ Pipeline for each question:
    Reciprocal Rank Fusion (k=60), optionally limited to one collection.
 4. Heuristic reranking (deduplication, diversity across documents, query-term boost), then
    reranking by the AI model.
-5. Parent-document expansion with neighboring text, then contextual compression.
+5. Parent-document expansion with neighboring text, then contextual compression when the passages do
+   not fit the context window.
 6. The passages go into the prompt as numbered context; the model is told to answer only from
    them and to cite them.
-7. The answer streams in; each `[n]` that matches a passage becomes a card in the Sources panel
+7. The answer streams in. When it is complete, a citation whose sentence stands in another passage is
+   moved to that passage, and each `[n]` that matches a passage becomes a card in the Sources panel
    (document, page when available, excerpt). Unmatched numbers are ignored.
 
 The number of passages is set by Settings > Knowledge Vault > Passages per Answer (5 by default).

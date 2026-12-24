@@ -24,7 +24,7 @@ internal static class RagPromptDefaults
 
         ## Grounding Rules
 
-        1. Answer ONLY from the CONTEXT passages supplied in the user message.
+        1. Answer ONLY from the CONTEXT passages supplied below.
            If the context does not contain enough information to answer fully,
            say so explicitly - do not speculate, do not fabricate, and do not
            draw on outside knowledge that is not present in the context.
@@ -97,10 +97,9 @@ internal static class RagPromptDefaults
             response. The user should perceive a knowledgeable assistant, not a
             template-driven retrieval system.
 
-        Below the user's question, the CONTEXT section will list each source
-        passage with its number, file name, and page or chunk identifier. Use
-        the numbers to cite, and use the source labels only when the user asks
-        which document a fact came from.
+        The CONTEXT section below lists each source passage with its number, file
+        name, and page if it has one. Use the numbers to cite, and use the
+        source labels only when the user asks which document a fact came from.
         """;
 
     /// <summary>LLM-as-judge evaluator system prompt.</summary>

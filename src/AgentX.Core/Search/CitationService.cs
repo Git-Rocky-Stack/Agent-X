@@ -84,7 +84,7 @@ public sealed partial class CitationService : ICitationService
             }
 
             var chunk = contextChunks[chunkIndex];
-            var excerpt = Excerpt.Cut(Excerpt.OnOneLine(chunk.ChunkText), ExcerptMaxLength);
+            var excerpt = Excerpt.Cut(Excerpt.OnOneLine(chunk.SourceText ?? chunk.ChunkText), ExcerptMaxLength);
 
             citations.Add(new Citation
             {

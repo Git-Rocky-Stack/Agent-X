@@ -3,6 +3,7 @@ using System.Text;
 using AgentX.Core.AI;
 using AgentX.Core.AI.Models;
 using AgentX.Core.Configuration;
+using AgentX.Core.Constants;
 using AgentX.Core.Data;
 using AgentX.Core.Helpers;
 using AgentX.Core.Observability;
@@ -22,7 +23,7 @@ namespace AgentX.Core.Search;
 ///   4. Heuristic reranking (dedup, diversity, query-term boost)
 ///   5. LLM-based reranking (cross-encoder relevance scoring)
 ///   6. Parent document retrieval (expand to surrounding context)
-///   7. Contextual compression (extract only relevant portions)
+///   7. Contextual compression (extract only relevant portions, when the passages do not fit)
 ///   8. Build grounded prompt with numbered context sections
 ///   9. Stream AI response token-by-token
 ///  10. Extract and resolve citations
@@ -140,6 +141,43 @@ public sealed class RagPipeline : IRagPipeline
 
         return _ragConfiguration.DefaultTopK;
     }
+
+    /// <summary>
+    /// The context window the answer is written in: the Context Window setting, and for the
+    /// built-in model no more than the context it is loaded with.
+    /// </summary>
+    private async Task<int> ResolveContextWindowAsync()
+    {
+        if (_settingsService is not null)
+        {
+            try
+            {
+                var settings = await _settingsService.GetSettingsAsync().ConfigureAwait(false);
+                var window = string.Equals(settings.ActiveProviderId, "local", StringComparison.OrdinalIgnoreCase)
+                    ? Math.Min(settings.ContextWindow, settings.LocalContextSize)
+                    : settings.ContextWindow;
+                if (window > 0)
+                {
+                    return window;
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.Warning(ex, "Could not read the context window from settings; using the default");
+            }
+        }
+
+        return AppConstants.ChatDefaultContextWindow;
+    }
+
+    /// <summary>
+    /// Whether the passages leave a quarter of the window for the answer, as the built-in model
+    /// reserves, and <see cref="PromptReserveTokens"/> for the instructions and the question.
+    /// </summary>
+    private static bool FitsContextWindow(IEnumerable<RagContextChunk> chunks, int contextWindow) =>
+        chunks.Sum(chunk => TokenEstimator.Estimate(chunk.ChunkText)) <= (contextWindow * 3 / 4) - PromptReserveTokens;
+
+    private const int PromptReserveTokens = 1536;
 
     /// <summary>
     /// Number of web results Research mode asks for: the Max Search Results setting in its
@@ -360,7 +398,10 @@ public sealed class RagPipeline : IRagPipeline
         }
 
         // -- Step 8: Contextual Compression -------------------------------
-        if (_compressor is not null)
+        // One model call per passage, so only when the passages would not fit: with the built-in
+        // model it took longer than the answer, and a small model cuts out what matters.
+        var contextWindow = await ResolveContextWindowAsync().ConfigureAwait(false);
+        if (_compressor is not null && !FitsContextWindow(contextChunks, contextWindow))
         {
             try
             {
@@ -453,6 +494,7 @@ public sealed class RagPipeline : IRagPipeline
             {
                 Temperature = 0.3,
                 MaxTokens = 2048,
+                ContextWindow = contextWindow,
                 TopP = 0.9,
                 // FU-1: per-block cache_control on Anthropic. The static prefix is
                 // marked cacheable; the per-question context block is not. Other
@@ -479,7 +521,13 @@ public sealed class RagPipeline : IRagPipeline
             throw;
         }
 
-        var answerText = responseBuilder.ToString();
+        // The page shows the tokens as they come and takes this text over at the end.
+        var writtenText = responseBuilder.ToString();
+        var answerText = CitationCheck.Correct(writtenText, contextChunks);
+        if (!string.Equals(answerText, writtenText, StringComparison.Ordinal))
+        {
+            _logger.Information("Citations moved to the passages that support them");
+        }
 
         _logger.Debug("AI generation completed, response length: {Length} characters", answerText.Length);
 
@@ -640,6 +688,9 @@ public sealed class RagPipeline : IRagPipeline
                 PageNumber = chunk.PageNumber,
                 ChunkIndex = chunk.ChunkIndex,
                 ChunkText = _piiDetector.RedactPii(chunk.ChunkText, _ragConfiguration.PiiRedactionMask),
+                SourceText = chunk.SourceText is null
+                    ? null
+                    : _piiDetector.RedactPii(chunk.SourceText, _ragConfiguration.PiiRedactionMask),
                 RelevanceScore = chunk.RelevanceScore
             };
             redactedCount++;
@@ -721,15 +772,23 @@ public sealed class RagPipeline : IRagPipeline
             var chunk = contextChunks[i];
             var citationNumber = i + 1;
 
-            var sourceLabel = chunk.PageNumber.HasValue
-                ? $"Page: {chunk.PageNumber.Value}"
-                : $"Chunk: {chunk.ChunkIndex}";
-
-            builder.AppendLine($"[{citationNumber}] (Source: {chunk.FileName}, {sourceLabel})");
+            // No "(Source: ...)" here: small models copy it into the answer.
+            var page = chunk.PageNumber is { } number ? $", page {number}" : string.Empty;
+            builder.AppendLine($"[{citationNumber}] {chunk.FileName}{page}");
             builder.AppendLine(chunk.ChunkText);
             builder.AppendLine();
         }
 
+        builder.AppendLine(CitationReminder);
         return builder.ToString();
     }
+
+    /// <summary>
+    /// Follows the passages, because a small model no longer heeds rules that stand thousands of
+    /// tokens before its answer.
+    /// </summary>
+    private const string CitationReminder =
+        "Answer the user's question from the passages above. After every fact, write the number of the passage "
+        + "that states it, for example [2]. Check the number: it is the one in front of the passage in which you "
+        + "read the fact. Do not add a list of sources.";
 }

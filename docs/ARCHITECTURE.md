@@ -927,13 +927,15 @@ does not cache them. When both fail, or the only one asked, the search throws.
     document diversity (a document above 60% of the chunks has its extra chunks demoted)
 7.  LlmReranker, when Rag:EnableLlmReranking and more than 2 chunks
 8.  ParentDocumentRetriever expands chunks with their neighbors; PII redaction again
-9.  ContextualCompressor keeps the relevant sentences
+9.  ContextualCompressor keeps the relevant sentences, only when the passages do not fit the
+    context window
 10. Research Mode: web search results added to the response as web citations (not to the
     prompt), when requested and a provider is configured
 11. System prompt with numbered sections [1], [2], ... (prompt texts from RagPrompts.json;
     a cacheable static prefix block for Anthropic)
 12. Stream the answer: temperature 0.3, max tokens 2048, top-p 0.9; onToken for each token
-13. CitationService.ExtractCitations maps [N] in the answer to documents and pages
+13. CitationCheck moves a citation to the passage that contains the words and figures of its
+    sentence; CitationService.ExtractCitations maps [N] in the answer to documents and pages
 14. RagEvaluator scores the answer in the background (a random share of the answers when
     Rag:EvalSampleRate is below its default of 1.0)
 ```
