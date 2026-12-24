@@ -53,15 +53,24 @@ public sealed partial class MarkdownMessageControl : UserControl
 
     // -- Segment rendering --
 
+    /// <summary>The segments that stand in the panel, one element each.</summary>
+    private List<MarkdownSegment> _drawn = [];
+
+    /// <summary>
+    /// Draws the segments from the first one that changed. An answer that is being written changes
+    /// with every token, but only at its end: the blocks above stay, with what is selected in them.
+    /// </summary>
     private void RenderSegments()
     {
-        ContentPanel.Children.Clear();
+        var segments = Segments ?? [];
+        var kept = MarkdownParser.CountUnchanged(_drawn, segments);
+        while (ContentPanel.Children.Count > kept)
+        {
+            ContentPanel.Children.RemoveAt(ContentPanel.Children.Count - 1);
+        }
 
-        var segments = Segments;
-        if (segments is null || segments.Count == 0) return;
-
-        MarkdownSegment? previous = null;
-        foreach (var segment in segments)
+        var previous = kept > 0 ? segments[kept - 1] : null;
+        foreach (var segment in segments.Skip(kept))
         {
             FrameworkElement element = segment.Type switch
             {
@@ -75,6 +84,8 @@ public sealed partial class MarkdownMessageControl : UserControl
             ContentPanel.Children.Add(element);
             previous = segment;
         }
+
+        _drawn = segments;
     }
 
     /// <summary>

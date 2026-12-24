@@ -20,6 +20,26 @@ public sealed class MarkdownParserTests
     }
 
     [Fact]
+    public void While_an_answer_grows_only_its_last_block_is_drawn_again()
+    {
+        const string answer = "# Report\n\nFirst paragraph.\n\n- One\n- Two\n\n```cs\nvar a = 1;\n```\n\nLast paragraph.";
+        var drawn = MarkdownParser.Parse(answer);
+
+        MarkdownParser.CountUnchanged(drawn, MarkdownParser.Parse(answer + " It goes on.")).Should().Be(drawn.Count - 1);
+        MarkdownParser.CountUnchanged(drawn, MarkdownParser.Parse(answer + "\n\nAnother.")).Should().Be(drawn.Count);
+        MarkdownParser.CountUnchanged(drawn, MarkdownParser.Parse("# Report\n\nAnother answer.")).Should().Be(1);
+        MarkdownParser.CountUnchanged(drawn, []).Should().Be(0);
+        MarkdownParser.CountUnchanged([], drawn).Should().Be(0);
+    }
+
+    [Fact]
+    public void A_block_of_another_kind_with_the_same_words_is_drawn_again()
+    {
+        MarkdownParser.CountUnchanged(MarkdownParser.Parse("# Plan"), MarkdownParser.Parse("## Plan")).Should().Be(0);
+        MarkdownParser.CountUnchanged(MarkdownParser.Parse("- Plan"), MarkdownParser.Parse("1. Plan")).Should().Be(0);
+    }
+
+    [Fact]
     public void A_numbered_list_keeps_its_numbers()
     {
         MarkdownParser.Parse("1. Open\n2. Save\n10. Close").Select(segment => (segment.Number, segment.Content))

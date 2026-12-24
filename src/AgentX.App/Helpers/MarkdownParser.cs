@@ -17,9 +17,9 @@ public enum SegmentType
 }
 
 /// <summary>
-/// Represents a parsed segment of markdown content.
+/// Represents a parsed segment of markdown content. Two segments that would be drawn alike are equal.
 /// </summary>
-public class MarkdownSegment
+public sealed record MarkdownSegment
 {
     public SegmentType Type { get; set; }
     public string Content { get; set; } = string.Empty;
@@ -105,6 +105,21 @@ public static class MarkdownParser
         }
 
         return segments;
+    }
+
+    /// <summary>
+    /// How many segments at the start of <paramref name="drawn"/> are the same in
+    /// <paramref name="current"/>, so that what already stands on the screen for them can stay.
+    /// </summary>
+    public static int CountUnchanged(IReadOnlyList<MarkdownSegment> drawn, IReadOnlyList<MarkdownSegment> current)
+    {
+        var count = 0;
+        while (count < drawn.Count && count < current.Count && drawn[count] == current[count])
+        {
+            count++;
+        }
+
+        return count;
     }
 
     /// <summary>

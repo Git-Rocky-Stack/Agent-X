@@ -490,7 +490,6 @@ public partial class ChatViewModel : ObservableObject, IDisposable
         if (_activeGeneration is { IsLive: true } generation)
         {
             generation.AssistantMessage.Content += token;
-            OnPropertyChanged(nameof(Messages));
         }
     }
 
