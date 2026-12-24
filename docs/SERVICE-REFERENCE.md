@@ -1003,7 +1003,7 @@ Finds duplicate documents for Quick Actions. The `intelligence.duplicate_detecti
 
 | Member | Description |
 |--------|-------------|
-| `Task<KnowledgeGraphData> BuildGraphAsync(CancellationToken ct = default)` | Loads all documents, collections and tags, makes a node for each, joins each document to its collections and tags, adds document-to-document edges weighted by the collections and tags two documents share, and runs 100 iterations of a force-directed layout. Honors cancellation. Used by the Knowledge Graph page; see [KnowledgeGraphData](#intelligence-models). |
+| `Task<KnowledgeGraphData> BuildGraphAsync(CancellationToken ct = default)` | Loads all documents, collections and tags, makes a node for each, joins each document to its collections and tags, adds document-to-document edges weighted by the collections and tags two documents share (only those with at most 50 documents; the documents of a larger one are joined through its own node), and runs 100 iterations of a force-directed layout. Honors cancellation. Used by the Knowledge Graph page; see [KnowledgeGraphData](#intelligence-models). |
 
 ---
 

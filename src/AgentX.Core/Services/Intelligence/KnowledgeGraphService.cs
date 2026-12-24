@@ -28,6 +28,13 @@ public class KnowledgeGraphService : IKnowledgeGraphService
     private const double CanvasExtent = 1000.0;
     private const double MinDistance = 1.0;
 
+    /// <summary>
+    /// The largest collection or tag whose documents are also joined to each other. In a group of n
+    /// that is n * (n - 1) / 2 lines, all of them saying what the lines to the group's own node
+    /// already say; a tag on 5,000 documents would be 12 million.
+    /// </summary>
+    private const int MaxPairedGroupSize = 50;
+
     public KnowledgeGraphService(AgentXDbContext db, ILogger logger)
     {
         _db = db ?? throw new ArgumentNullException(nameof(db));
@@ -196,8 +203,8 @@ public class KnowledgeGraphService : IKnowledgeGraphService
 
     /// <summary>
     /// Builds document-to-document edges for all pairs of documents that
-    /// share at least one collection or tag. The edge weight equals the
-    /// number of shared connections.
+    /// share at least one collection or tag of at most <see cref="MaxPairedGroupSize"/> documents.
+    /// The edge weight equals the number of such shared connections.
     /// </summary>
     private static List<GraphEdge> BuildDocumentToDocumentEdges(List<DocumentEntity> documents, CancellationToken ct)
     {
@@ -235,13 +242,12 @@ public class KnowledgeGraphService : IKnowledgeGraphService
 
         void CountPairs(Dictionary<long, List<long>> groupToDocIds)
         {
-            foreach (var (_, docIds) in groupToDocIds)
+            foreach (var docIds in groupToDocIds.Values.Where(ids => ids.Count <= MaxPairedGroupSize))
             {
+                ct.ThrowIfCancellationRequested();
+
                 for (int i = 0; i < docIds.Count; i++)
                 {
-                    // A tag on thousands of documents makes this quadratic; stay cancellable
-                    ct.ThrowIfCancellationRequested();
-
                     for (int j = i + 1; j < docIds.Count; j++)
                     {
                         var lo = Math.Min(docIds[i], docIds[j]);

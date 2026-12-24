@@ -917,7 +917,8 @@ detailed level (Compare Documents page).
 - **Nodes:** documents (size `14 + 2 x ChunkCount`, clamped to 14..40), collections (32) and tags
   (16).
 - **Edges:** document to collection, document to tag, and document to document for shared
-  collections or tags, weighted by the number shared.
+  collections or tags of at most 50 documents, weighted by the number shared; the documents of a
+  larger one are joined through its own node alone.
 - **Layout:** 100 iterations of a force-directed layout (repulsion `5000 / d^2`, spring
   `0.01 x (d - 100)`, center gravity `0.01 x position`, damping 0.85) from positions seeded with
   `Random(42)`. The build can be cancelled.
@@ -1341,8 +1342,8 @@ KnowledgeGraphViewModel (page loaded or refreshed; a newer build cancels the old
 KnowledgeGraphService.BuildGraphAsync(ct)
     load documents (with collections and tags), collections, tags
     nodes: documents (size clamp(14 + 2 x chunks, 14, 40)), collections (32), tags (16)
-    edges: document-collection, document-tag, document-document (shared collections or tags,
-           weighted by the count)
+    edges: document-collection, document-tag, document-document (shared collections or tags of at
+           most 50 documents, weighted by the count)
     degrees per node
     positions: Random(42) across a 1000 x 1000 area
     layout: 100 iterations (repulsion 5000/d^2, spring 0.01 x (d - 100),

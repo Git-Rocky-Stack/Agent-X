@@ -541,7 +541,7 @@ The desktop app uses `SemanticMemoryService`. After each completed reply it extr
 
 1. Loads the documents with their Collections and tags, all Collections and all tags.
 2. Creates nodes: a document node grows with its passage count (14 + 2 per passage, at most 40), Collection nodes are 32 and tag nodes 16.
-3. Creates edges from documents to their Collections and tags, and between documents that share a Collection or tag, weighted by how many they share.
+3. Creates edges from documents to their Collections and tags, and between documents that share a Collection or tag of at most 50 documents, weighted by how many they share.
 4. Places the nodes at random positions from a fixed seed (42), so the layout is the same each time.
 5. Runs 100 iterations of a force-directed layout: repulsion between all nodes (strength 5000), attraction along edges (strength 0.01, ideal length 100), gravity toward the center (0.01) and damping (0.85).
 

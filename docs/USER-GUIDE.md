@@ -545,7 +545,7 @@ Knowledge Graph (`Ctrl+G`) draws how documents are connected through their colle
 ### What it shows
 
 - A circle for each document, larger the more text it holds, a square for each collection and a small diamond for each tag, in the color shown under the graph.
-- A line from each document to its collections and tags, and between two documents that share a collection or tag (thicker when they share more). The lines say nothing about how alike the contents are.
+- A line from each document to its collections and tags, and between two documents that share a collection or tag (thicker when they share more). The documents of a collection or tag with more than 50 documents are joined through it only. The lines say nothing about how alike the contents are.
 - At the right, the most connected items and the ones that are not connected at all.
 - The number of documents, collections, tags, and connections.
 
