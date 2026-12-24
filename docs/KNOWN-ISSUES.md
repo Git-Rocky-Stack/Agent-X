@@ -24,7 +24,7 @@ unsigned build). See [RELEASE-SIGNING.md](RELEASE-SIGNING.md).
 ## AI models
 
 ### GPU offload of the built-in model needs the NVIDIA CUDA 12 Toolkit
-Agent-X ships the CUDA 12 build of llama.cpp (the `LLamaSharp.Backend.Cuda12` package) but not
+Agent-X ships the CUDA 12 build of llama.cpp (the `LLamaSharp.Backend.Cuda12.Windows` package) but not
 the CUDA runtime libraries it loads (`cudart64_12.dll` and `cublas64_12.dll`). The CUDA backend
 is used only when the NVIDIA CUDA 12 Toolkit is installed (`CUDA_PATH` points at it). Without the
 toolkit the built-in model runs on the CPU, whatever **Automatic GPU layers** or **GPU Layers**

@@ -142,6 +142,17 @@ describe what the app does today, in plain ASCII punctuation.
   strip and the empty chat said that everything stayed on this computer. They now name where the text
   of documents, searches and messages goes.
 
+**Found in the last test with the real model and real documents**
+
+- PDFs saved from Edge, Chrome, Word and most other programs were recorded as Failed, because the
+  reader did not apply their fonts' character maps. PDFs are now read with PdfPig, which also keeps
+  words, lines and paragraphs together. **Re-index** reads a PDF that failed before.
+- The built-in model ran several times slower than the processor allows. Only the llama.cpp build
+  without AVX was installed; the AVX, AVX2, AVX-512 and CUDA 12 builds were missing. On the test
+  computer, indexing a short note went from 16 seconds to 1.2.
+- A document could stay on Processing until the next start when the indexer began while the app was
+  reading a list from the database.
+
 **Found in the second pass: search, indexing and documents**
 
 - A document deleted or re-indexed while it was being indexed left vectors and keyword rows behind.

@@ -70,4 +70,10 @@
       <PriOutputs Remove="@(PriOutputs)" Condition="$([System.String]::Copy('%(PriOutputs.TargetPath)').ToLowerInvariant().StartsWith('.playwright'))" />
     </ItemGroup>
   </Target>
+  <!-- The built-in model still runs without these files, only much slower, so nothing else would show it. -->
+  <Target Name="CheckModelBackends" AfterTargets="Build">
+    <Error Condition="!Exists('$(OutDir)runtimes\win-x64\native\avx2\llama.dll') Or !Exists('$(OutDir)runtimes\win-x64\native\cuda12\llama.dll')"
+           Text="The build output has no AVX2 or CUDA build of llama.dll. See the ModelBackend items in AgentX.Core.csproj." />
+  </Target>
+
 </Project>

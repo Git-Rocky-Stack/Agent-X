@@ -508,7 +508,7 @@ The database uses WAL journal mode, so searches can run while documents are inde
 
 | Extensions | Processor | Notes |
 |---|---|---|
-| `.pdf` | `PdfProcessor` | PDFsharp; reads the text layer (no OCR for scanned PDFs) |
+| `.pdf` | `PdfProcessor` | PdfPig; reads the text layer (no OCR for scanned PDFs) |
 | `.docx` | `DocxProcessor` | DocumentFormat.OpenXml |
 | `.txt`, `.csv`, `.log`, `.json`, `.xml`, `.yaml`, `.yml`, `.toml`, `.ini`, `.cfg` | `TextProcessor` | |
 | `.md`, `.markdown`, `.mdx` | `MarkdownProcessor` | Markdig |
@@ -745,11 +745,11 @@ Agent-X/
 | SQLite with encryption | SQLitePCLRaw.bundle_e_sqlcipher | 2.1.7 |
 | Vector index | HnswLite | 1.0.6 |
 | AI abstractions | Microsoft.Extensions.AI.Abstractions | 9.0.0-preview.9.24525.1 |
-| Built-in model runtime | LLamaSharp, LLamaSharp.Backend.Cpu, LLamaSharp.Backend.Cuda12 | 0.19.0 |
+| Built-in model runtime | LLamaSharp, LLamaSharp.Backend.Cpu, LLamaSharp.Backend.Cuda12.Windows | 0.19.0 |
 | Ollama client | OllamaSharp | 4.0.6 |
 | Speech-to-text | Whisper.Net, Whisper.Net.Runtime | 1.5.0 |
 | Audio | NAudio | 2.2.1 |
-| PDF reading | PDFsharp | 6.1.1 |
+| PDF reading | PdfPig | 0.1.16 |
 | PDF export | QuestPDF | 2024.12.2 |
 | Word and PowerPoint | DocumentFormat.OpenXml | 3.2.0 |
 | Markdown | Markdig | 0.37.0 |
