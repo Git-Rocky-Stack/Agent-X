@@ -34,6 +34,17 @@ public class StripLampsTests
     }
 
     [Fact]
+    public void The_model_lamp_names_the_profile_in_use()
+    {
+        var english = ReswLocalization.For();
+        var ready = new StatusBarState(true, "Connected to Ollama", "qwen2.5:7b", false, 0, 12);
+
+        StripLamps.Model(ready, english).Should().Be(new StripLamp(LampState.Go, "qwen2.5:7b is ready"));
+        StripLamps.Model(ready with { ProfileName = "Licensing" }, english)
+            .Should().Be(new StripLamp(LampState.Go, "qwen2.5:7b is ready. Profile in use: Licensing"));
+    }
+
+    [Fact]
     public void The_inbox_lamp_waits_with_the_items() =>
         StripLamps.Inbox(Quiet with { InboxPendingCount = 3 }, ReswLocalization.For("de"))
             .Should().Be(new StripLamp(LampState.Hold, "Wartende Elemente: 3"));

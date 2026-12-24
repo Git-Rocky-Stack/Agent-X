@@ -2508,7 +2508,7 @@
   <data name="CalSet_LastSynced.Label" xml:space="preserve"><value>Last synced</value></data>
   <data name="CalSet_Schedule.Label" xml:space="preserve"><value>Schedule</value></data>
   <data name="ModelMgr_NoModelsInstalled.Text" xml:space="preserve"><value>No models installed. Enter a name above, or pick a popular model, then select Download.</value></data>
-  <data name="Search_Subtitle.Text" xml:space="preserve"><value>Search every document in the Knowledge Vault.</value></data>
+  <data name="Search_Subtitle.Text" xml:space="preserve"><value>Search the documents in the Knowledge Vault.</value></data>
   <data name="Search_EmptyBody.Text" xml:space="preserve"><value>Semantic finds passages that mean the same as your question. Keyword finds the exact words. Hybrid uses both.</value></data>
   <data name="Search_NoResultsHint.Text" xml:space="preserve"><value>Try different words or another mode.</value></data>
   <data name="Search_SavedFilterModeSemantic" xml:space="preserve"><value>Semantic</value></data>
@@ -3151,4 +3151,5 @@
   <data name="Workspace_UseFailed" xml:space="preserve"><value>The profile was not put into use. Try again; the log has the reason.</value></data>
   <data name="Workspace_StopFailed" xml:space="preserve"><value>The profile is still in use. Try again; the log has the reason.</value></data>
   <data name="Collections_OfProfile" xml:space="preserve"><value>Profile: {0}</value></data>
+  <data name="Main_LampModelProfile" xml:space="preserve"><value>{0}. Profile in use: {1}</value></data>
 </root>

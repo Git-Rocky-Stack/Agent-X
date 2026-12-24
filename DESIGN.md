@@ -125,7 +125,7 @@ A display let into the left plate. Rows are 28 high, grouped under dim headings,
 
 ### The instrument strip
 
-One line at the bottom: the Menu key, the model in use, two counts, and one lamp each for the inbox, sync, jobs, backup and local work. Pointing at a lamp says its state in words, and a click opens the page that explains it.
+One line at the bottom: the Menu key, the model in use, two counts, and one lamp each for the inbox, sync, jobs, backup and local work. While a workspace profile is in use, the model's display is wider and names it at its right end, in the dim ink. Pointing at a lamp says its state in words, and a click opens the page that explains it.
 
 ## 7. Controls
 

@@ -14,10 +14,18 @@ public static class StripLamps
 {
     private static readonly TimeSpan BackupIsRecent = TimeSpan.FromDays(7);
 
-    public static StripLamp Model(StatusBarState state, ILocalizationService localization) =>
-        !state.IsConnected ? new(LampState.Hold, state.ConnectionStatus)
-        : string.IsNullOrWhiteSpace(state.ActiveModelName) ? new(LampState.Go, state.ConnectionStatus)
-        : new(LampState.Go, localization.GetString("Main_LampModelReady", state.ActiveModelName));
+    public static StripLamp Model(StatusBarState state, ILocalizationService localization)
+    {
+        var status = state.IsConnected && !string.IsNullOrWhiteSpace(state.ActiveModelName)
+            ? localization.GetString("Main_LampModelReady", state.ActiveModelName)
+            : state.ConnectionStatus;
+
+        return new(
+            state.IsConnected ? LampState.Go : LampState.Hold,
+            state.ProfileName.Length > 0
+                ? localization.GetString("Main_LampModelProfile", status, state.ProfileName)
+                : status);
+    }
 
     public static StripLamp Inbox(AnnunciatorState state, ILocalizationService localization) =>
         state.InboxPendingCount > 0

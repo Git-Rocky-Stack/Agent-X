@@ -2398,7 +2398,7 @@
   <data name="CalSet_LastSynced.Label" xml:space="preserve"><value>上次同步</value></data>
   <data name="CalSet_Schedule.Label" xml:space="preserve"><value>计划</value></data>
   <data name="ModelMgr_NoModelsInstalled.Text" xml:space="preserve"><value>尚未安装模型。请在上方输入名称或选择常用模型，然后选择“下载”。</value></data>
-  <data name="Search_Subtitle.Text" xml:space="preserve"><value>搜索 Knowledge Vault 中的所有文档。</value></data>
+  <data name="Search_Subtitle.Text" xml:space="preserve"><value>搜索 Knowledge Vault 中的文档。</value></data>
   <data name="Search_EmptyBody.Text" xml:space="preserve"><value>“语义”查找与问题含义相同的段落，“关键词”查找完全匹配的词语，“混合”同时使用两者。</value></data>
   <data name="Search_NoResultsHint.Text" xml:space="preserve"><value>请尝试其他词语或其他模式。</value></data>
   <data name="Search_SavedFilterModeSemantic" xml:space="preserve"><value>语义</value></data>
@@ -3041,4 +3041,5 @@
   <data name="Workspace_UseFailed" xml:space="preserve"><value>未能使用配置文件。请重试；原因见日志。</value></data>
   <data name="Workspace_StopFailed" xml:space="preserve"><value>配置文件仍在使用中。请重试；原因见日志。</value></data>
   <data name="Collections_OfProfile" xml:space="preserve"><value>配置文件：{0}</value></data>
+  <data name="Main_LampModelProfile" xml:space="preserve"><value>{0}。使用中的配置文件：{1}</value></data>
 </root>

@@ -85,7 +85,7 @@
                         <StackPanel>
                             <controls:EngravedLabel x:Uid="Search_Title" Text="Semantic Search"
                                        Style="{StaticResource PageTitleStyle}" />
-                            <TextBlock x:Uid="Search_Subtitle" Text="Search every document in the Knowledge Vault."
+                            <TextBlock x:Uid="Search_Subtitle" Text="Search the documents in the Knowledge Vault."
                                        Style="{StaticResource BodySecondaryStyle}" />
                         </StackPanel>
 

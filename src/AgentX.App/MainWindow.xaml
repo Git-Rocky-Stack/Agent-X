@@ -305,12 +305,13 @@
                                                FontSize="14"
                                                VerticalAlignment="Center" />
                             <!-- The workspace profile in use -->
-                            <controls:GlowText x:Name="ProfileText"
-                                               Grid.Column="1"
-                                               MaxWidth="140"
-                                               FontSize="14"
-                                               VerticalAlignment="Center"
-                                               Visibility="Collapsed" />
+                            <TextBlock x:Name="ProfileText"
+                                       Grid.Column="1"
+                                       Style="{StaticResource StreamDimStyle}"
+                                       MaxWidth="160"
+                                       TextTrimming="CharacterEllipsis"
+                                       VerticalAlignment="Center"
+                                       Visibility="Collapsed" />
                         </Grid>
                     </controls:Display>
 
