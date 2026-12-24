@@ -1289,7 +1289,7 @@ The page fetcher, the feed reader and the sitemap parser send their requests thr
 
 Writes conversations, collections, workflow results and search results to files. Used by the Export Conversation dialog in Chat (Format, Template (optional), Include citations, Include model info, Include metadata, Include timestamps, Copy as Markdown), by collection export in the Collection Manager and by result export in the Workflow Builder.
 
-Every export method returns an `ExportResult` (`Success`, `FilePath`, `FileSize`, `ErrorMessage`) instead of throwing: a missing item, an unsupported format, cancellation and I/O errors all come back as `Success` false with a message. When `ExportOptions.OutputPath` is null the file goes to `<storage path>\Exports\<title>_<yyyyMMdd_HHmmss><extension>`.
+Every export method returns an `ExportResult` (`Success`, `FilePath`, `FileSize`, `ErrorMessage`) instead of throwing: a missing item, an unsupported format, cancellation and I/O errors all come back as `Success` false with the reason in `ErrorMessage`, which is meant for the log and not for the user. When `ExportOptions.OutputPath` is null the file goes to `<storage path>\Exports\<title>_<yyyyMMdd_HHmmss><extension>`.
 
 | Member | Description |
 |--------|-------------|
@@ -1301,7 +1301,7 @@ Every export method returns an `ExportResult` (`Success`, `FilePath`, `FileSize`
 | `Task<string> FormatConversationAsMarkdownAsync(long conversationId, bool includeMeta)` | The conversation as Markdown, without writing a file ("Copy as Markdown"). Failures throw, so an empty string is never reported as a successful copy. |
 | `Task<string> FormatConversationAsHtmlAsync(long conversationId, bool includeMeta)` | The same as styled HTML. No caller in the app. |
 
-`ExportOptions`: `Format` (`Markdown`), `IncludeCitations` (true), `IncludeMetadata` (true), `IncludeTimestamps` (true), `IncludeModelInfo` (false), `OutputPath`, `Title`, `TemplateId`, and `IncludeBranches`, which no exporter applies yet (the dialog does not offer it).
+`ExportOptions`: `Format` (`Markdown`), `IncludeCitations` (true), `IncludeMetadata` (true), `IncludeTimestamps` (true), `IncludeModelInfo` (false), `OutputPath`, `Title` and `TemplateId`.
 
 ---
 

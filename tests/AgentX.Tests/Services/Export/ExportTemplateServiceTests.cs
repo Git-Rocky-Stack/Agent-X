@@ -139,13 +139,6 @@ public class ExportTemplateServiceTests
     }
 
     [Fact]
-    public void ExportOptions_Default_IncludeBranchesIsTrue()
-    {
-        var options = new ExportOptions();
-        options.IncludeBranches.Should().BeTrue();
-    }
-
-    [Fact]
     public void ExportOptions_Default_TemplateIdIsNull()
     {
         var options = new ExportOptions();

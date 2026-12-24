@@ -54,11 +54,4 @@ public class ExportOptions
     /// multi-conversation export, fails with a message instead of silently ignoring it.
     /// </summary>
     public ExportTemplateId? TemplateId { get; set; }
-
-    /// <summary>
-    /// Not applied: no exporter includes branch conversations yet, so the export dialog does
-    /// not offer the option. Kept for API compatibility.
-    /// </summary>
-    public bool IncludeBranches { get; set; } = true;
-
 }

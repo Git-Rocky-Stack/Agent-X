@@ -24,8 +24,8 @@ public class ExportResult
     public long FileSize { get; init; }
 
     /// <summary>
-    /// A human-readable error message when the export fails.
-    /// Null when <see cref="Success"/> is true.
+    /// Why nothing was exported, in English and for the log; the app has its own words for the
+    /// user. Null when <see cref="Success"/> is true.
     /// </summary>
     public string? ErrorMessage { get; init; }
 
