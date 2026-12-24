@@ -313,7 +313,7 @@ The version appears at the bottom of the page ("Agent-X v2.2.0") and in the stat
 | `enableScreenAwareness` | `false` | Screen awareness in Quick Chat: lets Quick Chat add OCR text from the window in front |
 | `localApiEnabled`, `localApiToken` | `true`, generated | Connections |
 | `enableHnswIndex`, `hnswM`, `hnswEfConstruction`, `hnswEfSearch`, `hnswFallbackThreshold` | `true`, `16`, `200`, `50`, `10000` | File only: the vector index |
-| `oAuth` | Empty Google and Microsoft client IDs and secrets; redirect URIs `http://localhost:8400/oauth/callback` (Google) and `http://localhost:8401/oauth/callback` (Microsoft); Microsoft `tenantId` `"common"`; `tokenRefreshBufferMinutes` `5`; `authTimeoutSeconds` `300` | OAuth App Credentials on the Calendar and Email pages (client IDs and secret); the rest file only |
+| `oAuth` | Empty Google and Microsoft client IDs and secrets; redirect URIs `http://localhost:8400/oauth/callback` (Google) and `http://localhost:8401/oauth/callback` (Microsoft); Microsoft `tenantId` `"common"`; `tokenRefreshBufferMinutes` `5`; `authTimeoutSeconds` `300` | Credentials beside the account on the Calendar and Email pages (client IDs and secret); the rest file only |
 | `calendarConnector` | `enableCalendarSync` `false`, `syncIntervalMinutes` `15`, `daysPastToSync` `90`, `daysFutureToSync` `30`, `conflictResolution` `"RemoteWins"`, `includeAttendeeDetails` `true`, `includeDescriptions` `true` | Calendar page (`conflictResolution` is saved but not used) |
 | `emailConnector` | `enableEmailSync` `false`, `syncIntervalMinutes` `10`, `messagesPerSync` `50`, `daysBackToSync` `30`, `includeAttachmentMetadata` `false`, `enableAiCategorization` `true`, `includeBodyContent` `true` | Email page (`enableAiCategorization` and `includeBodyContent` are not used) |
 | `backupSchedule` | `enabled` `false`, `intervalHours` `168`, `maxBackupsToKeep` `5`, `destinationPath` `""` (the data folder), `encryptionPassword` none | Backup & Restore > Scheduled Backups |
@@ -418,8 +418,8 @@ The rail in `MainWindow.xaml` has 29 pages: 28 in four groups and Settings in it
 | | Workspace Profiles | `WorkspaceProfiles` | Named records (a description, a model name, the collections in use and notes), one of them marked as the default. Profiles are not applied: all of them share one vault, one set of conversations and one set of settings |
 | | Plugin Manager | `PluginManager` | Install, enable, disable and uninstall plugins |
 | | Collaborative Sync | `SyncSettings` | Sync Folder, Encryption Key, Auto-Sync, Sync Scope, Sync Now and Sync History |
-| | Calendar | `CalendarSettings` | OAuth App Credentials, Google Calendar and Outlook Calendar accounts, and sync settings |
-| | Email | `EmailSettings` | OAuth App Credentials, Gmail and Outlook accounts, sync settings and Folders to sync |
+| | Calendar | `CalendarSettings` | Google Calendar and Outlook Calendar accounts with their credentials, and sync settings |
+| | Email | `EmailSettings` | Gmail and Outlook accounts with their credentials, sync settings and Folders to sync |
 | SUPPORT | User Guide | `UserGuide` | The in-app guide, in all six languages |
 | | Privacy Policy | `PrivacyPolicy` | The privacy policy |
 | | Terms of Service | `TermsOfService` | The terms of service |
@@ -633,9 +633,9 @@ A package carries document records, Collections, tags, conversations, annotation
 
 The Calendar page connects Google Calendar or Outlook Calendar, and the Email page connects Gmail or Outlook mail. Both read only.
 
-1. Agent-X ships no OAuth client credentials. Under **OAuth App Credentials** on either page, enter your own: for Google a **Client ID** and **Client secret** of an OAuth client of type Desktop app; for Microsoft the **Application (client) ID** of an app registration (the **Redirect URI** is shown to copy into it). **Save Credentials** applies them at once. Disconnect an account before changing its client ID.
-2. **Connect** opens the provider's sign-in in the browser; the consent must be completed within 300 seconds. Tokens are stored encrypted with DPAPI in `oauth_credentials`. An account whose token cannot be refreshed shows "Reconnect required".
-3. Sync settings: on the Calendar page **Calendar sync**, **Sync interval (minutes)** (15), **Sync range: past days** (90), **Sync range: future days** (30), **Include attendee details** and **Include event descriptions**; on the Email page **Email sync**, **Sync interval (minutes)** (10), **Max messages per sync** (50), **Sync days back** (30), **Include attachment names in search index** and **Folders to sync** (the inbox by default; with no folder selected nothing is synced). **Save Settings** and **Sync Now** are on both pages.
+1. Agent-X ships no OAuth client credentials. On either page, open **Credentials** beside the account and enter your own: for Google a **Client ID** and **Client secret** of an OAuth client of type Desktop app; for Microsoft the **Application (client) ID** of an app registration (the **Redirect URI** is shown to copy into it). **Save Credentials** applies them at once. Disconnect an account before changing its client ID.
+2. **Connect** opens the provider's sign-in in the browser; the consent must be completed within 300 seconds, and **Cancel** stops waiting for it. The two pages share one sign-in per provider. Tokens are stored encrypted with DPAPI in `oauth_credentials`. An account whose token cannot be refreshed shows "Reconnect required".
+3. Sync settings: on both pages **Sync on a schedule** and **Interval (minutes)** (15 for the calendar, 10 for email); on the Calendar page **Days back** (90), **Days ahead** (30), **Include attendee details** and **Include event descriptions**; on the Email page **Messages per sync, at most** (50), **Days back** (30), **Include attachment names in search index** and **Folders to sync** (the inbox by default; with no folder selected nothing is synced). **Save Settings** and **Sync Now** are on both pages.
 
 Synced events and messages are accepted into the vault automatically as documents. Only Google and Microsoft are supported; there is no IMAP, CalDAV or Exchange Web Services.
 
@@ -697,7 +697,7 @@ Agent-X/
             MainWindow.*        Shell: navigation, Jump To, status strip, tray, onboarding
             Assets/             Icon and bundled fonts
             Controls/           Command Palette, faceplate, lamp tiles, chat messages,
-                                notifications, OAuth App Credentials panel
+                                notifications, connector accounts
             Converters/, Helpers/, Models/, Selectors/
             Services/           Shortcuts, localization, theme, tray, status strip, Operations
             Strings/<locale>/   Resources.resw for en-US, de, es, fr, ja, zh-CN

@@ -137,7 +137,7 @@ the original file as `settings.json.undecryptable-<time>`, and they must be ente
 
 ### You supply the OAuth app for Google and Microsoft
 Agent-X ships no OAuth client credentials. Connecting Gmail, Google Calendar or Outlook needs your
-own client, entered under OAuth App Credentials on the Calendar or Email page: a Google OAuth
+own client, entered under Credentials beside the account on the Calendar or Email page: a Google OAuth
 client of type Desktop app (with the Gmail and Google Calendar APIs enabled and your account added
 as a test user), or a Microsoft Entra app registration with the "Mobile and desktop applications"
 platform. The Microsoft tenant (`common` by default) and the redirect addresses can only be

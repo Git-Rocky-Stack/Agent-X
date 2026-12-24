@@ -31,6 +31,10 @@ public sealed partial class CalendarSettingsViewModel : ConnectorSettingsViewMod
     [ObservableProperty] private bool _includeAttendeeDetails = true;
     [ObservableProperty] private bool _includeDescriptions = true;
 
+    public override string GoogleAccountName => Localization.GetString("CalSet_AccountGoogle");
+
+    public override string MicrosoftAccountName => Localization.GetString("CalSet_AccountOutlook");
+
     protected override string GoogleScopes =>
         "https://www.googleapis.com/auth/calendar.readonly https://www.googleapis.com/auth/userinfo.profile";
 

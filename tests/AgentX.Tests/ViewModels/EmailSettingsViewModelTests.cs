@@ -179,18 +179,6 @@ public sealed class EmailSettingsViewModelTests
     }
 
     [Fact]
-    public void DescribeConnection_ACredentialWithoutRefreshToken_NeedsAReconnect()
-    {
-        var english = ReswLocalization.For();
-        ConnectorSettingsViewModel.DescribeConnection(null, english)
-            .Should().Be((false, "Not connected"));
-        ConnectorSettingsViewModel.DescribeConnection(new OAuthCredential { AccessToken = "a", RefreshToken = "" }, english)
-            .Should().Be((false, "Reconnect required"));
-        ConnectorSettingsViewModel.DescribeConnection(new OAuthCredential { AccessToken = "a", RefreshToken = "r" }, english)
-            .Should().Be((true, "Connected"));
-    }
-
-    [Fact]
     public async Task A_scheduled_sync_is_shown_when_the_page_opens()
     {
         var settings = new Mock<ISettingsService>();
@@ -221,7 +209,7 @@ public sealed class EmailSettingsViewModelTests
             settings.Object, Mock.Of<IOAuthService>(), email.Object,
             Mock.Of<IBuiltinConnectorLifecycleService>(), Logger.None, german);
 
-        vm.GoogleStatusText.Should().Be(german.GetString("Connector_StatusNotConnected")).And.NotBe("Not connected");
+        vm.GoogleStatusText.Should().Be(german.GetString("Connector_StatusNotSetUp")).And.NotBe("Credentials missing");
         vm.LastSyncTime.Should().Be(german.GetString("Connector_NotSyncedYet"));
 
         vm.IsSyncEnabled = true;
@@ -405,6 +393,7 @@ public sealed class EmailSettingsViewModelTests
 
         vm.Folders.Should().HaveCount(3);
         vm.IsLoadingFolders.Should().BeFalse();
+        vm.FolderOutcome.Should().Be(Outcome.Failed("EmailSet_FoldersFailed"), "an old list that looks new would mislead");
     }
 
     [Fact]

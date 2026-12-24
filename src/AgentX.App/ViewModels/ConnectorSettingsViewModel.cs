@@ -37,9 +37,11 @@ public abstract partial class ConnectorSettingsViewModel : ObservableObject
         _syncIntervalMinutes = defaultIntervalMinutes;
         _syncIntervalIndex = _defaultIntervalIndex;
 
-        var notConnected = DescribeConnection(null, Localization).StatusText;
-        _googleStatusText = notConnected;
-        _microsoftStatusText = notConnected;
+        Credentials = new OAuthAppCredentialsViewModel(settingsService, oauthService, localization, logger);
+        Credentials.PropertyChanged += OnCredentialsChanged;
+
+        (_googleStatus, _googleStatusText) = Describe(AccountState.NotConnected, isSetUp: false, isSigningIn: false);
+        (_microsoftStatus, _microsoftStatusText) = (_googleStatus, _googleStatusText);
         _lastSyncTime = Localization.GetString("Connector_NotSyncedYet");
         _nextSyncTime = Localization.GetString("Connector_ScheduleOff");
     }
@@ -55,6 +57,12 @@ public abstract partial class ConnectorSettingsViewModel : ObservableObject
     protected ILocalizationService Localization { get; }
 
     // -- What a page adds -------------------------------------------------------
+
+    /// <summary>What the page calls its Google account: Gmail, or Google Calendar.</summary>
+    public abstract string GoogleAccountName { get; }
+
+    /// <summary>What the page calls its Microsoft account.</summary>
+    public abstract string MicrosoftAccountName { get; }
 
     /// <summary>The access asked of Google when connecting.</summary>
     protected abstract string GoogleScopes { get; }
@@ -85,13 +93,52 @@ public abstract partial class ConnectorSettingsViewModel : ObservableObject
 
     // -- Accounts ---------------------------------------------------------------
 
-    [ObservableProperty] private bool _isGoogleConnected;
-    [ObservableProperty] private bool _isMicrosoftConnected;
+    private enum AccountState
+    {
+        NotConnected,
+
+        /// <summary>
+        /// A stored sign-in that cannot be renewed or read: it stops working when its access token
+        /// expires, so Connect stays offered.
+        /// </summary>
+        NeedsReconnect,
+
+        Connected,
+    }
+
+    private AccountState _googleState;
+    private AccountState _microsoftState;
+
+    /// <summary>The provider whose sign-in is open in the browser, if one is.</summary>
+    private string? _signingInto;
+
+    /// <summary>The user's own Google and Microsoft apps, through which an account signs in.</summary>
+    public OAuthAppCredentialsViewModel Credentials { get; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasAccount))]
+    [NotifyCanExecuteChangedFor(nameof(SyncNowCommand))]
+    private bool _isGoogleConnected;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasAccount))]
+    [NotifyCanExecuteChangedFor(nameof(SyncNowCommand))]
+    private bool _isMicrosoftConnected;
+
+    /// <summary>Lamp word of the account.</summary>
+    [ObservableProperty] private string _googleStatus;
+    [ObservableProperty] private string _microsoftStatus;
+
     [ObservableProperty] private string _googleStatusText;
     [ObservableProperty] private string _microsoftStatusText;
 
     /// <summary>Why connecting or disconnecting did not work. A connection that did shows at its account.</summary>
     [ObservableProperty] private Outcome? _accountOutcome;
+
+    public bool HasAccount => IsGoogleConnected || IsMicrosoftConnected;
+
+    /// <summary>Asks before an account is disconnected. The page shows the dialog.</summary>
+    public Func<ConfirmationRequest, Task<bool>>? ConfirmDestructiveActionAsync { get; set; }
 
     // -- Sync -------------------------------------------------------------------
 
@@ -118,7 +165,21 @@ public abstract partial class ConnectorSettingsViewModel : ObservableObject
     public List<int> SyncIntervalOptions { get; } = [5, 10, 15, 30, 60];
 
     /// <summary>True while an account, a save or a sync is being worked on.</summary>
-    [ObservableProperty] private bool _isLoading;
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(ConnectGoogleCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ConnectMicrosoftCommand))]
+    [NotifyCanExecuteChangedFor(nameof(DisconnectGoogleCommand))]
+    [NotifyCanExecuteChangedFor(nameof(DisconnectMicrosoftCommand))]
+    [NotifyCanExecuteChangedFor(nameof(SyncNowCommand))]
+    private bool _isLoading;
+
+    private bool IsIdle => !IsLoading;
+
+    private bool CanConnectGoogle => IsIdle && Credentials.IsGoogleSetUp;
+
+    private bool CanConnectMicrosoft => IsIdle && Credentials.IsMicrosoftSetUp;
+
+    private bool CanSync => IsIdle && HasAccount;
 
     public async Task InitializeAsync()
     {
@@ -127,18 +188,24 @@ public abstract partial class ConnectorSettingsViewModel : ObservableObject
 
         try
         {
-            Show(await SettingsService.GetSettingsAsync());
-            MarkSaved();
+            // The page stays open behind the others, so a choice that is not saved yet is kept.
+            if (!HasChanges)
+            {
+                Show(await SettingsService.GetSettingsAsync());
 
-            SyncIntervalIndex = SyncIntervalOptions.IndexOf(SyncIntervalMinutes);
-            if (SyncIntervalIndex < 0)
-                SyncIntervalIndex = _defaultIntervalIndex;
+                SyncIntervalIndex = SyncIntervalOptions.IndexOf(SyncIntervalMinutes);
+                if (SyncIntervalIndex < 0)
+                    SyncIntervalIndex = _defaultIntervalIndex;
+
+                MarkSaved();
+            }
 
             UpdateNextSyncTime();
             if (LastSyncResult is { } last)
                 ShowSyncResult(last);
 
-            await CheckConnectionStatusAsync();
+            await Credentials.LoadAsync();
+            await ReadAccountsAsync();
             await LoadFromAccountsAsync();
         }
         catch (Exception ex)
@@ -152,42 +219,30 @@ public abstract partial class ConnectorSettingsViewModel : ObservableObject
         }
     }
 
-    [RelayCommand]
-    private Task ConnectGoogleAsync() =>
-        ConnectAsync("google", GoogleScopes, () => Localization.GetString("OAuthApp_GoogleNotSetUp"));
+    [RelayCommand(CanExecute = nameof(CanConnectGoogle), IncludeCancelCommand = true)]
+    private Task ConnectGoogleAsync(CancellationToken cancellationToken) =>
+        ConnectAsync(
+            OAuthProviderRegistry.ProviderIdGoogle, GoogleScopes, Localization.GetString("OAuthApp_GoogleNotSetUp"), cancellationToken);
 
-    [RelayCommand]
-    private Task ConnectMicrosoftAsync() =>
-        ConnectAsync("microsoft", MicrosoftScopes, () => Localization.GetString("OAuthApp_MicrosoftNotSetUp"));
+    [RelayCommand(CanExecute = nameof(CanConnectMicrosoft), IncludeCancelCommand = true)]
+    private Task ConnectMicrosoftAsync(CancellationToken cancellationToken) =>
+        ConnectAsync(
+            OAuthProviderRegistry.ProviderIdMicrosoft, MicrosoftScopes, Localization.GetString("OAuthApp_MicrosoftNotSetUp"), cancellationToken);
 
-    private async Task ConnectAsync(string provider, string scopes, Func<string> notSetUp)
+    private async Task ConnectAsync(string provider, string scopes, string notSetUp, CancellationToken cancellationToken)
     {
         IsLoading = true;
         AccountOutcome = null;
+        _signingInto = provider;
+        ShowAccounts();
 
         try
         {
-            Log.Information("Connecting the {Provider} account", provider);
-            await OAuth.AuthorizeAsync(provider, scopes: scopes);
-            await CheckConnectionStatusAsync();
+            AccountOutcome = await SignInAsync(provider, scopes, notSetUp, cancellationToken);
+            _signingInto = null;
+
+            await ReadAccountsAsync();
             await LoadFromAccountsAsync();
-            Log.Information("The {Provider} account is connected", provider);
-        }
-        catch (OperationCanceledException)
-        {
-            // The browser was closed, or nobody signed in within the time allowed.
-            Log.Warning("No sign-in arrived for the {Provider} account", provider);
-            AccountOutcome = Outcome.Stopped(Localization.GetString("Connector_NoSignIn"));
-        }
-        catch (OAuthProviderNotConfiguredException ex)
-        {
-            Log.Warning(ex, "The {Provider} sign-in is not set up", provider);
-            AccountOutcome = Outcome.Failed(notSetUp());
-        }
-        catch (Exception ex)
-        {
-            Log.Error(ex, "The {Provider} account could not be connected", provider);
-            AccountOutcome = Outcome.Failed(Localization.GetString("Connector_ConnectFailed"));
         }
         finally
         {
@@ -195,22 +250,68 @@ public abstract partial class ConnectorSettingsViewModel : ObservableObject
         }
     }
 
-    [RelayCommand]
-    private Task DisconnectGoogleAsync() => DisconnectAsync("google");
-
-    [RelayCommand]
-    private Task DisconnectMicrosoftAsync() => DisconnectAsync("microsoft");
-
-    private async Task DisconnectAsync(string provider)
+    /// <summary>Signs in through the browser. Null when the account is connected or the user stopped waiting.</summary>
+    private async Task<Outcome?> SignInAsync(
+        string provider, string scopes, string notSetUp, CancellationToken cancellationToken)
     {
+        try
+        {
+            Log.Information("Connecting the {Provider} account", provider);
+            await OAuth.AuthorizeAsync(provider, scopes: scopes, cancellationToken: cancellationToken);
+            Log.Information("The {Provider} account is connected", provider);
+            return null;
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            Log.Information("The sign-in for the {Provider} account was stopped", provider);
+            return null;
+        }
+        catch (OperationCanceledException)
+        {
+            // The browser was closed, or nobody signed in within the time allowed.
+            Log.Warning("No sign-in arrived for the {Provider} account", provider);
+            return Outcome.Stopped(Localization.GetString("Connector_NoSignIn"));
+        }
+        catch (OAuthProviderNotConfiguredException ex)
+        {
+            Log.Warning(ex, "The {Provider} sign-in is not set up", provider);
+            return Outcome.Failed(notSetUp);
+        }
+        catch (Exception ex)
+        {
+            Log.Error(ex, "The {Provider} account could not be connected", provider);
+            return Outcome.Failed(Localization.GetString("Connector_ConnectFailed"));
+        }
+    }
+
+    [RelayCommand(CanExecute = nameof(IsIdle))]
+    private Task DisconnectGoogleAsync() => DisconnectAsync(OAuthProviderRegistry.ProviderIdGoogle, GoogleAccountName);
+
+    [RelayCommand(CanExecute = nameof(IsIdle))]
+    private Task DisconnectMicrosoftAsync() => DisconnectAsync(OAuthProviderRegistry.ProviderIdMicrosoft, MicrosoftAccountName);
+
+    private async Task DisconnectAsync(string provider, string accountName)
+    {
+        var request = new ConfirmationRequest(
+            Localization.GetString("Connector_DisconnectConfirmTitle", accountName),
+            Localization.GetString("Connector_DisconnectConfirmMessage"),
+            Localization.GetString("Connector_DisconnectConfirmButton"),
+            Localization.GetString("Connector_DisconnectCancelButton"));
+        if (!await request.IsConfirmedByAsync(ConfirmDestructiveActionAsync))
+        {
+            return;
+        }
+
         IsLoading = true;
         AccountOutcome = null;
 
         try
         {
             await OAuth.RevokeAsync(provider);
-            await CheckConnectionStatusAsync();
             Log.Information("The {Provider} account is disconnected", provider);
+
+            await ReadAccountsAsync();
+            await LoadFromAccountsAsync();
         }
         catch (Exception ex)
         {
@@ -278,7 +379,7 @@ public abstract partial class ConnectorSettingsViewModel : ObservableObject
         }
     }
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanSync))]
     private async Task SyncNowAsync()
     {
         if (IsSyncing)
@@ -317,27 +418,62 @@ public abstract partial class ConnectorSettingsViewModel : ObservableObject
         }
     }
 
-    private async Task CheckConnectionStatusAsync()
+    private async Task ReadAccountsAsync()
     {
-        (IsGoogleConnected, GoogleStatusText) =
-            DescribeConnection(await OAuth.GetCredentialAsync("google"), Localization);
-        (IsMicrosoftConnected, MicrosoftStatusText) =
-            DescribeConnection(await OAuth.GetCredentialAsync("microsoft"), Localization);
+        _googleState = await ReadStateAsync(OAuthProviderRegistry.ProviderIdGoogle);
+        _microsoftState = await ReadStateAsync(OAuthProviderRegistry.ProviderIdMicrosoft);
+        ShowAccounts();
     }
 
-    /// <summary>
-    /// A stored credential without a refresh token stops working when its access token
-    /// expires, so it is reported as needing a reconnect (the Connect button stays offered)
-    /// rather than as connected.
-    /// </summary>
-    internal static (bool IsConnected, string StatusText) DescribeConnection(
-        OAuthCredential? credential, ILocalizationService localization) =>
-        credential switch
+    private async Task<AccountState> ReadStateAsync(string provider)
+    {
+        try
         {
-            null => (false, localization.GetString("Connector_StatusNotConnected")),
-            { RequiresReauthorization: true } => (false, localization.GetString("Connector_StatusReconnectRequired")),
-            _ => (true, localization.GetString("Connector_StatusConnected")),
-        };
+            return await OAuth.GetCredentialAsync(provider) switch
+            {
+                null => AccountState.NotConnected,
+                { RequiresReauthorization: true } => AccountState.NeedsReconnect,
+                _ => AccountState.Connected,
+            };
+        }
+        catch (Exception ex)
+        {
+            Log.Warning(ex, "The stored {Provider} sign-in cannot be read", provider);
+            return AccountState.NeedsReconnect;
+        }
+    }
+
+    private void ShowAccounts()
+    {
+        IsGoogleConnected = _googleState == AccountState.Connected;
+        (GoogleStatus, GoogleStatusText) = Describe(
+            _googleState, Credentials.IsGoogleSetUp, _signingInto == OAuthProviderRegistry.ProviderIdGoogle);
+
+        IsMicrosoftConnected = _microsoftState == AccountState.Connected;
+        (MicrosoftStatus, MicrosoftStatusText) = Describe(
+            _microsoftState, Credentials.IsMicrosoftSetUp, _signingInto == OAuthProviderRegistry.ProviderIdMicrosoft);
+    }
+
+    /// <summary>The lamp word of an account and what is written beside the lamp: what it waits for, or that it works.</summary>
+    private (string Status, string Text) Describe(AccountState state, bool isSetUp, bool isSigningIn) => state switch
+    {
+        _ when isSigningIn => ("awaiting", Localization.GetString("Connector_StatusSigningIn")),
+        AccountState.Connected => ("connected", Localization.GetString("Connector_StatusConnected")),
+        _ when !isSetUp => ("idle", Localization.GetString("Connector_StatusNotSetUp")),
+        AccountState.NeedsReconnect => ("warning", Localization.GetString("Connector_StatusReconnectRequired")),
+        _ => ("idle", Localization.GetString("Connector_StatusNotConnected")),
+    };
+
+    private void OnCredentialsChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(OAuthAppCredentialsViewModel.IsGoogleSetUp)
+            or nameof(OAuthAppCredentialsViewModel.IsMicrosoftSetUp))
+        {
+            ShowAccounts();
+            ConnectGoogleCommand.NotifyCanExecuteChanged();
+            ConnectMicrosoftCommand.NotifyCanExecuteChanged();
+        }
+    }
 
     partial void OnIsSyncEnabledChanged(bool value) => UpdateNextSyncTime();
 

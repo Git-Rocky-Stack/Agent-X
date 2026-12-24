@@ -321,6 +321,95 @@ public sealed class OAuthAppCredentialsViewModelTests
         vm.SaveOutcome.Should().BeNull("the form no longer shows what was saved");
     }
 
+    // -- One form at a time ----------------------------------------------------------------------
+
+    [Fact]
+    public async Task Save_is_live_only_while_something_differs_from_what_is_saved()
+    {
+        Saved(GoogleId, GoogleSecret);
+        var vm = CreateViewModel();
+        await vm.LoadAsync();
+        vm.SaveCommand.CanExecute(null).Should().BeFalse();
+
+        vm.GoogleClientSecret = "GOCSPX-another-secret";
+        vm.SaveCommand.CanExecute(null).Should().BeTrue();
+
+        await vm.SaveCommand.ExecuteAsync(null);
+        vm.SaveCommand.CanExecute(null).Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task Closing_a_form_brings_the_saved_values_back()
+    {
+        Saved(GoogleId, GoogleSecret, MicrosoftId);
+        var vm = CreateViewModel();
+        await vm.LoadAsync();
+
+        vm.IsGoogleFormOpen = true;
+        vm.GoogleClientId = "half typed";
+        vm.IsMicrosoftFormOpen = true;
+
+        vm.IsGoogleFormOpen.Should().BeFalse("one form is open at a time");
+        vm.GoogleClientId.Should().Be(GoogleId);
+
+        vm.MicrosoftClientId = "half typed";
+        vm.IsMicrosoftFormOpen = false;
+
+        vm.MicrosoftClientId.Should().Be(MicrosoftId);
+        vm.SaveCommand.CanExecute(null).Should().BeFalse("nothing waits unseen for the next save");
+    }
+
+    [Fact]
+    public async Task A_save_that_worked_closes_the_form_and_one_that_did_not_keeps_it_open()
+    {
+        var vm = CreateViewModel();
+        await vm.LoadAsync();
+        vm.IsMicrosoftFormOpen = true;
+
+        vm.MicrosoftClientId = "not-a-guid";
+        await vm.SaveCommand.ExecuteAsync(null);
+        vm.IsMicrosoftFormOpen.Should().BeTrue();
+        vm.IsMicrosoftSetUp.Should().BeFalse();
+
+        vm.MicrosoftClientId = MicrosoftId;
+        await vm.SaveCommand.ExecuteAsync(null);
+        vm.IsMicrosoftFormOpen.Should().BeFalse();
+        vm.IsMicrosoftSetUp.Should().BeTrue();
+        vm.SaveOutcome.Should().Be(CredentialsSaved);
+    }
+
+    [Fact]
+    public async Task What_is_typed_stays_while_the_user_looks_at_another_page()
+    {
+        Saved(microsoftId: MicrosoftId);
+        var vm = CreateViewModel();
+        await vm.LoadAsync();
+        vm.IsGoogleFormOpen = true;
+        vm.GoogleClientId = GoogleId;
+
+        await vm.LoadAsync();
+
+        vm.GoogleClientId.Should().Be(GoogleId);
+        vm.IsGoogleSetUp.Should().BeFalse("it is typed, not saved");
+        vm.IsMicrosoftSetUp.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task An_odd_value_saved_for_the_other_provider_does_not_stand_in_the_way()
+    {
+        // The other form is closed, so an error in it could not be seen, let alone corrected.
+        Saved(microsoftId: "entered-in-settings.json");
+        var vm = CreateViewModel();
+        await vm.LoadAsync();
+
+        vm.GoogleClientId = GoogleId;
+        vm.GoogleClientSecret = GoogleSecret;
+        await vm.SaveCommand.ExecuteAsync(null);
+
+        vm.SaveOutcome.Should().Be(CredentialsSaved);
+        _settings.OAuth.Microsoft.ClientId.Should().Be("entered-in-settings.json");
+    }
+
     [Fact]
     public async Task TheClientSecret_NeverReachesTheLog()
     {

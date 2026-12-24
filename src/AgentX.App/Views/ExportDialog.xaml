@@ -36,14 +36,14 @@
                   HorizontalAlignment="Stretch" />
 
         <StackPanel Spacing="8">
-            <ToggleSwitch x:Uid="ExportDlg_IncludeCitations" Header="Include citations"
-                          IsOn="{x:Bind ViewModel.IncludeCitations, Mode=TwoWay}" />
-            <ToggleSwitch x:Uid="ExportDlg_IncludeModelInfo" Header="Include model info"
-                          IsOn="{x:Bind ViewModel.IncludeModelInfo, Mode=TwoWay}" />
-            <ToggleSwitch x:Uid="ExportDlg_IncludeMetadata" Header="Include metadata"
-                          IsOn="{x:Bind ViewModel.IncludeMetadata, Mode=TwoWay}" />
-            <ToggleSwitch x:Uid="ExportDlg_IncludeTimestamps" Header="Include timestamps"
-                          IsOn="{x:Bind ViewModel.IncludeTimestamps, Mode=TwoWay}" />
+            <CheckBox x:Uid="ExportDlg_IncludeCitations" Content="Include citations"
+                      IsChecked="{x:Bind ViewModel.IncludeCitations, Mode=TwoWay}" />
+            <CheckBox x:Uid="ExportDlg_IncludeModelInfo" Content="Include model info"
+                      IsChecked="{x:Bind ViewModel.IncludeModelInfo, Mode=TwoWay}" />
+            <CheckBox x:Uid="ExportDlg_IncludeMetadata" Content="Include metadata"
+                      IsChecked="{x:Bind ViewModel.IncludeMetadata, Mode=TwoWay}" />
+            <CheckBox x:Uid="ExportDlg_IncludeTimestamps" Content="Include timestamps"
+                      IsChecked="{x:Bind ViewModel.IncludeTimestamps, Mode=TwoWay}" />
         </StackPanel>
 
         <!-- What came of it: the dialog stays open, so it is read before it is closed -->

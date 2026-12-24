@@ -1,0 +1,239 @@
+<UserControl
+    x:Class="AgentX.App.Controls.ConnectorAccounts"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:AgentX.App.Controls"
+    xmlns:c="using:AgentX.App.Converters"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d">
+
+    <UserControl.Resources>
+        <c:BoolToVisibilityConverter x:Key="BoolToVisibility"/>
+        <c:BoolToVisibilityConverter x:Key="InverseBoolToVisibility" IsInverted="True"/>
+    </UserControl.Resources>
+
+    <!-- The Google and the Microsoft account of a connector page. Each row says what the account
+         waits for and has the key for it; the form for its credentials opens under the row. -->
+    <StackPanel Spacing="20">
+        <StackPanel Spacing="8">
+            <controls:EngravedLabel x:Uid="Accounts_Title" Text="Accounts"
+                       Style="{StaticResource SectionTitleStyle}"
+                       AutomationProperties.HeadingLevel="Level2"/>
+            <TextBlock x:Uid="Accounts_Description" Text="An account signs in through a Google or Microsoft app of your own. Calendar and Email share the app and the sign-in."
+                       Style="{StaticResource BodySecondaryStyle}"
+                       TextWrapping="Wrap"/>
+        </StackPanel>
+
+        <!-- Google: a Desktop app client, whose token requests carry its client secret -->
+        <StackPanel Spacing="16">
+            <Grid ColumnSpacing="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel VerticalAlignment="Center" Spacing="4">
+                    <TextBlock Text="{x:Bind ViewModel.GoogleAccountName, Mode=OneWay}"
+                               Style="{StaticResource BodyStrongStyle}"
+                               AutomationProperties.HeadingLevel="Level3"/>
+                    <controls:StatusLamp Status="{x:Bind ViewModel.GoogleStatus, Mode=OneWay}"
+                                         Text="{x:Bind ViewModel.GoogleStatusText, Mode=OneWay}"/>
+                </StackPanel>
+
+                <ToggleButton Grid.Column="1"
+                              x:Uid="Accounts_GoogleCredentials" Content="Credentials"
+                              Style="{StaticResource GhostToggleButtonStyle}"
+                              IsChecked="{x:Bind ViewModel.Credentials.IsGoogleFormOpen, Mode=TwoWay}"/>
+
+                <!-- One key at a time: connect, stop waiting for the browser, or disconnect -->
+                <Grid Grid.Column="2" MinWidth="120">
+                    <Button x:Uid="Accounts_Connect" Content="Connect"
+                            AutomationProperties.HelpText="{x:Bind ViewModel.GoogleAccountName, Mode=OneWay}"
+                            Command="{x:Bind ViewModel.ConnectGoogleCommand, Mode=OneWay}"
+                            Style="{StaticResource SecondaryButtonStyle}"
+                            HorizontalAlignment="Stretch"
+                            Visibility="{x:Bind controls:ConnectorAccounts.IsConnectShown(ViewModel.IsGoogleConnected, ViewModel.ConnectGoogleCommand.IsRunning), Mode=OneWay}"/>
+                    <Button x:Uid="Accounts_StopWaiting" Content="Cancel"
+                            AutomationProperties.HelpText="{x:Bind ViewModel.GoogleAccountName, Mode=OneWay}"
+                            Command="{x:Bind ViewModel.ConnectGoogleCancelCommand, Mode=OneWay}"
+                            Style="{StaticResource SecondaryButtonStyle}"
+                            HorizontalAlignment="Stretch"
+                            Visibility="{x:Bind ViewModel.ConnectGoogleCommand.IsRunning, Mode=OneWay, Converter={StaticResource BoolToVisibility}}"/>
+                    <Button x:Uid="Accounts_Disconnect" Content="Disconnect"
+                            AutomationProperties.HelpText="{x:Bind ViewModel.GoogleAccountName, Mode=OneWay}"
+                            Command="{x:Bind ViewModel.DisconnectGoogleCommand, Mode=OneWay}"
+                            Style="{StaticResource SecondaryButtonStyle}"
+                            HorizontalAlignment="Stretch"
+                            Visibility="{x:Bind controls:ConnectorAccounts.IsDisconnectShown(ViewModel.IsGoogleConnected, ViewModel.ConnectGoogleCommand.IsRunning), Mode=OneWay}"/>
+                </Grid>
+            </Grid>
+
+            <Border Style="{StaticResource CardInsetStyle}" Padding="20"
+                    Visibility="{x:Bind ViewModel.Credentials.IsGoogleFormOpen, Mode=OneWay, Converter={StaticResource BoolToVisibility}}">
+                <StackPanel Spacing="20">
+                    <TextBlock x:Uid="OAuthApp_GoogleHint" Text="Create an OAuth client ID of type Desktop app in the Google Cloud Console (APIs &amp; Services &gt; Credentials). Its project needs the Gmail and Google Calendar APIs enabled, and your account added as a test user."
+                               Style="{StaticResource BodySecondaryStyle}"
+                               TextWrapping="Wrap"/>
+
+                    <StackPanel Spacing="8">
+                        <controls:EngravedLabel x:Name="GoogleClientIdLabel"
+                                   x:Uid="OAuthApp_GoogleClientIdLabel" Text="Client ID"
+                                   Style="{StaticResource PlateLabelStyle}"/>
+                        <Grid>
+                            <TextBox Text="{x:Bind ViewModel.Credentials.GoogleClientId, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                     x:Uid="OAuthApp_GoogleClientIdBox" PlaceholderText="Ends with .apps.googleusercontent.com"
+                                     AutomationProperties.LabeledBy="{x:Bind GoogleClientIdLabel}"
+                                     Style="{StaticResource InputTextBoxStyle}"/>
+                            <!-- Red edge while the value cannot be saved -->
+                            <Border BorderBrush="{ThemeResource ErrorBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="{StaticResource RCard}"
+                                    IsHitTestVisible="False"
+                                    Visibility="{x:Bind ViewModel.Credentials.HasGoogleClientIdError, Mode=OneWay, Converter={StaticResource BoolToVisibility}}"/>
+                        </Grid>
+                        <TextBlock Text="{x:Bind ViewModel.Credentials.GoogleClientIdError, Mode=OneWay}"
+                                   Style="{StaticResource CaptionStyle}"
+                                   Foreground="{ThemeResource ErrorBrush}"
+                                   TextWrapping="Wrap"
+                                   Visibility="{x:Bind ViewModel.Credentials.HasGoogleClientIdError, Mode=OneWay, Converter={StaticResource BoolToVisibility}}"/>
+                    </StackPanel>
+
+                    <StackPanel Spacing="8">
+                        <controls:EngravedLabel x:Name="GoogleClientSecretLabel"
+                                   x:Uid="OAuthApp_GoogleClientSecretLabel" Text="Client secret"
+                                   Style="{StaticResource PlateLabelStyle}"/>
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Masked until revealed, like the Local API token in Settings -->
+                            <PasswordBox Password="{x:Bind ViewModel.Credentials.GoogleClientSecret, Mode=TwoWay}"
+                                         AutomationProperties.LabeledBy="{x:Bind GoogleClientSecretLabel}"
+                                         Visibility="{x:Bind ViewModel.Credentials.IsGoogleClientSecretRevealed, Mode=OneWay, Converter={StaticResource InverseBoolToVisibility}}"/>
+                            <TextBox Text="{x:Bind ViewModel.Credentials.GoogleClientSecret, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                     AutomationProperties.LabeledBy="{x:Bind GoogleClientSecretLabel}"
+                                     Style="{StaticResource InputTextBoxStyle}"
+                                     Visibility="{x:Bind ViewModel.Credentials.IsGoogleClientSecretRevealed, Mode=OneWay, Converter={StaticResource BoolToVisibility}}"/>
+                            <Border BorderBrush="{ThemeResource ErrorBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="{StaticResource RCard}"
+                                    IsHitTestVisible="False"
+                                    Visibility="{x:Bind ViewModel.Credentials.HasGoogleClientSecretError, Mode=OneWay, Converter={StaticResource BoolToVisibility}}"/>
+
+                            <ToggleButton Grid.Column="1"
+                                          x:Uid="OAuthApp_RevealGoogleSecret" Content="Show"
+                                          Style="{StaticResource GhostToggleButtonStyle}"
+                                          IsChecked="{x:Bind ViewModel.Credentials.IsGoogleClientSecretRevealed, Mode=TwoWay}"/>
+                        </Grid>
+                        <TextBlock Text="{x:Bind ViewModel.Credentials.GoogleClientSecretError, Mode=OneWay}"
+                                   Style="{StaticResource CaptionStyle}"
+                                   Foreground="{ThemeResource ErrorBrush}"
+                                   TextWrapping="Wrap"
+                                   Visibility="{x:Bind ViewModel.Credentials.HasGoogleClientSecretError, Mode=OneWay, Converter={StaticResource BoolToVisibility}}"/>
+                    </StackPanel>
+
+                    <Button x:Uid="OAuthApp_Save" Content="Save Credentials"
+                            Command="{x:Bind ViewModel.Credentials.SaveCommand, Mode=OneWay}"
+                            Style="{StaticResource SecondaryButtonStyle}"/>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+
+        <!-- Microsoft: a public client (mobile and desktop applications), so there is no secret -->
+        <StackPanel Spacing="16">
+            <Grid ColumnSpacing="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel VerticalAlignment="Center" Spacing="4">
+                    <TextBlock Text="{x:Bind ViewModel.MicrosoftAccountName, Mode=OneWay}"
+                               Style="{StaticResource BodyStrongStyle}"
+                               AutomationProperties.HeadingLevel="Level3"/>
+                    <controls:StatusLamp Status="{x:Bind ViewModel.MicrosoftStatus, Mode=OneWay}"
+                                         Text="{x:Bind ViewModel.MicrosoftStatusText, Mode=OneWay}"/>
+                </StackPanel>
+
+                <ToggleButton Grid.Column="1"
+                              x:Uid="Accounts_MicrosoftCredentials" Content="Credentials"
+                              Style="{StaticResource GhostToggleButtonStyle}"
+                              IsChecked="{x:Bind ViewModel.Credentials.IsMicrosoftFormOpen, Mode=TwoWay}"/>
+
+                <!-- One key at a time: connect, stop waiting for the browser, or disconnect -->
+                <Grid Grid.Column="2" MinWidth="120">
+                    <Button x:Uid="Accounts_Connect" Content="Connect"
+                            AutomationProperties.HelpText="{x:Bind ViewModel.MicrosoftAccountName, Mode=OneWay}"
+                            Command="{x:Bind ViewModel.ConnectMicrosoftCommand, Mode=OneWay}"
+                            Style="{StaticResource SecondaryButtonStyle}"
+                            HorizontalAlignment="Stretch"
+                            Visibility="{x:Bind controls:ConnectorAccounts.IsConnectShown(ViewModel.IsMicrosoftConnected, ViewModel.ConnectMicrosoftCommand.IsRunning), Mode=OneWay}"/>
+                    <Button x:Uid="Accounts_StopWaiting" Content="Cancel"
+                            AutomationProperties.HelpText="{x:Bind ViewModel.MicrosoftAccountName, Mode=OneWay}"
+                            Command="{x:Bind ViewModel.ConnectMicrosoftCancelCommand, Mode=OneWay}"
+                            Style="{StaticResource SecondaryButtonStyle}"
+                            HorizontalAlignment="Stretch"
+                            Visibility="{x:Bind ViewModel.ConnectMicrosoftCommand.IsRunning, Mode=OneWay, Converter={StaticResource BoolToVisibility}}"/>
+                    <Button x:Uid="Accounts_Disconnect" Content="Disconnect"
+                            AutomationProperties.HelpText="{x:Bind ViewModel.MicrosoftAccountName, Mode=OneWay}"
+                            Command="{x:Bind ViewModel.DisconnectMicrosoftCommand, Mode=OneWay}"
+                            Style="{StaticResource SecondaryButtonStyle}"
+                            HorizontalAlignment="Stretch"
+                            Visibility="{x:Bind controls:ConnectorAccounts.IsDisconnectShown(ViewModel.IsMicrosoftConnected, ViewModel.ConnectMicrosoftCommand.IsRunning), Mode=OneWay}"/>
+                </Grid>
+            </Grid>
+
+            <Border Style="{StaticResource CardInsetStyle}" Padding="20"
+                    Visibility="{x:Bind ViewModel.Credentials.IsMicrosoftFormOpen, Mode=OneWay, Converter={StaticResource BoolToVisibility}}">
+                <StackPanel Spacing="20">
+                    <TextBlock x:Uid="OAuthApp_MicrosoftHint" Text="Register an app in the Microsoft Entra admin center (App registrations) for accounts in any organizational directory and personal Microsoft accounts. Under Authentication, add the Mobile and desktop applications platform with the redirect URI below. No client secret is needed."
+                               Style="{StaticResource BodySecondaryStyle}"
+                               TextWrapping="Wrap"/>
+
+                    <StackPanel Spacing="8">
+                        <controls:EngravedLabel x:Name="MicrosoftRedirectLabel"
+                                   x:Uid="OAuthApp_MicrosoftRedirectLabel" Text="Redirect URI"
+                                   Style="{StaticResource PlateLabelStyle}"/>
+                        <TextBox Text="{x:Bind ViewModel.Credentials.MicrosoftRedirectUri, Mode=OneWay}"
+                                 IsReadOnly="True"
+                                 AutomationProperties.LabeledBy="{x:Bind MicrosoftRedirectLabel}"
+                                 Style="{StaticResource InputTextBoxStyle}"/>
+                    </StackPanel>
+
+                    <StackPanel Spacing="8">
+                        <controls:EngravedLabel x:Name="MicrosoftClientIdLabel"
+                                   x:Uid="OAuthApp_MicrosoftClientIdLabel" Text="Application (client) ID"
+                                   Style="{StaticResource PlateLabelStyle}"/>
+                        <Grid>
+                            <TextBox Text="{x:Bind ViewModel.Credentials.MicrosoftClientId, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                     AutomationProperties.LabeledBy="{x:Bind MicrosoftClientIdLabel}"
+                                     Style="{StaticResource InputTextBoxStyle}"/>
+                            <Border BorderBrush="{ThemeResource ErrorBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="{StaticResource RCard}"
+                                    IsHitTestVisible="False"
+                                    Visibility="{x:Bind ViewModel.Credentials.HasMicrosoftClientIdError, Mode=OneWay, Converter={StaticResource BoolToVisibility}}"/>
+                        </Grid>
+                        <TextBlock Text="{x:Bind ViewModel.Credentials.MicrosoftClientIdError, Mode=OneWay}"
+                                   Style="{StaticResource CaptionStyle}"
+                                   Foreground="{ThemeResource ErrorBrush}"
+                                   TextWrapping="Wrap"
+                                   Visibility="{x:Bind ViewModel.Credentials.HasMicrosoftClientIdError, Mode=OneWay, Converter={StaticResource BoolToVisibility}}"/>
+                    </StackPanel>
+
+                    <Button x:Uid="OAuthApp_Save" Content="Save Credentials"
+                            Command="{x:Bind ViewModel.Credentials.SaveCommand, Mode=OneWay}"
+                            Style="{StaticResource SecondaryButtonStyle}"/>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+
+        <controls:OutcomeNote Outcome="{x:Bind ViewModel.Credentials.SaveOutcome, Mode=OneWay}"/>
+        <controls:OutcomeNote Outcome="{x:Bind ViewModel.AccountOutcome, Mode=OneWay}"/>
+    </StackPanel>
+</UserControl>

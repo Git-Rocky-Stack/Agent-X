@@ -38,6 +38,7 @@ The XAML resources are the source of truth for values. This document says what t
 | **Rubber key** | Any action | `SecondaryButtonStyle`, `AccentButtonStyle`, `GhostButtonStyle` and their compact forms |
 | **Latching key** | Something that is on or off, or one of a few fixed filters. A lit slit shows it is on | `GhostToggleButtonStyle`, `FilterKeyStyle`, `TabRadioButtonStyle` |
 | **Bat switch** | A setting that takes effect at once | implicit `ToggleSwitch` |
+| **Small key** | A choice on a form that waits for Save, or a check in a list. A lit slit shows it is on | implicit `CheckBox` |
 | **Lamp** | One state | `Led`, `StatusLamp`, `LampTile` |
 | **Meter, digits** | A live level; the counts on the strip | `SegmentMeter`, `DigitReadout` |
 

@@ -162,7 +162,7 @@ Names in **bold** inside a definition are the labels the app shows.
 
 | Term | Definition |
 |------|------------|
-| **OAuth App Credentials** | The section of the Calendar and Email pages where you enter your own Google and Microsoft OAuth client, which connecting an account requires. |
+| **OAuth credentials** | **Credentials** beside an account on the Calendar and Email pages, where you enter your own Google and Microsoft OAuth client, which connecting an account requires. |
 | **Ollama** | A local model server. Agent-X can use its models as **Ollama (Local)** (default address `http://localhost:11434`). |
 | **OpenAI** | AI company providing GPT models. Listed as **OpenAI** under Settings > AI Providers; needs an API key. |
 | **Operations** | The page (`Ctrl+Shift+O`) that shows the status of conversation summaries, sync, the ingestion backlog, workflows and connectors, with suggested fixes. |

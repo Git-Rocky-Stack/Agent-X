@@ -8,13 +8,15 @@ using Serilog;
 namespace AgentX.App.ViewModels;
 
 /// <summary>
-/// The OAuth App Credentials form on the Calendar and Email connector pages. Agent-X ships no
+/// The credentials forms of the accounts on the Calendar and Email pages. Agent-X ships no
 /// OAuth client, so the user enters the client of their own Google and Microsoft OAuth apps
 /// here, and Connect signs in with it. Saving stores the values in settings (the settings
 /// service keeps the client secret DPAPI-encrypted) and applies them to the OAuth service at
 /// once, so no restart is needed.
 /// </summary>
 /// <remarks>
+/// <para>One form is open at a time, and closing it brings the saved values back, so nothing
+/// waits unseen for the next save.</para>
 /// <para>Google's Desktop app clients send their client secret with every token request, so
 /// the Google part asks for one. The Microsoft part sets up a public client (mobile and desktop
 /// applications), which has no secret.</para>
@@ -45,12 +47,33 @@ public sealed partial class OAuthAppCredentialsViewModel : ObservableObject
         _log = (logger ?? throw new ArgumentNullException(nameof(logger))).ForContext<OAuthAppCredentialsViewModel>();
     }
 
-    // -- Form fields ---------------------------------------------------------------------------
+    // -- What is saved ---------------------------------------------------------------------------
+
+    private sealed record Saved(string GoogleClientId, string GoogleClientSecret, string MicrosoftClientId);
+
+    private Saved _saved = new(string.Empty, string.Empty, string.Empty);
+
+    /// <summary>True when a Google sign-in can be started: its client is saved.</summary>
+    [ObservableProperty]
+    private bool _isGoogleSetUp;
 
     [ObservableProperty]
+    private bool _isMicrosoftSetUp;
+
+    // -- The forms -------------------------------------------------------------------------------
+
+    [ObservableProperty]
+    private bool _isGoogleFormOpen;
+
+    [ObservableProperty]
+    private bool _isMicrosoftFormOpen;
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(SaveCommand))]
     private string _googleClientId = string.Empty;
 
     [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(SaveCommand))]
     private string _googleClientSecret = string.Empty;
 
     /// <summary>Shows the Google client secret as text. It is masked by default.</summary>
@@ -58,6 +81,7 @@ public sealed partial class OAuthAppCredentialsViewModel : ObservableObject
     private bool _isGoogleClientSecretRevealed;
 
     [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(SaveCommand))]
     private string _microsoftClientId = string.Empty;
 
     /// <summary>The redirect URI the Microsoft app registration has to list. Read-only.</summary>
@@ -88,26 +112,37 @@ public sealed partial class OAuthAppCredentialsViewModel : ObservableObject
 
     public bool HasMicrosoftClientIdError => MicrosoftClientIdError.Length > 0;
 
+    private bool HasGoogleChanges =>
+        GoogleClientId.Trim() != _saved.GoogleClientId || GoogleClientSecret.Trim() != _saved.GoogleClientSecret;
+
+    private bool HasMicrosoftChanges => MicrosoftClientId.Trim() != _saved.MicrosoftClientId;
+
+    private bool HasChanges => HasGoogleChanges || HasMicrosoftChanges;
+
     private bool HasFieldErrors => HasGoogleClientIdError || HasGoogleClientSecretError || HasMicrosoftClientIdError;
 
     // -- Loading and saving --------------------------------------------------------------------
 
     /// <summary>
-    /// Shows the saved credentials with the secret masked. Called each time the form is shown,
-    /// so credentials saved on the other connector page appear here too.
+    /// Shows the saved credentials with the secret masked. Called each time the page is shown,
+    /// so credentials saved on the other connector page appear here too. What is typed and not
+    /// saved yet stays: the values are copied from a browser, and the page is left for that.
     /// </summary>
     public async Task LoadAsync()
     {
         try
         {
             var oauth = (await _settingsService.GetSettingsAsync()).OAuth;
+            var keepsWhatIsTyped = HasChanges;
 
-            GoogleClientId = oauth.Google.ClientId ?? string.Empty;
-            GoogleClientSecret = oauth.Google.ClientSecret ?? string.Empty;
-            MicrosoftClientId = oauth.Microsoft.ClientId ?? string.Empty;
             MicrosoftRedirectUri = oauth.Microsoft.RedirectUri ?? string.Empty;
-            IsGoogleClientSecretRevealed = false;
-            ClearFeedback();
+            Remember(oauth);
+            if (!keepsWhatIsTyped)
+            {
+                ShowSavedGoogle();
+                ShowSavedMicrosoft();
+                ClearFeedback();
+            }
         }
         catch (Exception ex)
         {
@@ -121,7 +156,7 @@ public sealed partial class OAuthAppCredentialsViewModel : ObservableObject
     /// Checks the form, saves it and registers the providers with the new credentials. An empty
     /// client ID removes that provider (and, for Google, its secret).
     /// </summary>
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(HasChanges))]
     private async Task SaveAsync()
     {
         ClearFeedback();
@@ -130,9 +165,17 @@ public sealed partial class OAuthAppCredentialsViewModel : ObservableObject
         var googleClientSecret = GoogleClientSecret.Trim();
         var microsoftClientId = MicrosoftClientId.Trim();
 
-        GoogleClientIdError = ValidateGoogleClientId(googleClientId);
-        GoogleClientSecretError = googleClientId.Length == 0 ? string.Empty : ValidateGoogleClientSecret(googleClientSecret);
-        MicrosoftClientIdError = ValidateMicrosoftClientId(microsoftClientId);
+        if (HasGoogleChanges)
+        {
+            GoogleClientIdError = ValidateGoogleClientId(googleClientId);
+            GoogleClientSecretError = googleClientId.Length == 0 ? string.Empty : ValidateGoogleClientSecret(googleClientSecret);
+        }
+
+        if (HasMicrosoftChanges)
+        {
+            MicrosoftClientIdError = ValidateMicrosoftClientId(microsoftClientId);
+        }
+
         if (HasFieldErrors)
             return;
 
@@ -165,9 +208,11 @@ public sealed partial class OAuthAppCredentialsViewModel : ObservableObject
             await _settingsService.SaveSettingsAsync(settings);
             _oauthService.ApplyProviderSettings(oauth);
 
-            GoogleClientId = oauth.Google.ClientId;
-            GoogleClientSecret = oauth.Google.ClientSecret;
-            MicrosoftClientId = oauth.Microsoft.ClientId;
+            Remember(oauth);
+            ShowSavedGoogle();
+            ShowSavedMicrosoft();
+            IsGoogleFormOpen = false;
+            IsMicrosoftFormOpen = false;
             SaveOutcome = Outcome.Done(_localization.GetString("OAuthApp_Saved"), _localization.GetString("OAuthApp_SavedDetail"));
 
             // Never the values: the secret must not reach the log.
@@ -243,6 +288,56 @@ public sealed partial class OAuthAppCredentialsViewModel : ObservableObject
         {
             _log.Warning(ex, "Could not read the stored {Provider} credential", provider);
             return false;
+        }
+    }
+
+    private void Remember(OAuthSettings oauth)
+    {
+        _saved = new Saved(
+            (oauth.Google.ClientId ?? string.Empty).Trim(),
+            (oauth.Google.ClientSecret ?? string.Empty).Trim(),
+            (oauth.Microsoft.ClientId ?? string.Empty).Trim());
+        IsGoogleSetUp = _saved.GoogleClientId.Length > 0;
+        IsMicrosoftSetUp = _saved.MicrosoftClientId.Length > 0;
+        SaveCommand.NotifyCanExecuteChanged();
+    }
+
+    private void ShowSavedGoogle()
+    {
+        GoogleClientId = _saved.GoogleClientId;
+        GoogleClientSecret = _saved.GoogleClientSecret;
+        IsGoogleClientSecretRevealed = false;
+        GoogleClientIdError = string.Empty;
+        GoogleClientSecretError = string.Empty;
+    }
+
+    private void ShowSavedMicrosoft()
+    {
+        MicrosoftClientId = _saved.MicrosoftClientId;
+        MicrosoftClientIdError = string.Empty;
+    }
+
+    partial void OnIsGoogleFormOpenChanged(bool value)
+    {
+        if (value)
+        {
+            IsMicrosoftFormOpen = false;
+        }
+        else
+        {
+            ShowSavedGoogle();
+        }
+    }
+
+    partial void OnIsMicrosoftFormOpenChanged(bool value)
+    {
+        if (value)
+        {
+            IsGoogleFormOpen = false;
+        }
+        else
+        {
+            ShowSavedMicrosoft();
         }
     }
 

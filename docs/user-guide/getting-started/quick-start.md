@@ -187,8 +187,8 @@ Open the **Knowledge Vault** from the rail (KNOWLEDGE group), with `Ctrl+I`, or 
 - **Watch folders:** in **Settings > Knowledge Vault > Watch Folders**, **Add Folder** (with
   or without **Include subfolders**) makes Agent-X import the supported files already in the
   folder and then new and changed ones while it runs. This happens while **Auto-index watch
-  folders** is on (the default); adding or removing a folder takes effect at once, the switch
-  when you save settings.
+  folders** is on (the default); adding or removing a folder takes effect at once, turning
+  it on or off when you save settings.
 
 Before importing picked or dropped files, Agent-X compares their content with the vault. Exact
 copies of documents already there are reported under **Duplicate Documents Detected**:
@@ -265,7 +265,7 @@ written. Questions and answers on this page are not saved as conversations.
 
 AI Chat does not search your Knowledge Vault; for answers from your documents, use Ask Your
 Files. Chat can add live web results in Research Mode: first turn on **Settings > Research
-Mode > Enable Research Mode** and enter a Brave or Serper API key or a SearXNG address, then
+Mode > Web search in chat** and enter a Brave or Serper API key or a SearXNG address, then
 switch on the Research mode button next to the message box. Research Mode is off by default,
 and with it on your questions are sent to the search provider.
 

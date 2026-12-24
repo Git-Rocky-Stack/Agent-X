@@ -106,8 +106,8 @@ Agent-X/
       Views/                        30 pages, Dialogs/ (Command Palette, Jump To, Cheatsheet), ExportDialog,
                                     QuickChatWindow and BranchCompareWindow (each shows a view)
       ViewModels/                   Page and support view models; Coordinators/ for chat
-      Controls/                     Faceplate, LampTile, MarkdownMessageControl,
-                                    NotificationOverlay, OAuthAppCredentialsPanel, SegmentMeter
+      Controls/                     ConnectorAccounts, Faceplate, LampTile,
+                                    MarkdownMessageControl, NotificationOverlay, SegmentMeter
       Converters/                   11 IValueConverter implementations
       Helpers/                      PageViewModelFactory, MarkdownParser, CodeTokenizer,
                                     FlowDirectionHelper, WindowPlacement, ...
@@ -494,8 +494,8 @@ Page view models, with the page each one serves:
 
 Support view models: `CommandPaletteViewModel`, `JumpToViewModel`, `CheatsheetViewModel`,
 `QuickChatViewModel` (Quick Chat window), `BranchComparisonViewModel` (branch comparison window), `ExportViewModel` (export dialog, used from Chat and
-Collections), `OAuthAppCredentialsViewModel` (the credentials form on the Calendar and Email
-pages), and item types such as `ChatMessageItem`, `ConversationListItem` and `SystemPromptItem`.
+Collections), `OAuthAppCredentialsViewModel` (the credentials forms of the
+accounts on the Calendar and Email pages), and item types such as `ChatMessageItem`, `ConversationListItem` and `SystemPromptItem`.
 
 ### 5.4 Custom Controls
 
@@ -510,7 +510,7 @@ pages), and item types such as `ChatMessageItem`, `ConversationListItem` and `Sy
 | `SegmentMeter` | A segmented meter (green to 60%, amber to 85%, red above). |
 | `MarkdownMessageControl` | Renders chat answers from `MarkdownParser` segments: text with bold and inline code, headings, bulleted and numbered list items, and fenced code blocks with syntax highlighting (`CodeTokenizer`) and a Copy button. |
 | `NotificationOverlay` | Toast notifications from `INotificationService`, top right. |
-| `OAuthAppCredentialsPanel` | The OAuth App Credentials form shared by the Calendar and Email pages. |
+| `ConnectorAccounts` | The Google and Microsoft accounts of the Calendar and Email pages: what each waits for, the key for it, and the form for its OAuth client. |
 
 WinUI 3 has no Markdown renderer, so `MarkdownParser` is a small line-based parser rather than
 Markdig; it covers the patterns AI answers use.
@@ -1010,7 +1010,7 @@ confidence. Failures are logged and never fail indexing.
 |---|---|---|
 | Smart Inbox | `InboxService` | Items from browser clips (through the local API) and from the connectors; accept imports into the vault (a copy under `Inbox\Accepted\`), reject, defer, AI previews; connector items are upserted by `(SourcePluginId, ExternalId)` and imported into the vault as they arrive |
 | Connectors | `CalendarPlugin`, `CalendarSyncService`, `GoogleCalendarProvider`, `OutlookCalendarProvider`, `EmailPlugin`, `EmailSyncService`, `GmailProvider`, `OutlookEmailProvider`, `EmailTriageProcessor` | Built-in data connectors, incremental sync with delta tokens, rule-based email triage; started by `BuiltinConnectorLifecycleService` |
-| OAuth | `OAuthService`, `OAuthProviderRegistry` | Browser sign-in with PKCE and state for Google and Microsoft; tokens DPAPI-encrypted in `oauth_credentials`; providers registered from the saved client credentials (`ApplyProviderSettings`), also at run time when OAuth App Credentials are saved |
+| OAuth | `OAuthService`, `OAuthProviderRegistry` | Browser sign-in with PKCE and state for Google and Microsoft; tokens DPAPI-encrypted in `oauth_credentials`; providers registered from the saved client credentials (`ApplyProviderSettings`), also at run time when credentials are saved |
 | Plugins | `PluginService` | Install, enable, disable, uninstall; collectible load contexts; plugins receive `IInboxService` only |
 | Workflows | `WorkflowService`, `WorkflowEngine` | Steps `AiPrompt`, `DocumentLookup`, `TextTransform`, `ConditionalBranch`, `OutputFormat`; one run at a time; interrupted runs are marked failed at startup |
 | Web import | `WebContentFetcher`, `HtmlParser`, `StructuredDataExtractor`, `WebScraperService`, `WebImportService`, `FeedService`, `SitemapParser`, `JsRenderingService` (Playwright) | Pages, feeds and sitemaps; content discovered in remote pages cannot reach private or local addresses (`PrivateNetworkGuard`, `GuardedWebHandler`) |

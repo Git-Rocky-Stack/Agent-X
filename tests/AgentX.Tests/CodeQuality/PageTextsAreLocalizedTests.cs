@@ -221,7 +221,6 @@ public sealed class PageTextsAreLocalizedTests
         var keys = new[]
         {
             "Connector_DisconnectConfirmTitle",
-            "Connector_DisconnectConfirmMessage",
             "WfBuilder_CopyOfTemplate",
             "WfBuilder_DeleteConfirmMessage",
             "WfBuilder_ExportStoredRunTitle",

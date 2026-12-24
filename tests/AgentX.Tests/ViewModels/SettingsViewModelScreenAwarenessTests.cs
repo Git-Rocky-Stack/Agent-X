@@ -38,16 +38,16 @@ public sealed class SettingsViewModelScreenAwarenessTests
     }
 
     [Fact]
-    public void The_research_mode_section_has_the_switch_and_its_description()
+    public void The_research_mode_section_has_the_key_and_its_description()
     {
         var page = XDocument.Load(AppPath("Views", "SettingsPage.xaml"));
         var english = ReswLocalization.For("en-US");
 
-        var toggle = page.Descendants(Presentation + "ToggleSwitch")
+        var toggle = page.Descendants(Presentation + "CheckBox")
             .Single(element => (string?)element.Attribute(Xaml + "Uid") == "Settings_EnableScreenAwareness");
-        toggle.Attribute("IsOn")!.Value.Should().Be("{x:Bind ViewModel.EnableScreenAwareness, Mode=TwoWay}");
-        toggle.Attribute("Header")!.Value.Should().Be(
-            english.GetString("Settings_EnableScreenAwareness.Header"), "the XAML fallback is the en-US text");
+        toggle.Attribute("IsChecked")!.Value.Should().Be("{x:Bind ViewModel.EnableScreenAwareness, Mode=TwoWay}");
+        toggle.Attribute("Content")!.Value.Should().Be(
+            english.GetString("Settings_EnableScreenAwareness.Content"), "the XAML fallback is the en-US text");
 
         var section = toggle.Ancestors().First(element => element.Elements()
             .Concat(element.Elements().Elements())
@@ -57,7 +57,7 @@ public sealed class SettingsViewModelScreenAwarenessTests
 
         var description = page.Descendants(Presentation + "TextBlock")
             .Single(element => (string?)element.Attribute(Xaml + "Uid") == "Settings_ScreenAwarenessDescription");
-        description.Parent.Should().BeSameAs(toggle.Parent, "the description sits under the switch");
+        description.Parent.Should().BeSameAs(toggle.Parent, "the description sits under the key");
         description.Attribute("Text")!.Value.Should().Be(
             english.GetString("Settings_ScreenAwarenessDescription.Text"), "the XAML fallback is the en-US text");
         description.Attribute("Text")!.Value.Should().Contain("Quick Chat")

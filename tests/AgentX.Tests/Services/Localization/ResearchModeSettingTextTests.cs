@@ -13,7 +13,7 @@ namespace AgentX.Tests.Services.Localization;
 public sealed class ResearchModeSettingTextTests
 {
     [Theory]
-    [InlineData("Settings_EnableResearchMode.Header")]
+    [InlineData("Settings_EnableResearchMode.Content")]
     [InlineData("Settings_AugmentAiAnswersWith.Text")]
     public void The_research_mode_setting_does_not_claim_chat_searches_the_vault(string key)
     {

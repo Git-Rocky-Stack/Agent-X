@@ -55,7 +55,7 @@ public sealed partial class WatchFolderSettingsViewModel : ObservableObject
     /// </summary>
     internal Task? CatchUp { get; private set; }
 
-    /// <summary>Loads the folder list and the saved state of the switch.</summary>
+    /// <summary>Loads the folder list and the saved state of the Auto-index key.</summary>
     public async Task LoadAsync()
     {
         try
@@ -107,8 +107,8 @@ public sealed partial class WatchFolderSettingsViewModel : ObservableObject
             return;
         }
 
-        // The service starts watching a folder as soon as it is added. That matches the switch
-        // only while it is on, and then the files already in the folder still need importing.
+        // The service starts watching a folder as soon as it is added. That matches the
+        // Auto-index key only while it is on, and then the files already in the folder still need importing.
         if (await IsAutoIndexOnAsync())
         {
             StartCatchUp();
@@ -149,9 +149,9 @@ public sealed partial class WatchFolderSettingsViewModel : ObservableObject
     }
 
     /// <summary>
-    /// Applies the saved Auto-index watch folders switch to the running service: on starts watching
+    /// Applies the saved Auto-index watch folders key to the running service: on starts watching
     /// and catches up in the background, off stops watching. Called after settings are saved; does
-    /// nothing when the switch did not change.
+    /// nothing when it did not change.
     /// </summary>
     public async Task ApplyAutoIndexAsync(bool enabled)
     {

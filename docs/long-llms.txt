@@ -248,8 +248,8 @@ to the clipboard, Import Workflow pastes). No schedules or triggers.
 ### Calendar and Email Connectors
 
 Google (Gmail and Google Calendar) and Microsoft (Outlook mail and calendar), read-only, over
-OAuth with the user's own OAuth client (OAuth App Credentials on the Calendar and Email
-pages). Synced events and messages become searchable documents in the vault. No CalDAV, IMAP
+OAuth with the user's own OAuth client (Credentials beside the account on the Calendar
+and Email pages). Synced events and messages become searchable documents in the vault. No CalDAV, IMAP
 or Exchange Web Services.
 
 ### Annotations

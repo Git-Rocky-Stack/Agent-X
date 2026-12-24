@@ -49,7 +49,11 @@ public sealed class NoUnreachableViewModelCommandsTests
         {
             foreach (var viewModelType in PageViewModelsOf(sources, Path.GetFileNameWithoutExtension(viewModelPath)))
             {
-                var hosts = FindHosts(sources, viewModelType);
+                // A control that serves every page of a shared base names the base, and a page
+                // reaches a part of its view model through the property that holds it.
+                var hosts = FindHosts(
+                    sources,
+                    [viewModelType, Path.GetFileNameWithoutExtension(viewModelPath), .. HoldersOf(sources, viewModelType)]);
 
                 foreach (Match declaration in RelayCommandDeclaration.Matches(viewModelText))
                 {
@@ -81,7 +85,7 @@ public sealed class NoUnreachableViewModelCommandsTests
 
     /// <summary>
     /// The types whose pages must offer a view model's commands: the type itself, or, when others
-    /// are built on it, each of those, because a page never names the shared base.
+    /// are built on it, each of those, because a page names its own type.
     /// </summary>
     private static List<string> PageViewModelsOf(IReadOnlyDictionary<string, string> sources, string viewModelType)
     {
@@ -92,6 +96,13 @@ public sealed class NoUnreachableViewModelCommandsTests
             .ToList();
         return derived.Count > 0 ? derived : [viewModelType];
     }
+
+    /// <summary>The view models that hand out one of this type as a public property.</summary>
+    private static IEnumerable<string> HoldersOf(IReadOnlyDictionary<string, string> sources, string viewModelType) =>
+        sources
+            .Where(source => IsViewModel(source.Key)
+                && Regex.IsMatch(source.Value, $@"\bpublic\s+{Regex.Escape(viewModelType)}\s+\w+\s*(?:\{{|=>)"))
+            .Select(source => Path.GetFileNameWithoutExtension(source.Key));
 
     private static bool IsViewModel(string path) =>
         path.Contains($"{Path.DirectorySeparatorChar}ViewModels{Path.DirectorySeparatorChar}", StringComparison.Ordinal) &&
@@ -171,14 +182,14 @@ public sealed class NoUnreachableViewModelCommandsTests
 
     /// <summary>
     /// The files that can put a view model's commands in front of a user: every file outside
-    /// the view models that names the view model's type (the page, window, control or dialog
+    /// the view models that names one of the types (the page, window, control or dialog
     /// that holds it), plus the XAML of each such code-behind.
     /// </summary>
     private static Dictionary<string, string> FindHosts(
         IReadOnlyDictionary<string, string> sources,
-        string viewModelType)
+        IReadOnlyList<string> viewModelTypes)
     {
-        var namesType = new Regex($@"\b{Regex.Escape(viewModelType)}\b");
+        var namesType = new Regex($@"\b(?:{string.Join('|', viewModelTypes.Select(Regex.Escape))})\b");
         var hosts = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 
         foreach (var (path, text) in sources)

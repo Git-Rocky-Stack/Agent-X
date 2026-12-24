@@ -58,8 +58,8 @@
                                    Style="{StaticResource SectionTitleStyle}" />
 
                         <StackPanel Spacing="8">
-                            <ToggleSwitch x:Uid="Settings_GpuLayersAutomatic" Header="Automatic GPU layers"
-                                          IsOn="{x:Bind ViewModel.BuiltInModel.IsGpuLayersAutomatic, Mode=TwoWay}" />
+                            <CheckBox x:Uid="Settings_GpuLayersAutomatic" Content="Automatic GPU layers"
+                                      IsChecked="{x:Bind ViewModel.BuiltInModel.IsGpuLayersAutomatic, Mode=TwoWay}" />
                             <TextBlock x:Uid="Settings_GpuLayersHint"
                                        Text="Automatic picks 16 to 33 layers from an NVIDIA GPU's video memory (none below 2 GB); 0 keeps the model on the CPU. Layers run on the GPU only when the NVIDIA CUDA 12 Toolkit is installed. Saving reloads the built-in model."
                                        Style="{StaticResource CaptionStyle}"
@@ -267,8 +267,8 @@
                                        TextWrapping="Wrap" />
                         </StackPanel>
 
-                        <ToggleSwitch x:Uid="Settings_EnableAutoRouting" Header="Automatic routing"
-                                      IsOn="{x:Bind ViewModel.EnableModelRouting, Mode=TwoWay}" />
+                        <CheckBox x:Uid="Settings_EnableAutoRouting" Content="Automatic routing"
+                                  IsChecked="{x:Bind ViewModel.EnableModelRouting, Mode=TwoWay}" />
 
                         <StackPanel Spacing="8"
                                     Visibility="{x:Bind ViewModel.EnableModelRouting, Mode=OneWay, Converter={StaticResource BoolToVisibility}}">
@@ -408,16 +408,16 @@
                             </StackPanel>
                         </Grid>
 
-                        <ToggleSwitch x:Uid="Settings_AutoIndexWatchFolders" Header="Auto-index watch folders"
-                                      IsOn="{x:Bind ViewModel.AutoIndexWatchFolders, Mode=TwoWay}" />
+                        <CheckBox x:Uid="Settings_AutoIndexWatchFolders" Content="Auto-index watch folders"
+                                  IsChecked="{x:Bind ViewModel.AutoIndexWatchFolders, Mode=TwoWay}" />
 
                         <!-- Watch folders (WatchFolderSettingsViewModel). Adding and removing act at once;
-                             the switch above is applied to the watcher when settings are saved. -->
+                             the key above is applied to the watcher when settings are saved. -->
                         <StackPanel Spacing="8">
                             <controls:EngravedLabel x:Uid="Settings_WatchFolders" Text="Watch Folders"
                                        Style="{StaticResource PlateLabelStyle}" />
                             <TextBlock x:Uid="Settings_WatchFoldersDescription"
-                                       Text="While the switch is on, Agent-X imports the supported files in these folders and keeps importing new and changed ones while it runs. Adding or removing a folder takes effect at once; the switch takes effect when you save settings."
+                                       Text="Agent-X imports the supported files in these folders and keeps importing new and changed ones while it runs. A folder you add or remove counts at once."
                                        Style="{StaticResource CaptionStyle}"
                                        TextWrapping="Wrap" />
 
@@ -482,8 +482,8 @@
                                        TextWrapping="Wrap" />
                         </StackPanel>
 
-                        <ToggleSwitch x:Uid="Settings_EnableResearchMode" Header=""
-                                      IsOn="{x:Bind ViewModel.EnableResearchMode, Mode=TwoWay}" />
+                        <CheckBox x:Uid="Settings_EnableResearchMode" Content="Web search in chat"
+                                  IsChecked="{x:Bind ViewModel.EnableResearchMode, Mode=TwoWay}" />
 
                         <StackPanel Spacing="12"
                                     Visibility="{x:Bind ViewModel.EnableResearchMode, Mode=OneWay, Converter={StaticResource BoolToVisibility}}">
@@ -539,8 +539,8 @@
                              ScreenCaptureService reads the window Quick Chat recorded when it was
                              summoned, with the OCR built into Windows. -->
                         <StackPanel Spacing="8">
-                            <ToggleSwitch x:Uid="Settings_EnableScreenAwareness" Header="Screen awareness in Quick Chat"
-                                          IsOn="{x:Bind ViewModel.EnableScreenAwareness, Mode=TwoWay}" />
+                            <CheckBox x:Uid="Settings_EnableScreenAwareness" Content="Screen awareness in Quick Chat"
+                                      IsChecked="{x:Bind ViewModel.EnableScreenAwareness, Mode=TwoWay}" />
                             <TextBlock x:Uid="Settings_ScreenAwarenessDescription"
                                        Text="Quick Chat reads the text of the window that was in front when you summoned it, with Windows OCR on this computer, and adds it to your question."
                                        Style="{StaticResource CaptionStyle}"
@@ -599,8 +599,8 @@
                                        TextWrapping="Wrap" />
                         </StackPanel>
 
-                        <ToggleSwitch x:Uid="Settings_EnableLocalApi" Header="Local API"
-                                      IsOn="{x:Bind ViewModel.LocalApiEnabled, Mode=TwoWay}" />
+                        <CheckBox x:Uid="Settings_EnableLocalApi" Content="Local API"
+                                  IsChecked="{x:Bind ViewModel.LocalApiEnabled, Mode=TwoWay}" />
 
                         <StackPanel Spacing="8"
                                     Visibility="{x:Bind ViewModel.LocalApiEnabled, Mode=OneWay, Converter={StaticResource BoolToVisibility}}">
@@ -639,7 +639,7 @@
                                         Style="{StaticResource SecondaryButtonStyle}"
                                         Command="{x:Bind ViewModel.RegenerateApiTokenCommand}" />
                             </Grid>
-                            <TextBlock x:Uid="Settings_KeepThisTokenSecret" Text="Keep this token secret. Regenerating it revokes the old token at once, so paired clients stop working until you paste the new one. Turning the API on or off takes effect when you save settings."
+                            <TextBlock x:Uid="Settings_KeepThisTokenSecret" Text="Keep this token secret. Regenerating it revokes the old token at once, so paired clients stop working until you paste the new one."
                                        Style="{StaticResource CaptionStyle}"
                                        TextWrapping="Wrap" />
                         </StackPanel>

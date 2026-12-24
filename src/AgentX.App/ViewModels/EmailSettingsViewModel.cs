@@ -40,6 +40,11 @@ public sealed partial class EmailSettingsViewModel : ConnectorSettingsViewModel
     [ObservableProperty] private int _syncDaysBack = 30;
     [ObservableProperty] private bool _includeAttachmentNames = true;
 
+    /// <summary>A product name, the same in every language.</summary>
+    public override string GoogleAccountName => "Gmail";
+
+    public override string MicrosoftAccountName => Localization.GetString("EmailSet_AccountOutlook");
+
     protected override string GoogleScopes =>
         "https://www.googleapis.com/auth/gmail.readonly https://www.googleapis.com/auth/userinfo.profile";
 
@@ -57,6 +62,10 @@ public sealed partial class EmailSettingsViewModel : ConnectorSettingsViewModel
 
     [ObservableProperty]
     private bool _isLoadingFolders;
+
+    /// <summary>Why the folders could not be read; the list then shows the ones read before.</summary>
+    [ObservableProperty]
+    private Outcome? _folderOutcome;
 
     /// <summary>True when the connected accounts reported at least one folder.</summary>
     public bool HasFolders => Folders.Count > 0;
@@ -96,6 +105,7 @@ public sealed partial class EmailSettingsViewModel : ConnectorSettingsViewModel
     private async Task RefreshFoldersAsync()
     {
         IsLoadingFolders = true;
+        FolderOutcome = null;
 
         try
         {
@@ -106,6 +116,7 @@ public sealed partial class EmailSettingsViewModel : ConnectorSettingsViewModel
         catch (Exception ex)
         {
             Log.Warning(ex, "The mail folders could not be listed");
+            FolderOutcome = Outcome.Failed(Localization.GetString("EmailSet_FoldersFailed"));
         }
         finally
         {

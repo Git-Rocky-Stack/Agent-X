@@ -1443,7 +1443,7 @@ The Smart Inbox holds items for triage before they enter the vault. Items come f
 
 **Namespace**: `AgentX.Core.Services.OAuth` | **Implementation**: `OAuthService`
 
-OAuth 2.0 sign-in for the Calendar and Email connectors (Google and Microsoft). Agent-X ships no client credentials: a provider is registered only after its client ID is saved under "OAuth App Credentials" on the Calendar Connector or Email Connector page. The flow opens the system browser, receives the callback on a localhost listener, checks the `state` value and uses PKCE. Tokens are stored DPAPI-encrypted in the `OAuthCredentials` table and decrypted only in memory. When the service is created, the app applies `AppSettings.OAuth` to it with `ApplySettings` and `ApplyProviderSettings`.
+OAuth 2.0 sign-in for the Calendar and Email connectors (Google and Microsoft). Agent-X ships no client credentials: a provider is registered only after its client ID is saved under Credentials beside the account on the Calendar or Email page. The flow opens the system browser, receives the callback on a localhost listener, checks the `state` value and uses PKCE. Tokens are stored DPAPI-encrypted in the `OAuthCredentials` table and decrypted only in memory. When the service is created, the app applies `AppSettings.OAuth` to it with `ApplySettings` and `ApplyProviderSettings`.
 
 | Member | Description |
 |--------|-------------|

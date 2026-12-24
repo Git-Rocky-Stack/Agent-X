@@ -322,8 +322,8 @@
   <data name="UserGuide_WebSearch_Step2.Text" xml:space="preserve"><value>検索：設定の [チャットの Web 検索] がオンで、チャットの [リサーチ] ボタンが点灯している場合、送信したメッセージがそのまま検索されます (検索は 15 秒で打ち切られます)。ページを開いたりダウンロードしたりはせず、モデルに渡されるのは各結果のタイトル、アドレス、スニペットだけです。検索が失敗した、時間切れになった、何も見つからなかった場合は、Web の結果なしで回答が作成され、その旨が通知されます。</value></data>
   <data name="UserGuide_WebSearch_Step3.Text" xml:space="preserve"><value>回答：モデルには、使った結果を [1]、[2] のように引用するよう指示されます。回答の下の「Web ソース」に結果が番号付きで表示され、クリックするとブラウザーでページが開きます (開くのは http と https のアドレスだけです)。ソースはメッセージとともに保存され、会話を開き直しても表示されます。</value></data>
   <data name="UserGuide_WebSearch_Modes_Title.Text" xml:space="preserve"><value>リサーチ モードの使い方</value></data>
-  <data name="UserGuide_WebSearch_Mode1_Title.Text" xml:space="preserve"><value>2 つのスイッチ</value></data>
-  <data name="UserGuide_WebSearch_Mode1_Description.Text" xml:space="preserve"><value>リサーチ モードを使うには、設定の [チャットの Web 検索] と、チャットのメッセージ ボックスの横にある [リサーチ] ボタンの両方が必要です。設定のスイッチがオフの場合やプロバイダーが設定されていない場合、チャットは Web 検索を行わなかった理由を一度だけ表示し、Web の結果なしで回答します。質問に最新情報が必要かどうかを自動で判断する機能はありません。</value></data>
+  <data name="UserGuide_WebSearch_Mode1_Title.Text" xml:space="preserve"><value>必要なもの</value></data>
+  <data name="UserGuide_WebSearch_Mode1_Description.Text" xml:space="preserve"><value>リサーチ モードを使うには、設定の [チャットの Web 検索] と、チャットのメッセージ ボックスの横にある [リサーチ] ボタンの両方が必要です。設定で Web 検索がオフの場合やプロバイダーが設定されていない場合、チャットは Web 検索を行わなかった理由を一度だけ表示し、Web の結果なしで回答します。質問に最新情報が必要かどうかを自動で判断する機能はありません。</value></data>
   <data name="UserGuide_WebSearch_Mode2_Title.Text" xml:space="preserve"><value>エクスポートでのソース</value></data>
   <data name="UserGuide_WebSearch_Mode2_Description.Text" xml:space="preserve"><value>ソースは回答ごとに保存されるため、会話のエクスポートに含めることができます。エクスポート ダイアログで [引用を含める] をオンにすると、各回答の下にそのソースが [n] の番号どおりに一覧表示されます。メッセージ ボックスに /search プレフィックスや専用の Web ボタンはありません。</value></data>
   <data name="UserGuide_WebSearch_Mode3_Title.Text" xml:space="preserve"><value>Vault と Web は別々</value></data>
@@ -450,7 +450,7 @@
   <data name="UserGuide_WorkspaceProfiles_Creating_Title.Text" xml:space="preserve"><value>プロファイルの作成</value></data>
   <data name="UserGuide_WorkspaceProfiles_Create1.Text" xml:space="preserve"><value>サイドバーから「プロファイル」を開き、左側のパネルに名前と説明 (省略可) を入力して「プロファイルを作成」をクリックします。新しいプロファイルがエディターに表示されます。</value></data>
   <data name="UserGuide_WorkspaceProfiles_Create2.Text" xml:space="preserve"><value>モデル (例: llama3.2) とメモを入力し、プロファイルに含めるコレクションにチェックを付けます。「プロファイルを保存」をクリックすると保存されます。</value></data>
-  <data name="UserGuide_WorkspaceProfiles_Create3.Text" xml:space="preserve"><value>「既定のプロファイル」スイッチは 1 つのプロファイルを既定としてマークします。保存すると、他のプロファイルのマークは外れます。「複製」は最後に保存した内容でプロファイルをコピーします。「プロファイルを削除」は確認のうえ、プロファイルのみを削除します。Agent-X は起動時にプロファイルを読み込みません。</value></data>
+  <data name="UserGuide_WorkspaceProfiles_Create3.Text" xml:space="preserve"><value>「既定のプロファイル」は 1 つのプロファイルを既定としてマークします。保存すると、他のプロファイルのマークは外れます。「複製」は最後に保存した内容でプロファイルをコピーします。「プロファイルを削除」は確認のうえ、プロファイルのみを削除します。Agent-X は起動時にプロファイルを読み込みません。</value></data>
   <data name="UserGuide_WorkspaceProfiles_UseCases_Title.Text" xml:space="preserve"><value>ユース ケース</value></data>
   <data name="UserGuide_WorkspaceProfiles_UseCase1.Text" xml:space="preserve"><value>モデルのメモ: プロジェクトごとに適した Ollama モデルを記録しておき、プロジェクトを切り替えるときに「設定」でそのモデルを自分で選択します。</value></data>
   <data name="UserGuide_WorkspaceProfiles_UseCase2.Text" xml:space="preserve"><value>プロジェクトの参照情報: クライアントやプロジェクトに属するコレクションやメモを 1 か所にまとめ、その作業を再開するときにすぐ参照できるようにします。</value></data>
@@ -467,14 +467,14 @@
   <data name="UserGuide_Plugins_Capability3.Text" xml:space="preserve"><value>その他のプラグインの種類：マニフェストではプラグインを AI プロバイダー、Quick Action、ワークフロー ステップ、テーマとして指定することもでき、プラグイン ページにも表示されますが、Agent-X はまだこれらのプラグインを呼び出しません。モデル、アクション、ワークフロー ステップ、テーマが追加されることはありません。</value></data>
   <data name="UserGuide_Plugins_Capability4.Text" xml:space="preserve"><value>分離であってサンドボックスではない：各プラグインは専用のアンロード可能なアセンブリ コンテキストに読み込まれます。これにより依存関係がアプリのものと分けられ、無効にしたときにアンロードできます。分けられるのはコードであって権限ではありません。プラグインは、実行するほかのプログラムと同じようにファイルやネットワークにアクセスできます。</value></data>
   <data name="UserGuide_Integrations_Title.Text" xml:space="preserve"><value>カレンダーとメール</value></data>
-  <data name="UserGuide_Integrations_Description.Text" xml:space="preserve"><value>Microsoft Outlook または Google (Gmail と Google カレンダー) を接続すると、Agent-X はカレンダーのイベントとメールをドキュメントと並べて取り込みます。同期された各イベントやメッセージは Smart Inbox に追加され、検索可能なドキュメントとして Knowledge Vault にインポートされます。対応しているのはこれらのプロバイダーだけで、CalDAV、IMAP、Exchange Web Services のコネクタはありません。コネクタは読み取り専用で、Agent-X がアカウント内で送信、返信、変更を行うことはありません。Agent-X には OAuth クライアントが付属していないため、アカウントを接続する前に、カレンダー ページとメール ページ (両方で共有されます) の「接続済みアカウント」の下にある「OAuth アプリの資格情報」に自分のものを入力し、[資格情報を保存] をクリックします。資格情報は再起動しなくてもすぐに適用されます。</value></data>
+  <data name="UserGuide_Integrations_Description.Text" xml:space="preserve"><value>Microsoft Outlook または Google (Gmail と Google カレンダー) を接続すると、Agent-X はカレンダーのイベントとメールをドキュメントと並べて取り込みます。同期された各イベントやメッセージは Smart Inbox に追加され、検索可能なドキュメントとして Knowledge Vault にインポートされます。対応しているのはこれらのプロバイダーだけで、CalDAV、IMAP、Exchange Web Services のコネクタはありません。コネクタは読み取り専用で、Agent-X がアカウント内で送信、返信、変更を行うことはありません。Agent-X には OAuth クライアントが付属していないため、まずご自身のものが必要です。カレンダー ページまたはメール ページで、アカウントの横の [資格情報] を選び、入力して [資格情報を保存] をクリックします。2 つのページは資格情報とサインインを共有し、再起動は必要ありません。</value></data>
   <data name="UserGuide_Integrations_Calendar_Title.Text" xml:space="preserve"><value>カレンダー統合</value></data>
   <data name="UserGuide_Integrations_Calendar1.Text" xml:space="preserve"><value>Outlook (Microsoft Graph 経由の OAuth) または Google カレンダー (Google 経由の OAuth) を接続します。カレンダー コネクタは、選択した過去と未来の日数 (既定は 90 日と 30 日) の範囲にわたって、スケジュールに従って (既定では 15 分ごとに) イベントを同期します。手動同期もいつでも実行できます。</value></data>
   <data name="UserGuide_Integrations_Calendar2.Text" xml:space="preserve"><value>Google の資格情報 (Gmail と Google カレンダー用)：Google Cloud コンソール ([API とサービス] &gt; [認証情報]) で、Gmail API と Google Calendar API を有効にし、自分のアカウントをテスト ユーザーに追加したプロジェクトに、種類が「デスクトップ アプリ」の OAuth クライアント ID を作成します。そのクライアント ID (末尾が .apps.googleusercontent.com) とクライアント シークレットを入力します。シークレットは [表示] をクリックするまで伏せ字で表示され、暗号化して保存されます。Google を削除するには、クライアント ID を空にして保存します。シークレットも一緒に削除されます。</value></data>
   <data name="UserGuide_Integrations_Calendar3.Text" xml:space="preserve"><value>イベントが何かを起動することはありません。カレンダーをきっかけに動くワークフロー、自動の会議ブリーフ、他のサービスへの投稿はありません。同期されたイベントは他と同じドキュメントなので、チャットや Ask Your Files で質問できます。</value></data>
   <data name="UserGuide_Integrations_Email_Title.Text" xml:space="preserve"><value>Email 統合</value></data>
   <data name="UserGuide_Integrations_Email1.Text" xml:space="preserve"><value>Outlook (Microsoft Graph 経由の OAuth) または Gmail (Google 経由の OAuth) を接続します。IMAP には対応していません。同期するフォルダー、1 回の同期で取得するメッセージ数 (既定は 50)、さかのぼる日数 (既定は 30) を選択します。メールは既定で 10 分ごとに同期され、各メッセージは検索可能なドキュメントになります。</value></data>
-  <data name="UserGuide_Integrations_Email2.Text" xml:space="preserve"><value>Microsoft の資格情報 (Outlook のメールと予定表用)：Microsoft Entra 管理センター ([アプリの登録]) で、任意の組織ディレクトリ内のアカウントと個人用 Microsoft アカウント向けのアプリを登録し、[認証] で「モバイル アプリケーションとデスクトップ アプリケーション」プラットフォームを、ページに表示されるリダイレクト URI (既定は http://localhost:8401/oauth/callback) とともに追加します。そのアプリケーション (クライアント) ID を入力します。シークレットは不要です。フォームは、スペースや改行を含む値、末尾が .apps.googleusercontent.com でない Google クライアント ID、シークレットのない Google クライアント ID、00000000-0000-0000-0000-000000000000 の形式でない Microsoft ID を受け付けず、フィールドの下にメッセージを表示します。クライアント ID を変更するには、まず「接続済みアカウント」で [切断] をクリックし、保存してから接続し直します。Google のシークレットだけを変更した場合、アカウントは接続されたままです。</value></data>
+  <data name="UserGuide_Integrations_Email2.Text" xml:space="preserve"><value>Microsoft の資格情報 (Outlook のメールと予定表用)：Microsoft Entra 管理センター ([アプリの登録]) で、任意の組織ディレクトリ内のアカウントと個人用 Microsoft アカウント向けのアプリを登録し、[認証] で「モバイル アプリケーションとデスクトップ アプリケーション」プラットフォームを、ページに表示されるリダイレクト URI (既定は http://localhost:8401/oauth/callback) とともに追加します。そのアプリケーション (クライアント) ID を入力します。シークレットは不要です。フォームは、スペースや改行を含む値、末尾が .apps.googleusercontent.com でない Google クライアント ID、シークレットのない Google クライアント ID、00000000-0000-0000-0000-000000000000 の形式でない Microsoft ID を受け付けず、フィールドの下にメッセージを表示します。クライアント ID を変更するには、まずアカウントの横の [切断] をクリックし、保存してから接続し直します。Google のシークレットだけを変更した場合、アカウントは接続されたままです。</value></data>
   <data name="UserGuide_Integrations_Email3.Text" xml:space="preserve"><value>メールが自動化を起動することはありません。メールをきっかけに動くワークフローはなく、Agent-X が返信を下書き、キューイング、送信することもありません。各メッセージは、固定のキーワードと送信者のルールによって、要対応、会議、金融、ニュースレター、通知などのカテゴリに分類されます。メールの分類に AI モデルは使われません。プレーン テキストの部分がないメッセージは、HTML から変換した読みやすいテキストとして保存され、インデックスが作成されます。</value></data>
   <data name="UserGuide_BackupRestore_Title.Text" xml:space="preserve"><value>バックアップと復元</value></data>
   <data name="UserGuide_BackupRestore_Description.Text" xml:space="preserve"><value>バックアップと復元では、Agent-X のデータベースと、必要に応じて Web インポートで保存したページを、パスワードで保護できる 1 つの .agentxbak ファイルに保存します。復元すると、現在のデータベースがバックアップの内容に置き換えられます。設定、API キー、ログ、ダウンロードしたモデル、プラグインはバックアップに含まれません。</value></data>
@@ -827,7 +827,6 @@
   <data name="Settings_EncryptionReopenFailed" xml:space="preserve"><value>データベースは暗号化されましたが、再度開けませんでした。Agent-X を再起動してください。理由はログに記録されています。</value></data>
   <data name="Settings_EncryptionFailed" xml:space="preserve"><value>データベースは暗号化されませんでした。データは元のままです。もう一度お試しください。理由はログに記録されています。</value></data>
   <data name="Chat_MessageTokenSpeed" xml:space="preserve"><value>{0} トークン/秒</value></data>
-  <data name="Settings_EnableScreenAwareness.Header" xml:space="preserve"><value>クイック チャットの画面コンテキスト</value></data>
   <data name="Settings_ScreenAwarenessDescription.Text" xml:space="preserve"><value>クイック チャットは、呼び出したときに前面にあったウィンドウのテキストを、この PC 上で Windows に組み込まれた OCR で読み取り、質問に追加します。</value></data>
   <data name="Chat_ShortcutNewConversation" xml:space="preserve"><value>新しい会話</value></data>
   <data name="Chat_ShortcutToggleConversationPane" xml:space="preserve"><value>会話ペインの表示/非表示を切り替え</value></data>
@@ -1066,16 +1065,12 @@
   <data name="Search_SaveFilterBtn.ToolTipService.ToolTip" xml:space="preserve"><value>言葉、モード、フィルター、並び順を残します</value></data>
   <data name="Search_ClearFiltersBtn.Content" xml:space="preserve"><value>フィルターをクリア</value></data>
   <data name="Search_PageRun.Text" xml:space="preserve"><value>ページ</value></data>
-  <data name="OAuthApp_Title.Text" xml:space="preserve"><value>OAuth アプリの資格情報</value></data>
-  <data name="OAuthApp_Intro.Text" xml:space="preserve"><value>Agent-X には OAuth クライアントの資格情報が含まれていないため、アカウントを接続するにはご自身の資格情報が必要です。カレンダー コネクタとメール コネクタで共有され、保存するとすぐに適用されます。</value></data>
-  <data name="OAuthApp_GoogleHeading.Text" xml:space="preserve"><value>Google (Gmail と Google カレンダー)</value></data>
   <data name="OAuthApp_GoogleHint.Text" xml:space="preserve"><value>Google Cloud Console で、種類が「デスクトップ アプリ」の OAuth クライアント ID を作成します ([API とサービス] &gt; [認証情報])。そのプロジェクトでは Gmail API と Google Calendar API を有効にし、ご自身のアカウントをテスト ユーザーとして追加しておく必要があります。</value></data>
   <data name="OAuthApp_GoogleClientIdLabel.Text" xml:space="preserve"><value>クライアント ID</value></data>
   <data name="OAuthApp_GoogleClientIdBox.PlaceholderText" xml:space="preserve"><value>末尾が .apps.googleusercontent.com の ID</value></data>
   <data name="OAuthApp_GoogleClientSecretLabel.Text" xml:space="preserve"><value>クライアント シークレット</value></data>
   <data name="OAuthApp_RevealGoogleSecret.Content" xml:space="preserve"><value>表示</value></data>
   <data name="OAuthApp_RevealGoogleSecret.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Google のクライアント シークレットを表示</value></data>
-  <data name="OAuthApp_MicrosoftHeading.Text" xml:space="preserve"><value>Microsoft (Outlook のメールと予定表)</value></data>
   <data name="OAuthApp_MicrosoftHint.Text" xml:space="preserve"><value>Microsoft Entra 管理センターでアプリを登録します ([アプリの登録])。対象は、任意の組織ディレクトリ内のアカウントと個人用 Microsoft アカウントです。[認証] で、下のリダイレクト URI を指定して「モバイル アプリケーションとデスクトップ アプリケーション」プラットフォームを追加します。クライアント シークレットは不要です。</value></data>
   <data name="OAuthApp_MicrosoftRedirectLabel.Text" xml:space="preserve"><value>リダイレクト URI</value></data>
   <data name="OAuthApp_MicrosoftClientIdLabel.Text" xml:space="preserve"><value>アプリケーション (クライアント) ID</value></data>
@@ -1087,8 +1082,8 @@
   <data name="OAuthApp_ErrMicrosoftClientId" xml:space="preserve"><value>アプリケーション (クライアント) ID ではありません。アプリの [概要] ページからコピーしてください。形式は 00000000-0000-0000-0000-000000000000 です。</value></data>
   <data name="OAuthApp_DisconnectGoogleFirst" xml:space="preserve"><value>このクライアント ID を変更または削除する前に、Google アカウントを切断してください。アカウントはこのクライアント ID でサインインしています。</value></data>
   <data name="OAuthApp_DisconnectMicrosoftFirst" xml:space="preserve"><value>このクライアント ID を変更または削除する前に、Microsoft アカウントを切断してください。アカウントはこのクライアント ID でサインインしています。</value></data>
-  <data name="OAuthApp_GoogleNotSetUp" xml:space="preserve"><value>Google サインインが設定されていません。このページの [OAuth アプリの資格情報] にクライアント ID とシークレットを入力して保存してから、接続してください。</value></data>
-  <data name="OAuthApp_MicrosoftNotSetUp" xml:space="preserve"><value>Microsoft サインインが設定されていません。このページの [OAuth アプリの資格情報] にアプリケーション (クライアント) ID を入力して保存してから、接続してください。</value></data>
+  <data name="OAuthApp_GoogleNotSetUp" xml:space="preserve"><value>Google サインインが設定されていません。アカウントの横の「資格情報」を選び、クライアント ID とシークレットを入力して保存してから、接続してください。</value></data>
+  <data name="OAuthApp_MicrosoftNotSetUp" xml:space="preserve"><value>Microsoft サインインが設定されていません。アカウントの横の「資格情報」を選び、アプリケーション (クライアント) ID を入力して保存してから、接続してください。</value></data>
   <data name="Search_WorkflowBtn.ToolTipService.ToolTip" xml:space="preserve"><value>この結果をワークフローで使用</value></data>
   <data name="Search_HistoryTitle.Text" xml:space="preserve"><value>検索履歴</value></data>
   <data name="Search_ClearHistoryBtn.ToolTipService.ToolTip" xml:space="preserve"><value>検索履歴をクリア</value></data>
@@ -1216,7 +1211,6 @@
   <data name="HwAdvisor_ModelQwen25Coder32b" xml:space="preserve"><value>Qwen 2.5 Coder (32B)。複数のファイルにまたがる大きめのコード作業に。</value></data>
   <data name="HwAdvisor_ModelMxbaiEmbedLarge" xml:space="preserve"><value>Mixedbread Embed Large。英語のドキュメント向け。小さいモデルより正確です。</value></data>
   <data name="Settings_BuiltInLlm.Text" xml:space="preserve"><value>内蔵モデル</value></data>
-  <data name="Settings_GpuLayersAutomatic.Header" xml:space="preserve"><value>GPU レイヤーを自動設定</value></data>
   <data name="Settings_GpuLayers.Text" xml:space="preserve"><value>GPU レイヤー</value></data>
   <data name="Settings_GpuLayersHint.Text" xml:space="preserve"><value>自動では NVIDIA GPU のビデオ メモリに応じて 16 から 33 のレイヤーを選びます (2 GB 未満では 0)。0 にするとモデルは CPU で動作します。レイヤーが GPU で動作するのは NVIDIA CUDA 12 Toolkit がインストールされている場合だけです。保存すると組み込みモデルが再読み込みされます。</value></data>
   <data name="Digest_TopSearches.Text" xml:space="preserve"><value>上位の検索</value></data>
@@ -1620,7 +1614,6 @@
   <data name="Settings_ChangesApplyImmediatelySystem.Text" xml:space="preserve"><value>変更は即座に適用されます。「システム既定」は Windows のテーマに従います。</value></data>
   <data name="Settings_MultiModelRouting.Text" xml:space="preserve"><value>マルチモデル ルーティング</value></data>
   <data name="Settings_AutomaticallyRoutePromptsTo.Text" xml:space="preserve"><value>メッセージの内容に応じてプロバイダーを選びます。抽出とチャットはまずこのコンピューターのモデルへ、分析とコードは、設定されていればまずクラウド プロバイダーへ送られます。</value></data>
-  <data name="Settings_EnableAutoRouting.Header" xml:space="preserve"><value>自動ルーティング</value></data>
   <data name="Settings_RoutingProfile.Text" xml:space="preserve"><value>ルーティング プロファイル</value></data>
   <data name="Settings_CostOptimizedLocalModels.Text" xml:space="preserve"><value>コスト最適化: すべてのタスクをローカル モデルで処理し、クラウドはフォールバックのみ</value></data>
   <data name="Settings_QualityOptimizedCloudModels.Text" xml:space="preserve"><value>品質最適化: 分析、コード、クリエイティブにクラウド モデルを使用</value></data>
@@ -1635,10 +1628,8 @@
   <data name="Settings_ChunkSizeTokens.Text" xml:space="preserve"><value>パッセージの長さ (トークン)</value></data>
   <data name="Settings_ChunkOverlap.Text" xml:space="preserve"><value>パッセージの重なり</value></data>
   <data name="Settings_TopKResults.Text" xml:space="preserve"><value>回答ごとのパッセージ数</value></data>
-  <data name="Settings_AutoIndexWatchFolders.Header" xml:space="preserve"><value>監視フォルダーを自動インデックス</value></data>
   <data name="Settings_ResearchMode.Text" xml:space="preserve"><value>リサーチ モード</value></data>
   <data name="Settings_AugmentAiAnswersWith.Text" xml:space="preserve"><value>オンにすると、チャットの [リサーチ] ボタンが、ここで選んだ検索プロバイダーに質問を送り、結果を出典とともに回答に加えます。</value></data>
-  <data name="Settings_EnableResearchMode.Header" xml:space="preserve"><value>チャットの Web 検索</value></data>
   <data name="Settings_SearchProvider.Text" xml:space="preserve"><value>検索プロバイダー</value></data>
   <data name="Settings_SearchApiKey.Text" xml:space="preserve"><value>API キーまたはインスタンス URL</value></data>
   <data name="Settings_EnterYourSearchApiPh.PlaceholderText" xml:space="preserve"><value>Brave または Serper の API キー、または SearXNG の URL</value></data>
@@ -1649,7 +1640,6 @@
   <data name="Settings_Encrypted.OnContent" xml:space="preserve"><value>暗号化済み</value></data>
   <data name="Settings_Encrypted.OffContent" xml:space="preserve"><value>暗号化なし</value></data>
   <data name="Settings_Connections.Text" xml:space="preserve"><value>接続</value></data>
-  <data name="Settings_EnableLocalApi.Header" xml:space="preserve"><value>ローカル API</value></data>
   <data name="Settings_ApiToken.Text" xml:space="preserve"><value>API トークン</value></data>
   <data name="Settings_NoTokenYetClickPh.PlaceholderText" xml:space="preserve"><value>トークンがまだありません。[再生成] で作成できます。</value></data>
   <data name="Settings_RevealApiToken.Content" xml:space="preserve"><value>表示</value></data>
@@ -1657,7 +1647,7 @@
   <data name="Settings_Copy.Content" xml:space="preserve"><value>コピー</value></data>
   <data name="Settings_Copy.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>API トークンをコピー</value></data>
   <data name="Settings_Regenerate.Content" xml:space="preserve"><value>再生成</value></data>
-  <data name="Settings_KeepThisTokenSecret.Text" xml:space="preserve"><value>このトークンは秘密にしてください。再生成すると古いトークンは直ちに無効になり、新しいトークンを貼り付けるまでペアリング済みのクライアントは動作しません。API のオン/オフは設定を保存したときに反映されます。</value></data>
+  <data name="Settings_KeepThisTokenSecret.Text" xml:space="preserve"><value>このトークンは秘密にしてください。再生成すると古いトークンは直ちに無効になり、新しいトークンを貼り付けるまでペアリング済みのクライアントは動作しません。</value></data>
   <data name="Settings_SaveSettings.Content" xml:space="preserve"><value>設定を保存</value></data>
   <data name="Settings_ResetToDefaults.Content" xml:space="preserve"><value>既定値にリセット</value></data>
   <data name="Backup_BackupRestore.Text" xml:space="preserve"><value>バックアップと復元</value></data>
@@ -1678,41 +1668,23 @@
   <data name="Backup_DeleteBackupTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>バックアップを削除</value></data>
   <data name="EmailSet_EmailConnector.Text" xml:space="preserve"><value>メール</value></data>
   <data name="EmailSet_SyncGmailAndOutlook.Text" xml:space="preserve"><value>Gmail と Outlook のメールを Knowledge Vault に取り込み、検索とチャットで使えるようにします。</value></data>
-  <data name="EmailSet_ConnectedAccounts.Text" xml:space="preserve"><value>接続済みアカウント</value></data>
-  <data name="EmailSet_Connect.Content" xml:space="preserve"><value>接続</value></data>
-  <data name="EmailSet_Disconnect.Content" xml:space="preserve"><value>切断</value></data>
-  <data name="EmailSet_OutlookEmail.Text" xml:space="preserve"><value>Outlook メール</value></data>
-  <data name="EmailSet_Connect2.Content" xml:space="preserve"><value>接続</value></data>
-  <data name="EmailSet_Disconnect2.Content" xml:space="preserve"><value>切断</value></data>
   <data name="EmailSet_SyncSettings.Text" xml:space="preserve"><value>同期設定</value></data>
-  <data name="EmailSet_EmailSync.Header" xml:space="preserve"><value>メール同期</value></data>
   <data name="EmailSet_SyncIntervalMinutes.Text" xml:space="preserve"><value>間隔 (分)</value></data>
   <data name="EmailSet_MaxMessagesPerSync.Text" xml:space="preserve"><value>1 回の同期の最大件数</value></data>
   <data name="EmailSet_SyncDaysBack.Text" xml:space="preserve"><value>さかのぼる日数</value></data>
-  <data name="EmailSet_IncludeAttachmentNamesIn.Header" xml:space="preserve"><value>添付ファイル名を検索インデックスに含める</value></data>
   <data name="EmailSet_FoldersToSync.Text" xml:space="preserve"><value>同期するフォルダー</value></data>
   <data name="EmailSet_FoldersToSyncHint.Text" xml:space="preserve"><value>メールは選択したフォルダーからのみ読み込まれます。既定では受信トレイのみが選択されています。</value></data>
   <data name="EmailSet_RefreshFolders.Content" xml:space="preserve"><value>フォルダーを更新</value></data>
-  <data name="EmailSet_NoFolders.Text" xml:space="preserve"><value>表示するフォルダーがありません。上でアカウントを接続してから、フォルダーを更新してください。</value></data>
+  <data name="EmailSet_NoFolders.Text" xml:space="preserve"><value>上でアカウントを接続すると、そのフォルダーを選べます。</value></data>
   <data name="EmailSet_NoFolderSelected.Text" xml:space="preserve"><value>フォルダーが選択されていないため、メールは同期されません。</value></data>
   <data name="EmailSet_SaveSettings.Content" xml:space="preserve"><value>設定を保存</value></data>
   <data name="EmailSet_SyncNow.Content" xml:space="preserve"><value>今すぐ同期</value></data>
   <data name="CalSet_CalendarConnector.Text" xml:space="preserve"><value>カレンダー</value></data>
   <data name="CalSet_SyncGoogleCalendarAnd.Text" xml:space="preserve"><value>Google カレンダーと Outlook の予定を Knowledge Vault に取り込み、検索とチャットで使えるようにします。</value></data>
-  <data name="CalSet_ConnectedAccounts.Text" xml:space="preserve"><value>接続済みアカウント</value></data>
-  <data name="CalSet_GoogleCalendar.Text" xml:space="preserve"><value>Google カレンダー</value></data>
-  <data name="CalSet_Connect.Content" xml:space="preserve"><value>接続</value></data>
-  <data name="CalSet_Disconnect.Content" xml:space="preserve"><value>切断</value></data>
-  <data name="CalSet_OutlookCalendar.Text" xml:space="preserve"><value>Outlook 予定表</value></data>
-  <data name="CalSet_Connect2.Content" xml:space="preserve"><value>接続</value></data>
-  <data name="CalSet_Disconnect2.Content" xml:space="preserve"><value>切断</value></data>
   <data name="CalSet_SyncSettings.Text" xml:space="preserve"><value>同期設定</value></data>
-  <data name="CalSet_CalendarSync.Header" xml:space="preserve"><value>カレンダー同期</value></data>
   <data name="CalSet_SyncIntervalMinutes.Text" xml:space="preserve"><value>間隔 (分)</value></data>
   <data name="CalSet_SyncRangePastDays.Text" xml:space="preserve"><value>さかのぼる日数</value></data>
   <data name="CalSet_SyncRangeFutureDays.Text" xml:space="preserve"><value>先の日数</value></data>
-  <data name="CalSet_IncludeAttendeeDetails.Header" xml:space="preserve"><value>参加者の詳細を含める</value></data>
-  <data name="CalSet_IncludeEventDescriptions.Header" xml:space="preserve"><value>予定の説明を含める</value></data>
   <data name="CalSet_SaveSettings.Content" xml:space="preserve"><value>設定を保存</value></data>
   <data name="CalSet_SyncNow.Content" xml:space="preserve"><value>今すぐ同期</value></data>
   <data name="ExportDlg_ExportConversation.Title" xml:space="preserve"><value>会話をエクスポート</value></data>
@@ -1720,10 +1692,6 @@
   <data name="ExportDlg_ExportConversation.CloseButtonText" xml:space="preserve"><value>キャンセル</value></data>
   <data name="ExportDlg_Format.Header" xml:space="preserve"><value>形式</value></data>
   <data name="ExportDlg_TemplateOptional.Header" xml:space="preserve"><value>テンプレート (省略可)</value></data>
-  <data name="ExportDlg_IncludeCitations.Header" xml:space="preserve"><value>引用を含める</value></data>
-  <data name="ExportDlg_IncludeModelInfo.Header" xml:space="preserve"><value>モデル情報を含める</value></data>
-  <data name="ExportDlg_IncludeMetadata.Header" xml:space="preserve"><value>メタデータを含める</value></data>
-  <data name="ExportDlg_IncludeTimestamps.Header" xml:space="preserve"><value>タイムスタンプを含める</value></data>
   <data name="JumpTo_JumpToPageDocumentPh.PlaceholderText" xml:space="preserve"><value>ページ、ドキュメント、会話の名前を入力</value></data>
   <data name="Privacy_PrivacyPolicy.Text" xml:space="preserve"><value>プライバシー ポリシー</value></data>
   <data name="Privacy_EffectiveDateFebruary26.Text" xml:space="preserve"><value>発効日: 2026 年 2 月 26 日</value></data>
@@ -2118,7 +2086,6 @@
   <!-- Backup and Restore: scheduled backup controls and messages -->
   <data name="Backup_ScheduledBackups.Text" xml:space="preserve"><value>スケジュール バックアップ</value></data>
   <data name="Backup_ScheduleDescription.Text" xml:space="preserve"><value>Agent-X の実行中は、自動でバックアップを作成できます。次のバックアップは最後のスケジュール バックアップから 1 間隔後が期限で、期限が来ているバックアップはスケジュールの開始から約 5 分後に実行されます。</value></data>
-  <data name="Backup_ScheduleEnabled.Header" xml:space="preserve"><value>自動的にバックアップ</value></data>
   <data name="Backup_ScheduleInterval.Text" xml:space="preserve"><value>間隔 (時間)</value></data>
   <data name="Backup_ScheduleIntervalHint.Text" xml:space="preserve"><value>24 で毎日、168 で毎週、720 で 30 日ごとです。</value></data>
   <data name="Backup_ScheduleKeep.Text" xml:space="preserve"><value>保持するスケジュール バックアップ数</value></data>
@@ -2137,7 +2104,7 @@
 
   <!-- Settings: watch folders section and messages -->
   <data name="Settings_WatchFolders.Text" xml:space="preserve"><value>監視フォルダー</value></data>
-  <data name="Settings_WatchFoldersDescription.Text" xml:space="preserve"><value>スイッチがオンの間、Agent-X はこれらのフォルダー内のサポートされているファイルをインポートし、実行中は新しいファイルや変更されたファイルを引き続きインポートします。フォルダーの追加と削除はすぐに反映され、スイッチは設定を保存したときに反映されます。</value></data>
+  <data name="Settings_WatchFoldersDescription.Text" xml:space="preserve"><value>Agent-X はこれらのフォルダー内のサポートされているファイルをインポートし、実行中は新しいファイルや変更されたファイルも引き続きインポートします。フォルダーの追加と削除はすぐに反映されます。</value></data>
   <data name="Settings_RemoveWatchFolder.ToolTipService.ToolTip" xml:space="preserve"><value>監視フォルダーを削除</value></data>
   <data name="Settings_RemoveWatchFolder.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>監視フォルダーを削除</value></data>
   <data name="Settings_NoWatchFolders.Text" xml:space="preserve"><value>監視フォルダーはまだありません。</value></data>
@@ -2700,7 +2667,6 @@
   <data name="Workspace_NoCollections" xml:space="preserve"><value>コレクションはまだありません。</value></data>
   <data name="Workspace_DeleteConfirmTitle" xml:space="preserve"><value>このプロファイルを削除しますか?</value></data>
   <data name="Workspace_DeleteConfirmMessage" xml:space="preserve"><value>「{0}」を削除します。ドキュメント、コレクション、会話は残ります。この操作は元に戻せません。</value></data>
-  <data name="Workspace_DefaultProfile.Header" xml:space="preserve"><value>既定のプロファイル</value></data>
   <data name="Workspace_Saved.Text" xml:space="preserve"><value>保存済み</value></data>
   <data name="Workspace_ProfileList.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>保存済みのプロファイル</value></data>
   <data name="Workspace_DeleteConfirmButton" xml:space="preserve"><value>削除</value></data>
@@ -2824,7 +2790,7 @@
   <data name="Connector_EveryMinutes" xml:space="preserve"><value>{0} 分ごと</value></data>
   <data name="Connector_SyncResult" xml:space="preserve"><value>追加：{0}。更新：{1}。スキップ：{2}。失敗：{3}。</value></data>
   <data name="Connector_DisconnectConfirmTitle" xml:space="preserve"><value>{0} を切断しますか?</value></data>
-  <data name="Connector_DisconnectConfirmMessage" xml:space="preserve"><value>{0} との接続を削除し、同期を停止します。再び使用するには、再接続して再度承認する必要があります。</value></data>
+  <data name="Connector_DisconnectConfirmMessage" xml:space="preserve"><value>カレンダーとメールはこのサインインを共有しています。接続し直すまで、どちらもこのアカウントから何も取り込みません。Knowledge Vault にすでにあるものは残ります。</value></data>
   <data name="Connector_DisconnectConfirmButton" xml:space="preserve"><value>切断</value></data>
   <data name="Connector_DisconnectCancelButton" xml:space="preserve"><value>キャンセル</value></data>
   <data name="Connector_LoadFailed" xml:space="preserve"><value>設定を読み込めませんでした。このページを開き直してください。理由はログに記録されています。</value></data>
@@ -3019,4 +2985,32 @@
   <data name="WfBuilder_StepName.Text" xml:space="preserve"><value>ステップ名</value></data>
   <data name="WfBuilder_StepNameBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>ステップ名</value></data>
   <data name="Vault_AnnotationNoteLabel.Text" xml:space="preserve"><value>メモ (省略可)</value></data>
+  <data name="Backup_ScheduleEnabled.Content" xml:space="preserve"><value>自動的にバックアップ</value></data>
+  <data name="ExportDlg_IncludeCitations.Content" xml:space="preserve"><value>引用を含める</value></data>
+  <data name="ExportDlg_IncludeModelInfo.Content" xml:space="preserve"><value>モデル情報を含める</value></data>
+  <data name="ExportDlg_IncludeMetadata.Content" xml:space="preserve"><value>メタデータを含める</value></data>
+  <data name="ExportDlg_IncludeTimestamps.Content" xml:space="preserve"><value>タイムスタンプを含める</value></data>
+  <data name="Settings_GpuLayersAutomatic.Content" xml:space="preserve"><value>GPU レイヤーを自動設定</value></data>
+  <data name="Settings_EnableAutoRouting.Content" xml:space="preserve"><value>自動ルーティング</value></data>
+  <data name="Settings_AutoIndexWatchFolders.Content" xml:space="preserve"><value>監視フォルダーを自動インデックス</value></data>
+  <data name="Settings_EnableResearchMode.Content" xml:space="preserve"><value>チャットの Web 検索</value></data>
+  <data name="Settings_EnableScreenAwareness.Content" xml:space="preserve"><value>クイック チャットの画面コンテキスト</value></data>
+  <data name="Settings_EnableLocalApi.Content" xml:space="preserve"><value>ローカル API</value></data>
+  <data name="Workspace_DefaultProfile.Content" xml:space="preserve"><value>既定のプロファイル</value></data>
+  <data name="CalSet_IncludeAttendeeDetails.Content" xml:space="preserve"><value>参加者の詳細を含める</value></data>
+  <data name="CalSet_IncludeEventDescriptions.Content" xml:space="preserve"><value>予定の説明を含める</value></data>
+  <data name="EmailSet_IncludeAttachmentNamesIn.Content" xml:space="preserve"><value>添付ファイル名を検索インデックスに含める</value></data>
+  <data name="Accounts_Title.Text" xml:space="preserve"><value>アカウント</value></data>
+  <data name="Accounts_Description.Text" xml:space="preserve"><value>アカウントは、ご自身の Google アプリまたは Microsoft アプリを通してサインインします。カレンダーとメールは、アプリとサインインを共有します。</value></data>
+  <data name="Accounts_GoogleCredentials.Content" xml:space="preserve"><value>資格情報</value></data>
+  <data name="Accounts_GoogleCredentials.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Google の資格情報</value></data>
+  <data name="Accounts_MicrosoftCredentials.Content" xml:space="preserve"><value>資格情報</value></data>
+  <data name="Accounts_MicrosoftCredentials.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Microsoft の資格情報</value></data>
+  <data name="Accounts_Connect.Content" xml:space="preserve"><value>接続</value></data>
+  <data name="Accounts_StopWaiting.Content" xml:space="preserve"><value>キャンセル</value></data>
+  <data name="Accounts_Disconnect.Content" xml:space="preserve"><value>切断</value></data>
+  <data name="Connector_SyncOnSchedule.Content" xml:space="preserve"><value>スケジュールに従って同期</value></data>
+  <data name="Connector_StatusNotSetUp" xml:space="preserve"><value>資格情報がありません</value></data>
+  <data name="Connector_StatusSigningIn" xml:space="preserve"><value>ブラウザーでのサインインを待っています</value></data>
+  <data name="EmailSet_FoldersFailed" xml:space="preserve"><value>フォルダーを読み取れませんでした。インターネット接続を確認してから「フォルダーを更新」を選んでください。理由はログに記録されています。</value></data>
 </root>

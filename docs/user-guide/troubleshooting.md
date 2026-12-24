@@ -260,8 +260,8 @@ This prompt appears only for a database that an earlier version encrypted with a
 
 **Solutions:**
 
-1. **Check both switches**
-   - **Enable Research Mode** under Settings > Research Mode, and the globe button beside the chat's message box, must both be on
+1. **Check that both are on**
+   - **Web search in chat** under Settings > Research Mode, and the globe button beside the chat's message box, must both be on
    - The chat says once why it did not search
 
 2. **Check the provider**
@@ -354,7 +354,7 @@ Fix the cause, then click **Re-index** on the row, or **Retry Index** on the Ope
 
 **Solutions:**
 
-1. **Check the switch**
+1. **Check that it is on**
    - Settings > Knowledge Vault > **Auto-index watch folders** must be on, and saved with **Save Settings**
 
 2. **Check the folder**
@@ -638,17 +638,17 @@ Fix the cause, then click **Re-index** on the row, or **Retry Index** on the Ope
 **Solutions:**
 
 1. **Enter your OAuth app credentials**
-   - "Google sign-in is not set up" or "Microsoft sign-in is not set up" means no client is saved. Agent-X ships no OAuth credentials: fill in **OAuth App Credentials** on the Calendar or Email page and click **Save Credentials** (it applies at once, without a restart)
+   - "Google sign-in is not set up" or "Microsoft sign-in is not set up" means no client is saved. Agent-X ships no OAuth credentials: open **Credentials** beside the account on the Calendar or Email page, fill them in and click **Save Credentials** (it applies at once, without a restart)
    - Google: create an OAuth client ID of type Desktop app in the Google Cloud Console (APIs & Services > Credentials), enable the Gmail and Google Calendar APIs, add your account as a test user, then enter the **Client ID** (ending in `.apps.googleusercontent.com`) and **Client secret**
    - Microsoft: register an app in the Microsoft Entra admin center for accounts in any organizational directory and personal Microsoft accounts, add the "Mobile and desktop applications" platform with the **Redirect URI** the page shows (`http://localhost:8401/oauth/callback` by default), and enter the **Application (client) ID**. No secret is needed
-   - To change a client ID while an account is connected, click **Disconnect** under Connected Accounts first
+   - To change a client ID while an account is connected, click **Disconnect** beside the account first
 
 2. **Finish the sign-in**
    - Connect opens your browser; complete the consent there within five minutes
    - "Reconnect required" on a Microsoft account: click **Disconnect**, then **Connect** again
 
 3. **Turn sync on**
-   - **Calendar sync** or **Email sync** must be **On**; click **Save Settings**. **Sync Now** turns the switch on, saves and syncs at once
+   - **Sync on a schedule** must be on, and saved with **Save Settings**. **Sync Now** syncs once, whether the schedule is on or not
    - Email: under **Folders to sync**, check at least one folder (**Refresh folders** lists them); with none checked, no mail is synced
 
 4. **Look in the right place**

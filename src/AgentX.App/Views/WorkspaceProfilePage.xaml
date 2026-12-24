@@ -262,8 +262,8 @@
                                              MaxHeight="160" />
                                 </StackPanel>
 
-                                <ToggleSwitch x:Uid="Workspace_DefaultProfile" Header="Default profile"
-                                              IsOn="{x:Bind ViewModel.EditIsDefault, Mode=TwoWay}" />
+                                <CheckBox x:Uid="Workspace_DefaultProfile" Content="Default profile"
+                                          IsChecked="{x:Bind ViewModel.EditIsDefault, Mode=TwoWay}" />
                             </StackPanel>
 
                             <StackPanel Spacing="16">

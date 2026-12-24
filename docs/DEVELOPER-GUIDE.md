@@ -200,8 +200,8 @@ src/AgentX.App/
   ViewModels/                   Page and support view models; ChatMessageItem,
                                 ConversationListItem, SystemPromptItem; Coordinators/ (chat);
                                 Sync/ (sync history rows)
-  Controls/                     Faceplate, LampTile, MarkdownMessageControl,
-                                NotificationOverlay, OAuthAppCredentialsPanel, SegmentMeter
+  Controls/                     ConnectorAccounts, Faceplate, LampTile,
+                                MarkdownMessageControl, NotificationOverlay, SegmentMeter
   Converters/                   11 IValueConverter implementations
   Helpers/                      PageViewModelFactory, MarkdownParser, CodeTokenizer,
                                 ShortcutRegistrationExtensions, ThemeResources, ContentColumn,
@@ -1555,7 +1555,7 @@ stops at shutdown (15-second cap). Third-party plugins loaded by `PluginService`
 Credentials are stored in `oauth_credentials` with the tokens DPAPI-encrypted.
 `OAuthProviderRegistry` defines the `google` and `microsoft` endpoints and scopes (read-only
 calendar and mail; Microsoft adds `offline_access` so it issues a refresh token). The client
-credentials are entered under OAuth App Credentials on the Calendar and Email pages; the default
+credentials are entered under Credentials beside the account on the Calendar and Email pages; the default
 redirect URIs are `http://localhost:8400/oauth/callback` (Google) and
 `http://localhost:8401/oauth/callback` (Microsoft). `ApplyProviderSettings` unregisters a provider
 whose client id is empty, and connecting it then fails with `OAuthProviderNotConfiguredException`.

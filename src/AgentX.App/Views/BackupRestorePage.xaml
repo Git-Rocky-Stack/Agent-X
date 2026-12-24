@@ -135,9 +135,9 @@
                                    TextWrapping="Wrap" />
                     </StackPanel>
 
-                    <ToggleSwitch x:Uid="Backup_ScheduleEnabled" Header="Back up automatically"
-                                  Visibility="{x:Bind ViewModel.HasSchedule, Mode=OneWay, Converter={StaticResource BoolToVis}}"
-                                  IsOn="{x:Bind ViewModel.ScheduledBackupEnabled, Mode=TwoWay}" />
+                    <CheckBox x:Uid="Backup_ScheduleEnabled" Content="Back up automatically"
+                              Visibility="{x:Bind ViewModel.HasSchedule, Mode=OneWay, Converter={StaticResource BoolToVis}}"
+                              IsChecked="{x:Bind ViewModel.ScheduledBackupEnabled, Mode=TwoWay}" />
 
                     <StackPanel Spacing="20"
                                 Visibility="{x:Bind ViewModel.ScheduledBackupEnabled, Mode=OneWay, Converter={StaticResource BoolToVis}}">

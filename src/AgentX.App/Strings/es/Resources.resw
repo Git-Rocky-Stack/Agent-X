@@ -322,8 +322,8 @@
   <data name="UserGuide_WebSearch_Step2.Text" xml:space="preserve"><value>Búsqueda: Con Búsqueda web en el chat activada en Configuración y el botón Investigar encendido en el chat, cada mensaje que envía se busca tal cual (la búsqueda se abandona a los 15 segundos). Las páginas no se abren ni se descargan: al modelo solo llegan el título, la dirección y el fragmento de cada resultado. Si la búsqueda falla, se agota el tiempo o no encuentra nada, la respuesta se redacta sin resultados web y un aviso lo indica.</value></data>
   <data name="UserGuide_WebSearch_Step3.Text" xml:space="preserve"><value>Respuesta: Se pide al modelo que cite los resultados que usa como [1], [2], etc. Debajo de la respuesta, Fuentes web muestra los resultados con su número; haga clic en uno para abrir la página en el navegador (solo se abren direcciones http y https). Las fuentes se guardan con el mensaje y vuelven a aparecer al reabrir la conversación.</value></data>
   <data name="UserGuide_WebSearch_Modes_Title.Text" xml:space="preserve"><value>Uso del modo investigación</value></data>
-  <data name="UserGuide_WebSearch_Mode1_Title.Text" xml:space="preserve"><value>Dos interruptores</value></data>
-  <data name="UserGuide_WebSearch_Mode1_Description.Text" xml:space="preserve"><value>El modo investigación necesita las dos cosas: Búsqueda web en el chat en Configuración y el botón Investigar junto al cuadro de mensaje del chat. Si el interruptor de Configuración está apagado o no hay ningún proveedor configurado, el chat explica una vez por qué no se hizo ninguna búsqueda web y responde sin resultados web. Nada detecta por sí solo que una pregunta necesita información actual.</value></data>
+  <data name="UserGuide_WebSearch_Mode1_Title.Text" xml:space="preserve"><value>Qué necesita</value></data>
+  <data name="UserGuide_WebSearch_Mode1_Description.Text" xml:space="preserve"><value>El modo investigación necesita las dos cosas: Búsqueda web en el chat en Configuración y el botón Investigar junto al cuadro de mensaje del chat. Si la búsqueda web está desactivada en Configuración o no hay ningún proveedor configurado, el chat explica una vez por qué no se hizo ninguna búsqueda web y responde sin resultados web. Nada detecta por sí solo que una pregunta necesita información actual.</value></data>
   <data name="UserGuide_WebSearch_Mode2_Title.Text" xml:space="preserve"><value>Fuentes en las exportaciones</value></data>
   <data name="UserGuide_WebSearch_Mode2_Description.Text" xml:space="preserve"><value>Como las fuentes se guardan con cada respuesta, una exportación de la conversación puede incluirlas: active Incluir citas en el cuadro de exportación para mostrar las fuentes de cada respuesta debajo de ella, numeradas como sus marcas [n]. No existe el prefijo /search ni un botón Web aparte en el cuadro de mensaje.</value></data>
   <data name="UserGuide_WebSearch_Mode3_Title.Text" xml:space="preserve"><value>Bóveda y web por separado</value></data>
@@ -450,7 +450,7 @@
   <data name="UserGuide_WorkspaceProfiles_Creating_Title.Text" xml:space="preserve"><value>Crear perfiles</value></data>
   <data name="UserGuide_WorkspaceProfiles_Create1.Text" xml:space="preserve"><value>Abra «Perfiles» en la barra lateral, escriba un nombre y, si quiere, una descripción en el panel izquierdo y haga clic en «Crear perfil». El nuevo perfil se abre en el editor.</value></data>
   <data name="UserGuide_WorkspaceProfiles_Create2.Text" xml:space="preserve"><value>Escriba el modelo (por ejemplo, llama3.2) y sus notas, y marque las colecciones que corresponden al perfil. Haga clic en «Guardar perfil» para guardarlo todo.</value></data>
-  <data name="UserGuide_WorkspaceProfiles_Create3.Text" xml:space="preserve"><value>El interruptor «Perfil predeterminado» marca un perfil como predeterminado; al guardarlo, la marca se quita de los demás. «Duplicar» copia un perfil tal como se guardó por última vez. «Eliminar perfil» pide confirmación y elimina solo el perfil. Agent-X no carga ningún perfil al iniciarse.</value></data>
+  <data name="UserGuide_WorkspaceProfiles_Create3.Text" xml:space="preserve"><value>«Perfil predeterminado» marca un perfil como predeterminado; al guardarlo, la marca se quita de los demás. «Duplicar» copia un perfil tal como se guardó por última vez. «Eliminar perfil» pide confirmación y elimina solo el perfil. Agent-X no carga ningún perfil al iniciarse.</value></data>
   <data name="UserGuide_WorkspaceProfiles_UseCases_Title.Text" xml:space="preserve"><value>Casos de uso</value></data>
   <data name="UserGuide_WorkspaceProfiles_UseCase1.Text" xml:space="preserve"><value>Notas de modelos: anote qué modelo de Ollama conviene a cada proyecto y selecciónelo usted en Configuración cuando cambie de proyecto.</value></data>
   <data name="UserGuide_WorkspaceProfiles_UseCase2.Text" xml:space="preserve"><value>Referencias de proyecto: reúna en un solo lugar las colecciones y las notas de un cliente o proyecto para tenerlas a mano cuando retome ese trabajo.</value></data>
@@ -467,14 +467,14 @@
   <data name="UserGuide_Plugins_Capability3.Text" xml:space="preserve"><value>Otros tipos de plugin: Un manifiesto también puede etiquetar un plugin como proveedor de IA, Quick Action, paso de workflow o tema, y la página Plugins lo muestra, pero Agent-X todavía no llama a esos plugins: no añaden modelos, acciones, pasos de workflow ni temas.</value></data>
   <data name="UserGuide_Plugins_Capability4.Text" xml:space="preserve"><value>Aislamiento, no sandbox: Cada plugin se carga en su propio contexto de ensamblados descargable, que separa sus dependencias de las de la aplicación y permite descargarlo al desactivarlo. Eso separa el código, no los permisos: un plugin puede acceder a sus archivos y a la red como cualquier programa que ejecute.</value></data>
   <data name="UserGuide_Integrations_Title.Text" xml:space="preserve"><value>Calendario y correo</value></data>
-  <data name="UserGuide_Integrations_Description.Text" xml:space="preserve"><value>Conecte Microsoft Outlook o Google (Gmail y Google Calendar) y Agent-X incorpora sus eventos de calendario y correos junto a sus documentos: cada evento o mensaje sincronizado se añade a la Smart Inbox y se importa en la Bóveda de Conocimiento como un documento buscable. No se admiten otros proveedores; no hay conector CalDAV, IMAP ni Exchange Web Services. Los conectores solo leen: Agent-X nunca envía, responde ni cambia nada en su cuenta. Agent-X no incluye ningún cliente OAuth, así que antes de conectar una cuenta escriba los suyos en Credenciales de la aplicación OAuth (debajo de Cuentas conectadas en las páginas Calendario y Correo, que las comparten) y haga clic en Guardar credenciales; se aplican de inmediato, sin reiniciar.</value></data>
+  <data name="UserGuide_Integrations_Description.Text" xml:space="preserve"><value>Conecte Microsoft Outlook o Google (Gmail y Google Calendar) y Agent-X incorpora sus eventos de calendario y correos junto a sus documentos: cada evento o mensaje sincronizado se añade a la Smart Inbox y se importa en la Bóveda de Conocimiento como un documento buscable. No se admiten otros proveedores; no hay conector CalDAV, IMAP ni Exchange Web Services. Los conectores solo leen: Agent-X nunca envía, responde ni cambia nada en su cuenta. Agent-X no incluye ningún cliente OAuth, así que una cuenta necesita antes el suyo: en la página Calendario o Correo, elija Credenciales junto a la cuenta, escríbalas y haga clic en Guardar credenciales. Las dos páginas comparten las credenciales y el inicio de sesión, y no hace falta reiniciar.</value></data>
   <data name="UserGuide_Integrations_Calendar_Title.Text" xml:space="preserve"><value>Integración de calendario</value></data>
   <data name="UserGuide_Integrations_Calendar1.Text" xml:space="preserve"><value>Conecte Outlook (OAuth mediante Microsoft Graph) o Google Calendar (OAuth mediante Google). El conector de calendario sincroniza los eventos de forma programada (cada 15 minutos de forma predeterminada) en un intervalo de días pasados y futuros que usted elige (90 y 30 de forma predeterminada), y puede lanzar una sincronización manual en cualquier momento.</value></data>
   <data name="UserGuide_Integrations_Calendar2.Text" xml:space="preserve"><value>Credenciales de Google (para Gmail y Google Calendar): En la consola de Google Cloud (API y servicios &gt; Credenciales), cree un ID de cliente OAuth de tipo aplicación de escritorio en un proyecto con la API de Gmail y la API de Google Calendar habilitadas y su cuenta añadida como usuario de prueba. Escriba su ID de cliente (termina en .apps.googleusercontent.com) y el secreto del cliente; el secreto aparece oculto hasta que hace clic en Mostrar y se guarda cifrado. Para quitar Google, borre el ID de cliente y guarde; el secreto se elimina con él.</value></data>
   <data name="UserGuide_Integrations_Calendar3.Text" xml:space="preserve"><value>Los eventos no desencadenan nada: no hay workflows impulsados por el calendario, ni resúmenes automáticos de reuniones, ni publicaciones en otros servicios. Una vez sincronizados, los eventos son documentos como cualquier otro, así que puede preguntar por ellos en Chat o en Ask Your Files.</value></data>
   <data name="UserGuide_Integrations_Email_Title.Text" xml:space="preserve"><value>Integración de email</value></data>
   <data name="UserGuide_Integrations_Email1.Text" xml:space="preserve"><value>Conecte Outlook (OAuth mediante Microsoft Graph) o Gmail (OAuth mediante Google); IMAP no es compatible. Elija qué carpetas sincronizar, cuántos mensajes obtener en cada sincronización (50 de forma predeterminada) y cuántos días hacia atrás (30 de forma predeterminada). El correo se sincroniza cada 10 minutos de forma predeterminada y cada mensaje se convierte en un documento buscable.</value></data>
-  <data name="UserGuide_Integrations_Email2.Text" xml:space="preserve"><value>Credenciales de Microsoft (para el correo y el calendario de Outlook): En el centro de administración de Microsoft Entra (Registros de aplicaciones), registre una aplicación para cuentas de cualquier directorio organizativo y cuentas personales de Microsoft, y en Autenticación añada la plataforma Aplicaciones móviles y de escritorio con el URI de redirección que muestra la página (http://localhost:8401/oauth/callback de forma predeterminada). Escriba su Id. de aplicación (cliente); no se necesita ningún secreto. El formulario rechaza espacios o saltos de línea, un ID de cliente de Google que no termine en .apps.googleusercontent.com, un ID de cliente de Google sin su secreto y un ID de Microsoft que no tenga la forma 00000000-0000-0000-0000-000000000000, con un mensaje debajo del campo. Para cambiar un ID de cliente, primero haga clic en Desconectar en Cuentas conectadas, luego guarde y vuelva a conectar; si solo cambia el secreto de Google, la cuenta sigue conectada.</value></data>
+  <data name="UserGuide_Integrations_Email2.Text" xml:space="preserve"><value>Credenciales de Microsoft (para el correo y el calendario de Outlook): En el centro de administración de Microsoft Entra (Registros de aplicaciones), registre una aplicación para cuentas de cualquier directorio organizativo y cuentas personales de Microsoft, y en Autenticación añada la plataforma Aplicaciones móviles y de escritorio con el URI de redirección que muestra la página (http://localhost:8401/oauth/callback de forma predeterminada). Escriba su Id. de aplicación (cliente); no se necesita ningún secreto. El formulario rechaza espacios o saltos de línea, un ID de cliente de Google que no termine en .apps.googleusercontent.com, un ID de cliente de Google sin su secreto y un ID de Microsoft que no tenga la forma 00000000-0000-0000-0000-000000000000, con un mensaje debajo del campo. Para cambiar un ID de cliente, primero haga clic en Desconectar junto a la cuenta, luego guarde y vuelva a conectar; si solo cambia el secreto de Google, la cuenta sigue conectada.</value></data>
   <data name="UserGuide_Integrations_Email3.Text" xml:space="preserve"><value>El correo no desencadena automatizaciones: no hay workflows impulsados por el correo, y Agent-X no redacta, pone en cola ni envía respuestas. Cada mensaje se clasifica en una categoría, como acción requerida, reunión, finanzas, boletín o notificación, mediante reglas fijas de palabras clave y remitentes; ningún modelo de IA ordena su correo. Un mensaje sin parte de texto sin formato se guarda e indexa como texto legible convertido desde su HTML.</value></data>
   <data name="UserGuide_BackupRestore_Title.Text" xml:space="preserve"><value>Copias de seguridad</value></data>
   <data name="UserGuide_BackupRestore_Description.Text" xml:space="preserve"><value>La página Copias de seguridad guarda su base de datos de Agent-X y, si quiere, las páginas guardadas con Importación web en un único archivo .agentxbak que puede proteger con una contraseña. Al restaurar, la base de datos actual se reemplaza por el contenido de una copia. La configuración, las claves de API, los registros, los modelos descargados y los plugins no forman parte de una copia de seguridad.</value></data>
@@ -827,7 +827,6 @@
   <data name="Settings_EncryptionReopenFailed" xml:space="preserve"><value>La base de datos está cifrada, pero no se pudo volver a abrir. Reinicie Agent-X; el motivo está en el registro.</value></data>
   <data name="Settings_EncryptionFailed" xml:space="preserve"><value>No se cifró la base de datos; sus datos siguen como estaban. Inténtelo de nuevo; el motivo está en el registro.</value></data>
   <data name="Chat_MessageTokenSpeed" xml:space="preserve"><value>{0} tok/s</value></data>
-  <data name="Settings_EnableScreenAwareness.Header" xml:space="preserve"><value>Contexto de pantalla en el chat rápido</value></data>
   <data name="Settings_ScreenAwarenessDescription.Text" xml:space="preserve"><value>El chat rápido lee el texto de la ventana que estaba en primer plano cuando lo abrió, con el OCR integrado en Windows en este equipo, y lo añade a su pregunta.</value></data>
   <data name="Chat_ShortcutNewConversation" xml:space="preserve"><value>Nueva conversación</value></data>
   <data name="Chat_ShortcutToggleConversationPane" xml:space="preserve"><value>Mostrar u ocultar el panel de conversaciones</value></data>
@@ -1066,16 +1065,12 @@
   <data name="Search_SaveFilterBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Conservar las palabras, el modo, los filtros y el orden</value></data>
   <data name="Search_ClearFiltersBtn.Content" xml:space="preserve"><value>Borrar filtros</value></data>
   <data name="Search_PageRun.Text" xml:space="preserve"><value>Página</value></data>
-  <data name="OAuthApp_Title.Text" xml:space="preserve"><value>Credenciales de la aplicación OAuth</value></data>
-  <data name="OAuthApp_Intro.Text" xml:space="preserve"><value>Agent-X no incluye credenciales de cliente OAuth, así que para conectar una cuenta necesita las suyas. Los conectores de calendario y de correo las comparten, y se aplican en cuanto las guarda.</value></data>
-  <data name="OAuthApp_GoogleHeading.Text" xml:space="preserve"><value>Google (Gmail y Google Calendar)</value></data>
   <data name="OAuthApp_GoogleHint.Text" xml:space="preserve"><value>Cree un ID de cliente de OAuth de tipo App de escritorio en Google Cloud Console (APIs y servicios &gt; Credenciales). Su proyecto debe tener habilitadas las API de Gmail y de Google Calendar, y su cuenta añadida como usuario de prueba.</value></data>
   <data name="OAuthApp_GoogleClientIdLabel.Text" xml:space="preserve"><value>ID de cliente</value></data>
   <data name="OAuthApp_GoogleClientIdBox.PlaceholderText" xml:space="preserve"><value>Termina en .apps.googleusercontent.com</value></data>
   <data name="OAuthApp_GoogleClientSecretLabel.Text" xml:space="preserve"><value>Secreto del cliente</value></data>
   <data name="OAuthApp_RevealGoogleSecret.Content" xml:space="preserve"><value>Mostrar</value></data>
   <data name="OAuthApp_RevealGoogleSecret.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Mostrar el secreto del cliente de Google</value></data>
-  <data name="OAuthApp_MicrosoftHeading.Text" xml:space="preserve"><value>Microsoft (correo y calendario de Outlook)</value></data>
   <data name="OAuthApp_MicrosoftHint.Text" xml:space="preserve"><value>Registre una aplicación en el Centro de administración de Microsoft Entra (Registros de aplicaciones) para cuentas de cualquier directorio organizativo y cuentas personales de Microsoft. En Autenticación, agregue la plataforma Aplicaciones móviles y de escritorio con el URI de redirección de abajo. No se necesita un secreto de cliente.</value></data>
   <data name="OAuthApp_MicrosoftRedirectLabel.Text" xml:space="preserve"><value>URI de redirección</value></data>
   <data name="OAuthApp_MicrosoftClientIdLabel.Text" xml:space="preserve"><value>Id. de aplicación (cliente)</value></data>
@@ -1087,8 +1082,8 @@
   <data name="OAuthApp_ErrMicrosoftClientId" xml:space="preserve"><value>Esto no es un Id. de aplicación (cliente). Cópielo de la página Información general de la aplicación; tiene el formato 00000000-0000-0000-0000-000000000000.</value></data>
   <data name="OAuthApp_DisconnectGoogleFirst" xml:space="preserve"><value>Desconecte la cuenta de Google antes de cambiar o quitar este ID de cliente: la cuenta inició sesión a través de él.</value></data>
   <data name="OAuthApp_DisconnectMicrosoftFirst" xml:space="preserve"><value>Desconecte la cuenta de Microsoft antes de cambiar o quitar este ID de cliente: la cuenta inició sesión a través de él.</value></data>
-  <data name="OAuthApp_GoogleNotSetUp" xml:space="preserve"><value>El inicio de sesión con Google no está configurado. Escriba su ID de cliente y su secreto en Credenciales de la aplicación OAuth en esta página, guárdelos y luego conecte.</value></data>
-  <data name="OAuthApp_MicrosoftNotSetUp" xml:space="preserve"><value>El inicio de sesión con Microsoft no está configurado. Escriba su Id. de aplicación (cliente) en Credenciales de la aplicación OAuth en esta página, guárdelo y luego conecte.</value></data>
+  <data name="OAuthApp_GoogleNotSetUp" xml:space="preserve"><value>El inicio de sesión con Google no está configurado. Elija «Credenciales» junto a la cuenta, escriba su ID de cliente y su secreto, guárdelos y luego conecte.</value></data>
+  <data name="OAuthApp_MicrosoftNotSetUp" xml:space="preserve"><value>El inicio de sesión con Microsoft no está configurado. Elija «Credenciales» junto a la cuenta, escriba su Id. de aplicación (cliente), guárdelo y luego conecte.</value></data>
   <data name="Search_WorkflowBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Usar este resultado en un workflow</value></data>
   <data name="Search_HistoryTitle.Text" xml:space="preserve"><value>Historial de búsqueda</value></data>
   <data name="Search_ClearHistoryBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Borrar historial de búsqueda</value></data>
@@ -1216,7 +1211,6 @@
   <data name="HwAdvisor_ModelQwen25Coder32b" xml:space="preserve"><value>Qwen 2.5 Coder (32B). Tareas de código más grandes en varios archivos.</value></data>
   <data name="HwAdvisor_ModelMxbaiEmbedLarge" xml:space="preserve"><value>Mixedbread Embed Large. Para documentos en inglés; más preciso que los pequeños.</value></data>
   <data name="Settings_BuiltInLlm.Text" xml:space="preserve"><value>Modelo integrado</value></data>
-  <data name="Settings_GpuLayersAutomatic.Header" xml:space="preserve"><value>Capas de GPU automáticas</value></data>
   <data name="Settings_GpuLayers.Text" xml:space="preserve"><value>Capas de GPU</value></data>
   <data name="Settings_GpuLayersHint.Text" xml:space="preserve"><value>Automático elige de 16 a 33 capas según la memoria de vídeo de una GPU NVIDIA (ninguna por debajo de 2 GB); 0 mantiene el modelo en la CPU. Las capas solo se ejecutan en la GPU si está instalado NVIDIA CUDA 12 Toolkit. Al guardar se vuelve a cargar el modelo integrado.</value></data>
   <data name="Digest_TopSearches.Text" xml:space="preserve"><value>Búsquedas principales</value></data>
@@ -1620,7 +1614,6 @@
   <data name="Settings_ChangesApplyImmediatelySystem.Text" xml:space="preserve"><value>Los cambios se aplican de inmediato. 'Predeterminado del sistema' sigue el tema de Windows.</value></data>
   <data name="Settings_MultiModelRouting.Text" xml:space="preserve"><value>Enrutamiento multimodelo</value></data>
   <data name="Settings_AutomaticallyRoutePromptsTo.Text" xml:space="preserve"><value>Elige el proveedor de cada mensaje según lo que pide. La extracción y el chat van primero a un modelo de este equipo; el análisis y el código van primero a un proveedor en la nube, si hay uno configurado.</value></data>
-  <data name="Settings_EnableAutoRouting.Header" xml:space="preserve"><value>Enrutamiento automático</value></data>
   <data name="Settings_RoutingProfile.Text" xml:space="preserve"><value>Perfil de enrutamiento</value></data>
   <data name="Settings_CostOptimizedLocalModels.Text" xml:space="preserve"><value>Optimizado en costes: Modelos locales para todas las tareas, nube solo como respaldo</value></data>
   <data name="Settings_QualityOptimizedCloudModels.Text" xml:space="preserve"><value>Optimizado en calidad: Modelos de nube para análisis, código y creatividad</value></data>
@@ -1635,10 +1628,8 @@
   <data name="Settings_ChunkSizeTokens.Text" xml:space="preserve"><value>Longitud de pasaje (tokens)</value></data>
   <data name="Settings_ChunkOverlap.Text" xml:space="preserve"><value>Superposición de pasajes</value></data>
   <data name="Settings_TopKResults.Text" xml:space="preserve"><value>Pasajes por respuesta</value></data>
-  <data name="Settings_AutoIndexWatchFolders.Header" xml:space="preserve"><value>Indexar automáticamente carpetas vigiladas</value></data>
   <data name="Settings_ResearchMode.Text" xml:space="preserve"><value>Modo investigación</value></data>
   <data name="Settings_AugmentAiAnswersWith.Text" xml:space="preserve"><value>Con esta opción activada, el botón Investigar del chat envía su pregunta al proveedor de búsqueda que elija aquí y añade los resultados a la respuesta, con sus fuentes.</value></data>
-  <data name="Settings_EnableResearchMode.Header" xml:space="preserve"><value>Búsqueda web en el chat</value></data>
   <data name="Settings_SearchProvider.Text" xml:space="preserve"><value>Proveedor de búsqueda</value></data>
   <data name="Settings_SearchApiKey.Text" xml:space="preserve"><value>Clave de API o URL de la instancia</value></data>
   <data name="Settings_EnterYourSearchApiPh.PlaceholderText" xml:space="preserve"><value>Clave de API de Brave o Serper, o URL de SearXNG</value></data>
@@ -1649,7 +1640,6 @@
   <data name="Settings_Encrypted.OnContent" xml:space="preserve"><value>Cifrado</value></data>
   <data name="Settings_Encrypted.OffContent" xml:space="preserve"><value>Sin cifrar</value></data>
   <data name="Settings_Connections.Text" xml:space="preserve"><value>Conexiones</value></data>
-  <data name="Settings_EnableLocalApi.Header" xml:space="preserve"><value>API local</value></data>
   <data name="Settings_ApiToken.Text" xml:space="preserve"><value>Token de API</value></data>
   <data name="Settings_NoTokenYetClickPh.PlaceholderText" xml:space="preserve"><value>Aún no hay token. Regenerar crea uno.</value></data>
   <data name="Settings_RevealApiToken.Content" xml:space="preserve"><value>Mostrar</value></data>
@@ -1657,7 +1647,7 @@
   <data name="Settings_Copy.Content" xml:space="preserve"><value>Copiar</value></data>
   <data name="Settings_Copy.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Copiar token de API</value></data>
   <data name="Settings_Regenerate.Content" xml:space="preserve"><value>Regenerar</value></data>
-  <data name="Settings_KeepThisTokenSecret.Text" xml:space="preserve"><value>Mantenga este token en secreto. Al regenerarlo, el token anterior se revoca de inmediato y los clientes vinculados dejan de funcionar hasta que pegue el nuevo. Activar o desactivar la API surte efecto al guardar la configuración.</value></data>
+  <data name="Settings_KeepThisTokenSecret.Text" xml:space="preserve"><value>Mantenga este token en secreto. Al regenerarlo, el token anterior se revoca de inmediato y los clientes vinculados dejan de funcionar hasta que pegue el nuevo.</value></data>
   <data name="Settings_SaveSettings.Content" xml:space="preserve"><value>Guardar configuración</value></data>
   <data name="Settings_ResetToDefaults.Content" xml:space="preserve"><value>Restablecer valores predeterminados</value></data>
   <data name="Backup_BackupRestore.Text" xml:space="preserve"><value>Copias de seguridad</value></data>
@@ -1678,41 +1668,23 @@
   <data name="Backup_DeleteBackupTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Eliminar copia de seguridad</value></data>
   <data name="EmailSet_EmailConnector.Text" xml:space="preserve"><value>Correo</value></data>
   <data name="EmailSet_SyncGmailAndOutlook.Text" xml:space="preserve"><value>Trae correos de Gmail y Outlook a la Bóveda de Conocimiento, donde la búsqueda y el chat pueden usarlos.</value></data>
-  <data name="EmailSet_ConnectedAccounts.Text" xml:space="preserve"><value>Cuentas conectadas</value></data>
-  <data name="EmailSet_Connect.Content" xml:space="preserve"><value>Conectar</value></data>
-  <data name="EmailSet_Disconnect.Content" xml:space="preserve"><value>Desconectar</value></data>
-  <data name="EmailSet_OutlookEmail.Text" xml:space="preserve"><value>Correo de Outlook</value></data>
-  <data name="EmailSet_Connect2.Content" xml:space="preserve"><value>Conectar</value></data>
-  <data name="EmailSet_Disconnect2.Content" xml:space="preserve"><value>Desconectar</value></data>
   <data name="EmailSet_SyncSettings.Text" xml:space="preserve"><value>Ajustes de sincronización</value></data>
-  <data name="EmailSet_EmailSync.Header" xml:space="preserve"><value>Sincronización de correo</value></data>
   <data name="EmailSet_SyncIntervalMinutes.Text" xml:space="preserve"><value>Intervalo (minutos)</value></data>
   <data name="EmailSet_MaxMessagesPerSync.Text" xml:space="preserve"><value>Mensajes por sincronización, máximo</value></data>
   <data name="EmailSet_SyncDaysBack.Text" xml:space="preserve"><value>Días hacia atrás</value></data>
-  <data name="EmailSet_IncludeAttachmentNamesIn.Header" xml:space="preserve"><value>Incluir nombres de adjuntos en el índice de búsqueda</value></data>
   <data name="EmailSet_FoldersToSync.Text" xml:space="preserve"><value>Carpetas que se sincronizan</value></data>
   <data name="EmailSet_FoldersToSyncHint.Text" xml:space="preserve"><value>El correo solo se lee de las carpetas seleccionadas. De forma predeterminada, solo está seleccionada la bandeja de entrada.</value></data>
   <data name="EmailSet_RefreshFolders.Content" xml:space="preserve"><value>Actualizar carpetas</value></data>
-  <data name="EmailSet_NoFolders.Text" xml:space="preserve"><value>No hay carpetas que mostrar. Conecte una cuenta arriba y luego actualice las carpetas.</value></data>
+  <data name="EmailSet_NoFolders.Text" xml:space="preserve"><value>Conecte una cuenta arriba para elegir sus carpetas.</value></data>
   <data name="EmailSet_NoFolderSelected.Text" xml:space="preserve"><value>No hay ninguna carpeta seleccionada, así que no se sincronizará ningún correo.</value></data>
   <data name="EmailSet_SaveSettings.Content" xml:space="preserve"><value>Guardar configuración</value></data>
   <data name="EmailSet_SyncNow.Content" xml:space="preserve"><value>Sincronizar ahora</value></data>
   <data name="CalSet_CalendarConnector.Text" xml:space="preserve"><value>Calendario</value></data>
   <data name="CalSet_SyncGoogleCalendarAnd.Text" xml:space="preserve"><value>Trae eventos de Google Calendar y Outlook a la Bóveda de Conocimiento, donde la búsqueda y el chat pueden usarlos.</value></data>
-  <data name="CalSet_ConnectedAccounts.Text" xml:space="preserve"><value>Cuentas conectadas</value></data>
-  <data name="CalSet_GoogleCalendar.Text" xml:space="preserve"><value>Google Calendar</value></data>
-  <data name="CalSet_Connect.Content" xml:space="preserve"><value>Conectar</value></data>
-  <data name="CalSet_Disconnect.Content" xml:space="preserve"><value>Desconectar</value></data>
-  <data name="CalSet_OutlookCalendar.Text" xml:space="preserve"><value>Calendario de Outlook</value></data>
-  <data name="CalSet_Connect2.Content" xml:space="preserve"><value>Conectar</value></data>
-  <data name="CalSet_Disconnect2.Content" xml:space="preserve"><value>Desconectar</value></data>
   <data name="CalSet_SyncSettings.Text" xml:space="preserve"><value>Ajustes de sincronización</value></data>
-  <data name="CalSet_CalendarSync.Header" xml:space="preserve"><value>Sincronización de calendario</value></data>
   <data name="CalSet_SyncIntervalMinutes.Text" xml:space="preserve"><value>Intervalo (minutos)</value></data>
   <data name="CalSet_SyncRangePastDays.Text" xml:space="preserve"><value>Días hacia atrás</value></data>
   <data name="CalSet_SyncRangeFutureDays.Text" xml:space="preserve"><value>Días hacia adelante</value></data>
-  <data name="CalSet_IncludeAttendeeDetails.Header" xml:space="preserve"><value>Incluir detalles de asistentes</value></data>
-  <data name="CalSet_IncludeEventDescriptions.Header" xml:space="preserve"><value>Incluir descripciones de eventos</value></data>
   <data name="CalSet_SaveSettings.Content" xml:space="preserve"><value>Guardar configuración</value></data>
   <data name="CalSet_SyncNow.Content" xml:space="preserve"><value>Sincronizar ahora</value></data>
   <data name="ExportDlg_ExportConversation.Title" xml:space="preserve"><value>Exportar conversación</value></data>
@@ -1720,10 +1692,6 @@
   <data name="ExportDlg_ExportConversation.CloseButtonText" xml:space="preserve"><value>Cancelar</value></data>
   <data name="ExportDlg_Format.Header" xml:space="preserve"><value>Formato</value></data>
   <data name="ExportDlg_TemplateOptional.Header" xml:space="preserve"><value>Plantilla (opcional)</value></data>
-  <data name="ExportDlg_IncludeCitations.Header" xml:space="preserve"><value>Incluir citas</value></data>
-  <data name="ExportDlg_IncludeModelInfo.Header" xml:space="preserve"><value>Incluir información del modelo</value></data>
-  <data name="ExportDlg_IncludeMetadata.Header" xml:space="preserve"><value>Incluir metadatos</value></data>
-  <data name="ExportDlg_IncludeTimestamps.Header" xml:space="preserve"><value>Incluir marcas de tiempo</value></data>
   <data name="JumpTo_JumpToPageDocumentPh.PlaceholderText" xml:space="preserve"><value>Nombre de una página, documento o conversación</value></data>
   <data name="Privacy_PrivacyPolicy.Text" xml:space="preserve"><value>Política de privacidad</value></data>
   <data name="Privacy_EffectiveDateFebruary26.Text" xml:space="preserve"><value>Fecha de entrada en vigor: 26 de febrero de 2026</value></data>
@@ -2118,7 +2086,6 @@
   <!-- Backup and Restore: scheduled backup controls and messages -->
   <data name="Backup_ScheduledBackups.Text" xml:space="preserve"><value>Copias programadas</value></data>
   <data name="Backup_ScheduleDescription.Text" xml:space="preserve"><value>Mientras Agent-X está en ejecución, puede hacer copias de seguridad por su cuenta. La siguiente copia vence un intervalo después de la última copia programada, y una copia pendiente se ejecuta unos cinco minutos después de que se inicie la programación.</value></data>
-  <data name="Backup_ScheduleEnabled.Header" xml:space="preserve"><value>Copia automática</value></data>
   <data name="Backup_ScheduleInterval.Text" xml:space="preserve"><value>Intervalo (horas)</value></data>
   <data name="Backup_ScheduleIntervalHint.Text" xml:space="preserve"><value>24 es diario, 168 semanal, 720 cada 30 días.</value></data>
   <data name="Backup_ScheduleKeep.Text" xml:space="preserve"><value>Copias programadas que se conservan</value></data>
@@ -2137,7 +2104,7 @@
 
   <!-- Settings: watch folders section and messages -->
   <data name="Settings_WatchFolders.Text" xml:space="preserve"><value>Carpetas vigiladas</value></data>
-  <data name="Settings_WatchFoldersDescription.Text" xml:space="preserve"><value>Mientras el interruptor está activado, Agent-X importa los archivos compatibles de estas carpetas y sigue importando los nuevos y los modificados mientras se ejecuta. Agregar o quitar una carpeta surte efecto al instante; el interruptor surte efecto al guardar la configuración.</value></data>
+  <data name="Settings_WatchFoldersDescription.Text" xml:space="preserve"><value>Agent-X importa los archivos compatibles de estas carpetas y sigue importando los nuevos y los modificados mientras se ejecuta. Agregar o quitar una carpeta surte efecto al instante.</value></data>
   <data name="Settings_RemoveWatchFolder.ToolTipService.ToolTip" xml:space="preserve"><value>Quitar carpeta vigilada</value></data>
   <data name="Settings_RemoveWatchFolder.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Quitar carpeta vigilada</value></data>
   <data name="Settings_NoWatchFolders.Text" xml:space="preserve"><value>Aún no hay carpetas vigiladas.</value></data>
@@ -2700,7 +2667,6 @@
   <data name="Workspace_NoCollections" xml:space="preserve"><value>Aún no hay colecciones.</value></data>
   <data name="Workspace_DeleteConfirmTitle" xml:space="preserve"><value>¿Eliminar este perfil?</value></data>
   <data name="Workspace_DeleteConfirmMessage" xml:space="preserve"><value>«{0}» se eliminará. Sus documentos, colecciones y conversaciones se conservan. Esta acción no se puede deshacer.</value></data>
-  <data name="Workspace_DefaultProfile.Header" xml:space="preserve"><value>Perfil predeterminado</value></data>
   <data name="Workspace_Saved.Text" xml:space="preserve"><value>Guardado</value></data>
   <data name="Workspace_ProfileList.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Perfiles guardados</value></data>
   <data name="Workspace_DeleteConfirmButton" xml:space="preserve"><value>Eliminar</value></data>
@@ -2824,7 +2790,7 @@
   <data name="Connector_EveryMinutes" xml:space="preserve"><value>Cada {0} min</value></data>
   <data name="Connector_SyncResult" xml:space="preserve"><value>Añadidos: {0}. Actualizados: {1}. Omitidos: {2}. Con errores: {3}.</value></data>
   <data name="Connector_DisconnectConfirmTitle" xml:space="preserve"><value>¿Desconectar {0}?</value></data>
-  <data name="Connector_DisconnectConfirmMessage" xml:space="preserve"><value>Esto quita la conexión con {0} y detiene la sincronización. Para volver a usarla, tendrá que conectarse y autorizarla de nuevo.</value></data>
+  <data name="Connector_DisconnectConfirmMessage" xml:space="preserve"><value>Calendario y Correo comparten este inicio de sesión: ninguno traerá nada de esta cuenta hasta que vuelva a conectarla. Lo que ya está en la Bóveda de Conocimiento se queda.</value></data>
   <data name="Connector_DisconnectConfirmButton" xml:space="preserve"><value>Desconectar</value></data>
   <data name="Connector_DisconnectCancelButton" xml:space="preserve"><value>Cancelar</value></data>
   <data name="Connector_LoadFailed" xml:space="preserve"><value>No se pudo cargar la configuración. Abra esta página de nuevo; el motivo está en el registro.</value></data>
@@ -3019,4 +2985,32 @@
   <data name="WfBuilder_StepName.Text" xml:space="preserve"><value>Nombre del paso</value></data>
   <data name="WfBuilder_StepNameBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Nombre del paso</value></data>
   <data name="Vault_AnnotationNoteLabel.Text" xml:space="preserve"><value>Nota (opcional)</value></data>
+  <data name="Backup_ScheduleEnabled.Content" xml:space="preserve"><value>Copia automática</value></data>
+  <data name="ExportDlg_IncludeCitations.Content" xml:space="preserve"><value>Incluir citas</value></data>
+  <data name="ExportDlg_IncludeModelInfo.Content" xml:space="preserve"><value>Incluir información del modelo</value></data>
+  <data name="ExportDlg_IncludeMetadata.Content" xml:space="preserve"><value>Incluir metadatos</value></data>
+  <data name="ExportDlg_IncludeTimestamps.Content" xml:space="preserve"><value>Incluir marcas de tiempo</value></data>
+  <data name="Settings_GpuLayersAutomatic.Content" xml:space="preserve"><value>Capas de GPU automáticas</value></data>
+  <data name="Settings_EnableAutoRouting.Content" xml:space="preserve"><value>Enrutamiento automático</value></data>
+  <data name="Settings_AutoIndexWatchFolders.Content" xml:space="preserve"><value>Indexar automáticamente carpetas vigiladas</value></data>
+  <data name="Settings_EnableResearchMode.Content" xml:space="preserve"><value>Búsqueda web en el chat</value></data>
+  <data name="Settings_EnableScreenAwareness.Content" xml:space="preserve"><value>Contexto de pantalla en el chat rápido</value></data>
+  <data name="Settings_EnableLocalApi.Content" xml:space="preserve"><value>API local</value></data>
+  <data name="Workspace_DefaultProfile.Content" xml:space="preserve"><value>Perfil predeterminado</value></data>
+  <data name="CalSet_IncludeAttendeeDetails.Content" xml:space="preserve"><value>Incluir detalles de asistentes</value></data>
+  <data name="CalSet_IncludeEventDescriptions.Content" xml:space="preserve"><value>Incluir descripciones de eventos</value></data>
+  <data name="EmailSet_IncludeAttachmentNamesIn.Content" xml:space="preserve"><value>Incluir nombres de adjuntos en el índice de búsqueda</value></data>
+  <data name="Accounts_Title.Text" xml:space="preserve"><value>Cuentas</value></data>
+  <data name="Accounts_Description.Text" xml:space="preserve"><value>Una cuenta inicia sesión mediante una aplicación de Google o Microsoft suya. Calendario y Correo comparten la aplicación y el inicio de sesión.</value></data>
+  <data name="Accounts_GoogleCredentials.Content" xml:space="preserve"><value>Credenciales</value></data>
+  <data name="Accounts_GoogleCredentials.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Credenciales de Google</value></data>
+  <data name="Accounts_MicrosoftCredentials.Content" xml:space="preserve"><value>Credenciales</value></data>
+  <data name="Accounts_MicrosoftCredentials.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Credenciales de Microsoft</value></data>
+  <data name="Accounts_Connect.Content" xml:space="preserve"><value>Conectar</value></data>
+  <data name="Accounts_StopWaiting.Content" xml:space="preserve"><value>Cancelar</value></data>
+  <data name="Accounts_Disconnect.Content" xml:space="preserve"><value>Desconectar</value></data>
+  <data name="Connector_SyncOnSchedule.Content" xml:space="preserve"><value>Sincronizar de forma programada</value></data>
+  <data name="Connector_StatusNotSetUp" xml:space="preserve"><value>Faltan las credenciales</value></data>
+  <data name="Connector_StatusSigningIn" xml:space="preserve"><value>Esperando el inicio de sesión en su navegador</value></data>
+  <data name="EmailSet_FoldersFailed" xml:space="preserve"><value>No se pudieron leer las carpetas. Compruebe la conexión a Internet y elija «Actualizar carpetas»; el motivo está en el registro.</value></data>
 </root>

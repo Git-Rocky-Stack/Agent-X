@@ -286,16 +286,122 @@ public sealed class CalendarSettingsViewModelTests
         vm.IsSyncing.Should().BeFalse();
     }
 
-    [Fact]
-    public void DescribeConnection_ACredentialWithoutRefreshToken_NeedsAReconnect()
+    [Theory]
+    [InlineData(false, null, "idle", "Credentials missing")]
+    [InlineData(true, null, "idle", "Not connected")]
+    [InlineData(true, "", "warning", "Reconnect required")]
+    [InlineData(true, "refresh", "connected", "Connected")]
+    public async Task An_account_says_what_it_waits_for(bool isSetUp, string? refreshToken, string status, string text)
     {
-        var english = ReswLocalization.For();
-        ConnectorSettingsViewModel.DescribeConnection(null, english)
-            .Should().Be((false, "Not connected"));
-        ConnectorSettingsViewModel.DescribeConnection(new OAuthCredential { AccessToken = "a", RefreshToken = "" }, english)
-            .Should().Be((false, "Reconnect required"));
-        ConnectorSettingsViewModel.DescribeConnection(new OAuthCredential { AccessToken = "a", RefreshToken = "r" }, english)
-            .Should().Be((true, "Connected"));
+        var oauth = new Mock<IOAuthService>();
+        oauth.Setup(o => o.GetCredentialAsync("google")).ReturnsAsync(refreshToken is null
+            ? null
+            : new OAuthCredential { AccessToken = "a", RefreshToken = refreshToken });
+        var vm = CreateOver(isSetUp ? WithGoogleApp() : new AppSettings(), out _, oauth.Object);
+
+        await vm.InitializeAsync();
+
+        (vm.GoogleStatus, vm.GoogleStatusText).Should().Be((status, text));
+        vm.ConnectGoogleCommand.CanExecute(null).Should().Be(isSetUp);
+        vm.SyncNowCommand.CanExecute(null).Should().Be(status == "connected", "there is nothing to read without an account");
+    }
+
+    [Fact]
+    public async Task A_sign_in_that_cannot_be_read_asks_for_a_reconnect_and_leaves_the_page_usable()
+    {
+        var oauth = new Mock<IOAuthService>();
+        oauth.Setup(o => o.GetCredentialAsync("google")).ThrowsAsync(new InvalidOperationException("cannot decrypt"));
+        var vm = CreateOver(WithGoogleApp(), out _, oauth.Object);
+
+        await vm.InitializeAsync();
+
+        vm.GoogleStatus.Should().Be("warning");
+        vm.ConnectGoogleCommand.CanExecute(null).Should().BeTrue();
+        vm.SyncOutcome.Should().BeNull("the settings themselves were loaded");
+    }
+
+    [Fact]
+    public async Task Connect_comes_alive_as_soon_as_the_credentials_are_saved()
+    {
+        var vm = CreateOver(new AppSettings(), out _);
+        await vm.InitializeAsync();
+        vm.ConnectMicrosoftCommand.CanExecute(null).Should().BeFalse();
+
+        vm.Credentials.MicrosoftClientId = "11111111-2222-3333-4444-555555555555";
+        await vm.Credentials.SaveCommand.ExecuteAsync(null);
+
+        vm.ConnectMicrosoftCommand.CanExecute(null).Should().BeTrue();
+        vm.MicrosoftStatusText.Should().Be("Not connected");
+        vm.GoogleStatusText.Should().Be("Credentials missing");
+    }
+
+    [Fact]
+    public async Task Waiting_for_the_browser_can_be_stopped()
+    {
+        var oauth = new Mock<IOAuthService>();
+        oauth.Setup(o => o.AuthorizeAsync("google", It.IsAny<string?>(), It.IsAny<string?>(), It.IsAny<CancellationToken>()))
+            .Returns(async (string _, string? _, string? _, CancellationToken token) =>
+            {
+                await Task.Delay(Timeout.Infinite, token);
+                return new OAuthCredential();
+            });
+        var vm = CreateOver(WithGoogleApp(), out _, oauth.Object);
+        await vm.InitializeAsync();
+
+        var connecting = vm.ConnectGoogleCommand.ExecuteAsync(null);
+        vm.GoogleStatusText.Should().Be("Waiting for the sign-in in your browser");
+        vm.ConnectGoogleCancelCommand.Execute(null);
+        await connecting;
+
+        vm.GoogleStatusText.Should().Be("Not connected");
+        vm.AccountOutcome.Should().BeNull("the user stopped it and knows");
+        vm.IsLoading.Should().BeFalse();
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Disconnecting_asks_first(bool confirmed)
+    {
+        OAuthCredential? stored = new() { AccessToken = "a", RefreshToken = "r" };
+        var oauth = new Mock<IOAuthService>();
+        oauth.Setup(o => o.GetCredentialAsync("google")).ReturnsAsync(() => stored);
+        oauth.Setup(o => o.RevokeAsync("google")).Callback(() => stored = null).Returns(Task.CompletedTask);
+        var vm = CreateOver(WithGoogleApp(), out _, oauth.Object);
+        ConfirmationRequest? asked = null;
+        vm.ConfirmDestructiveActionAsync = request =>
+        {
+            asked = request;
+            return Task.FromResult(confirmed);
+        };
+        await vm.InitializeAsync();
+
+        await vm.DisconnectGoogleCommand.ExecuteAsync(null);
+
+        asked!.Title.Should().Be("Disconnect Google Calendar?");
+        vm.IsGoogleConnected.Should().Be(!confirmed);
+        vm.HasAccount.Should().Be(!confirmed);
+    }
+
+    [Fact]
+    public async Task A_choice_that_is_not_saved_yet_is_still_there_when_the_page_is_opened_again()
+    {
+        var vm = CreateOver(new AppSettings(), out _);
+        await vm.InitializeAsync();
+        vm.DaysPastToSync = 7;
+
+        await vm.InitializeAsync();
+
+        vm.DaysPastToSync.Should().Be(7);
+        vm.SaveSettingsCommand.CanExecute(null).Should().BeTrue();
+    }
+
+    private static AppSettings WithGoogleApp()
+    {
+        var settings = new AppSettings();
+        settings.OAuth.Google.ClientId = "123.apps.googleusercontent.com";
+        settings.OAuth.Google.ClientSecret = "secret";
+        return settings;
     }
 
     [Fact]

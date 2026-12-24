@@ -342,7 +342,7 @@ AI Chat does not search the Knowledge Vault. Ask about your documents in [Ask Yo
 - Right-click a conversation to pin, unpin, or delete it (deletion asks first). The folder button in the top bar moves the open conversation to Work, Research, Personal, Archive, or a named folder. Conversations cannot be renamed, and there is no clear-all command.
 - `Ctrl+N` (anywhere) or `Ctrl+Shift+N` (on the chat page) starts a new conversation; `Ctrl+B` shows or hides the conversation list.
 - Each conversation keeps its own history. When a conversation no longer fits in the Context Window set in Settings, Agent-X keeps the latest messages and the earlier ones that best match the new question, and may add a summary of the rest.
-- **Export conversation** (top bar) saves the open conversation as Markdown, HTML, PDF, JSON, plain text, CSV, Word (.docx), or PowerPoint (.pptx), with switches for **Include citations**, **Include model info**, **Include metadata**, and **Include timestamps**; a Markdown export can follow a template (Research Report, Executive Summary, or Annotated Bibliography). **Copy as Markdown** in the same dialog puts the conversation on the clipboard instead, and **Show in Folder** opens the folder of the file just saved. **Export all conversations** (bottom of the conversation list) saves every listed conversation in one Markdown file. Files go to the Exports folder under the Agent-X data folder, and Agent-X says where.
+- **Export conversation** (top bar) saves the open conversation as Markdown, HTML, PDF, JSON, plain text, CSV, Word (.docx), or PowerPoint (.pptx), with keys for **Include citations**, **Include model info**, **Include metadata**, and **Include timestamps**; a Markdown export can follow a template (Research Report, Executive Summary, or Annotated Bibliography). **Copy as Markdown** in the same dialog puts the conversation on the clipboard instead, and **Show in Folder** opens the folder of the file just saved. **Export all conversations** (bottom of the conversation list) saves every listed conversation in one Markdown file. Files go to the Exports folder under the Agent-X data folder, and Agent-X says where.
 - Every answer is saved with the name of the model that wrote it, and a Research Mode answer with the web pages it was given. In the export dialog, **Include citations** lists each answer's sources under it (numbered as its [n] markers) and **Include model info** names its model.
 
 ### Prompt and context tools
@@ -354,7 +354,7 @@ AI Chat does not search the Knowledge Vault. Ask about your documents in [Ask Yo
 | Inspect Context | Shows what was assembled for a reply, including the conversation's Durable Summary (which can be refreshed there) and messages recalled from earlier conversations. Its **Memories** card lists every noted fact and how many are stored: the delete button removes one for good, and **Clear all** asks first, then deletes them all |
 | Branching | **Branch from here** on one of your own messages continues in a separate branch, which opens at once. The **Branches** list below the conversations shows the main conversation and every branch; select a row to open it. While a branch is open, the buttons below the list **Compare** it with the conversation it came from (the last message both share, and what each says after it), **Merge** it into the main conversation, or **Delete** it. Merging and deleting ask first |
 | Answer mode (Solo, Multi, Debate) | Solo gives one answer. Multi has the model write facts and objections separately and then a closing answer that draws on both (three model calls). Debate lets facts, objections and ideas answer each other over two rounds before the closing answer (seven model calls). Every part is shown as soon as it is written. |
-| Research Mode | The globe button beside the message box adds web search results to your next answers. It also needs **Enable Research Mode** in Settings (the switch reads "Chat can add web results" when on and "No web search" when off) and a search provider. The search results an answer was given (title, address, and snippet only; pages are not fetched) are listed under it as numbered **Web sources** chips, and clicking one opens it in your browser. The message text is the search query, only the selected provider is used, and AI Chat never searches the Knowledge Vault |
+| Research Mode | The globe button beside the message box adds web search results to your next answers. It also needs **Web search in chat** in Settings and a search provider. The search results an answer was given (title, address, and snippet only; pages are not fetched) are listed under it as numbered **Web sources** chips, and clicking one opens it in your browser. The message text is the search query, only the selected provider is used, and AI Chat never searches the Knowledge Vault |
 | Voice input | Click the microphone to dictate into the message box, or right-click it to transcribe an audio file; it needs the speech-to-text model from the Model Manager page (see [Audio](#audio)) |
 
 ### Message behavior
@@ -400,7 +400,7 @@ The Knowledge Vault (`Ctrl+I`) is the document repository and indexing control c
 - **Import Files**: pick one or more files. The picker offers every format Agent-X can read, including images, audio, web shortcuts and formats added by active plugins.
 - **Import Folder**: imports every supported file in a folder and its subfolders, including images and audio.
 - **Drag and drop**: while the vault list is empty, a drop zone fills the page; drop files or folders on it. Once documents are listed there is no drop area.
-- **Watch folders** (Settings > Knowledge Vault > Watch Folders): folders Agent-X keeps importing from. Add one with **Add Folder**, with or without its subfolders. While **Auto-index watch folders** is on, Agent-X imports the supported files already in it, then new and changed files while it runs. Removing a folder stops watching it; documents already imported stay. Adding or removing a folder takes effect at once, and turning the switch on or off takes effect when you save settings.
+- **Watch folders** (Settings > Knowledge Vault > Watch Folders): folders Agent-X keeps importing from. Add one with **Add Folder**, with or without its subfolders. While **Auto-index watch folders** is on, Agent-X imports the supported files already in it, then new and changed files while it runs. Removing a folder stops watching it; documents already imported stay. Adding or removing a folder takes effect at once, and turning **Auto-index watch folders** on or off takes effect when you save settings.
 - Web Import, accepted Smart Inbox items, and workflow results saved as documents.
 
 Import Files and drag and drop first compare each file's content with the vault: exact copies of documents already there are listed as duplicates, and you choose **Skip Duplicates** or **Import All**.
@@ -495,11 +495,11 @@ No profile exists until you create one, and any profile can be deleted.
 | Action | Result |
 | --- | --- |
 | Create Profile | Adds a profile with a name and an optional description, and opens it |
-| Save Profile | Stores the fields, the checked collections and the Default profile switch |
+| Save Profile | Stores the fields, the checked collections and the Default profile key |
 | Duplicate | Copies the profile, as it was last saved, as "Name (Copy)", without the default mark |
 | Delete Profile | Asks first, then removes the profile only; documents, collections, and conversations are not affected |
 
-At most one profile carries the default mark: saving a profile with the switch on removes the mark from the others, and saving with it off leaves no default profile.
+At most one profile carries the default mark: saving a profile with the key on removes the mark from the others, and saving with it off leaves no default profile.
 
 ---
 
@@ -895,25 +895,25 @@ When the same item was changed on two installations, the newer change wins (last
 
 The Calendar and Email pages configure the productivity connectors. Two providers are supported, Microsoft (Outlook) and Google (Gmail and Google Calendar), both through OAuth; there is no CalDAV, IMAP, or Exchange Web Services connector. The connectors only read your account: they never send, reply, or change anything, and they do not trigger workflows.
 
-### OAuth App Credentials
+### Accounts and their credentials
 
-Agent-X ships no OAuth client, so connecting needs your own. Enter it once under **OAuth App Credentials** (below Connected Accounts; the Calendar and Email pages share it) and click **Save Credentials**. The credentials apply right away, with no restart.
+Agent-X ships no OAuth client, so connecting needs your own. Open **Credentials** beside the account, enter it and click **Save Credentials**; **Connect** then signs in through the browser. The Calendar and Email pages share the credentials and the sign-in, so an account connected on one page is connected on both, and disconnecting it stops both. No restart is needed.
 
 - **Google** (Gmail and Google Calendar): in the Google Cloud Console (APIs & Services > Credentials), create an OAuth client ID of type Desktop app in a project with the Gmail API and Google Calendar API enabled and your account added as a test user. Enter the Client ID (it ends with `.apps.googleusercontent.com`) and the Client secret. The secret is masked until you click Show and is stored encrypted.
 - **Microsoft** (Outlook mail and calendar): in the Microsoft Entra admin center (App registrations), register an app for accounts in any organizational directory and personal Microsoft accounts, and under Authentication add the Mobile and desktop applications platform with the Redirect URI shown on the page (`http://localhost:8401/oauth/callback` by default). Enter the Application (client) ID; no secret is needed.
 - The form refuses spaces or line breaks, a Google client ID that does not end with `.apps.googleusercontent.com`, a Google client ID without its secret, and a Microsoft ID that is not in the form `00000000-0000-0000-0000-000000000000`, with a message under the field.
 - To remove a provider, clear its client ID and save; the Google secret is removed with it.
-- To change a client ID while an account is connected, first click **Disconnect** under Connected Accounts, then save the new ID and connect again. Changing only the Google client secret keeps the account connected.
+- To change a client ID while an account is connected, first click **Disconnect** beside the account, then save the new ID and connect again. Changing only the Google client secret keeps the account connected.
 
 ### Calendar
 
-Calendar sync supports:
+The Calendar page has:
 
-- The **Calendar sync** switch.
+- **Sync on a schedule**.
 - OAuth connection and disconnection for Google Calendar and Outlook Calendar.
 - **Sync Now**.
-- **Sync interval (minutes)** (15 by default).
-- **Sync range: past days** and **future days** (90 and 30 by default).
+- **Interval (minutes)** (15 by default).
+- **Days back** and **Days ahead** (90 and 30 by default).
 - **Include attendee details** and **Include event descriptions**.
 - Last synced and next sync indicators.
 
@@ -921,15 +921,15 @@ An event that is deleted at the source (or, for Google, cancelled), or that no l
 
 ### Email
 
-Email sync supports:
+The Email page has:
 
-- Provider enable and disable.
-- OAuth connection and disconnection.
-- Manual sync.
-- Sync interval selection.
-- Maximum messages per sync (50 by default).
-- Days-back sync window (30 by default).
-- Folder selection: the folders of every connected account are listed once an account is connected, and mail is read only from the checked folders (only the inbox by default). The Gmail and Outlook inboxes share one entry.
+- **Sync on a schedule**.
+- OAuth connection and disconnection for Gmail and Outlook.
+- **Sync Now**.
+- **Interval (minutes)** (10 by default).
+- **Messages per sync, at most** (50 by default).
+- **Days back** (30 by default).
+- **Folders to sync**: the folders of every connected account are listed once an account is connected, and mail is read only from the checked folders (only the inbox by default). The Gmail and Outlook inboxes share one entry.
 - Last sync and next sync indicators.
 
 Each message is filed under a category such as action required, meeting, financial, newsletter, or notification by fixed keyword and sender rules; no AI model sorts your mail. A message without a plain-text part is stored and indexed as readable text converted from its HTML.
