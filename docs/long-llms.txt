@@ -6,7 +6,7 @@
 
 ## Project Overview
 
-**Agent-X** (version 2.2.0, "Command Console") is a native Windows desktop application built
+**Agent-X** (version 2.3.0, "Solid State") is a native Windows desktop application built
 on .NET 8 and WinUI 3. It turns a personal document collection into a searchable knowledge
 base: you import documents, search them by meaning or keyword, and ask questions that are
 answered from the documents with citations. It is MIT-licensed; the source is at
@@ -18,8 +18,8 @@ https://github.com/Git-Rocky-Stack/Agent-X.
   service unless the user adds an OpenAI or Anthropic key, turns on Research Mode web search,
   connects a calendar or email account, or imports pages from the web. Agent-X has no
   telemetry.
-- **Four AI providers, one active at a time:** Built-in LLM (Local), Ollama (Local), OpenAI,
-  Anthropic Claude. Document embeddings are resolved separately from the chat provider.
+- **Four AI providers, one active at a time:** Built-in model, Ollama, OpenAI, Anthropic
+  Claude. Document embeddings are resolved separately from the chat provider.
 - **Grounded answers:** Ask Your Files retrieves passages with hybrid (semantic plus keyword)
   search and answers with numbered citations. AI Chat does not search the documents.
 - **Optional encryption:** SQLCipher encryption of the database with a key tied to the Windows
@@ -28,9 +28,9 @@ https://github.com/Git-Rocky-Stack/Agent-X.
 - **Local REST API** on `http://localhost:9846` (loopback only, bearer token) for the browser
   extension and the Android companion.
 - **Plugins** for new document formats and Smart Inbox connectors. Plugins are not sandboxed.
-- **Command Console UI:** a hardware-instrument design system (DESIGN.md) with dark, light and
-  high-contrast themes, localized in six languages (English, German, Spanish, French,
-  Japanese, Simplified Chinese).
+- **Solid State UI:** a design system (DESIGN.md) of metal plates, glass displays, rubber keys
+  and lamps, with dark, light and high-contrast themes, localized in six languages (English,
+  German, Spanish, French, Japanese, Simplified Chinese).
 
 ---
 
@@ -70,18 +70,22 @@ scripts                 Build, coverage, translation and release scripts
 
 ### Pages
 
-The navigation rail has 29 pages in five groups, plus Settings; the setup wizard is a
+The navigation rail has 28 pages in four groups, plus Settings; the setup wizard is a
 thirtieth page reached on first run or through Jump To:
 
 - **INTELLIGENCE:** Dashboard, Operations, Weekly Digest, Analytics, Past Self, AI Chat,
   Ask Your Files, Quick Actions, Workflows
-- **KNOWLEDGE:** Knowledge Vault, Web Import, Collections, Semantic Search, Knowledge Graph,
-  Compare Documents, Annotations
-- **TRIAGE:** Smart Inbox
-- **SYSTEM:** Model Manager, Hardware Advisor, Backup & Restore, Workspace Profiles,
-  Plugin Manager, Collaborative Sync, Calendar, Email
+- **KNOWLEDGE:** Knowledge Vault, Web Import, Smart Inbox, Collections, Semantic Search,
+  Knowledge Graph, Compare Documents, Annotations
+- **SYSTEM:** Model Manager, Hardware Advisor, Backup & Restore, Profiles, Plugins,
+  Collaborative Sync, Calendar, Email
 - **SUPPORT:** User Guide, Privacy Policy, Terms of Service
 - **Settings**
+
+An instrument strip runs along the bottom of the window: the Menu key (shows or hides the rail,
+which also folds by itself in a window narrower than 1222), the model in use, the counts Queue
+and Vault, the lamps Model, Inbox, Sync, Jobs, Backup and Local or Network, and the version. A
+click on a lamp opens its page.
 
 ---
 
@@ -92,14 +96,16 @@ thirtieth page reached on first run or through Jump To:
   1.9 GB, is downloaded from Hugging Face on first run) and
   `AgentX-Setup-<version>-x64-offline.exe` (OFFLINE, model bundled, hosted outside GitHub).
   A per-user install needs no administrator rights and goes to
-  `%LOCALAPPDATA%\Programs\Agent-X`; installing for all users is also offered.
-- **Setup wizard (five steps):** Welcome; Connect to Ollama (optional Test Connection, or Skip
-  for now); Choose Your Models (lists the tested Ollama server's models for chat and
-  embeddings); Your AI is Ready (built-in model status and download, GPU acceleration line,
-  optional OpenAI and Anthropic keys); You're All Set! (summary, Launch Agent-X). On launch
-  the active provider becomes the built-in model if installed, else Ollama if the test
-  succeeded, else OpenAI or Anthropic if a key was entered. Leaving the wizard early counts as
-  skipping it. There is no passphrase on a new installation.
+  `%LOCALAPPDATA%\Programs\Agent-X`; installing for all users is also offered. The latest
+  published installers are v2.1.1; 2.2.0 and 2.3.0 are source only and are built from the source
+  tree.
+- **Setup wizard (five steps):** Overview; Built-in Model (its state, Download Model, and
+  whether the graphics card is used); Ollama (Ollama address, Test Connection, and the chat and
+  embedding model from that server); Cloud Providers (optional OpenAI and Anthropic API keys);
+  Summary (Finish Setup). Finish Setup keeps the provider in use if it can answer; otherwise it
+  picks the first that can: built-in model, Ollama, OpenAI, Anthropic. A built-in model
+  downloaded in the wizard becomes the active provider at once. Leaving the wizard early counts
+  as skipping it. There is no passphrase on a new installation.
 - **Release verification:** a cosign-signed `SHA256SUMS.txt` on each release with assets
   (docs/RELEASE-SIGNING.md).
 
@@ -113,8 +119,8 @@ thirtieth page reached on first run or through Jump To:
   models.
 - Replies stream in and render Markdown, including code blocks with syntax highlighting and a
   Copy button. Stop generation ends a reply early.
-- Per message: rate, copy, regenerate and delete replies; edit (Save & Resend), copy, branch
-  (Branch from here) and delete your own messages. Branches can be merged into the main thread
+- Per message: rate (Good, Poor), Copy, Regenerate (the latest only) and Delete replies; Edit
+  (Save and resend), Copy, Branch and Delete your own messages. Branches can be merged into the main thread
   or compared side by side.
 - Conversations are saved locally, with search, pinning and folders (Work, Research, Personal,
   Archive or a custom name), and can be exported (Markdown, HTML, PDF, JSON, plain text, CSV,
@@ -123,14 +129,15 @@ thirtieth page reached on first run or through Jump To:
   Analyst, Creative Writer, Data Analyzer, Summarizer, Translator, Technical Explainer,
   Socratic Teacher); users cannot add their own.
 - Memory: after each reply the model is asked to note facts worth keeping; up to eight stored
-  facts that closely match a new message are added to the context. The context inspector lists
+  facts that closely match a new message are added to the context. The Context panel lists
   them and can delete them. Suggested follow-up questions appear after replies.
 - Answer modes: Solo, Multi (facts and objections, then a closing answer; three model calls) and Debate (facts, objections and ideas over two rounds, then a closing answer; seven model calls).
-- Research Mode (off by default; Settings > Research Mode with a Brave or Serper API key or a
-  SearXNG address) adds web search results to the answer and lists them under Web sources.
-- Voice input through the microphone button, once the speech-to-text model is installed.
+- Research Mode (off by default; turn on Web search in chat under Settings > Research Mode with a
+  Brave or Serper API key or a SearXNG address, then the Research button in the chat) adds web
+  search results to the answer and lists them under Web sources.
+- Voice input through the Voice button, once the speech-to-text model is installed.
 - **AI Chat does not search the Knowledge Vault.** The empty conversation states where
-  messages are sent and shows "100% Private" only when the model runs on the computer.
+  messages are sent: this computer, a remote Ollama server, or a named cloud provider.
 
 ### Ask Your Files (RAG)
 
@@ -148,12 +155,12 @@ Pipeline for each question:
 7. The answer streams in; each `[n]` that matches a passage becomes a card in the Sources panel
    (document, page when available, excerpt). Unmatched numbers are ignored.
 
-The number of passages is set by Settings > Knowledge Vault > Top-K Results (5 by default).
+The number of passages is set by Settings > Knowledge Vault > Passages per Answer (5 by default).
 Questions and answers on this page are not saved as conversations.
 
 ### Knowledge Vault
 
-- **Import:** Import Files (picker for document, data and code formats), Import Folder (all
+- **Import:** Import Files (a picker for every supported format), Import Folder (all
   supported files, recursively), drag and drop onto the drop area while the vault is empty,
   and watch folders (Settings > Knowledge Vault > Watch Folders, while Auto-index watch
   folders is on).
@@ -164,9 +171,9 @@ Questions and answers on this page are not saved as conversations.
   overlap by default), embedding, FTS5 keyword index. Status: Pending, Processing, Indexed or
   Failed (with the reason). After indexing, the active model suggests up to five tags from the
   first 2,000 characters.
-- **Per document:** AI Title, Detail (Document Preview with details, tags, the document text
-  and annotations), Workflow, Re-index, open file location, Delete (asks first; never deletes
-  the file on disk). Multi-select re-indexes or deletes several.
+- **Per document:** a click opens the Document Preview with details, tags, the document text and
+  annotations, and the buttons Generate Title, Workflow, Show in Folder, Re-index and Delete
+  (asks first; never deletes the file on disk). Select re-indexes or deletes several.
 - **Filters:** file type, status, tag, collection, import date, sort, and a name or tag filter.
 
 ### Supported Formats
@@ -190,10 +197,11 @@ Legacy .doc, RTF, EPUB, XLSX and PPTX are not supported. Plugins can add formats
 | Keyword | SQLite FTS5 with BM25 ranking | Names, identifiers, exact terms |
 | Hybrid | Both, merged with Reciprocal Rank Fusion, k=60 | Meaning and exact terms together |
 
-Filters: collection; file type (PDF, DOCX, text, code, Markdown, calendar events, email);
-Advanced: minimum relevance (30% by default), maximum results (20 by default, up to 100),
-created-after and created-before dates; sort by relevance, date or file name. Save stores a
-search under Saved Filters; Search History keeps recent searches.
+Filters: collection; file type (PDF, Word, Text, Code, Images, Audio, Web Pages, Calendar,
+Email); Advanced: minimum relevance (30% by default), maximum results (20 by default, up to 100),
+Imported after and Imported before; sort by relevance, date or file name. Save Search keeps the
+words, the mode, the filters and the sort order under Saved Searches; Search History keeps recent
+searches, and its Clear leaves the saved ones alone.
 
 RRF score of a document: the sum over the result lists of 1 / (60 + rank).
 
@@ -202,7 +210,7 @@ RRF score of a document: the sum over the result lists of 1 / (60 + rank).
 Named groups of documents; a document can be in several. Created on the Collections page;
 Add Documents picks files (new ones are imported, ones already in the vault are added as the
 existing document). Web Import and the Smart Inbox can also add to a collection. Collections
-nest one level deep (Move into...), can be renamed and exported, and deleting one never
+nest one level deep (Move), can be renamed and exported, and deleting one never
 deletes its documents.
 
 ### Compare Documents
@@ -222,25 +230,27 @@ applied automatically).
 
 Nodes: documents (sized by chunk count), collections and tags. Edges: a document to its
 collections and tags, and between documents that share a collection or tag. Force-directed
-layout of 100 steps; click a collection or tag to highlight its cluster; search, show and hide
-node types, zoom from 0.25x to 4x. There are no similarity edges.
+layout of 100 steps; click an item to highlight it with what it is connected to; search, show and
+hide node types, zoom from the whole graph up to 4 times (it scrolls when zoomed in). There are
+no similarity edges.
 
 ### Workflows
 
 On-demand, multi-step text pipelines; each step's output feeds the next. Four built-in
-templates: Summarize & Act, Research Brief, Document Review, Content Repurpose. Use Template
-copies one for editing. Step types: `AiPrompt`, `DocumentLookup` (a question to the vault,
-optionally one collection), `TextTransform`, `ConditionalBranch`, `OutputFormat`. Prompt
+templates: Summarize & Act, Research Brief, Document Review, Content Repurpose. Customize
+a copy opens one for editing. Step types, with their names in JSON: AI prompt (`AiPrompt`), Document
+lookup (`DocumentLookup`, a question to the vault, optionally one collection), Text transform
+(`TextTransform`), Condition (`ConditionalBranch`), Output format (`OutputFormat`). Prompt
 placeholders: `{{input}}` and `{{previous_output}}`. Results can be copied, saved to the vault
-or exported; Recent Runs stores past results. Workflows are shared as JSON (Export JSON copies
+or exported; Recent Runs stores past results. Workflows are shared as JSON (Copy as JSON copies
 to the clipboard, Import Workflow pastes). No schedules or triggers.
 
 ### Web Import, Smart Inbox and Browser Extension
 
 - **Web Import:** URLs (web articles and YouTube videos), one-time RSS or Atom feed import,
   and sitemap import (up to 100 pages), optionally into a collection.
-- **Browser extension** ("Agent-X Web Clipper", Manifest V3): clips a full page, a selection,
-  a reader view, or all open tabs to the Smart Inbox through the local API, after pairing with
+- **Browser extension** ("Agent-X Web Clipper", Manifest V3): clips the Full Page, a Selection,
+  the text in Reader Mode, or All Tabs to the Smart Inbox through the local API, after pairing with
   the token from Settings > Connections.
 - **Smart Inbox:** triage of clips: AI previews suggest a collection and tags; Accept imports
   into the vault, Defer keeps, Reject discards.
@@ -249,8 +259,9 @@ to the clipboard, Import Workflow pastes). No schedules or triggers.
 
 Google (Gmail and Google Calendar) and Microsoft (Outlook mail and calendar), read-only, over
 OAuth with the user's own OAuth client (Credentials beside the account on the Calendar
-and Email pages). Synced events and messages become searchable documents in the vault. No CalDAV, IMAP
-or Exchange Web Services.
+and Email pages). Synced events and messages become searchable documents in the vault. The first
+calendar sync of a day reads the whole range, the others only what changed. No CalDAV, IMAP or
+Exchange Web Services.
 
 ### Annotations
 
@@ -268,23 +279,28 @@ recorded views.
 
 ### Other Pages
 
-- **Dashboard:** AI provider status, vault and system figures, recent documents and
-  conversations, operations overview, belief evolution, next steps, quick tiles.
+- **Dashboard:** documents, storage, conversations and the system; whether cloud services are in
+  use; next steps, operations overview, recent documents and conversations, document types, top
+  collections, belief evolution.
 - **Operations** and **Analytics:** background health (connectors, sync, indexing, workflows)
   and usage statistics.
 - **Weekly Digest:** generated on demand: new documents, conversations, searches, tokens,
-  top searches and collections, conversation highlights; report history.
-- **Model Manager:** pulls, deletes and activates Ollama models; installs, cancels and removes
-  the speech-to-text model (Whisper base, about 142 MB).
-- **Hardware Advisor:** GPU, video memory, CPU and RAM, a performance tier and recommended
-  models (installable through Ollama).
+  top searches and collections, most active conversations; report history.
+- **Model Manager:** downloads, activates and deletes (after a confirmation) the models of the
+  built-in provider or Ollama, whichever is active; installs, cancels and removes the
+  speech-to-text model (Whisper base, about 142 MB).
+- **Hardware Advisor:** graphics card, video memory, processor and RAM, how large a model may be,
+  and recommended models (downloadable while Ollama is the active provider).
 - **Backup & Restore:** `.agentxbak` backups, optionally AES-256-GCM encrypted with a password
-  and including indexed documents; scheduled backups; restore and history.
+  and optionally including pages saved by Web Import; scheduled backups (one that fails turns the
+  Backup lamp red and is tried again within the hour); restore and history.
 - **Collaborative Sync:** keeps installations in step through a shared folder, encrypted with
-  a passphrase that must match on every installation (AES-GCM, PBKDF2).
-- **Workspace Profiles:** saved presets (name, description, model, collection IDs); selecting
-  one does not change settings.
-- **Plugin Manager:** installs `.agentx-plugin` packages (a ZIP with manifest.json); plugins
+  a passphrase that must match on every installation (AES-GCM, PBKDF2). Every installation reads
+  every package; the later change wins. Deletions, collection membership, document files,
+  passages, chat messages and settings are not synced. All installations need the same version.
+- **Profiles:** saved records (name, description, model, collections, notes); selecting one does
+  not change settings.
+- **Plugins:** installs `.agentx-plugin` packages (a ZIP with manifest.json); plugins
   add document processors or Smart Inbox connectors and run with the user's rights.
 
 ### Android Companion (AgentX.Mobile)
@@ -302,16 +318,16 @@ docs/MOBILE-TRANSPORT.md.
 
 | Section | Contents |
 |---------|----------|
-| AI Providers | Active Provider; Built-in LLM (Local): Automatic GPU layers, GPU Layers; Ollama (Local): Endpoint, Default Chat Model, Embedding Model, Test Connection; OpenAI and Anthropic Claude: API Key, Endpoint, Default Model, Test Connection |
+| AI Providers | Active Provider; Built-in model: Automatic GPU layers, GPU Layers; Ollama: Ollama address, Default Chat Model, Embedding Model, Test Connection; OpenAI and Anthropic Claude: API Key, API address, Default Model, Test Connection |
 | Appearance | Theme (Dark, Light, System Default), Language |
-| Multi-Model Routing | Enable Auto-Routing; Routing Profile (Cost Optimized, Quality Optimized, Balanced) |
-| Cost Tracking | Estimated OpenAI and Anthropic spend: total, today, total tokens |
-| Inference | Temperature, Max Tokens, Context Window |
-| Knowledge Vault | Chunk Size (tokens), Chunk Overlap, Top-K Results, Auto-index watch folders, Watch Folders |
-| Research Mode | Enable Research Mode, Search Provider (Brave, Serper, SearXNG), API Key or Instance URL, Max Search Results, Cache Duration |
+| Multi-Model Routing | Automatic routing; Routing Profile (Cost Optimized, Quality Optimized, Balanced) |
+| Cost Tracking | Estimated OpenAI and Anthropic spend: Total spend, Today; Tokens, all requests |
+| Answers | Temperature, Max Tokens, Context Window |
+| Knowledge Vault | Passage Length (tokens), Passage Overlap, Passages per Answer, Auto-index watch folders, Watch Folders |
+| Research Mode | Web search in chat, Search Provider (Brave, Serper, SearXNG), API Key or Instance URL, Max Search Results, Cache Duration (minutes), Screen awareness in Quick Chat |
 | Storage | Data Location |
 | Database Encryption | Encrypted / Not encrypted |
-| Connections | Enable Local API, API Token (Show, Copy, Regenerate) |
+| Connections | Local API, API Token (Show, Copy, Regenerate) |
 
 Save Settings applies the page. The theme applies at once; the language is saved at once and
 every page shows it after a restart.
@@ -352,6 +368,9 @@ Changing the embedding model requires re-indexing.
   Models\Whisper\           Speech-to-text model
   Plugins\                  Installed plugins
   Clips\                    Clips received from the browser extension
+  WebImports\               Pages saved by Web Import
+  Inbox\                    Files of accepted clips, calendar events and email messages
+  usage-history.json        AI usage records behind Cost Tracking
   Exports\                  Default export folder
 ```
 
@@ -373,6 +392,8 @@ vaults created with a passphrase ask for it at startup.
 - The local REST API listens on `localhost:9846` only; every route except
   `/api/extension/health` requires the bearer token; CORS answers only browser-extension
   origins.
+- The log files hold the length of searches, questions and titles, not their text; names of files,
+  folders and collections appear in them.
 - Plugins load into their own assembly load context but are not sandboxed: they run with the
   user's rights.
 - Backups can be encrypted with AES-256-GCM; the database with SQLCipher.
@@ -410,7 +431,7 @@ See API_ENDPOINTS.md and docs/API-REFERENCE.md for request and response details.
 **BM25:** The ranking function FTS5 uses for keyword search.
 
 **Chunking:** Splitting a document into overlapping pieces (512 tokens with a 50-token overlap
-by default) that are embedded and searched.
+by default) that are embedded and searched. The app calls the pieces passages.
 
 **CUDA:** NVIDIA's GPU computing platform. The built-in model uses the CUDA 12 backend when the
 CUDA 12 Toolkit is installed.
@@ -478,19 +499,19 @@ question. Ask Your Files uses it for questions of 80 characters or more.
 and that an embedding model is available (the built-in model installed, or Ollama running with
 `all-minilm`). A **Failed** document shows the reason; **Re-index** retries.
 
-**Ollama not reachable:** start Ollama and use **Test Connection** in Settings > Ollama (Local);
+**Ollama not reachable:** start Ollama and use **Test Connection** in Settings > AI Providers > Ollama;
 the default address is `http://localhost:11434`.
 
 **Slow answers:** give the built-in model GPU layers (NVIDIA GPU and CUDA 12 Toolkit), pick a
-smaller Ollama model, or lower **Top-K Results**.
+smaller Ollama model, or lower **Passages per Answer**.
 
-**GPU not used:** install the NVIDIA CUDA 12 Toolkit and restart Agent-X; check the line under
-the built-in model in the setup wizard or the Hardware Advisor page.
+**GPU not used:** install the NVIDIA CUDA 12 Toolkit and restart Agent-X. The Built-in Model step
+of the setup wizard (Jump To > Onboarding) says whether the graphics card is used.
 
 **Audio file marked Failed:** install the speech-to-text model on the Model Manager page; the
 failed files are queued again afterwards.
 
-**Browser extension cannot connect:** Agent-X must be running with **Enable Local API** on, and
+**Browser extension cannot connect:** Agent-X must be running with **Local API** on, and
 the extension needs the token from Settings > Connections (regenerating it revokes the old one).
 
 **Agent-X could not start:** the startup error explains the database problem; logs are in
@@ -508,4 +529,4 @@ the extension needs the token from Settings > Connections (regenerating it revok
 
 ---
 
-*Last updated: 2026-09-27*
+*Last updated: 2026-12-23*

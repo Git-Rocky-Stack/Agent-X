@@ -6,7 +6,7 @@
 
 ## Overview
 
-These scripts guide the recording of tutorial videos. Every step shows a page, button or
+These scripts guide the recording of tutorial videos. Every step shows a page, key or
 setting that exists in the app, named as the English interface names it; the
 [Quick Start](../getting-started/quick-start.md) and the in-app **User Guide** cover the same
 ground in writing. Record with the English interface unless a video is made for another
@@ -29,7 +29,7 @@ language.
 
 **[0:00-0:30] Intro**
 
-**Visual:** Agent-X Dashboard, then the desktop
+**Visual:** Agent-X Dashboard
 
 **Audio:**
 "Welcome to Agent-X, a Windows app for working with your own documents and an AI model. By
@@ -43,8 +43,8 @@ next ten minutes we'll install it, import a few documents and ask questions abou
 **Visual:** GitHub Releases page, installer wizard
 
 **Audio:**
-"Download the installer from the Releases page on GitHub. The standard installer is small
-and downloads the built-in AI model on first run; the offline installer, linked from the
+"Download the installer from the Releases page on GitHub. The standard installer is small,
+and you download the built-in AI model on first run; the offline installer, linked from the
 release notes, already contains it.
 
 Setup asks whether to install just for you, which needs no administrator rights, or for all
@@ -59,19 +59,18 @@ users. Leave Launch Agent-X checked on the last page."
 **Audio:**
 "On first run, Agent-X opens a short setup wizard. There's no password to create.
 
-Step two connects to Ollama, a free program for running open models. You don't need it:
-if you don't use Ollama, click Skip for now.
+After the overview comes the important step: the built-in model, Llama 3.2 3B. If it isn't
+installed yet, click Download Model. It's about two gigabytes, and it runs without the
+internet from then on. Below it, Runs on says whether the model uses your processor or an
+NVIDIA graphics card.
 
-Step three lists your Ollama models, if the connection worked. Otherwise it shows the
-defaults and you can move on.
+The next step connects to Ollama, a free program for running open models. You don't need it:
+if you don't use Ollama, click Next.
 
-Step four is the important one: the built-in model, Llama 3.2 3B. If it isn't installed yet,
-click Download built-in model. It's about 1.9 gigabytes, and once it's downloaded it becomes
-your AI provider. Below it, Agent-X says whether the model will run on your processor or on an
-NVIDIA graphics card. You can also paste an OpenAI or Anthropic API key here, but you don't
-have to.
+Then you can paste an OpenAI or Anthropic API key, but you don't have to.
 
-The last step summarizes your choices. Click Launch Agent-X."
+The last step summarizes your choices and says where the answers will come from. Click Finish
+Setup."
 
 ---
 
@@ -80,18 +79,18 @@ The last step summarizes your choices. Click Launch Agent-X."
 **Visual:** Dashboard, then Settings > AI Providers
 
 **Audio:**
-"This is the Dashboard. The top card shows which AI provider is active and whether it's
-reachable, and the navigation rail on the left leads to every page.
+"This is the Dashboard. At the top, a lamp and the model's name show which AI model is active
+and whether it answers. The navigation rail on the left leads to every page.
 
 To change where the AI runs, open Settings with Control plus comma. Under AI Providers,
-choose the Active Provider: the built-in model, Ollama, OpenAI or Anthropic. Then click Save
-Settings at the bottom."
+choose the Active Provider: the built-in model, Ollama, OpenAI or Anthropic Claude. Then click
+Save Settings."
 
 ---
 
 **[5:00-6:30] Import documents**
 
-**Visual:** Knowledge Vault, Import Files, badges changing to Indexed
+**Visual:** Knowledge Vault, Import Files, rows changing to Indexed
 
 **Audio:**
 "Open the Knowledge Vault from the rail, or press Control plus I. Click Import Files and pick
@@ -99,8 +98,8 @@ a few documents: PDFs, Word files, Markdown, text or code. Import Folder brings 
 folder with its subfolders.
 
 Agent-X keeps the text and a link to each file; your files stay where they are. Each document
-is indexed in the background, and its badge goes from Pending to Processing to Indexed. After
-indexing, the AI model adds a few tags."
+is indexed in the background, and its row says when it is Indexed. After indexing, the AI
+model adds a few tags."
 
 ---
 
@@ -124,11 +123,11 @@ passage with its document and page. Show in Folder shows the file in File Explor
 
 **Audio:**
 "AI Chat, on Control plus 2, is a general conversation with the model. Notice the line under
-Start a Conversation: it tells you where your messages go. With a local model they stay on
+Start a conversation: it tells you where your messages go. With a local model they stay on
 this computer. Chat doesn't search your documents; for that, use Ask Your Files.
 
 Semantic Search, on Control plus F, finds passages by meaning. Try a phrase that isn't in the
-documents word for word. Switch the search mode to Keyword for exact names, or Hybrid for
+documents word for word. Switch the search mode to Keyword for exact words, or Hybrid for
 both."
 
 ---
@@ -140,7 +139,7 @@ both."
 **Audio:**
 "That's the basics. From here, try Collections to group documents, Compare Documents, Quick
 Actions for summaries, and Workflows. Press Control plus K for the Command Palette, and F1 for
-every keyboard shortcut. The User Guide at the end of the rail explains every page.
+every keyboard shortcut. The User Guide, near the end of the rail, explains every page.
 
 Thanks for watching."
 
@@ -184,11 +183,11 @@ Thanks for watching."
 - Show the same question with and without a scope
 
 **[5:30-8:00] Settings that matter**
-- **Settings > Knowledge Vault > Top-K Results** (5 by default): how many passages the answer
-  can use
-- **Chunk Size (tokens)** and **Chunk Overlap**: how documents are split; re-index documents
-  after changing them
-- The **Embedding Model** in the **Ollama (Local)** card: with the default, the built-in model
+- **Settings > Knowledge Vault > Passages per Answer** (5 by default): how many passages the
+  answer can use
+- **Passage Length (tokens)** and **Passage Overlap**: how documents are divided; documents keep
+  their old passages until you re-index them
+- The **Embedding Model** under **Ollama** in AI Providers: with the default, the built-in model
   embeds documents when it is installed, otherwise Ollama's `all-minilm`; change the embedding
   model only together with a re-index
 - The chat model answering the question is the active provider's model
@@ -257,8 +256,8 @@ Thanks for watching."
 **Target Audience:** Users who repeat the same multi-step AI tasks
 
 **Learning Objectives:**
-- Run a built-in workflow template
-- Copy and customize a template
+- Run a built-in workflow
+- Copy and customize a workflow
 - Build a workflow with different step types
 - Reuse results and share workflows
 
@@ -269,31 +268,31 @@ Thanks for watching."
   next
 - Workflows run when you click **Run**; there are no schedules or triggers
 
-**[1:00-3:00] Built-in templates**
+**[1:00-3:00] Built-in workflows**
 - **Summarize & Act**, **Research Brief**, **Document Review**, **Content Repurpose**
-- **Select Template**, the **Template Guide** (Best For, You'll Get, Try It With)
-- Paste text into **Input**, click **Run**, watch the **Step Outputs** and the
+- Pick one in the list; **Best For**, **You'll Get** and **Try It With** say what it is for
+- Paste text under **Run Workflow**, click **Run**, watch the **Step Outputs** and the
   **Final Output**
 
 **[3:00-5:30] Customizing**
-- **Use Template** copies a template into your own workflow in the **Workflow Editor**
-- **Add Step**, **Move Up**, **Move Down**, **Remove Step**, **Save Workflow**
+- **Customize a copy** opens a copy of a built-in workflow in the **Workflow Editor**
+- **Add Step**, **Move up**, **Move down**, **Delete**, **Save Workflow**
 - Prompt placeholders: `{{input}}` and `{{previous_output}}`
 
 **[5:30-7:30] Step types**
-- `AiPrompt`: a prompt to the active model
-- `DocumentLookup`: a question to your Knowledge Vault, optionally limited to one collection
-- `TextTransform`, `ConditionalBranch` and `OutputFormat`: text operations without AI,
+- **AI prompt**: a prompt to the active model
+- **Document lookup**: a question to your Knowledge Vault, optionally limited to one collection
+- **Text transform**, **Condition** and **Output format**: text operations without AI,
   configured in **Step settings (JSON)**, which the editor checks as you type
 
 **[7:30-9:00] Results and history**
 - **Copy to Clipboard**, **Save as Document** (into the Knowledge Vault), **Export Result**
-- **Recent Runs** keeps earlier results to reopen without running again
-- The **Workflow** button in the Knowledge Vault and in Semantic Search results starts a
+- **Recent Runs** keeps earlier results; **Open Result** shows one without running it again
+- The **Workflow** key in the **Document Preview** and in Semantic Search results starts a
   workflow from a document or a result
 
 **[9:00-10:00] Sharing**
-- **Export JSON** copies a workflow to the clipboard
+- **Copy as JSON** copies a workflow to the clipboard
 - **Import Workflow** pastes it into another installation
 
 ---
@@ -315,8 +314,9 @@ Thanks for watching."
 - These settings apply to the built-in model only; Ollama manages its own GPU use
 
 **[1:00-2:30] What Agent-X detected**
-- The setup wizard's line under the built-in model, for example "CUDA acceleration available"
-  or "GPU acceleration needs the NVIDIA CUDA 12 Toolkit"
+- The setup wizard's **Built-in Model** step: **Runs on**, and under it a line such as "The
+  graphics card has 8 GB of video memory and takes 33 layers of the model." or "To use the
+  graphics card instead, install the NVIDIA CUDA 12 Toolkit and restart Agent-X."
 - The **Hardware Advisor** page: graphics card, video memory, processor, RAM, how large a
   model may be and the models that fit
 
@@ -326,7 +326,7 @@ Thanks for watching."
   the model runs on the CPU
 
 **[4:00-5:30] Settings**
-- **Settings > AI Providers > Built-in LLM (Local)**
+- **Settings > AI Providers > Built-in model**
 - **Automatic GPU layers** (on by default): 16 layers for 2 to 4 GB of video memory, 28 for 4
   to 6 GB, 33 for 6 GB or more, none below 2 GB
 - Turn it off to set **GPU Layers** yourself; 0 keeps the model on the CPU

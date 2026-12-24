@@ -60,7 +60,7 @@ A few things to know:
 
 - **Not supported:** legacy `.doc` (save it as `.docx`), `.rtf`, Excel, PowerPoint and EPUB files.
 - **PDFs** are read from their text layer. A scanned PDF without one is recorded as Failed with the reason; there is no OCR for PDFs.
-- **The Import Files picker** lists every format Agent-X can read, including images, audio, web shortcuts and formats added by active plugins. You can also drag files onto the Knowledge Vault page or use Import Folder.
+- **The Import Files picker** lists every format Agent-X can read, including images, audio, web shortcuts and formats added by active plugins. You can also use Import Folder or, while the vault is empty, drop files on the Knowledge Vault page.
 - **Audio** is transcribed on your computer by the speech-to-text model (Whisper base, about 142 MB). Install it with **Download** under Speech-to-Text Model on the Model Manager page; nothing downloads it on its own. Without it an audio file is imported as Failed with a message saying so, and it is transcribed after you install the model. OGG and WebM need a Windows codec.
 - **A file that cannot be read** (encrypted, damaged, no text) is kept in the vault as Failed, and its row and the Document Preview show why.
 
@@ -68,7 +68,7 @@ A few things to know:
 
 Yes, once the built-in model is on the computer. How it gets there depends on the installer:
 
-- **SLIM** (the default, attached to the GitHub release): the installer does not contain the model. On first run the onboarding wizard's "Your AI is Ready" step offers **Download built-in model**, a download of about 2 GB from Hugging Face. That download needs an internet connection; nothing after it does.
+- **SLIM** (the default, attached to the GitHub release): the installer does not contain the model. On first run the setup wizard's **Built-in Model** step offers **Download Model**, a download of about 2 GB from Hugging Face. That download needs an internet connection; nothing after it does.
 - **OFFLINE** (hosted at `downloads.strategia-x.com` and linked from the release notes): the model is inside the installer, so the machine never needs a connection.
 
 Features that use the network by nature (cloud AI providers, Research Mode, Web Import, the calendar and email connectors) need a connection when you use them.
@@ -90,10 +90,10 @@ The installer bundles the .NET runtime and the Windows App SDK, so nothing else 
 
 ### How do I install Agent-X?
 
-1. Download an installer. The installers published with the v2.1.1 release are `AgentX-Setup-2.1.1-x64.exe` (SLIM, 228 MiB, attached to the release) and `AgentX-Setup-2.1.1-x64-offline.exe` (OFFLINE, 2.07 GiB, linked from the release notes). They are not code-signed, so Windows SmartScreen asks you to confirm. The v2.1.2 and v2.2.0 releases have no installers yet (they wait for a code-signing certificate), so the v2.1.1 files predate later fixes, among them the token that protects the local API; to run the current version, build it from source (see [the product README](../README.md#build-from-source)).
+1. Download an installer. The latest published installers are those of the v2.1.1 release: `AgentX-Setup-2.1.1-x64.exe` (SLIM, 228 MiB, attached to the release) and `AgentX-Setup-2.1.1-x64-offline.exe` (OFFLINE, 2.07 GiB, linked from the release notes). They are not code-signed, so Windows SmartScreen asks you to confirm. Versions 2.1.2, 2.2.0 and 2.3.0 have no published installers (they wait for a code-signing certificate), so the v2.1.1 files predate later fixes, among them the token that protects the local API; to run version 2.3.0, build it from source (see [the product README](../README.md#build-from-source)).
 2. Run the installer. It needs no administrator rights and offers an optional desktop shortcut.
 3. Launch Agent-X from the Start Menu, the desktop shortcut, or the installer's last page.
-4. Follow the onboarding wizard: it can test an Ollama connection, pick Ollama models, download the built-in model (SLIM) and take optional OpenAI and Anthropic API keys. No passphrase is needed.
+4. Follow the setup wizard: it can download the built-in model (SLIM), test an Ollama connection, choose Ollama models and take optional OpenAI and Anthropic API keys. No passphrase is needed.
 
 ### Do I need administrator rights?
 
@@ -116,7 +116,7 @@ To remove everything, uninstall and then delete `%LocalAppData%\AgentX\`. Agent-
 Use the Backup & Restore page:
 
 1. On the old computer, create a backup with **Create Backup** (with **Include pages saved by Web Import** on, it also carries the pages saved by Web Import). A password is optional.
-2. Install Agent-X on the new computer, open Backup & Restore, choose the `.agentxbak` file under **Restore from Backup**, and click **Restore**. Restart Agent-X when it says so.
+2. Install Agent-X on the new computer, open Backup & Restore, choose the `.agentxbak` file under **Restore from Backup**, and click **Restore**. When it is done, choose **Restart Agent-X**.
 3. Enter your API keys and other settings again: settings are not part of a backup, and the secrets in `settings.json` are encrypted for your Windows account on the old computer.
 
 Two limits apply. If database encryption is on, the database inside the backup is encrypted with that installation's key, so it can only be restored there. And documents are kept as extracted text plus the path to the original file: search and Ask Your Files work after the move, but re-indexing or opening a document needs the file at the same path on the new computer.
@@ -128,11 +128,11 @@ Two limits apply. If database encryption is on, the database inside the backup i
 ### How do I import documents?
 
 1. Open the **Knowledge Vault** (`Ctrl+I`)
-2. Click **Import Files** and pick one or more files, click **Import Folder**, or drag files and folders onto the page
-3. With Import Files or drag and drop, if some files are exact copies of documents already in the vault, choose **Skip Duplicates** or **Import All** (Import Folder skips them)
-4. Indexing (chunking, embedding and keyword indexing, then auto-tagging) runs in the background; each row shows its status
+2. Click **Import Files** and pick one or more files, or click **Import Folder**. While the vault is empty, you can also drop files and folders on the page
+3. If some of the files are exact copies of documents already in the vault, choose **Skip Duplicates**, **Import All** or **Cancel Import** (Import Folder skips them)
+4. Indexing (dividing the text into passages, embedding and keyword indexing, then auto-tagging) runs in the background; each row shows its status
 
-The Command Palette's Import Files action (`Ctrl+K`) opens the vault with the file picker. Titles come from the document itself (for example its first heading); **AI Title** asks the model for one on demand.
+The Command Palette's Import Files action (`Ctrl+K`) opens the vault with the file picker. Titles come from the document itself (for example its first heading); **Generate Title** in the Document Preview asks the model for one.
 
 ### Can I import entire folders?
 
@@ -142,10 +142,10 @@ Yes. **Import Folder** imports every supported file in a folder and its subfolde
 
 | Method | Description |
 |--------|-------------|
-| **Collections** | Groups you create on the Collections page and fill with **Add Documents**. A document can be in several; a Collection can be moved into another one level deep with **Move into...** |
+| **Collections** | Groups you create on the Collections page and fill with **Add Documents**. A document can be in several; **Move** puts a Collection into another one, one level deep |
 | **Tags** | Assigned by auto-tagging after indexing (up to five per document) |
-| **Saved Filters** | Searches saved on the Search page with their mode and settings |
-| **Conversation Folders** | Work, Research, Personal, Archive or a name you type, set with the **Folder** button above the conversation; the drop-down over the list shows one folder |
+| **Saved Searches** | Searches kept with **Save Search** on the Semantic Search page: the words, mode, Collection, file type, advanced filters and order |
+| **Conversation folders** | Work, Research, Personal, Archive or a name you type, set with the **Folder** key above the conversation; the drop-down over the list shows one folder |
 
 Quick Actions > Organize suggests Collections and tags for documents that are in none, but applies nothing.
 
@@ -164,7 +164,7 @@ Press `Ctrl+K` (or `Ctrl+Shift+P`) and type part of a name. The palette lists ev
 
 ### What are Workflows?
 
-Workflows are multi-step AI text pipelines you run on demand: each step's output feeds the next. A step is one of five types: AI Prompt, Document Lookup, Text Transform, Conditional Branch or Output Format. Agent-X ships four built-in templates you can run as they are or copy with **Use Template**:
+Workflows are multi-step AI text pipelines you run on demand: each step's output feeds the next. A step is one of five types: AI prompt, Document lookup, Text transform, Condition or Output format. Agent-X comes with four built-in workflows you can run as they are or copy with **Customize a copy**:
 
 | Workflow | Description |
 |----------|-------------|
@@ -177,7 +177,7 @@ Workflows run only when you start them: there are no schedules, event triggers, 
 
 ### Can I annotate documents?
 
-Yes. In the Knowledge Vault, open a document's preview with **Detail**. Under DOCUMENT TEXT, move through the indexed text with Previous passage and Next passage, select some text, add an optional note under NEW ANNOTATION and click **Save Annotation**. The preview lists the document's annotations under ANNOTATIONS, and the Annotations page lists all of them, where you can search, filter by color, edit the note and color, delete, and **Export as Markdown**. Annotations are not highlighted inside the passage text.
+Yes. In the Knowledge Vault, click a document to open its preview. Under **Document Text**, move through the indexed text with **Previous** and **Next**, select some text, add an optional note under **New Annotation** and click **Save Annotation**. The preview lists the document's annotations, and the Annotations page lists all of them, where you can search, filter by color, edit the note and color, delete, and **Export as Markdown**. Annotations are not highlighted inside the passage text.
 
 ---
 
@@ -187,8 +187,8 @@ Yes. In the Knowledge Vault, open a document's preview with **Detail**. Under DO
 
 | Provider (as named in Settings) | Models | Type |
 |----------|--------|------|
-| **Built-in LLM (Local)** | Llama 3.2 3B Instruct (the default); Llama 3.2 1B Instruct can also be downloaded | Local, on your computer |
-| **Ollama (Local)** | Any model you pull into Ollama | Local, or on another computer if you point the endpoint there |
+| **Built-in model** | Llama 3.2 3B Instruct (the default); Llama 3.2 1B Instruct can also be downloaded | Local, on your computer |
+| **Ollama** | Any model you install in Ollama | Local, or on another computer if you point the Ollama address there |
 | **OpenAI** | The chat models your API key lists; `gpt-4o-mini` by default | Cloud (API key) |
 | **Anthropic Claude** | The models your API key lists; Claude Opus 5.5, Claude Sonnet 5 and Claude Haiku 4.5 are offered when the list cannot be fetched; `claude-sonnet-5` by default | Cloud (API key) |
 
@@ -197,7 +197,7 @@ Yes. In the Knowledge Vault, open a document's preview with **Detail**. Under DO
 Agent-X's default provider is **Llama 3.2 3B Instruct**, a compact language model:
 
 - **File**: `llama-3.2-3b-instruct-q4_k_m.gguf` (Q4_K_M quantization, about 2 GB) in `%LocalAppData%\AgentX\Models`
-- **How you get it**: bundled in the OFFLINE installer; downloaded from the onboarding wizard with the default SLIM installer, or with Pull Model on the Model Manager page while the built-in provider is active
+- **How you get it**: it is in the OFFLINE installer; with the default SLIM installer you download it in the setup wizard, or on the Model Manager page: while the built-in model is the active provider, type the file name under **Model name** and choose **Download**
 - **Runs with**: LLamaSharp (llama.cpp), with an 8,192-token context
 - **Also used for**: embeddings, when it is installed and the Embedding Model setting is left at its default
 - **License**: Llama 3.2 Community License
@@ -208,12 +208,12 @@ Throughput depends on your CPU, GPU and memory and is not benchmarked here. Each
 
 **For Ollama (local):**
 1. Install Ollama from [ollama.com](https://ollama.com)
-2. Pull a model: `ollama pull llama3.2`, or type its name under Pull New Model on the Model Manager page while Ollama is the active provider
-3. In Settings > AI Providers, set **Active Provider** to **Ollama (Local)**, check the **Endpoint** (`http://localhost:11434` by default) with **Test Connection**, and click **Save Settings**
+2. Install a model: `ollama pull llama3.2`, or type its name under **Model name** on the Model Manager page while Ollama is the active provider and choose **Download**
+3. In Settings > AI Providers, set **Active Provider** to **Ollama**, check the **Ollama address** (`http://localhost:11434` by default) with **Test Connection**, and click **Save Settings**
 
 **For cloud providers:**
 1. Go to **Settings > AI Providers**
-2. Paste the **API Key** under **OpenAI** or **Anthropic Claude**, and optionally change **Endpoint** and **Default Model**
+2. Paste the **API Key** under **OpenAI** or **Anthropic Claude**, and optionally change **API address** and **Default Model**
 3. Click **Test Connection**, choose the provider under **Active Provider**, and click **Save Settings**
 4. The key is stored in `settings.json`, encrypted with Windows DPAPI for your account
 
@@ -221,8 +221,8 @@ Throughput depends on your CPU, GPU and memory and is not benchmarked here. Each
 
 Yes:
 - Any model you run in Ollama
-- An OpenAI-compatible server: enter its address as the OpenAI **Endpoint**
-- Another GGUF file for the built-in provider: copy it into `%LocalAppData%\AgentX\Models`. Set Active in the Model Manager uses it until Agent-X closes; to keep it, set `localModelFileName` in `settings.json` while Agent-X is closed (that file then also produces the embeddings)
+- An OpenAI-compatible server: enter its address as the **API address** under OpenAI
+- Another GGUF file for the built-in provider: copy it into `%LocalAppData%\AgentX\Models`. **Set Active** in the Model Manager uses it until Agent-X closes; to keep it, set `localModelFileName` in `settings.json` while Agent-X is closed (that file then also produces the embeddings)
 
 Plugins cannot add AI providers.
 
@@ -232,11 +232,11 @@ Plugins cannot add AI providers.
 2. Pick a model of that provider in the model box at the top of AI Chat, or with **Set Active** on the Model Manager page
 3. For Ollama, OpenAI and Anthropic the choice is remembered after a restart; for the built-in provider see the previous answer
 
-With **Enable Auto-Routing** (Settings > Multi-Model Routing), each chat reply can go to another provider according to the Routing Profile, without changing the active provider.
+With **Automatic routing** (Settings > Multi-Model Routing), each chat reply can go to another provider according to the **Routing Profile**, without changing the active provider.
 
 ### What is GPU acceleration?
 
-GPU acceleration moves part of the built-in model onto an NVIDIA GPU, so those layers run in video memory instead of on the CPU. The setting is **Automatic GPU layers** under Settings > AI Providers > Built-in LLM (Local), on by default. Automatic gives an NVIDIA GPU this many of the model's layers:
+GPU acceleration moves part of the built-in model onto an NVIDIA GPU, so those layers run in video memory instead of on the CPU. The setting is **Automatic GPU layers** under Settings > AI Providers > Built-in model, on by default. Automatic gives an NVIDIA GPU this many of the model's layers:
 
 | Detected VRAM | Layers offloaded |
 |---|---|
@@ -247,7 +247,7 @@ GPU acceleration moves part of the built-in model onto an NVIDIA GPU, so those l
 
 Turn Automatic off to enter **GPU Layers** yourself (0 to 999; 0 keeps the model on the CPU). **Save Settings** reloads the built-in model with the new value; no restart is needed.
 
-The layers run on the GPU only when the **NVIDIA CUDA 12 Toolkit** is installed: Agent-X ships the CUDA 12 build of llama.cpp but not the CUDA runtime libraries it needs. Without the toolkit the model runs on the CPU whatever the setting says, and the onboarding wizard says what is missing. AMD and Intel GPUs are not used by the built-in model. Ollama decides its own GPU use.
+The layers run on the GPU only when the **NVIDIA CUDA 12 Toolkit** is installed: Agent-X ships the CUDA 12 build of llama.cpp but not the CUDA runtime libraries it needs. Without the toolkit the model runs on the CPU whatever the setting says, and the setup wizard says what is missing. AMD and Intel GPUs are not used by the built-in model. Ollama decides its own GPU use.
 
 ---
 
@@ -267,11 +267,11 @@ The model is told to answer only from those passages and to say when they are no
 
 Semantic search uses **vector embeddings**:
 
-1. When a document is indexed, each chunk becomes a vector (a list of numbers) from the embedding model
+1. When a document is indexed, each passage becomes a vector (a list of numbers) from the embedding model
 2. Your query is turned into a vector with the same model
-3. Chunks are compared by cosine similarity, and the closest come back with a relevance score
+3. Passages are compared by cosine similarity, and the closest come back with a relevance of up to 100 %
 
-This finds related content even without exact keyword matches. Vaults with more than about 10,000 chunks are searched through an HNSW index, smaller ones exactly.
+This finds related content even without exact keyword matches. Vaults with more than about 10,000 passages are searched through an HNSW index, smaller ones exactly.
 
 ### What is hybrid search?
 
@@ -283,7 +283,7 @@ Hybrid search runs **semantic and keyword searches** together:
 | **Keyword** | Exact phrases, names, technical terms (SQLite FTS5 with BM25 ranking) |
 | **Hybrid** | Both, merged into one ranking |
 
-Results are combined using **Reciprocal Rank Fusion (RRF, k=60)**. The Search page opens in Semantic mode; Ask Your Files always uses hybrid retrieval.
+Results are combined using **Reciprocal Rank Fusion (RRF, k=60)**. The Semantic Search page opens in Semantic mode; Ask Your Files always uses hybrid retrieval.
 
 ### What is HyDE?
 
@@ -298,8 +298,8 @@ Each of these is an extra model call.
 
 Citations link an answer to its sources:
 
-- **Ask Your Files**: each [n] in the answer that matches a retrieved passage becomes a card in the Sources panel, with the document name, the page number when the format has pages and an excerpt. Show in Folder shows the file in File Explorer; it does not jump to the passage.
-- **Research Mode in AI Chat**: the web results the answer used are listed as numbered **Web sources** chips; a click opens the page in your browser.
+- **Ask Your Files**: each [n] in the answer that matches a retrieved passage becomes a card in the **Sources** panel, with the document name, the page number when the format has pages and an excerpt. **Show in Folder** shows the file in File Explorer; it does not jump to the passage.
+- **Research Mode in AI Chat**: the web results the answer used are listed under it as numbered **Web sources**; a click opens the page in your browser.
 
 ---
 
@@ -320,12 +320,12 @@ No. Agent-X passes a single layer count for the built-in model (`LocalLlmProvide
 | **SLIM installer** | 228 MiB (v2.1.1) |
 | **Built-in model** | About 2 GB (3B), or about 800 MB for the 1B model |
 | **Speech-to-text model** | About 142 MB, only if you install it |
-| **Database** | Grows with your vault: the extracted text, the chunks and one embedding per chunk. An embedding takes 1,536 bytes with `all-minilm` (384 dimensions) and 12,288 bytes with the built-in model (3,072 dimensions) |
+| **Database** | Grows with your vault: the extracted text, its passages and one embedding per passage. An embedding takes 1,536 bytes with `all-minilm` (384 dimensions) and 12,288 bytes with the built-in model (3,072 dimensions) |
 | **Documents** | Imported files stay where they are. Agent-X keeps its own copies only of pages saved by Web Import (`%LocalAppData%\AgentX\WebImports`) and of browser clips, Smart Inbox and connector items (`Clips` and `Inbox` in `%LocalAppData%\AgentX`) |
 
 ### How much memory does Agent-X use?
 
-It has not been measured and depends on the model. When the built-in model is the active provider, it is loaded into memory as Agent-X starts (the 3B file is about 2 GB). For large vaults the HNSW index is held in memory and takes roughly chunks x dimensions x 4 bytes plus its links. A smaller embedding model, a lower Context Window or a smaller chat model all reduce memory use.
+It has not been measured and depends on the model. When the built-in model is the active provider, it is loaded into memory as Agent-X starts (the 3B file is about 2 GB). For large vaults the HNSW index is held in memory and takes roughly passages x dimensions x 4 bytes plus its links. A smaller embedding model, a lower Context Window or a smaller chat model all reduce memory use.
 
 ---
 
@@ -335,17 +335,17 @@ It has not been measured and depends on the model. When the built-in model is th
 
 **Not by default.** With the built-in model, your documents, conversations and settings stay on your computer, and Agent-X sends no telemetry, usage analytics or crash reports. Data leaves the computer only for what you set up:
 
-- **A cloud AI provider (OpenAI or Anthropic) as the active provider.** Every AI feature then sends its text there: chat messages with the conversation context and memories, Ask Your Files questions with the retrieved passages (with personal details such as e-mail addresses and phone numbers redacted first), auto-tagging (the first 2,000 characters of each newly indexed document), AI titles, Quick Actions, document comparisons, workflow AI steps, Smart Inbox previews, Draft As Me, conversation summaries and the background memory extraction after each chat reply.
+- **A cloud AI provider (OpenAI or Anthropic) as the active provider.** Every AI feature then sends its text there: chat messages with the conversation context and memories, Ask Your Files questions with the retrieved passages (with personal details such as e-mail addresses and phone numbers redacted first), auto-tagging (the first 2,000 characters of each newly indexed document), titles you ask for, Quick Actions, document comparisons, workflow AI steps, Smart Inbox previews, Draft as Me, conversation summaries and the background memory extraction after each chat reply.
 - **Ollama on another computer**: the same text goes to that computer.
-- **Enable Auto-Routing** with a cloud API key set: chat replies can go to that cloud provider.
-- **An OpenAI embedding model** (`text-embedding-...`) as the Embedding Model: the text of every indexed chunk and search query goes to OpenAI.
+- **Automatic routing** with a cloud API key set: chat replies can go to that cloud provider.
+- **An OpenAI embedding model** (`text-embedding-...`) as the Embedding Model: the text of every indexed passage and search query goes to OpenAI.
 - **Research Mode**: while it is on in Settings and in the chat, your message goes to the search provider (Brave, Serper, or your SearXNG instance, which forwards it to public search engines).
 - **Web Import**, `.url` and `.webloc` files: Agent-X fetches the pages you ask for.
 - **Calendar and email connectors**: Agent-X reads from your Google or Microsoft account.
 - **Model downloads**: the built-in model and the speech-to-text model come from Hugging Face when you ask for them.
-- **Collaborative Sync and backups** write encrypted files to the folder you choose, which may be a cloud-synced folder.
+- **Collaborative Sync** writes encrypted files to the folder you choose, and **backups** go to the folder you choose (encrypted only with a password); either may be a cloud-synced folder.
 
-The Dashboard's privacy line and the LOCAL/NET lamp in the status strip list the cloud or remote AI provider, model routing, a configured web search provider and the connectors; they do not report an OpenAI embedding model (see [KNOWN-ISSUES](../KNOWN-ISSUES.md)).
+The Dashboard's privacy line and the Local/Network lamp in the status strip report the cloud or remote AI provider, an embedding model that runs at OpenAI or on another machine, model routing, a configured web search provider and the connectors.
 
 ### How is my data encrypted?
 
@@ -391,7 +391,7 @@ Agent-X is free and open-source software released under the **MIT License** (`LI
 
 ### Is there anything I need to pay for?
 
-Not for Agent-X. There are no tiers, subscriptions, trials or quotas. If you use OpenAI, Anthropic, Brave Search or Serper, those services bill you under your own account; the Cost Tracking card in Settings estimates what the OpenAI and Anthropic calls cost.
+Not for Agent-X. There are no tiers, subscriptions, trials or quotas. If you use OpenAI, Anthropic, Brave Search or Serper, those services bill you under your own account; **Cost Tracking** in Settings estimates what the OpenAI and Anthropic calls cost.
 
 ### Can I use Agent-X commercially?
 
@@ -411,7 +411,7 @@ Yes. The MIT License lets you use, copy, modify, merge, publish, distribute, sub
 
 2. **The database could not be opened or upgraded**
    - Agent-X then shows "Agent-X could not start" and stops before loading any feature
-   - Follow the dialog's steps, and include the log files from `%LocalAppData%\AgentX\Logs` when you report it
+   - Follow the dialog's steps, and include the log files from `%LocalAppData%\AgentX\Logs` when you report it. The logs name files, folders and Collections, but searches, questions and titles are replaced by their length
 
 3. **Corrupt installation**
    - Uninstall and reinstall Agent-X
@@ -429,7 +429,7 @@ Yes. The MIT License lets you use, copy, modify, merge, publish, distribute, sub
    - For example the built-in model, or a small Ollama model the Hardware Advisor suggests
 
 3. **Reduce the context**
-   - Lower **Context Window** or **Max Tokens** under Settings > Inference
+   - Lower **Context Window** or **Max Tokens** under Settings > Answers
    - Start a new conversation when you change topics
 
 ### Search returns no results
@@ -438,13 +438,16 @@ Yes. The MIT License lets you use, copy, modify, merge, publish, distribute, sub
 
 1. **Documents not indexed yet**
    - Check the status in the **Knowledge Vault** (Indexed, Processing, Pending or Failed)
-   - A Failed row shows why; fix the cause and click **Re-index**
+   - The row of a Failed document shows why; fix the cause, open the document and click **Re-index**
 
 2. **Minimum relevance too high**
-   - Lower **MIN RELEVANCE** under Advanced on the Search page (30% by default)
+   - Lower **Min relevance** under **Advanced** on the Semantic Search page (30% by default)
 
 3. **Wrong search mode or scope**
    - Try **Hybrid** or **Keyword** mode, and clear the Collection and file type filters
+
+4. **The search could not run**
+   - "The search failed. This mode needs an embedding model" means that the built-in model is missing or Ollama is not running; Keyword mode works without one
 
 ### Import fails
 
@@ -476,13 +479,10 @@ Yes. The MIT License lets you use, copy, modify, merge, publish, distribute, sub
 
 **Causes:**
 
-1. **A second copy of Agent-X is running**
-   - Check Task Manager for more than one `AgentX.App.exe` and exit the extra copy
-
-2. **Another program has the database open**
+1. **Another program has the database open**
    - For example a backup or sync tool copying `agentx.db`; close it and try again
 
-3. **File lock not released**
+2. **File lock not released**
    - Restart your computer
 
 ---
@@ -498,4 +498,4 @@ Yes. The MIT License lets you use, copy, modify, merge, publish, distribute, sub
 
 ---
 
-*Last updated: 2026-09-27*
+*Last updated: 2026-12-23*

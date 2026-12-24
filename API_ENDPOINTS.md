@@ -5,7 +5,7 @@
 This document lists every HTTP interface Agent-X has:
 
 1. The **Local REST API** that the desktop app serves on this computer. The Agent-X browser
-   extension (AgentX Web Clipper) and the Android companion app use it.
+   extension (Agent-X Web Clipper) and the Android companion app use it.
 2. The **outside services** the desktop app calls. It calls them only for features you set up.
 
 The code is the reference. The Local REST API lives in `src/AgentX.Core/Services/Api/`
@@ -35,7 +35,7 @@ http://localhost:9846/
 
 ### Turning the API on and off
 
-- The switch is **Settings > Connections > Enable Local API** (`AppSettings.LocalApiEnabled`,
+- The switch is **Settings > Connections > Local API** (`AppSettings.LocalApiEnabled`,
   on by default).
 - At launch the API starts after the database migration has succeeded (`StartupOrchestrator`),
   and only when the switch is on. If the migration fails, the API is not started. If the listener
@@ -61,7 +61,7 @@ Authorization: Bearer <token>
   (`AppSettings.LocalApiToken`).
 - **Settings > Connections** shows it under **API Token**, masked until you click **Show**.
   **Copy** copies the real token and **Regenerate** replaces it. The token row is shown only while
-  Enable Local API is on.
+  Local API is on.
 - **Regenerate** saves the new token and applies it at once through
   `IApiHostService.SetAuthToken`, without Save Settings and without a restart. Requests that arrive
   afterwards need the new token and the old one is rejected, so paired clients have to be paired
@@ -110,11 +110,11 @@ out: `error` is absent on success, `data` is absent on error, and a null field i
 absent too.
 
 ```json
-{ "success": true, "data": { "authenticated": true, "version": "2.2.0" }, "timestamp": "2026-09-27T10:15:30.1234567Z" }
+{ "success": true, "data": { "authenticated": true, "version": "2.3.0" }, "timestamp": "2026-09-27T10:15:30.1234567Z" }
 ```
 
 ```json
-{ "success": false, "error": "Unauthorized. A valid API token is required. Pair the client with the token from AgentX Settings.", "timestamp": "2026-09-27T10:15:30.1234567Z" }
+{ "success": false, "error": "Unauthorized. A valid API token is required. Pair the client with the token from Agent-X Settings.", "timestamp": "2026-09-27T10:15:30.1234567Z" }
 ```
 
 `timestamp` is the server's UTC time. Dates inside `data` are UTC as well; a date read from the
@@ -130,7 +130,7 @@ such values as UTC.
 | `401` | Missing or wrong bearer token |
 | `404` | Unknown route, wrong method, non-numeric id, or an id that does not exist |
 | `413` | The request body is larger than 10 MB (`POST /api/search`, `POST /api/inbox/clip`) |
-| `500` | Unexpected server error (`An internal server error occurred.`), or the Smart Inbox did not accept a clip (`Failed to add clip to inbox.`) |
+| `500` | Unexpected server error, or a search that could not run (`An internal server error occurred.`), or the Smart Inbox did not accept a clip (`Failed to add clip to inbox.`) |
 
 ### Endpoints
 
@@ -159,7 +159,7 @@ Public (no token). Returns no user data.
   "success": true,
   "data": {
     "connected": true,
-    "version": "2.2.0",
+    "version": "2.3.0",
     "inboxEnabled": true,
     "provider": "local"
   },
@@ -179,7 +179,7 @@ Public (no token). Returns no user data.
 Answers only when the bearer token is valid; otherwise the request gets `401`.
 
 ```json
-{ "success": true, "data": { "authenticated": true, "version": "2.2.0" }, "timestamp": "2026-09-27T10:15:30.1234567Z" }
+{ "success": true, "data": { "authenticated": true, "version": "2.3.0" }, "timestamp": "2026-09-27T10:15:30.1234567Z" }
 ```
 
 #### GET /api/health
@@ -189,7 +189,7 @@ Answers only when the bearer token is valid; otherwise the request gets `401`.
   "success": true,
   "data": {
     "status": "ok",
-    "version": "2.2.0",
+    "version": "2.3.0",
     "uptime": "2h 15m 40s",
     "documentCount": 42,
     "conversationCount": 7
@@ -304,11 +304,13 @@ collection, file type or date filter on this route.
 ```
 
 - There is one entry per matching chunk, highest score first, so a document can appear more than
-  once. `chunkContent` is the full text of the chunk and `score` is its cosine similarity. This is
-  the only route that returns document text.
-- The query is embedded with the configured embedding model. If it cannot be embedded (for
-  example no embedding model is available) or the vector search fails, the route still returns
-  `200` with an empty list; the cause is written to the log only.
+  once. `chunkContent` is the full text of the chunk and `score` is its cosine similarity, from 0 to
+  1. This is the only route that returns document text.
+- The query is embedded with the configured embedding model. Chunks that were embedded with another
+  model are left out until their documents are indexed again.
+- An empty list means that nothing matched. A search that could not run, because the query cannot be
+  embedded (for example no embedding model is available) or the vector search fails, returns `500`
+  with `An internal server error occurred.`; the cause is in the log.
 
 #### POST /api/inbox/clip
 
@@ -370,10 +372,10 @@ the date is written, as `published_date: "yyyy-MM-dd"`.
   removed. It is cut to at most 80 characters (never inside a surrogate pair), and trailing spaces,
   dots and underscores are then trimmed. When nothing is left the stem is `untitled`.
 - The timestamp is the UTC clip time and the suffix is random, so several clips with the same
-  title in the same second (Clip All Tabs) each get their own file. The file is created with
+  title in the same second (**All Tabs**) each get their own file. The file is created with
   `FileMode.CreateNew` and never replaces an existing file.
-- The file is UTF-8 without a byte order mark. `content` is written as sent; there is no size
-  limit.
+- The file is UTF-8 without a byte order mark. `content` is written as sent; its size is limited
+  only by the 10 MB the whole request body may have.
 - Agent-X does not delete clip files. Accepting a clip in the Smart Inbox imports the file into the
   Knowledge Vault, and neither accepting nor rejecting removes it from the folder.
 
@@ -415,20 +417,24 @@ If the Smart Inbox does not accept the item, the file is deleted and the route r
 
 ## Browser Extension
 
-The extension (`browser-extension/`, Manifest V3, "AgentX Web Clipper") calls the Local REST API
+The extension (`browser-extension/`, Manifest V3, "Agent-X Web Clipper") calls the Local REST API
 from its service worker at `http://localhost:9846` (host permission `http://localhost:9846/*`).
+Access to all sites is an optional permission: **All Tabs** asks for it, and it is given back once
+the tabs were read. Without it, only tabs the extension may already read are clipped.
 
 | Route | When |
 |-------|------|
 | `GET /api/extension/health` | Each time the popup opens, and after pairing, to see whether Agent-X answers |
 | `GET /api/auth/check` | To validate a pasted token before storing it, and to check the stored token each time the popup opens |
-| `POST /api/inbox/clip` | **Full Page** (`clipMode` `full`), **Selection** (`selection`), **Reader Mode** (`reader`), and **Clip All Tabs** (`reader`, one request per tab) |
+| `POST /api/inbox/clip` | **Full Page** (`clipMode` `full`), **Selection** (`selection`), **Reader Mode** (`reader`), and **All Tabs** (`reader`, one request per tab) |
 
-- **Pairing:** paste the token from **Settings > Connections** into the popup's Connection section
-  and click **Save**. A token that Agent-X rejects is not stored; when Agent-X does not answer, the
-  token is stored as not verified. Saving an empty field unpairs the extension.
-- **Status line:** the Agent-X version when the stored token is accepted, "Not paired" when Agent-X
-  answers but rejects the token, "Offline" when it does not answer.
+- **Pairing:** paste the token from **Settings > Connections** into the popup's section **Pair with
+  Agent-X** and press **Pair**. A token that Agent-X rejects is not stored; when Agent-X does not
+  answer, the token is stored and checked the next time the popup opens while Agent-X runs.
+  **Unpair** removes the token.
+- **Status lamp:** "Connected" when the stored token is accepted, "Not paired" when Agent-X answers
+  but no token is stored or the token is rejected, "Not running" when it does not answer. The clip
+  keys work only while the lamp says "Connected".
 - **What a clip sends:** `title`, `content`, `sourceUrl`, `author`, `publishedDate`, `clipMode` and
   `wordCount`. The extension normalizes `publishedDate` to `YYYY-MM-DD` itself, or leaves it out,
   and never sends `metadata`.
@@ -450,19 +456,20 @@ and the same bearer token.
 | `GET /api/conversations` | Chats page |
 | `POST /api/search` | Search page, with `topK` 20 and `minScore` 0.3 |
 
-The client also has methods for `GET /api/documents/{id}`, `GET /api/conversations/{id}` and
-`GET /api/collections`, but no page calls them.
+It uses no other route.
 
-- **Pairing:** paste the desktop token into the app's **Settings > API token** and tap **Connect**.
+- **Pairing:** paste the desktop token into the app's **Settings**, field **API token**, and tap **Connect**.
   The token is kept in Android secure storage. There is no QR pairing and no sync API.
-- **Reaching the desktop:** the listener is loopback only, so the app connects through the
-  emulator alias `http://10.0.2.2:9846` (sending `Host: localhost:9846`) or, on a phone, through
-  `adb reverse tcp:9846 tcp:9846` and `http://localhost:9846`. The client refuses plain HTTP to any
+- **Reaching the desktop:** the listener is loopback only, so a phone connects through
+  `adb reverse tcp:9846 tcp:9846` and `http://localhost:9846`, the address the app starts with, and
+  the Android emulator through its alias `http://10.0.2.2:9846` (the client then sends
+  `Host: localhost:9846`). The client refuses plain HTTP to any
   other host and requires HTTPS there, which the desktop does not serve, so LAN connections are not
   supported. See [`docs/MOBILE-TRANSPORT.md`](docs/MOBILE-TRANSPORT.md).
-- Requests time out after 15 seconds. Without a token nothing is sent. A `401` or `403` is shown as
-  "Agent-X does not accept the token", no answer as "Agent-X did not answer", and any other error
-  status as a plain sentence; the envelope's `error` text goes to the app's log.
+- Requests time out after 15 seconds ("Agent-X took longer than 15 seconds to answer"). Without a
+  token nothing is sent. A `401` or `403` is shown as "Agent-X does not accept the token", no answer
+  as "Agent-X did not answer", and any other error status as a plain sentence; the envelope's
+  `error` text goes to the app's log.
 
 ---
 
@@ -488,6 +495,12 @@ registered, the built-in model is used if its file is installed, otherwise Ollam
 registered provider. Endpoints and keys are set in **Settings > AI Providers**; the keys are
 stored DPAPI-encrypted in `settings.json`.
 
+An answer may take up to 15 minutes to begin with Ollama and up to 5 minutes with OpenAI or
+Anthropic (`AppConstants.LocalModelResponseTimeout`, `StreamingResponseTimeout`). The limits count
+until the response starts, so loading a model and reading a long prompt fall under them; once an
+answer streams there is no limit. The same limits hold for every other `POST` to a provider. All
+other requests have 15 seconds. A request over its limit fails with an `HttpRequestException`.
+
 **Built-in model (`local`).** No network traffic while it runs. Model files are GGUF files in
 `%LOCALAPPDATA%\AgentX\Models` (`AppSettings.StoragePath` + `Models`). Downloads are listed under
 [Model downloads](#model-downloads).
@@ -498,7 +511,7 @@ stored DPAPI-encrypted in `settings.json`.
 |-----------|---------|
 | Connection check (3 second timeout) | `IsRunningAsync`, a `GET` on the server root |
 | List models | `GET /api/tags` |
-| Download and delete a model | `POST /api/pull`, `DELETE /api/delete` |
+| Download and delete a model | `POST /api/pull`, `DELETE /api/delete`. A download that ends without the status `success` throws |
 | Chat | `POST /api/chat`, streamed. A stream that ends without its final `done` chunk throws, so a cut-off answer is not reported as complete |
 | Embeddings | `POST /api/embed`, with the embedding model named in the request |
 
@@ -552,8 +565,8 @@ The embedding provider is chosen independently of the chat provider
 
 ### Research Mode web search
 
-Used only for chat messages sent with the chat's Research mode button on, and only while
-**Settings > Research Mode > Enable Research Mode** is on and a provider is configured. Only the
+Used only for chat messages sent while the chat's **Research** button is on, and only while
+**Settings > Research Mode > Web search in chat** is on and a provider is configured. Only the
 selected **Search Provider** is used; there is no fallback to another provider.
 
 | Provider | Request | Credential (the **API Key or Instance URL** field) |
@@ -587,8 +600,8 @@ service is involved.
 
 ### OAuth and the Calendar and Email connectors
 
-Agent-X ships no OAuth client. You enter your own under **OAuth App Credentials** on the Calendar
-Connector and Email Connector pages; the client secrets are stored DPAPI-encrypted.
+Agent-X ships no OAuth client. You enter your own under **Credentials** beside the account on the
+**Calendar** and **Email** pages; the client secrets are stored DPAPI-encrypted.
 
 | | Google | Microsoft |
 |--|--------|-----------|
@@ -601,7 +614,8 @@ Connector and Email Connector pages; the client secrets are stored DPAPI-encrypt
 
 - The sign-in opens the system browser and waits for the redirect on the loopback URI. It uses
   PKCE (`code_challenge_method=S256`) and a one-time `state` value, and only `http://localhost:`
-  or `http://127.0.0.1:` redirect URIs are accepted.
+  or `http://127.0.0.1:` redirect URIs are accepted. Only a request for the redirect path with that
+  `state` ends the wait. Another path gets `404` and another `state` gets `400`; the wait goes on.
 - `client_secret` is sent only when one is set. A Microsoft app registered as a public client has
   no secret.
 - Tokens are stored DPAPI-encrypted in the database and refreshed 5 minutes before they expire
@@ -628,6 +642,11 @@ APIs the connectors call, each with `Authorization: Bearer <access token>`:
 | Calendar | Microsoft Graph v1.0 | `GET https://graph.microsoft.com/v1.0/me/calendars`, `GET .../me/calendars/{id}/calendarView` (times requested in UTC) |
 | Email | Gmail API v1 | `https://gmail.googleapis.com/gmail/v1/users/me/labels`, `.../messages`, `.../messages/{id}?format=full`, `.../profile` and `.../history` (incremental sync from the stored history id) |
 | Email | Microsoft Graph v1.0 | `GET https://graph.microsoft.com/v1.0/me/mailFolders`, `GET .../me/mailFolders/{id}/messages/delta` (incremental sync from the stored delta link) |
+
+The first calendar sync of a day (UTC), and the first one after the range of days was changed, reads
+the whole range. Later ones ask only for the changes when the provider gave a sync token: Google
+gets it as `syncToken`, and for Microsoft the stored `@odata.deltaLink` is called when Graph sent
+one.
 
 ### Model downloads
 
@@ -703,7 +722,8 @@ none is listed.
 The desktop app writes its log with Serilog to `%LOCALAPPDATA%\AgentX\Logs\agentx-<yyyyMMdd>.log`:
 one file per day, the last 7 kept, at Debug level and above. The Local REST API logs one line per
 request (see [Requests](#requests)); provider calls, connection checks and failures are logged by
-each provider.
+each provider. Search texts, questions and titles are written as their length only
+(`UserTextLogEnricher`); names of files, folders and collections are written as they are.
 
 ---
 
@@ -729,4 +749,4 @@ interface. See [`docs/PLUGIN-DEVELOPMENT-GUIDE.md`](docs/PLUGIN-DEVELOPMENT-GUID
 
 ---
 
-**Last updated:** 2026-09-27
+**Last updated:** 2026-12-23

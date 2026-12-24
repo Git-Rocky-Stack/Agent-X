@@ -12,15 +12,15 @@ Names in **bold** inside a definition are the labels the app shows.
 |------|------------|
 | **AES-256** | Advanced Encryption Standard with 256-bit keys. SQLCipher uses it (in CBC mode) for database encryption; password-protected backups and Collaborative Sync packages use AES-256-GCM. |
 | **Agent-X** | Local-first AI document intelligence application for Windows. |
-| **AI Title** | A short title the active AI model suggests for a document, on demand (**AI Title** on a Knowledge Vault row, **Generate Title** in the Document Preview). It is shown under the file name; the file itself is not renamed. |
-| **Annotation** | A highlight on a passage of a vault document, with an optional note. Made by selecting text in the Document Preview's DOCUMENT TEXT section; listed, edited (note and color) and exported to Markdown on the Annotations page. Colors: yellow (the default), green, blue, red, purple. |
+| **AI Title** | A short title the active AI model writes for a document when you choose **Generate Title** in the Document Preview. It is shown under the file name; the file itself is not renamed. |
+| **Annotation** | A highlight on a passage of a vault document, with an optional note. Made by selecting text under **Document Text** in the Document Preview; listed, edited (note and color) and exported to Markdown on the Annotations page. Colors: yellow (the default), green, blue, red, purple. |
 | **Anthropic** | AI company providing Claude models. Listed as **Anthropic Claude** under Settings > AI Providers; needs an API key. |
 | **API Key** | Secret that authenticates you to a cloud service (OpenAI, Anthropic, Brave Search, Serper). Agent-X stores it in `settings.json`, encrypted with Windows DPAPI for your account. |
 | **API Token** | The bearer token of the local API, shown masked under Settings > Connections. The browser extension and the Android companion need it; **Regenerate** revokes the old token at once. |
 | **Application Settings** | Preferences stored in `%LocalAppData%\AgentX\settings.json`, edited on the Settings page. |
 | **Ask Your Files** | The Retrieval-Augmented Generation page: it answers a question from passages of your indexed documents, with numbered citations. |
 | **Attribution** | Naming the source a statement came from; in Agent-X, the numbered citations of an answer. |
-| **Auto-Routing** | **Enable Auto-Routing** under Settings > Multi-Model Routing: each chat reply goes to a provider picked from the task type and the **Routing Profile** (Cost Optimized, Quality Optimized or Balanced). With a cloud API key set, replies can go to that cloud provider. Off by default. |
+| **Automatic Routing** | **Automatic routing** under Settings > Multi-Model Routing: each chat reply goes to a provider picked from the task type and the **Routing Profile** (Cost Optimized, Quality Optimized or Balanced). With a cloud API key set, replies can go to that cloud provider. Off by default. |
 | **Auto-Tagging** | After a document is indexed, the active AI model suggests up to five tags from its first 2,000 characters. |
 
 ## B
@@ -28,24 +28,25 @@ Names in **bold** inside a definition are the labels the app shows.
 | Term | Definition |
 |------|------------|
 | **Backup** | A `.agentxbak` file (a ZIP archive) made on the Backup & Restore page. It holds the database and, with **Include pages saved by Web Import**, the pages saved by Web Import; it can be protected with a password. Settings, API keys, models and plugins are not included. |
-| **Batch Import** | Importing several files at once: multi-select in Import Files, Import Folder, or dropping files and folders on the Knowledge Vault page. |
+| **Batch Import** | Importing several files at once: multi-select in Import Files, Import Folder, or dropping files and folders on the Knowledge Vault page while the vault is empty. |
 | **BM25** | The ranking function SQLite FTS5 uses for keyword search. Keyword scores are shown relative to the best hit. |
-| **Built-in Model** | **Built-in LLM (Local)**, the default AI provider: Llama 3.2 3B Instruct in GGUF format (Q4_K_M, about 2 GB), run on your computer by LLamaSharp. The OFFLINE installer includes it; with the SLIM installer it is downloaded on first run. When installed it also produces the embeddings, unless you chose another Embedding Model. |
+| **Built-in Model** | The default AI provider: Llama 3.2 3B Instruct in GGUF format (Q4_K_M, about 2 GB), run on your computer by LLamaSharp. The OFFLINE installer includes it; with the SLIM installer you download it in the setup wizard. When installed it also produces the embeddings, unless you chose another Embedding Model. |
 
 ## C
 
 | Term | Definition |
 |------|------------|
 | **Chat** | **AI Chat**, the page where you talk to the active AI model. |
-| **Chunking** | Splitting a document into overlapping passages for embedding and retrieval: **Chunk Size (tokens)** 512 and **Chunk Overlap** 50 by default, under Settings > Knowledge Vault. The overlap must be smaller than the chunk size. |
-| **Citation** | A numbered reference such as [1] in an answer. Ask Your Files lists its sources in the Sources panel; Research Mode answers list their web sources as numbered chips. |
+| **Chunk** | The developers' word for a passage. It appears in the source code and the database, not on the screens. See Passage. |
+| **Citation** | A numbered reference such as [1] in an answer. Ask Your Files lists its sources in the **Sources** panel; Research Mode answers list theirs under **Web sources**. |
 | **Cloud Provider** | An AI service reached over the internet with an API key: OpenAI or Anthropic. |
-| **Collaborative Sync** | Syncing between your Agent-X installations through encrypted `.axs` package files in a shared folder (a network share, OneDrive, Dropbox, a NAS or a USB drive). No server or account. |
-| **Collection** | A user-made group of vault documents. A document can be in several Collections; Collections nest one level deep (**Move into...**). |
+| **Collaborative Sync** | Syncing between your Agent-X installations through encrypted `.axs` package files in a shared folder (a network share, OneDrive, Dropbox, a NAS or a USB drive). No server or account. When two computers changed the same record, the newer change wins. |
+| **Collection** | A user-made group of vault documents. A document can be in several Collections; Collections nest one level deep (**Move**). |
 | **Command Palette** | `Ctrl+K`: every page on the navigation rail, three actions (New Conversation, Import Files, Toggle Theme) and the current page's shortcuts. |
-| **Context Inspection** | The AI Chat panel opened with **Inspect Context**: what was assembled for a reply, the conversation's Durable Summary, recalled messages, and the **Memories** card. |
-| **Context Window** | The most tokens a model can consider at once. **Context Window** under Settings > Inference (8,192 by default) limits how much conversation is assembled for a reply. |
+| **Context** | The AI Chat panel opened with the **Context** key: how the messages for a reply were chosen, the **Conversation summary**, what came **From other conversations**, and your **Memories**. |
+| **Context Window** | The most tokens a model can consider at once. **Context Window** under Settings > Answers (8,192 by default) limits how much conversation is assembled for a reply. |
 | **Conversation** | A chat thread with its messages, saved in the local database. |
+| **Conversation Summary** | A stored summary of a long conversation, refreshed by the active AI model and used when assembling context. Shown in the Context panel and on the Analytics page. |
 | **Cosine Similarity** | A measure of how close two embedding vectors point, from -1 to 1. Semantic Search shows it as a relevance percentage. |
 | **CUDA** | NVIDIA's GPU computing platform. The built-in model offloads layers to an NVIDIA GPU only when the NVIDIA CUDA 12 Toolkit is installed. |
 
@@ -54,21 +55,20 @@ Names in **bold** inside a definition are the labels the app shows.
 | Term | Definition |
 |------|------------|
 | **Data Directory** | `%LocalAppData%\AgentX\`, where the database, `settings.json`, models, logs and other data files live. |
-| **Database** | `agentx.db`, a SQLite database holding documents' text, chunks and embeddings, conversations, memories and everything else Agent-X records. It can be encrypted with SQLCipher. |
+| **Database** | `agentx.db`, a SQLite database holding documents' text, passages and embeddings, conversations, memories and everything else Agent-X records. It can be encrypted with SQLCipher. |
 | **Dense Retrieval** | Vector-based search with embeddings; Semantic mode on the Search page. |
 | **Document** | A file imported into the Knowledge Vault. The vault keeps its extracted text and the path to the original file. |
 | **DPAPI** | Windows Data Protection API. Agent-X uses it, for the current Windows user, to encrypt the secrets in `settings.json`, the stored Google and Microsoft sign-in tokens, and the database encryption key. |
-| **Draft As Me** | On the Past Self page: the active AI provider writes a draft from your description, guided by your measured writing style and the views you had recorded by the chosen time. |
-| **Durable Summary** | A stored summary of a long conversation, refreshed by the active AI model and used when assembling context. Shown in Context Inspection and on the Analytics page. |
+| **Draft as Me** | On the Past Self page: the active AI provider writes a draft from your description, guided by your measured writing style and the views you had recorded by the chosen time. |
 
 ## E
 
 | Term | Definition |
 |------|------------|
 | **Embedding** | A vector of numbers that represents the meaning of a piece of text. |
-| **Embedding Model** | The model that turns chunks and queries into embeddings, set under Settings > AI Providers > Ollama (Local). With the default (`all-minilm`) Agent-X uses the built-in model when it is installed and Ollama's `all-minilm` otherwise; an OpenAI `text-embedding-` model sends the text to OpenAI. |
+| **Embedding Model** | The model that turns passages and queries into embeddings, set under Settings > AI Providers > Ollama. With the default (`all-minilm`) Agent-X uses the built-in model when it is installed and Ollama's `all-minilm` otherwise; an OpenAI `text-embedding-` model sends the text to OpenAI. |
 | **Encryption** | Database encryption (Settings > Database Encryption, off by default, cannot be turned off once on), backup passwords, and the Collaborative Sync **Encryption Key**. |
-| **Export** | Writing data to a file: a conversation (**Export conversation**: Markdown, HTML, PDF, JSON, plain text, CSV, Word or PowerPoint), all conversations, a Collection, annotations, or a comparison report. |
+| **Export** | Writing data to a file: a conversation (**Export**: Markdown, HTML, PDF, JSON, plain text, CSV, Word or PowerPoint), all conversations (**Export all**), a Collection, annotations, a workflow result or a comparison report. |
 
 ## F
 
@@ -96,7 +96,7 @@ Names in **bold** inside a definition are the labels the app shows.
 | Term | Definition |
 |------|------------|
 | **Hardware Advisor** | The page that reads your GPU, processor, memory and NPU and suggests Ollama models that fit. |
-| **HNSW** | Hierarchical Navigable Small World, an approximate nearest-neighbour index. Agent-X uses it for vaults with more than about 10,000 embedded chunks and scans smaller ones exactly. |
+| **HNSW** | Hierarchical Navigable Small World, an approximate nearest-neighbour index. Agent-X uses it for vaults with more than about 10,000 embedded passages and scans smaller ones exactly. |
 | **Hybrid Search** | Semantic and keyword search run together and merged with Reciprocal Rank Fusion. |
 | **HyDE** | Hypothetical Document Embeddings: Ask Your Files has the model draft a hypothetical answer to questions of 80 characters or more and searches with it too. |
 
@@ -106,9 +106,9 @@ Names in **bold** inside a definition are the labels the app shows.
 |------|------------|
 | **Import** | Adding files to the Knowledge Vault: Import Files, Import Folder, drag and drop, watch folders, Web Import, or accepting Smart Inbox items. |
 | **Index** | A data structure that makes search fast: the vector index and the FTS5 keyword index. |
-| **Indexing** | The background work after an import: extract the text, split it into chunks, embed them, add them to the keyword index, then auto-tag the document. |
+| **Indexing** | The background work after an import: extract the text, split it into passages, embed them, add them to the keyword index, then auto-tag the document. |
 | **Inference** | Running a model to produce output. |
-| **Insight** | A moment Temporal Identity keeps: an AI reply with marker words such as "key insight", or a new annotation. Listed on the Past Self page by **Get Relevant Insights**. |
+| **Insight** | A moment Temporal Identity keeps: an AI reply with marker words such as "key insight", or a new annotation. The Past Self page lists those of a topic under **Saved insights on this topic**. |
 | **Instruct Model** | A model tuned to follow instructions, such as Llama 3.2 3B Instruct. |
 
 ## J
@@ -133,20 +133,20 @@ Names in **bold** inside a definition are the labels the app shows.
 | **Llama** | Meta's family of open-weight language models. |
 | **LLamaSharp** | The .NET library that runs the built-in model (llama.cpp). |
 | **LLM** | Large Language Model: an AI model trained on large amounts of text. |
-| **Local API** | The HTTP service Agent-X runs on `http://localhost:9846` for the browser extension and the Android companion. It answers only on this computer and needs the API Token. **Enable Local API** is under Settings > Connections. |
+| **Local API** | The HTTP service Agent-X runs on `http://localhost:9846` for the browser extension and the Android companion. It answers only on this computer and needs the API Token. The **Local API** switch is under Settings > Connections. |
 | **Local-First** | Design that keeps processing and data on your device, using the network only for services you set up. |
-| **LOCAL/NET Lamp** | The status strip lamp that reads NET when the privacy check (the same one behind the Dashboard's privacy line) finds a service that sends data off the computer, and LOCAL otherwise. |
-| **Log** | The daily log files in `%LocalAppData%\AgentX\Logs`, kept for seven days. |
+| **Local/Network Lamp** | The lamp in the status strip that reads **Network** when the privacy check (the same one behind the Dashboard's privacy line) finds a service that sends data off the computer, and **Local** otherwise. A click opens Settings. |
+| **Log** | The daily log files in `%LocalAppData%\AgentX\Logs`, kept for seven days. They name files, folders and Collections; searches, questions and titles are replaced by their length. |
 
 ## M
 
 | Term | Definition |
 |------|------------|
 | **Markdown** | Lightweight markup language for formatted text. |
-| **Memory** | A fact Agent-X noted from your chats with a background model call after a reply. Up to eight that closely match a new message are added to the model's context. The **Memories** card in Context Inspection lists them, deletes one, or clears all. |
+| **Memory** | A fact Agent-X noted from your chats with a background model call after a reply. Up to eight that closely match a new message are added to the model's context. **Memories** in the Context panel lists them, deletes one, or clears all. |
 | **Metadata** | Data about data: file size, type, import date, tags and so on. |
 | **Model** | An AI system that generates text or embeddings. |
-| **Model Manager** | The page that lists, downloads, removes and activates the active provider's models, and installs the speech-to-text model. |
+| **Model Manager** | The page that lists, downloads, deletes and activates the active provider's models, and installs the speech-to-text model. |
 | **Multi-Query** | Ask Your Files asks the model for rephrasings of your question and searches each one. |
 
 ## N
@@ -163,22 +163,24 @@ Names in **bold** inside a definition are the labels the app shows.
 | Term | Definition |
 |------|------------|
 | **OAuth credentials** | **Credentials** beside an account on the Calendar and Email pages, where you enter your own Google and Microsoft OAuth client, which connecting an account requires. |
-| **Ollama** | A local model server. Agent-X can use its models as **Ollama (Local)** (default address `http://localhost:11434`). |
+| **Ollama** | A local model server. Agent-X can use its models with **Ollama** as the active provider (default address `http://localhost:11434`). |
 | **OpenAI** | AI company providing GPT models. Listed as **OpenAI** under Settings > AI Providers; needs an API key. |
-| **Operations** | The page (`Ctrl+Shift+O`) that shows the status of conversation summaries, sync, the ingestion backlog, workflows and connectors, with suggested fixes. |
-| **Orchestration** | Coordinating several model calls for one answer; the **Multi** and **Debate** modes of AI Chat. |
+| **Operations** | The page (`Ctrl+Shift+O`) that shows the state of the Smart Inbox, connectors and plugins, conversation summaries, sync and workflows, with suggested fixes. |
+| **Orchestration** | Coordinating several model calls for one answer; the **Multi** (three calls) and **Debate** (seven calls) modes of AI Chat. |
 
 ## P
 
 | Term | Definition |
 |------|------------|
+| **Passage** | A piece of a document's text, the unit that is embedded, searched and cited. **Passage Length (tokens)** is 512 and **Passage Overlap** 50 by default, under Settings > Knowledge Vault. The overlap must be smaller than the length. A change applies to documents indexed after it. |
+| **Passages per Answer** | How many passages Ask Your Files keeps for an answer: 5 by default, 1 to 20, under Settings > Knowledge Vault. |
 | **Passphrase** | A secret you type. The Collaborative Sync **Encryption Key** is one. Databases encrypted by earlier versions with a passphrase ask for it at startup; encryption turned on now uses a key tied to your Windows account instead. |
-| **Past Self** | The page that answers what you thought about a topic at a chosen time, from the record Temporal Identity keeps, and hosts Draft As Me. |
+| **Past Self** | The page that shows what you thought about a topic at a chosen time, from the record Temporal Identity keeps, and hosts Draft as Me. |
 | **PBKDF2** | Password-Based Key Derivation Function, which turns a password into an encryption key (backup passwords, the sync Encryption Key). |
 | **PII Redaction** | Ask Your Files replaces e-mail addresses, phone numbers, social security and credit card numbers, API keys and IP addresses in retrieved passages before any model sees them. |
-| **Plugin** | A `.agentx-plugin` package installed on the Plugin Manager page. Plugins can add file formats and push items into the Smart Inbox; they are not sandboxed. |
+| **Plugin** | A `.agentx-plugin` or `.zip` package installed on the Plugins page and switched on there. Plugins can add file formats and push items into the Smart Inbox; they are not sandboxed. |
 | **Prompt** | Input text provided to an AI model. |
-| **Provider** | Where AI models come from: **Built-in LLM (Local)**, **Ollama (Local)**, **OpenAI** or **Anthropic Claude**, chosen under **Active Provider** in Settings. |
+| **Provider** | Where AI models come from: **Built-in model**, **Ollama**, **OpenAI** or **Anthropic Claude**, chosen under **Active Provider** in Settings. |
 
 ## Q
 
@@ -195,9 +197,9 @@ Names in **bold** inside a definition are the labels the app shows.
 |------|------------|
 | **RAG** | Retrieval-Augmented Generation: answers grounded in retrieved documents (Ask Your Files). |
 | **Recall** | In search, the share of relevant results that are found. |
-| **Re-index** | Reading a document's file again and rebuilding its chunks, embeddings and keyword entries. |
+| **Re-index** | Reading a document's file again and rebuilding its passages, embeddings and keyword entries. |
 | **Reranking** | Re-ordering retrieved passages: Ask Your Files spreads them across documents, then has the model score their relevance. |
-| **Research Mode** | Web search results added to AI Chat answers. Needs **Enable Research Mode** in Settings, a search provider (Brave, Serper or SearXNG) and the globe button in the chat. |
+| **Research Mode** | Web search results added to AI Chat answers. Needs **Web search in chat** in Settings, a search provider (Brave, Serper or SearXNG) and the **Research** key in the chat. |
 | **Rolling Window** | A fixed-size span of recent items, such as the last seven days of logs. |
 | **RRF** | Reciprocal Rank Fusion (k=60), which merges the semantic and keyword result lists in Hybrid mode. |
 | **Runtime** | The environment a model runs in (CPU or GPU). |
@@ -206,29 +208,28 @@ Names in **bold** inside a definition are the labels the app shows.
 
 | Term | Definition |
 |------|------------|
-| **Saved Filters** | Searches saved on the Search page with their mode, advanced settings and sort order. |
+| **Saved Searches** | Searches kept with **Save Search** on the Semantic Search page: the words, the mode, the Collection, the file type, the advanced filters and the sort order. |
 | **Semantic Search** | Vector-based search that finds text by meaning. Also the name of the search page. |
-| **Settings** | The page for AI providers, appearance and language, model routing, cost tracking, inference, the Knowledge Vault, Research Mode, storage, database encryption and the local API. |
-| **Smart Inbox** | The triage queue for pages clipped with the browser extension; you accept, defer or reject each one. Calendar and email items are accepted into the vault automatically and appear under the accepted status; a plugin connector can add items either for review or as already accepted. |
+| **Settings** | The page for AI providers, appearance and language, model routing, cost tracking, answers, the Knowledge Vault, Research Mode, storage, database encryption and the local API. |
+| **Smart Inbox** | The triage queue for pages clipped with the browser extension; you accept, defer or reject each one. Calendar and email items are accepted into the vault automatically and appear under **Accepted**; a plugin connector can add items either for review or as already accepted. |
 | **Sparse Retrieval** | Keyword-based search that matches exact terms. |
 | **Speech-to-Text Model** | The Whisper base model (about 142 MB) that transcribes imported audio and voice input on your computer. Installed with **Download** on the Model Manager page. |
 | **SQLCipher** | The SQLite build that encrypts the whole database file with AES-256. |
 | **SQLite** | Embedded SQL database engine used by Agent-X. |
 | **Streaming** | Showing an answer as it is generated. |
-| **Summary** | A condensed version of longer content, such as a Quick Actions layered summary or a conversation's Durable Summary. |
-| **System Prompt** | Instructions that set the model's behavior. AI Chat offers ten built-in ones, such as Code Helper and Summarizer. |
+| **Summary** | A condensed version of longer content, such as a Quick Actions summary or a Conversation Summary. The summary of a very long document reads 40 sections spread over it. |
+| **System Prompt** | Instructions that set the model's behavior in a conversation, chosen with the **Prompt** key. AI Chat offers ten built-in ones, such as Code Helper and Summarizer. |
 
 ## T
 
 | Term | Definition |
 |------|------------|
 | **Tag** | A label on a document, assigned by auto-tagging. |
-| **Temperature** | How varied the model's wording is: **Temperature** under Settings > Inference, 0 to 2, 0.7 by default. Anthropic receives at most 1, and some newer models (such as Claude Sonnet 5 and OpenAI's reasoning models) are sent no temperature at all. |
+| **Temperature** | How varied the model's wording is: **Temperature** under Settings > Answers, 0 to 2, 0.7 by default. Anthropic receives at most 1, and some newer models (such as Claude Sonnet 5 and OpenAI's reasoning models) are sent no temperature at all. |
 | **Template** | A predefined structure: the four built-in workflow templates, or the three Markdown templates of conversation export. |
 | **Temporal Identity** | Agent-X's local record of beliefs you state in chat, insights, your writing voice and reading time, read by Past Self and the Dashboard. |
 | **Token** | The unit of text models work in; roughly four characters of English text. |
 | **Tokenization** | Splitting text into tokens for a model. |
-| **Top-K Results** | How many passages Ask Your Files keeps for an answer: 5 by default, 1 to 20, under Settings > Knowledge Vault. |
 | **Transformer** | The neural network architecture of modern LLMs. |
 | **Troubleshooting** | Systematic approach to diagnosing and resolving issues. |
 
@@ -239,7 +240,7 @@ Names in **bold** inside a definition are the labels the app shows.
 | **Vector** | A list of numbers; an embedding. |
 | **Vector Store** | Where embeddings are kept: the `vec_embeddings` table in the database, searched exactly or through the HNSW index. |
 | **Visualization** | Graphical representation of data or relationships. |
-| **Voice Profile** | Your measured writing style (average sentence length and a formality score) from your chat messages, shown on Past Self and used by Draft As Me. |
+| **Voice Profile** | Your measured writing style (casual, balanced or formal, and the average words per sentence) from your chat messages, shown on Past Self and used by Draft as Me. |
 | **VRAM** | Video RAM, the GPU's own memory. |
 
 ## W
@@ -251,8 +252,8 @@ Names in **bold** inside a definition are the labels the app shows.
 | **Whisper** | OpenAI's open speech recognition model; Agent-X runs its base size locally. |
 | **Windows App SDK** | Microsoft framework for building Windows applications (formerly Project Reunion). |
 | **WinUI 3** | Native UI platform for Windows 11 and Windows 10. |
-| **Workflow** | A multi-step AI text pipeline built on the Workflows page from five step types (AI Prompt, Document Lookup, Text Transform, Conditional Branch, Output Format) and run when you start it. |
-| **Workspace Profile** | A saved record of a name, description, Ollama model name, Collection IDs and notes. Profiles are not applied to the app. |
+| **Workflow** | A multi-step AI text pipeline built on the Workflows page from five step types (AI prompt, Document lookup, Text transform, Condition, Output format) and run when you start it. |
+| **Workspace Profile** | A saved record of a name, description, model name, Collections and notes on the Profiles page. Profiles are not applied to the app. |
 
 ---
 
@@ -288,4 +289,4 @@ Shortcuts are fixed and cannot be remapped. See [Keyboard Shortcuts](keyboard-sh
 
 ---
 
-*Last updated: 2026-09-27*
+*Last updated: 2026-12-23*

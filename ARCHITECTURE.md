@@ -113,10 +113,10 @@ public partial class SearchViewModel : ObservableObject
 }
 ```
 
-Pages whose view model is `IDisposable` create it with `PageViewModelFactory.Create<T>()`, which
-builds it with `ActivatorUtilities` so the root DI provider does not keep every instance alive
-until shutdown. A code-quality test fails when such a page resolves its view model with
-`App.GetService<T>()` instead.
+Every page creates its view model with `PageViewModelFactory.Create<T>()`, which builds it with
+`ActivatorUtilities` so the root DI provider does not keep every instance alive until shutdown.
+`ViewModelsComeFromTheFactoryTests` fails when a view model or a page is registered in, or resolved
+from, the container.
 
 ### 3. Dependency Injection
 
@@ -132,7 +132,9 @@ changes), wires Serilog, and registers every service in `ConfigureServices`.
 | **Documents, search, RAG** | 8 document processors, `DocumentService`, `IndexingService`, `HybridSearchOrchestrator`, `RagPipeline` | Singleton |
 | **Features** | `InboxService`, `WorkflowService`, `BackupService`, `SyncService`, `PluginService`, `TemporalIdentityService`, `VoiceDraftService` | Singleton |
 | **Shell** | `AppNavigationService`, `StatusBarService`, `AnnunciatorService`, `ThemeService`, `SystemTrayService` | Singleton |
-| **ViewModels and pages** | `ChatViewModel`, `SearchViewModel`, `ChatPage`, `SearchPage` | Transient |
+
+View models and pages are not registered: the Frame builds the pages, and `PageViewModelFactory` builds
+their view models.
 
 `AgentXDbContext` is registered with a factory that passes the `IEncryptedConnectionFactory`, so the
 database key can be applied to its connection.
@@ -156,12 +158,14 @@ Every caller waits on the same gate, so services keep database sections short an
 
 ## Startup Sequence
 
-`App.OnLaunched` does the following, in order (details in docs/ARCHITECTURE.md):
+`App()` first asks `SingleInstance` whether another copy runs on the same data folder. If one does, that
+copy shows its window and the new process ends. Otherwise `App.OnLaunched` does the following, in order
+(details in docs/ARCHITECTURE.md):
 
 1. Builds the host and registers services.
 2. Applies the saved UI language (`ILocalizationService.InitializeAsync`) **before** the shell is
    built, so the window's `x:Uid` strings load in that language.
-3. Creates `MainWindow` and shows it (the Dashboard shell appears at once).
+3. Creates `AppShutdown` right after the host, then `MainWindow`, and shows the window at once.
 4. Runs the core initialization, which is awaited internally:
    - finishes or undoes an interrupted encryption change (`RecoverIfNeeded`), unlocks an encrypted
      database, and applies the key to the shared connection;
@@ -172,8 +176,9 @@ Every caller waits on the same gate, so services keep database sections short an
      service, feature flags and theme, activates enabled plugins, starts scheduled backups,
      starts the indexing pipeline, and starts watch-folder monitoring.
 
-On shutdown the connectors are stopped (capped at 15 seconds), then the REST API, scheduled backups
-and plugins, and the host is disposed.
+`AppShutdown` stops the connectors (capped at 15 seconds), the REST API, the scheduled backups and the
+plugins, and then disposes the host. It runs once, whoever asks first: the closing window, the ending
+process, or a Restart Agent-X key (`IAppRestart`).
 
 ## Key Architectural Components
 
@@ -189,7 +194,8 @@ A message goes through `MessagingCoordinator` to `ChatService`:
    conversations. Research Mode can add web results for the reply.
 4. The reply streams from `IAiService` and is saved with the model that wrote it and the sources
    it cited. Memories are then extracted in the background, and Temporal Identity learns from the
-   prompt.
+   prompt. A reply may take up to 15 minutes to begin with Ollama and up to 5 minutes with OpenAI and
+   Anthropic.
 
 Chat also has two multi-agent modes. Both run through `MultiAgentOrchestrator`, which gives each
 agent role its own prompt and calls the active model through `IAiService.ChatAsync`:
@@ -199,21 +205,26 @@ User message (multi-agent mode)
     |
     v
 MultiAgentOrchestrator
-    |-- Parallel: Researcher, Critic and Synthesizer answer independently
+    |-- Parallel: Researcher and Critic answer at the same time (3 model calls
+    |             with the closing answer)
     |-- Debate:   Researcher, Critic and Creative argue for 2 rounds, each
-    |             seeing the positions of the rounds before
+    |             seeing the passages written before (7 model calls)
     v
-A synthesis document assembled from the agents' answers (consensus,
-disagreements, each agent's contribution), without another model call,
-saved to the conversation like a standard reply
+The Synthesizer writes the closing answer from the passages
+    |
+    v
+Passages and closing answer saved to the conversation as one reply
 ```
+
+`RunAsync` yields each passage (`AgentPassage`) as soon as it is written. An agent that fails yields a
+passage without text and the run goes on; when no agent wrote anything there is no closing answer.
 
 The agents see the prompt, the active system prompt and, in Research Mode, the web results. There
 is no tool calling: no agent can run a search, open a file or capture the screen on its own.
 
 The empty chat states where messages go: `PrivacyStatusService.EvaluateChatMessage` classifies the
-active provider, a remote Ollama host, model routing and Research Mode web search, and the chat
-shows "100% Private" only when nothing leaves the computer.
+active provider, a remote Ollama host, model routing and Research Mode web search, and the chat says
+that messages stay on this device only when nothing leaves the computer.
 
 ### 2. RAG Pipeline (Ask Your Files)
 
@@ -237,8 +248,8 @@ Question
  12. Sampled answer evaluation (RagEvaluator)
 ```
 
-Top-K comes from the Top-K setting (capped by `Rag:MaxTopK`); the other parameters come from the
-`Rag` section of `appsettings.json`.
+The number of passages comes from the setting Passages per Answer (`TopKResults`, capped by
+`Rag:MaxTopK`); the other parameters come from the `Rag` section of `appsettings.json`.
 
 ### 3. Search
 
@@ -249,7 +260,8 @@ Top-K comes from the Top-K setting (capped by `Rag:MaxTopK`); the other paramete
 - **Keyword**: `KeywordSearchService` runs an FTS5 `MATCH` over `fts_chunks` (Porter stemmer,
   Unicode tokenizer), with the filters inside the SQL, ranked by BM25.
 - **Hybrid**: both run in parallel with a larger candidate pool, and results merge by Reciprocal
-  Rank Fusion (`k = 60`). If one backend fails, the other's results are returned.
+  Rank Fusion (`k = 60`). If one backend fails, the other's results are returned; if both fail, the
+  search fails and says so.
 
 The Semantic Search page starts in semantic mode and offers all three; the RAG pipeline uses the
 mode in `Rag:DefaultSearchMode` (hybrid). Results are cached by `SearchCacheService`; indexing and
@@ -358,7 +370,7 @@ extension origins only.
 `PrivacyStatusService` derives the privacy posture from the settings. It discloses the active
 provider when it is a cloud service or an Ollama server on another machine, model routing when a
 cloud key is set, a configured web search provider, and calendar or email sync when they are on.
-The status strip's `LOCAL`/`NET` lamp and the Dashboard show it.
+The last lamp of the status strip, Local or Network, and the Dashboard show it.
 
 ## Plugin Architecture
 
@@ -372,7 +384,7 @@ A plugin is a `.agentx-plugin` package with a `manifest.json` at its root:
   "author": "AgentX Team",
   "description": "...",
   "pluginType": "DocumentProcessor",
-  "minAppVersion": "1.3.0",
+  "minAppVersion": "2.2.0",
   "entryAssembly": "SamplePlugin.dll",
   "permissions": ["Documents"],
   "dependencies": []
@@ -434,7 +446,7 @@ http://localhost:9846/
   GET  /api/conversations        non-archived conversations
   GET  /api/conversations/{id}
   GET  /api/collections
-  POST /api/search               semantic search {query, topK, minScore}
+  POST /api/search               semantic search {query, topK, minScore}; 500 when it fails
   POST /api/inbox/clip           clip web content into the Smart Inbox
 ```
 
@@ -478,10 +490,11 @@ src/AgentX.App/Strings/
   zh-CN/Resources.resw
 ```
 
-- XAML uses `x:Uid`; code uses `ILocalizationService.GetString(key)` and `FormatPlural`, which
-  read the same resources through MRT Core (`WinUIResourceLoaderAdapter`).
+- XAML uses `x:Uid`; code uses `ILocalizationService.GetString(key)` and `GetString(key, args)`, which
+  read the same resources through MRT Core (`WinUIResourceLoaderAdapter`). Texts with a count are
+  worded so that they fit any number ("Documents: {0}").
 - The language chosen in Settings (`LanguageOverride`) is applied at startup before the shell is
-  built; changing it takes full effect after a restart.
+  built. A change takes full effect after a restart, which Settings offers with Restart Agent-X.
 - Relative times ("5m ago") are worded in Core through `FormatHelper.LocalizedText`, which startup
   points at the localization service.
 - CI (`.github/workflows/locale-audit.yml`) runs `tools/LocaleAudit` with `--fail-below 98` and the
@@ -549,6 +562,7 @@ Log.Logger = new LoggerConfiguration()
         retainedFileCountLimit: 7,
         outputTemplate: "{Timestamp:yyyy-MM-dd HH:mm:ss.fff} [{Level:u3}] {Message:lj}{NewLine}{Exception}")
     .Enrich.WithProperty("Application", "AgentX")
+    .Enrich.With<UserTextLogEnricher>()        // search texts, questions and titles: only their length
     .CreateLogger();
 ```
 
@@ -660,4 +674,4 @@ linear scan for small vaults.
 
 ---
 
-**Last Updated:** 2026-09-27
+**Last Updated:** 2026-12-23, for version 2.3.0

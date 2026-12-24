@@ -16,7 +16,7 @@ by the `StoragePath` setting, which defaults to the same folder (it can only be 
 `PRAGMA journal_mode=WAL` when it opens the file, and SQLite keeps that journal mode in the file,
 so `agentx.db-wal` and `agentx.db-shm` appear next to it while the app runs.
 
-This document describes the schema as the code defines it:
+This document describes the schema as the code of version 2.3.0 defines it:
 
 - the EF Core model: `src/AgentX.Core/Data/AgentXDbContext.cs` (fluent configuration in
   `OnModelCreating`), the entity classes in `src/AgentX.Core/Data/Entities/`, and the five
@@ -86,11 +86,14 @@ tags
     -> document_tags                     TagId                   cascade
     -> conversation_tags                 TagId                   cascade
 
-memories -> memories                     LinkedMemoryId          restrict
+memories -> memories                     LinkedMemoryId          restrict (see below)
 workflows -> workflow_steps              WorkflowId              cascade
 workflows -> workflow_runs               WorkflowId              cascade
 temporal_beliefs -> belief_conflicts     BeliefId                cascade
 ```
+
+The model declares the `memories.LinkedMemoryId` constraint, but the migration that added the column
+created no foreign key, so only databases built from the model (early `EnsureCreated` builds) have it.
 
 Columns that point at other rows without a foreign key: `conversations.BranchPointMessageId`,
 `annotations.ChunkId`, `inbox_items.DocumentId`, `inbox_items.WatchFolderId`,
@@ -260,7 +263,7 @@ Tables with no relationships: `search_history`, `system_prompts`, `user_settings
 | Column | Type | Null | Notes |
 |--------|------|------|-------|
 | `ClusterId` | INTEGER | req | Key part, FK `conversation_theme_clusters.Id` (cascade) |
-| `Date` | TEXT | req | Key part, the day |
+| `Date` | TEXT | req | Key part, a calendar day in the user's time zone |
 | `ActiveConversationCount` | INTEGER | req | Conversations active that day |
 | `NewConversationCount` | INTEGER | req | Conversations started that day |
 | `SnapshotRefreshCount` | INTEGER | req | Summary refreshes that day |
@@ -362,10 +365,10 @@ No indexes besides the primary key.
 | `ChunkCount` | INTEGER | req | | Chunks produced by the last indexing |
 | `PageCount` | INTEGER | req | | Pages |
 | `WordCount` | INTEGER | req | | Words in the extracted text |
-| `Summary` | TEXT | null | | Summary saved by the Quick Actions summarize action (or copied by sync); shown in the Knowledge Vault preview |
+| `Summary` | TEXT | null | | Summary saved by the Quick Actions summarize action (or copied by sync); shown in the Knowledge Vault preview and cleared when a re-index finds the file changed |
 | `ExtractedTitle` | TEXT | null | | Title found in the content |
-| `Language` | TEXT | null | | Detected language |
-| `ThumbnailPath` | TEXT | null | | Thumbnail file |
+| `Language` | TEXT | null | | Language of a recording or web page, or the programming language of a code file |
+| `ThumbnailPath` | TEXT | null | | Not written by the app |
 | `MetadataJson` | TEXT | null | | Extra metadata as JSON |
 
 **Indexes:** `ContentHash`, `FileType`, `IndexingStatus`, `ImportedAt`, `FileName`.
@@ -406,7 +409,7 @@ No indexes besides the primary key.
 | `Id` | INTEGER | req | Primary key |
 | `Name` | TEXT | req | Collection name |
 | `Description` | TEXT | null | Description |
-| `IconGlyph` | TEXT | null | Icon glyph |
+| `IconGlyph` | TEXT | null | Not shown; kept for collections synced from older versions |
 | `ColorHex` | TEXT | null | Color |
 | `ParentCollectionId` | INTEGER | null | FK `collections.Id` (restrict) |
 | `CreatedAt` | TEXT | req | Creation time |
@@ -555,9 +558,9 @@ the history, is not counted as a search, and stays when the history is cleared.
 
 ### InboxItemEntity
 **Table:** `inbox_items`
-**Purpose:** An item in the Smart Inbox: a page clipped by the browser extension, or an item a
-connector (calendar, email) produced. Connector items are created as `accepted` and imported into
-the vault right away.
+**Purpose:** An item in the Smart Inbox: a page clipped by the browser extension or a file a
+plugin adds, which wait as `pending`, or an item a connector (calendar, email, or a data connector
+plugin) hands over, which is created as `accepted` and imported into the vault right away.
 
 | Column | Type | Null | Default | Notes |
 |--------|------|------|---------|-------|
@@ -574,9 +577,9 @@ the vault right away.
 | `AddedAt` | TEXT | req | | Arrival time |
 | `ProcessedAt` | TEXT | null | | Accept, reject or defer time |
 | `WatchFolderId` | INTEGER | null | | Watch folder that found it (no FK); left empty today, because watch-folder files are imported straight into the vault |
-| `SourceType` | TEXT | null | | How it arrived: `browser-extension`, `calendar-connector` or `email-connector` |
+| `SourceType` | TEXT | null | | How it arrived: `browser-extension`, `calendar-connector`, `email-connector`, or the value a plugin passed |
 | `SourceUrl` | TEXT | null | | Source link |
-| `SourcePluginId` | TEXT(50) | null | | Connector id (`com.agentx.calendar`, `com.agentx.email`) |
+| `SourcePluginId` | TEXT(50) | null | | Connector id (`com.agentx.calendar`, `com.agentx.email`, or a plugin's `id`) |
 | `SourceCategory` | TEXT(50) | null | | Category within the connector |
 | `ExternalId` | TEXT(500) | null | | Provider id of the item, the de-duplication key with `SourcePluginId` |
 | `DocumentId` | INTEGER | null | | Vault document created on accept (no FK) |
@@ -597,7 +600,7 @@ The `(50)` and `(500)` lengths come from `[MaxLength]` attributes; SQLite does n
 | `Id` | INTEGER | req | | Primary key |
 | `Name` | TEXT | req | | Workflow name |
 | `Description` | TEXT | null | | Description |
-| `Icon` | TEXT | null | | Icon glyph |
+| `Icon` | TEXT | null | | Not shown; kept for workflows exported by older versions |
 | `Category` | TEXT | req | `'Custom'` | Category label |
 | `IsBuiltIn` | INTEGER | req | | Seeded template |
 | `IsEnabled` | INTEGER | req | | Shown in the workflow list |
@@ -665,7 +668,7 @@ message "Interrupted: Agent-X closed before this run finished."
 | `Direction` | TEXT | req | `export` or `import` |
 | `ChangesApplied` | INTEGER | req | Changes applied |
 | `ConflictsDetected` | INTEGER | req | Conflicts found |
-| `ConflictsResolved` | INTEGER | req | Conflicts resolved |
+| `ConflictsResolved` | INTEGER | req | Conflicts resolved (always all of them: the last writer wins) |
 | `DurationMs` | REAL | req | Duration |
 | `ErrorMessage` | TEXT | null | Failure reason |
 | `IsSuccess` | INTEGER | req | The pass completed |
@@ -716,6 +719,8 @@ message "Interrupted: Agent-X closed before this run finished."
 
 **Index:** `ProviderId` unique.
 
+The `(50)` and `(500)` lengths come from `HasMaxLength` in the model; SQLite does not enforce them.
+
 ---
 
 ## System and Configuration
@@ -736,7 +741,8 @@ message "Interrupted: Agent-X closed before this run finished."
 **Index:** `Key` unique.
 
 Keys in use: `feature_flag:<name>` (feature flag overrides, `FeatureFlagService`), and
-`SyncConfiguration`, `SyncDeviceId` and `SyncState` (Collaborative Sync, `SyncService`).
+`SyncConfiguration` (with the encryption key), `SyncDeviceId` and `SyncState` (what was exported when,
+and which packages of the other computers were read; Collaborative Sync, `SyncService`).
 
 ---
 
@@ -774,7 +780,7 @@ switch models or collections, and nothing loads the default profile at start.
 | `SizeMB` | REAL | req | | Archive size |
 | `CreatedAt` | TEXT | req | | Creation time |
 | `Notes` | TEXT | null | | Notes |
-| `IsValid` | INTEGER | req | `1` | Passed validation after creation |
+| `IsValid` | INTEGER | req | `1` | Written as `1` with every finished backup; nothing changes it later |
 
 **Indexes:** `CreatedAt`, `BackupType`, `IsValid`.
 
@@ -857,7 +863,9 @@ defined in `src/AgentX.Core/Services/TemporalIdentity/Models/TemporalIdentityMod
 **Indexes:** `Topic`, `SignificanceScore`, `CapturedAt`, `HasBeenResurfaced`.
 
 The `AddTemporalIdentity` migration also created a nullable `ContextJson` column that the model
-does not map.
+does not map, and declared `SourceType` as `TEXT`; the model writes the enum's number into it. The
+app does not write the resurfacing columns (`HasBeenResurfaced`, `LastResurfacedAt`,
+`ResurfaceCount`) yet.
 
 ---
 
@@ -884,8 +892,9 @@ vault preview).
 
 **Indexes:** `(TargetType, TargetId)` unique, `LastEngagedAt`, `Depth`.
 
-The `AddTemporalIdentity` migration declared `TargetType` and `Depth` as `TEXT`; the model writes
-the enum's number into them.
+The `AddTemporalIdentity` migration declared `TargetType` and `Depth` as `TEXT` (the model writes
+the enum's number into them) and `TopicsJson` as nullable. The app does not write
+`SentimentShifted`, `CurrentSentiment` and `TopicsJson` yet; they keep their default.
 
 ---
 
@@ -911,6 +920,9 @@ the enum's number into them.
 
 **Indexes:** `BeliefId`, `Topic`, `DetectedAt`, `HasBeenAcknowledged`, `ConflictMagnitude`.
 
+Here too, the `AddTemporalIdentity` migration and the startup compatibility schema create a nullable
+`ContextJson` column that the model does not map.
+
 ---
 
 ### VoiceProfileEntity
@@ -933,6 +945,9 @@ the enum's number into them.
 | `PronounPatterns` | TEXT | req | `''` | Pronoun usage |
 | `CreatedAt` | TEXT | req | | Row creation |
 | `UpdatedAt` | TEXT | req | | Last change |
+
+Only `SampleCount`, `AvgSentenceLength`, `FormalityScore` and the dates are learned so far. The other
+columns keep the defaults they were created with. On a migrated database `LastSampleAt` is nullable.
 
 ---
 
@@ -1107,7 +1122,7 @@ sync, connector timers). An EF Core context is not thread-safe, so this one seri
   }
   ```
 
-  `KeywordSearchService`, `DuplicateDetectionService` and `MigrationRunner` do this. Restore and
+  `KeywordSearchService`, `DuplicateDetectionService` and `MigrationRunner`, among others, do this. Restore and
   encryption hold the gate from closing the connection until it is reopened.
 
 The change tracker is still shared: adding or removing tracked entities on one thread while another
@@ -1148,8 +1163,8 @@ The design-time factory used by `dotnet ef` is exempt: it writes an unencrypted 
 
 ## Data Outside the Database
 
-Other stores in `%LocalAppData%\AgentX\`. The HNSW index files and the built-in model folder are
-placed under `StoragePath`, which defaults to this folder; the speech-to-text model always lives
+Other stores in `%LocalAppData%\AgentX\`. The HNSW index files, the built-in model folder,
+`WebImports\` and `Exports\` are placed under `StoragePath`, which defaults to this folder; the speech-to-text model always lives
 under `%LocalAppData%\AgentX\Models\Whisper\`.
 
 | Path | Contents |
@@ -1162,6 +1177,7 @@ under `%LocalAppData%\AgentX\Models\Whisper\`.
 | `Plugins\{PluginId}\` | Installed plugins; each has a `data\` folder. The built-in connectors keep `calendar-sync-settings.json`, `calendar-delta-tokens.json`, `email-sync-settings.json` and `email-delta-tokens.json` in `Plugins\com.agentx.calendar\data\` and `Plugins\com.agentx.email\data\` |
 | `Clips\` | Pages clipped by the browser extension |
 | `Inbox\External\`, `Inbox\Accepted\` | Content files of connector items, and copies of accepted inbox items |
+| `WebImports\`, `Exports\` | Pages saved by Web Import, and exports written without a chosen path (both under `StoragePath`) |
 | `Logs\` | Serilog log files (`agentx-yyyyMMdd.log`, 7 days kept) |
 
 ---

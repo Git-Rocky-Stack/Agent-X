@@ -11,9 +11,9 @@ replace the parts in square brackets such as `[topic]`, and paste it where it fi
 
 | Where to paste | Use it for | Keep in mind |
 |----------------|------------|--------------|
-| **Ask Your Files** | Questions about your own documents | The answer draws on the passages that match the question best (as many as **Top-K Results** in **Settings > Knowledge Vault** allows, 5 by default), not on every document in the vault. Pick a collection to narrow the search. |
+| **Ask Your Files** | Questions about your own documents | The answer draws on the passages that match the question best (as many as **Passages per Answer** in **Settings > Knowledge Vault** allows, 5 by default), not on every document in the vault. Pick a collection to narrow the search. |
 | **AI Chat** | Writing, explaining, brainstorming and code | Chat does not read your Knowledge Vault. Paste the text you want the model to work on into the message. |
-| A workflow step (`AiPrompt`) | Prompts you run again and again | Use `{{input}}` for the text you run the workflow on and `{{previous_output}}` for the previous step's result (see [Workflow templates](README.md#workflow-templates-workflows)). |
+| A workflow step of the type **AI prompt** | Prompts you run again and again | Use `{{input}}` for the text you run the workflow on and `{{previous_output}}` for the previous step's result (see [Workflow templates](README.md#workflow-templates-workflows)). |
 
 Some jobs have their own page, which usually works better than a prompt:
 
@@ -82,8 +82,8 @@ Which of my documents discuss [concept], and what does each one say about it?
 
 ## Prompts for AI Chat
 
-Paste the text you want to work on where the prompt says `[paste text here]`. A system prompt
-from the prompt button (for example **Writing Editor** or **Code Helper**) can set the tone for
+from the **Prompt** key (for example **Writing Editor** or **Code Helper**) can set the tone for
+the whole conversation.
 the whole conversation.
 
 ### Content Generation
@@ -162,8 +162,8 @@ Check the following statements about [topic]:
 For each one, rate it Confirmed / Partially True / False / Needs Context, and explain why.
 ```
 
-For current facts, turn on Research Mode (the button next to the message box, after you enable
-it in **Settings > Research Mode**) so the answer can use web search results.
+For current facts, turn on the **Research** key below the message field (check **Web search in
+chat** in **Settings > Research Mode** first) so the answer can use web search results.
 
 ### Technical
 
@@ -259,7 +259,7 @@ result and priority. Cover the happy path and edge cases.
 
 ## Prompts for Workflow Steps
 
-In a workflow's `AiPrompt` step, the prompt runs on the workflow's input. Examples of steps you
+In a workflow step of the type **AI prompt**, the prompt runs on the workflow's input. Examples of steps you
 can chain:
 
 **Step 1: Summarize**
@@ -292,9 +292,9 @@ Risks and questions:
 {{previous_output}}
 ```
 
-The four built-in workflow templates (Summarize & Act, Research Brief, Document Review and
-Content Repurpose) are complete examples of this pattern; **Use Template** copies one so you
-can adapt its prompts.
+The four built-in workflows (Summarize & Act, Research Brief, Document Review and Content
+Repurpose) are complete examples of this pattern; **Customize a copy** copies one so you can
+adapt its prompts.
 
 ---
 

@@ -1,111 +1,108 @@
 # A2 Task 12: Smoke Test Checklist for Keyboard Power Mode
 
-This checklist verifies all keyboard interactions for the Keyboard Power Mode feature.
+This checklist verifies the keyboard shortcuts, the Command Palette, Jump To and the Keyboard Shortcuts dialog in version 2.3.0.
 
-## Command Palette (Ctrl+Shift+P)
+## Command Palette (Ctrl+K and Ctrl+Shift+P)
 
-- [ ] **1. Ctrl+Shift+P opens palette, focus in query box**
-  - Press Ctrl+Shift+P
-  - Verify palette appears with focus in query input
+- [ ] **1. Ctrl+K and Ctrl+Shift+P open the same palette, with the focus in its field**
+  - Press Ctrl+K
+  - Verify the Command Palette appears with the focus in the field
+  - Press Escape to dismiss, then do the same with Ctrl+Shift+P
+
+- [ ] **2. Typing filters the list (fuzzy match, best match first)**
+  - Open the palette
+  - Type "knv"
+  - Verify Knowledge Vault stands first
+  - Type letters no page or action has; verify "No page or action has that name."
   - Press Escape to dismiss
 
-- [ ] **2. Type "doc" -> results filter to document-related commands**
-  - Open palette with Ctrl+Shift+P
-  - Type "doc"
-  - Verify only document-related commands appear
-  - Press Escape to dismiss
+- [ ] **3. Up and Down move through the list, Enter opens the lit row, the palette closes**
+  - Open the palette
+  - Use Up and Down to move through the list
+  - Press Enter
+  - Verify the palette closes and the page opens or the action runs
 
-- [ ] **3. Arrow keys navigate results, Enter executes selected item, palette closes**
-  - Open palette with Ctrl+Shift+P
-  - Use arrow keys to navigate through results
-  - Press Enter on selected item
-  - Verify palette closes and command executes
+## Jump To (Ctrl+P)
 
-## Jump-To (Ctrl+P)
-
-- [ ] **4. Ctrl+P opens Jump-To dialog with documents + conversations + pages listed**
+- [ ] **4. Ctrl+P opens Jump To with pages, documents and conversations**
   - Press Ctrl+P
-  - Verify dialog appears with documents, conversations, and pages
-  - Verify items are properly categorized
+  - Verify the dialog lists the pages (Onboarding among them), then documents, then conversations
   - Press Escape to dismiss
 
-- [ ] **5. Type a document name -> candidates filter; Enter opens that document**
-  - Open Jump-To with Ctrl+P
-  - Type name of a document
-  - Verify candidates filter to matching documents
-  - Press Enter on document
-  - Verify document opens
+- [ ] **5. Typing a document name filters the list; Enter opens that document**
+  - Open Jump To with Ctrl+P
+  - Type the name of a document
+  - Verify the list shows the matching documents
+  - Press Enter on the document
+  - Verify the Knowledge Vault opens with its Document Preview
 
-## Cheatsheet (F1 / Ctrl+Shift+?)
+## Keyboard Shortcuts dialog (F1 / Ctrl+Shift+/)
 
-- [ ] **6. F1 opens cheatsheet showing all shortcuts grouped by category**
+- [ ] **6. F1 opens the Keyboard Shortcuts dialog, grouped**
   - Press F1
-  - Verify cheatsheet appears
-  - Verify shortcuts are grouped by category
+  - Verify the dialog appears
+  - Verify the groups Commands and Pages
   - Press Escape to dismiss
 
-- [ ] **7. Ctrl+Shift+? also opens cheatsheet**
-  - Press Ctrl+Shift+?
-  - Verify cheatsheet appears
+- [ ] **7. Ctrl+Shift+/ also opens the dialog**
+  - Press Ctrl+Shift+/ (the dialog shows it as Ctrl+Shift+?)
+  - Verify the dialog appears
   - Press Escape to dismiss
 
-- [ ] **8. Global shortcuts and page-scoped shortcuts both appear**
-  - Open cheatsheet with F1
-  - Verify both global and page-scoped shortcuts are shown
-  - Verify proper categorization
+- [ ] **8. Global shortcuts and the current page's shortcuts both appear**
+  - Open AI Chat, the Knowledge Vault or Settings and press F1
+  - Verify the page's own shortcuts stand first, marked "Current page"
+  - Verify chords that do the same thing stand in one row
   - Press Escape to dismiss
 
-- [ ] **9. Close with Escape**
-  - Open cheatsheet
-  - Press Escape
-  - Verify cheatsheet closes
+- [ ] **9. Escape and the Close key close the dialog**
+  - Open the dialog and press Escape
+  - Open it again and choose Close
 
 ## Navigation shortcuts
 
-- [ ] **10. Ctrl+Shift+D1 -> Navigate to Documents (KnowledgeVault)**
-  - Press Ctrl+Shift+D1
-  - Verify navigation to KnowledgeVault page
+- [ ] **10. Ctrl+1 to Ctrl+9 open the nine numbered pages**
+  - Verify the order: Dashboard, AI Chat, Ask Your Files, Semantic Search, Knowledge Vault, Collections, Workflows, Model Manager, Settings
 
-- [ ] **11. Ctrl+Shift+D2 -> Navigate to Chat**
-  - Press Ctrl+Shift+D2
-  - Verify navigation to Chat page
+- [ ] **11. The letter shortcuts open their pages**
+  - Ctrl+D Dashboard, Ctrl+I Knowledge Vault, Ctrl+F and Ctrl+Shift+F Semantic Search, Ctrl+G Knowledge Graph
+  - Ctrl+Shift+W Workflows, Ctrl+Shift+E Web Import, Ctrl+Shift+A Analytics, Ctrl+Shift+O Operations, Ctrl+, Settings
 
-- [ ] **12. Ctrl+Shift+D3 -> Navigate to Settings**
-  - Press Ctrl+Shift+D3
-  - Verify navigation to Settings page
+- [ ] **12. Ctrl+N opens AI Chat on a new conversation**
+  - Open an existing conversation, go to another page and press Ctrl+N
+  - Verify AI Chat opens with an empty conversation
 
-## Page-scoped shortcuts
+## Page shortcuts
 
-- [ ] **13. On KnowledgeVault page, F5 refreshes document list**
-  - Navigate to KnowledgeVault page
+- [ ] **13. On the Knowledge Vault page, F5 refreshes the document list**
+  - Open the Knowledge Vault
   - Press F5
-  - Verify document list refreshes
+  - Verify the document list refreshes
 
-- [ ] **14. On Chat page, Ctrl+Enter sends message (if implemented)**
-  - Navigate to Chat page
-  - Type a message
-  - Press Ctrl+Enter
-  - Verify message sends (if implemented)
+- [ ] **14. On the AI Chat page, Ctrl+Shift+N, Ctrl+B and Enter work**
+  - Press Ctrl+B twice; verify the conversation list hides and returns
+  - Press Ctrl+Shift+N; verify a new conversation starts
+  - Type a message with a line break (Shift+Enter), then press Enter; verify it is sent
 
-- [ ] **15. On Settings page, check page-scoped shortcuts appear in cheatsheet**
-  - Navigate to Settings page
-  - Open cheatsheet with F1
-  - Verify page-scoped shortcuts for Settings appear
+- [ ] **15. On the Settings page, Ctrl+S saves**
+  - Open Settings and press F1; verify "Save settings" is listed for the current page
+  - Change a setting and press Ctrl+S
+  - Verify the page reports the settings as saved
 
 ## Regression checks
 
-- [ ] **16. Ctrl+K still opens existing Command Palette (not consumed by chord system)**
-  - Press Ctrl+K
-  - Verify original Command Palette opens
+- [ ] **16. Page shortcuts work only on their page**
+  - On the Dashboard, press F5, Ctrl+B and Ctrl+S
+  - Verify nothing happens
 
-- [ ] **17. No multi-step chord prefixes are seeded - single-key shortcuts work immediately**
-  - Press any single-key shortcut (F1, F5, etc.)
-  - Verify it works without needing prefix keys
+- [ ] **17. No multi-step chords are seeded: every shortcut works at once**
+  - Press a single-key shortcut (F1, or F5 on the Knowledge Vault page)
+  - Verify it works without a prefix key
 
 - [ ] **18. Escape dismisses any open dialog without side effects**
-  - Open any dialog (palette, Jump-To, cheatsheet)
+  - Open each dialog (Command Palette, Jump To, Keyboard Shortcuts)
   - Press Escape
-  - Verify dialog closes without affecting app state
+  - Verify the dialog closes and the page behind it is unchanged
 
 ## Pre-existing functionality
 
@@ -114,17 +111,17 @@ This checklist verifies all keyboard interactions for the Keyboard Power Mode fe
   - Verify no errors or crashes
 
 - [ ] **20. Navigation between pages works normally**
-  - Click through all navigation items
-  - Verify pages load correctly
+  - Click every item on the navigation rail
+  - Verify each page loads
 
 - [ ] **21. Chat sends messages normally**
-  - Go to Chat page
+  - Open AI Chat
   - Type and send a message
-  - Verify message appears
+  - Verify the message and its reply appear
 
 - [ ] **22. Document import works normally**
-  - Attempt to import a document
-  - Verify import process works
+  - Import a file with Import Files in the Knowledge Vault
+  - Verify it appears in the list and becomes Indexed
 
 ---
 
@@ -146,7 +143,7 @@ This checklist verifies all keyboard interactions for the Keyboard Power Mode fe
 ### Test Environment
 
 - OS: [ ]
-- Browser/Platform: [ ]
+- Active AI provider: [ ]
 - Agent-X Build: [ ]
 - Date: [ ]
 

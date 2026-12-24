@@ -1,7 +1,7 @@
 # Agent-X Architecture Documentation
 
-**Version:** 2.2.0
-**Last Updated:** 2026-09-27
+**Version:** 2.3.0
+**Last Updated:** 2026-12-23
 **Platform:** Windows 10 version 2004 (build 19041) or later; the app builds for x86, x64 and ARM64, the installer ships x64
 **Runtime:** .NET 8 / WinUI 3 (Windows App SDK 1.6)
 
@@ -96,39 +96,47 @@ whenever one of them, model routing or Research Mode sends data off the computer
 Agent-X/
   AgentX.sln                        Solution: AgentX.App, AgentX.Core, AgentX.Tests,
                                     LocaleAudit.Tool, LocaleAudit.Tests
-  Directory.Build.props             Shared properties (C# 12, nullable, version 2.2.0)
+  Directory.Build.props             Shared properties (C# 12, nullable, the version of the app)
   global.json                       Pins the .NET SDK (8.0.421, roll forward to latest feature)
   src/
     AgentX.App/                     WinUI 3 presentation layer
       App.xaml / App.xaml.cs        Entry point, DI host, startup and shutdown
       MainWindow.xaml/.cs           Shell (plus MainWindow.CommandPalette.cs, MainWindow.JumpTo.cs, MainWindow.Rail.cs,
                                     MainWindow.StatusTrayOnboarding.cs)
-      Views/                        30 pages, Dialogs/ (Command Palette, Jump To, Cheatsheet), ExportDialog,
+      Views/                        30 pages, Dialogs/ (Command Palette, Jump To, Cheatsheet,
+                                    annotation edit, collection move), ExportDialog,
                                     QuickChatWindow and BranchCompareWindow (each shows a view)
-      ViewModels/                   Page and support view models; Coordinators/ for chat
-      Controls/                     ConnectorAccounts, Faceplate, LampTile,
-                                    MarkdownMessageControl, NotificationOverlay, SegmentMeter
-      Converters/                   11 IValueConverter implementations
-      Helpers/                      PageViewModelFactory, MarkdownParser, CodeTokenizer,
-                                    FlowDirectionHelper, WindowPlacement, ...
-      Services/                     Shell and lifecycle services (navigation, status strip,
+      ViewModels/                   Page and support view models; Coordinators/ for chat, Sync/
+      Models/, Selectors/           User Guide sections and their template selector
+      Controls/                     The hardware of DESIGN.md (plates, displays, lamps, readouts)
+                                    and shared page parts (see 5.4)
+      Converters/                   6 IValueConverter implementations
+      Helpers/                      PageViewModelFactory, MarkdownParser, InlineMarkdown,
+                                    CodeTokenizer, DialogHost, FocusReturn, RailFold,
+                                    WindowPlacement, ...
+      Services/                     Shell and lifecycle services (navigation, instrument strip,
                                     annunciators, onboarding, chrome, tray, startup orchestrator,
-                                    API and connector lifecycles, operations, localization)
+                                    shutdown, restart, API and connector lifecycles, operations,
+                                    localization)
       Styles/                       Resource dictionaries (see 5.6)
-      Themes/Generic.xaml           Faceplate control template
+      Themes/Generic.xaml           Templates of the hardware controls
+      Assets/                       Textures, digits and app images
       Strings/<locale>/Resources.resw   UI strings in six languages
       appsettings.json              "Rag" options
       RagPrompts.json               RAG prompt texts (reloaded when the file changes)
     AgentX.Core/                    .NET 8 class library (service and data layers)
       AI/                           AiService, providers, embeddings, context, routing, agents
-        Providers/                  LocalLlmProvider, OllamaProvider, OpenAiProvider, AnthropicProvider
+        Providers/                  LocalLlmProvider, OllamaProvider, OpenAiProvider,
+                                    AnthropicProvider and what they share (time limits, lifetime)
         Context/                    ContextAssemblyService, SemanticContextSelector,
                                     ConversationCompressionService
         Routing/                    TaskTypeDetector, ModelRouterService, routing profiles
         Agents/                     MultiAgentOrchestrator
-        Models/                     AiModel, ChatOptions, CostTracker, ToolDefinition
+        Models/                     AiModel, ChatOptions, CostTracker, HardwareCapability,
+                                    ToolDefinition
       Configuration/                RAG configuration and prompt catalog
-      Data/                         AgentXDbContext, entities, migrations, MigrationRunner,
+      Constants/                    AppConstants
+      Data/                         AgentXDbContext, entities, migrations, MigrationRunner/,
                                     serializing detector and query compiler, VectorDb/
       Documents/                    DocumentService, ChunkingService, AdaptiveChunkingService,
                                     Processors/ (8 built-in processors)
@@ -139,15 +147,18 @@ Agent-X/
                                     Privacy, Screen, Search (web search), Security, Settings,
                                     Shortcuts, Sync, Tagging, TemporalIdentity, Web, Workflows,
                                     Workspace
-      Observability/                RagMetrics, PiiDetector
+      Observability/                RagMetrics, PiiDetector, LogRedaction, UserTextLogEnricher
       Validation/                   Settings, sync configuration and plugin manifest validators
-      Helpers/                      PathHelper, HashHelper, FormatHelper, FileTypeHelper
+      Helpers/                      PathHelper, HashHelper, FormatHelper, FileTypeHelper, Excerpt,
+                                    LocalizedWords, ...
     AgentX.Mobile/                  .NET MAUI Android companion (not in AgentX.sln)
   tests/
     AgentX.Tests/                   xUnit tests (Core, plus App sources linked into the project)
     LocaleAudit.Tests/              Tests for the locale audit tool
   tools/
     LocaleAudit/                    Localization coverage tool
+  scripts/                          Installer, coverage, model download and translation scripts
+  icons/                            Source images of the app icon
   plugins/sample-plugin/            Sample document processor plugin
   browser-extension/                Browser extension (clips pages into the Smart Inbox)
   installer/AgentX-Setup.iss        Inno Setup script (SLIM and OFFLINE profiles)
@@ -245,14 +256,14 @@ Core services expose interfaces (`IAiService`, `IDocumentService`, `IChatService
 view models and other services depend on those interfaces. This allows substitution in tests (Moq
 or hand-written fakes) and keeps the presentation layer independent of implementations.
 
-### 4.3 Singleton Services, Transient Views and ViewModels
+### 4.3 Lifetimes
 
-| Registration | Lifetime | Reason |
+| What | Lifetime | Reason |
 |---|---|---|
 | Core services | Singleton | They hold state (providers, the indexing queue, caches, timers) and are expensive to build. |
 | `AgentXDbContext` | Singleton | One long-lived EF Core context, shared by the UI and all background work. A `DbContext` is not thread-safe, and SQLite's WAL mode does not change that (it lets separate connections read while one writes), so the context serializes its own operations; see the note below. |
 | `IVectorStore` | Singleton | Created by `VectorStoreFactory`: `HnswVectorStore` when `EnableHnswIndex` is on (the default), otherwise `SqliteVecStore`. It keeps its own connection to the database file. |
-| Views and view models | Transient | A new instance per navigation that builds a page. The `Frame` caches pages, so going back does not always rebuild one. |
+| Pages and view models | Not registered | The `Frame` creates a page, and `PageViewModelFactory` its view model, whenever a navigation builds one. The `Frame` caches at most ten pages, so going back does not always rebuild one. |
 
 **The shared context is serialized, not concurrent.** The indexing loop, the local REST API,
 status-bar polling, scheduled backup and sync, and connector timers all use the one
@@ -299,7 +310,8 @@ multiple writers). Imports and re-indexes enqueue document IDs from any thread (
 `DocumentPendingIndexing` event of `IDocumentService`). One background task reads the channel and
 processes documents one at a time, so embedding generation never runs several documents at once.
 When the channel stays empty for 30 seconds, the loop sweeps the database for documents left
-`pending` by other paths and re-embeds chunks stamped before embedding model versions were recorded.
+`pending` by other paths and, when there are none, embeds again the chunks that were stored before
+embedding model versions were recorded.
 
 ### 4.6 Coordinators for Chat
 
@@ -347,23 +359,32 @@ Logging is configured in the `App` constructor with Serilog:
   `%LocalAppData%\AgentX\Logs\agentx-yyyyMMdd.log` with the template
   `{Timestamp:yyyy-MM-dd HH:mm:ss.fff} [{Level:u3}] {Message:lj}{NewLine}{Exception}`.
 
+`UserTextLogEnricher` replaces the value of log properties that carry the user's own words (searches,
+questions, titles) with its length before either sink sees it. File, folder and collection names stay.
+
 Global exception handling is wired to:
 - `AppDomain.CurrentDomain.UnhandledException`: logs a fatal error and flushes the log.
 - `TaskScheduler.UnobservedTaskException`: logs and marks the exception observed.
 - `Application.UnhandledException`: logs a fatal error and sets `Handled = true`.
-- `AppDomain.CurrentDomain.ProcessExit`: runs the shutdown sequence, waiting at most 20 seconds.
+- `AppDomain.CurrentDomain.ProcessExit`: runs the shutdown sequence, waiting at most 20 seconds, and
+  flushes the log.
 
 ### 5.2 MainWindow and Navigation Shell
 
-`MainWindow.xaml.cs` (with its parts `MainWindow.CommandPalette.cs`, `MainWindow.JumpTo.cs`, `MainWindow.Rail.cs` and `MainWindow.StatusTrayOnboarding.cs`) owns the
-window chrome and delegates navigation to `IAppNavigationService`.
+`MainWindow.xaml.cs` (with its parts `MainWindow.CommandPalette.cs`, `MainWindow.JumpTo.cs`,
+`MainWindow.Rail.cs` and `MainWindow.StatusTrayOnboarding.cs`) owns the window chrome and delegates
+navigation to `IAppNavigationService`.
 
-**Window configuration** (`ChromeService`):
+**Window configuration** (`ChromeService`, sizes from `WindowPlacement` at 100% scale):
 - Preferred size 1440 x 900, centered in the work area of the display the window opens on (clamped
-  to it, so the title bar never ends up off screen).
+  to it, so the title bar never ends up off screen). Smallest size 960 x 600.
 - Backdrop: Mica Alt (`MicaKind.BaseAlt`) where Mica is supported, otherwise Desktop Acrylic,
   otherwise a solid background.
 - The title bar is extended into the content, and `AppTitleBar` is the drag region.
+
+**Rail** (`MainWindow.Rail.cs`, `RailFold`): 262 wide. The Menu key of the strip folds and unfolds
+it. In a window below 1222 wide it folds by itself; the Menu key then opens it for one choice, and
+it folds again when a page opens. Outside onboarding `FitRail()` shows and hides the pane.
 
 **Navigation model:**
 
@@ -409,42 +430,42 @@ Jump-To, the tray or a status lamp also moves the rail's selection indicator. Al
 `IAppNavigationService.NavigateToPage(tag, parameter)`; the optional parameter carries what the user
 picked (for example a conversation from Jump-To).
 
-**Instrument strip (status bar):** two typed pollers feed the bottom strip.
+**Instrument strip (status bar):** from left to right the strip holds the Menu key, a display with
+the model in use, the counts Queue and Vault, and the lamps. Two typed pollers feed it.
 
 - `StatusBarService` polls every 30 seconds after a 5-second delay: the active provider's
-  connection (`CheckConnectionAsync`) and model for the `MDL` lamp and LCD readout, the indexing
-  queue for `IDX`, and the document count for `VAULT`. The text names the connected model, or the
+  connection (`CheckConnectionAsync`) and model for the Model lamp and the display, the indexing
+  queue for Queue, and the document count for Vault. The display names the connected model, or the
   active provider when it is not available, in the user's language. Each cycle also re-evaluates
-  the `LOCAL`/`NET` privacy lamp through `IPrivacyStatusService`.
+  the Local/Network lamp through `IPrivacyStatusService`.
 - `AnnunciatorService` polls every 30 seconds after a 6-second delay. The inbox pending count and
   sync state are read every cycle; backup age and workflow-run health every fourth cycle. They drive
-  the `INBOX`, `SYNC`, `JOBS` and `BAK` lamps.
+  the Inbox, Sync, Jobs and Backup lamps.
 
-Each source fails soft (a failed query keeps the previous state). Lamps map typed states, never
-display strings:
+Lamps map typed states, never display strings (`StripLamps`):
 
-| Lamp | States | Click (lit only) |
+| Lamp | States | Click opens |
 |---|---|---|
-| `MDL` | Go when the active provider is connected, Hold when it is not | Model Manager |
-| `LOCAL` / `NET` | `LOCAL` and Go when nothing leaves the computer, `NET` and Hold otherwise | Settings |
-| `INBOX` | Hold while items wait for triage, otherwise Off | Smart Inbox |
-| `SYNC` | Off when sync is not configured; NoGo on error, Scope while syncing, otherwise Go | Collaborative Sync |
-| `JOBS` | Scope while a workflow runs, NoGo after a failed latest run, otherwise Off | Operations |
-| `BAK` | Go when the last backup is at most 7 days old, Hold when older, Off with no backup | Backup & Restore |
+| Model | Go when the active provider is connected, Hold when it is not | Model Manager |
+| Inbox | Hold while items wait for triage, otherwise Off | Smart Inbox |
+| Sync | Off when sync is not configured; NoGo on error, Scope while syncing, otherwise Go | Collaborative Sync |
+| Jobs | Scope while a workflow runs, NoGo when the latest run failed, Hold when the runs could not be read, otherwise Off | Operations |
+| Backup | NoGo when the last scheduled backup failed or the files of the backups are missing; Off with no backup; Go when the last one is at most 7 days old, Hold when it is older | Backup & Restore |
+| Local / Network | Local and Go when nothing leaves the computer, Network and Hold otherwise | Settings |
 
-An unlit (Off) lamp ignores clicks. The status-strip handler also restores the navigation pane if
-it finds it hidden outside onboarding (logged as "Nav pane was hidden outside of onboarding -
-restored").
+A click opens the page whatever the lamp shows; during onboarding the lamps do nothing. In a window
+narrow enough to fold the rail the two counts are hidden.
 
 **Onboarding:** on first run (`OnboardingCompleted == false`) `IOnboardingService.BeginOnboarding()`
-suppresses rail navigation, the frame shows `OnboardingPage`, and the pane is hidden. Finish calls
+suppresses rail navigation, the frame shows `OnboardingPage`, and the rail is hidden. Finish calls
 `IOnboardingService.CompleteOnboardingAsync()`, which marks onboarding complete and raises
 `OnboardingCompleted`; `MainWindow` then navigates to the Dashboard.
 Leaving the wizard any other way (a shortcut, the palette, Jump-To, the tray, a lamp) ends it as
 skipped: the rail comes back and the wizard does not return at the next launch.
 
-**Tray and Quick Chat:** `SystemTrayService` (H.NotifyIcon) keeps a tray icon with Open, Quick
-Chat, Settings and Exit, supports minimizing to the tray, and registers the global hotkey
+**Tray and Quick Chat:** `SystemTrayService` (H.NotifyIcon) keeps a tray icon with Open Agent-X,
+Quick Chat, Settings and Exit. Closing the window hides it in the tray. The service also registers
+the global hotkey
 **Win+Shift+A**, which opens the Quick Chat window. Quick Chat and the branch comparison are
 windows without markup of their own: each hosts a view (`QuickChatView`, `BranchCompareView`),
 and `IChromeService.ConfigureCompanion` gives it the caption strip, the size at the display's
@@ -453,8 +474,10 @@ scale and the main window's theme.
 **Relevant files:**
 - `src/AgentX.App/MainWindow.xaml`
 - `src/AgentX.App/MainWindow.xaml.cs`
+- `src/AgentX.App/MainWindow.Rail.cs`
 - `src/AgentX.App/MainWindow.StatusTrayOnboarding.cs`
 - `src/AgentX.App/Services/AppNavigationService.cs`
+- `src/AgentX.App/Services/StripLamps.cs`
 
 ### 5.3 MVVM Implementation
 
@@ -483,32 +506,40 @@ Page view models, with the page each one serves:
 | `ModelManagerViewModel` | Model Manager | Ollama models, and the speech-to-text model through `SpeechModelViewModel` |
 | `HardwareAdvisorViewModel` | Hardware Advisor | Hardware detection and model recommendations |
 | `BackupRestoreViewModel` | Backup & Restore | Create, validate, restore and delete backups; backup schedule |
-| `WorkspaceProfileViewModel` | Workspace Profiles | Create, edit, delete and mark workspace profiles |
-| `PluginManagerViewModel` | Plugin Manager | Install, enable, disable and uninstall plugins |
+| `WorkspaceProfileViewModel` | Profiles | Create, edit, duplicate and delete profiles, and mark one as the default |
+| `PluginManagerViewModel` | Plugins | Install, enable, disable and uninstall plugins |
 | `SyncSettingsViewModel` | Collaborative Sync | Sync folder and encryption key, Sync Now, auto-sync, history |
-| `CalendarSettingsViewModel` | Calendar | Connect accounts, choose calendars, sync settings, Sync Now |
+| `CalendarSettingsViewModel` | Calendar | Connect accounts, choose calendars, sync settings, Sync Now (both on `ConnectorSettingsViewModel`) |
 | `EmailSettingsViewModel` | Email | Connect accounts, choose folders, sync settings, Sync Now |
 | `SettingsViewModel` | Settings | All settings, with `BuiltInModelSettingsViewModel` and `WatchFolderSettingsViewModel` |
 | `OnboardingViewModel` | Onboarding | First-run wizard |
 | `UserGuideViewModel` | User Guide | Guide sections |
 
+Privacy Policy and Terms of Service are pages without a view model.
+
 Support view models: `CommandPaletteViewModel`, `JumpToViewModel`, `CheatsheetViewModel`,
-`QuickChatViewModel` (Quick Chat window), `BranchComparisonViewModel` (branch comparison window), `ExportViewModel` (export dialog, used from Chat and
-Collections), `OAuthAppCredentialsViewModel` (the credentials forms of the
-accounts on the Calendar and Email pages), and item types such as `ChatMessageItem`, `ConversationListItem` and `SystemPromptItem`.
+`QuickChatViewModel` (Quick Chat window), `BranchComparisonViewModel` (branch comparison window),
+`ExportViewModel` (export dialog, used from Chat and Collections), `OAuthAppCredentialsViewModel`
+(the credentials forms of the accounts on the Calendar and Email pages), `ModelDownload` (a model
+download with progress and Cancel), `Outcome` and `ConfirmationRequest` (how an action ended, and
+the question before one), and item types such as `ChatMessageItem`, `ConversationListItem` and
+`SystemPromptItem`.
 
 ### 5.4 Custom Controls
 
 | Control | Purpose |
 |---|---|
-| `Faceplate`, `Tray`, `Display` | The surfaces of [`DESIGN.md`](../DESIGN.md): a screwed metal plate, a recess in it, and a dark glass with a phosphor reading (templates in `Themes/Generic.xaml`). |
+| `Faceplate`, `Tray`, `Display` | The surfaces of [`DESIGN.md`](../DESIGN.md): a screwed metal plate, a recess in it, and a dark glass with a phosphor reading (templates in `Themes/Generic.xaml`). `GlassPane`, `TileLayer` and `Underlay` draw their reflections, textures and pictures. |
 | `Led`, `StatusLamp`, `LampTile` | A lamp; a lamp with its state in words; a lamp of the instrument strip, which raises `Invoked` when clicked. `StripLamps` reads the strip's lamps off the state of the app. |
-| `EngravedLabel`, `Readout`, `DigitReadout` | Engraved lettering; a figure with its label on a display; the seven-segment counts of the strip. |
+| `EngravedLabel`, `Legend`, `GlowText` | Engraved lettering; the lettering on a key; a lit value. |
+| `Readout`, `DigitReadout` | A figure with its label on a display; the seven-segment counts of the strip. |
+| `ShareBar`, `DayStrip`, `DayCount` | One part of a whole with its percentage; one bar per day, each a `DayCount`. |
+| `PageHead`, `FileTypeKeys` | A page's title with its keys, which wrap below it in a narrow window; the keys that narrow a page to one kind of document. |
 | `GraphMark` | The mark of a document (disc), collection (square) or tag (diamond) in the knowledge graph. |
-| `OutcomeNote` | What a key's action came to, beside the key; announced to screen readers. |
+| `OutcomeNote`, `ArrivalNote` | What a key's action came to, beside the key, announced to screen readers; why a page opened where it did. |
 | `CopyButton`, `ModelDownloadPanel`, `FlowPanel` | A copy key that says "Copied" on itself; a model download with progress and Cancel; a panel that wraps its children. |
 | `SegmentMeter` | A segmented meter (green to 60%, amber to 85%, red above). |
-| `MarkdownMessageControl` | Renders chat answers from `MarkdownParser` segments: text with bold and inline code, headings, bulleted and numbered list items, and fenced code blocks with syntax highlighting (`CodeTokenizer`) and a Copy button. |
+| `MarkdownMessageControl` | Renders chat answers from `MarkdownParser` segments: text, headings, bulleted and numbered list items, and fenced code blocks with syntax highlighting (`CodeTokenizer`) and a Copy key. `InlineMarkdown` reads strong text, emphasis and code inside a line. |
 | `NotificationOverlay` | Toast notifications from `INotificationService`, top right. |
 | `ConnectorAccounts` | The Google and Microsoft accounts of the Calendar and Email pages: what each waits for, the key for it, and the form for its OAuth client. |
 
@@ -645,14 +676,18 @@ from the provider's output, and each chunk is stamped with `provider:model:dimen
 by model version and text.
 
 **Context.** `ContextAssemblyService` builds the prompt for a chat reply within
-`ContextWindow` minus a 1,024-token reserve for the answer: it keeps the system prompt and the
-current message, selects history (`SemanticContextSelector`), summarizes older overflow
-(`ConversationCompressionService`), adds memory context, and, when enough budget remains, adds up
-to three recalled passages from other conversations (`IConversationRecallService`, similarity 0.72
-or more). On any failure it falls back to `ContextWindowManager`, which trims the oldest messages.
+`ContextWindow` minus a 1,024-token reserve for the answer. The system prompt and the memory context
+come first. A history that fits is sent whole. Otherwise it keeps the most recent messages, selects
+older ones that suit the question (`SemanticContextSelector`), summarizes the rest
+(`ConversationCompressionService`) and, when enough budget remains, adds up to three recalled
+passages from other conversations (`IConversationRecallService`, similarity 0.72 or more). On any
+failure it falls back to `ContextWindowManager`, which trims the oldest messages.
 `TokenCounter` estimates tokens by characters, with CJK text counted separately.
 
-**Model routing.** When Enable Auto-Routing is on (Settings, Multi-Model Routing),
+**Time limits.** An answer may take up to 15 minutes to begin with Ollama and 5 minutes with OpenAI
+and Anthropic (`AppConstants.LocalModelResponseTimeout`, `StreamingResponseTimeout`).
+
+**Model routing.** When Automatic routing is on (Settings, Multi-Model Routing),
 `ModelRouterService` classifies the message (`TaskTypeDetector`) and picks a provider and model
 from the active routing profile (`balanced`, `cost-optimized` or `quality-optimized`). The
 decision applies to that reply only; the app-wide provider and the saved settings do not change.
@@ -687,7 +722,7 @@ directly.
 7. Assembles the context (`ContextAssemblyService`) and records a context-inspection snapshot.
 8. Streams tokens from the routed provider or `IAiService.StreamChatAsync`.
 9. Saves the answer with its token count, generation time, the model that wrote it and the sources
-   it cited (`CitationsJson`).
+   it was given (`CitationsJson`). An answer the user stops is saved as far as it got.
 10. Starts memory extraction in the background.
 
 `RegenerateResponseAsync` answers the saved prompt again in place and removes the old answer only
@@ -752,11 +787,13 @@ lists them.
 | `WebProcessor` | `.url`, `.webloc` | `IWebScraperService` | Fetches and extracts the linked page |
 
 **`ChunkingService`** splits text recursively: paragraphs, then sentences, then words, with the
-overlap carried from the end of the previous chunk (token counts from `ITokenCounter`). Multi-page
-documents with form-feed page breaks are chunked page by page, so chunks keep their page number.
-`AdaptiveChunkingService` classifies the content; for code and tables its recommended size
-replaces the configured one (and the overlap is kept below it). Defaults come from settings:
-`ChunkSize` 512 and `ChunkOverlap` 50; the overlap must be smaller than the size.
+overlap carried from the end of the previous chunk (token counts from `ITokenCounter`). No chunk has
+more tokens than the configured size. Multi-page documents with form-feed page breaks are chunked
+page by page, so chunks keep their page number. `AdaptiveChunkingService` classifies the content; for
+code and tables its recommended size replaces the configured one, and the overlap shrinks in
+proportion. The settings are `ChunkSize` (512) and `ChunkOverlap` (50), on the Settings page Passage
+Length and Passage Overlap; the overlap must be smaller than the size. A change applies to documents
+indexed after it.
 
 **Relevant files:**
 - `src/AgentX.Core/Documents/DocumentService.cs`
@@ -829,9 +866,13 @@ through `DocumentService`, into the folder's target collection when one is set.
    version differs from the current one (chunks without a version, from before versioning, are
    kept).
 4. Returns `SearchResult` objects with the matched text, an excerpt centered on the query terms, and
-   the score.
+   the score, clamped to 0 to 1.
 
-It also saves and reads the search history.
+It also saves and reads the search history and the saved searches, which keep the mode, the
+collection, the file type and the other filters.
+
+A file type filter is one type (`pdf`, `cs`) or a family: `word`, `text`, `code`, `image` or `audio`
+(`DocumentFileTypeFilter`).
 
 #### Keyword Search (FTS5)
 
@@ -865,7 +906,8 @@ where `rank_i` is the 1-based rank in list `i` and `k = 60`, the constant from C
 Buettcher (2009). The maximum is `2 / (60 + 1)`, about 0.0328 (first in both lists); scores are
 divided by it to fall between 0 and 1.
 
-Graceful degradation: if one backend fails, the orchestrator returns the other backend's results.
+Graceful degradation: if one backend fails, the orchestrator returns the other backend's results and
+does not cache them. When both fail, or the only one asked, the search throws.
 
 #### RAG Pipeline
 
@@ -876,8 +918,8 @@ Graceful degradation: if one backend fails, the orchestrator returns the other b
 2.  HyDE: a hypothetical answer becomes one more query (Rag:EnableHyde, questions of
     Rag:HydeMinQueryLength = 80 characters or more)
 3.  Search every query with HybridSearchOrchestrator in Rag:DefaultSearchMode (Hybrid),
-    TopK = the Top-K setting capped at Rag:MaxTopK, MinScore = Rag:DefaultMinScore (0.25);
-    merge by chunk, keeping the best score
+    TopK = the Passages per Answer setting (TopKResults) capped at Rag:MaxTopK,
+    MinScore = Rag:DefaultMinScore (0.25); merge by chunk, keeping the best score
 4.  No results: return the fixed no-results answer, without a model call
 5.  Build context chunks, then redact PII (Rag:EnablePiiRedaction) before any stage sends text
     to a model
@@ -886,16 +928,18 @@ Graceful degradation: if one backend fails, the orchestrator returns the other b
 7.  LlmReranker, when Rag:EnableLlmReranking and more than 2 chunks
 8.  ParentDocumentRetriever expands chunks with their neighbors; PII redaction again
 9.  ContextualCompressor keeps the relevant sentences
-10. Research Mode: web search results added as web citations, when requested and a
-    provider is configured
+10. Research Mode: web search results added to the response as web citations (not to the
+    prompt), when requested and a provider is configured
 11. System prompt with numbered sections [1], [2], ... (prompt texts from RagPrompts.json;
     a cacheable static prefix block for Anthropic)
 12. Stream the answer: temperature 0.3, max tokens 2048, top-p 0.9; onToken for each token
 13. CitationService.ExtractCitations maps [N] in the answer to documents and pages
-14. RagEvaluator scores a sample of answers (Rag:EvalSampleRate) in the background
+14. RagEvaluator scores the answer in the background (a random share of the answers when
+    Rag:EvalSampleRate is below its default of 1.0)
 ```
 
-Each optional stage that throws is logged and skipped. The response carries the answer, citations,
+Each optional stage that throws is logged and skipped; a search or an answer that fails is thrown to
+the caller. The response carries the answer, citations,
 web citations, the number of context chunks, and search and total latency.
 
 **Relevant files:**
@@ -910,11 +954,14 @@ web citations, the number of context chunks, and search and total latency.
 parts split at paragraph, line or sentence breaks). Used by Quick Actions.
 
 **`HierarchicalSummaryService`**: builds summaries and key points of long documents in levels, from
-at most 40 sections that each fit in the context window; `SummaryService` uses it.
+at most 40 sections spread over the text (about 300 pages with the default context window), each
+read in one model call; `SummaryService` uses it.
 **`DocumentSynthesisService`**: the synthesis step of `ComparisonService`.
 
 **`DuplicateDetectionService`** with **`DuplicateEvidenceService`**: exact duplicates by content
-hash and near-duplicates by embedding similarity, with evidence that explains each match.
+hash and near-duplicates by embedding similarity (0.9 or more, over every document with embeddings),
+with evidence that explains each match. Two documents are near-duplicates only when at least half of
+the longer one is similar.
 
 **`OrganizationSuggestionService`**: suggestions for organizing the vault (collections and tags).
 
@@ -946,9 +993,10 @@ conversations by their summary embeddings and track the clusters' activity per d
 
 ### 6.7 Collections and Tagging
 
-**`CollectionService`**: CRUD for collections, nesting (a collection can move into another; one
-level deep), document membership, and the denormalized `DocumentCount`. Deleting a collection keeps
-its documents and moves its sub-collections up one level.
+**`CollectionService`**: CRUD for collections, nesting, document membership, and the denormalized
+`DocumentCount`. The service allows any depth without cycles; the Collections page shows two levels
+and offers only moves that stay within them. Deleting a collection keeps its documents and moves its
+sub-collections up one level.
 
 **`AutoTagService`**: after a document is indexed, asks the AI for tags
 (`IAiService.GenerateTagsAsync`) on a truncated sample of its text, normalizes them (keeping
@@ -995,7 +1043,7 @@ confidence. Failures are logged and never fail indexing.
 | `MaxTokens` | `4096` | Maximum answer tokens |
 | `ContextWindow` | `8192` | Context window used for assembly |
 | `ChunkSize` / `ChunkOverlap` | `512` / `50` | Chunking |
-| `TopKResults` | `5` | Top-K for RAG (capped by `Rag:MaxTopK`) |
+| `TopKResults` | `5` | Passages per Answer: how many chunks Ask Your Files reads (capped by `Rag:MaxTopK`) |
 | `AutoIndexWatchFolders` | `true` | Monitor watch folders |
 | `EnableModelRouting` / `ActiveRoutingProfileId` | `false` / `"balanced"` | Model routing |
 | `EnableResearchMode` | `false` | Allow Research Mode web search in chat |
@@ -1010,6 +1058,7 @@ confidence. Failures are logged and never fail indexing.
 | `BackupSchedule` | off, every 168 hours, keep 5 | Scheduled backups |
 | `LanguageOverride` | `null` | UI language (`null` follows Windows) |
 | `Theme` | `"Dark"` | Theme |
+| `OnboardingCompleted` | `false` | Whether the first-run wizard has ended |
 | `StoragePath` | `%LocalAppData%\AgentX` | Folder for the built-in model, the vector store and its index files |
 
 > Agent-X is free and open source: there is no license service, no tiers and no feature gating.
@@ -1019,24 +1068,25 @@ confidence. Failures are logged and never fail indexing.
 | Area | Services | Notes |
 |---|---|---|
 | Smart Inbox | `InboxService` | Items from browser clips (through the local API) and from the connectors; accept imports into the vault (a copy under `Inbox\Accepted\`), reject, defer, AI previews; connector items are upserted by `(SourcePluginId, ExternalId)` and imported into the vault as they arrive |
-| Connectors | `CalendarPlugin`, `CalendarSyncService`, `GoogleCalendarProvider`, `OutlookCalendarProvider`, `EmailPlugin`, `EmailSyncService`, `GmailProvider`, `OutlookEmailProvider`, `EmailTriageProcessor` | Built-in data connectors, incremental sync with delta tokens, rule-based email triage; started by `BuiltinConnectorLifecycleService` |
-| OAuth | `OAuthService`, `OAuthProviderRegistry` | Browser sign-in with PKCE and state for Google and Microsoft; tokens DPAPI-encrypted in `oauth_credentials`; providers registered from the saved client credentials (`ApplyProviderSettings`), also at run time when credentials are saved |
+| Connectors | `CalendarPlugin`, `CalendarSyncService`, `GoogleCalendarProvider`, `OutlookCalendarProvider`, `EmailPlugin`, `EmailSyncService`, `GmailProvider`, `OutlookEmailProvider`, `EmailTriageProcessor` | Built-in data connectors, incremental sync with delta tokens, rule-based email triage; the first calendar sync of a day, or after the range changed, reads the range in full; started by `BuiltinConnectorLifecycleService` |
+| OAuth | `OAuthService`, `OAuthProviderRegistry`, `OAuthCallbackListener` | Browser sign-in with PKCE and state for Google and Microsoft; the listener waits for the redirect with the right path and state and answers other requests without ending the sign-in; tokens DPAPI-encrypted in `oauth_credentials`; providers registered from the saved client credentials (`ApplyProviderSettings`), also at run time when credentials are saved |
 | Plugins | `PluginService` | Install, enable, disable, uninstall; collectible load contexts; plugins receive `IInboxService` only |
 | Workflows | `WorkflowService`, `WorkflowEngine` | Steps `AiPrompt`, `DocumentLookup`, `TextTransform`, `ConditionalBranch`, `OutputFormat`; one run at a time; interrupted runs are marked failed at startup |
 | Web import | `WebContentFetcher`, `HtmlParser`, `StructuredDataExtractor`, `WebScraperService`, `WebImportService`, `FeedService`, `SitemapParser`, `JsRenderingService` (Playwright) | Pages, feeds and sitemaps; content discovered in remote pages cannot reach private or local addresses (`PrivateNetworkGuard`, `GuardedWebHandler`) |
 | Web search | `SettingsAwareWebSearchService` over Brave, Serper and SearXNG, `WebSearchCache` | Reads the provider, key or SearXNG URL and cache time on every search |
 | Export | `ExportService`, `ExportTemplateService`, formatters for Markdown, plain text, CSV, HTML, JSON, PDF (QuestPDF), DOCX and PPTX | Conversations, search results, collections; CSV formulas neutralized, HTML escaped |
-| Backup | `BackupService` | `.agentxbak` archives (optionally AES-256 encrypted), restore with validation, scheduled backups |
-| Collaborative Sync | `SyncService`, `SyncTransport`, `SyncPackageCodec`, `SyncConflictResolver` | Encrypted `.axs` change files in a shared folder; rows matched by natural keys; auto-sync loop |
-| Temporal Identity | `TemporalIdentityService`, `VoiceDraftService`, `EngagementTracker` | Beliefs, belief conflicts, insights, engagement time, voice profile; Draft As Me through the active provider |
+| Backup | `BackupService` | `.agentxbak` archives (optionally AES-256 encrypted), restore with validation, scheduled backups; one that fails is tried again after an hour (or after the interval when that is shorter) |
+| Collaborative Sync | `SyncService`, `SyncTransport`, `SyncPackageCodec`, `SyncConflictResolver` | Encrypted `.axs` change files in a shared folder, which stay there for every computer to read; each computer remembers what it has read; rows matched by natural keys, conflicts settled by last writer wins; auto-sync loop |
+| Temporal Identity | `TemporalIdentityService`, `VoiceDraftService`, `EngagementTracker` | Beliefs, belief conflicts, insights, engagement time, voice profile; Draft as Me through the active provider |
 | Audio | `TranscriptionService`, `WhisperAudioConverter` | Whisper models under `Models\Whisper`, verified downloads, 16 kHz PCM conversion |
 | Screen | `ScreenCaptureService` | Screen text for Quick Chat when Screen Awareness is on |
 | Annotations | `AnnotationService` | Highlights and notes; each new annotation is also handed to Temporal Identity |
 | Feedback | `FeedbackService` | Ratings of answers |
-| Workspace | `WorkspaceProfileService` | Saved profiles (stored only; selecting one does not switch models or collections) |
+| Profiles | `WorkspaceProfileService` | Records of a model, collections and notes; nothing else in the app reads them, so no profile switches a model, a collection or a setting |
 | Analytics | `AnalyticsService` | Read-only queries over local data for the Analytics page; no telemetry |
 | Local API | `ApiHostService`, `ApiHostLifecycleService`, `LocalApiSecurity` | See [API_ENDPOINTS.md](../API_ENDPOINTS.md) |
 | Privacy | `PrivacyStatusService` | Settings-wide disclosure and per-message recipients for chat |
+| Observability | `RagMetrics`, `PiiDetector`, `LogRedaction`, `UserTextLogEnricher` | Search and answer timings, PII redaction before model calls, and keeping the user's words out of the log files |
 | Operations | `OperationsOverviewService`, `OperationsActionService`, `OperationsDrillInService` (App) | Snapshot with typed status kinds and tone tokens; actions report success by a flag, never by text |
 | Notifications | `NotificationService` (App) | Toasts shown by `NotificationOverlay` |
 | Feature flags | `FeatureFlagService` | Overrides stored in `user_settings` under `feature_flag:<name>` |
@@ -1159,6 +1209,7 @@ conversations 1-N messages (cascade); messages 1-1 feedback (cascade, unique)
 conversations 1-N conversation_tags (cascade) N-1 tags
 conversations 1-N conversation_summary_snapshots (cascade)
 conversations 1-1 conversation_summary_states (cascade)
+conversation_summary_snapshots 1-N conversation_summary_states, conversation_theme_memberships (restrict)
 conversations 1-1 conversation_theme_memberships (cascade) N-1 conversation_theme_clusters
 conversation_theme_clusters 1-N conversation_theme_daily_metrics (cascade)
 conversations 1-N conversations (branches, ParentConversationId, restrict)
@@ -1255,7 +1306,7 @@ KnowledgeVaultViewModel -> DocumentService.ImportFilesWithReportAsync(paths, col
     for each file:
         file exists? extension known?
         SHA-256 hash -> existing document with this hash?
-            yes -> reported as a duplicate (not imported)
+            yes -> not imported; the page asks: Skip Duplicates, or import all of them anyway
         processor for the extension (built-in, then plugin)?
             no  -> reported as not imported, with the supported types
         extract text once
@@ -1382,8 +1433,8 @@ INTELLIGENCE   Dashboard, Operations, Weekly Digest, Analytics, Past Self, AI Ch
                Ask Your Files, Quick Actions, Workflows
 KNOWLEDGE      Knowledge Vault, Web Import, Smart Inbox, Collections, Semantic Search,
                Knowledge Graph, Compare Documents, Annotations
-SYSTEM         Model Manager, Hardware Advisor, Backup & Restore, Workspace Profiles,
-               Plugin Manager, Collaborative Sync, Calendar, Email
+SYSTEM         Model Manager, Hardware Advisor, Backup & Restore, Profiles,
+               Plugins, Collaborative Sync, Calendar, Email
 SUPPORT        User Guide, Privacy Policy, Terms of Service
 Footer         Settings
 ```
@@ -1394,7 +1445,8 @@ Footer         Settings
 - keyboard shortcuts (`ShortcutCatalog` handlers);
 - the Command Palette, whose page list is built from the rail itself (`ListPaletteEntries`
   walks `MenuItems` and `FooterMenuItems`; `NavRailParityTests` keeps them in step) and whose
-  actions are New Conversation, Import Files and Toggle Theme;
+  actions are New Conversation, Import Files and Toggle Theme, followed by the shortcuts of the page
+  on screen;
 - Jump-To (documents, conversations and pages, with the picked item as the navigation parameter);
 - the tray menu, status lamps and in-page links.
 
@@ -1410,10 +1462,10 @@ suppressed; navigating away from the wizard by any other route ends onboarding (
 All registrations are in `App.xaml.cs` `ConfigureServices()`: the services as singletons and two
 options bindings. Pages and view models are not registered (section 4.1). Grouped:
 
-| Group | Registrations (interface -> implementation, all singletons) |
+| Group | Registrations (interface by implementation, all singletons) |
 |---|---|
-| Logging | `Serilog.ILogger` -> `Log.Logger` |
-| Data and startup | `AgentXDbContext` (factory with `IEncryptedConnectionFactory`), `IMigrationRunner` -> `MigrationRunner`, `IStartupGate` -> `StartupGate`, `IStartupOrchestrator` -> `StartupOrchestrator` |
+| Logging | `Serilog.ILogger` by `Log.Logger` |
+| Data and startup | `AgentXDbContext` (factory with `IEncryptedConnectionFactory`), `IMigrationRunner` by `MigrationRunner`, `IStartupGate` by `StartupGate`, `IStartupOrchestrator` by `StartupOrchestrator` |
 | Security | `IDpapiEncryptionService`, `IDatabaseKeyProvider`, `IEncryptedConnectionFactory`, `IDatabaseKeyService`, `IDatabaseEncryptionMigrator`, `IDatabaseEncryptionManager`, `IEncryptionStateFile` |
 | OAuth | `IOAuthService` (factory: `OAuthService`, then `ApplySettings(settings.OAuth)` and `ApplyProviderSettings(settings.OAuth)`) |
 | Core | `ISettingsService`, `IFeatureFlagService`, `IPrivacyStatusService`, `IAppPathService` |
@@ -1435,8 +1487,8 @@ options bindings. Pages and view models are not registered (section 4.1). Groupe
 | Workflows | `IWorkflowService`, `IWorkflowEngine`, `IWorkflowLaunchService` |
 | Web | `IWebContentFetcher`, `IHtmlParser`, `IStructuredDataExtractor`, `IWebScraperService`, `IWebImportService`, `IFeedService`, `ISitemapParser`, `IJsRenderingService` |
 | Features | `IScreenCaptureService`, `IBackupService`, `IAnnotationService`, `IInboxService`, `IWorkspaceProfileService`, `ITranscriptionService`, `IAnalyticsService`, `IFeedbackService`, `ITemporalIdentityService`, `IVoiceDraftService` |
-| Localization | `IResourceLoaderAdapter` -> `WinUIResourceLoaderAdapter`, `ILocalizationService` -> `LocalizationService` |
-| Plugins and connectors | `IPluginService` -> `PluginService`, `IPluginDocumentProcessorSource` (the same `PluginService` instance), `CalendarPlugin`, `ICalendarService` (factory), `EmailPlugin`, `IEmailService` (factory), `IBuiltinConnectorLifecycleService` |
+| Localization | `IResourceLoaderAdapter` by `WinUIResourceLoaderAdapter`, `ILocalizationService` by `LocalizationService` |
+| Plugins and connectors | `IPluginService` by `PluginService`, `IPluginDocumentProcessorSource` (the same `PluginService` instance), `CalendarPlugin`, `ICalendarService` (factory), `EmailPlugin`, `IEmailService` (factory), `IBuiltinConnectorLifecycleService` |
 | Collaborative Sync | `ISyncTransport`, `ISyncPackageCodec`, `ISyncConflictResolver`, `ISyncService` (factory) |
 | Local REST API | `IApiHostService`, `IApiHostLifecycleService` |
 | Shell services | `INotificationService`, `IOperationsDrillInService`, `IOperationsActionService`, `IOperationsOverviewService`, `SystemTrayService`, `IAppNavigationService`, `IStatusBarService`, `IAnnunciatorService`, `IOnboardingService`, `IChromeService`, `IAppRestart` |
@@ -1469,6 +1521,9 @@ callbacks.
                                their sync settings and delta tokens there)
     Clips\                     Pages clipped by the browser extension
     Inbox\External\, Accepted\ Connector content files and accepted inbox copies
+    WebImports\                Text of imported web pages
+    Exports\                   Exports written without a chosen path
+    Temp\                      Short-lived audio conversions
 ```
 
 **SQLite database contents:**
@@ -1495,12 +1550,16 @@ agentx.db
 ## 12. Startup Sequence
 
 ```
-App()                          InitializeComponent, ConfigureLogging (Serilog),
+App()                          SingleInstance.TryStart (another copy on this data folder shows
+                                 its window and this process ends),
+                               InitializeComponent, ConfigureLogging (Serilog),
                                ConfigureExceptionHandling (incl. ProcessExit)
 OnLaunched
   1. Build the host            appsettings.json + RagPrompts.json, UseSerilog, ConfigureServices
   2. InitializeLocalizationAsync   saved UI language applied before any shell resource loads;
-                                   FormatHelper.LocalizedText set for relative times
+                                   AppCulture gives .NET the same language;
+                                   FormatHelper.LocalizedText set for relative times;
+                                   FocusReturn.Attach
   3. new MainWindow()          services resolved, page and nav maps, ShortcutCatalog.SeedDefaults,
                                ShortcutInputRouter, Command Palette from the rail, window size,
                                title bar, backdrop, status strip pollers, queued navigation to
@@ -1535,10 +1594,20 @@ OnLaunched
 Steps f to o each catch and log their own failure; the app keeps running without that feature.
 The status strip polls start on their own delays (5 and 6 seconds).
 
-**Shutdown** (`MainWindow.Closed` or `ProcessExit`, once): stop the built-in connectors (15-second
-cap), stop the REST API, stop scheduled backups, deactivate plugins (each capped by the plugin
-service), dispose the host (which disposes the singletons, including the indexing loop and the cost
-tracker's final save), and flush the log. `ProcessExit` waits at most 20 seconds for this.
+**Shutdown** (`AppShutdown`): stop the built-in connectors (15-second cap), stop the REST API, stop
+scheduled backups, deactivate plugins (each capped by the plugin service), and dispose the host (which
+disposes the singletons, including the indexing loop and the cost tracker's final save). A step that
+fails is logged and the next one runs. The sequence runs once, on the thread pool; the closing main
+window, `ProcessExit` and a restart all join the same run. `ProcessExit` and a restart wait at most
+20 seconds for it, and `ProcessExit` flushes the log at the end.
+
+**Restart** (`IAppRestart`): the Restart Agent-X keys in Settings (after a language change) and on
+Backup & Restore (after a restore) stop the services the same way and start the app again.
+
+**A second start** (`SingleInstance`): a named mutex and two events, named after a hash of the data
+folder, let one copy run for each data folder. A later process asks the running one to show its window
+and ends. When the running one is closing it gives no answer, and the later process takes over as soon
+as it has ended.
 
 ---
 
@@ -1560,7 +1629,8 @@ logs and continues (section 12).
 - `IndexingService` marks a document `failed` with the error in `IndexingError`, raises
   `DocumentIndexingFailed`, and continues with the next document. FTS indexing and auto-tagging
   failures are warnings and do not fail the document.
-- `HybridSearchOrchestrator` returns the surviving backend's results when one fails.
+- `HybridSearchOrchestrator` returns the surviving backend's results when one fails and throws when
+  no backend could search; the page and the local API report the failure instead of "no results".
 - RAG stages that fail are skipped (section 6.5).
 - A failed `SaveChanges` discards its pending changes, so later saves are not poisoned.
 - Settings are never reset on a read error (section 6.8).
@@ -1573,7 +1643,7 @@ logs and continues (section 12).
 - Connector syncs observe deactivation and stop within 10 seconds.
 
 **Onboarding recovery:** if the wizard cannot be shown, onboarding is skipped and the rail is
-restored (`SkipOnboardingAsync` or `EnsureNavPaneVisible()`).
+shown again (`SkipOnboardingAsync` or `FitRail()`).
 
 ---
 
@@ -1604,7 +1674,8 @@ tests/AgentX.Tests/
     AI/              AiService, providers, routing, context assembly, agents
     CodeQuality/     Source guards (page view model creation, unreachable commands, rail and
                      palette parity, undefined or orphan XAML resource keys, banned palette
-                     hues, accessible names, the logger flushed only at shutdown, ...)
+                     hues, icons and dashes, localized texts, accessible names, workflows and
+                     release scripts, the logger flushed only at shutdown, ...)
     Configuration/   RAG configuration
     Data/            DbContext serialization, MigrationRunner (baseline adoption, repairs,
                      Temporal Identity schema), vector stores
@@ -1613,7 +1684,8 @@ tests/AgentX.Tests/
     Services/        Chat, indexing, inbox, connectors, OAuth, backup, security, sync, web,
                      workflows, Temporal Identity, localization, and more
     ViewModels/      Page view models and chat coordinators
-    Views/           Page logic that can run without a window
+    Views/           Page logic and markup that can be checked without a window
+    Mobile/          The client of the Android companion
     Helpers/, Mathematics/, Observability/, Validation/
     Stubs/, TestDoubles/, TestFixtures/   Fakes and fixtures
 ```
@@ -1653,8 +1725,12 @@ preprocessor flag:
 1. `dotnet publish src/AgentX.App/AgentX.App.csproj -c Release -r win-x64 --self-contained -o publish/win-x64`
    produces a self-contained, unpackaged app (`WindowsPackageType=None`,
    `WindowsAppSDKSelfContained=true`, `PublishReadyToRun=true`).
-2. Inno Setup packages `publish\win-x64\*` into `installer-output\AgentX-Setup-2.2.0-x64.exe`
-   (SLIM) or `installer-output\AgentX-Setup-2.2.0-x64-offline.exe` (OFFLINE).
+2. Inno Setup packages `publish\win-x64\*` into `installer-output\AgentX-Setup-<version>-x64.exe`
+   (SLIM) or `installer-output\AgentX-Setup-<version>-x64-offline.exe` (OFFLINE). The version is
+   `MyAppVersion` in the script.
+
+`scripts/build-installers.ps1` runs both steps. The latest published installer is 2.1.1; there is none
+for 2.2.0 or 2.3.0.
 
 **Installer behavior:**
 - Installs to `{autopf}\Agent-X`; `PrivilegesRequired=lowest`, so a per-user install needs no
@@ -1662,7 +1738,8 @@ preprocessor flag:
 - x64 only (`ArchitecturesAllowed=x64compatible`), Windows 10 build 19041 or later
   (`MinVersion=10.0.19041`).
 - Start Menu entry; an optional desktop shortcut.
-- Closes a running `AgentX.App.exe` before installing.
+- Lists a running Agent-X on a page that asks before closing it (`CloseApplications=force`: it is
+  ended by force only when it does not close by itself).
 - Creates `%LocalAppData%\AgentX\Logs` and `Models`; on uninstall removes the log files and keeps
   the database, settings and models.
 
@@ -1739,7 +1816,8 @@ REST API, the AI providers and web services the user configures, and the connect
 
 **File system:**
 - Imports store the original path; source files are not copied or modified.
-- Logs record operations, file names and (shortened) search queries; they stay in
+- Logs record operations and the names of files, folders and collections. Search texts, questions and
+  titles appear only as their length (`UserTextLogEnricher`). They stay in
   `%LocalAppData%\AgentX\Logs`.
 
 **Plugins:**
@@ -1845,8 +1923,8 @@ coverage table on pull requests.
 `IShortcutRegistry` owns every shortcut as a `ShortcutDescriptor`, scoped `Global` or to a page.
 Three built-in surfaces use it:
 
-- **Command Palette** (`Ctrl+K` or `Ctrl+Shift+P`): the rail's pages and the palette actions, with
-  fuzzy matching.
+- **Command Palette** (`Ctrl+K` or `Ctrl+Shift+P`): the rail's pages, the palette actions and the
+  shortcuts of the page on screen, with fuzzy matching.
 - **Jump-To** (`Ctrl+P`): fuzzy search over documents, conversations and pages.
 - **Cheatsheet** (`F1` or `Ctrl+Shift+?`): the shortcuts available in the current scope, grouped by
   category.
@@ -1858,5 +1936,5 @@ the global shortcuts (section 5.7); pages register theirs with `RegisterShortcut
 
 ---
 
-*This document reflects the Agent-X codebase at version 2.2.0 (2026-09-27). Paths are relative to
+*This document reflects the Agent-X codebase at version 2.3.0 (2026-12-23). Paths are relative to
 the repository root.*

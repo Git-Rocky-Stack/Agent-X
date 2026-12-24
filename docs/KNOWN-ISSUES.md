@@ -1,12 +1,11 @@
 # Known Issues
 
-Current limitations of Agent-X, each checked against the source code of version 2.2.0 and the
-unreleased changes on top of it. Problems that have been fixed are recorded in the
-[CHANGELOG](../CHANGELOG.md), not here. Issues numbered #2 to #9 in earlier versions of this
-page, which a few code comments still cite, were fixed in June 2026; the CHANGELOG has the
-details.
+Current limitations of Agent-X, each checked against the source code of version 2.3.0. Problems
+that have been fixed are recorded in the [CHANGELOG](../CHANGELOG.md), not here. Issues numbered
+#2 to #9 in earlier versions of this page, which two test comments still cite, were fixed in June
+2026; the CHANGELOG has the details.
 
-_Last reviewed: 2026-09-27._
+_Last reviewed: 2026-12-23._
 
 ---
 
@@ -20,13 +19,6 @@ for later versions have not been published yet; they wait for a code-signing cer
 installers (`-CertificateThumbprint` or `-CertificatePath`, and `-RequireSign` to refuse an
 unsigned build). See [RELEASE-SIGNING.md](RELEASE-SIGNING.md).
 
-### A second copy of Agent-X can start
-Closing the main window hides Agent-X in the notification area instead of quitting it; Exit in
-the tray icon's menu quits. Nothing stops a second copy from starting while the first one runs
-in the tray: it opens on the same database, and its local API (port 9846) and the Win+Shift+A
-Quick Chat hotkey do not start, because the first copy holds them. Reopen the running copy from
-its tray icon instead.
-
 ---
 
 ## AI models
@@ -36,7 +28,7 @@ Agent-X ships the CUDA 12 build of llama.cpp (the `LLamaSharp.Backend.Cuda12` pa
 the CUDA runtime libraries it loads (`cudart64_12.dll` and `cublas64_12.dll`). The CUDA backend
 is used only when the NVIDIA CUDA 12 Toolkit is installed (`CUDA_PATH` points at it). Without the
 toolkit the built-in model runs on the CPU, whatever **Automatic GPU layers** or **GPU Layers**
-says under Settings > AI Providers > Built-in LLM (Local). AMD and Intel GPUs are not used by the
+says under Settings > AI Providers > Built-in model. AMD and Intel GPUs are not used by the
 built-in model; Ollama decides its own GPU use.
 
 ### Model downloads are checked for size and format, not against pinned hashes
@@ -58,20 +50,13 @@ Speech-to-Text Model on the Model Manager page. Audio imported without it is mar
 that reason and is queued again after the download.
 
 ### The built-in provider keeps its model choice for one session
-With **Built-in LLM (Local)** active, Set Active on another `.gguf` file in the Model Manager
-applies until Agent-X closes, because the configured file is also the embedding model. To change
-the built-in model for good, set `localModelFileName` in `settings.json` while Agent-X is closed.
+With **Built-in model** as the Active Provider, Set Active on another `.gguf` file in the Model
+Manager applies until Agent-X closes, because the configured file is also the embedding model. To
+change the built-in model for good, set `localModelFileName` in `settings.json` while Agent-X is closed.
 
 ---
 
 ## Privacy
-
-### Embeddings sent to OpenAI are not shown in the privacy line
-When **Embedding Model** (Settings > AI Providers > Ollama (Local)) is an OpenAI embedding model
-(a name that starts with `text-embedding-`), Agent-X sends the text of every chunk it indexes,
-and every search query, to OpenAI. The Dashboard's privacy line and the LOCAL/NET lamp in the
-status strip do not report this; they list only the active AI provider, a remote Ollama server,
-model routing, the web search provider and the calendar and email connectors.
 
 ### Plugins are not sandboxed
 A plugin runs inside Agent-X with your Windows account's rights. Loading it into its own
@@ -102,8 +87,11 @@ file was moved or deleted the document is marked Failed with "Source file no lon
 ### Annotations are not highlighted in the text
 Annotations are made in the Knowledge Vault's Document Preview, one passage at a time, and are
 saved in yellow (the color can be changed on the Annotations page). The passage text does not
-show existing annotations; they are listed under ANNOTATIONS below it. Deleting an annotation,
-in the preview or on the Annotations page, does not ask for confirmation.
+show existing annotations; they are listed under Annotations below it.
+
+### A new Passage Length applies to documents indexed from then on
+Changing **Passage Length** or **Passage Overlap** (Settings > Knowledge Vault) does not touch
+documents that are already indexed: they keep their old passages until you use Re-index on them.
 
 ### Script-built web pages may import with little text
 When a fetched page is only a script shell, Web Import tries to render it in a headless Chromium
@@ -147,10 +135,14 @@ Microsoft are supported (no IMAP, CalDAV or Exchange Web Services).
 
 ### Collaborative Sync carries records, not files or messages
 A sync package carries document records, Collections, tags, conversations, annotations and system
-prompts. It does not carry document files, chunks or embeddings, chat messages or settings (the
-page's "Sync not configured" hint says settings are synced; they are not). A document arrives
-pending when its file exists at the same path on the receiving computer, where it is then indexed
-again, and failed otherwise; a conversation arrives without its messages.
+prompts. It does not carry document files, passages or embeddings, chat messages or settings. A
+document arrives pending when its file exists at the same path on the receiving computer, where it
+is then indexed again, and failed otherwise; a conversation arrives without its messages.
+
+Deletions are not synced, so an item deleted on one computer stays on the others, and neither is
+which documents a Collection holds. When the same item was changed on two computers, the last
+change wins; there is no way to choose by hand. Every computer needs version 2.3.0 or
+later: version 2.2.0 renames the packages it reads, so the other computers never see them.
 
 ### The Android companion works over USB or the emulator only
 The desktop's local API listens on `http://localhost:9846` and serves plain HTTP. The Android app
@@ -170,13 +162,17 @@ views stated in other languages are not recorded. Insights in AI replies are det
 English marker words (or an exclamation mark). Topic lookups on the Past Self page ignore case
 for the letters A to Z only.
 
+### The writing style is two measurements
+Past Self measures the length of your sentences and how formal they are, and Draft as Me writes by
+those. Phrases, sentence patterns and pronouns are not learned yet.
+
 ### Reading time is recorded but not shown
 Agent-X records how long a conversation stays open in AI Chat and a document stays open in the
 Knowledge Vault preview. No page displays these times yet.
 
 ---
 
-## Workspace Profiles are records only
+## Profiles are records only
 A profile stores a name, a description, a model name, the collections it uses and notes.
 Opening a profile or marking it as the default changes nothing: no model, scope or setting is
 applied, and nothing loads a profile at startup.
@@ -184,15 +180,12 @@ applied, and nothing loads a profile at startup.
 ---
 
 ## Text that is not translated yet
-The app's pages, dialogs, notifications and status texts are translated in all six languages. A few
+The app's pages, dialogs, notifications and status texts are available in all six languages. A few
 texts are still English whatever the language:
-- the reasons Settings gives when it refuses to save invalid values (for example "ChunkOverlap must
-  be at least 0 and less than ChunkSize"), which come from the settings validator;
+- the reason a document failed, a workflow run failed or a sync pass failed;
+- the names and texts of the built-in system prompts and workflow templates;
 - the labels inside exported files (for example "Exported from Agent-X on", "Sources:" and the
-  headings of search result and collection exports), and the "All Conversations" title of a batch
-  chat export;
-- the Web Import row that skips a feed or sitemap entry pointing to this computer or the local
-  network;
+  headings of search result and collection exports);
 - the Android companion app, which has no translations.
 
 ---
@@ -200,7 +193,8 @@ texts are still English whatever the language:
 ## Smaller gaps
 - Only the latest answer in a conversation can be regenerated; for an earlier one, use Branch from
   here. Conversations cannot be renamed.
-- Model Manager deletes a model at once, without asking.
+- The summary of a very long document reads at most 40 sections spread over its text (about 300
+  pages with the default Context Window); the rest is left out.
 - Ask Your Files can be limited to one Collection, not to single documents.
 - Workflows run only when you start them; there are no schedules or triggers.
 - Web Import reads a feed once, when you import it, and takes up to 100 pages from a sitemap.

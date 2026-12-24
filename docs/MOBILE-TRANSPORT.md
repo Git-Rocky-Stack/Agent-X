@@ -81,7 +81,7 @@ Two details decide whether a request reaches the desktop at all:
    `AndroidManifest.xml`, allows cleartext for exactly `localhost`, `127.0.0.1` and `10.0.2.2`.
 2. **HTTP.sys checks the Host header.** The listener is registered for `http://localhost:9846/`, and
    HTTP.sys answers a request whose `Host` header names another host with
-   `400 Bad Request - Invalid Hostname`. When the API URL uses `10.0.2.2`, `AgentXApiClient`
+   `400 Bad Request - Invalid Hostname`. When the address uses `10.0.2.2`, `AgentXApiClient`
    therefore sends `Host: localhost:9846` on every request.
 
 ## What the app reports
@@ -93,7 +93,8 @@ empty list:
 |---|---|
 | NotPaired ("This phone is not connected to Agent-X yet") | No token was entered, so nothing was sent. |
 | Unauthorized ("Agent-X does not accept the token") | The desktop answered 401 or 403: the token is mistyped or was regenerated. |
-| Unreachable ("Agent-X did not answer") | No HTTP answer: the desktop app or its Local API is off, the URL is wrong, `adb reverse` is missing, the platform blocked the request, or it timed out (15 seconds). |
+| Unreachable ("Agent-X did not answer") | No HTTP answer: the desktop app or its Local API is off, the address is wrong, `adb reverse` is missing, or the platform blocked the request. |
+| Unreachable ("Agent-X took longer than 15 seconds to answer") | The request timed out. |
 | Error | The desktop answered with another error status, or sent a response the app cannot read. The status and the `error` of its `{success, data, error}` envelope go to the app's log. |
 
 The token saved at pairing is loaded from secure storage before the client's first request, so a

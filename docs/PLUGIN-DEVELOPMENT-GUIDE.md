@@ -1,17 +1,17 @@
 # Agent-X Plugin Development Guide
 
-Version 1.2 | Last Updated: September 2026
+Version 1.3 | Last Updated: December 2026
 
 ---
 
 ## Overview
 
-Agent-X loads third-party plugins from `.agentx-plugin` packages. A package is a ZIP archive; the Plugin Manager also accepts it under a `.zip` name. Two kinds of plugin have a host integration today:
+Agent-X loads third-party plugins from `.agentx-plugin` packages. A package is a ZIP archive; the Plugins page also accepts it under a `.zip` name. Two kinds of plugin have a host integration today:
 
 - **Document processors** read file formats that no built-in processor reads, so those files can be imported into the Knowledge Vault and indexed.
 - **Data connectors** push external items (events, messages, feed entries) into the Smart Inbox, which imports them into the Knowledge Vault.
 
-The other plugin types are accepted, loaded and listed in the Plugin Manager, but nothing in Agent-X calls them yet; see [Not Yet Integrated](#not-yet-integrated).
+The other plugin types are accepted, loaded and listed on the Plugins page, but nothing in Agent-X calls them yet; see [Not Yet Integrated](#not-yet-integrated).
 
 **Plugins are not sandboxed.** A plugin runs inside the Agent-X process with the user's rights: it can read and write any file and reach any network address the user can. The host loads each plugin into its own collectible `AssemblyLoadContext`, which keeps the plugin's assemblies apart from other plugins and lets it be unloaded; that is not a security boundary. The permissions in a manifest are informational only. Install only plugins you trust.
 
@@ -124,7 +124,7 @@ public sealed class MyPlugin : IPlugin
 }
 ```
 
-The entry assembly must contain exactly one public, non-abstract class that implements `IPlugin` and has a public parameterless constructor; the host creates it with `Activator.CreateInstance`. Zero or several such classes make the enable fail. Give `Id`, `Name`, `Version`, `Author` and `Description` the same values as the manifest: the host keys the plugin by the manifest `id` and shows the manifest values in the Plugin Manager.
+The entry assembly must contain exactly one public, non-abstract class that implements `IPlugin` and has a public parameterless constructor; the host creates it with `Activator.CreateInstance`. Zero or several such classes make the enable fail. Give `Id`, `Name`, `Version`, `Author` and `Description` the same values as the manifest: the host keys the plugin by the manifest `id` and shows the manifest values on the Plugins page.
 
 ### 4. Create manifest.json
 
@@ -144,7 +144,7 @@ The entry assembly must contain exactly one public, non-abstract class that impl
 }
 ```
 
-Set `minAppVersion` to the Agent-X version you built and tested against (the `<Version>` in the repository's `Directory.Build.props`). See the [Manifest Reference](#manifest-reference) for every field and how it is checked.
+Set `minAppVersion` to the lowest Agent-X version you built and tested against (the `<Version>` in the repository's `Directory.Build.props`). It is only a minimum: every later version accepts the plugin too. See the [Manifest Reference](#manifest-reference) for every field and how it is checked.
 
 ### 5. Build and Package
 
@@ -166,7 +166,7 @@ cd bin/x64/Release/net8.0-windows10.0.22621.0
 zip MyPlugin.agentx-plugin manifest.json MyPlugin.dll MyPlugin.deps.json
 ```
 
-With PowerShell, `Compress-Archive` writes a `.zip` file, which the Plugin Manager accepts as it is (rename it to `.agentx-plugin` if you prefer):
+With PowerShell, `Compress-Archive` writes a `.zip` file, which the Plugins page accepts as it is (rename it to `.agentx-plugin` if you prefer):
 
 ```powershell
 cd bin\x64\Release\net8.0-windows10.0.22621.0
@@ -177,10 +177,12 @@ Installation extracts the archive with its folder structure, so a dependency in 
 
 ### 6. Install and Enable
 
-1. In Agent-X, open **Plugin Manager** (SYSTEM section of the navigation pane).
-2. Click **+** ("Install plugin from file"), or **Install Plugin** while no plugin is installed, and pick the `.agentx-plugin` or `.zip` file.
-3. The Plugin Manager validates the manifest, checks `minAppVersion` and `dependencies`, extracts the package to `%LocalAppData%\AgentX\Plugins\{id}\` and records the plugin as **Disabled**. Nothing is loaded yet.
-4. Select the plugin and turn its switch to **Active** (or select several plugins and click **Enable**). The host loads the plugin and calls `InitializeAsync` and `ActivateAsync`. When that fails, the reason appears in red under the Plugins header and the plugin is not activated.
+1. In Agent-X, open **Plugins** (SYSTEM section of the navigation rail).
+2. Click **Install Plugin** and pick the `.agentx-plugin` or `.zip` file.
+3. Agent-X validates the manifest, checks `minAppVersion` and `dependencies`, extracts the package to `%LocalAppData%\AgentX\Plugins\{id}\` and records the plugin as **Disabled**. Nothing is loaded yet. A refused package is reported under **Install Plugin**.
+4. Open the plugin in the list and turn its switch to **Active** (or click **Select**, tick several plugins and click **Enable**). The host loads the plugin and calls `InitializeAsync` and `ActivateAsync`. When that fails, the switch goes back to **Disabled** and the page says so below it.
+
+The page names the problem when the package is not a complete plugin, when the plugin is already installed, and when it needs a newer Agent-X or other plugins. For anything else, such as an exception from your `InitializeAsync`, it says that the plugin did not start; the exception is in the log.
 
 An enabled plugin is activated again at every application start. To install a new version, uninstall the old one first: a package whose `id` is already installed is refused.
 
@@ -194,11 +196,11 @@ An enabled plugin is activated again at every application start. To install a ne
 4. **Activate** - `IPlugin.ActivateAsync()` is called right after initialization. The plugin is now active.
 5. **Deactivate** - `IPlugin.DeactivateAsync()` is called when the plugin is disabled or uninstalled, at application shutdown, and after a failed activation.
 6. **Dispose** - `IDisposable.Dispose()` is called after deactivation, and after a failed initialization.
-7. **Unload** - The host unloads the load context. On uninstall it also waits for the context to be collected, then deletes the plugin folder, retrying while Windows still holds the DLL open. When files remain, the Plugin Manager names the folder to delete after restarting Agent-X.
+7. **Unload** - The host unloads the load context. On uninstall it also waits for the context to be collected, then deletes the plugin folder, retrying while Windows still holds the DLL open. When files remain, the Plugins page names the folder to delete after restarting Agent-X.
 
-`InitializeAsync` and `ActivateAsync` must each finish within 30 seconds, or the enable fails with "did not finish within 30 seconds". `DeactivateAsync` gets 10 seconds; after that, or when it or `Dispose` throws, the host logs the problem and unloads the plugin anyway.
+`InitializeAsync` and `ActivateAsync` must each finish within 30 seconds, or the enable fails (the log says "it did not finish within 30 seconds"). `DeactivateAsync` gets 10 seconds; after that, or when it or `Dispose` throws, the host logs the problem and unloads the plugin anyway.
 
-At application start, enabled plugins are activated after the database is ready and before the indexing pipeline starts, so the document processors they contribute are available to imports. They are activated in name order, each plugin's dependencies first. A plugin that fails to activate is logged and marked disabled, so the Plugin Manager never shows a plugin as active when it is not; enabling it again retries and shows the error. At shutdown, plugins are deactivated in the reverse order, after the built-in connectors, the Local API and scheduled backups have stopped, and they stay enabled for the next start.
+At application start, enabled plugins are activated after the database is ready and before the indexing pipeline starts, so the document processors they contribute are available to imports. They are activated in name order, each plugin's dependencies first. A plugin that fails to activate is logged and marked disabled, so the Plugins page never shows a plugin as active when it is not; enabling it again retries. At shutdown, plugins are deactivated in the reverse order, after the built-in connectors, the Local API and scheduled backups have stopped, and they stay enabled for the next start.
 
 Every enable creates a new instance in a new load context, so static state does not survive a disable and enable. Stop your background work and remove every subscription to host objects in `DeactivateAsync`: anything the host still references keeps your assemblies loaded, and their files locked, until Agent-X restarts.
 
@@ -216,7 +218,7 @@ Every enable creates a new instance in a new load context, so static state does 
 
 Plugins never receive the host's root `IServiceProvider`. The host's OAuth service is deliberately not offered, because it can return the user's stored Google and Microsoft refresh tokens; only the built-in Calendar and Email connectors use it.
 
-The Agent-X log file (`%LocalAppData%\AgentX\Logs\agentx-YYYYMMDD.log`, kept for 7 days) writes the message text only, not the attached properties, so put your plugin ID in the messages you want to find there, as the examples in this guide do.
+The Agent-X log file (`%LocalAppData%\AgentX\Logs\agentx-YYYYMMDD.log`, kept for 7 days) writes the message text only, not the attached properties, so put your plugin ID in the messages you want to find there, as the examples in this guide do. The log is meant to be free of what the user wrote: the text of a message property named `Query`, `QueryText`, `FocusQuery`, `Question`, `Title`, `DocumentTitle` or `BranchLabel` is replaced by its length, for example `[24 characters]`. Do not write document text or titles to the log under other names.
 
 ---
 
@@ -307,8 +309,8 @@ How the host uses it:
   - images: `.png`, `.jpg`, `.jpeg`, `.bmp`, `.tiff`
   - audio: `.mp3`, `.wav`, `.m4a`, `.flac`, `.ogg`, `.webm`
   - web shortcuts: `.url`, `.webloc`
-- **Which plugins.** The host offers files to every active plugin whose entry type implements `IDocumentProcessor`; `pluginType` is only the label the Plugin Manager shows, but declare `DocumentProcessor` so it says what the plugin does.
-- **Getting files in.** `SupportedExtensions` is added to the formats that the **Import Files** picker offers and that **Import Folder**, folders dropped on the Knowledge Vault and watch folders pick up, for as long as the plugin is active.
+- **Which plugins.** The host offers files to every active plugin whose entry type implements `IDocumentProcessor`; `pluginType` is only the label the Plugins page shows, but declare `DocumentProcessor` so it says what the plugin does.
+- **Getting files in.** `SupportedExtensions` is added to the formats that the **Import Files** picker offers and that **Import Folder**, folders dropped on an empty Knowledge Vault and watch folders pick up, for as long as the plugin is active.
 - **What is read.** `ProcessAsync` runs when a file is imported and when it is re-indexed. The host keeps `ExtractedText` (chunked, embedded and indexed; when `PageCount` is above 1 and the text separates pages with form feed characters, `\f`, chunks keep their page numbers), `WordCount`, `PageCount`, `ExtractedTitle`, `Language` and `Metadata` (saved with the document). The document's name, path, size, content hash and type (taken from the file extension) come from the file itself.
 - **Failures.** Throw `DocumentExtractionException` (namespace `AgentX.Core.Documents`) with a message written for the user: the document is kept with the status Failed and that message as its reason, shown on its card and in its preview. Any other exception is recorded as "Text extraction failed: " followed by its message. Cancellation propagates. An exception from `CanProcess` counts as "no" and one from `SupportedExtensions` as "no formats"; both are logged, so a faulty plugin cannot break imports of other files.
 - **Only while active.** Return false from `CanProcess` once the plugin is deactivated, as the example does: the host stops offering files to a deactivated plugin, but an import that already picked it may still be running.
@@ -423,14 +425,14 @@ Any other string is accepted and ignored.
 | `id` | Yes | string | Reverse-DNS identifier such as `com.vendor.myplugin`: two or more dot-separated segments of letters, digits and inner hyphens. The first segment must not be a Windows device name (`CON`, `PRN`, `AUX`, `NUL`, `COM1` to `COM9`, `LPT1` to `LPT9`). Also the name of the install folder. |
 | `name` | Yes | string | Display name, at most 100 characters |
 | `version` | Yes | string | Semantic version: `major.minor.patch` with an optional pre-release and build suffix (`1.2.0`, `2.0.0-beta.1`) |
-| `author` | No | string | Author or organization shown in the Plugin Manager (empty when missing) |
-| `description` | No | string | Short description shown in the Plugin Manager (empty when missing) |
-| `pluginType` | No | string | Label shown in the Plugin Manager: `DocumentProcessor`, `DataConnector`, `AiProvider`, `QuickAction`, `WorkflowStep`, `Theme` or `Custom` (default `Custom`). It is not validated and does not decide what the host calls. |
+| `author` | No | string | Author or organization shown on the Plugins page (empty when missing) |
+| `description` | No | string | Short description shown on the Plugins page (empty when missing) |
+| `pluginType` | No | string | Kind of plugin, shown as **Type** on the Plugins page: `DocumentProcessor` (Document format), `DataConnector` (Data connector), `AiProvider` (AI provider), `QuickAction` (Quick Action), `WorkflowStep` (Workflow step), `Theme` (Theme) or `Custom` (Extension; the default). It is not validated, any other value is shown as Extension, and it does not decide what the host calls. |
 | `minAppVersion` | No | string | Lowest Agent-X version the plugin runs on (default `1.0.0`). Checked at install and at every enable and start: an older Agent-X, or a value that is not a version, is refused. Only the numeric part is compared (`2.1.9-beta` counts as `2.1.9`). |
 | `entryAssembly` | Yes | string | File name, without a folder, of the DLL that contains the `IPlugin` class; must end with `.dll` |
 | `dependencies` | No | string[] | IDs of other plugins. Each must be installed before this plugin can be installed, and active before it can be enabled; at application start dependencies are activated first. |
 | `permissions` | No | string[] | Permission tokens; informational only |
-| `readme` | No | string | Markdown shown in the plugin's Documentation card in the Plugin Manager. A file at the archive root whose name starts with `README` replaces it. Either is skipped when larger than 10 KB (10,240 bytes). |
+| `readme` | No | string | Markdown shown under **Documentation** in the plugin's details. A file at the archive root whose name starts with `README` replaces it. Either is skipped when larger than 10 KB (10,240 bytes). |
 
 ---
 

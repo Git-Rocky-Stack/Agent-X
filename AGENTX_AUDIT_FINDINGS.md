@@ -2,6 +2,12 @@
 
 Date: 2026-06-02
 
+> **What this is.** The dated record of one audit, kept for history. The findings describe the code as
+> it was on that day, before the fixes listed under
+> [Remediation Status](#remediation-status---resolved-2026-06-02), and the test counts and results are
+> those of that day. It does not describe the current code: see
+> [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [SECURITY.md](SECURITY.md) for that.
+
 Scope: Practical repository audit of the Agent-X solution, with emphasis on runtime entry points, local API exposure, plugin/package handling, backup restore, credential storage, web import, browser extension checks, and verification status.
 
 ## Executive Summary
@@ -14,7 +20,7 @@ Extension TypeScript linting and type checking passed after installing dependenc
 
 ## Remediation Status - RESOLVED (2026-06-02)
 
-All five findings, the npm audit vulnerabilities, and the backup authenticated-encryption hardening from "Additional Notes" have been remediated and verified. The .NET 8 SDK (`8.0.421`) is present at `C:\Users\Rock\.dotnet`, so the full test suite now runs.
+All five findings, the npm audit vulnerabilities, and the backup authenticated-encryption hardening from "Additional Notes" have been remediated and verified. The .NET 8 SDK (`8.0.421`) was then installed under `%UserProfile%\.dotnet`, so the full test suite ran.
 
 | # | Finding | Status | Key changes | Tests |
 |---|---------|--------|-------------|-------|

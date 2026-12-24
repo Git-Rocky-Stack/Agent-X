@@ -24,7 +24,7 @@ Every gating workflow runs on pull requests and on pushes to `main`, filtered by
 |---|---|
 | Build & Test | `src/**`, `tests/AgentX.Tests/**`, `installer/**`, `plugins/sample-plugin/**`, `scripts/*.ps1`, `.claude/verify-ignore` and `.github/workflows/**` (the tests read them), `Directory.Build.props`, `global.json`, `coverlet.runsettings` |
 | Format | `**/*.cs`, `**/*.csproj`, `.editorconfig`, `.gitattributes`, `Directory.Build.props`, `Directory.Packages.props`, `global.json`, the workflow file |
-| LocaleAudit | Pull requests: `src/AgentX.App/**/*.xaml`, `src/**/*.cs`, `src/AgentX.App/Strings/**/*.resw`, `scripts/translations/**`, `tools/LocaleAudit/**`, `tests/LocaleAudit.Tests/**`, `Directory.Build.props`, `global.json`, the workflow file. Pushes to `main`: every push. |
+| LocaleAudit | Pull requests: `src/AgentX.App/**/*.xaml`, `src/**/*.cs`, `src/AgentX.App/Strings/**/*.resw`, `scripts/translations/**`, `tools/LocaleAudit/**`, `tests/LocaleAudit.Tests/**`, `tests/AgentX.Tests/Helpers/RepositoryFiles.cs`, `Directory.Build.props`, `global.json`, the workflow file. Pushes to `main`: every push. |
 | Dependency Audit | `**/*.csproj`, `Directory.Build.props`, `Directory.Packages.props`, `global.json`, the workflow file, and weekly on Monday at 07:00 UTC |
 | Extension CI | `browser-extension/**`, `src/AgentX.App/Assets/Hardware/**`, the workflow file |
 | Android Build | `src/AgentX.Mobile/**`, `src/AgentX.App/Assets/Hardware/**`, `Directory.Build.props`, `global.json`, the workflow file |
@@ -48,9 +48,10 @@ The suite includes the structural tests in `tests/AgentX.Tests/CodeQuality`, whi
 source, XAML and scripts instead of running features. They fail on interactive controls with
 no Click handler or Command, `[RelayCommand]`s nothing binds, XAML resource keys nothing
 defines, keyed resources nothing uses, document processors missing from the composition root,
-import picker formats no processor reads, controls a screen reader cannot name, spacing off
-the 4-pixel grid, radius values outside the machined stops, banned palette hues, and release
-scripts that drift from the app and the installer, among other rules.
+import picker formats no processor reads, controls a screen reader cannot name, texts that are
+not localized, icons, spacing off the 4-pixel grid, radius values outside the machined stops,
+banned palette hues, and release scripts that drift from the app and the installer, among other
+rules.
 
 ### LocaleAudit
 
@@ -91,7 +92,7 @@ outside the solution) and scans it the same way. Both upload their reports as ar
 | Enforce code coverage | Added | `build-test.yml` collects coverage on the test run and `scripts/check-coverage.ps1` gates it (AX-QA-009). Global floor plus elevated floors for critical namespaces; see [Coverage gate](#coverage-gate-ax-qa-009) below. |
 | `dotnet format --verify-no-changes` | Added | `format.yml`. The mechanical normalization (LF via `.gitattributes eol=lf`, whitespace, using order) landed in the same change as the gate, with no functional edits mixed in (AX-QA-012 resolved). The gate runs at **default severity**: formatting and imports only; info-level analyzer refactors (CA1861, IDE0300) are out of scope. |
 | Publish / install / smoke-test the Windows artifact | Deferred (AX-QA-001 / 007) | Belongs to the signed release pipeline (`scripts/build-installers.ps1`), which the maintainer runs manually. |
-| Verify the artifact was built from the release tag/HEAD (provenance) | In the release pipeline and in CI | `build-installers.ps1` aborts if the freshly published `AgentX.Core.dll` lacks the security types (`LocalApiSecurity`, `ResolveContainedPath`) and records the source commit and `SHA256SUMS.txt` (AX-QA-001). On release, `release-provenance.yml` adds keyless `cosign` provenance over `SHA256SUMS.txt` (GitHub OIDC -> Fulcio -> public Rekor log), so anyone can prove an artifact came from this repository's pipeline. See [`RELEASE-SIGNING.md`](RELEASE-SIGNING.md). |
+| Verify the artifact was built from the release tag/HEAD (provenance) | In the release pipeline and in CI | `build-installers.ps1` aborts if the freshly published `AgentX.Core.dll` lacks the security types (`LocalApiSecurity`, `ResolveContainedPath`) and records the source commit and `SHA256SUMS.txt` (AX-QA-001). On release, `release-provenance.yml` adds keyless `cosign` provenance over `SHA256SUMS.txt` (GitHub OIDC identity, Fulcio certificate, public Rekor log), so anyone can check that a file is the one the release manifest lists. See [`RELEASE-SIGNING.md`](RELEASE-SIGNING.md). |
 | Sign / verify signatures | In the release pipeline | `build-installers.ps1` Authenticode-signs and timestamps the app binaries and installers and verifies every signature when a certificate is supplied (`-CertificateThumbprint` / `-CertificatePath`); `-RequireSign` makes an unsigned build a hard error (AX-QA-007). The certificate stays with the maintainer, not in CI. |
 
 ## NuGet vulnerability allowlist
@@ -155,9 +156,9 @@ last raised, with a small headroom for run-to-run variance:
 | `AgentX.Core.Data.MigrationRunner` | 95% | 85% | 98.11% / 91.67% |
 
 The critical namespaces hold code where a regression is a trust, privacy or data-loss
-problem: database keys and DPAPI secret encryption, the privacy disclosure behind the
-Dashboard's "no cloud" claim, OAuth tokens for the calendar and email connectors, AES-256-GCM
-backup encryption, and the migration runner.
+problem: database keys and DPAPI secret encryption, the check that tells the user where prompts
+go (Dashboard, chat, status strip), OAuth tokens for the calendar and email connectors,
+AES-256-GCM backup encryption, and the migration runner.
 
 **This is a ratchet.** When coverage rises, raise the matching floor in
 `scripts/check-coverage.ps1` in the same change so the gain is protected, and record the

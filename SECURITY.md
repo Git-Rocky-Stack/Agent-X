@@ -19,9 +19,9 @@ move data off the machine.
 
 | Version | Supported |
 | ------- | --------- |
-| 2.2.x   | Yes       |
-| 2.1.x   | No        |
-| < 2.1   | No        |
+| 2.3.x   | Yes       |
+| 2.2.x   | No        |
+| < 2.2   | No        |
 
 Agent-X is maintained by a single author. Security fixes land on the latest release only.
 If you are running an older build, upgrade before reporting. The version you are running is

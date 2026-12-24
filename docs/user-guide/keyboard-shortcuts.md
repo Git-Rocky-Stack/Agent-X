@@ -1,6 +1,6 @@
 # Agent-X Keyboard Shortcuts
 
-**Power user navigation guide**
+**Every key Agent-X answers to**
 
 Every shortcut on this page is one Agent-X actually registers. Global shortcuts are seeded by `ShortcutCatalog` (`src/AgentX.App/Services/ShortcutCatalog.cs`); page shortcuts are registered by the page while it is open. Press `F1` anywhere for the live Keyboard Shortcuts dialog, which lists the global shortcuts plus the ones the current page registers.
 
@@ -57,7 +57,7 @@ The palette lists the rail's pages under their rail names and groups, then three
 | `Enter` | Open the selected item |
 | `Esc` | Close Jump To |
 
-Jump To lists every page under the name the rail gives it (plus Onboarding, which is how you reopen the first-run wizard), then your documents and conversations. The list shows up to 100 rows; every document and conversation can be found by typing its name.
+Jump To lists every page under the name the rail gives it (plus Onboarding, which is how you reopen the setup wizard), then your documents and conversations. The list shows up to 100 rows; every document and conversation can be found by typing its name.
 
 ### The Keyboard Shortcuts dialog
 
@@ -113,19 +113,21 @@ These are registered by the AI Chat page and work while it is open.
 | Shortcut | Action |
 |----------|--------|
 | `Ctrl+Shift+N` | New conversation |
-| `Ctrl+B` | Show or hide the conversation pane |
+| `Ctrl+B` | Show or hide the conversation list |
 | `Ctrl+N` | New conversation (global; also works from any other page) |
 
 In the conversation list, `Enter` opens the focused conversation, and `Shift+F10` or the Menu key opens its menu (Pin or Unpin conversation, Delete conversation), like a right-click.
 
-### Composer
+### Message Field
 
 | Shortcut | Action |
 |----------|--------|
 | `Enter` | Send the message |
 | `Shift+Enter` | Insert a line break |
 
-Copy, regenerate, edit, delete, branch and the Good response / Poor response ratings are buttons on each message; they have no keyboard shortcuts. The microphone button records speech into the message box; right-click it to transcribe an audio file instead.
+The same keys work while you edit a message you sent: `Enter` saves and resends it, `Shift+Enter` inserts a line break, and `Esc` gives the edit up.
+
+**Copy**, **Regenerate**, **Edit**, **Delete**, **Branch** and the ratings **Good** and **Poor** are keys on each message; they have no keyboard shortcuts. The **Voice** key records speech into the message field; right-click it to transcribe an audio file instead.
 
 ---
 
@@ -138,7 +140,7 @@ Registered by the Knowledge Vault page while it is open.
 | `F5` | Refresh the document list |
 | `Ctrl+I` | Open the Knowledge Vault (global) |
 
-Importing, deleting, re-indexing and collection assignment are done with the page's buttons and multi-select; they have no dedicated shortcuts.
+Importing, deleting and re-indexing are done with the page's keys and with **Select**; they have no shortcuts of their own.
 
 ---
 
@@ -150,7 +152,9 @@ Importing, deleting, re-indexing and collection assignment are done with the pag
 | Semantic Search | `Enter` | Run the search in the search box |
 | Ask Your Files | `Enter` | Ask the question; `Shift+Enter` inserts a line break |
 | Dashboard | `Enter` | In the search box, open Semantic Search with the query |
-| Past Self | `Enter` | In the topic box, run Search Past Self |
+| Analytics | `Enter` | In the field under Find past messages, search |
+| Annotations | `Enter` | In the search box, search |
+| Knowledge Graph | `Enter` | In the search box, select the first match |
 | Settings | `Ctrl+S` | Save settings (registered by the Settings page while it is open) |
 
 The search mode (Semantic, Keyword, Hybrid) and filters are chosen on the page; they have no shortcuts.
@@ -170,7 +174,7 @@ The search mode (Semantic, Keyword, Hybrid) and filters are chosen on the page; 
 
 ## Editing Shortcuts
 
-Text boxes throughout the app (the chat composer, search boxes, forms) use the standard Windows text editing keys.
+Text boxes throughout the app (the chat's message field, search boxes, forms) use the standard Windows text editing keys.
 
 ### Text Editing
 
@@ -273,7 +277,7 @@ Agent-X Keyboard Shortcuts
 |   Ctrl+1..9     Quick-access slots        |
 +-------------------------------------------+
 | On the page                               |
-|   Chat:   Ctrl+Shift+N new, Ctrl+B pane   |
+|   Chat:   Ctrl+Shift+N new, Ctrl+B list   |
 |   Chat:   Enter send, Shift+Enter newline |
 |   Vault:  F5 refresh                      |
 |   Settings: Ctrl+S save                   |
@@ -282,24 +286,20 @@ Agent-X Keyboard Shortcuts
 
 ---
 
-## Tips for Power Users
+## Tips
 
-### Workflow Optimization
+1. **Learn a few first**
+   - `Ctrl+K`, `Ctrl+P` and `Ctrl+N` cover most of what the others do
 
-1. **Keep hands on keyboard**
-   - Minimize mouse usage
-   - Learn 3-4 essential shortcuts first
-
-2. **Use command palette**
-   - `Ctrl+K` is faster than menu navigation
+2. **Use the Command Palette**
    - Type a few letters in order; they need not be adjacent
 
 3. **Jump straight to your material**
    - `Ctrl+P` opens a specific document or conversation, not just a page
 
-4. **Use multi-select**
-   - Select several documents in the Knowledge Vault for batch operations
+4. **Handle several documents at once**
+   - **Select** in the Knowledge Vault re-indexes or deletes several documents together
 
 ---
 
-*Last updated: 2026-09-27*
+*Last updated: 2026-12-23*

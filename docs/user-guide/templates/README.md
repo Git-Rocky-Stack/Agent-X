@@ -11,10 +11,10 @@ in its database; there is no templates folder to edit and no Settings page for t
 
 | Kind | Where you use it | What is built in | Can you add your own? |
 |------|------------------|------------------|-----------------------|
-| [System prompts](#system-prompts-ai-chat) | AI Chat, prompt button in the top bar | 10 prompts | No |
-| [Workflow templates](#workflow-templates-workflows) | Workflows page | 4 templates | Yes: copy a template or build a workflow, and share it as JSON |
-| [Export templates](#export-templates-conversation-export) | AI Chat, **Export conversation** | 3 layouts | No |
-| [Saved filters](#saved-filters-semantic-search) | Semantic Search, **Save** | none | Yes |
+| [System prompts](#system-prompts-ai-chat) | AI Chat, **Prompt** key below the message field | 10 prompts | No |
+| [Workflow templates](#workflow-templates-workflows) | Workflows page | 4 workflows | Yes: copy one or build your own, and share it as JSON |
+| [Export templates](#export-templates-conversation-export) | AI Chat, **Export** above the conversation | 3 layouts | No |
+| [Saved searches](#saved-searches-semantic-search) | Semantic Search, **Save Search** | none | Yes |
 
 This folder also holds text you can copy into the app yourself:
 
@@ -31,10 +31,10 @@ workflow steps. In the prompts and outlines in this folder, text in square brack
 
 ## System prompts (AI Chat)
 
-A system prompt tells the model how to behave for the messages you send. In **AI Chat**, click
-the prompt button in the top bar (its tooltip reads "System prompt"). The **System Prompt**
-panel lists **No system prompt** and the ten built-in prompts; pick one and it applies to the
-messages you send in this conversation. A new conversation starts without one.
+A system prompt tells the model how to behave in a conversation. In **AI Chat**, click the
+**Prompt** key below the message field; once a prompt is chosen, the key shows its name instead.
+The **System prompt** panel lists **None** and the ten built-in prompts; pick one and it applies
+to the open conversation from the next message on. A new conversation starts without one.
 
 | Name | Category | What it tells the model |
 |------|----------|-------------------------|
@@ -59,53 +59,50 @@ single conversation another way, say what you want in your first message.
 A workflow runs a fixed sequence of AI steps on text you give it; each step's output feeds
 the next. Open **Workflows** from the rail or with `Ctrl+Shift+W`.
 
-### The built-in templates
+### The built-in workflows
 
-| Template | Steps | What you get |
+| Workflow | Steps | What you get |
 |----------|-------|--------------|
 | **Summarize & Act** | Summarize, Extract Key Points, Generate Action Items | A summary, a numbered list of key points and a prioritized checklist of action items |
 | **Research Brief** | Topic Analysis, Identify Key Arguments, Generate Structured Brief | A brief with Executive Summary, Background, Key Findings, Opposing Perspectives, and Conclusions & Recommendations |
 | **Document Review** | Document Summary, Strengths & Weaknesses, Improvement Suggestions | A review with suggestions ranked High, Medium and Low |
 | **Content Repurpose** | Extract Core Message, Tweet Thread, Professional Email, Blog Post | The same content as a 5 to 8 post thread, an email and a 500 to 800 word blog post |
 
-Templates are marked **Template** in the workflow list.
+### Running and customizing a workflow
 
-### Running and customizing a template
+1. Select a workflow in the list on the left. For a built-in one, **Best For**, **You'll Get**
+   and **Try It With** say what it is for.
+2. Paste or type your text in the field under **Run Workflow** and click **Run**. The
+   **Step Outputs** and the **Final Output** appear on the page; **Copy to Clipboard**,
+   **Save as Document** (adds the result to the Knowledge Vault) and **Export Result** keep it.
+   **Recent Runs** stores earlier results; **Open Result** shows one without running it again.
+3. To change a built-in workflow, click **Customize a copy**. Agent-X opens a copy in the
+   **Workflow Editor**, where you can rename it, add, reorder and delete steps, and keep it with
+   **Save Workflow**. The built-in workflows themselves cannot be edited or deleted.
 
-1. Select a template: from the list, or with **Select Template** under
-   **START WITH A TEMPLATE** when no workflow is selected. The **Template Guide** says what it
-   is best for, what you will get and what to try it with.
-2. Paste or type your text in **Input** and click **Run**. The step outputs and the
-   **Final Output** appear on the page; **Copy to Clipboard**, **Save as Document** (adds the
-   result to the Knowledge Vault) and **Export Result** keep it. **Recent Runs** stores earlier
-   results you can reopen without running again.
-3. To change a template, click **Use Template**. Agent-X copies it into a workflow of your own
-   and opens the **Workflow Editor**, where you can rename it, add, reorder and remove steps,
-   and **Save Workflow**. The built-in templates themselves cannot be edited or deleted.
-
-**New Workflow** (or **Create Blank Workflow**) starts an empty one. Workflows run only when
-you click **Run**; there are no schedules or triggers.
+**New Workflow** starts an empty one. Workflows run only when you click **Run**; there are no
+schedules or triggers.
 
 ### Step types and placeholders
 
-Each step has a **Step Type**, a **Prompt Template** and, for some types, **Step settings
-(JSON)**:
+Each step has a **Step type**, a **Prompt template** and, for some types, **Step settings
+(JSON)**. The second column is the name the type has in an exported workflow:
 
-| Step type | What it does | Settings |
-|-----------|--------------|----------|
-| `AiPrompt` | Sends the prompt to the active AI model | none |
-| `DocumentLookup` | Asks your Knowledge Vault the prompt as a question, like Ask Your Files, and passes the answer on | Optional, e.g. `{"collectionId": 3}` to search one collection |
-| `TextTransform` | Changes the text without AI: `uppercase`, `lowercase`, `titlecase`, `trim`, `extract_lines`, `word_count`, `char_count`, `reverse_lines`, `deduplicate_lines`, `sort_lines`, `number_lines` | e.g. `{"transform": "lowercase"}` |
-| `ConditionalBranch` | Chooses between two texts by a test on the previous output: `contains`, `not_contains`, `starts_with`, `ends_with`, `equals`, `matches`, `length_greater_than` | Required, e.g. `{"condition": "contains", "value": "urgent", "trueBranch": "Urgent: {{previous_output}}", "falseBranch": "{{previous_output}}"}` |
-| `OutputFormat` | Reformats the text as `json`, `markdown`, `html`, `bullet_list` or `numbered_list`, with an optional prefix and suffix | e.g. `{"format": "bullet_list"}` |
+| Step type | In JSON | What it does | Settings |
+|-----------|---------|--------------|----------|
+| **AI prompt** | `AiPrompt` | Sends the prompt to the active AI model | none |
+| **Document lookup** | `DocumentLookup` | Asks your Knowledge Vault the prompt as a question, like Ask Your Files, and passes the answer on | Optional, e.g. `{"collectionId": 3}` to search one collection |
+| **Text transform** | `TextTransform` | Changes the text without AI: `uppercase`, `lowercase`, `titlecase`, `trim`, `extract_lines`, `word_count`, `char_count`, `reverse_lines`, `deduplicate_lines`, `sort_lines`, `number_lines` | Optional, e.g. `{"transform": "lowercase"}`; without settings the text is made uppercase |
+| **Condition** | `ConditionalBranch` | Chooses between two texts by a test on the previous output: `contains`, `not_contains`, `starts_with`, `ends_with`, `equals`, `matches`, `length_greater_than` | Required, e.g. `{"condition": "contains", "value": "urgent", "trueBranch": "Urgent: {{previous_output}}", "falseBranch": "{{previous_output}}"}` |
+| **Output format** | `OutputFormat` | Reformats the text as `json`, `markdown`, `html`, `bullet_list` or `numbered_list`, with an optional prefix and suffix | Optional, e.g. `{"format": "bullet_list"}` |
 
 In a prompt, `{{input}}` stands for the text you entered and `{{previous_output}}` for the
 output of the step before. The editor checks the settings as you type and says what is wrong.
 
 ### Sharing a workflow
 
-**Export JSON** copies the selected workflow to the clipboard as JSON; **Import Workflow**
-opens a box to paste such JSON (it is pre-filled from the clipboard). The JSON carries the
+**Copy as JSON** copies the selected workflow to the clipboard; **Import Workflow** opens a box
+to paste such JSON (a workflow on the clipboard is filled in for you). The JSON carries the
 workflow's `name`, `description`, `icon` and `category`, and its `steps`, each with
 `stepOrder`, `name`, `stepType`, `promptTemplate`, `configJson` and optional model,
 temperature and token overrides. A shortened example:
@@ -143,9 +140,9 @@ temperature and token overrides. A shortened example:
 
 ## Export templates (conversation export)
 
-In **AI Chat**, **Export conversation** in the top bar opens the export dialog. With the
-**Format** set to **Markdown (.md)**, **Template (optional)** arranges the conversation into a
-document layout; for the other formats (HTML, PDF, JSON, plain text, CSV, Word, PowerPoint)
+In **AI Chat**, **Export** above the conversation opens the **Export Conversation** dialog. With
+the **Format** set to **Markdown (.md)**, **Template (optional)** arranges the conversation into
+a document layout; for the other formats (HTML, PDF, JSON, plain text, CSV, Word, PowerPoint)
 the template list is unavailable.
 
 | Template | Sections |
@@ -159,11 +156,11 @@ AI to rewrite anything.
 
 ---
 
-## Saved filters (Semantic Search)
+## Saved searches (Semantic Search)
 
-On **Semantic Search**, **Save** stores the current query with its search mode, advanced
-filters and sort order. It then appears under **Saved Filters**, where you can apply it again
-or remove it.
+On **Semantic Search**, **Save Search** (shown with the results) keeps the words, the search
+mode, the collection, the file type, the advanced filters and the sort order. The search then
+appears under **Saved Searches**, where **Apply** runs it again and **Remove** deletes it.
 
 ---
 
@@ -172,8 +169,8 @@ or remove it.
 1. **Pick the right page for the job.** Questions about your documents go to Ask Your Files;
    a whole-document summary to Quick Actions; a side-by-side comparison to Compare Documents;
    repeatable multi-step processing to Workflows.
-2. **Copy a template before changing it.** **Use Template** leaves the built-in version intact.
+2. **Copy a built-in workflow to change it.** **Customize a copy** leaves the original intact.
 3. **Keep workflow steps small.** One task per step makes a failing step easy to spot in the
    step outputs.
-4. **Share workflows as JSON.** Export JSON and Import Workflow move a workflow between
+4. **Share workflows as JSON.** **Copy as JSON** and **Import Workflow** move a workflow between
    installations.
