@@ -63,6 +63,7 @@ code.
 | Web | HtmlAgilityPack 1.11.67, Microsoft.Playwright 1.59.0 |
 | Export | QuestPDF 2024.12.2 (PDF), DocumentFormat.OpenXml (DOCX, PPTX) |
 | Tray | H.NotifyIcon.WinUI 2.1.3 |
+| One copy per data folder | System.Threading.AccessControl 8.0.0 |
 | Logging | Serilog 4.0.2 (file and debug sinks) |
 | Tests | xUnit 2.9.2, Moq 4.20.72, FluentAssertions 6.12.2 |
 | Installer | Inno Setup 6 |

@@ -758,6 +758,7 @@ Agent-X/
 | Logging | Serilog, Serilog.Sinks.File | 4.0.2, 6.0.0 |
 | System information | System.Management | 8.0.0 |
 | Notification-area icon | H.NotifyIcon.WinUI | 2.1.3 |
+| One copy per data folder | System.Threading.AccessControl | 8.0.0 |
 | Tests | xunit, Moq, FluentAssertions | 2.9.2, 4.20.72, 6.12.2 |
 | Installer | Inno Setup | 6 |
 | Language | C# 12 | .NET 8 |

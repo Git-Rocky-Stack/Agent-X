@@ -1,3 +1,5 @@
+using System.Security.AccessControl;
+using System.Security.Principal;
 using AgentX.App.Services;
 using FluentAssertions;
 using Xunit;
@@ -55,6 +57,31 @@ public sealed class SingleInstanceTests
 
         second.TryStart(TimeSpan.FromMilliseconds(50)).Should().BeFalse();
     }
+
+    /// <summary>
+    /// A copy started as administrator would otherwise leave them open to administrators only, and
+    /// the same user's next start would end in a crash.
+    /// </summary>
+    [Fact]
+    public void WhatTheCopiesShare_IsOpenToTheUser_WhateverRightsTheFirstOneHas()
+    {
+        using var first = new SingleInstance(_folder);
+        var name = SingleInstance.NameFor(_folder);
+
+        using var running = MutexAcl.OpenExisting(name + "-running", MutexRights.ReadPermissions);
+        using var show = EventWaitHandleAcl.OpenExisting(name + "-show", EventWaitHandleRights.ReadPermissions);
+        using var shown = EventWaitHandleAcl.OpenExisting(name + "-shown", EventWaitHandleRights.ReadPermissions);
+
+        UsersOf(running.GetAccessControl()).Should().Equal(WindowsIdentity.GetCurrent().User!);
+        UsersOf(show.GetAccessControl()).Should().Equal(WindowsIdentity.GetCurrent().User!);
+        UsersOf(shown.GetAccessControl()).Should().Equal(WindowsIdentity.GetCurrent().User!);
+    }
+
+    private static IEnumerable<IdentityReference> UsersOf(CommonObjectSecurity security) =>
+        security.GetAccessRules(includeExplicit: true, includeInherited: true, typeof(SecurityIdentifier))
+            .Cast<AccessRule>()
+            .Where(rule => rule.AccessControlType == AccessControlType.Allow)
+            .Select(rule => rule.IdentityReference);
 
     [Fact]
     public void AnotherDataFolder_HasItsOwnCopy()

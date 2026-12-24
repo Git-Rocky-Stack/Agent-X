@@ -1,5 +1,7 @@
 using System.Runtime.InteropServices;
+using System.Security.AccessControl;
 using System.Security.Cryptography;
+using System.Security.Principal;
 using System.Text;
 
 namespace AgentX.App.Services;
@@ -22,11 +24,24 @@ public sealed class SingleInstance : IDisposable
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(dataFolder);
 
+        // Without rules of their own, the ones of a copy started as administrator would be closed to
+        // the same user's next start.
+        var user = WindowsIdentity.GetCurrent().User!;
+        var toRun = new MutexSecurity();
+        toRun.AddAccessRule(new MutexAccessRule(user, MutexRights.FullControl, AccessControlType.Allow));
+        var toAsk = new EventWaitHandleSecurity();
+        toAsk.AddAccessRule(new EventWaitHandleAccessRule(user, EventWaitHandleRights.FullControl, AccessControlType.Allow));
+
+        var name = NameFor(dataFolder);
+        _running = MutexAcl.Create(initiallyOwned: false, name + "-running", out _, toRun);
+        _show = EventWaitHandleAcl.Create(initialState: false, EventResetMode.AutoReset, name + "-show", out _, toAsk);
+        _shown = EventWaitHandleAcl.Create(initialState: false, EventResetMode.AutoReset, name + "-shown", out _, toAsk);
+    }
+
+    internal static string NameFor(string dataFolder)
+    {
         var folder = Encoding.UTF8.GetBytes(Path.GetFullPath(dataFolder).ToUpperInvariant());
-        var name = $@"Local\Agent-X-{Convert.ToHexString(SHA256.HashData(folder))[..16]}";
-        _running = new Mutex(initiallyOwned: false, name + "-running");
-        _show = new EventWaitHandle(initialState: false, EventResetMode.AutoReset, name + "-show");
-        _shown = new EventWaitHandle(initialState: false, EventResetMode.AutoReset, name + "-shown");
+        return $@"Local\Agent-X-{Convert.ToHexString(SHA256.HashData(folder))[..16]}";
     }
 
     /// <summary>

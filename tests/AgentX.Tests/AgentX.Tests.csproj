@@ -51,6 +51,7 @@
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.2.2" />
     <!-- NAudio required by VoiceCoordinator linked source -->
     <PackageReference Include="NAudio" Version="2.2.1" />
+    <PackageReference Include="System.Threading.AccessControl" Version="8.0.0" />
   </ItemGroup>
 
   <ItemGroup>
