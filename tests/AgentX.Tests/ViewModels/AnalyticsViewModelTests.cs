@@ -350,6 +350,27 @@ public sealed class AnalyticsViewModelTests
     }
 
     [Fact]
+    public async Task Coming_back_while_the_summaries_are_refreshed_does_not_start_a_second_refresh()
+    {
+        var refresh = new TaskCompletionSource<int>();
+        _conversationSummaryService
+            .Setup(service => service.RefreshStaleSummariesAsync(4, It.IsAny<CancellationToken>()))
+            .Returns(refresh.Task);
+        var viewModel = CreateViewModel();
+
+        var firstVisit = viewModel.LoadDataAsync();
+        await viewModel.LoadDataAsync().WaitAsync(TimeSpan.FromSeconds(5));
+
+        _conversationSummaryService.Verify(
+            service => service.RefreshStaleSummariesAsync(4, It.IsAny<CancellationToken>()), Times.Once);
+        viewModel.IsRefreshingConversations.Should().BeTrue();
+
+        refresh.SetResult(0);
+        await firstVisit;
+        viewModel.IsRefreshingConversations.Should().BeFalse();
+    }
+
+    [Fact]
     public async Task LoadDataAsync_maps_workflow_intelligence_section()
     {
         SetupDefaultLoadDataDependencies();

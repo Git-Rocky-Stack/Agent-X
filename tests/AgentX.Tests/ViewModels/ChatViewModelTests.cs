@@ -2818,6 +2818,68 @@ public sealed class ChatViewModelTests
         viewModel.UserInput.Should().Be(expected);
     }
 
+    [Fact]
+    public async Task TheOpenConversation_StaysUntilTheNextOneIsRead()
+    {
+        var viewModel = CreateViewModelWithThreads(1, 2);
+        await viewModel.SelectConversationCommand.ExecuteAsync(1L);
+        var messages = new TaskCompletionSource<IReadOnlyList<MessageSummary>?>();
+        _conversationCoordinator.Setup(coordinator => coordinator.LoadMessagesAsync(2)).Returns(messages.Task);
+
+        var opening = viewModel.SelectConversationCommand.ExecuteAsync(2L);
+        viewModel.ActiveConversationId.Should().Be(1);
+        viewModel.Messages.Single().Content.Should().Be("Message of 1");
+
+        messages.SetResult([new MessageSummary { MessageId = 20, ConversationId = 2, Role = "user", Content = "Message of 2" }]);
+        await opening;
+
+        viewModel.ActiveConversationId.Should().Be(2);
+        viewModel.Messages.Single().Content.Should().Be("Message of 2");
+    }
+
+    [Fact]
+    public async Task AMessageSentWhileTheNextConversationIsRead_DoesNotEndUpInIt()
+    {
+        var viewModel = CreateViewModelWithThreads(1, 2);
+        await viewModel.SelectConversationCommand.ExecuteAsync(1L);
+        var messages = new TaskCompletionSource<IReadOnlyList<MessageSummary>?>();
+        _conversationCoordinator.Setup(coordinator => coordinator.LoadMessagesAsync(2)).Returns(messages.Task);
+        var answer = new TaskCompletionSource<SendMessageResult>();
+        _messagingCoordinator
+            .Setup(coordinator => coordinator.SendMessageAsync("One more thing", 1, It.IsAny<string?>(), It.IsAny<string?>(), It.IsAny<bool>()))
+            .Returns(answer.Task);
+
+        var opening = viewModel.SelectConversationCommand.ExecuteAsync(2L);
+        viewModel.UserInput = "One more thing";
+        var sending = viewModel.SendMessageCommand.ExecuteAsync(null);
+        messages.SetResult([new MessageSummary { MessageId = 20, ConversationId = 2, Role = "user", Content = "Message of 2" }]);
+        await opening;
+
+        _messagingCoordinator.Verify(
+            coordinator => coordinator.SendMessageAsync("One more thing", 1, It.IsAny<string?>(), It.IsAny<string?>(), It.IsAny<bool>()), Times.Once);
+        viewModel.Messages.Select(message => message.Content).Should().Equal("Message of 2");
+        viewModel.IsGenerating.Should().BeFalse();
+
+        answer.SetResult(new SendMessageResult { ConversationId = 1, WasCancelled = true });
+        await sending;
+        viewModel.ActiveConversationId.Should().Be(2);
+    }
+
+    [Fact]
+    public async Task AConversationThatCannotBeRead_IsNotShownAsAnEmptyOne()
+    {
+        var viewModel = CreateViewModelWithThreads(1, 2);
+        await viewModel.SelectConversationCommand.ExecuteAsync(1L);
+        _conversationCoordinator.Setup(coordinator => coordinator.LoadMessagesAsync(2))
+            .ReturnsAsync((IReadOnlyList<MessageSummary>?)null);
+
+        await viewModel.SelectConversationCommand.ExecuteAsync(2L);
+
+        viewModel.ActiveConversationId.Should().Be(1);
+        viewModel.Messages.Single().Content.Should().Be("Message of 1");
+        _notificationService.Verify(service => service.ShowError("Messages not loaded", It.IsAny<string>(), It.IsAny<int>()), Times.Once);
+    }
+
     /// <summary>Lists the conversations; each holds the one message "Message of" and its id.</summary>
     private ChatViewModel CreateViewModelWithThreads(params long[] ids)
     {

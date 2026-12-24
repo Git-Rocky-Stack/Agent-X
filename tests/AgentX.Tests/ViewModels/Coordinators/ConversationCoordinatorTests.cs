@@ -3,6 +3,7 @@ using AgentX.Core.Data.Entities;
 using AgentX.Core.Search.Models;
 using AgentX.Core.Services.Chat;
 using AgentX.Core.Services.Feedback;
+using AgentX.Tests.Helpers;
 using FluentAssertions;
 using Moq;
 using Xunit;
@@ -22,6 +23,29 @@ public class ConversationCoordinatorTests
         _coordinator = new ConversationCoordinator(
             _conversationService.Object,
             _feedbackService.Object);
+    }
+
+    [Fact]
+    public async Task ReadingConversationsAndMessages_LeavesTheUiThreadFree()
+    {
+        using var ui = new SingleThreadSynchronizationContext();
+        var readOn = new List<int>();
+        void Note() => readOn.Add(Environment.CurrentManagedThreadId);
+        _conversationService.Setup(s => s.GetAllConversationsAsync(false)).Callback(Note).ReturnsAsync([]);
+        _conversationService.Setup(s => s.SearchConversationsAsync("fox")).Callback(Note).ReturnsAsync([]);
+        _conversationService.Setup(s => s.GetMessagesAsync(1)).Callback(Note)
+            .ReturnsAsync([new MessageEntity { Id = 5, ConversationId = 1, Role = "assistant", Content = "Hello" }]);
+        _feedbackService.Setup(s => s.GetFeedbackForMessageAsync(5, It.IsAny<CancellationToken>())).Callback(Note)
+            .ReturnsAsync((FeedbackEntity?)null);
+
+        await ui.RunAsync(async () =>
+        {
+            await _coordinator.LoadConversationsAsync();
+            await _coordinator.LoadConversationsAsync("fox");
+            await _coordinator.LoadMessagesAsync(1);
+        });
+
+        readOn.Should().HaveCount(4).And.NotContain(ui.ThreadId, "SQLite answers on the thread that asks");
     }
 
     // -- LoadConversationsAsync -------------------------------------

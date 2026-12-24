@@ -25,10 +25,14 @@ public sealed class ConversationCoordinator : IConversationCoordinator
     {
         try
         {
-            var conversations = string.IsNullOrWhiteSpace(search)
-                ? await _conversationService.GetAllConversationsAsync()
-                : await _conversationService.SearchConversationsAsync(search.Trim());
-            return conversations.Select(Summarize).ToList();
+            // SQLite answers on the thread that asks, and the page must not wait for it
+            return await Task.Run(async () =>
+            {
+                var conversations = string.IsNullOrWhiteSpace(search)
+                    ? await _conversationService.GetAllConversationsAsync()
+                    : await _conversationService.SearchConversationsAsync(search.Trim());
+                return conversations.Select(Summarize).ToList();
+            });
         }
         catch (Exception ex)
         {
@@ -58,31 +62,36 @@ public sealed class ConversationCoordinator : IConversationCoordinator
     {
         try
         {
-            var messages = new List<MessageSummary>();
-            foreach (var message in await _conversationService.GetMessagesAsync(conversationId))
-            {
-                messages.Add(new MessageSummary
-                {
-                    MessageId = message.Id,
-                    ConversationId = message.ConversationId,
-                    SortOrder = message.SortOrder,
-                    Role = message.Role,
-                    Content = message.Content,
-                    Timestamp = message.Timestamp,
-                    TokenCount = message.TokenCount,
-                    GenerationTimeMs = message.GenerationTimeMs ?? 0,
-                    FeedbackRating = message.Role == "assistant" ? await RatingOfAsync(message.Id) : "none",
-                    WebCitations = MessageCitations.ParseWebCitations(message.CitationsJson)
-                });
-            }
-
-            return messages;
+            return await Task.Run(() => ReadMessagesAsync(conversationId));
         }
         catch (Exception ex)
         {
             Log.Warning(ex, "Failed to load messages for conversation {ConversationId}", conversationId);
             return null;
         }
+    }
+
+    private async Task<List<MessageSummary>> ReadMessagesAsync(long conversationId)
+    {
+        var messages = new List<MessageSummary>();
+        foreach (var message in await _conversationService.GetMessagesAsync(conversationId))
+        {
+            messages.Add(new MessageSummary
+            {
+                MessageId = message.Id,
+                ConversationId = message.ConversationId,
+                SortOrder = message.SortOrder,
+                Role = message.Role,
+                Content = message.Content,
+                Timestamp = message.Timestamp,
+                TokenCount = message.TokenCount,
+                GenerationTimeMs = message.GenerationTimeMs ?? 0,
+                FeedbackRating = message.Role == "assistant" ? await RatingOfAsync(message.Id) : "none",
+                WebCitations = MessageCitations.ParseWebCitations(message.CitationsJson)
+            });
+        }
+
+        return messages;
     }
 
     /// <inheritdoc />

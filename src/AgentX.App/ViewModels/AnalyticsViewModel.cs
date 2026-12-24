@@ -185,7 +185,11 @@ public partial class AnalyticsViewModel : ObservableObject, IDisposable
             IsLoading = false;
         }
 
-        await RefreshConversationSectionsAsync(ct);
+        // The page loads at every visit, and a refresh from the visit before may still run
+        if (!IsRefreshingConversations)
+        {
+            await RefreshConversationSectionsAsync(ct);
+        }
     }
 
     private async Task LoadConversationSectionsAsync(CancellationToken ct)

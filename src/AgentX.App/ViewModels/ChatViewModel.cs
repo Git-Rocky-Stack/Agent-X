@@ -1450,6 +1450,22 @@ public partial class ChatViewModel : ObservableObject, IDisposable
             conversation = MapToConversationListItem(summary);
         }
 
+        // The open conversation stays usable until the other one is read, and stays open when
+        // that fails: an empty screen would say that the conversation holds nothing.
+        var messageSummaries = await _conversationCoordinator.LoadMessagesAsync(conversationId);
+        if (request != _conversationRequest) return;
+
+        if (messageSummaries is null)
+        {
+            _notificationService.ShowError(
+                _localization.GetString("Chat_OpenFailedTitle"),
+                _localization.GetString("Chat_OpenFailedBody"));
+
+            // The row that was picked took the light with it
+            OnPropertyChanged(nameof(OpenConversationRow));
+            return;
+        }
+
         // Picking another thread moves the screen off any running generation just as Ctrl+N
         // does, so it stops that generation and clears the generation state with it.
         await LeaveActiveGenerationAsync();
@@ -1463,17 +1479,7 @@ public partial class ChatViewModel : ObservableObject, IDisposable
         SuggestedQuestions.Clear();
         ConversationSummaryRefreshError = string.Empty;
 
-        var messageSummaries = await _conversationCoordinator.LoadMessagesAsync(conversationId);
-        if (request != _conversationRequest) return;
-
-        if (messageSummaries is null)
-        {
-            _notificationService.ShowError(
-                _localization.GetString("Chat_OpenFailedTitle"),
-                _localization.GetString("Chat_OpenFailedBody"));
-        }
-
-        foreach (var ms in messageSummaries ?? [])
+        foreach (var ms in messageSummaries)
         {
             var messageItem = MapToChatMessageItem(ms);
             ReapplyInlineContextNote(messageItem);

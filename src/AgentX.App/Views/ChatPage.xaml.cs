@@ -102,10 +102,11 @@ public sealed partial class ChatPage : Page
     {
         Log.Debug("ChatPage loaded");
 
-        // Initialize the ViewModel
-        await ViewModel.InitializeAsync();
-
+        // Before the first await: the page can be left while its data is read, and Unloaded has
+        // to find what it takes away.
         ViewModel.PropertyChanged += OnViewModelPropertyChanged;
+
+        await ViewModel.InitializeAsync();
 
         // Focus the input box for immediate typing
         ChatInputBox.Focus(FocusState.Programmatic);
