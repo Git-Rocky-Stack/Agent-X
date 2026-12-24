@@ -1613,6 +1613,9 @@
   <data name="Settings_MultiModelRouting.Text" xml:space="preserve"><value>Routage multi-modèles</value></data>
   <data name="Settings_AutomaticallyRoutePromptsTo.Text" xml:space="preserve"><value>Choisit le fournisseur de chaque message selon ce qu'il demande. L'extraction et le chat vont d'abord à un modèle sur cet ordinateur ; l'analyse et le code vont d'abord à un fournisseur cloud, s'il y en a un de configuré.</value></data>
   <data name="Settings_RoutingProfile.Text" xml:space="preserve"><value>Profil de routage</value></data>
+  <data name="Settings_RoutingCostOptimized" xml:space="preserve"><value>Optimisé coût</value></data>
+  <data name="Settings_RoutingQualityOptimized" xml:space="preserve"><value>Optimisé qualité</value></data>
+  <data name="Settings_RoutingBalanced" xml:space="preserve"><value>Équilibré</value></data>
   <data name="Settings_CostOptimizedLocalModels.Text" xml:space="preserve"><value>Optimisé coût : Modèles locaux pour toutes les tâches, cloud seulement en secours</value></data>
   <data name="Settings_QualityOptimizedCloudModels.Text" xml:space="preserve"><value>Optimisé qualité : Modèles cloud pour l'analyse, le code et la création</value></data>
   <data name="Settings_BalancedLocalForSimple.Text" xml:space="preserve"><value>Équilibré : Local pour les tâches simples, cloud pour les tâches critiques en qualité</value></data>

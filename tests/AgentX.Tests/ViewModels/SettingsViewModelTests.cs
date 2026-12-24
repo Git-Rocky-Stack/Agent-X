@@ -137,6 +137,27 @@ public sealed class SettingsViewModelTests
         sut.EncryptionStatus.Should().BeEmpty();
     }
 
+    [Fact]
+    public async Task A_new_api_token_that_could_not_be_saved_is_not_shown()
+    {
+        var sut = CreateSut();
+        await sut.InitializeAsync();
+        _settings.Setup(s => s.SaveSettingsAsync(It.IsAny<AppSettings>())).ThrowsAsync(new IOException("read-only"));
+
+        await sut.RegenerateApiTokenCommand.ExecuteAsync(null);
+
+        sut.LocalApiToken.Should().Be("first-token", "it is still the one that opens the API");
+        sut.SaveOutcome.Should().Be(Outcome.Failed(ReswLocalization.Values("en-US")["Settings_SaveFailed"]));
+    }
+
+    [Theory]
+    [InlineData("en-US", "Cost Optimized", "Quality Optimized", "Balanced")]
+    [InlineData("de", "Kostenoptimiert", "Qualit\u00e4tsoptimiert", "Ausgewogen")]
+    public void The_routing_profiles_are_named_in_the_users_language(string locale, string cost, string quality, string balanced)
+    {
+        CreateSut(locale).RoutingProfileOptions.Should().Equal(cost, quality, balanced);
+    }
+
     // -- Restart --------------------------------------------------------------
 
     [Fact]
@@ -183,7 +204,7 @@ public sealed class SettingsViewModelTests
         sut.RestartCommand.CanExecute(null).Should().BeTrue();
     }
 
-    private SettingsViewModel CreateSut() => new(
+    private SettingsViewModel CreateSut(string locale = "en-US") => new(
         _settings.Object,
         Mock.Of<IAiService>(),
         Mock.Of<ICostTracker>(),
@@ -191,7 +212,7 @@ public sealed class SettingsViewModelTests
         _encryption.Object,
         _localApi.Object,
         Mock.Of<IFileWatcherService>(),
-        ReswLocalization.For(settings: _settings.Object),
+        ReswLocalization.For(locale, _settings.Object),
         Mock.Of<IModelRouterService>(),
         Mock.Of<IDatabaseEncryptionManager>(),
         _restart.Object);

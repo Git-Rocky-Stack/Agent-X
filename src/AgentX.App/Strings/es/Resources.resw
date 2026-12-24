@@ -1613,6 +1613,9 @@
   <data name="Settings_MultiModelRouting.Text" xml:space="preserve"><value>Enrutamiento multimodelo</value></data>
   <data name="Settings_AutomaticallyRoutePromptsTo.Text" xml:space="preserve"><value>Elige el proveedor de cada mensaje según lo que pide. La extracción y el chat van primero a un modelo de este equipo; el análisis y el código van primero a un proveedor en la nube, si hay uno configurado.</value></data>
   <data name="Settings_RoutingProfile.Text" xml:space="preserve"><value>Perfil de enrutamiento</value></data>
+  <data name="Settings_RoutingCostOptimized" xml:space="preserve"><value>Optimizado en costes</value></data>
+  <data name="Settings_RoutingQualityOptimized" xml:space="preserve"><value>Optimizado en calidad</value></data>
+  <data name="Settings_RoutingBalanced" xml:space="preserve"><value>Equilibrado</value></data>
   <data name="Settings_CostOptimizedLocalModels.Text" xml:space="preserve"><value>Optimizado en costes: Modelos locales para todas las tareas, nube solo como respaldo</value></data>
   <data name="Settings_QualityOptimizedCloudModels.Text" xml:space="preserve"><value>Optimizado en calidad: Modelos de nube para análisis, código y creatividad</value></data>
   <data name="Settings_BalancedLocalForSimple.Text" xml:space="preserve"><value>Equilibrado: Local para tareas simples, nube para tareas críticas de calidad</value></data>

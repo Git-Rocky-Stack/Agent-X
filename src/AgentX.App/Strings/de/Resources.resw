@@ -1613,6 +1613,9 @@
   <data name="Settings_MultiModelRouting.Text" xml:space="preserve"><value>Multi-Modell-Routing</value></data>
   <data name="Settings_AutomaticallyRoutePromptsTo.Text" xml:space="preserve"><value>Wählt den Anbieter für jede Nachricht nach ihrer Aufgabe. Extraktion und Chat gehen zuerst an ein Modell auf diesem Computer; Analyse und Code gehen zuerst an einen Cloud-Anbieter, falls einer eingerichtet ist.</value></data>
   <data name="Settings_RoutingProfile.Text" xml:space="preserve"><value>Routing-Profil</value></data>
+  <data name="Settings_RoutingCostOptimized" xml:space="preserve"><value>Kostenoptimiert</value></data>
+  <data name="Settings_RoutingQualityOptimized" xml:space="preserve"><value>Qualitätsoptimiert</value></data>
+  <data name="Settings_RoutingBalanced" xml:space="preserve"><value>Ausgewogen</value></data>
   <data name="Settings_CostOptimizedLocalModels.Text" xml:space="preserve"><value>Kostenoptimiert: Lokale Modelle für alle Aufgaben, Cloud nur als Fallback</value></data>
   <data name="Settings_QualityOptimizedCloudModels.Text" xml:space="preserve"><value>Qualitätsoptimiert: Cloud-Modelle für Analyse, Code und Kreatives</value></data>
   <data name="Settings_BalancedLocalForSimple.Text" xml:space="preserve"><value>Ausgewogen: Lokal für einfache Aufgaben, Cloud für qualitätskritische Aufgaben</value></data>

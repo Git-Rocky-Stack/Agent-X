@@ -1613,6 +1613,9 @@
   <data name="Settings_MultiModelRouting.Text" xml:space="preserve"><value>マルチモデル ルーティング</value></data>
   <data name="Settings_AutomaticallyRoutePromptsTo.Text" xml:space="preserve"><value>メッセージの内容に応じてプロバイダーを選びます。抽出とチャットはまずこのコンピューターのモデルへ、分析とコードは、設定されていればまずクラウド プロバイダーへ送られます。</value></data>
   <data name="Settings_RoutingProfile.Text" xml:space="preserve"><value>ルーティング プロファイル</value></data>
+  <data name="Settings_RoutingCostOptimized" xml:space="preserve"><value>コスト最適化</value></data>
+  <data name="Settings_RoutingQualityOptimized" xml:space="preserve"><value>品質最適化</value></data>
+  <data name="Settings_RoutingBalanced" xml:space="preserve"><value>バランス</value></data>
   <data name="Settings_CostOptimizedLocalModels.Text" xml:space="preserve"><value>コスト最適化: すべてのタスクをローカル モデルで処理し、クラウドはフォールバックのみ</value></data>
   <data name="Settings_QualityOptimizedCloudModels.Text" xml:space="preserve"><value>品質最適化: 分析、コード、クリエイティブにクラウド モデルを使用</value></data>
   <data name="Settings_BalancedLocalForSimple.Text" xml:space="preserve"><value>バランス: 単純なタスクはローカル、品質重視のタスクはクラウド</value></data>

@@ -1799,6 +1799,9 @@
   <data name="Settings_MultiModelRouting.Text" xml:space="preserve"><value>Multi-Model Routing</value></data>
   <data name="Settings_AutomaticallyRoutePromptsTo.Text" xml:space="preserve"><value>Chooses the provider for each message by what it asks. Extraction and chat go to a model on this computer first; analysis and code go to a cloud provider first, if one is set up.</value></data>
   <data name="Settings_RoutingProfile.Text" xml:space="preserve"><value>Routing Profile</value></data>
+  <data name="Settings_RoutingCostOptimized" xml:space="preserve"><value>Cost Optimized</value></data>
+  <data name="Settings_RoutingQualityOptimized" xml:space="preserve"><value>Quality Optimized</value></data>
+  <data name="Settings_RoutingBalanced" xml:space="preserve"><value>Balanced</value></data>
   <data name="Settings_CostOptimizedLocalModels.Text" xml:space="preserve"><value>Cost Optimized: Local models for all tasks, cloud only as fallback</value></data>
   <data name="Settings_QualityOptimizedCloudModels.Text" xml:space="preserve"><value>Quality Optimized: Cloud models for analysis, code, creative</value></data>
   <data name="Settings_BalancedLocalForSimple.Text" xml:space="preserve"><value>Balanced: Local for simple tasks, cloud for quality-critical tasks</value></data>

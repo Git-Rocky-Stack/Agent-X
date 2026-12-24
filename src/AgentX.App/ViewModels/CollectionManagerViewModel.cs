@@ -96,7 +96,6 @@ public partial class CollectionManagerViewModel : ObservableObject
     /// <param name="collectionService">Collection reads and writes.</param>
     /// <param name="documentService">Imports the files picked for "Add Documents".</param>
     /// <param name="localization">Every text the page shows: errors, dates, the delete confirmations and the "Add Documents" summary.</param>
-    /// <param name="notifications">Shows the "Add Documents" summary; no summary without it.</param>
     public CollectionManagerViewModel(
         ICollectionService collectionService,
         IDocumentService documentService,

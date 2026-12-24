@@ -170,10 +170,9 @@ public partial class SettingsViewModel : ObservableObject
     public List<string> LanguageOptions { get; }
 
     /// <summary>
-    /// Routing profile display names for the ComboBox. Order must match RoutingProfileIndexToId.
+    /// Routing profile names for the ComboBox. Order must match RoutingProfileIndexToId.
     /// </summary>
-    public List<string> RoutingProfileOptions { get; } = RoutingProfile.AllDefaults
-        .Select(p => p.DisplayName).ToList();
+    public List<string> RoutingProfileOptions { get; }
 
     public SettingsViewModel(
         ISettingsService settingsService,
@@ -206,6 +205,12 @@ public partial class SettingsViewModel : ObservableObject
             localization.GetString("Settings_ThemeDark"),
             localization.GetString("Settings_ThemeLight"),
             localization.GetString("Settings_ThemeSystemDefault")
+        };
+        RoutingProfileOptions = new List<string>
+        {
+            localization.GetString("Settings_RoutingCostOptimized"),
+            localization.GetString("Settings_RoutingQualityOptimized"),
+            localization.GetString("Settings_RoutingBalanced")
         };
         LanguageOptions = new List<string> { localization.GetString("Settings_LanguageWindowsDefault") };
         LanguageOptions.AddRange(localization.SupportedLanguages.Select(l => l.NativeName));
@@ -612,11 +617,20 @@ public partial class SettingsViewModel : ObservableObject
     [RelayCommand]
     private async Task RegenerateApiTokenAsync()
     {
-        LocalApiToken = LocalApiSecurity.GenerateToken();
-
-        var settings = await _settingsService.GetSettingsAsync();
-        settings.LocalApiToken = LocalApiToken;
-        await _settingsService.SaveSettingsAsync(settings);
+        SaveOutcome = null;
+        try
+        {
+            var settings = await _settingsService.GetSettingsAsync();
+            settings.LocalApiToken = LocalApiSecurity.GenerateToken();
+            await _settingsService.SaveSettingsAsync(settings);
+        }
+        catch (Exception ex)
+        {
+            // The token shown is still the one in force
+            SaveOutcome = Outcome.Failed(_localization.GetString("Settings_SaveFailed"));
+            Log.Error(ex, "A new Local API token could not be saved");
+            return;
+        }
 
         await ApplyLocalApiSettingsAsync();
 

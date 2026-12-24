@@ -1613,6 +1613,9 @@
   <data name="Settings_MultiModelRouting.Text" xml:space="preserve"><value>多模型路由</value></data>
   <data name="Settings_AutomaticallyRoutePromptsTo.Text" xml:space="preserve"><value>根据每条消息的任务选择提供商。提取和聊天优先交给此计算机上的模型；分析和代码优先交给云提供商（如果已设置）。</value></data>
   <data name="Settings_RoutingProfile.Text" xml:space="preserve"><value>路由配置</value></data>
+  <data name="Settings_RoutingCostOptimized" xml:space="preserve"><value>成本优先</value></data>
+  <data name="Settings_RoutingQualityOptimized" xml:space="preserve"><value>质量优先</value></data>
+  <data name="Settings_RoutingBalanced" xml:space="preserve"><value>均衡</value></data>
   <data name="Settings_CostOptimizedLocalModels.Text" xml:space="preserve"><value>成本优先: 所有任务使用本地模型,云端仅作后备</value></data>
   <data name="Settings_QualityOptimizedCloudModels.Text" xml:space="preserve"><value>质量优先: 分析、代码、创意任务使用云端模型</value></data>
   <data name="Settings_BalancedLocalForSimple.Text" xml:space="preserve"><value>均衡: 简单任务用本地,质量关键任务用云端</value></data>
