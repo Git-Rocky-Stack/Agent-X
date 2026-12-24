@@ -1,3 +1,4 @@
+using AgentX.Core.Services.Inbox;
 using AgentX.Core.Services.OAuth;
 using AgentX.Core.Services.Plugins;
 using AgentX.Core.Services.Plugins.Email;
@@ -197,7 +198,11 @@ public sealed class EmailPluginTests : IDisposable
     public async Task DeactivateAsync_LeavesASyncByHandPossible()
     {
         // Deactivation cancels the syncs that run; one started afterwards has to get to the account.
-        // No inbox is registered here, so this is also the sync that only looks at the folders.
+        using var services = new ServiceCollection()
+            .AddSingleton(_oauthService.Object)
+            .AddSingleton(Mock.Of<IInboxService>())
+            .BuildServiceProvider();
+        _mockContext.Setup(c => c.Services).Returns(services);
         _oauthService.Setup(o => o.GetCredentialAsync("google"))
             .ReturnsAsync(new OAuthCredential { AccessToken = "g-token", TokenExpiry = DateTime.UtcNow.AddHours(1) });
         _oauthService.Setup(o => o.GetAccessTokenAsync("google")).ThrowsAsync(new InvalidOperationException("signed out"));

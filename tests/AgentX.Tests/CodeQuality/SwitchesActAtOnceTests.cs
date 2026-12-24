@@ -17,7 +17,7 @@ public sealed class SwitchesActAtOnceTests
     [Fact]
     public void Only_a_setting_that_takes_effect_at_once_is_a_bat_switch()
     {
-        var app = Path.Combine(ReswLocalization.SourceRoot(), "AgentX.App");
+        var app = Path.Combine(RepositoryFiles.Source, "AgentX.App");
         var switches = new[] { "Views", "Controls" }
             .SelectMany(folder => Directory.EnumerateFiles(Path.Combine(app, folder), "*.xaml", SearchOption.AllDirectories))
             .SelectMany(file => Regex.Matches(File.ReadAllText(file), "<ToggleSwitch\\b[^>]*>").Select(match => match.Value))

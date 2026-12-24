@@ -443,16 +443,13 @@ public sealed class EmailIntegrationTests : IDisposable
     {
         var plugin = new EmailPlugin();
         var services = new ServiceCollection();
-        services.AddSingleton(_oauthService.Object);
+        services.AddSingleton(Mock.Of<IOAuthService>());
         // No IInboxService
 
         var context = new Mock<IPluginContext>();
         context.SetupGet(c => c.Services).Returns(services.BuildServiceProvider());
         context.SetupGet(c => c.PluginDataPath).Returns(_tempDir);
         context.SetupGet(c => c.Logger).Returns(_logger);
-
-        _oauthService.Setup(o => o.GetCredentialAsync("google")).ReturnsAsync((OAuthCredential?)null);
-        _oauthService.Setup(o => o.GetCredentialAsync("microsoft")).ReturnsAsync((OAuthCredential?)null);
 
         await plugin.InitializeAsync(context.Object);
         await plugin.ActivateAsync();

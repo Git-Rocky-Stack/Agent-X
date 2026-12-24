@@ -26,7 +26,7 @@ public sealed class FieldsHaveALabelTests
     public void A_placeholder_is_never_the_only_label()
     {
         var fields = Directory
-            .EnumerateFiles(Path.Combine(ReswLocalization.SourceRoot(), "AgentX.App"), "*.xaml", SearchOption.AllDirectories)
+            .EnumerateFiles(Path.Combine(RepositoryFiles.Source, "AgentX.App"), "*.xaml", SearchOption.AllDirectories)
             .Where(file => !file.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
             .SelectMany(file => XDocument.Load(file, LoadOptions.SetLineInfo).Descendants()
                 .Where(element => Fields.Contains(element.Name.LocalName) && element.Attribute("PlaceholderText") is { Value: not "{TemplateBinding PlaceholderText}" })
