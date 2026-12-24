@@ -576,7 +576,7 @@ public sealed class OAuthService : IOAuthService, IDisposable
         var tokenData = JsonSerializer.Deserialize<TokenResponse>(responseBody, JsonOptions);
         if (tokenData is null || string.IsNullOrEmpty(tokenData.AccessToken))
         {
-            _log.Error("Token exchange response did not contain an access token for {Provider}");
+            _log.Error("Token exchange response did not contain an access token");
             throw new InvalidOperationException(
                 "Token exchange response did not contain an access token.");
         }

@@ -14,8 +14,9 @@ namespace AgentX.Core.Services.Api;
 ///   <item>Every route except the lightweight extension health probe requires a bearer token
 ///         that matches the per-install API token (constant-time comparison).</item>
 ///   <item>Cross-origin reads are permitted only for browser-extension origins
-///         (<c>chrome-extension://</c>, <c>moz-extension://</c>); ordinary web pages receive no
-///         <c>Access-Control-Allow-Origin</c> header and therefore cannot read responses.</item>
+///         (<c>chrome-extension://</c>, <c>moz-extension://</c>, <c>ms-browser-extension://</c>);
+///         ordinary web pages receive no <c>Access-Control-Allow-Origin</c> header and therefore
+///         cannot read responses.</item>
 /// </list>
 /// </remarks>
 public static class LocalApiSecurity

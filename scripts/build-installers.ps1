@@ -4,7 +4,7 @@
 
 .DESCRIPTION
     One script, two installer profiles (selected by Inno's AgentXOffline flag):
-      SLIM     -> installer-output\AgentX-Setup-<ver>-x64.exe          (~180 MB, GitHub asset)
+      SLIM     -> installer-output\AgentX-Setup-<ver>-x64.exe          (a few hundred MB, GitHub asset)
       OFFLINE  -> installer-output\AgentX-Setup-<ver>-x64-offline.exe   (~2 GB, hosted on R2)
 
     The SLIM installer omits the model (the setup wizard offers to download it on first run). The OFFLINE installer

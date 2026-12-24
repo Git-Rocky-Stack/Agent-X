@@ -1057,7 +1057,7 @@ public sealed class MigrationRunner : IMigrationRunner
     {
         await _context.Database.ExecuteSqlRawAsync(
             "INSERT OR IGNORE INTO \"__EFMigrationsHistory\" (\"MigrationId\", \"ProductVersion\") VALUES ({0}, {1});",
-            new object[] { migrationId, "8.0.11" },
+            new object[] { migrationId, ProductInfo.GetVersion() },
             cancellationToken);
         adopted.Add(migrationId);
     }

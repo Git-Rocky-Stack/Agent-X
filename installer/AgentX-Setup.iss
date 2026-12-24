@@ -6,7 +6,7 @@
 ; Two build profiles, selected by the AgentXOffline preprocessor flag:
 ;
 ;   SLIM (default)       ISCC AgentX-Setup.iss
-;     No bundled model -> ~180 MB -> fits GitHub Releases' 2 GiB per-asset limit.
+;     No bundled model -> a few hundred MB -> fits GitHub Releases' 2 GiB per-asset limit.
 ;     The app downloads the built-in model on first run (BuiltInModelBootstrap),
 ;     so the model never belongs to the installer's file set and the uninstaller
 ;     never touches it. Cloud API keys (OpenAI/Anthropic) work immediately.
