@@ -25,7 +25,7 @@ public sealed class PluginToggleShowsTheResultTests
 
         toggled.Should().Contain("await ViewModel.EnablePluginCommand.ExecuteAsync(pluginId);")
             .And.Contain("await ViewModel.DisablePluginCommand.ExecuteAsync(pluginId);")
-            .And.Contain("ShowSelectedPluginState();")
+            .And.Contain("ShowOpenPluginState();")
             .And.NotContain("UpdateStatusBadge(toggle.IsOn)", "the switch position is a request, not the outcome")
             .And.NotContain(".Execute(pluginId)", "a command that is not awaited reports nothing");
 
@@ -36,7 +36,7 @@ public sealed class PluginToggleShowsTheResultTests
     [Fact]
     public void ShowingTheState_ReadsThePlugin_AndSetsTheSwitchWithoutRaisingToggled()
     {
-        var show = ExtractMethod(ReadPage(), "private void ShowSelectedPluginState()");
+        var show = ExtractMethod(ReadPage(), "private void ShowOpenPluginState()");
 
         var unhook = show.IndexOf("DetailToggle.Toggled -= OnPluginToggled;", StringComparison.Ordinal);
         var set = show.IndexOf("DetailToggle.IsOn = plugin.IsEnabled;", StringComparison.Ordinal);

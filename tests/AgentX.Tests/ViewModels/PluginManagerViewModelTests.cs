@@ -68,7 +68,7 @@ public sealed class PluginManagerViewModelTests
         _pluginService.Verify(service => service.EnablePluginAsync(12L), Times.Once);
 
         viewModel.SelectedCount.Should().Be(0);
-        viewModel.SelectedPluginIds.Should().BeEmpty();
+        viewModel.Plugins.Should().OnlyContain(plugin => !plugin.IsSelected);
         viewModel.Plugins.Should().OnlyContain(plugin => plugin.IsEnabled);
         viewModel.ListOutcome.Should().Be(Outcome.Done("Plugins enabled: 2"));
         viewModel.IsLoading.Should().BeFalse();
@@ -213,14 +213,13 @@ public sealed class PluginManagerViewModelTests
         viewModel.FocusedPluginId.Should().Be(0);
         viewModel.FocusedPluginSourceLabel.Should().BeEmpty();
         viewModel.ListOutcome.Should().Be(Outcome.Done("Plugins enabled: 2"));
-        viewModel.SelectedPluginIds.Should().BeEmpty();
+        viewModel.Plugins.Should().OnlyContain(plugin => !plugin.IsSelected);
         viewModel.SelectedCount.Should().Be(0);
         viewModel.Plugins.Should().OnlyContain(plugin => !plugin.IsFocused && plugin.IsEnabled);
     }
 
     // -- Selection state ------------------------------------------------------
-    // The bulk commands tracked selection in an id list only, which no per-row control
-    // can bind to. The flag has to live on the item for a checkbox to reflect it.
+    // The ticks on the rows are the selection the bulk commands act on.
 
     [Fact]
     public async Task TogglePluginSelectionCommand_MarksTheItemSelected()
@@ -268,9 +267,117 @@ public sealed class PluginManagerViewModelTests
         viewModel.SelectedCount.Should().Be(0);
     }
 
+    [Fact]
+    public async Task ReadingTheListAgain_KeepsTheTicks()
+    {
+        SetupTwoPlugins();
+        var viewModel = CreateViewModel();
+        await viewModel.InitializeAsync();
+        viewModel.ToggleMultiSelectCommand.Execute(null);
+        viewModel.TogglePluginSelectionCommand.Execute(11L);
+
+        await viewModel.RefreshPluginsCommand.ExecuteAsync(null);
+
+        viewModel.Plugins.Where(plugin => plugin.IsSelected).Select(plugin => plugin.Id).Should().Equal(11);
+        viewModel.SelectedCount.Should().Be(1, "Uninstall must not act on a plugin whose box is empty");
+    }
+
+    [Fact]
+    public async Task APluginThatIsGone_IsNoLongerAmongTheSelected()
+    {
+        SetupTwoPlugins();
+        var viewModel = CreateViewModel();
+        await viewModel.InitializeAsync();
+        viewModel.ToggleMultiSelectCommand.Execute(null);
+        viewModel.SelectAllPluginsCommand.Execute(null);
+
+        _pluginService.Setup(service => service.UninstallPluginAsync(11))
+            .ReturnsAsync(new PluginUninstallResult(Found: true, LeftoverDirectory: null));
+        await viewModel.UninstallPluginCommand.ExecuteAsync(11L);
+        viewModel.SelectedCount.Should().Be(1);
+
+        _pluginService.Setup(service => service.GetInstalledPluginsAsync()).ReturnsAsync([]);
+        await viewModel.RefreshPluginsCommand.ExecuteAsync(null);
+        viewModel.SelectedCount.Should().Be(0);
+    }
+
+    // -- The open plugin --
+
+    [Fact]
+    public async Task TheOpenPlugin_StaysOpenWhenTheListIsReadAgain_UntilItIsGone()
+    {
+        SetupTwoPlugins();
+        var viewModel = CreateViewModel();
+        await viewModel.InitializeAsync();
+        viewModel.ShowPluginCommand.Execute(viewModel.Plugins[1]);
+
+        await viewModel.RefreshPluginsCommand.ExecuteAsync(null);
+
+        viewModel.OpenPlugin.Should().BeSameAs(viewModel.Plugins[1]);
+        viewModel.Plugins.Select(plugin => plugin.IsCurrent).Should().Equal(false, true);
+
+        _pluginService.Setup(service => service.GetInstalledPluginsAsync())
+            .ReturnsAsync([CreatePlugin(11, "Calendar Connector", enabled: true)]);
+        await viewModel.RefreshPluginsCommand.ExecuteAsync(null);
+
+        viewModel.OpenPlugin.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task UninstallingTheOpenPlugin_ClosesIt()
+    {
+        SetupTwoPlugins();
+        _pluginService.Setup(service => service.UninstallPluginAsync(It.IsAny<long>()))
+            .ReturnsAsync(new PluginUninstallResult(Found: true, LeftoverDirectory: null));
+        var viewModel = CreateViewModel();
+        await viewModel.InitializeAsync();
+        viewModel.ShowPluginCommand.Execute(viewModel.Plugins[0]);
+
+        await viewModel.UninstallPluginCommand.ExecuteAsync(12L);
+        viewModel.OpenPlugin!.Id.Should().Be(11);
+
+        await viewModel.UninstallPluginCommand.ExecuteAsync(11L);
+        viewModel.OpenPlugin.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task ThePluginOperationsPointedAt_Opens_AndLeavingItEndsTheNote()
+    {
+        SetupTwoPlugins();
+        _operationsDrillInService.Setup(service => service.ConsumePendingPluginRequest())
+            .Returns(new OperationsPluginDrillInRequest(12, "Opened from Operations"));
+        _pluginService.Setup(service => service.DisablePluginAsync(12)).ThrowsAsync(new InvalidOperationException("busy"));
+        var viewModel = CreateViewModel();
+        await viewModel.InitializeAsync();
+        viewModel.OpenPlugin!.Id.Should().Be(12);
+        await viewModel.DisablePluginCommand.ExecuteAsync(12L);
+        viewModel.SwitchOutcome.Should().NotBeNull();
+
+        viewModel.ShowPluginCommand.Execute(viewModel.Plugins.Single(plugin => plugin.Id == 11));
+
+        viewModel.FocusedPluginId.Should().Be(0);
+        viewModel.FocusedPluginSourceLabel.Should().BeEmpty();
+        viewModel.SwitchOutcome.Should().BeNull("it was about the plugin that was left");
+    }
+
+    [Fact]
+    public async Task TheNextPluginOperationsPointsAt_TakesTheNoteOver()
+    {
+        SetupTwoPlugins();
+        _operationsDrillInService.SetupSequence(service => service.ConsumePendingPluginRequest())
+            .Returns(new OperationsPluginDrillInRequest(12, "Opened from Operations"))
+            .Returns(new OperationsPluginDrillInRequest(11, "Opened from Operations again"));
+        var viewModel = CreateViewModel();
+        await viewModel.InitializeAsync();
+
+        await viewModel.InitializeAsync();
+
+        viewModel.OpenPlugin!.Id.Should().Be(11);
+        viewModel.OpenPlugin.IsFocused.Should().BeTrue();
+        viewModel.FocusedPluginSourceLabel.Should().Be("Opened from Operations again");
+    }
+
     // -- Uninstall asks first --
-    // Uninstalling one plugin deleted its folder on a single click, while uninstalling several
-    // asked first. Both now ask through the same page-supplied confirmation.
 
     [Fact]
     public async Task UninstallPluginCommand_AsksWithThePluginsName_AndUninstallsOnlyOnConfirm()

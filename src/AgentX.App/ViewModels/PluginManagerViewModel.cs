@@ -10,12 +10,12 @@ using Serilog;
 
 namespace AgentX.App.ViewModels;
 
-public partial class PluginManagerViewModel : ObservableObject, IDisposable
+public partial class PluginManagerViewModel : ObservableObject
 {
     // -- Services ---------------------------------------------------------
     private readonly IPluginService _pluginService;
     private readonly ILocalizationService _localization;
-    private readonly IOperationsDrillInService? _operationsDrillInService;
+    private readonly IOperationsDrillInService _operationsDrillInService;
 
     // -- Page Properties --------------------------------------------------
     [ObservableProperty] private bool _isLoading;
@@ -36,9 +36,10 @@ public partial class PluginManagerViewModel : ObservableObject, IDisposable
     [ObservableProperty] private long _focusedPluginId;
     [ObservableProperty] private string _focusedPluginSourceLabel = string.Empty;
 
-    public ObservableCollection<long> SelectedPluginIds { get; } = new();
-
     public ObservableCollection<PluginDisplayItem> Plugins { get; } = new();
+
+    /// <summary>The plugin the page shows in full; null while none is open. Its row is lit.</summary>
+    [ObservableProperty] private PluginDisplayItem? _openPlugin;
 
     /// <summary>
     /// Raised when the ViewModel needs the View to show a file picker.
@@ -59,7 +60,7 @@ public partial class PluginManagerViewModel : ObservableObject, IDisposable
     public PluginManagerViewModel(
         IPluginService pluginService,
         ILocalizationService localization,
-        IOperationsDrillInService? operationsDrillInService = null)
+        IOperationsDrillInService operationsDrillInService)
     {
         _pluginService = pluginService;
         _localization = localization;
@@ -86,16 +87,24 @@ public partial class PluginManagerViewModel : ObservableObject, IDisposable
         {
             var plugins = await _pluginService.GetInstalledPluginsAsync();
 
+            // The rows are new objects: what was ticked and what was open is found again by id.
+            var ticked = Ticked().Select(plugin => plugin.Id).ToHashSet();
+            var openId = OpenPlugin?.Id;
+
             Plugins.Clear();
 
             foreach (var plugin in plugins)
             {
-                Plugins.Add(CreateDisplayItem(plugin));
+                var item = CreateDisplayItem(plugin);
+                item.IsSelected = ticked.Contains(item.Id);
+                Plugins.Add(item);
             }
 
             PluginCount = Plugins.Count;
+            CountTicked();
 
             ApplyPendingOperationsRequest();
+            OpenPlugin = Plugins.FirstOrDefault(plugin => plugin.Id == (FocusedPluginId > 0 ? FocusedPluginId : openId));
 
             Log.Information("Loaded {Count} plugins", PluginCount);
         }
@@ -193,6 +202,12 @@ public partial class PluginManagerViewModel : ObservableObject, IDisposable
             if (target is not null)
             {
                 Plugins.Remove(target);
+                CountTicked();
+            }
+
+            if (OpenPlugin?.Id == id)
+            {
+                OpenPlugin = null;
             }
 
             PluginCount = Plugins.Count;
@@ -273,7 +288,37 @@ public partial class PluginManagerViewModel : ObservableObject, IDisposable
         }
     }
 
+    // -- The open plugin --------------------------------------------------
+
+    [RelayCommand]
+    private void ShowPlugin(PluginDisplayItem? plugin) => OpenPlugin = plugin;
+
+    partial void OnOpenPluginChanged(PluginDisplayItem? oldValue, PluginDisplayItem? newValue)
+    {
+        if (oldValue?.Id != newValue?.Id)
+        {
+            // It was about the plugin that is left
+            SwitchOutcome = null;
+        }
+
+        if (FocusedPluginId > 0 && newValue?.Id != FocusedPluginId)
+        {
+            // Leaving the plugin that Operations pointed at ends that landing
+            ClearPluginFocus();
+        }
+
+        foreach (var item in Plugins)
+        {
+            item.IsCurrent = ReferenceEquals(item, newValue);
+        }
+    }
+
     // -- Multi-Select Commands --------------------------------------------
+
+    /// <summary>The ticked rows are the selection, so a command never acts on a row without a tick.</summary>
+    private List<PluginDisplayItem> Ticked() => Plugins.Where(plugin => plugin.IsSelected).ToList();
+
+    private void CountTicked() => SelectedCount = Ticked().Count;
 
     /// <summary>
     /// Toggles multi-select mode on or off. When toggled off, all selections are cleared.
@@ -284,69 +329,44 @@ public partial class PluginManagerViewModel : ObservableObject, IDisposable
         IsMultiSelectMode = !IsMultiSelectMode;
         if (!IsMultiSelectMode)
         {
-            SelectedPluginIds.Clear();
-            SetSelectionFlags(isSelected: false);
-            SelectedCount = 0;
+            TickAll(false);
         }
         Log.Debug("Multi-select mode toggled: {IsActive}", IsMultiSelectMode);
     }
 
-    /// <summary>
-    /// Toggles the selection state of a single plugin by its database ID.
-    /// If already selected, it is deselected; otherwise it is added to the selection.
-    /// </summary>
+    /// <summary>Ticks a plugin, or takes its tick away.</summary>
     [RelayCommand]
     private void TogglePluginSelection(long pluginId)
     {
-        if (SelectedPluginIds.Contains(pluginId))
-            SelectedPluginIds.Remove(pluginId);
-        else
-            SelectedPluginIds.Add(pluginId);
-
-        var plugin = Plugins.FirstOrDefault(item => item.Id == pluginId);
-        if (plugin is not null)
+        if (Plugins.FirstOrDefault(item => item.Id == pluginId) is { } plugin)
         {
-            plugin.IsSelected = SelectedPluginIds.Contains(pluginId);
+            plugin.IsSelected = !plugin.IsSelected;
+            CountTicked();
         }
-
-        SelectedCount = SelectedPluginIds.Count;
     }
 
-    /// <summary>
-    /// Selects all currently displayed plugins.
-    /// </summary>
+    /// <summary>Selects all listed plugins.</summary>
     [RelayCommand]
-    private void SelectAllPlugins()
-    {
-        SelectedPluginIds.Clear();
-        foreach (var plugin in Plugins)
-            SelectedPluginIds.Add(plugin.Id);
+    private void SelectAllPlugins() => TickAll(true);
 
-        SetSelectionFlags(isSelected: true);
-        SelectedCount = SelectedPluginIds.Count;
-        Log.Debug("Selected all {Count} plugins", SelectedCount);
-    }
-
-    /// <summary>
-    /// Applies a selection flag to every listed plugin so each row's checkbox matches the
-    /// view model's selection.
-    /// </summary>
-    private void SetSelectionFlags(bool isSelected)
+    private void TickAll(bool isSelected)
     {
         foreach (var plugin in Plugins)
         {
             plugin.IsSelected = isSelected;
         }
+
+        CountTicked();
     }
 
     /// <summary>Enables the selected plugins.</summary>
     [RelayCommand]
     private async Task BulkEnableAsync()
     {
-        if (SelectedPluginIds.Count == 0) return;
+        if (SelectedCount == 0) return;
 
-        var includesFocused = SelectedPluginIds.Contains(FocusedPluginId);
-        ListOutcome = Outcome.Working(_localization.GetString("Plugin_BulkEnabling", SelectedPluginIds.Count));
+        var includesFocused = Ticked().Any(plugin => plugin.IsFocused);
+        ListOutcome = Outcome.Working(_localization.GetString("Plugin_BulkEnabling", SelectedCount));
 
         var (changed, failed) = await ForEachSelectedAsync(_pluginService.EnablePluginAsync);
         if (includesFocused)
@@ -361,9 +381,9 @@ public partial class PluginManagerViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private async Task BulkDisableAsync()
     {
-        if (SelectedPluginIds.Count == 0) return;
+        if (SelectedCount == 0) return;
 
-        ListOutcome = Outcome.Working(_localization.GetString("Plugin_BulkDisabling", SelectedPluginIds.Count));
+        ListOutcome = Outcome.Working(_localization.GetString("Plugin_BulkDisabling", SelectedCount));
 
         var (changed, failed) = await ForEachSelectedAsync(_pluginService.DisablePluginAsync);
         ListOutcome = DescribeSelection(_localization.GetString("Plugin_BulkDisabled", changed), changed, failed);
@@ -376,9 +396,9 @@ public partial class PluginManagerViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private async Task BulkUninstallAsync()
     {
-        if (SelectedPluginIds.Count == 0) return;
+        if (SelectedCount == 0) return;
 
-        var count = SelectedPluginIds.Count;
+        var count = SelectedCount;
         var confirmed = await new ConfirmationRequest(
             _localization.GetString("Plugin_BulkUninstallConfirmTitle"),
             _localization.GetString("Plugin_BulkUninstallConfirmMessage", count),
@@ -417,22 +437,21 @@ public partial class PluginManagerViewModel : ObservableObject, IDisposable
     {
         var changed = 0;
         var failed = new List<string>();
-        foreach (var id in SelectedPluginIds.ToList())
+        foreach (var plugin in Ticked())
         {
             try
             {
-                await change(id);
+                await change(plugin.Id);
                 changed++;
             }
             catch (Exception ex)
             {
-                Log.Error(ex, "The change to the selected plugin {PluginId} failed", id);
-                failed.Add(NameOf(id));
+                Log.Error(ex, "The change to the selected plugin {PluginId} failed", plugin.Id);
+                failed.Add(plugin.Name);
             }
         }
 
-        SelectedPluginIds.Clear();
-        SelectedCount = 0;
+        TickAll(false);
         await LoadPluginsAsync();
         return (changed, failed);
     }
@@ -512,7 +531,7 @@ public partial class PluginManagerViewModel : ObservableObject, IDisposable
 
     private void ApplyPendingOperationsRequest()
     {
-        var request = _operationsDrillInService?.ConsumePendingPluginRequest();
+        var request = _operationsDrillInService.ConsumePendingPluginRequest();
         if (request is not null && request.PluginId > 0)
         {
             FocusedPluginId = request.PluginId;
@@ -537,9 +556,6 @@ public partial class PluginManagerViewModel : ObservableObject, IDisposable
             plugin.IsFocused = plugin.Id == FocusedPluginId;
         }
 
-        target.IsFocused = true;
-        FocusedPluginId = target.Id;
-
         if (Plugins.Remove(target))
         {
             Plugins.Insert(0, target);
@@ -561,11 +577,6 @@ public partial class PluginManagerViewModel : ObservableObject, IDisposable
 
         FocusedPluginId = 0;
         FocusedPluginSourceLabel = string.Empty;
-    }
-
-    public void Dispose()
-    {
-        Log.Debug("PluginManagerViewModel disposed");
     }
 }
 
@@ -600,11 +611,7 @@ public partial class PluginDisplayItem : ObservableObject
     /// <summary>Whether this is the plugin open in the detail panel. Lights its row in the list.</summary>
     [ObservableProperty] private bool _isCurrent;
 
-    /// <summary>
-    /// Whether this plugin is ticked in multi-select mode. Lives on the item so the row's
-    /// checkbox has something to bind to; the view model's id list alone cannot drive a
-    /// per-row control.
-    /// </summary>
+    /// <summary>Whether this plugin is ticked in multi-select mode.</summary>
     [ObservableProperty] private bool _isSelected;
 
     /// <summary>What the plugin adds, in the user's language.</summary>

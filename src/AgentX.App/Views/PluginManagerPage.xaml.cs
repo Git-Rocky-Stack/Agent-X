@@ -19,12 +19,6 @@ namespace AgentX.App.Views;
 /// </summary>
 public sealed partial class PluginManagerPage : Page
 {
-    /// <summary>
-    /// The currently selected plugin displayed in the detail panel.
-    /// Tracked here because the ViewModel does not own selection state.
-    /// </summary>
-    private PluginDisplayItem? _selectedPlugin;
-
     /// <summary>Set while an enable or disable started from the detail switch runs.</summary>
     private bool _pluginChangeInFlight;
 
@@ -36,24 +30,17 @@ public sealed partial class PluginManagerPage : Page
         ViewModel.ConfirmDestructiveActionAsync = request => ConfirmationDialog.ShowAsync(XamlRoot, request);
         InitializeComponent();
 
-        // The page is cached, so Loaded runs on every visit while the constructor runs once.
-        // The file-picker request is wired here, symmetrically with Unloaded: wired in the
-        // constructor, the first Unloaded removed it for good and Install did nothing after.
+        ViewModel.FilePickerRequested += OnFilePickerRequestedAsync;
+        ViewModel.PropertyChanged += OnViewModelPropertyChanged;
+
         Loaded += async (_, _) =>
         {
-            Log.Debug("PluginManagerPage loaded");
-            ViewModel.FilePickerRequested -= OnFilePickerRequestedAsync;
-            ViewModel.FilePickerRequested += OnFilePickerRequestedAsync;
-            ViewModel.PropertyChanged -= OnViewModelPropertyChanged;
-            ViewModel.PropertyChanged += OnViewModelPropertyChanged;
             await ViewModel.InitializeAsync();
-            SelectFocusedPluginFromViewModel();
-        };
-
-        Unloaded += (_, _) =>
-        {
-            ViewModel.FilePickerRequested -= OnFilePickerRequestedAsync;
-            ViewModel.PropertyChanged -= OnViewModelPropertyChanged;
+            if (ViewModel.FocusedPluginId > 0)
+            {
+                // Operations sent the user here for the first row
+                PluginRepeater.GetOrCreateElement(0).StartBringIntoView();
+            }
         };
     }
 
@@ -111,39 +98,26 @@ public sealed partial class PluginManagerPage : Page
     {
         if (sender is FrameworkElement { Tag: PluginDisplayItem plugin })
         {
-            OpenPlugin(plugin);
+            ViewModel.ShowPluginCommand.Execute(plugin);
         }
     }
 
-    /// <summary>
-    /// Shows the plugin in the detail panel and lights its row, or shows the empty state when
-    /// there is none. Leaving the plugin that Operations pointed at ends that landing.
-    /// </summary>
-    private void OpenPlugin(PluginDisplayItem? plugin)
+    private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (_selectedPlugin?.IsFocused == true && _selectedPlugin.Id != plugin?.Id)
+        if (e.PropertyName == nameof(PluginManagerViewModel.OpenPlugin))
         {
-            ViewModel.DismissFocusedPluginLandingCommand.Execute(null);
-        }
+            if (ViewModel.OpenPlugin is { } plugin)
+            {
+                PopulateDetailPanel(plugin);
+            }
 
-        if (_selectedPlugin?.Id != plugin?.Id)
+            DetailPanel.Visibility = VisibleWhen(ViewModel.OpenPlugin is not null);
+            EmptyStatePanel.Visibility = VisibleWhen(ViewModel.OpenPlugin is null);
+        }
+        else if (e.PropertyName == nameof(PluginManagerViewModel.FocusedPluginSourceLabel))
         {
-            ViewModel.SwitchOutcome = null;
+            ShowArrival();
         }
-
-        _selectedPlugin = plugin;
-        foreach (var item in ViewModel.Plugins)
-        {
-            item.IsCurrent = ReferenceEquals(item, plugin);
-        }
-
-        if (plugin is not null)
-        {
-            PopulateDetailPanel(plugin);
-        }
-
-        DetailPanel.Visibility = plugin is null ? Visibility.Collapsed : Visibility.Visible;
-        EmptyStatePanel.Visibility = plugin is null ? Visibility.Visible : Visibility.Collapsed;
     }
 
     /// <summary>
@@ -152,7 +126,7 @@ public sealed partial class PluginManagerPage : Page
     /// </summary>
     private void PopulateDetailPanel(PluginDisplayItem plugin)
     {
-        ShowArrival(plugin);
+        ShowArrival();
 
         DetailName.Text = plugin.Name;
         DetailAuthor.Text = $"{plugin.Author}, v{plugin.Version}";
@@ -177,66 +151,12 @@ public sealed partial class PluginManagerPage : Page
         var hasReadme = !string.IsNullOrWhiteSpace(plugin.ReadmeContent);
         DetailDocumentation.Visibility = VisibleWhen(hasReadme);
         DetailReadmeContent.Segments = hasReadme ? Helpers.MarkdownParser.Parse(plugin.ReadmeContent!) : null;
-
-        DetailUninstallButton.Tag = plugin.Id;
     }
 
     private static Visibility VisibleWhen(bool shown) => shown ? Visibility.Visible : Visibility.Collapsed;
 
-    private void ShowArrival(PluginDisplayItem plugin) =>
-        DetailArrival.Text = plugin.IsFocused ? ViewModel.FocusedPluginSourceLabel : string.Empty;
-
-    private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
-    {
-        if (e.PropertyName == nameof(PluginManagerViewModel.IsLoading))
-        {
-            if (!ViewModel.IsLoading)
-            {
-                // The list was rebuilt: open the same plugin again, or nothing if it is gone.
-                OpenPlugin(ViewModel.Plugins.FirstOrDefault(item => item.Id == _selectedPlugin?.Id));
-                SelectFocusedPluginFromViewModel();
-                RefreshSelectedPluginOperationsBadge();
-            }
-
-            return;
-        }
-
-        if (e.PropertyName == nameof(PluginManagerViewModel.FocusedPluginId)
-            || e.PropertyName == nameof(PluginManagerViewModel.FocusedPluginSourceLabel))
-        {
-            SelectFocusedPluginFromViewModel();
-            RefreshSelectedPluginOperationsBadge();
-        }
-    }
-
-    private void SelectFocusedPluginFromViewModel()
-    {
-        if (ViewModel.FocusedPluginId <= 0)
-        {
-            return;
-        }
-
-        var plugin = ViewModel.Plugins.FirstOrDefault(item => item.Id == ViewModel.FocusedPluginId);
-        if (plugin is null)
-        {
-            return;
-        }
-
-        OpenPlugin(plugin);
-        PluginRepeater.GetOrCreateElement(ViewModel.Plugins.IndexOf(plugin)).StartBringIntoView();
-    }
-
-    private void RefreshSelectedPluginOperationsBadge()
-    {
-        if (_selectedPlugin is null)
-        {
-            return;
-        }
-
-        var currentPlugin = ViewModel.Plugins.FirstOrDefault(item => item.Id == _selectedPlugin.Id) ?? _selectedPlugin;
-        _selectedPlugin = currentPlugin;
-        ShowArrival(currentPlugin);
-    }
+    private void ShowArrival() =>
+        DetailArrival.Text = ViewModel.OpenPlugin?.IsFocused == true ? ViewModel.FocusedPluginSourceLabel : string.Empty;
 
     // -- Plugin actions: event handlers for data-template items --
 
@@ -271,23 +191,20 @@ public sealed partial class PluginManagerPage : Page
             _pluginChangeInFlight = false;
         }
 
-        ShowSelectedPluginState();
+        ShowOpenPluginState();
     }
 
     /// <summary>
     /// Sets the detail switch and last activation of the plugin on show from its
-    /// real state, which may be another plugin than the one toggled if the selection changed
+    /// real state, which may be another plugin than the one toggled if another was opened
     /// meanwhile. Toggled is unhooked while the switch is set, so this starts no change.
     /// </summary>
-    private void ShowSelectedPluginState()
+    private void ShowOpenPluginState()
     {
-        if (_selectedPlugin is null)
+        if (ViewModel.OpenPlugin is not { } plugin)
         {
             return;
         }
-
-        var plugin = ViewModel.Plugins.FirstOrDefault(item => item.Id == _selectedPlugin.Id) ?? _selectedPlugin;
-        _selectedPlugin = plugin;
 
         DetailLastActivated.Text = plugin.LastActivatedAtFormatted;
 
@@ -296,22 +213,12 @@ public sealed partial class PluginManagerPage : Page
         DetailToggle.Toggled += OnPluginToggled;
     }
 
-    /// <summary>
-    /// Handles the Uninstall button click. The plugin ID is passed via
-    /// the Button's Tag property. The view model asks for confirmation first.
-    /// </summary>
+    /// <summary>Uninstalls the open plugin. The view model asks for confirmation first.</summary>
     private async void OnUninstallPluginClick(object sender, RoutedEventArgs e)
     {
-        if (sender is Button button && button.Tag is long pluginId)
+        if (ViewModel.OpenPlugin is { } plugin)
         {
-            await ViewModel.UninstallPluginCommand.ExecuteAsync(pluginId);
-
-            // If the selected plugin was uninstalled (not cancelled), clear the detail panel
-            if (_selectedPlugin is not null && _selectedPlugin.Id == pluginId
-                && ViewModel.Plugins.All(plugin => plugin.Id != pluginId))
-            {
-                OpenPlugin(null);
-            }
+            await ViewModel.UninstallPluginCommand.ExecuteAsync(plugin.Id);
         }
     }
 
