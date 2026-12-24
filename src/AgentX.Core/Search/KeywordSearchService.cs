@@ -187,7 +187,7 @@ public sealed class KeywordSearchService : IKeywordSearchService
 
         _logger.Information(
             "Keyword search started: Query={QueryText}, TopK={TopK}, CollectionId={CollectionId}, FileType={FileType}",
-            TruncateForLog(query.QueryText), query.TopK, query.CollectionId, query.FileTypeFilter);
+            QueryText.ForLog(query.QueryText), query.TopK, query.CollectionId, query.FileTypeFilter);
 
         var stopwatch = System.Diagnostics.Stopwatch.StartNew();
 
@@ -307,7 +307,7 @@ public sealed class KeywordSearchService : IKeywordSearchService
         var bestRankMagnitude = rawResults.Max(r => Math.Abs(r.Rank));
 
         // Build query words for excerpt generation
-        var queryWords = ExtractQueryWords(query.QueryText);
+        var queryWords = QueryText.Words(query.QueryText);
 
         // Load collection names for enrichment
         var allDocIds = filteredResults.Select(r => r.DocumentId).Distinct().ToList();
@@ -370,7 +370,7 @@ public sealed class KeywordSearchService : IKeywordSearchService
 
         _logger.Information(
             "Keyword search completed: {ResultCount} results returned in {ElapsedMs}ms for query \"{Query}\"",
-            finalResults.Count, stopwatch.ElapsedMilliseconds, TruncateForLog(query.QueryText));
+            finalResults.Count, stopwatch.ElapsedMilliseconds, QueryText.ForLog(query.QueryText));
 
         return finalResults;
     }
@@ -488,37 +488,6 @@ public sealed class KeywordSearchService : IKeywordSearchService
         }
 
         return int.TryParse(value, out var result) ? result : null;
-    }
-
-    /// <summary>
-    /// Extracts meaningful words from the query text for keyword matching.
-    /// </summary>
-    private static IReadOnlyList<string> ExtractQueryWords(string queryText)
-    {
-        if (string.IsNullOrWhiteSpace(queryText))
-        {
-            return Array.Empty<string>();
-        }
-
-        return queryText
-            .Split(new[] { ' ', '\t', '\n', '\r', ',', '.', '!', '?', ';', ':', '"', '\'', '(', ')', '[', ']', '{', '}' },
-                StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-            .Where(w => w.Length >= 3)
-            .Distinct(StringComparer.OrdinalIgnoreCase)
-            .ToList();
-    }
-
-    /// <summary>
-    /// Truncates a string for safe inclusion in log messages.
-    /// </summary>
-    private static string TruncateForLog(string text, int maxLength = 80)
-    {
-        if (string.IsNullOrEmpty(text))
-        {
-            return string.Empty;
-        }
-
-        return text.Length <= maxLength ? text : text[..maxLength] + "...";
     }
 
     /// <summary>

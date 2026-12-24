@@ -15,7 +15,7 @@ namespace AgentX.Core.Search;
 ///
 /// After all adjustments the chunks are sorted by effective score (descending) and the top
 /// <c>maxChunks</c> are returned with their <see cref="RagContextChunk.RelevanceScore"/>
-/// updated to the computed effective score.
+/// updated to the computed effective score, at most 1.0.
 /// </summary>
 public sealed class RagReranker : IRagReranker
 {
@@ -85,7 +85,7 @@ public sealed class RagReranker : IRagReranker
                 PageNumber = s.Chunk.PageNumber,
                 ChunkIndex = s.Chunk.ChunkIndex,
                 ChunkText = s.Chunk.ChunkText,
-                RelevanceScore = (float)s.EffectiveScore
+                RelevanceScore = (float)Math.Min(s.EffectiveScore, 1.0)
             })
             .ToList();
 

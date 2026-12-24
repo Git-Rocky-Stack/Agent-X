@@ -75,7 +75,7 @@ public sealed class SemanticSearchService : ISemanticSearchService
 
         _logger.Information(
             "Semantic search started: Query={QueryText}, TopK={TopK}, MinScore={MinScore}, CollectionId={CollectionId}, FileType={FileType}",
-            TruncateForLog(query.QueryText), query.TopK, query.MinScore, query.CollectionId, query.FileTypeFilter);
+            QueryText.ForLog(query.QueryText), query.TopK, query.MinScore, query.CollectionId, query.FileTypeFilter);
 
         var stopwatch = System.Diagnostics.Stopwatch.StartNew();
 
@@ -120,7 +120,7 @@ public sealed class SemanticSearchService : ISemanticSearchService
 
                 _logger.Information(
                     "Semantic search completed: {ResultCount} results returned in {ElapsedMs}ms for query \"{Query}\"",
-                    finalResults.Count, stopwatch.ElapsedMilliseconds, TruncateForLog(query.QueryText));
+                    finalResults.Count, stopwatch.ElapsedMilliseconds, QueryText.ForLog(query.QueryText));
 
                 return finalResults;
             }
@@ -275,7 +275,7 @@ public sealed class SemanticSearchService : ISemanticSearchService
         }
 
         // Step 4: Build search results with excerpts
-        var queryWords = ExtractQueryWords(query.QueryText);
+        var queryWords = QueryText.Words(query.QueryText);
 
         var results = new List<SearchResult>(compatibleChunks.Count);
 
@@ -353,7 +353,7 @@ public sealed class SemanticSearchService : ISemanticSearchService
             await _db.SaveChangesAsync().ConfigureAwait(false);
 
             _logger.Debug("Search history saved: Query={Query}, ResultCount={ResultCount}",
-                TruncateForLog(queryText), resultCount);
+                QueryText.ForLog(queryText), resultCount);
         }
         catch (Exception ex)
         {
@@ -474,43 +474,5 @@ public sealed class SemanticSearchService : ISemanticSearchService
             _logger.Warning(ex, "Failed to retrieve saved filters");
             return Array.Empty<SearchHistoryEntry>();
         }
-    }
-
-    // -- Private helpers --
-
-    /// <summary>
-    /// Extracts meaningful words from the query text for keyword matching.
-    /// Filters out very short words (likely stop words) and punctuation.
-    /// </summary>
-    private static IReadOnlyList<string> ExtractQueryWords(string queryText)
-    {
-        if (string.IsNullOrWhiteSpace(queryText))
-        {
-            return Array.Empty<string>();
-        }
-
-        // Split on whitespace and punctuation, keep words with 3+ characters
-        // to skip common stop words like "a", "an", "is", "it", "to", etc.
-        return queryText
-            .Split(new[] { ' ', '\t', '\n', '\r', ',', '.', '!', '?', ';', ':', '"', '\'', '(', ')', '[', ']', '{', '}' },
-                StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-            .Where(w => w.Length >= 3)
-            .Distinct(StringComparer.OrdinalIgnoreCase)
-            .ToList();
-    }
-
-    /// <summary>
-    /// Truncates a string for safe inclusion in log messages.
-    /// </summary>
-    private static string TruncateForLog(string text, int maxLength = 80)
-    {
-        if (string.IsNullOrEmpty(text))
-        {
-            return string.Empty;
-        }
-
-        return text.Length <= maxLength
-            ? text
-            : text[..maxLength] + "...";
     }
 }

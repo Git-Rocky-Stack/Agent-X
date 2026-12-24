@@ -339,6 +339,21 @@ public sealed class KeywordSearchServiceTests : IDisposable
             .And.Contain(step => step.StartsWith("SEARCH fts_chunks_content USING COVERING INDEX"));
     }
 
+    // --- SearchAsync: excerpts ----------------------------------------------------
+
+    [Fact]
+    public async Task Excerpt_shows_the_match_of_a_two_letter_Japanese_word()
+    {
+        // "keiyaku" (contract) between spaces, behind more text than an excerpt holds.
+        await _service.InitializeFtsAsync();
+        var doc = SeedDocument("ja.txt", chunkContents: new string('\u3042', 400) + " \u5951\u7D04 " + new string('\u3044', 400));
+        await _service.IndexDocumentChunksAsync(doc.Id);
+
+        var results = await _service.SearchAsync(Q("\u5951\u7D04"));
+
+        results.Should().ContainSingle().Which.Excerpt.Should().Contain("\u5951\u7D04");
+    }
+
     // --- SearchAsync: guards -----------------------------------------------------
 
     [Fact]
