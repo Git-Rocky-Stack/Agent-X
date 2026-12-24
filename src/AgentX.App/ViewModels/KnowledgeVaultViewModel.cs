@@ -126,8 +126,10 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
     /// <summary>Which dropped or picked file matches which document, one line each.</summary>
     [ObservableProperty] private IReadOnlyList<string> _duplicateMatches = Array.Empty<string>();
 
-    private List<string>? _pendingImportPaths;
-    private List<string>? _duplicateFilePaths;
+    // The files the open question is about, each with its line in DuplicateMatches, and the clean
+    // files that came with them: neither is imported before the user answers.
+    private readonly List<(string Path, string Match)> _duplicatesInQuestion = new();
+    private readonly List<string> _filesWaiting = new();
 
     // -- Selected Document Preview -----------------------------
     [ObservableProperty] private DocumentDisplayItem? _selectedDocument;
@@ -1260,9 +1262,9 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
     // -- Duplicate detection --
 
     /// <summary>
-    /// Checks each file for duplicates before importing. If any duplicates are
-    /// found, shows a warning banner allowing the user to skip, import anyway,
-    /// or dismiss. Non-duplicate files are identified for clean import.
+    /// Imports files the vault does not hold yet. When it holds some of them, all of them wait
+    /// for the user's answer: skip those, import everything, or nothing. Files picked while an
+    /// earlier question is still open join it, so one answer covers every file that waits.
     /// </summary>
     [RelayCommand]
     private async Task ImportWithDedupAsync(IReadOnlyList<string>? filePaths)
@@ -1271,9 +1273,8 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
 
         Log.Information("Starting duplicate check for {Count} file(s)", filePaths.Count);
 
-        var cleanPaths = new List<string>();
-        var duplicatePaths = new List<string>();
-        var duplicateNames = new List<string>();
+        var clean = new List<string>();
+        var duplicates = new List<(string Path, string Match)>();
 
         foreach (var path in filePaths)
         {
@@ -1282,100 +1283,77 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
                 var result = await _documentService.CheckForDuplicateAsync(path);
                 if (result.IsDuplicate)
                 {
-                    duplicatePaths.Add(path);
-                    duplicateNames.Add(_localization.GetString(
-                        "Vault_DuplicateMatch", Path.GetFileName(path), result.ExistingFileName ?? string.Empty));
-                    Log.Debug("Duplicate detected: {FilePath} -> {ExistingFile}",
-                        path, result.ExistingFileName);
+                    duplicates.Add((path, _localization.GetString(
+                        "Vault_DuplicateMatch", Path.GetFileName(path), result.ExistingFileName ?? string.Empty)));
                 }
                 else
                 {
-                    cleanPaths.Add(path);
+                    clean.Add(path);
                 }
             }
             catch (Exception ex)
             {
                 Log.Warning(ex, "Duplicate check failed for {FilePath}, treating as non-duplicate", path);
-                cleanPaths.Add(path);
+                clean.Add(path);
             }
         }
 
-        if (duplicatePaths.Count > 0)
+        if (duplicates.Count == 0)
         {
-            _pendingImportPaths = cleanPaths;
-            _duplicateFilePaths = duplicatePaths;
-
-            DuplicateWarningMessage = _localization.GetString("Vault_DuplicateWarning", duplicatePaths.Count);
-            DuplicateMatches = duplicateNames;
-            ShowDuplicateWarning = true;
-
-            Log.Information("Duplicate check complete: {Duplicates} duplicates, {Clean} clean",
-                duplicatePaths.Count, cleanPaths.Count);
-        }
-        else
-        {
-            // No duplicates found, so import all files directly
             await ImportBatchAsync(filePaths, allowDuplicates: false);
+            return;
         }
+
+        Log.Information("Duplicate check complete: {Duplicates} duplicates, {Clean} clean",
+            duplicates.Count, clean.Count);
+
+        _filesWaiting.AddRange(clean.Except(_filesWaiting, StringComparer.OrdinalIgnoreCase).ToList());
+        _duplicatesInQuestion.AddRange(duplicates.ExceptBy(
+            _duplicatesInQuestion.Select(duplicate => duplicate.Path),
+            duplicate => duplicate.Path,
+            StringComparer.OrdinalIgnoreCase).ToList());
+
+        DuplicateWarningMessage = _localization.GetString("Vault_DuplicateWarning", _duplicatesInQuestion.Count);
+        DuplicateMatches = _duplicatesInQuestion.Select(duplicate => duplicate.Match).ToList();
+        ShowDuplicateWarning = true;
     }
 
-    /// <summary>
-    /// Skips the duplicate files and imports only the non-duplicate files.
-    /// </summary>
+    /// <summary>Imports the files that wait and leaves out those the vault already holds.</summary>
     [RelayCommand]
     private async Task SkipDuplicatesAsync()
     {
-        ShowDuplicateWarning = false;
-
-        // Claim the pending batch before awaiting so a second click cannot import it twice.
-        var pending = _pendingImportPaths;
-        _pendingImportPaths = null;
-        _duplicateFilePaths = null;
-
-        if (pending is not null && pending.Count > 0)
-        {
-            Log.Information("Importing {Count} non-duplicate file(s), skipping duplicates",
-                pending.Count);
-            await ImportBatchAsync(pending, allowDuplicates: false);
-        }
-        else
-        {
-            Log.Information("No non-duplicate files to import after skipping duplicates");
-        }
+        var (waiting, _) = CloseDuplicateQuestion();
+        await ImportBatchAsync(waiting, allowDuplicates: false);
     }
 
     /// <summary>
-    /// Imports all files regardless of duplicate status. The duplicates become separate
-    /// documents, because the user explicitly asked for them.
+    /// Imports every file that waits. Those the vault already holds become separate documents,
+    /// because the user explicitly asked for them.
     /// </summary>
     [RelayCommand]
     private async Task ImportAllAnywayAsync()
     {
-        ShowDuplicateWarning = false;
-
-        var allPaths = new List<string>();
-        if (_pendingImportPaths is not null) allPaths.AddRange(_pendingImportPaths);
-        if (_duplicateFilePaths is not null) allPaths.AddRange(_duplicateFilePaths);
-        _pendingImportPaths = null;
-        _duplicateFilePaths = null;
-
-        if (allPaths.Count > 0)
-        {
-            Log.Information("Importing all {Count} file(s) including duplicates", allPaths.Count);
-            await ImportBatchAsync(allPaths, allowDuplicates: true);
-        }
+        var (waiting, duplicates) = CloseDuplicateQuestion();
+        await ImportBatchAsync([.. waiting, .. duplicates], allowDuplicates: true);
     }
 
-    /// <summary>
-    /// Dismisses the duplicate warning without importing any files.
-    /// </summary>
+    /// <summary>Closes the question and imports nothing.</summary>
     [RelayCommand]
-    private void DismissDuplicateWarning()
+    private void DismissDuplicateWarning() => CloseDuplicateQuestion();
+
+    /// <summary>
+    /// Closes the question and hands over the files it held. They are claimed before anything is
+    /// awaited, so a second click finds none and cannot import them twice.
+    /// </summary>
+    private (List<string> Waiting, List<string> Duplicates) CloseDuplicateQuestion()
     {
         ShowDuplicateWarning = false;
-        _pendingImportPaths = null;
-        _duplicateFilePaths = null;
-        Log.Debug("Duplicate warning dismissed");
+
+        var waiting = _filesWaiting.ToList();
+        var duplicates = _duplicatesInQuestion.Select(duplicate => duplicate.Path).ToList();
+        _filesWaiting.Clear();
+        _duplicatesInQuestion.Clear();
+        return (waiting, duplicates);
     }
 
     // -- Private helpers --

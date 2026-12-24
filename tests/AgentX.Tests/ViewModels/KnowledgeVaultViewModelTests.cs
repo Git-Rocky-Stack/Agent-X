@@ -1482,6 +1482,63 @@ public sealed class KnowledgeVaultViewModelTests
             "one.md is the same as stored-one.md", "two.md is the same as stored-two.md");
     }
 
+    [Fact]
+    public async Task ImportWithDedupCommand_WhileTheQuestionIsOpen_KeepsTheFilesThatAlreadyWait()
+    {
+        // A second import with duplicates replaced the files waiting for an answer, so the clean
+        // files of the first one were never imported, and nothing said so.
+        SetupVault();
+        _documentService.Setup(service => service.CheckForDuplicateAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((string path, CancellationToken _) => new DuplicateCheckResult
+            {
+                IsDuplicate = path.Contains("copy", StringComparison.Ordinal),
+                ExistingFileName = "original.md"
+            });
+        IReadOnlyList<string>? importedPaths = null;
+        _documentService.Setup(service => service.ImportFilesWithReportAsync(
+                It.IsAny<IReadOnlyList<string>>(), It.IsAny<long?>(), It.IsAny<bool>(), It.IsAny<IProgress<int>?>(), It.IsAny<CancellationToken>()))
+            .Callback((IReadOnlyList<string> paths, long? _, bool _, IProgress<int>? _, CancellationToken _) => importedPaths = paths)
+            .ReturnsAsync(new DocumentImportReport());
+        var viewModel = CreateViewModel();
+
+        await viewModel.ImportWithDedupCommand.ExecuteAsync(new[] { @"C:\in\first.md", @"C:\in\copy-1.md" });
+        await viewModel.ImportWithDedupCommand.ExecuteAsync(new[] { @"C:\in\second.md", @"C:\in\copy-1.md", @"C:\in\copy-2.md" });
+
+        viewModel.DuplicateWarningMessage.Should().Be("Already in the vault: 2", "a file picked twice is asked about once");
+        viewModel.DuplicateMatches.Should().Equal(
+            "copy-1.md is the same as original.md", "copy-2.md is the same as original.md");
+
+        await viewModel.SkipDuplicatesCommand.ExecuteAsync(null);
+
+        viewModel.ShowDuplicateWarning.Should().BeFalse();
+        importedPaths.Should().Equal(@"C:\in\first.md", @"C:\in\second.md");
+    }
+
+    [Fact]
+    public async Task DismissDuplicateWarningCommand_LetsGoOfTheFilesThatWaited()
+    {
+        SetupVault();
+        _documentService.Setup(service => service.CheckForDuplicateAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((string path, CancellationToken _) => new DuplicateCheckResult
+            {
+                IsDuplicate = path.Contains("copy", StringComparison.Ordinal),
+                ExistingFileName = "original.md"
+            });
+        IReadOnlyList<string>? importedPaths = null;
+        _documentService.Setup(service => service.ImportFilesWithReportAsync(
+                It.IsAny<IReadOnlyList<string>>(), It.IsAny<long?>(), It.IsAny<bool>(), It.IsAny<IProgress<int>?>(), It.IsAny<CancellationToken>()))
+            .Callback((IReadOnlyList<string> paths, long? _, bool _, IProgress<int>? _, CancellationToken _) => importedPaths = paths)
+            .ReturnsAsync(new DocumentImportReport());
+        var viewModel = CreateViewModel();
+        await viewModel.ImportWithDedupCommand.ExecuteAsync(new[] { @"C:\in\first.md", @"C:\in\copy-1.md" });
+
+        viewModel.DismissDuplicateWarningCommand.Execute(null);
+        await viewModel.ImportWithDedupCommand.ExecuteAsync(new[] { @"C:\in\second.md", @"C:\in\copy-2.md" });
+        await viewModel.ImportAllAnywayCommand.ExecuteAsync(null);
+
+        importedPaths.Should().Equal(@"C:\in\second.md", @"C:\in\copy-2.md");
+    }
+
     // Titles
 
     [Fact]
