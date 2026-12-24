@@ -151,19 +151,18 @@ cd browser-extension
 npm ci
 npm run lint
 npm run typecheck
+npm test
 npm run build
 npm audit --audit-level=high
 ```
 
 The Android companion builds with `dotnet build src/AgentX.Mobile/AgentX.Mobile.csproj -c Release`
-after `dotnet workload install maui-android`. CI builds it on Linux, where the project
-targets `net8.0-android` only; on Windows and macOS it also targets `net8.0-ios`, which needs
-the iOS workload.
+after `dotnet workload install maui-android`. It targets Android only.
 
 ## Conventions
 
 - **Read [`DESIGN.md`](DESIGN.md) before any visual change.** It is the source of truth for
-  the Command Console design system: color, type, spacing, depth, and lamp semantics.
+  the Solid State design system: color, type, spacing, materials, and lamp semantics.
   HighContrast is deliberately exempt from the hardware skin and stays bound to
   `SystemColor*` tokens.
 - **Plain ASCII in documentation and code comments.** No em dashes, no decorative glyphs.

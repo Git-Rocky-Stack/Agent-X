@@ -11,8 +11,7 @@ namespace AgentX.Tests.CodeQuality;
 /// <para>
 /// The 2026-09 audit found 767 XAML
 /// attributes and 15 code-behind literals carrying a 6, 10 or 14, not by design but
-/// by drift, one literal at a time. scripts/normalize-spacing.py snapped them; this
-/// keeps them there.
+/// by drift, one literal at a time. They were moved to the grid; this keeps them there.
 /// </para>
 /// <para>
 /// The rule: a Margin, Padding, Spacing, RowSpacing or ColumnSpacing component of 5 or
@@ -106,8 +105,7 @@ public sealed class SpacingIsOnTheFourPixelGridTests
 
         offenders.Should().BeEmpty(
             "DESIGN.md puts every spacing stop on the 4px grid; a 6, 10 or 14 sits between " +
-            "stops and is drift, not cadence. Run scripts/normalize-spacing.py --apply, or " +
-            "pick a stop. Offenders:\n  " + string.Join("\n  ", offenders));
+            "stops and is drift, not cadence. Pick a stop. Offenders:\n  " + string.Join("\n  ", offenders));
     }
 
     [Theory]
