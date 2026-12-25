@@ -101,7 +101,8 @@ Agent-X/
   LICENSE, THIRD-PARTY-NOTICES.txt  The license of Agent-X and the notices of what it ships
   src/
     AgentX.App/                     WinUI 3 presentation layer
-      App.xaml / App.xaml.cs        Entry point, DI host, startup and shutdown
+      Program.cs                    Entry point: one copy for each data folder
+      App.xaml / App.xaml.cs        DI host, startup and shutdown
       MainWindow.xaml/.cs           Shell (plus MainWindow.CommandPalette.cs, MainWindow.JumpTo.cs, MainWindow.Rail.cs,
                                     MainWindow.StatusTrayOnboarding.cs)
       Views/                        30 pages, Dialogs/ (Command Palette, Jump To, Cheatsheet,
@@ -335,7 +336,7 @@ Other pages call Core services from their view models directly.
 
 ### 5.1 Application Bootstrap and DI Host
 
-`App.xaml.cs` is the application entry point. `OnLaunched` builds a generic host:
+`App.xaml.cs` starts the application. `OnLaunched` builds a generic host:
 
 ```csharp
 _host = Microsoft.Extensions.Hosting.Host.CreateDefaultBuilder()
@@ -1568,9 +1569,9 @@ agentx.db
 ## 12. Startup Sequence
 
 ```
-App()                          SingleInstance.TryStart (another copy on this data folder shows
-                                 its window and this process ends),
-                               InitializeComponent, ConfigureLogging (Serilog),
+Program.Main                   SingleInstance.TryStart (another copy on this data folder shows
+                                 its window and this process ends before WinUI starts)
+App()                          InitializeComponent, ConfigureLogging (Serilog),
                                ConfigureExceptionHandling (incl. ProcessExit)
 OnLaunched
   1. Build the host            appsettings.json + RagPrompts.json, UseSerilog, ConfigureServices

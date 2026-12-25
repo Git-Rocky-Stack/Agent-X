@@ -189,7 +189,8 @@ Agent-X/
 
 ```
 src/AgentX.App/
-  App.xaml, App.xaml.cs         Entry point: Serilog, DI host, startup and shutdown
+  Program.cs                    Entry point: one copy for each data folder
+  App.xaml, App.xaml.cs         Serilog, DI host, startup and shutdown
   MainWindow.xaml(.cs)          Shell: PageMap, navigation, shortcuts, title bar, backdrop
   MainWindow.Rail.cs            The rail: its plate and glass, and when it folds
   MainWindow.CommandPalette.cs  What the Command Palette lists
@@ -510,17 +511,18 @@ system-wide hotkey registered by `SystemTrayService`; it opens Quick Chat. To ad
 
 ### 4.5 Startup Sequence
 
-1. `App()`: `SingleInstance.TryStart` (when another copy runs on the same data folder, it shows its
-   window and this process ends), `InitializeComponent`, `ConfigureLogging()` (Serilog),
-   `ConfigureExceptionHandling()`.
-2. `OnLaunched()`:
+1. `Program.Main()`: `SingleInstance.TryStart`. When another copy runs on the same data folder, it shows
+   its window and this process ends. Nothing may end the process once WinUI runs, except
+   `Application.Current.Exit()`: on Windows older than 11 24H2 that counts as a crash.
+2. `App()`: `InitializeComponent`, `ConfigureLogging()` (Serilog), `ConfigureExceptionHandling()`.
+3. `OnLaunched()`:
    - builds the host (`appsettings.json`, `RagPrompts.json`, `UseSerilog`, `ConfigureServices`) and the
      `AppShutdown` that will stop it;
    - `InitializeLocalizationAsync()` applies the saved UI language before any shell resource loads;
    - creates `MainWindow` (maps, shortcuts, palette, status strip, the queued navigation to the
      Dashboard and the onboarding check), configures the tray and shows the window;
    - calls `InitializeCoreServicesAsync()` without awaiting it.
-3. `InitializeCoreServicesAsync()` awaits each step in order:
+4. `InitializeCoreServicesAsync()` awaits each step in order:
    1. `SQLitePCL.Batteries_V2.Init()`.
    2. `IDatabaseEncryptionMigrator.RecoverIfNeeded` finishes or undoes an interrupted encryption
       change.

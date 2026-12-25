@@ -158,8 +158,8 @@ Every caller waits on the same gate, so services keep database sections short an
 
 ## Startup Sequence
 
-`App()` first asks `SingleInstance` whether another copy runs on the same data folder. If one does, that
-copy shows its window and the new process ends. Otherwise `App.OnLaunched` does the following, in order
+`Program.Main` first asks `SingleInstance` whether another copy runs on the same data folder. If one does,
+that copy shows its window and the new process ends. Otherwise `App.OnLaunched` does the following, in order
 (details in docs/ARCHITECTURE.md):
 
 1. Builds the host, registers services and creates `AppShutdown`.
