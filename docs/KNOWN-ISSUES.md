@@ -11,13 +11,14 @@ _Last reviewed: 2026-12-23._
 
 ## Installation and distribution
 
-### Installers are not code-signed
-The installers published with the v2.1.1 release are not Authenticode-signed, so Windows
-SmartScreen shows an "unknown publisher" warning when you download and run them. Installers
-for later versions have not been published yet; they wait for a code-signing certificate.
-`scripts/build-installers.ps1` can already sign, timestamp and verify the app and both
-installers (`-CertificateThumbprint` or `-CertificatePath`, and `-RequireSign` to refuse an
-unsigned build). See [RELEASE-SIGNING.md](RELEASE-SIGNING.md).
+### SmartScreen may still ask about a new release
+The installer of 2.4.0 is code-signed, so Windows names its publisher. SmartScreen also looks at
+how often a file has been downloaded, so it can ask you to confirm while a release is new. See
+[RELEASE-SIGNING.md](RELEASE-SIGNING.md) for how to check a download.
+
+### No OFFLINE installer for 2.4.0
+Only the SLIM installer is published, and it downloads the built-in model on first run. For a
+computer without internet access, build the OFFLINE installer from source.
 
 ### Windows App SDK 1.6 is no longer supported by Microsoft
 Agent-X is built with Windows App SDK 1.6 (package version 1.6.250108002), which brings WinUI 3,

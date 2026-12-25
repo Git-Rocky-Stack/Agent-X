@@ -10,7 +10,7 @@
 **Description:** Local-first AI document intelligence for Windows: import your documents,
 search them by meaning, and ask questions answered from them with citations. The AI runs on
 your computer by default; cloud providers and web search are opt-in.
-**Version:** 2.4.0 ("Preset"), December 23, 2026
+**Version:** 2.4.0 ("Preset"), December 24, 2026
 **Repository:** https://github.com/Git-Rocky-Stack/Agent-X
 **License:** MIT
 **Main documentation:** docs/README.md
@@ -22,8 +22,8 @@ your computer by default; cloud providers and web search are opt-in.
 **Getting Started:**
 - Quick Start: docs/user-guide/getting-started/quick-start.md
 - Installation: SLIM installer (built-in model downloaded on first run) or OFFLINE installer
-  (model bundled), from the GitHub Releases page. The latest published installers are v2.1.1;
-  2.1.2, 2.2.0, 2.3.0 and 2.4.0 are source only and are built from the source tree.
+  (model bundled), from the GitHub Releases page. v2.4.0 has a
+  code-signed SLIM installer; its OFFLINE installer is built from the source tree.
 - First run: a five-step setup wizard (overview, built-in model download, Ollama connection and
   models, optional OpenAI and Anthropic keys, summary). No passphrase.
 

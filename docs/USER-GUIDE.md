@@ -91,12 +91,9 @@ Agent-X works on CPU-only systems; CPU inference is slower, so choose smaller mo
 
 ### Install Agent-X
 
-No installer has been published for 2.2.0, 2.3.0, or 2.4.0. The latest published installers are those of [2.1.1](https://github.com/Git-Rocky-Stack/Agent-X/releases/tag/v2.1.1); they contain that version, not what this guide describes, and they lack the security fixes of 2.1.2. They are not code-signed, so Windows SmartScreen asks you to confirm. To use 2.4.0, [build it from source](README.md#build-from-source).
+Download `AgentX-Setup-2.4.0-x64.exe` from the [v2.4.0 release](https://github.com/Git-Rocky-Stack/Agent-X/releases/tag/v2.4.0). It is code-signed, so Windows names its publisher; SmartScreen may still ask you to confirm while the release is new.
 
-A build produces two installers:
-
-- `AgentX-Setup-2.4.0-x64.exe` does not include the built-in model. Setup offers **Download Model** (about 1.9 GB), and OpenAI or Anthropic keys work at once without it.
-- `AgentX-Setup-2.4.0-x64-offline.exe` includes the built-in model (Llama 3.2 3B, Q4_K_M) for a first run without internet access.
+The installer does not include the built-in model. Setup offers **Download Model** (about 1.9 GB), and OpenAI or Anthropic keys work at once without it. For a computer without internet access, [build the OFFLINE installer from source](README.md#build-from-source); it includes the built-in model (Llama 3.2 3B, Q4_K_M).
 
 1. Run the installer.
 2. Start Agent-X from the Start Menu, or from the desktop shortcut if you asked for one.

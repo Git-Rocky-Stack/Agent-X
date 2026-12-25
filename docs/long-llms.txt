@@ -98,9 +98,8 @@ and the version. A click on a lamp opens its page.
   1.9 GB, is downloaded from Hugging Face on first run) and
   `AgentX-Setup-<version>-x64-offline.exe` (OFFLINE, model bundled, hosted outside GitHub).
   A per-user install needs no administrator rights and goes to
-  `%LOCALAPPDATA%\Programs\Agent-X`; installing for all users is also offered. The latest
-  published installers are v2.1.1; 2.1.2, 2.2.0, 2.3.0 and 2.4.0 are source only and are built
-  from the source tree.
+  `%LOCALAPPDATA%\Programs\Agent-X`; installing for all users is also offered. v2.4.0 has a
+  code-signed SLIM installer; its OFFLINE installer is built from the source tree.
 - **Setup wizard (five steps):** Overview; Built-in Model (its state, Download Model, and
   whether the graphics card is used); Ollama (Ollama address, Test Connection, the chat model
   from that server, and the embedding model: the built-in one when it is installed, or one from

@@ -10,7 +10,7 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
 
 Nothing yet.
 
-## [2.4.0] - 2026-12-23 - "Preset"
+## [2.4.0] - 2026-12-24 - "Preset"
 
 Workspace Profiles do what their name says, and Agent-X moves to a supported .NET.
 
@@ -34,6 +34,9 @@ Workspace Profiles do what their name says, and Agent-X moves to a supported .NE
 - **`THIRD-PARTY-NOTICES.txt`**: every package, native library, font and AI model Agent-X is built
   with, with version, copyright and license text. It is installed with the app, and
   **Open Third-Party Notices** in the Terms of Service opens it.
+- **A code-signed installer**, the first installer since 2.1.1. The installer and the program files
+  of Agent-X carry a time-stamped signature. It is the SLIM installer, which downloads the built-in
+  model on first run.
 
 ### Changed
 
@@ -74,6 +77,11 @@ Workspace Profiles do what their name says, and Agent-X moves to a supported .NE
 - `IRagPipeline.AskAsync` has no `enableResearchMode`, and `RagResponse` no `WebCitations`. Nothing
   set it, and the web results never reached the model. Research Mode in AI Chat is not affected.
 - `dotnet-ef` is pinned to 10.0.16.
+- `build-installers.ps1` signs with Azure Artifact Signing (`-AzureSigningMetadata`), signs the
+  libraries that hold the program as well as the executable that starts them, and refuses a
+  signature without a time stamp. `release-installer.yml` runs it on GitHub after the maintainer
+  approves, tries the installer and drafts the release. See
+  [RELEASE-SIGNING.md](docs/RELEASE-SIGNING.md).
 
 ## [2.3.0] - 2026-12-23 - "Solid State"
 

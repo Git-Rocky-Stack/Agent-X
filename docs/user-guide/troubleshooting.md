@@ -30,7 +30,7 @@ Two places help with almost every problem below: the **log files** in `%LocalApp
 **Solutions:**
 
 1. **Allow it past SmartScreen**
-   - The installers are not code-signed, so SmartScreen may show "Windows protected your PC"
+   - The installer is code-signed, but SmartScreen may show "Windows protected your PC" while a release is new
    - Choose **More info**, check that the file came from the Agent-X release page, then **Run anyway**
 
 2. **Verify Windows version**
@@ -43,8 +43,8 @@ Two places help with almost every problem below: the **log files** in `%LocalApp
 
 4. **Verify the download**
    - Re-download the installer
-   - The latest published installers are those of v2.1.1: 228 MiB (SLIM, `AgentX-Setup-2.1.1-x64.exe`) and 2.07 GiB (OFFLINE, `AgentX-Setup-2.1.1-x64-offline.exe`)
-   - Compare `Get-FileHash <file> -Algorithm SHA256` with the checksum published with the release, when there is one
+   - `AgentX-Setup-2.4.0-x64.exe` (SLIM) is 189 MiB
+   - Compare `Get-FileHash <file> -Algorithm SHA256` with `SHA256SUMS.txt` on the release page
 
 ### Installation Fails Mid-Process
 
