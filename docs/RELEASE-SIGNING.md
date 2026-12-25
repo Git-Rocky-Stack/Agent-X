@@ -20,21 +20,43 @@ Agent-X uses **two complementary signatures**, each answering a different questi
 |---|---|---|
 | **Answers** | "Can Windows trust this publisher?" | "Is this file the one this repository released, unmodified?" |
 | **Tool** | `signtool` (this script) | `cosign` (CI) |
-| **Where it runs** | **Locally**, by the maintainer | **GitHub Actions** (`release-provenance.yml`) |
-| **Key material** | A real code-signing certificate | **None** - an ephemeral certificate from Fulcio, for the GitHub OIDC identity |
+| **Where it runs** | **GitHub Actions** (`release-installer.yml`), after the maintainer approves it; or on the maintainer's computer | **GitHub Actions** (`release-provenance.yml`) |
+| **Key material** | A real code-signing certificate, whose key stays in Azure | **None** - an ephemeral certificate from Fulcio, for the GitHub OIDC identity |
 | **Visible to** | Every Windows user (removes SmartScreen "Unknown Publisher") | Anyone who runs `cosign verify-blob` |
 | **Recorded in** | The signature + RFC-3161 timestamp | The public **Rekor** transparency log |
 
 They are not substitutes. Authenticode names the publisher to Windows, which the install warning
 depends on; cosign/Rekor lets anyone check the released file. The rest of this document
-covers Layer 1 (local); Layer 2 is described under
+covers Layer 1; Layer 2 is described under
 [CI keyless provenance](#layer-2---ci-keyless-provenance-cosign--rekor) below.
 
 > **Where the certificate comes from.** Agent-X signs with Azure Artifact Signing (formerly Trusted
 > Signing). [`SIGNPATH-APPLICATION.md`](SIGNPATH-APPLICATION.md) describes another way, a free
 > certificate for open-source projects. Layer 2 (cosign/Rekor) needs no certificate.
 
-## Layer 1 - Authenticode (local)
+## Layer 1 - Authenticode
+
+### Make a release on GitHub
+
+`.github/workflows/release-installer.yml` builds and signs the SLIM installer on a fresh Windows
+machine, installs it there, starts the app, removes it, and drafts the release.
+
+1. Put a tag `vX.Y.Z` on `main`. It must be the version in `Directory.Build.props`, and
+   `docs/vX.Y.Z-RELEASE-NOTES.md` must exist.
+2. Start **Release Installer (signed)** for that tag: on the Actions page, or with
+   `gh workflow run release-installer.yml --ref vX.Y.Z`. Started from `main` it is a rehearsal and
+   drafts nothing.
+3. Approve the run. Until then the job waits and cannot sign.
+4. Look at the picture of the first start, which the run keeps, and at the draft. Publish the draft.
+   That starts Layer 2.
+
+**What guards the signing.** The job runs in the GitHub environment `release`, which only the
+maintainer approves and only `main` and `v*` tags may use. Azure trusts the short-lived identity that
+GitHub gives a job of that environment, so there is no password or key to steal. The identity
+(`agentx-github-release`, a managed identity) has one right: to sign with this one certificate
+profile. The job cannot write to the repository, and every action it runs is pinned to a commit.
+
+The rest of this section is for a build on a computer of your own, which the OFFLINE installer needs.
 
 ### Prerequisites
 
@@ -125,22 +147,21 @@ unless the file has a valid signature and `SHA256SUMS.txt` beside it lists exact
 hands the R2 credentials to rclone in its environment, not on the command line. `-DryRun` makes the
 checks and uploads nothing.
 
-### Why Authenticode stays local
+### What CI does without the certificate
 
-Signing needs the **maintainer's own sign-in to Azure**, or a certificate that must not leave the
-maintainer's computer, so it runs in this manual release pipeline rather than a normal CI job. CI
-covers everything that does not need the certificate: build, tests, coverage, formatting, dependency + locale audits, the
-Android build - and Layer 2 provenance below, which needs **no** secret.
+Build, tests, coverage, formatting, the dependency and locale audits, the Android build, and Layer 2
+below. None of these can sign as the publisher.
 
 ## Release checklist (from the QA audit)
 
 1. Stop distributing the existing unsigned v2.1.1 asset.
-2. Build from a clean checkout of current `main` (no `-SkipPublish`), with `-RequireSign`.
+2. Build with `release-installer.yml`, or from a clean checkout of current `main` (no `-SkipPublish`)
+   with `-RequireSign`.
 3. Confirm the provenance gate passed and signatures verified `Valid`.
 4. Publish `SHA256SUMS.txt`, the source commit, and a release note explaining that the prior
    asset did not contain the security remediation.
-5. Smoke-test the signed installer on a clean Windows profile and a representative legacy-upgrade
-   database before upload.
+5. Smoke-test the signed installer on a clean Windows profile (`release-installer.yml` does, with
+   `scripts/test-installer.ps1`) and on a representative legacy-upgrade database before upload.
 
 ## Layer 2 - CI keyless provenance (cosign + Rekor)
 

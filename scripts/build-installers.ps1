@@ -42,6 +42,8 @@ param(
     # (use this in the real release pipeline so an unsigned asset can never be produced).
     # A JSON file with Endpoint, CodeSigningAccountName and CertificateProfileName. Sign in first (az login).
     [string]$AzureSigningMetadata,
+    # Microsoft's library for signtool. Left out, it is the one the client tools install.
+    [string]$AzureSigningLibrary = (Join-Path $env:LOCALAPPDATA "Microsoft\MicrosoftArtifactSigningClientTools\Azure.CodeSigning.Dlib.dll"),
     [string]$CertificateThumbprint,
     [string]$CertificatePath,
     [string]$CertificatePassword,
@@ -95,12 +97,6 @@ function Find-SignTool {
     throw "signtool.exe not found. Install the Windows SDK signing tools or add signtool.exe to PATH."
 }
 
-function Find-AzureSigningLibrary {
-    $library = Join-Path $env:LOCALAPPDATA "Microsoft\MicrosoftArtifactSigningClientTools\Azure.CodeSigning.Dlib.dll"
-    if (Test-Path $library) { return $library }
-    throw "Azure.CodeSigning.Dlib.dll not found. Install it: winget install -e --id Microsoft.Azure.ArtifactSigningClientTools"
-}
-
 # Checked before the publish, which takes minutes.
 if (-not [string]::IsNullOrWhiteSpace($AzureSigningMetadata)) {
     if (-not (Test-Path -LiteralPath $AzureSigningMetadata)) { throw "Azure signing metadata not found: $AzureSigningMetadata" }
@@ -109,7 +105,9 @@ if (-not [string]::IsNullOrWhiteSpace($AzureSigningMetadata)) {
     foreach ($name in 'Endpoint', 'CodeSigningAccountName', 'CertificateProfileName') {
         if ([string]::IsNullOrWhiteSpace($azureAccount.$name)) { throw "$AzureSigningMetadata has no $name." }
     }
-    Find-AzureSigningLibrary | Out-Null
+    if (-not (Test-Path -LiteralPath $AzureSigningLibrary)) {
+        throw "$AzureSigningLibrary not found. Install it: winget install -e --id Microsoft.Azure.ArtifactSigningClientTools"
+    }
     # These certificates are valid for three days. The time stamp keeps the signature valid after that.
     if (-not $PSBoundParameters.ContainsKey('TimestampUrl')) { $TimestampUrl = 'http://timestamp.acs.microsoft.com' }
 }
@@ -120,7 +118,7 @@ function Invoke-Sign {
     $signtool = Find-SignTool
     $signArgs = @('sign', '/fd', 'SHA256', '/tr', $TimestampUrl, '/td', 'SHA256', '/v')
     if (-not [string]::IsNullOrWhiteSpace($AzureSigningMetadata)) {
-        $signArgs += @('/dlib', (Find-AzureSigningLibrary), '/dmdf', $AzureSigningMetadata)
+        $signArgs += @('/dlib', $AzureSigningLibrary, '/dmdf', $AzureSigningMetadata)
     } elseif (-not [string]::IsNullOrWhiteSpace($CertificateThumbprint)) {
         $signArgs += @('/sha1', $CertificateThumbprint)
     } else {

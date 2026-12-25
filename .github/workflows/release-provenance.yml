@@ -4,9 +4,9 @@ name: Release Provenance (cosign + Rekor)
 #
 # This is the CI half of Agent-X's dual-layer signing model (see docs/RELEASE-SIGNING.md):
 #
-#   Layer 1 - Authenticode (LOCAL). scripts/build-installers.ps1 signs AgentX.App.exe and the
-#             installers with the maintainer's certificate. The cert never enters CI, so this
-#             stays a manual release step.
+#   Layer 1 - Authenticode. scripts/build-installers.ps1 signs the program and the installers with
+#             the maintainer's certificate, in release-installer.yml or on the maintainer's
+#             computer. The key stays in Azure.
 #   Layer 2 - Keyless provenance (HERE, in CI). cosign signs the release's SHA256SUMS.txt using
 #             GitHub's ambient OIDC identity - NO secret, NO long-lived key. Fulcio issues an
 #             ephemeral certificate bound to this workflow's identity, and the signature is

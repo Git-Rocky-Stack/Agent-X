@@ -138,7 +138,7 @@ public sealed class ReleaseScriptsMatchTheAppTests
     {
         var script = Read("scripts", "build-installers.ps1");
 
-        script.Should().Contain("$signArgs += @('/dlib', (Find-AzureSigningLibrary), '/dmdf', $AzureSigningMetadata)");
+        script.Should().Contain("$signArgs += @('/dlib', $AzureSigningLibrary, '/dmdf', $AzureSigningMetadata)");
         script.Should().Contain("$TimestampUrl = 'http://timestamp.acs.microsoft.com'");
         Regex.Match(script, @"\$signArgs = @\((.*)\)").Groups[1].Value.Should().Contain("'/tr', $TimestampUrl");
         Regex.Match(script, @"\$signingConfigured = ([\s\S]*?)\r?\nif").Groups[1].Value.Should().Contain("$AzureSigningMetadata");

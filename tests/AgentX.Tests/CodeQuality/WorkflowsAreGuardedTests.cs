@@ -61,6 +61,25 @@ public sealed class WorkflowsAreGuardedTests
         }
     }
 
+    /// <summary>
+    /// The job that can sign waits for the maintainer, starts by hand only, cannot write to the
+    /// repository, and runs no action that somebody else could change afterwards.
+    /// </summary>
+    [Fact]
+    public void TheJobThatSigns_WaitsForApproval_AndRunsOnlyWhatWasReviewed()
+    {
+        var text = string.Join('\n', Read("release-installer.yml"));
+
+        Regex.Match(text, @"\non:\n((?:  .*\n)+)").Groups[1].Value.Trim().Should().Be("workflow_dispatch:");
+
+        var jobs = Regex.Split(text[text.IndexOf("\njobs:\n", StringComparison.Ordinal)..], @"\n(?=  \w+:\n)");
+        var signing = jobs.Should().ContainSingle(job => job.Contains("id-token: write", StringComparison.Ordinal)).Subject;
+        signing.Should().Contain("\n    environment: release\n").And.NotContain("contents: write");
+
+        Regex.Matches(text, @"uses: (\S+)").Select(use => use.Groups[1].Value)
+            .Should().NotBeEmpty().And.OnlyContain(use => Regex.IsMatch(use, "@[0-9a-f]{40}$"));
+    }
+
     private static string[] Read(string workflow) =>
         File.ReadAllLines(Path.Combine(RepositoryFiles.Root, ".github", "workflows", workflow));
 
