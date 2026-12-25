@@ -1,6 +1,9 @@
 using AgentX.App.ViewModels;
+using AgentX.Core.AI;
+using AgentX.Core.AI.Models;
 using AgentX.Core.Data.Entities;
 using AgentX.Core.Services.Collections;
+using AgentX.Core.Services.Localization;
 using AgentX.Core.Services.Workspace;
 using AgentX.Tests.Helpers;
 using FluentAssertions;
@@ -13,11 +16,15 @@ namespace AgentX.Tests.ViewModels;
 public sealed class WorkspaceProfileViewModelTests
 {
     private readonly Mock<IWorkspaceProfileService> _profileService = new();
+    private readonly Mock<IActiveProfileService> _activeProfile = new();
     private readonly Mock<ICollectionService> _collectionService = new();
+    private readonly Mock<IModelManager> _modelManager = new();
+    private readonly Mock<IAiService> _aiService = new();
 
     public WorkspaceProfileViewModelTests()
     {
         StoreCollections();
+        Install("llama3.1:8b", "mistral:latest", "nomic-embed-text:latest");
     }
 
     [Fact]
@@ -94,7 +101,7 @@ public sealed class WorkspaceProfileViewModelTests
 
         viewModel.EditName = "  Writing Focus  ";
         viewModel.EditDescription = "  Updated description  ";
-        viewModel.EditModel = "  mistral:latest  ";
+        Pick(viewModel, "mistral:latest");
         viewModel.EditNotes = "   ";
         viewModel.EditIsDefault = true;
         viewModel.Collections.Single(collection => collection.Name == "Contracts").IsChosen = false;
@@ -246,17 +253,17 @@ public sealed class WorkspaceProfileViewModelTests
         var service = new WorkspaceProfileService(db);
         await service.CreateProfileAsync("Research");
         await service.CreateProfileAsync("Writing");
-        var viewModel = new WorkspaceProfileViewModel(service, _collectionService.Object, ReswLocalization.For());
+        var viewModel = CreateViewModel(service);
         await viewModel.InitializeAsync();
         viewModel.SelectedProfile = viewModel.Profiles.Single(profile => profile.Name == "Research");
 
-        viewModel.EditModel = "llama3.2";
+        Pick(viewModel, "llama3.1:8b");
         viewModel.EditIsDefault = true;
         await viewModel.SaveProfileCommand.ExecuteAsync(null);
         viewModel.ErrorMessage.Should().BeEmpty();
 
         // The second save of the same profile failed with an EF tracking error before.
-        viewModel.EditModel = "mistral:latest";
+        Pick(viewModel, "mistral:latest");
         viewModel.EditIsDefault = false;
         await viewModel.SaveProfileCommand.ExecuteAsync(null);
         viewModel.ErrorMessage.Should().BeEmpty();
@@ -309,7 +316,7 @@ public sealed class WorkspaceProfileViewModelTests
         var copyName = localization.GetString("Workspace_CopyName", "Research");
         Store(Profile(7, "Research"));
         _profileService.Setup(service => service.DuplicateProfileAsync(7, copyName)).ReturnsAsync(Profile(8, copyName));
-        var viewModel = new WorkspaceProfileViewModel(_profileService.Object, _collectionService.Object, localization);
+        var viewModel = CreateViewModel(localization: localization);
         await viewModel.InitializeAsync();
         viewModel.SelectedProfile = viewModel.Profiles.Single();
 
@@ -320,8 +327,192 @@ public sealed class WorkspaceProfileViewModelTests
         viewModel.EditName.Should().Be(copyName);
     }
 
-    private WorkspaceProfileViewModel CreateViewModel() =>
-        new(_profileService.Object, _collectionService.Object, ReswLocalization.For());
+    // -- The model --------------------------------------------------------------------------
+
+    [Fact]
+    public async Task Models_AreTheInstalledOnesThatCanAnswer()
+    {
+        Store(Profile(1, "Research"));
+        var viewModel = await OpenAsync(1);
+
+        viewModel.Model.Options.Select(option => option.Name)
+            .Should().Equal("Model from Settings", "llama3.1:8b", "mistral:latest");
+        viewModel.Model.Selected!.Name.Should().Be("Model from Settings");
+        viewModel.ModelNote.Should().BeEmpty();
+        viewModel.Profiles[0].HasUnsavedEdits.Should().BeFalse("reading the models changes nothing");
+    }
+
+    [Fact]
+    public async Task AModelStoredWithoutItsTag_IsTheInstalledOneAndStaysAsItIs()
+    {
+        // Profiles used to be typed, and Ollama accepts "mistral" for "mistral:latest".
+        Store(Profile(1, "Research", model: "mistral"));
+        var viewModel = await OpenAsync(1);
+
+        viewModel.Model.Selected!.Value.Should().Be("mistral:latest");
+        viewModel.ModelNote.Should().BeEmpty();
+        viewModel.Profiles[0].HasUnsavedEdits.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task AModelTheProviderDoesNotHave_StaysChosenAndIsSaidToBeMissing()
+    {
+        _aiService.SetupGet(service => service.ActiveProvider)
+            .Returns(Mock.Of<IAiProvider>(provider => provider.ProviderId == "ollama" && provider.DisplayName == "Ollama"));
+        Store(Profile(1, "Research", model: "qwen3:14b"));
+        var viewModel = await OpenAsync(1);
+
+        viewModel.Model.Selected!.Value.Should().Be("qwen3:14b");
+        viewModel.ModelNote.Should().Be("Ollama does not have this model, so the one from Settings answers.");
+
+        Pick(viewModel, "mistral:latest");
+        viewModel.ModelNote.Should().BeEmpty();
+        viewModel.SaveProfileCommand.CanExecute(null).Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task WhenTheModelsCannotBeListed_TheProfileKeepsItsOwn()
+    {
+        _modelManager.Setup(manager => manager.GetInstalledModelsAsync(It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new HttpRequestException("refused"));
+        Store(Profile(1, "Research", model: "mistral:latest"));
+        var viewModel = await OpenAsync(1);
+
+        viewModel.Model.Selected!.Value.Should().Be("mistral:latest");
+        viewModel.Profiles[0].HasUnsavedEdits.Should().BeFalse();
+
+        viewModel.SelectedProfile = null;
+        await viewModel.InitializeAsync();
+        viewModel.ModelNote.Should().StartWith("The models could not be listed.").And.NotContain("refused");
+    }
+
+    // -- Using a profile --------------------------------------------------------------------
+
+    [Fact]
+    public async Task Use_PutsTheOpenProfileIntoUseAndSaysWhatFollows()
+    {
+        StoreCollections(Collection(4, "Contracts"), Collection(7, "Drafts"));
+        Store(Profile(1, "Research"), Profile(2, "Writing", model: "mistral:latest", collectionIds: "4,7"));
+        LetProfilesBeUsed();
+        var viewModel = await OpenAsync(2);
+        viewModel.Profiles.Should().NotContain(profile => profile.IsInUse);
+
+        await viewModel.UseProfileCommand.ExecuteAsync(null);
+
+        viewModel.Profiles.Select(profile => profile.IsInUse).Should().Equal(false, true);
+        viewModel.ModelInUse.Should().Be("Answers come from mistral:latest.");
+        viewModel.ScopeInUse.Should().Be("Ask Your Files and Semantic Search start with: Contracts, Drafts");
+        viewModel.UseProfileCommand.CanExecute(null).Should().BeFalse("it is in use already");
+        _profileService.Verify(service => service.UpdateProfileAsync(It.IsAny<WorkspaceProfileEntity>()), Times.Never);
+
+        await viewModel.StopProfileCommand.ExecuteAsync(null);
+
+        viewModel.Profiles.Should().NotContain(profile => profile.IsInUse);
+        viewModel.UseProfileCommand.CanExecute(null).Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task Use_AProfileWithoutCollections_SaysThatEveryDocumentIsSearched()
+    {
+        Store(Profile(1, "Research"));
+        LetProfilesBeUsed();
+        var viewModel = await OpenAsync(1);
+
+        await viewModel.UseProfileCommand.ExecuteAsync(null);
+
+        viewModel.ScopeInUse.Should().Be("Ask Your Files and Semantic Search look in every document.");
+    }
+
+    [Fact]
+    public async Task Use_SavesWhatWasChangedFirst()
+    {
+        Store(Profile(1, "Research"));
+        LetProfilesBeUsed();
+        var viewModel = await OpenAsync(1);
+        Pick(viewModel, "mistral:latest");
+
+        await viewModel.UseProfileCommand.ExecuteAsync(null);
+
+        _profileService.Verify(service => service.UpdateProfileAsync(
+            It.Is<WorkspaceProfileEntity>(profile => profile.ActiveModelId == "mistral:latest")), Times.Once);
+        viewModel.IsSaved.Should().BeTrue();
+        viewModel.Profiles[0].IsInUse.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task Use_WhenTheChangesCannotBeSaved_UsesNothing()
+    {
+        Store(Profile(1, "Research"));
+        _profileService.Setup(service => service.UpdateProfileAsync(It.IsAny<WorkspaceProfileEntity>()))
+            .ThrowsAsync(new InvalidOperationException("disk full"));
+        var viewModel = await OpenAsync(1);
+        viewModel.EditNotes = "one more thing";
+
+        await viewModel.UseProfileCommand.ExecuteAsync(null);
+
+        _activeProfile.Verify(service => service.UseAsync(It.IsAny<long>()), Times.Never);
+        viewModel.ErrorMessage.Should().StartWith("The profile was not saved.");
+    }
+
+    [Fact]
+    public async Task Use_WhenItFails_SaysSo()
+    {
+        Store(Profile(1, "Research"));
+        _activeProfile.Setup(service => service.UseAsync(1)).ThrowsAsync(new InvalidOperationException("locked"));
+        var viewModel = await OpenAsync(1);
+
+        await viewModel.UseProfileCommand.ExecuteAsync(null);
+
+        viewModel.ErrorMessage.Should().StartWith("The profile was not put into use.").And.NotContain("locked");
+        viewModel.Profiles[0].IsInUse.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task SavingAndDeleting_ReachTheProfileInUse()
+    {
+        Store(Profile(1, "Research"));
+        var viewModel = await OpenAsync(1);
+        viewModel.ConfirmDestructiveActionAsync = _ => Task.FromResult(true);
+
+        viewModel.EditNotes = "one more thing";
+        await viewModel.SaveProfileCommand.ExecuteAsync(null);
+        _activeProfile.Verify(service => service.RefreshAsync(), Times.Once);
+
+        await viewModel.DeleteProfileCommand.ExecuteAsync(null);
+        _activeProfile.Verify(service => service.RefreshAsync(), Times.Exactly(2));
+    }
+
+    private WorkspaceProfileViewModel CreateViewModel(
+        IWorkspaceProfileService? profiles = null, ILocalizationService? localization = null) =>
+        new(
+            profiles ?? _profileService.Object,
+            _activeProfile.Object,
+            _collectionService.Object,
+            _modelManager.Object,
+            _aiService.Object,
+            localization ?? ReswLocalization.For());
+
+    private void Install(params string[] models) =>
+        _modelManager.Setup(manager => manager.GetInstalledModelsAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync(models.Select(name => new AiModel { Id = name, Name = name }).ToList());
+
+    private static void Pick(WorkspaceProfileViewModel viewModel, string model) =>
+        viewModel.Model.Selected = viewModel.Model.Options.Single(option => option.Value == model);
+
+    /// <summary>Using and stopping do what the service does, from what is stored.</summary>
+    private void LetProfilesBeUsed()
+    {
+        _activeProfile.Setup(service => service.UseAsync(It.IsAny<long>())).Returns(async (long id) =>
+        {
+            var profile = (await _profileService.Object.GetProfileAsync(id))!;
+            _aiService.SetupGet(service => service.ActiveModelId).Returns(profile.ActiveModelId ?? "llama3.1:8b");
+            _activeProfile.SetupGet(service => service.Current).Returns(new ProfileInUse(
+                id, profile.Name, profile.ActiveModelId, CollectionSet.Parse(profile.ActiveCollectionIds)));
+        });
+        _activeProfile.Setup(service => service.StopAsync())
+            .Callback(() => _activeProfile.SetupGet(service => service.Current).Returns((ProfileInUse?)null))
+            .Returns(Task.CompletedTask);
+    }
 
     private async Task<WorkspaceProfileViewModel> OpenAsync(long id)
     {

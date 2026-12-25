@@ -37,7 +37,7 @@ public static class WorkflowStepSettings
     public static IReadOnlyList<string> OutputFormats { get; } =
         ["json", "markdown", "html", "bullet_list", "numbered_list"];
 
-    private static readonly IReadOnlyList<string> DocumentLookupSettings = ["collectionId"];
+    private static readonly IReadOnlyList<string> DocumentLookupSettings = ["collection", "collectionId"];
     private static readonly IReadOnlyList<string> TextTransformSettings = ["transform"];
     private static readonly IReadOnlyList<string> ConditionalBranchSettings = ["condition", "value", "trueBranch", "falseBranch"];
     private static readonly IReadOnlyList<string> OutputFormatSettings = ["format", "prefix", "suffix"];
@@ -52,7 +52,7 @@ public static class WorkflowStepSettings
     /// <summary>A working example of the settings for this step type, or empty when it has none.</summary>
     public static string Example(string? stepType) => stepType switch
     {
-        DocumentLookup => "{\"collectionId\": 3}",
+        DocumentLookup => "{\"collection\": \"Contracts\"}",
         TextTransform => "{\"transform\": \"lowercase\"}",
         ConditionalBranch => "{\"condition\": \"contains\", \"value\": \"urgent\", \"trueBranch\": \"Urgent: {{previous_output}}\", \"falseBranch\": \"{{previous_output}}\"}",
         OutputFormat => "{\"format\": \"bullet_list\"}",
@@ -121,6 +121,12 @@ public static class WorkflowStepSettings
 
     private static WorkflowStepSettingsProblem? CheckDocumentLookup(JsonElement root)
     {
+        // Whether a collection has this name is only known when the step runs.
+        if (!TryReadText(root, "collection", out _, out var problem))
+        {
+            return problem;
+        }
+
         // The engine reads the id with TryGetInt64: a value that is not a number fails the
         // step, and a number that is not a whole number is ignored (every document is searched).
         if (root.TryGetProperty("collectionId", out var collectionId)

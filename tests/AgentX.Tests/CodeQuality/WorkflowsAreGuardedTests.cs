@@ -49,6 +49,7 @@ public sealed class WorkflowsAreGuardedTests
     [InlineData("plugins/sample-plugin/**")]
     [InlineData(".github/workflows/**")]
     [InlineData(".claude/verify-ignore")]
+    [InlineData("THIRD-PARTY-NOTICES.txt")]
     [InlineData("Directory.Build.props")]
     public void TheTests_RunWhenAFileTheyReadChanges(string path)
     {

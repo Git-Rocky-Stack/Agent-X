@@ -20,7 +20,7 @@ cd plugins/sample-plugin
 dotnet build -p:Platform=x64
 ```
 
-The output is written to `bin/x64/Debug/net8.0-windows10.0.22621.0/` (or `bin/x64/Release/...` for release builds): `SamplePlugin.dll`, `SamplePlugin.deps.json`, `SamplePlugin.pdb`, `SamplePlugin.runtimeconfig.json` and `manifest.json`, plus the Windows SDK projection assemblies (`Microsoft.Windows.SDK.NET.dll`, `WinRT.Runtime.dll`) that the host also ships. AgentX.Core and Serilog are compile-time references only, so the output contains no `AgentX.Core.dll` or `Serilog.dll`. The host provides them at run time, and its loader always uses its own copies of the assemblies it ships, so leaving them out only keeps the package small.
+The output is written to `bin/x64/Debug/net10.0-windows10.0.22621.0/` (or `bin/x64/Release/...` for release builds): `SamplePlugin.dll`, `SamplePlugin.deps.json`, `SamplePlugin.pdb`, `SamplePlugin.runtimeconfig.json` and `manifest.json`, plus the Windows SDK projection assemblies (`Microsoft.Windows.SDK.NET.dll`, `WinRT.Runtime.dll`) that the host also ships. AgentX.Core and Serilog are compile-time references only, so the output contains no `AgentX.Core.dll` or `Serilog.dll`. The host provides them at run time, and its loader always uses its own copies of the assemblies it ships, so leaving them out only keeps the package small.
 
 ## Package as .agentx-plugin
 
@@ -30,12 +30,12 @@ The output is written to `bin/x64/Debug/net8.0-windows10.0.22621.0/` (or `bin/x6
    ```
 2. Create a ZIP archive with `manifest.json` at its root, from the build output:
    ```bash
-   cd bin/x64/Release/net8.0-windows10.0.22621.0
+   cd bin/x64/Release/net10.0-windows10.0.22621.0
    zip sample-plugin.agentx-plugin manifest.json SamplePlugin.dll SamplePlugin.deps.json SamplePlugin.pdb
    ```
    Or, in PowerShell (the Plugins page accepts the `.zip` as it is):
    ```powershell
-   cd bin\x64\Release\net8.0-windows10.0.22621.0
+   cd bin\x64\Release\net10.0-windows10.0.22621.0
    Compress-Archive -Path manifest.json, SamplePlugin.dll, SamplePlugin.deps.json, SamplePlugin.pdb -DestinationPath sample-plugin.zip
    ```
    A plugin of your own also includes its private dependency DLLs; the host resolves them from the plugin folder.
@@ -92,7 +92,7 @@ The remaining types (**AiProvider**, **QuickAction**, **WorkflowStep**, **Theme*
 
 ```
 plugins/sample-plugin/
-  SamplePlugin.csproj         .NET 8 class library referencing AgentX.Core (compile time only)
+  SamplePlugin.csproj         .NET 10 class library referencing AgentX.Core (compile time only)
   manifest.json               plugin identity, compatibility, permissions
   SamplePlugin.cs             IDocumentProcessorPlugin implementation with lifecycle and state guards
   SampleDocumentProcessor.cs  document processing logic (counts, frontmatter)

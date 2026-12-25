@@ -122,12 +122,13 @@ Connecting a phone across the LAN would need all of the following, none of which
 
 ## CI
 
-`.github/workflows/android-build.yml` installs the `maui-android` workload and builds
-`src/AgentX.Mobile` (`net8.0-android`, Release) on pushes to `main` and on pull requests that change
-the mobile project, the hardware art it shares with the desktop app (`src/AgentX.App/Assets/Hardware`),
-`Directory.Build.props`, `global.json` or the workflow itself. It is a hard gate (no
-`continue-on-error`). The mobile project is not in `AgentX.sln`, so the desktop build never needs the
-MAUI workloads. It targets Android only: there is no iOS head.
+`.github/workflows/android-build.yml` sets up JDK 21 and the .NET 10 SDK, installs the `maui-android`
+workload and builds `src/AgentX.Mobile` (`net10.0-android`, Release) with
+`dotnet build src/AgentX.Mobile/AgentX.Mobile.csproj -c Release`. It runs on pushes to `main` and on
+pull requests that change the mobile project, the hardware art it shares with the desktop app
+(`src/AgentX.App/Assets/Hardware`), `Directory.Build.props`, `global.json` or the workflow itself. It
+is a hard gate (no `continue-on-error`). The mobile project is not in `AgentX.sln`, so the desktop build never needs the
+MAUI workloads. It targets Android only (API 24 and later): there is no iOS head.
 
 A green build does not prove the pages load. Every page used to crash on first display with
 "StaticResource not found" because its converters were added from code-behind after
@@ -149,6 +150,6 @@ Two separate problems, fixed in order:
    simply is not a public API. The fix is the standard bootstrap, `builder.UseMauiApp<App>()`, as
    `dotnet new maui` generates it.
 
-Supporting project facts: `Microsoft.Maui.Controls` 8.0.100 is a required explicit
-`PackageReference` (the .NET 8 MAUI SDK warns with `MA002` without it), and
+Supporting project facts: `Microsoft.Maui.Controls` 10.0.130 is a required explicit
+`PackageReference` (the MAUI SDK does not add it by itself and warns with `MA002` without it), and
 `Microsoft.Extensions.Logging.Debug` backs `builder.Logging.AddDebug()` in Debug builds.

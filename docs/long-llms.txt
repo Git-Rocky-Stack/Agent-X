@@ -6,8 +6,8 @@
 
 ## Project Overview
 
-**Agent-X** (version 2.3.0, "Solid State") is a native Windows desktop application built
-on .NET 8 and WinUI 3. It turns a personal document collection into a searchable knowledge
+**Agent-X** (version 2.4.0, "Preset") is a native Windows desktop application built
+on .NET 10 and WinUI 3. It turns a personal document collection into a searchable knowledge
 base: you import documents, search them by meaning or keyword, and ask questions that are
 answered from the documents with citations. It is MIT-licensed; the source is at
 https://github.com/Git-Rocky-Stack/Agent-X.
@@ -27,6 +27,8 @@ https://github.com/Git-Rocky-Stack/Agent-X.
   stored DPAPI-encrypted.
 - **Local REST API** on `http://localhost:9846` (loopback only, bearer token) for the browser
   extension and the Android companion.
+- **Workspace Profiles** that keep a model and a set of collections for one kind of work and put
+  both into use together.
 - **Plugins** for new document formats and Smart Inbox connectors. Plugins are not sandboxed.
 - **Solid State UI:** a design system (DESIGN.md) of metal plates, glass displays, rubber keys
   and lamps, with dark, light and high-contrast themes, localized in six languages (English,
@@ -41,9 +43,9 @@ https://github.com/Git-Rocky-Stack/Agent-X.
 | Layer | Technology |
 |-------|------------|
 | Shell | WinUI 3, Windows App SDK 1.6 (self-contained, unpackaged) |
-| Runtime | .NET 8 (the installed app is self-contained) |
+| Runtime | .NET 10 (the installed app is self-contained) |
 | MVVM and DI | CommunityToolkit.Mvvm, Microsoft.Extensions.Hosting |
-| Database | SQLite through EF Core 8 on the SQLCipher provider; 37 tables, EF Core migrations |
+| Database | SQLite through EF Core 10 on the SQLCipher provider; 37 tables, EF Core migrations |
 | Keyword search | SQLite FTS5 (BM25 ranking) |
 | Vector search | Exact scan for smaller vaults; HNSW index (HnswLite) above about 10,000 embedded chunks |
 | Built-in model | LLamaSharp 0.19 (CPU backend, CUDA 12 backend when the NVIDIA CUDA 12 Toolkit is installed) |
@@ -83,9 +85,9 @@ thirtieth page reached on first run or through Jump To:
 - **Settings**
 
 An instrument strip runs along the bottom of the window: the Menu key (shows or hides the rail,
-which also folds by itself in a window narrower than 1222), the model in use, the counts Queue
-and Vault, the lamps Model, Inbox, Sync, Jobs, Backup and Local or Network, and the version. A
-click on a lamp opens its page.
+which also folds by itself in a window narrower than 1222), the model in use and the profile in
+use, the counts Queue and Vault, the lamps Model, Inbox, Sync, Jobs, Backup and Local or Network,
+and the version. A click on a lamp opens its page.
 
 ---
 
@@ -97,17 +99,19 @@ click on a lamp opens its page.
   `AgentX-Setup-<version>-x64-offline.exe` (OFFLINE, model bundled, hosted outside GitHub).
   A per-user install needs no administrator rights and goes to
   `%LOCALAPPDATA%\Programs\Agent-X`; installing for all users is also offered. The latest
-  published installers are v2.1.1; 2.2.0 and 2.3.0 are source only and are built from the source
-  tree.
+  published installers are v2.1.1; 2.1.2, 2.2.0, 2.3.0 and 2.4.0 are source only and are built
+  from the source tree.
 - **Setup wizard (five steps):** Overview; Built-in Model (its state, Download Model, and
-  whether the graphics card is used); Ollama (Ollama address, Test Connection, and the chat and
-  embedding model from that server); Cloud Providers (optional OpenAI and Anthropic API keys);
+  whether the graphics card is used); Ollama (Ollama address, Test Connection, the chat model
+  from that server, and the embedding model: the built-in one when it is installed, or one from
+  that server); Cloud Providers (optional OpenAI and Anthropic API keys);
   Summary (Finish Setup). Finish Setup keeps the provider in use if it can answer; otherwise it
   picks the first that can: built-in model, Ollama, OpenAI, Anthropic. A built-in model
   downloaded in the wizard becomes the active provider at once. Leaving the wizard early counts
   as skipping it. There is no passphrase on a new installation.
-- **Release verification:** a cosign-signed `SHA256SUMS.txt` on each release with assets
-  (docs/RELEASE-SIGNING.md).
+- **Release verification:** releases with installers get a cosign-signed `SHA256SUMS.txt`
+  (docs/RELEASE-SIGNING.md). The v2.1.1 installers were published before this and have no such
+  signature.
 
 ---
 
@@ -146,7 +150,8 @@ Pipeline for each question:
 1. Multi-query expansion: the model writes a few rephrasings of the question.
 2. HyDE: for questions of 80 characters or more, a drafted hypothetical answer is searched too.
 3. Hybrid retrieval for every version: semantic search plus FTS5 keyword search, merged with
-   Reciprocal Rank Fusion (k=60), optionally limited to one collection.
+   Reciprocal Rank Fusion (k=60), optionally limited to one collection or to the collections of
+   the profile in use.
 4. Heuristic reranking (deduplication, diversity across documents, query-term boost), then
    reranking by the AI model.
 5. Parent-document expansion with neighboring text, then contextual compression when the passages do
@@ -199,9 +204,9 @@ Legacy .doc, RTF, EPUB, XLSX and PPTX are not supported. Plugins can add formats
 | Keyword | SQLite FTS5 with BM25 ranking | Names, identifiers, exact terms |
 | Hybrid | Both, merged with Reciprocal Rank Fusion, k=60 | Meaning and exact terms together |
 
-Filters: collection; file type (PDF, Word, Text, Code, Images, Audio, Web Pages, Calendar,
-Email); Advanced: minimum relevance (30% by default), maximum results (20 by default, up to 100),
-Imported after and Imported before; sort by relevance, date or file name. Save Search keeps the
+Filters: collection (one, or those of the profile in use); file type (PDF, Word, Text, Code,
+Images, Audio, Web Pages, Calendar, Email); Advanced: minimum relevance (30% by default), maximum
+results (20 by default, up to 100), Imported after and Imported before; sort by relevance, date or file name. Save Search keeps the
 words, the mode, the filters and the sort order under Saved Searches; Search History keeps recent
 searches, and its Clear leaves the saved ones alone.
 
@@ -299,9 +304,15 @@ recorded views.
 - **Collaborative Sync:** keeps installations in step through a shared folder, encrypted with
   a passphrase that must match on every installation (AES-GCM, PBKDF2). Every installation reads
   every package; the later change wins. Deletions, collection membership, document files,
-  passages, chat messages and settings are not synced. All installations need the same version.
-- **Profiles:** saved records (name, description, model, collections, notes); selecting one does
-  not change settings.
+  passages, chat messages and settings are not synced. Every installation needs version
+  2.3.0 or later.
+- **Profiles:** a profile holds a name, a description, a model, collections and notes for the user.
+  Use Profile puts one into use: its model answers wherever the chat model is used, and Ask Your
+  Files and Semantic Search start with its collections, as the entry "Profile: <name>". When the
+  active provider does not have the model, the model from Settings answers. Stop Using returns to
+  the model from Settings, which a profile never changes. "Use this profile when Agent-X starts"
+  marks the one a start begins with. All profiles share the same documents, conversations and
+  settings.
 - **Plugins:** installs `.agentx-plugin` packages (a ZIP with manifest.json); plugins
   add document processors or Smart Inbox connectors and run with the user's rights.
 
@@ -395,7 +406,7 @@ vaults created with a passphrase ask for it at startup.
   `/api/extension/health` requires the bearer token; CORS answers only browser-extension
   origins.
 - The log files hold the length of searches, questions and titles, not their text; names of files,
-  folders and collections appear in them.
+  folders, collections and profiles appear in them.
 - Plugins load into their own assembly load context but are not sandboxed: they run with the
   user's rights.
 - Backups can be encrypted with AES-256-GCM; the database with SQLCipher.

@@ -1,6 +1,6 @@
 # A2 Task 12: Smoke Test Checklist for Keyboard Power Mode
 
-This checklist verifies the keyboard shortcuts, the Command Palette, Jump To and the Keyboard Shortcuts dialog in version 2.3.0.
+This checklist verifies the keyboard shortcuts, the Command Palette, Jump To and the Keyboard Shortcuts dialog in version 2.4.0.
 
 ## Command Palette (Ctrl+K and Ctrl+Shift+P)
 

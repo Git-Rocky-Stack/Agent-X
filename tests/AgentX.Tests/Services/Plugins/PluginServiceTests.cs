@@ -55,13 +55,30 @@ public sealed class PluginServiceTests
         public PluginService Service { get; }
 
         /// <summary>The app data folder the service works in.</summary>
-        private readonly string _appData = Path.Combine(Path.GetTempPath(), "agentx-plugins-" + Guid.NewGuid().ToString("N"));
+        private readonly string _appData = Path.Combine(Path.GetTempPath(), AppDataPrefix + Guid.NewGuid().ToString("N"));
+
+        private const string AppDataPrefix = "agentx-plugins-";
 
         /// <summary>Where the service installs plugins.</summary>
         public string PluginBaseDir => Path.Combine(_appData, "Plugins");
 
         private readonly List<string> _cleanupDirs = new();
         private readonly List<string> _cleanupFiles = new();
+
+        /// <summary>
+        /// A plugin that is still loaded when its test ends keeps its file, so its folder outlives the
+        /// run. The next run removes it. The age spares the folders of a run at the same time.
+        /// </summary>
+        static PluginHarness()
+        {
+            foreach (var folder in Directory.EnumerateDirectories(Path.GetTempPath(), AppDataPrefix + "*"))
+            {
+                if (Directory.GetCreationTimeUtc(folder) > DateTime.UtcNow.AddHours(-1))
+                    continue;
+                try { Directory.Delete(folder, recursive: true); }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+            }
+        }
 
         public PluginHarness(bool registerInbox = false, string? hostVersion = null)
         {

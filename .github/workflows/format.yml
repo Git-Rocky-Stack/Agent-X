@@ -52,10 +52,10 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Setup .NET 8
+      - name: Setup .NET 10
         uses: actions/setup-dotnet@v5
         with:
-          dotnet-version: '8.0.x'
+          dotnet-version: '10.0.x'
 
       - name: Restore
         run: dotnet restore AgentX.sln
@@ -63,8 +63,8 @@ jobs:
       - name: Verify formatting
         shell: pwsh
         env:
-          # The runner also carries newer runtimes. dotnet format of SDK 8 rolls forward to the
-          # newest one and then fails with "Unable to locate dotnet CLI", so it stays on 8.
+          # The runner can also carry newer runtimes. dotnet format rolls forward to the newest one
+          # and then fails with "Unable to locate dotnet CLI", so it stays on the SDK's own.
           DOTNET_ROLL_FORWARD: LatestMinor
         run: |
           dotnet format AgentX.sln --verify-no-changes --no-restore --verbosity diagnostic

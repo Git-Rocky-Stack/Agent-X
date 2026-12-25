@@ -161,7 +161,7 @@ public sealed class HybridSearchOrchestrator : IHybridSearchOrchestrator
             QueryText = query.QueryText,
             TopK = Math.Min(query.TopK * multiplier, cap),
             MinScore = query.MinScore,
-            CollectionId = query.CollectionId,
+            Collections = query.Collections,
             FileTypeFilter = query.FileTypeFilter,
             CreatedAfter = query.CreatedAfter,
             CreatedBefore = query.CreatedBefore,

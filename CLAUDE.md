@@ -1,6 +1,6 @@
 # Agent-X
 
-Local-first AI document intelligence for Windows. Native .NET 8 / WinUI 3 desktop app (`src/AgentX.App`), core library (`src/AgentX.Core`), tests (`tests/AgentX.Tests`), MAUI Android companion (`src/AgentX.Mobile`).
+Local-first AI document intelligence for Windows. Native .NET 10 / WinUI 3 desktop app (`src/AgentX.App`), core library (`src/AgentX.Core`), tests (`tests/AgentX.Tests`), MAUI Android companion (`src/AgentX.Mobile`).
 
 Build: `dotnet build -p:Platform=x64` (a bare `dotnet build` fails with win-anycpu). Tests live in `AgentX.Tests`; after App-project edits, never trust `--no-build` results.
 

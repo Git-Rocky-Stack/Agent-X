@@ -108,6 +108,9 @@ public sealed class BackupService : IBackupService
     /// <inheritdoc />
     public bool LastScheduledBackupFailed => _lastScheduledBackupFailed;
 
+    /// <inheritdoc />
+    public event EventHandler? BackupsChanged;
+
     private static readonly JsonSerializerOptions ManifestJsonOptions = new()
     {
         WriteIndented = true,
@@ -249,6 +252,7 @@ public sealed class BackupService : IBackupService
 
             _db.Backups.Add(entity);
             await _db.SaveChangesAsync(ct).ConfigureAwait(false);
+            BackupsChanged?.Invoke(this, EventArgs.Empty);
 
             sw.Stop();
             Report(progress, "Complete", 100);
@@ -549,6 +553,7 @@ public sealed class BackupService : IBackupService
         await _db.SaveChangesAsync().ConfigureAwait(false);
 
         Log.Information("Backup record {BackupId} deleted", backupId);
+        BackupsChanged?.Invoke(this, EventArgs.Empty);
     }
 
     // --- IBackupService: EstimateBackupSizeAsync ---
@@ -780,6 +785,7 @@ public sealed class BackupService : IBackupService
             // Cancel any already-running loop
             StopScheduledLoop();
             _lastScheduledBackupFailed = false;
+            BackupsChanged?.Invoke(this, EventArgs.Empty);
 
             var config = await LoadScheduleConfigAsync().ConfigureAwait(false);
 
@@ -855,6 +861,7 @@ public sealed class BackupService : IBackupService
                 // A stopped loop has nothing more to say: a new schedule may be running already.
                 ct.ThrowIfCancellationRequested();
                 _lastScheduledBackupFailed = !made;
+                BackupsChanged?.Invoke(this, EventArgs.Empty);
                 delay = _lastScheduledBackupFailed && ScheduledRetryDelay < interval ? ScheduledRetryDelay : interval;
             }
         }

@@ -14,7 +14,7 @@ The default AI model runs inside Agent-X on your computer. Text leaves the compu
 - **29 pages on the navigation rail and six UI languages**, a Command Palette and Jump To, and a local REST API for the browser extension and the Android companion.
 - **Optional NVIDIA GPU offload** of the built-in model, sized from the GPU's video memory. It needs the NVIDIA CUDA 12 Toolkit on the computer (`src/AgentX.Core/AI/Providers/LocalLlmProvider.cs`).
 
-> **Version:** 2.3.0 "Solid State", December 23, 2026; see the [CHANGELOG](../CHANGELOG.md)
+> **Version:** 2.4.0 "Preset", December 23, 2026; see the [CHANGELOG](../CHANGELOG.md)
 > **Scope:** 29 navigation pages (`src/AgentX.App/MainWindow.xaml`), 37 database tables (`src/AgentX.Core/Data/AgentXDbContext.cs`), 6 UI languages (`src/AgentX.App/Strings/`)
 > **Publisher:** Rocky Elsalaymeh (Strategia-X)
 > **Platform:** Windows 10 version 2004 (build 19041) or later, x64
@@ -49,9 +49,9 @@ The default AI model runs inside Agent-X on your computer. Text leaves the compu
 
 ## Release Status
 
-Version 2.3.0 "Solid State" is the version in this source tree. It rebuilt every page in the Solid State design ([DESIGN.md](../DESIGN.md)) and repaired most of what is behind the pages. The [release notes](v2.3.0-RELEASE-NOTES.md) say what to do before an upgrade, and the [CHANGELOG](../CHANGELOG.md) has the details.
+Version 2.4.0 "Preset" is the version in this source tree. It makes Workspace Profiles take effect and moves Agent-X to .NET 10. The [release notes](v2.4.0-RELEASE-NOTES.md) say what to know before an upgrade, and the [CHANGELOG](../CHANGELOG.md) has the details. Coming from 2.2.0 or earlier, read the [release notes of 2.3.0](v2.3.0-RELEASE-NOTES.md) first: that version rebuilt every page in the Solid State design ([DESIGN.md](../DESIGN.md)) and repaired most of what is behind the pages.
 
-Versions 2.1.2, 2.2.0 and 2.3.0 are source code and release notes only; their installers wait for a code-signing certificate. The most recent release with installers attached is [v2.1.1](https://github.com/Git-Rocky-Stack/Agent-X/releases/tag/v2.1.1). To run 2.3.0, build it from this source tree ([Build from Source](#build-from-source)).
+Versions 2.1.2, 2.2.0, 2.3.0 and 2.4.0 are source code and release notes only; their installers wait for a code-signing certificate. The most recent release with installers attached is [v2.1.1](https://github.com/Git-Rocky-Stack/Agent-X/releases/tag/v2.1.1). To run 2.4.0, build it from this source tree ([Build from Source](#build-from-source)).
 
 ---
 
@@ -78,9 +78,9 @@ Every feature is free and available to every user. The built-in model and Ollama
 
 | Feature | What it does |
 |---|---|
-| **Semantic Search** | Semantic (the default), Keyword (BM25) and Hybrid modes; filters for Collection and file type, and under **Advanced** for minimum relevance (30% by default), maximum results (20 by default, up to 100) and import dates; four sort orders; Search History; and Saved Searches: **Save Search** keeps the words, the mode, the filters and the sort order. Results are cached for five minutes, and the cache is cleared when documents change. |
+| **Semantic Search** | Semantic (the default), Keyword (BM25) and Hybrid modes; filters for Collection (one, or those of the profile in use) and file type, and under **Advanced** for minimum relevance (30% by default), maximum results (20 by default, up to 100) and import dates; four sort orders; Search History; and Saved Searches: **Save Search** keeps the words, the mode, the filters and the sort order. Results are cached for five minutes, and the cache is cleared when documents change. |
 | **Hybrid search** | Semantic and keyword search run in parallel, each asked for three times as many results (at most 500), and are merged with Reciprocal Rank Fusion (k = 60). |
-| **Ask Your Files** | Answers from your indexed documents with numbered citations and a Sources panel, optionally limited to one Collection. **Passages per Answer** in Settings (default 5) sets how many passages an answer keeps. |
+| **Ask Your Files** | Answers from your indexed documents with numbered citations and a Sources panel, optionally limited to one Collection or to the collections of the profile in use. **Passages per Answer** in Settings (default 5) sets how many passages an answer keeps. |
 | **Research Mode** | With **Web search in chat** on in Settings and the **Research** button on in AI Chat, the message is also sent to a web search provider (Brave, Serper or a SearXNG instance), and the results are added to the answer with their sources. |
 
 ### Conversation and AI
@@ -96,6 +96,7 @@ Every feature is free and available to every user. The built-in model and Ollama
 | **Workflows** | Multi-step pipelines built from five step types (AI prompt, Document lookup, Text transform, Condition, Output format), four templates, import and export as JSON. A workflow runs when you start it. |
 | **Past Self** | Temporal Identity keeps a local record of the beliefs you state in chat, insights and your writing voice. Past Self lists the topics, shows what you thought about one when it was first recorded or at a time you choose, and what you think today when that changed; **Draft as Me** writes in your measured voice. Belief tracking recognizes English phrasing only. |
 | **Quick Chat** | `Win+Shift+A` opens a small always-on-top window for a one-off question to the active provider, also while the main window is hidden. |
+| **Workspace Profiles** | A profile holds a model, a set of collections and your notes for one kind of work. While it is in use, its model answers, and Ask Your Files and Semantic Search start with its collections. The model in Settings is not changed. One profile can be used from the start of Agent-X. |
 | **Multi-Model Routing** | Optional (Settings > Multi-Model Routing): picks a provider and model for each reply by task type, with the Cost Optimized, Quality Optimized or Balanced profile. With a cloud API key saved, it can send prompts to that provider. |
 | **Cost tracking** | Estimated spend for OpenAI and Anthropic from a built-in price list (local models count as free), shown in Settings as Total spend, Today and Tokens, all requests. The records are kept in `usage-history.json` for 90 days, at most 20,000 of them, so the figures survive a restart. |
 
@@ -104,8 +105,8 @@ Every feature is free and available to every user. The built-in model and Ollama
 | Feature | What it does |
 |---|---|
 | **Navigation** | A navigation rail with 29 pages (28 in four groups, and Settings in the footer), a Command Palette (`Ctrl+K`), Jump To (`Ctrl+P`) for pages, documents and conversations, and a Keyboard Shortcuts dialog (`F1`). |
-| **Instrument strip** | The strip along the bottom of the window: **Menu**, which shows or hides the navigation rail; the model in use; the counts Queue (documents waiting to be indexed) and Vault (documents in the vault); the lamps Model, Inbox, Sync, Jobs, Backup, and Local or Network; and the version. A click on a lamp opens its page. The strip is refreshed a few seconds after start and every 30 seconds after that. |
-| **Window size** | The smallest window is 960 x 600. In a window narrower than 1222 the navigation rail folds away by itself; **Menu** brings it back. |
+| **Instrument strip** | The strip along the bottom of the window: **Menu**, which shows or hides the navigation rail; the model in use and, beside it, the profile in use; the counts Queue (documents waiting to be indexed) and Vault (documents in the vault); the lamps Model, Inbox, Sync, Jobs, Backup, and Local or Network; and the version. A click on a lamp opens its page. The strip is refreshed when the AI service has started, every 30 seconds after that, and when another profile is used. |
+| **Window size** | The smallest window is 960 x 600. In a window narrower than 1222 the navigation rail folds away by itself (**Menu** brings it back) and the strip leaves out the counts. |
 | **Themes** | Dark (the default), Light and System Default. A Windows contrast theme switches the app to the system contrast colors. |
 | **Display language** | Settings > Appearance > Language: Windows default, or English, Spanish, German, French, Japanese or Chinese (Simplified), each listed under its own name. The choice is saved at once; **Restart Agent-X**, which appears below it, shows every page in the new language. |
 | **Notification area** | Closing the window hides Agent-X in the notification area; the icon's menu has Open Agent-X, Quick Chat, Settings and Exit. |
@@ -114,7 +115,7 @@ Every feature is free and available to every user. The built-in model and Ollama
 
 ## Privacy: What Leaves the Computer and When
 
-Agent-X keeps its database, settings, models and logs in `%LOCALAPPDATA%\AgentX`. Nothing is sent anywhere until you set up one of the services below, and Agent-X has no telemetry, crash reporting or update check. The log files hold the length of a search, a question or a title, not its text; names of files, folders and collections do appear in them. Speech-to-text, OCR, the built-in model, the search indexes and backups stay on the computer.
+Agent-X keeps its database, settings, models and logs in `%LOCALAPPDATA%\AgentX`. Nothing is sent anywhere until you set up one of the services below, and Agent-X has no telemetry, crash reporting or update check. The log files hold the length of a search, a question or a title, not its text; names of files, folders, collections and profiles do appear in them. Speech-to-text, OCR, the built-in model, the search indexes and backups stay on the computer.
 
 | When | What leaves the computer | Where it goes |
 |---|---|---|
@@ -163,12 +164,12 @@ The local REST API listens on `http://localhost:9846`, the loopback name, and is
 
 | Requirement | Notes |
 |---|---|
-| .NET SDK 8.0.421 or newer | Pinned in [`global.json`](../global.json) with `rollForward: latestFeature` |
-| Windows | Windows 10 version 2004 or later; the app project targets `net8.0-windows10.0.22621.0` |
-| Visual Studio 2022 (optional) | With the .NET desktop and WinUI workloads; the CLI alone also works |
+| .NET 10 SDK, 10.0.405 or later | Pinned in [`global.json`](../global.json) with `rollForward: latestFeature` |
+| Windows | Windows 10 version 2004 or later; the app project targets `net10.0-windows10.0.22621.0` |
+| Visual Studio 2026 (optional) | Version 18 or later, because this SDK needs MSBuild 18; with the .NET desktop and WinUI workloads. The CLI alone also works |
 | Inno Setup 6 | Only to build the installers |
 | Node 20 | Only for `browser-extension/` |
-| MAUI Android workload | Only for `src/AgentX.Mobile` (`dotnet workload install maui-android`) |
+| MAUI Android workload and JDK 21 | Only for `src/AgentX.Mobile` (`dotnet workload install maui-android`) |
 
 ---
 
@@ -181,7 +182,7 @@ The installers attached to the [v2.1.1 release](https://github.com/Git-Rocky-Sta
 - **SLIM**: `AgentX-Setup-2.1.1-x64.exe` (228 MiB), attached to the release. It does not contain the model; the onboarding wizard downloads it on first run.
 - **OFFLINE**: `AgentX-Setup-2.1.1-x64-offline.exe` (2.07 GiB), hosted at `downloads.strategia-x.com` and linked from the release notes, because it exceeds GitHub's size limit for a release file. It contains the model, so the computer never needs a connection.
 
-They are not code-signed, so Windows SmartScreen asks you to confirm, and they predate the security fixes of 2.1.2, among them the token that now protects the local REST API. For 2.3.0, build the installers yourself ([Build from Source](#build-from-source)).
+They are not code-signed, so Windows SmartScreen asks you to confirm, and they predate the security fixes of 2.1.2, among them the token that now protects the local REST API. For 2.4.0, build the installers yourself ([Build from Source](#build-from-source)).
 
 ### Setup
 
@@ -244,7 +245,7 @@ The project also lists the `win-x86` and `win-arm64` runtime identifiers (`src/A
 ```
 
 - The OFFLINE profile needs `models\llama-3.2-3b-instruct-q4_k_m.gguf`; `scripts/download-model.ps1` fetches it.
-- The output is `installer-output\AgentX-Setup-2.3.0-x64.exe` and `installer-output\AgentX-Setup-2.3.0-x64-offline.exe`, plus `SHA256SUMS.txt`.
+- The output is `installer-output\AgentX-Setup-2.4.0-x64.exe` and `installer-output\AgentX-Setup-2.4.0-x64-offline.exe`, plus `SHA256SUMS.txt`.
 - The script stops if the published `AgentX.Core.dll` lacks the security types of the audit fixes (a provenance check). Signing is optional: pass `-CertificateThumbprint` or `-CertificatePath` (with `-CertificatePassword`), and `-RequireSign` to fail without a certificate (it refuses `-SkipPublish`). See [RELEASE-SIGNING.md](RELEASE-SIGNING.md).
 
 ---
@@ -289,7 +290,7 @@ Changes on the Settings page are saved with **Save Settings** (`Ctrl+S`), except
 | Connections | Local API | On | Takes effect when you save |
 | | API Token | Generated on first start | Masked; **Show**, **Copy** and **Regenerate** (which revokes the old token at once) |
 
-The version appears at the bottom of the page ("Agent-X v2.3.0") and in the instrument strip.
+The version appears at the bottom of the page ("Agent-X v2.4.0") and in the instrument strip.
 
 ### settings.json
 
@@ -383,8 +384,8 @@ Outside the solution: `src/AgentX.Mobile` (the MAUI Android companion), `browser
 2. The main window is created and shown, and the notification-area icon is set up.
 3. `InitializeCoreServicesAsync` finishes or undoes an encryption change a crash interrupted, then unlocks the database: with the DPAPI-wrapped key, or for an older passphrase keystore by asking for the passphrase.
 4. The startup orchestrator applies pending EF Core migrations and, only if that succeeds, starts the local REST API and the built-in connectors. If migration fails, Agent-X starts no data feature and shows "Agent-X could not start" with recovery steps.
-5. The FTS5 keyword index is initialized, auto-sync resumes when it was on, and workflow runs left running by an earlier session are marked as interrupted.
-6. The AI service creates the active provider and checks its connection (this loads the built-in model when it is the active provider), then feature flags, the theme, enabled plugins, scheduled backups, the indexing pipeline and the watch folders start.
+5. The FTS5 keyword index is initialized, auto-sync resumes when it was on, workflow runs left running by an earlier session are marked as interrupted, and the profile marked **Use this profile when Agent-X starts** is put into use.
+6. The AI service creates the active provider, with the model of the profile in use if there is one, and checks its connection (this loads the built-in model when it is the active provider). Then the instrument strip starts its readings, and feature flags, the theme, enabled plugins, scheduled backups, the indexing pipeline and the watch folders start.
 7. If onboarding has not been completed, the shell hides the navigation rail and opens the onboarding wizard.
 
 One copy runs for each data folder. Starting Agent-X a second time shows the window of the copy that is running, also when it was closed to the notification area.
@@ -417,14 +418,14 @@ The rail in `MainWindow.xaml` has 29 pages: 28 in four groups and Settings in it
 | SYSTEM | Model Manager | `ModelManager` | The active provider's installed models (**Set Active**, **Copy** the name, **Delete** after a confirmation); **Download** by name (an Ollama library model, or with the built-in provider one of its two catalog files); and the **Speech-to-Text Model** section (Download, Cancel download, Remove) |
 | | Hardware Advisor | `HardwareAdvisor` | Graphics card, processor, memory and neural processor, how large a model may be, and Ollama models that fit, to download |
 | | Backup & Restore | `BackupRestore` | Create Backup, Scheduled Backups and Restore from Backup, with the backups made so far |
-| | Profiles | `WorkspaceProfiles` | Named records (a description, a model name, collections and notes), one of them marked as the default. Profiles are not applied: all of them share one vault, one set of conversations and one set of settings |
+| | Profiles | `WorkspaceProfiles` | **Create Profile**, **Use Profile**, **Stop Using**, **Duplicate** and **Delete Profile**. A profile holds a model (picked from the installed ones, or **Model from Settings**), collections, a description and notes for yourself. **Use this profile when Agent-X starts** marks the one a start begins with. All profiles share one vault, one set of conversations and one set of settings |
 | | Plugins | `PluginManager` | Install, enable, disable and uninstall plugins |
 | | Collaborative Sync | `SyncSettings` | Sync Folder, Encryption Key, Sync Interval, Sync Scope, Sync automatically, Sync Now and Sync History |
 | | Calendar | `CalendarSettings` | Google Calendar and Outlook Calendar accounts with their credentials, and sync settings |
 | | Email | `EmailSettings` | Gmail and Outlook accounts with their credentials, sync settings and Folders to sync |
 | SUPPORT | User Guide | `UserGuide` | The in-app guide, in all six languages |
 | | Privacy Policy | `PrivacyPolicy` | The privacy policy |
-| | Terms of Service | `TermsOfService` | The terms of service |
+| | Terms of Service | `TermsOfService` | The terms of service, with **Open Third-Party Notices** |
 | (footer) | Settings | `Settings` | See [Settings Page](#settings-page) |
 | (not on the rail) | Onboarding | `Onboarding` | The first-run wizard; `Ctrl+P` > Onboarding opens it again |
 
@@ -462,6 +463,8 @@ public interface IAiProvider : IDisposable
 | `anthropic` | `AnthropicProvider` | `HttpClient` to the Messages API, streamed with server-sent events. The model list comes from the Models API, with a fallback list (Claude Opus 5.5, Claude Sonnet 5, Claude Haiku 4.5). Temperature is sent only to older model families, clamped to 0 to 1. No embeddings |
 
 Cloud usage is recorded by the cost tracker (`src/AgentX.Core/AI/Models/CostTracker.cs`).
+
+While a workspace profile is in use, `ActiveProfileService` (`src/AgentX.Core/Services/Workspace/`) has `AiService` answer with the model of the profile. Settings are not written, and when the active provider does not have that model, the one from Settings answers.
 
 ### Embeddings
 
@@ -525,7 +528,7 @@ Plugins can add formats that no built-in processor handles. The Import Files pic
 
 1. **Multi-query:** the model writes three variations of the question.
 2. **HyDE:** for a question of 80 characters or more, the model writes a hypothetical answer that is searched as well.
-3. **Hybrid search** for every query, and the results are merged.
+3. **Hybrid search** for every query, in the chosen collections or the whole vault, and the results are merged.
 4. **PII redaction:** email addresses, phone numbers, social security numbers, credit card numbers, API keys and IP addresses in the passages are masked before any text is sent to the model (again after parent retrieval).
 5. **Reranking:** a heuristic pass (duplicates, diversity, query terms), then a model pass when more than two passages remain.
 6. **Parent retrieval** widens passages with their neighbors, and **compression** trims them to what answers the question when they do not fit the context window.
@@ -589,7 +592,7 @@ All data lives under `%LOCALAPPDATA%\AgentX\`:
     Clips\                          Pages clipped with the browser extension
     Inbox\External, Inbox\Accepted  Connector items, and the files of accepted items
     Exports\                        Exported conversations, collections and reports
-    Temp\                           Audio conversion files
+    Temp\                           Audio conversion files, and workflow results saved to the vault
 ```
 
 ### Database Schema
@@ -629,7 +632,7 @@ Settings > Database Encryption turns on SQLCipher (AES-256) encryption of `agent
 
 The Collaborative Sync page exchanges encrypted `.axs` packages (AES-256-GCM, key derived with PBKDF2-SHA256, 100,000 iterations) through a shared **Sync Folder**, with the same **Encryption Key** on every installation. **Sync automatically** repeats every **Sync Interval** (30 minutes by default); **Sync Scope** takes everything or only the **Collections to Sync**, their documents and the annotations on those.
 
-Every installation reads every package once and remembers which it has read; packages are not renamed. When the same record changed in two places, the later change wins. Changing the folder, the key or the scope writes everything again. All installations need the same version of Agent-X: 2.2 renamed the packages it read, which hid them from the others.
+Every installation reads every package once and remembers which it has read; packages are not renamed. When the same record changed in two places, the later change wins. Changing the folder, the key or the scope writes everything again. Every installation needs version 2.3.0 or later: 2.2 renamed the packages it read, which hid them from the others.
 
 A package carries document records, Collections, tags, conversations, annotations and system prompts. It does not carry document files, passages or embeddings, chat messages, settings, deletions, or which Collections a document is in. A document arrives pending when its file exists at the same path on the receiving computer. The sync configuration, including the key, is stored in the database (`user_settings`).
 
@@ -694,8 +697,9 @@ Agent-X is free and open-source under the MIT License ([LICENSE](../LICENSE)). T
 ```
 Agent-X/
     AgentX.sln                  Desktop app, core library, tests, LocaleAudit
-    Directory.Build.props       Version, C# 12, shared build settings
-    global.json                 .NET SDK 8.0.421, rollForward latestFeature
+    Directory.Build.props       Version, C# 14, shared build settings
+    global.json                 .NET SDK 10.0.405, rollForward latestFeature
+    THIRD-PARTY-NOTICES.txt     Licenses of the libraries, fonts and AI models; ships with the app
     src/
         AgentX.App/             WinUI 3 desktop app
             App.xaml.cs         Host, service registration, startup, logging
@@ -739,10 +743,10 @@ Agent-X/
 | UI framework | Microsoft.WindowsAppSDK (WinUI 3, self-contained) | 1.6.250108002 |
 | MVVM | CommunityToolkit.Mvvm | 8.2.2 |
 | WinUI controls and animations | CommunityToolkit.WinUI.Controls.Primitives, CommunityToolkit.WinUI.Animations | 8.1.240916 |
-| Hosting and DI | Microsoft.Extensions.Hosting | 8.0.1 |
-| ORM | Microsoft.EntityFrameworkCore.Sqlite.Core | 8.0.11 |
-| SQLite driver | Microsoft.Data.Sqlite.Core | 8.0.11 |
-| SQLite with encryption | SQLitePCLRaw.bundle_e_sqlcipher | 2.1.7 |
+| Hosting and DI | Microsoft.Extensions.Hosting | 10.0.16 |
+| ORM | Microsoft.EntityFrameworkCore.Sqlite.Core | 10.0.16 |
+| SQLite driver | Microsoft.Data.Sqlite.Core | 10.0.16 |
+| SQLite with encryption | SQLitePCLRaw.bundle_e_sqlcipher | 2.1.11 |
 | Vector index | HnswLite | 1.0.6 |
 | AI abstractions | Microsoft.Extensions.AI.Abstractions | 9.0.0-preview.9.24525.1 |
 | Built-in model runtime | LLamaSharp, LLamaSharp.Backend.Cpu, LLamaSharp.Backend.Cuda12.Windows | 0.19.0 |
@@ -755,14 +759,13 @@ Agent-X/
 | Markdown | Markdig | 0.37.0 |
 | HTML parsing | HtmlAgilityPack | 1.11.67 |
 | Headless browser | Microsoft.Playwright | 1.59.0 |
-| Logging | Serilog, Serilog.Sinks.File | 4.0.2, 6.0.0 |
-| System information | System.Management | 8.0.0 |
+| Logging | Serilog, Serilog.Sinks.File | 4.4.2, 6.0.0 |
+| System information | System.Management | 10.0.16 |
 | Notification-area icon | H.NotifyIcon.WinUI | 2.1.3 |
-| One copy per data folder | System.Threading.AccessControl | 8.0.0 |
 | Tests | xunit, Moq, FluentAssertions | 2.9.2, 4.20.72, 6.12.2 |
 | Installer | Inno Setup | 6 |
-| Language | C# 12 | .NET 8 |
-| Target framework | net8.0-windows10.0.22621.0 (minimum 10.0.19041) | |
+| Language | C# 14 | .NET 10 |
+| Target framework | net10.0-windows10.0.22621.0 (minimum 10.0.19041) | |
 
 ---
 
@@ -779,6 +782,8 @@ Agent-X/
 | [PLUGIN-DEVELOPMENT-GUIDE.md](PLUGIN-DEVELOPMENT-GUIDE.md) | Writing plugins |
 | [CI.md](CI.md), [RELEASE-SIGNING.md](RELEASE-SIGNING.md) | CI workflows and signing releases |
 | [DESIGN.md](../DESIGN.md) | The Solid State design system |
+| [CHANGELOG](../CHANGELOG.md), release notes of [2.4.0](v2.4.0-RELEASE-NOTES.md) and [2.3.0](v2.3.0-RELEASE-NOTES.md) | What changed, and what to know before an upgrade |
+| [Audit of 2026-06-02](../AGENTX_AUDIT_FINDINGS.md), [audit of 2026-06-19](COMPREHENSIVE-QA-AUDIT-2026-06-19.md) | Dated records of two past audits, with the state of each finding |
 
 ---
 
@@ -793,3 +798,5 @@ Agent-X/
 Copyright (c) 2026 Rocky Elsalaymeh.
 
 Agent-X is released under the MIT License; see [LICENSE](../LICENSE) at the repository root. You may use, copy, modify, merge, publish, distribute, sublicense and sell copies of the software, provided the copyright notice and the permission notice are included.
+
+The libraries, fonts and AI models Agent-X is built with keep their own licenses. [THIRD-PARTY-NOTICES.txt](../THIRD-PARTY-NOTICES.txt) lists them and is installed with the app.

@@ -59,29 +59,4 @@ public class WebCitationTests
     {
         Enum.GetNames<WebCitationSource>().Should().Contain(["Vault", "Web"]);
     }
-
-    [Fact]
-    public void RagResponse_WebCitations_DefaultIsNull()
-    {
-        var response = new AgentX.Core.Search.Models.RagResponse();
-        response.WebCitations.Should().BeNull();
-    }
-
-    [Fact]
-    public void RagResponse_WebCitations_CanBeSet()
-    {
-        var webCitations = new List<WebCitation>
-        {
-            new() { Title = "Web Source 1", Url = "https://example.com", Source = WebCitationSource.Web },
-            new() { Title = "Web Source 2", Url = "https://example.org", Source = WebCitationSource.Web }
-        };
-
-        var response = new AgentX.Core.Search.Models.RagResponse
-        {
-            WebCitations = webCitations
-        };
-
-        response.WebCitations.Should().NotBeNull();
-        response.WebCitations.Should().HaveCount(2);
-    }
 }

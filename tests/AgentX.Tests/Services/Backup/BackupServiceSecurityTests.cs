@@ -246,8 +246,7 @@ public sealed class BackupServiceSecurityTests
         var salt = RandomNumberGenerator.GetBytes(saltSize);
         var iv = RandomNumberGenerator.GetBytes(ivSize);
 
-        using var kdf = new Rfc2898DeriveBytes(password, salt, iterations, HashAlgorithmName.SHA256);
-        var key = kdf.GetBytes(keyBits / 8);
+        var key = Rfc2898DeriveBytes.Pbkdf2(password, salt, iterations, HashAlgorithmName.SHA256, keyBits / 8);
 
         using var aes = Aes.Create();
         aes.KeySize = keyBits;

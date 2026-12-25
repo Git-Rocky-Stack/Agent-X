@@ -202,6 +202,55 @@ public sealed class OnboardingViewModelTests : IDisposable
     }
 
     [Fact]
+    public async Task An_index_of_the_built_in_model_is_not_moved_to_Ollama()
+    {
+        // "all-minilm", the setting of a fresh install, means the built-in model once it is there.
+        _bootstrap.Setup(b => b.IsInstalled()).Returns(true);
+        OllamaHas("llama3.2:latest", "all-minilm:latest");
+        var viewModel = await StartedAsync();
+
+        await GoToSummaryAsync(viewModel);
+        viewModel.EmbeddingModels.Select(model => model.DisplayName)
+            .Should().Equal("Built-in model", "llama3.2:latest", "all-minilm:latest");
+        viewModel.SummaryEmbeddingModel.Should().Be("Built-in model");
+
+        await viewModel.FinishCommand.ExecuteAsync(null);
+        _settings.EmbeddingModel.Should().Be("all-minilm");
+    }
+
+    [Fact]
+    public async Task Ollamas_model_can_still_be_picked_for_the_index()
+    {
+        _bootstrap.Setup(b => b.IsInstalled()).Returns(true);
+        OllamaHas("llama3.2:latest", "all-minilm:latest");
+        var viewModel = await StartedAsync();
+        await NextAsync(viewModel, 2);
+
+        viewModel.SelectedEmbeddingModel = "all-minilm:latest";
+        await viewModel.TestConnectionCommand.ExecuteAsync(null);
+        await NextAsync(viewModel, 2);
+        viewModel.SummaryEmbeddingModel.Should().Be("all-minilm:latest");
+
+        await viewModel.FinishCommand.ExecuteAsync(null);
+        _settings.EmbeddingModel.Should().Be("all-minilm:latest");
+    }
+
+    [Fact]
+    public async Task A_built_in_model_that_arrives_after_Ollama_answered_takes_the_index()
+    {
+        OllamaHas("llama3.2:latest", "all-minilm:latest");
+        var viewModel = await StartedAsync();
+        await NextAsync(viewModel, 2);
+        viewModel.SelectedEmbeddingModel.Should().Be("all-minilm:latest");
+
+        _bootstrap.Setup(b => b.IsInstalled()).Returns(true);
+        await viewModel.DownloadLocalModelCommand.ExecuteAsync(null);
+        await NextAsync(viewModel, 2);
+
+        viewModel.SummaryEmbeddingModel.Should().Be("Built-in model");
+    }
+
+    [Fact]
     public async Task Finding_no_Ollama_is_reported_only_when_the_user_asks()
     {
         var viewModel = await StartedAsync();

@@ -153,8 +153,11 @@
                                             Style="{StaticResource SectionTitleStyle}" />
                     <TextBlock x:Uid="Terms_AgentXIntegratesWith" Text="Agent-X can work with software and services of others: the built-in Llama 3.2 model by Meta, Ollama, OpenAI, Anthropic, Google, Microsoft, Brave Search, Serper and SearXNG. Each is subject to its own license or terms of service, which are separate from these Terms. You are responsible for reviewing and complying with the terms of those you use."
                                Style="{StaticResource BodyStyle}" />
-                    <TextBlock x:Uid="Terms_AgentXAlsoUses" Text="Agent-X also uses various open-source libraries and fonts, each governed by its own license. Your use of Agent-X constitutes acceptance of these third-party license terms."
+                    <TextBlock x:Uid="Terms_AgentXAlsoUses" Text="Agent-X also uses various open-source libraries and fonts, each governed by its own license. Your use of Agent-X constitutes acceptance of these third-party license terms. Their notices and license texts are installed with Agent-X. Built with Llama."
                                Style="{StaticResource BodyStyle}" />
+                    <Button x:Uid="Terms_OpenNotices" Content="Open Third-Party Notices"
+                            Click="OnOpenNoticesClick"
+                            Style="{StaticResource SecondaryButtonStyle}" />
                 </StackPanel>
 
                 <StackPanel Spacing="16">

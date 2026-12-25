@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net8.0-windows10.0.22621.0</TargetFramework>
+    <TargetFramework>net10.0-windows10.0.22621.0</TargetFramework>
     <TargetPlatformMinVersion>10.0.19041.0</TargetPlatformMinVersion>
     <RootNamespace>AgentX.Tests</RootNamespace>
     <Platforms>x86;x64;ARM64</Platforms>
@@ -17,25 +17,24 @@
     <!-- .Core SQLite packages so tests exercise the same SQLCipher-only native graph as
          the app and never pull the vulnerable lib.e_sqlite3 (AX-QA-010). The fixture calls
          Batteries_V2.Init() to register the e_sqlcipher provider. -->
-    <PackageReference Include="Microsoft.Data.Sqlite.Core" Version="8.0.11" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite.Core" Version="8.0.11" />
-    <PackageReference Include="SQLitePCLRaw.bundle_e_sqlcipher" Version="2.1.7" />
-    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />
+    <PackageReference Include="Microsoft.Data.Sqlite.Core" Version="10.0.16" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite.Core" Version="10.0.16" />
+    <PackageReference Include="SQLitePCLRaw.bundle_e_sqlcipher" Version="2.1.11" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.2" />
     <PackageReference Include="Moq" Version="4.20.72" />
     <PackageReference Include="FluentAssertions" Version="6.12.2" />
     <!-- Roslyn: compiles real, loadable plugin assemblies in-process so PluginServiceTests can
          exercise the AssemblyLoadContext load -> discover -> instantiate -> lifecycle path for real
          (AX-QA-009). Test-only; never referenced by AgentX.Core or AgentX.App. -->
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.5.0" />
-    <PackageReference Include="System.IO.FileSystem.AccessControl" Version="5.0.0" />
-    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="10.0.6" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="10.0.16" />
     <!-- Wave 3c: real ConfigurationBuilder + Options DI for the prompt-catalog
          end-to-end test. Versions match Microsoft.Extensions.Hosting in App. -->
-    <PackageReference Include="Microsoft.Extensions.Configuration" Version="8.0.0" />
-    <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="8.0.1" />
-    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="8.0.1" />
-    <PackageReference Include="Microsoft.Extensions.Options" Version="8.0.2" />
-    <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" Version="8.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Configuration" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Extensions.Options" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" Version="10.0.16" />
     <PackageReference Include="xunit" Version="2.9.2" />
     <!-- Runtime-skippable facts: the JS-rendering integration tests run when a Playwright
          browser is installed (CI installs it) and skip gracefully otherwise, so a developer
@@ -51,7 +50,6 @@
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.2.2" />
     <!-- NAudio required by VoiceCoordinator linked source -->
     <PackageReference Include="NAudio" Version="2.2.1" />
-    <PackageReference Include="System.Threading.AccessControl" Version="8.0.0" />
   </ItemGroup>
 
   <ItemGroup>
@@ -107,6 +105,7 @@
     <Compile Include="..\..\src\AgentX.App\ViewModels\ConversationFolders.cs" Link="ViewModels\ConversationFolders.cs" />
     <Compile Include="..\..\src\AgentX.App\ViewModels\ChatChoices.cs" Link="ViewModels\ChatChoices.cs" />
     <Compile Include="..\..\src\AgentX.App\ViewModels\CollectionPicker.cs" Link="ViewModels\CollectionPicker.cs" />
+    <Compile Include="..\..\src\AgentX.App\ViewModels\ScopePicker.cs" Link="ViewModels\ScopePicker.cs" />
     <Compile Include="..\..\src\AgentX.App\ViewModels\DocumentDisplayItem.cs" Link="ViewModels\DocumentDisplayItem.cs" />
     <!-- DocumentNotesViewModel is the vault preview's passage and annotation state. -->
     <Compile Include="..\..\src\AgentX.App\ViewModels\DocumentNotesViewModel.cs" Link="ViewModels\DocumentNotesViewModel.cs" />

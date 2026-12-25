@@ -1,10 +1,10 @@
 # Agent-X
 
-**Local-first AI document intelligence for Windows.** Agent-X turns your own documents into a knowledge base you can search and question. It is a native .NET 8 / WinUI 3 desktop app that runs on your computer. Your documents, embeddings, conversations and database stay on your device unless you choose a cloud model provider or turn on web search.
+**Local-first AI document intelligence for Windows.** Agent-X turns your own documents into a knowledge base you can search and question. It is a native .NET 10 / WinUI 3 desktop app that runs on your computer. Your documents, embeddings, conversations and database stay on your device unless you choose a cloud model provider or turn on web search.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/Windows-10%2019041%2B%20(x64)-0078d4)](docs/README.md)
-[![.NET](https://img.shields.io/badge/.NET-8.0-512BD4)](https://dotnet.microsoft.com/)
+[![.NET](https://img.shields.io/badge/.NET-10.0-512BD4)](https://dotnet.microsoft.com/)
 [![UI](https://img.shields.io/badge/WinUI-3-blue)](https://learn.microsoft.com/windows/apps/winui/)
 [![Build and test](https://github.com/Git-Rocky-Stack/Agent-X/actions/workflows/build-test.yml/badge.svg)](docs/CI.md)
 
@@ -12,15 +12,27 @@
 
 *The app at work, 38 seconds. With sound: [download the film](https://github.com/Git-Rocky-Stack/Agent-X/raw/main/docs/media/agent-x-2.3.0.mp4) (MP4, 7 MB). The lease is a sample; the answer is the built-in model's own, with the waiting time cut.*
 
-> **This version:** 2.3.0 "Solid State", source only. **Latest installers:** [v2.1.1](https://github.com/Git-Rocky-Stack/Agent-X/releases/tag/v2.1.1). They are not code-signed yet, so Windows SmartScreen shows an "unknown publisher" prompt. Installers for later versions wait for a code-signing certificate; see [`docs/RELEASE-SIGNING.md`](docs/RELEASE-SIGNING.md).
+> **This version:** 2.4.0 "Preset", source only. **Latest installers:** [v2.1.1](https://github.com/Git-Rocky-Stack/Agent-X/releases/tag/v2.1.1). They are not code-signed yet, so Windows SmartScreen shows an "unknown publisher" prompt. Installers for later versions wait for a code-signing certificate; see [`docs/RELEASE-SIGNING.md`](docs/RELEASE-SIGNING.md).
 >
 > **License:** MIT, see [LICENSE](LICENSE). Copyright (c) 2026 Rocky Elsalaymeh.
 
 ---
 
-## What's New in 2.3.0 "Solid State"
+## What's New in 2.4.0 "Preset"
 
-The app has a new look, and most of it has been repaired. Every change, with the problem it fixes, is in the [changelog](CHANGELOG.md); the [release notes](docs/v2.3.0-RELEASE-NOTES.md) say what to do before you upgrade. There is no installer for this version yet, so [build it from source](#build-from-source) to use it today.
+Every change is in the [changelog](CHANGELOG.md); the [release notes](docs/v2.4.0-RELEASE-NOTES.md) say what to know before you upgrade. There is no installer for this version yet, so [build it from source](#build-from-source) to use it today.
+
+[![The Profiles page: one profile in use, with its model and its collections](docs/media/profiles.png)](docs/media/profiles.png)
+
+- **Workspace Profiles work.** A profile holds a model and collections for one kind of work. Press **Use Profile** and its model answers, and Ask Your Files and Semantic Search start with its collections. The strip at the bottom of the window names the profile in use, your Settings stay as they are, and one profile can be used from the start of the app.
+- **Search several collections at once,** through the profile in use.
+- **.NET 10.** Support for .NET 8 ended in November 2026. .NET 10 is supported until November 2028.
+- **About 460 MB smaller.** The app no longer carries the browser driver for macOS and Linux.
+- **Third-party notices** for every library, font and model, installed with the app: [`THIRD-PARTY-NOTICES.txt`](THIRD-PARTY-NOTICES.txt).
+
+## What 2.3.0 "Solid State" Brought
+
+A new look, and most of the app repaired. See its [release notes](docs/v2.3.0-RELEASE-NOTES.md).
 
 **One piece of hardware**
 
@@ -31,7 +43,7 @@ The app has a new look, and most of it has been repaired. Every change, with the
 **Features that now work end to end**
 
 - **PDFs from browsers and office programs are read.** Most of them used to end as Failed.
-- **Imported documents become searchable on their own.** Before this release nothing started the indexing, so new documents were never found by search or Ask Your Files.
+- **Imported documents become searchable on their own.** Before 2.3.0 nothing started the indexing, so new documents were never found by search or Ask Your Files.
 - **Audio transcription, watch folders, scheduled backups, plugins, annotations and Past Self** were built but never connected. They are now.
 - **Calendar and email connectors are set up in the app** with your own Google or Microsoft credentials, without editing a file or restarting.
 - **Restore works on Windows.** It checks the backup first, keeps a safety copy, and rolls back if anything fails.
@@ -70,7 +82,7 @@ The documents in the pictures are samples.
 | [`AgentX-Setup-2.1.1-x64.exe` (SLIM)](https://github.com/Git-Rocky-Stack/Agent-X/releases/tag/v2.1.1) | 228 MB | Downloaded on first run | Most users |
 | `AgentX-Setup-2.1.1-x64-offline.exe` (OFFLINE), linked from the [v2.1.1 release notes](https://github.com/Git-Rocky-Stack/Agent-X/releases/tag/v2.1.1) | 2.1 GB | Llama 3.2 3B included | Air-gapped or offline installs |
 
-The release notes list the SHA-256 of both installers. These installers contain version 2.1.1, without anything described under What's New.
+The release notes list the SHA-256 of both installers. These installers contain version 2.1.1, without anything described above under 2.4.0 and 2.3.0.
 
 Requirements: Windows 10 build 19041 or later, or Windows 11, on x64. No account, no subscription, no telemetry.
 
@@ -87,6 +99,9 @@ Requirements: Windows 10 build 19041 or later, or Windows 11, on x64. No account
 - Hybrid retrieval: vector search (an HNSW index, with an exact scan for small vaults) and SQLite FTS5 keyword search (BM25), combined with Reciprocal Rank Fusion.
 - HyDE for longer questions and LLM reranking, both on by default. Personal information is redacted before any model sees retrieved text.
 - **Knowledge Graph:** a map of your documents, collections and tags that links documents sharing a collection or tag.
+
+**Workspace Profiles**
+- A profile keeps a model, a set of collections and your notes for one kind of work. While it is in use, its model answers in chat, Ask Your Files and everywhere else the chat model is used, and Ask Your Files and Semantic Search start with its collections. The model in Settings is never changed.
 
 **AI chat and models**
 - Streaming Markdown chat with branching, pinning, folders and history search. **Research Mode** (opt-in) adds web results from Brave, Serper or SearXNG and lists the sources under the answer. The context inspector shows what each answer was built from and the memories chat keeps about you, which you can delete.
@@ -144,9 +159,11 @@ Product, architecture and developer documentation lives under [`docs/`](docs/REA
 
 Indexes for AI crawlers: [`docs/llms.txt`](docs/llms.txt) and [`docs/long-llms.txt`](docs/long-llms.txt).
 
-**Release notes:** [v2.3.0 "Solid State"](docs/v2.3.0-RELEASE-NOTES.md), [v2.2.0 "Command Console"](CHANGELOG.md), [v2.1.2](CHANGELOG.md), [v2.1.0 "Bedrock"](docs/v2.1.0-RELEASE-NOTES.md), [v2.1.0-preview.1](docs/v2.1.0-preview.1-RELEASE-NOTES.md), [v1.5.0](docs/v1.5.0-RELEASE-NOTES.md), [v1.4.0](docs/v1.4.0-RELEASE-NOTES.md), [v1.3.0](docs/v1.3.0-RELEASE-NOTES.md).
+**Release notes:** [v2.4.0 "Preset"](docs/v2.4.0-RELEASE-NOTES.md), [v2.3.0 "Solid State"](docs/v2.3.0-RELEASE-NOTES.md), [v2.2.0 "Command Console"](CHANGELOG.md), [v2.1.2](CHANGELOG.md), [v2.1.0 "Bedrock"](docs/v2.1.0-RELEASE-NOTES.md), [v2.1.0-preview.1](docs/v2.1.0-preview.1-RELEASE-NOTES.md), [v1.5.0](docs/v1.5.0-RELEASE-NOTES.md), [v1.4.0](docs/v1.4.0-RELEASE-NOTES.md), [v1.3.0](docs/v1.3.0-RELEASE-NOTES.md).
 
 ## Build from Source
+
+You need Windows and the .NET 10 SDK, 10.0.405 or later.
 
 ```bash
 git clone https://github.com/Git-Rocky-Stack/Agent-X.git
@@ -190,3 +207,5 @@ UI changes also have to pass the structural tests in `tests/AgentX.Tests/CodeQua
 ## License
 
 [MIT](LICENSE). Copyright (c) 2026 Rocky Elsalaymeh. Built by [Strategia-X](https://strategia-x.com).
+
+The libraries, fonts and AI models Agent-X is built with keep their own licenses: see [`THIRD-PARTY-NOTICES.txt`](THIRD-PARTY-NOTICES.txt). Built with Llama.

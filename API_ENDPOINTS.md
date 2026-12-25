@@ -110,7 +110,7 @@ out: `error` is absent on success, `data` is absent on error, and a null field i
 absent too.
 
 ```json
-{ "success": true, "data": { "authenticated": true, "version": "2.3.0" }, "timestamp": "2026-09-27T10:15:30.1234567Z" }
+{ "success": true, "data": { "authenticated": true, "version": "2.4.0" }, "timestamp": "2026-09-27T10:15:30.1234567Z" }
 ```
 
 ```json
@@ -159,7 +159,7 @@ Public (no token). Returns no user data.
   "success": true,
   "data": {
     "connected": true,
-    "version": "2.3.0",
+    "version": "2.4.0",
     "inboxEnabled": true,
     "provider": "local"
   },
@@ -179,7 +179,7 @@ Public (no token). Returns no user data.
 Answers only when the bearer token is valid; otherwise the request gets `401`.
 
 ```json
-{ "success": true, "data": { "authenticated": true, "version": "2.3.0" }, "timestamp": "2026-09-27T10:15:30.1234567Z" }
+{ "success": true, "data": { "authenticated": true, "version": "2.4.0" }, "timestamp": "2026-09-27T10:15:30.1234567Z" }
 ```
 
 #### GET /api/health
@@ -189,7 +189,7 @@ Answers only when the bearer token is valid; otherwise the request gets `401`.
   "success": true,
   "data": {
     "status": "ok",
-    "version": "2.3.0",
+    "version": "2.4.0",
     "uptime": "2h 15m 40s",
     "documentCount": 42,
     "conversationCount": 7
@@ -281,7 +281,8 @@ returned, and `description` is left out when it is null.
 #### POST /api/search
 
 Semantic (vector) search over the indexed chunks. There is no keyword or hybrid mode and no
-collection, file type or date filter on this route.
+collection, file type or date filter on this route, and the collections of a workspace profile in use
+do not narrow it.
 
 ```json
 { "query": "vector databases", "topK": 10, "minScore": 0.3 }
@@ -492,7 +493,8 @@ page.
 
 The active provider is `AppSettings.ActiveProviderId` (default `local`). When that provider is not
 registered, the built-in model is used if its file is installed, otherwise Ollama, otherwise any
-registered provider. Endpoints and keys are set in **Settings > AI Providers**; the keys are
+registered provider. The model is the one set for that provider, or the one of the workspace profile in
+use when the provider has it. Endpoints and keys are set in **Settings > AI Providers**; the keys are
 stored DPAPI-encrypted in `settings.json`.
 
 An answer may take up to 15 minutes to begin with Ollama and up to 5 minutes with OpenAI or

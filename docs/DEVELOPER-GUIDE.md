@@ -1,6 +1,6 @@
 # Agent-X Developer Guide
 
-Version 2.3.0 | Last updated: December 2026
+Version 2.4.0 | Last updated: December 2026
 
 ---
 
@@ -50,10 +50,10 @@ code.
 | Layer | Technology |
 |---|---|
 | UI | WinUI 3 (Windows App SDK 1.6.250108002), unpackaged, self-contained |
-| Language and runtime | C# 12, .NET 8 (`net8.0-windows10.0.22621.0`, minimum Windows 10.0.19041) |
+| Language and runtime | C# 14, .NET 10 (`net10.0-windows10.0.22621.0`, minimum Windows 10.0.19041) |
 | MVVM | CommunityToolkit.Mvvm 8.2.2 |
-| Host and DI | Microsoft.Extensions.Hosting 8.0.1 |
-| Database | EF Core 8.0.11 (`Sqlite.Core`) on SQLCipher (`SQLitePCLRaw.bundle_e_sqlcipher` 2.1.7) |
+| Host and DI | Microsoft.Extensions.Hosting 10.0.16 |
+| Database | EF Core 10.0.16 (`Sqlite.Core`) on SQLCipher (`SQLitePCLRaw.bundle_e_sqlcipher` 2.1.11) |
 | Vector search | `vec_embeddings` table with an HNSW index (HnswLite 1.0.6) or a linear scan |
 | Built-in model | LLamaSharp 0.19.0 (CPU and CUDA 12 backends) |
 | Ollama | OllamaSharp 4.0.6 |
@@ -63,8 +63,7 @@ code.
 | Web | HtmlAgilityPack 1.11.67, Microsoft.Playwright 1.59.0 |
 | Export | QuestPDF 2024.12.2 (PDF), DocumentFormat.OpenXml (DOCX, PPTX) |
 | Tray | H.NotifyIcon.WinUI 2.1.3 |
-| One copy per data folder | System.Threading.AccessControl 8.0.0 |
-| Logging | Serilog 4.0.2 (file and debug sinks) |
+| Logging | Serilog 4.4.2 (file and debug sinks) |
 | Tests | xUnit 2.9.2, Moq 4.20.72, FluentAssertions 6.12.2 |
 | Installer | Inno Setup 6 |
 
@@ -77,16 +76,17 @@ code.
 | Tool | Version | Notes |
 |---|---|---|
 | Windows | 10 version 2004 (build 19041) or later | The app's minimum platform and the installer's `MinVersion` |
-| .NET SDK | 8.0.421 or a later 8.0 feature band | Pinned in `global.json` (`rollForward: latestFeature`) |
-| Visual Studio 2022 | With the .NET desktop and WinUI (Windows application development) workloads | Optional: the `dotnet` CLI is enough |
+| .NET SDK | 10.0.405 or a later 10.0 feature band | Pinned in `global.json` (`rollForward: latestFeature`) |
+| Visual Studio | 2026, or another version that supports the .NET 10 SDK, with the .NET desktop and WinUI (Windows application development) workloads | Optional: the `dotnet` CLI is enough |
 | Windows App SDK | 1.6 | Restored from NuGet; nothing to install |
 | Ollama | Any current release | Optional, only to develop against the Ollama provider |
 | Node 20 | | Only for `browser-extension/` |
-| MAUI Android workload | `dotnet workload install maui-android` | Only for `src/AgentX.Mobile` |
+| MAUI Android workload | `dotnet workload install maui-android` | Only for `src/AgentX.Mobile`, which also needs JDK 21 and the Android SDK |
 | Inno Setup 6 | 6.x | Only to build installers |
 
-**Entity Framework Core CLI.** Migrations use a repo-pinned local tool: `dotnet-ef` 8.0.11 in
-`.config/dotnet-tools.json`. Restore it once after cloning; no global install is needed:
+**Entity Framework Core CLI.** Migrations use a repo-pinned local tool: `dotnet-ef` 10.0.16 in
+`.config/dotnet-tools.json`, the version of the EF Core packages the projects use. Restore it once
+after cloning; no global install is needed:
 
 ```powershell
 dotnet tool restore
@@ -164,8 +164,9 @@ The full list is in [DATABASE_SCHEMA.md, Data Outside the Database](../DATABASE_
 Agent-X/
   AgentX.sln                  AgentX.App, AgentX.Core, AgentX.Tests, LocaleAudit.Tool,
                               LocaleAudit.Tests
-  Directory.Build.props       C# 12, nullable, implicit usings, the version
+  Directory.Build.props       C# 14, nullable, implicit usings, the version
   global.json                 .NET SDK pin
+  THIRD-PARTY-NOTICES.txt     The packages, fonts and models Agent-X uses, with their licenses
   src/
     AgentX.App/               WinUI 3 application (presentation layer)
     AgentX.Core/              Class library: services, data, AI, search
@@ -226,7 +227,7 @@ src/AgentX.App/
 
 ### 3.2 AgentX.Core: Business Logic
 
-`AgentX.Core` targets `net8.0-windows10.0.22621.0` and has no WinUI dependency. Services expose
+`AgentX.Core` targets `net10.0-windows10.0.22621.0` and has no WinUI dependency. Services expose
 interfaces, which keeps them testable in isolation.
 
 ```
@@ -245,7 +246,8 @@ src/AgentX.Core/
   Data/                 AgentXDbContext, AgentXDbContextFactory (design time),
                         SerializingConcurrencyDetector, SerializingQueryCompiler,
                         EncryptedConnectionFactory
-    Entities/           The 37 EF entities
+    Entities/           32 of the 37 EF entities (the other five are in
+                        Services/TemporalIdentity/Models)
     Migrations/         The migrations (listed in 6.3) and the model snapshot
     MigrationRunner/    MigrationRunner, MigrationResult, BaselineSchemaIncompleteException
     VectorDb/           IVectorStore, VectorStoreFactory, HnswVectorStore, SqliteVecStore
@@ -515,8 +517,8 @@ system-wide hotkey registered by `SystemTrayService`; it opens Quick Chat. To ad
    - builds the host (`appsettings.json`, `RagPrompts.json`, `UseSerilog`, `ConfigureServices`) and the
      `AppShutdown` that will stop it;
    - `InitializeLocalizationAsync()` applies the saved UI language before any shell resource loads;
-   - creates `MainWindow` (maps, shortcuts, palette, status strip pollers, the queued navigation to
-     the Dashboard and the onboarding check), configures the tray and shows the window;
+   - creates `MainWindow` (maps, shortcuts, palette, status strip, the queued navigation to the
+     Dashboard and the onboarding check), configures the tray and shows the window;
    - calls `InitializeCoreServicesAsync()` without awaiting it.
 3. `InitializeCoreServicesAsync()` awaits each step in order:
    1. `SQLitePCL.Batteries_V2.Init()`.
@@ -529,23 +531,26 @@ system-wide hotkey registered by `SystemTrayService`; it opens Quick Chat. To ad
       `StartupGate.SignalDataReady()`, the local REST API (when enabled) and the built-in calendar
       and email connectors. A migration failure stops here (see [4.7](#47-error-handling-strategy)).
    5. FTS5 table (`KeywordSearchService.InitializeFtsAsync`), auto-sync resume, interrupted workflow
-      runs, `IAiService.InitializeAsync()`, feature flags, theme, enabled plugins, scheduled
-      backups, then the indexing pipeline and the watch folders on the thread pool. Each of these
-      logs its own failure and startup continues.
+      runs, the workspace profile marked for the start (`IActiveProfileService.UseDefaultAsync`,
+      before the AI service, which then starts with the profile's model),
+      `IAiService.InitializeAsync()`, the pollers of the instrument strip, feature flags, theme,
+      enabled plugins, scheduled backups, then the indexing pipeline and the watch folders on the
+      thread pool. A step that fails is logged and startup continues.
 
 The full sequence, including shutdown, is in [ARCHITECTURE.md, section 12](ARCHITECTURE.md#12-startup-sequence).
 
 ### 4.6 Instrument Strip (Status Bar)
 
-Two typed pollers feed the strip at the bottom of `MainWindow`:
+Two typed pollers feed the strip at the bottom of `MainWindow`. Both start once the AI service is
+initialized, poll at once, and then every 30 seconds:
 
-- **`StatusBarService`** (every 30 seconds, first after 5): the active provider's connection
-  (`CheckConnectionAsync`) and model for the Model lamp and the name of the model in use, the indexing
+- **`StatusBarService`**: the active provider's connection (`CheckConnectionAsync`) and model for the
+  Model lamp and the name of the model in use, the name of the workspace profile in use, the indexing
   queue for the Queue count and the number of documents for the Vault count. Each cycle also
-  re-evaluates the Local or Network lamp through `IPrivacyStatusService`.
-- **`AnnunciatorService`** (every 30 seconds, first after 6): inbox pending count and sync state
-  every cycle; backup state and workflow-run health every fourth cycle. They drive the lamps Inbox,
-  Sync, Jobs and Backup.
+  re-evaluates the Local or Network lamp through `IPrivacyStatusService`. It also polls when the
+  profile in use changes.
+- **`AnnunciatorService`**: inbox pending count and sync state every cycle; backup state and
+  workflow-run health every fourth cycle. They drive the lamps Inbox, Sync, Jobs and Backup.
 
 `StripLamps` turns the typed states into a lamp color and the sentence that explains it; nothing is
 read back from display strings. A click on a lamp opens its page, whatever the lamp shows. A narrow
@@ -1076,9 +1081,12 @@ services.AddSingleton<AgentXDbContext>(sp =>
 {
     var options = new DbContextOptionsBuilder<AgentXDbContext>().Options;
     var factory = sp.GetRequiredService<AgentX.Core.Data.IEncryptedConnectionFactory>();
-    return new AgentXDbContext(options, factory);
+    return new AgentXDbContext(options, factory).PrepareForSharing();
 });
 ```
+
+`PrepareForSharing()` does EF's own setup of the context at once. On first use, that setup would throw
+if a second thread used the context meanwhile.
 
 When the options carry no provider, the context configures SQLite on the fixed path itself, and it
 always installs the serializing concurrency detector and query compiler (see
@@ -1124,7 +1132,8 @@ using (db.EnterDatabaseGate())
 ### 6.3 Schema Migrations
 
 **Runtime.** `MigrationRunner.RunAsync()` runs on every launch, awaited, before anything else reads
-data:
+data. It first drops a leftover `__EFMigrationsLock` table: a start that was killed during a migration
+leaves it behind, and EF would wait for it without end. Then:
 
 1. It decides from the schema (not from the file) whether a database already existed.
 2. **Baseline adoption:** application tables without `__EFMigrationsHistory` (builds that used
@@ -1263,7 +1272,8 @@ SELECT content, document_id, chunk_id, file_name, file_path, file_type,
 FROM fts_chunks
 WHERE fts_chunks MATCH @query
   AND CAST(document_id AS INTEGER) IN
-      (SELECT DocumentId FROM document_collections WHERE CollectionId = @collectionId)
+      (SELECT DocumentId FROM document_collections
+       WHERE CollectionId IN (SELECT value FROM json_each(@collectionIds)))
 ORDER BY rank
 LIMIT @topK;
 ```
@@ -1296,6 +1306,13 @@ Model Manager and the Dashboard read the active provider through it.
 
 The active provider is `ActiveProviderId` (`"local"` by default). If it is not registered, the
 fallback is the built-in model when its file is installed, then Ollama, then whatever is registered.
+
+**The workspace profile in use** is held by `IActiveProfileService` (`Services/Workspace`): `Current`
+gives its name, model and collections, and `Changed` is raised when another profile, none, or a
+changed one is in use. It passes the profile's model to `IAiService.UseProfileModelAsync`, which lets
+that model answer without changing the settings. While the active provider does not have it, the model
+from Settings answers. A model the user picks meanwhile (`SetActiveModelAsync`) takes its place until
+the profile is stopped, and is not saved either.
 
 ### 7.2 Provider Implementations
 
@@ -1390,6 +1407,11 @@ by `SearchCacheService`, which indexing and deletion invalidate. The File Type k
 set `SearchQuery.FileTypeFilter`: one type (`pdf`, `web`, `CalendarEvent`, `EmailMessage`) or one of
 the families `word`, `text`, `code`, `image` and `audio`, which `DocumentFileTypeFilter` resolves.
 
+`SearchQuery.Collections` is a `CollectionSet`: one or more collection IDs, or null for every
+document. The drop-down on Semantic Search and Ask Your Files is a `ScopePicker`. It offers all
+collections, the collections of the profile in use (where it starts when there are any), and each
+single collection.
+
 ### 8.2 Semantic Search
 
 `SemanticSearchService.SearchAsync()`:
@@ -1432,7 +1454,7 @@ other backend's results are returned. If both fail, the search throws, and the p
 
 ### 8.5 RAG Pipeline
 
-`RagPipeline.AskAsync(question, collectionId, onToken, enableResearchMode)` serves Ask Your Files:
+`RagPipeline.AskAsync(question, collections, onToken)` serves Ask Your Files:
 
 1. Multi-query expansion (`MultiQueryGenerator`, 3 variations) and HyDE for questions of 80
    characters or more.
@@ -1443,12 +1465,11 @@ other backend's results are returned. If both fail, the search throws, and the p
    when enabled and more than two chunks remain.
 6. Parent-document expansion (redacted again), and contextual compression when the passages do not
    fit the context window.
-7. Research Mode web results, when requested and a web search provider is configured.
-8. The prompt, with numbered sources `[1]`, `[2]` and prompt texts from `RagPrompts.json`.
-9. The answer streams through `onToken` (temperature 0.3, at most 2,048 tokens, top-p 0.9).
-10. `CitationCheck` moves a citation to the passage that contains the words and figures of its
-    sentence; `CitationService.ExtractCitations` maps `[N]` to documents and pages; `RagEvaluator` scores a
-    sample of answers in the background.
+7. The prompt, with numbered sources `[1]`, `[2]` and prompt texts from `RagPrompts.json`.
+8. The answer streams through `onToken` (temperature 0.3, at most 2,048 tokens, top-p 0.9).
+9. `CitationCheck` moves a citation to the passage that contains the words and figures of its
+   sentence; `CitationService.ExtractCitations` maps `[N]` to documents and pages; `RagEvaluator`
+   scores a sample of answers in the background.
 
 Each optional stage that fails is logged and skipped. The full list, with the `Rag` options that
 control each stage, is in [ARCHITECTURE.md, section 6.5](ARCHITECTURE.md#65-search-and-rag-pipeline).
@@ -1648,7 +1669,7 @@ file system.
 | FluentAssertions | 6.12.2 | Assertions |
 | Moq | 4.20.72 | Interface mocks |
 | coverlet.collector | 6.0.2 | Coverage collection |
-| Microsoft.NET.Test.Sdk | 17.12.0 | Test host |
+| Microsoft.NET.Test.Sdk | 17.14.2 | Test host |
 | Microsoft.CodeAnalysis.CSharp | 4.5.0 | Compiles throwaway plugin assemblies in `PluginServiceTests` |
 
 The test project references `AgentX.Core` and compiles many `AgentX.App` source files as links (view
@@ -1674,7 +1695,7 @@ dotnet test tests/LocaleAudit.Tests/LocaleAudit.Tests.csproj
 CI (`build-test.yml`) restores, builds the tests and the app in Release x64, installs Playwright's
 Chromium, runs the suite with coverage, and applies the coverage gate
 (`scripts/check-coverage.ps1 -CoverageFile TestResults`). The tests that drive a headless browser
-need Chromium once: `pwsh tests/AgentX.Tests/bin/Release/net8.0-windows*/playwright.ps1 install chromium`
+need Chromium once: `pwsh tests/AgentX.Tests/bin/Release/net10.0-windows*/playwright.ps1 install chromium`
 (or the Debug folder).
 
 **Do not pass `--no-build` after editing anything in `src/AgentX.App`.** The linked App sources are
@@ -1700,7 +1721,8 @@ The other CI workflows are listed in [CI.md](CI.md).
   a handler, unreachable view model commands, undefined or orphaned XAML resource keys, theme-blind
   brushes in code-behind, spacing off the 4-pixel grid, radii off the DESIGN.md scale, banned hues,
   `NotImplementedException` stubs, icons and dashes, texts that are not localized, view models that do
-  not come from `PageViewModelFactory`, the release scripts drifting from the app, and more.
+  not come from `PageViewModelFactory`, the release scripts drifting from the app, a package that is
+  not in `THIRD-PARTY-NOTICES.txt`, and more.
 
 Before relying on a new test, break the code it covers and confirm that it fails.
 
@@ -1829,9 +1851,12 @@ Project settings behind the publish (`AgentX.App.csproj`):
 | `WindowsPackageType` | `None` | Unpackaged; no MSIX |
 | `WindowsAppSDKSelfContained` | `true` | Bundles the Windows App SDK runtime |
 | `PublishReadyToRun` | `true` | Precompiled code for faster startup |
-| `TargetFramework` | `net8.0-windows10.0.22621.0` | Windows SDK targeting |
+| `TargetFramework` | `net10.0-windows10.0.22621.0` | Windows SDK targeting |
 | `TargetPlatformMinVersion` | `10.0.19041.0` | Windows 10 version 2004 minimum |
 | `Platforms` | `x86;x64;ARM64` | The app builds for all three; the installer ships x64 |
+
+`PlaywrightPlatform` is `win` in `Directory.Build.props`, so the output carries the browser driver for
+Windows only. `LICENSE` and `THIRD-PARTY-NOTICES.txt` are copied beside the app.
 
 ### 11.3 Building the Installer
 
@@ -1847,7 +1872,8 @@ The script sets:
 - **AppId** `{B3F8A2D1-7E4C-4A9B-8F6D-1C5E3A2B9D7F}` (stable across upgrades);
 - **install folder** `{autopf}\Agent-X`, with `PrivilegesRequired=lowest` (a per-user install
   without elevation unless the user chooses otherwise);
-- **architecture** x64 only, **minimum Windows** `10.0.19041`, **compression** `lzma2/max` (solid);
+- **architecture** `x64compatible`, **minimum Windows** `10.0.19041`, **compression** `lzma2/max`
+  (solid);
 - after install, `%LocalAppData%\AgentX\Logs` and `Models` are created;
 - **running copy**: Setup lists a running Agent-X and asks before it closes it (a silent install
   closes it without asking), and ends it by force only when it does not close;
@@ -1856,7 +1882,8 @@ The script sets:
 Output goes to `installer-output\AgentX-Setup-<version>-x64.exe` (OFFLINE adds `-offline`).
 `scripts/build-installers.ps1 -Profiles slim|offline|both` runs the publish (unless `-SkipPublish`)
 and the compiles, and Authenticode-signs the binaries and installers when given a certificate
-(`-RequireSign` makes an unsigned build an error); see [RELEASE-SIGNING.md](RELEASE-SIGNING.md).
+(`-RequireSign` makes an unsigned build an error and refuses `-SkipPublish`); see
+[RELEASE-SIGNING.md](RELEASE-SIGNING.md).
 `ReleaseScriptsMatchTheAppTests` checks that the scripts sign the executable the installer ships,
 sign and list only what they built, fetch the model file the app loads, and that the installer
 carries the app's version.
@@ -1866,8 +1893,8 @@ carries the app's version.
 The version is set in two places:
 
 - `Directory.Build.props`: `Version`, `AssemblyVersion`, `FileVersion` and `InformationalVersion`
-  (2.3.0). The app shows `InformationalVersion` up to a `+`.
-- `installer/AgentX-Setup.iss`: `#define MyAppVersion "2.3.0"`.
+  (2.4.0). The app shows `InformationalVersion` up to a `+`.
+- `installer/AgentX-Setup.iss`: `#define MyAppVersion "2.4.0"`.
 
 For a release, update both, record the changes in `CHANGELOG.md`, then build.
 
@@ -1877,10 +1904,10 @@ For a release, update both, record the changes in `CHANGELOG.md`, then build.
 dotnet build -c Release -p:Platform=x64
 dotnet test tests/AgentX.Tests/AgentX.Tests.csproj -c Release -p:Platform=x64
 ./scripts/build-installers.ps1 -Profiles both -CertificateThumbprint <thumbprint> -RequireSign
-# Output: installer-output\AgentX-Setup-2.3.0-x64.exe and ...-x64-offline.exe
+# Output: installer-output\AgentX-Setup-2.4.0-x64.exe and ...-x64-offline.exe
 ```
 
-The latest published installer is 2.1.1. No installer for 2.2.0 or 2.3.0 has been published.
+The latest published installer is 2.1.1. No installer for a later version has been published.
 
 ---
 
@@ -2022,6 +2049,8 @@ those lines. If an expected line is missing, read the `[WRN]`, `[ERR]` or `[FTL]
   `k = 60` cites its paper).
 - Plain ASCII in documentation and code comments: no em dashes, no decorative glyphs.
 - A feature is done when it is reachable from an entry point, not when it compiles.
+- A package that is added to or updated in the app, the core library or the companion needs its line in
+  `THIRD-PARTY-NOTICES.txt`; `ThirdPartyNoticesTests` fails without it.
 
 ### 13.2 C# Language Conventions
 
@@ -2087,7 +2116,7 @@ _logger.Information($"Indexed document {documentId}");
 | `Error` | An operation failed |
 | `Fatal` | The app cannot continue |
 
-Logs name files, folders and collections. They never carry what the user wrote: do not log document
+Logs name files, folders, collections, tags, workflows and profiles. They never carry what the user wrote: do not log document
 text, prompts, search texts, questions, titles, API keys or tokens.
 
 - `UserTextLogEnricher` replaces the value of every property named `Query`, `QueryText`, `FocusQuery`,
@@ -2205,5 +2234,5 @@ See [5.5](#55-adding-a-keyboard-shortcut).
 
 ---
 
-*This guide describes the Agent-X code as of version 2.3.0 (December 2026). For the system design
+*This guide describes the Agent-X code as of version 2.4.0 (December 2026). For the system design
 see [ARCHITECTURE.md](ARCHITECTURE.md); for the public API see [API-REFERENCE.md](API-REFERENCE.md).*

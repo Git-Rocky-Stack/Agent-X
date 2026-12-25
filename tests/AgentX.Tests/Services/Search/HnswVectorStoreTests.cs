@@ -62,6 +62,8 @@ public sealed class HnswVectorStoreTests : IAsyncLifetime
     {
         if (Directory.Exists(_tempPath))
         {
+            // A pooled connection keeps the database file open, and an open file keeps its folder.
+            SqliteConnection.ClearAllPools();
             try
             {
                 Directory.Delete(_tempPath, true);

@@ -1,22 +1,20 @@
 namespace AgentX.Core.Data.Entities;
 
 /// <summary>
-/// Represents a saved workspace profile: a named preset recording an Ollama model
-/// identifier, a list of collection IDs, and free-form custom settings. Profiles are
-/// stored for reference only; nothing applies them to the running application.
+/// Represents a saved workspace profile: a named preset with a model, a list of
+/// collection IDs and the user's notes.
+/// <see cref="Services.Workspace.IActiveProfileService"/> puts a profile into use.
 /// </summary>
 /// <remarks>
 /// <para>
 /// <see cref="ActiveCollectionIds"/> is stored as a comma-separated string of
 /// <c>long</c> IDs (e.g. <c>"1,4,12"</c>) so that the entity remains self-contained
-/// without a join table.  Services reading this field should split on <c>','</c> and
-/// parse to <c>long</c>, ignoring blank or malformed segments.
+/// without a join table.  <see cref="Services.Collections.CollectionSet"/> reads and
+/// writes this form.
 /// </para>
 /// <para>
-/// <see cref="CustomSettings"/> is an opaque JSON blob.  Callers are responsible for
-/// serialisation and deserialisation using <see cref="System.Text.Json.JsonSerializer"/>
-/// or a typed options record.  The schema is intentionally not enforced at the
-/// entity layer so that new UI preferences can be added without a migration.
+/// <see cref="CustomSettings"/> holds the notes the user keeps with the profile.  The
+/// column kept its first name; nothing reads the text.
 /// </para>
 /// <para>
 /// Only one profile should have <see cref="IsDefault"/> set to <c>true</c> at any
@@ -41,29 +39,27 @@ public class WorkspaceProfileEntity
     public string? Description { get; set; }
 
     /// <summary>
-    /// Gets or sets the Ollama model identifier saved with this profile
-    /// (e.g. <c>"llama3.1:8b"</c>, <c>"mistral:latest"</c>), or <c>null</c> for none.
-    /// Stored only; selecting the profile does not switch models.
+    /// Gets or sets the identifier of the model that answers while this profile is in use
+    /// (e.g. <c>"llama3.1:8b"</c>, <c>"mistral:latest"</c>), or <c>null</c> for the one
+    /// from Settings.
     /// </summary>
     public string? ActiveModelId { get; set; }
 
     /// <summary>
     /// Gets or sets a comma-separated list of <see cref="CollectionEntity.Id"/> values
-    /// saved with this profile (e.g. <c>"1,4,12"</c>), or <c>null</c> for none.
-    /// Stored only; selecting the profile does not change the collections in scope.
+    /// (e.g. <c>"1,4,12"</c>) that Ask Your Files and Search look in while this profile is
+    /// in use, or <c>null</c> for every document.
     /// </summary>
     public string? ActiveCollectionIds { get; set; }
 
     /// <summary>
-    /// Gets or sets free-form text (typically JSON) saved with this profile.
-    /// Nothing in the application reads or interprets it.
+    /// Gets or sets the user's notes. Nothing in the application interprets them.
     /// </summary>
     public string? CustomSettings { get; set; }
 
     /// <summary>
-    /// Gets or sets a value indicating whether the user marked this profile as the
-    /// default. At most one profile carries this flag. The mark is informational:
-    /// nothing loads the default profile at application start.
+    /// Gets or sets a value indicating whether this profile is put into use when the
+    /// application starts. At most one profile carries this flag.
     /// </summary>
     public bool IsDefault { get; set; }
 

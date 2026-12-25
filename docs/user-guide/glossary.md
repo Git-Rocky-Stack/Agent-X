@@ -136,7 +136,7 @@ Names in **bold** inside a definition are the labels the app shows.
 | **Local API** | The HTTP service Agent-X runs on `http://localhost:9846` for the browser extension and the Android companion. It answers only on this computer and needs the API Token. The **Local API** switch is under Settings > Connections. |
 | **Local-First** | Design that keeps processing and data on your device, using the network only for services you set up. |
 | **Local/Network Lamp** | The lamp in the status strip that reads **Network** when the privacy check (the same one behind the Dashboard's privacy line) finds a service that sends data off the computer, and **Local** otherwise. A click opens Settings. |
-| **Log** | The daily log files in `%LocalAppData%\AgentX\Logs`, kept for seven days. They name files, folders and Collections; searches, questions and titles are replaced by their length. |
+| **Log** | The daily log files in `%LocalAppData%\AgentX\Logs`, kept for seven days. They name files, folders, Collections, tags, workflows and profiles; searches, questions and titles are replaced by their length. |
 
 ## M
 
@@ -208,7 +208,7 @@ Names in **bold** inside a definition are the labels the app shows.
 
 | Term | Definition |
 |------|------------|
-| **Saved Searches** | Searches kept with **Save Search** on the Semantic Search page: the words, the mode, the Collection, the file type, the advanced filters and the sort order. |
+| **Saved Searches** | Searches kept with **Save Search** on the Semantic Search page: the words, the mode, the Collection or Collections, the file type, the advanced filters and the sort order. |
 | **Semantic Search** | Vector-based search that finds text by meaning. Also the name of the search page. |
 | **Settings** | The page for AI providers, appearance and language, model routing, cost tracking, answers, the Knowledge Vault, Research Mode, storage, database encryption and the local API. |
 | **Smart Inbox** | The triage queue for pages clipped with the browser extension; you accept, defer or reject each one. Calendar and email items are accepted into the vault automatically and appear under **Accepted**; a plugin connector can add items either for review or as already accepted. |
@@ -253,7 +253,7 @@ Names in **bold** inside a definition are the labels the app shows.
 | **Windows App SDK** | Microsoft framework for building Windows applications (formerly Project Reunion). |
 | **WinUI 3** | Native UI platform for Windows 11 and Windows 10. |
 | **Workflow** | A multi-step AI text pipeline built on the Workflows page from five step types (AI prompt, Document lookup, Text transform, Condition, Output format) and run when you start it. |
-| **Workspace Profile** | A saved record of a name, description, model name, Collections and notes on the Profiles page. Profiles are not applied to the app. |
+| **Workspace Profile** | A model, a set of Collections and your notes for one piece of work, kept on the **Profiles** page. After **Use Profile** its model answers, and Ask Your Files and Semantic Search start with its Collections, until **Stop Using**. One profile is in use at a time, and the status strip names it. Settings stay as they are. |
 
 ---
 

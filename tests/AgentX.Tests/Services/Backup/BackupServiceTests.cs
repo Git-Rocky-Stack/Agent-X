@@ -230,6 +230,23 @@ public sealed class BackupServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task Making_and_deleting_a_backup_are_announced_once_the_history_has_them()
+    {
+        var h = NewHarness();
+        var seen = new List<int>();
+        h.Service.BackupsChanged += (_, _) =>
+        {
+            using var ctx = h.Fresh();
+            seen.Add(ctx.Backups.Count());
+        };
+
+        var result = await h.Service.CreateBackupAsync(new BackupOptions { DestinationPath = h.DestDir, IncludeDocuments = false });
+        await h.Service.DeleteBackupAsync(result.BackupId);
+
+        seen.Should().Equal(1, 0);
+    }
+
+    [Fact]
     public async Task CreateBackupAsync_WithDocuments_IncludesOnlyDocumentFolders()
     {
         var h = NewHarness();

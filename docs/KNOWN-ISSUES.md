@@ -1,9 +1,9 @@
 # Known Issues
 
-Current limitations of Agent-X, each checked against the source code of version 2.3.0. Problems
+Current limitations of Agent-X, each checked against the source code of version 2.4.0. Problems
 that have been fixed are recorded in the [CHANGELOG](../CHANGELOG.md), not here. Issues numbered
-#2 to #9 in earlier versions of this page, which two test comments still cite, were fixed in June
-2026; the CHANGELOG has the details.
+#2 to #9 in earlier versions of this page, which comments in the installer script and in two test
+files still cite, were fixed in June 2026; the CHANGELOG has the details.
 
 _Last reviewed: 2026-12-23._
 
@@ -18,6 +18,12 @@ for later versions have not been published yet; they wait for a code-signing cer
 `scripts/build-installers.ps1` can already sign, timestamp and verify the app and both
 installers (`-CertificateThumbprint` or `-CertificatePath`, and `-RequireSign` to refuse an
 unsigned build). See [RELEASE-SIGNING.md](RELEASE-SIGNING.md).
+
+### Windows App SDK 1.6 is no longer supported by Microsoft
+Agent-X is built with Windows App SDK 1.6 (package version 1.6.250108002), which brings WinUI 3,
+and ships its own copy of it. Microsoft's support for 1.6 ended in September 2025
+([release channels](https://learn.microsoft.com/en-us/windows/apps/windows-app-sdk/release-channels)),
+so it gets no more fixes, and Windows Update does not replace the copy inside Agent-X.
 
 ---
 
@@ -92,6 +98,12 @@ show existing annotations; they are listed under Annotations below it.
 ### A new Passage Length applies to documents indexed from then on
 Changing **Passage Length** or **Passage Overlap** (Settings > Knowledge Vault) does not touch
 documents that are already indexed: they keep their old passages until you use Re-index on them.
+
+### Keyword search does not find Japanese or Chinese words inside a sentence
+The keyword index splits text at spaces and punctuation, so Japanese or Chinese text written
+without spaces is indexed as one long word. Keyword search finds such a word only where it stands
+alone. Use Semantic mode for these languages; Hybrid mode and Ask Your Files search by meaning as
+well.
 
 ### Script-built web pages may import with little text
 When a fetched page is only a script shell, Web Import tries to render it in a headless Chromium
@@ -172,10 +184,16 @@ Knowledge Vault preview. No page displays these times yet.
 
 ---
 
-## Profiles are records only
-A profile stores a name, a description, a model name, the collections it uses and notes.
-Opening a profile or marking it as the default changes nothing: no model, scope or setting is
-applied, and nothing loads a profile at startup.
+## Profiles
+- Agent-X does not remember which profile was in use when it closed. The next start uses the one
+  marked **Use this profile when Agent-X starts**, or none.
+- A profile names a model, not a provider. When the active provider does not have that model, the
+  model from Settings answers.
+- The collections of a profile apply to Ask Your Files and Semantic Search. The Document lookup
+  step of a workflow does not use them: it searches the one collection its own settings name, or
+  the whole vault.
+- With **Automatic routing** on, a reply that is routed to another provider uses that provider's
+  model from Settings, not the model of the profile.
 
 ---
 
@@ -186,6 +204,7 @@ texts are still English whatever the language:
 - the names and texts of the built-in system prompts and workflow templates;
 - the labels inside exported files (for example "Exported from Agent-X on", "Sources:" and the
   headings of search result and collection exports);
+- the installer;
 - the Android companion app, which has no translations.
 
 ---
@@ -195,7 +214,8 @@ texts are still English whatever the language:
   here. Conversations cannot be renamed.
 - The summary of a very long document reads at most 40 sections spread over its text (about 300
   pages with the default Context Window); the rest is left out.
-- Ask Your Files can be limited to one Collection, not to single documents.
+- Ask Your Files and Semantic Search can be limited to one Collection or to the collections of the
+  profile in use, not to another combination of Collections or to single documents.
 - Workflows run only when you start them; there are no schedules or triggers.
 - Web Import reads a feed once, when you import it, and takes up to 100 pages from a sitemap.
 - The Weekly Digest covers a fixed seven-day window and is built only when you click Generate

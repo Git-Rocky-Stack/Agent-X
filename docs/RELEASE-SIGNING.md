@@ -9,8 +9,8 @@ timestamps the artifacts when it is given a certificate, verifies the signatures
 SHA-256 sums.
 
 **Status, December 2026:** the latest published installer is 2.1.1. It was published before either
-signing layer below existed. No installer for 2.2.0 or 2.3.0 has been published. This document is the
-process for the next one.
+signing layer below existed. No installer for a later version has been published. This document is
+the process for the next one.
 
 ## The two signing layers
 
@@ -122,7 +122,7 @@ tag), the workflow:
    the release as assets.
 
 **Why sign the manifest, not each installer.** `SHA256SUMS.txt` lists the SHA-256 of both the SLIM
-installer (GitHub asset) and the OFFLINE installer (~2 GB, on Cloudflare R2). Signing the one small
+installer (GitHub asset) and the OFFLINE installer (on Cloudflare R2). Signing the one small
 manifest transitively proves the integrity of **every** artifact - including the R2-hosted one CI
 never downloads - and keeps the job fast. The chain is: *cosign proves that the manifest is authentic,
 and the manifest's hash proves that your download is authentic.*

@@ -158,6 +158,19 @@ public sealed class AnthropicProviderTests
     }
 
     [Fact]
+    public async Task An_answer_the_connection_cut_off_is_a_failure()
+    {
+        var handler = new StubHttpHandler((_, _) => StubHttpHandler.Sse(
+            "event: content_block_delta",
+            "data: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"The deadline is\"}}",
+            ""));
+
+        var act = () => Create(handler).ChatAsync(Hello, new ChatOptions { ModelId = "claude-sonnet-5" });
+
+        (await act.Should().ThrowAsync<HttpRequestException>()).Which.Message.Should().Contain("claude-sonnet-5");
+    }
+
+    [Fact]
     public async Task Streaming_honors_cancellation_while_waiting_for_the_next_event()
     {
         var handler = new StubHttpHandler((_, _) => StubHttpHandler.Hanging(

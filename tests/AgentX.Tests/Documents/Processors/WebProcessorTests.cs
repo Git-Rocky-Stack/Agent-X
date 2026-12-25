@@ -39,7 +39,8 @@ public sealed class WebProcessorTests : IDisposable
 
     public void Dispose()
     {
-        try { Directory.Delete(_tempDirectory, recursive: true); } catch (IOException) { }
+        try { Directory.Delete(_tempDirectory, recursive: true); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
     }
 
     // -- Construction ---------------------------------------------------------

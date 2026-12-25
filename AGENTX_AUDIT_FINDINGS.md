@@ -7,6 +7,13 @@ Date: 2026-06-02
 > [Remediation Status](#remediation-status---resolved-2026-06-02), and the test counts and results are
 > those of that day. It does not describe the current code: see
 > [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [SECURITY.md](SECURITY.md) for that.
+>
+> **Checked again on 2026-12-23, version 2.4.0.** All five findings and the backup hardening are still
+> fixed in the source code, and the test classes named in the table still exist. New backups use a
+> newer AES-256-GCM format than the V2 named there; V2 and the older CBC archives can still be
+> restored. The repository now pins .NET SDK 10.0.405. The fixes are in version 2.1.2 and later. The
+> v2.1.1 installers, still the latest published ones, were built before them and **do not contain
+> them**.
 
 Scope: Practical repository audit of the Agent-X solution, with emphasis on runtime entry points, local API exposure, plugin/package handling, backup restore, credential storage, web import, browser extension checks, and verification status.
 

@@ -27,10 +27,10 @@ AgentX.Core is not published as a NuGet package, so a plugin compiles against th
 
 ```bash
 cd plugins
-dotnet new classlib -n MyPlugin -f net8.0
+dotnet new classlib -n MyPlugin -f net10.0
 ```
 
-This creates `plugins/MyPlugin/MyPlugin.csproj` and a `Class1.cs` you can delete. The `classlib` template accepts only plain target frameworks such as `net8.0`, so the Windows target that AgentX.Core uses is set in the next step. The repository's `global.json` selects the .NET 8 SDK (8.0.421, or a later 8.0 feature band), and its `Directory.Build.props` turns on nullable reference types and implicit usings for every project in the tree, including yours.
+This creates `plugins/MyPlugin/MyPlugin.csproj` and a `Class1.cs` you can delete. The `classlib` template accepts only plain target frameworks such as `net10.0`, so the Windows target that AgentX.Core uses is set in the next step. The repository's `global.json` selects the .NET 10 SDK (10.0.405, or a later 10.0 feature band), and its `Directory.Build.props` turns on nullable reference types and implicit usings for every project in the tree, including yours.
 
 ### 2. Set Up the Project File
 
@@ -40,7 +40,7 @@ Replace the contents of `MyPlugin.csproj` with:
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net8.0-windows10.0.22621.0</TargetFramework>
+    <TargetFramework>net10.0-windows10.0.22621.0</TargetFramework>
     <TargetPlatformMinVersion>10.0.19041.0</TargetPlatformMinVersion>
     <Platforms>x86;x64;ARM64</Platforms>
     <RuntimeIdentifiers>win-x86;win-x64;win-arm64</RuntimeIdentifiers>
@@ -52,7 +52,7 @@ Replace the contents of `MyPlugin.csproj` with:
       <Private>false</Private>
       <ExcludeAssets>runtime;native;contentfiles;build;buildtransitive</ExcludeAssets>
     </ProjectReference>
-    <PackageReference Include="Serilog" Version="4.0.2">
+    <PackageReference Include="Serilog" Version="4.4.2">
       <ExcludeAssets>runtime</ExcludeAssets>
     </PackageReference>
   </ItemGroup>
@@ -136,7 +136,7 @@ The entry assembly must contain exactly one public, non-abstract class that impl
   "author": "My Company",
   "description": "A sample Agent-X plugin.",
   "pluginType": "Custom",
-  "minAppVersion": "2.2.0",
+  "minAppVersion": "2.4.0",
   "entryAssembly": "MyPlugin.dll",
   "dependencies": [],
   "permissions": [],
@@ -144,7 +144,7 @@ The entry assembly must contain exactly one public, non-abstract class that impl
 }
 ```
 
-Set `minAppVersion` to the lowest Agent-X version you built and tested against (the `<Version>` in the repository's `Directory.Build.props`). It is only a minimum: every later version accepts the plugin too. See the [Manifest Reference](#manifest-reference) for every field and how it is checked.
+Set `minAppVersion` to the lowest Agent-X version you built and tested against (the `<Version>` in the repository's `Directory.Build.props`). It is only a minimum: every later version accepts the plugin too. A plugin built for .NET 10 needs `2.4.0` or later, because earlier versions of Agent-X run on .NET 8. See the [Manifest Reference](#manifest-reference) for every field and how it is checked.
 
 ### 5. Build and Package
 
@@ -153,7 +153,7 @@ cd plugins/MyPlugin
 dotnet build -c Release -p:Platform=x64
 ```
 
-The output is written to `bin/x64/Release/net8.0-windows10.0.22621.0/`. Create the package from that folder. It must have `manifest.json` at its root, next to:
+The output is written to `bin/x64/Release/net10.0-windows10.0.22621.0/`. Create the package from that folder. It must have `manifest.json` at its root, next to:
 
 - `MyPlugin.dll` and `MyPlugin.deps.json`
 - any private dependency the build copied there (assemblies the host does not ship). Leave out `AgentX.Core.dll`, `Serilog.dll` and the Windows SDK projection assemblies (`Microsoft.Windows.SDK.NET.dll`, `WinRT.Runtime.dll`): the host always uses its own.
@@ -162,14 +162,14 @@ The output is written to `bin/x64/Release/net8.0-windows10.0.22621.0/`. Create t
 With the `zip` tool (for example in WSL, macOS or Linux):
 
 ```bash
-cd bin/x64/Release/net8.0-windows10.0.22621.0
+cd bin/x64/Release/net10.0-windows10.0.22621.0
 zip MyPlugin.agentx-plugin manifest.json MyPlugin.dll MyPlugin.deps.json
 ```
 
 With PowerShell, `Compress-Archive` writes a `.zip` file, which the Plugins page accepts as it is (rename it to `.agentx-plugin` if you prefer):
 
 ```powershell
-cd bin\x64\Release\net8.0-windows10.0.22621.0
+cd bin\x64\Release\net10.0-windows10.0.22621.0
 Compress-Archive -Path manifest.json, MyPlugin.dll, MyPlugin.deps.json -DestinationPath MyPlugin.zip
 ```
 

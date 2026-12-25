@@ -106,6 +106,7 @@ The services of the Agent-X desktop app: the interfaces and classes in `AgentX.C
     - [ILocalizationService](#ilocalizationservice)
     - [IFeatureFlagService](#ifeatureflagservice)
     - [IWorkspaceProfileService](#iworkspaceprofileservice)
+    - [IActiveProfileService](#iactiveprofileservice)
     - [IShortcutRegistry](#ishortcutregistry)
     - [IValidator and IAppPathService](#ivalidator-and-iapppathservice)
 20. [Local REST API Services](#local-rest-api-services)
@@ -137,7 +138,7 @@ The services of the Agent-X desktop app: the interfaces and classes in `AgentX.C
 
 - **Registration.** Every service here is registered as a singleton in `src/AgentX.App/App.xaml.cs` and reaches its consumers through constructor injection. Code in the app that has no constructor to inject into uses `App.GetService<T>()`.
 - **Signatures** are copied from the code, with their default values. Each section names the interface's namespace and the class registered for it.
-- **"No caller in the app"** marks a member that exists but that nothing in `AgentX.App` or `AgentX.Core` calls yet. It works as described, but no page uses it.
+- **"No caller in the app"** marks a member that exists but that nothing in `AgentX.App` or `AgentX.Core` calls yet, or an event that nothing there handles. It works as described, but no page uses it.
 - **Names in quotes** are the labels of the English UI (`src/AgentX.App/Strings/en-US/Resources.resw`).
 - **Plugins** cannot resolve these services. A plugin's `IPluginContext.Services` offers only `IInboxService`; see [Plugin Infrastructure](#plugin-infrastructure).
 - **Data.** Most services share one `AgentXDbContext` over SQLite (`%LOCALAPPDATA%\AgentX\agentx.db`, SQLCipher-encrypted when [Database encryption](#database-encryption) is on). Work on it is serialized by a database gate, and services that run in the background avoid leaving tracked entities in the shared context.
@@ -154,7 +155,9 @@ The services of the Agent-X desktop app: the interfaces and classes in `AgentX.C
 | 1 | [IStartupOrchestrator.RunCriticalStartupAsync](#istartuporchestrator-and-istartupgate): the database migration. Only on success does it open the startup gate, start the Local REST API and then initialize the built-in connectors. On failure the app shows a blocking dialog with the error, closes when it is dismissed, and none of the following steps run. |
 | 1b | `IKeywordSearchService.InitializeFtsAsync` prepares the FTS5 keyword index. |
 | 1c | `ISyncService.ResumeAutoSyncAsync` restores the sync status and resumes auto-sync when it is on; `IWorkflowService.ReconcileInterruptedRunsAsync` marks runs left "running" by the previous session as failed. |
+| 1d | `IActiveProfileService.UseDefaultAsync` uses the workspace profile marked for the start, before the AI service starts so that the profile's model is loaded instead of the default one. |
 | 2 | `IAiService.InitializeAsync` registers the AI providers and checks the connection. |
+| 2b | `IStatusBarService.StartPolling` and `IAnnunciatorService.StartPolling` start the status strip and its lamps; from here on a change of the profile in use makes the strip read the status at once. |
 | 3 | `IFeatureFlagService.InitializeAsync` loads flag overrides. |
 | 4 | `IThemeService.InitializeAsync` loads the saved theme, which is then applied on the UI thread. |
 | 4b | `IPluginService.ActivateEnabledPluginsAsync` activates enabled plugins, dependencies first, before indexing so that plugin document processors are available to imports. |
@@ -182,17 +185,19 @@ Owns the AI providers and the active provider and model, and adds summarization 
 | `Task FirstInitialization { get; }` | Completes when the first `InitializeAsync` has finished, with or without a usable provider. Until then `ActiveProvider` throws because the app is still starting, not because a model is missing; the Dashboard waits for it. |
 | `bool IsConnected { get; }` | Whether the active provider answered its last connection check. |
 | `string ActiveModelId { get; }` | The model sent with requests that do not name one. |
-| `IReadOnlyCollection<string> RegisteredProviderIds { get; }` | Ids of the registered providers. |
+| `IReadOnlyCollection<string> RegisteredProviderIds { get; }` | Ids of the registered providers. No caller in the app. |
 | `Task InitializeAsync(CancellationToken ct = default)` | Builds or rebuilds the providers from the current settings and checks the active one. |
-| `Task<bool> SwitchProviderAsync(string providerId, CancellationToken ct = default)` | Makes a registered, reachable provider active and sets the active model to that provider's default. Returns false, and keeps the previous provider, when the provider is not registered or not reachable. |
-| `Task SetActiveModelAsync(string modelId, CancellationToken ct = default)` | Sets the active model and saves it in the active provider's own setting (`DefaultModel` for Ollama, `OpenAiDefaultModel`, `AnthropicDefaultModel`). For the built-in provider the choice lasts for the session only, because its configured file is also the embedding model. |
+| `Task<bool> SwitchProviderAsync(string providerId, CancellationToken ct = default)` | Makes a registered, reachable provider active and sets the active model to `ProfileModelId` when the provider has it, otherwise to that provider's default. Returns false, and keeps the previous provider, when the provider is not registered or not reachable. No caller in the app. |
+| `Task SetActiveModelAsync(string modelId, CancellationToken ct = default)` | Sets the active model and saves it in the active provider's own setting (`DefaultModel` for Ollama, `OpenAiDefaultModel`, `AnthropicDefaultModel`). For the built-in provider the choice lasts for the session only, because its configured file is also the embedding model. While a profile's model answers (`ProfileModelId` is not null), the choice takes its place until the profile is stopped, and nothing is saved. |
+| `string? ProfileModelId { get; }` | The model that answers in place of the one in Settings while a [workspace profile](#iactiveprofileservice) is in use: the profile's own, or one picked since. Null when the profile names none, or none is in use. It can differ from `ActiveModelId` while the active provider does not have it. |
+| `Task UseProfileModelAsync(string? modelId, CancellationToken ct = default)` | Lets the profile's model answer in place of the one in Settings, which is not changed. It is used with every provider that has it, also after the settings are saved, until it is taken back with null or the user picks another with `SetActiveModelAsync`. While the active provider does not have it, the model from Settings answers; a provider that cannot list its models is taken to have it. Null when no profile model is set changes nothing. Called by [IActiveProfileService](#iactiveprofileservice). |
 | `IAiProvider? GetProvider(string providerId)` | The registered provider with that id, or null (for example a cloud provider without an API key). |
 | `Task<bool> IsProviderAvailableAsync(string providerId, CancellationToken ct = default)` | Whether a registered provider is reachable, reusing recent checks. |
 | `string GetDefaultModelId(string providerId)` | The model a provider starts with: `LocalModelFileName` (default `llama-3.2-3b-instruct-q4_k_m.gguf`), `OpenAiDefaultModel` (default `gpt-4o-mini`), `AnthropicDefaultModel` (default `claude-sonnet-5`), or `DefaultModel` for Ollama (default `llama3.2`). |
 | `EmbeddingTarget ResolveEmbeddingTarget()` | The provider and model that produce embeddings, chosen independently of the chat provider (see `EmbeddingTargetResolver` under [IEmbeddingService](#iembeddingservice)). |
 | `IAsyncEnumerable<string> StreamChatAsync(IReadOnlyList<ChatMessage> messages, string? systemPrompt = null, ChatOptions? options = null, CancellationToken ct = default)` | Streams a reply from the active provider. A system prompt is prepended as a `system` message; options without a model id get the active model (the caller's options object is copied, not changed). |
 | `Task<string> ChatAsync(IReadOnlyList<ChatMessage> messages, string? systemPrompt = null, ChatOptions? options = null, CancellationToken ct = default)` | The same as a single, complete reply. |
-| `Task<string> SummarizeAsync(string content, CancellationToken ct = default)` | Asks the active model for a summary of at most 2-3 paragraphs. Throws `ArgumentException` for empty content. |
+| `Task<string> SummarizeAsync(string content, CancellationToken ct = default)` | Asks the active model for a summary of at most 2-3 paragraphs. Throws `ArgumentException` for empty content. No caller in the app. |
 | `Task<IReadOnlyList<string>> GenerateTagsAsync(string content, int maxTags = 5, CancellationToken ct = default)` | Asks for a JSON array of lower-case tags (JSON response format) and parses it, falling back to comma or line splitting. Returns an empty list when the request fails. |
 
 ---
@@ -212,7 +217,7 @@ One inference backend. Each provider counts its in-flight calls (`ProviderLifeti
 
 The Ollama, OpenAI and Anthropic providers record the token usage each response reports in [ICostTracker](#icosttracker).
 
-These three wait a limited time for an answer to begin: 15 minutes with Ollama, which may first have to load the model (`AppConstants.LocalModelResponseTimeout`), and 5 minutes with OpenAI and Anthropic (`AppConstants.StreamingResponseTimeout`). Exceeding the limit is an `HttpRequestException`, not a cancellation. An answer that has begun may take as long as it needs.
+These three wait a limited time for an answer to begin: 15 minutes with Ollama, which may first have to load the model (`AppConstants.LocalModelResponseTimeout`), and 5 minutes with OpenAI and Anthropic (`AppConstants.StreamingResponseTimeout`). Exceeding the limit is an `HttpRequestException`, not a cancellation. An answer that has begun may take as long as it needs. When the connection to OpenAI or Anthropic closes before a streamed answer is finished, that is an `HttpRequestException` too, so half an answer does not pass for a whole one.
 
 | Member | Description |
 |--------|-------------|
@@ -234,17 +239,17 @@ These three wait a limited time for an answer to begin: 15 minutes with Ollama, 
 
 **Namespace**: `AgentX.Core.AI` | **Implementation**: `ModelManager`
 
-Model list, pull and delete for the active provider (used by the Model Manager page). The installed-model list is cached for 30 seconds per provider instance, so a provider switch never shows the previous provider's list.
+Model list, pull and delete for the active provider (used by the Model Manager page; the Profiles page takes its model choices from the same list). The installed-model list is cached for 30 seconds per provider instance, so a provider switch never shows the previous provider's list.
 
 | Member | Description |
 |--------|-------------|
-| `Task<IReadOnlyList<AiModel>> GetAvailableModelsAsync(CancellationToken ct = default)` | Same as `GetInstalledModelsAsync`; no remote catalog is queried. |
+| `Task<IReadOnlyList<AiModel>> GetAvailableModelsAsync(CancellationToken ct = default)` | Same as `GetInstalledModelsAsync`; no remote catalog is queried. No caller in the app. |
 | `Task<IReadOnlyList<AiModel>> GetInstalledModelsAsync(CancellationToken ct = default)` | The active provider's models (cached for 30 seconds). |
 | `Task PullModelAsync(string modelName, IProgress<ModelDownloadProgress>? progress = null, CancellationToken ct = default)` | Pulls through the active provider, clears the cache and raises `ModelListChanged`. |
 | `Task DeleteModelAsync(string modelName, CancellationToken ct = default)` | Deletes through the active provider, clears the cache and raises `ModelListChanged`. |
 | `Task<AiModel?> GetModelInfoAsync(string modelName, CancellationToken ct = default)` | The installed model whose name or id matches, ignoring case, or null. |
-| `Task<bool> IsModelAvailableAsync(string modelName, CancellationToken ct = default)` | Whether `GetModelInfoAsync` finds the model. |
-| `event EventHandler<AiModel>? ModelListChanged` | Raised after a pull or delete. |
+| `Task<bool> IsModelAvailableAsync(string modelName, CancellationToken ct = default)` | Whether `GetModelInfoAsync` finds the model. No caller in the app. |
+| `event EventHandler<AiModel>? ModelListChanged` | Raised after a pull or delete. No caller in the app. |
 
 ---
 
@@ -343,7 +348,7 @@ Usage survives restarts. The records are kept in `%LOCALAPPDATA%\AgentX\usage-hi
 | `void RecordUsage(string modelId, string providerId, int inputTokens, int outputTokens, int cacheCreationInputTokens, int cacheReadInputTokens)` | Records one response with prompt-cache activity; `inputTokens` are the uncached prompt tokens. |
 | `double GetTotalCostUsd()` | Estimated cost of all tracked usage. |
 | `double GetCostForPeriod(DateTime start, DateTime end)` | Estimated cost of the kept records in the period (inclusive, UTC timestamps). |
-| `IReadOnlyList<UsageRecord> GetUsageHistory(int limit = 50)` | The newest kept records first. |
+| `IReadOnlyList<UsageRecord> GetUsageHistory(int limit = 50)` | The newest kept records first. No caller in the app. |
 | `int GetTotalInputTokens()` | All tracked prompt tokens, capped at `int.MaxValue`. |
 | `int GetTotalOutputTokens()` | All tracked output tokens, capped at `int.MaxValue`. |
 
@@ -377,7 +382,7 @@ The profiles are `RoutingProfile.CostOptimized` (`cost-optimized`), `QualityOpti
 | `IModelRouterService.SetActiveProfile(RoutingProfile profile)` / `SetActiveProfile(string profileId)` | Selects a profile for the session; an unknown id means Balanced. |
 | `IModelRouterService.RouteAsync(string prompt, CancellationToken ct = default)` | Detects the task type and returns a `RoutingDecision` (provider, model, task type, profile, reason). |
 | `IModelRouterService.RouteAsync(string prompt, TaskType taskTypeOverride, CancellationToken ct = default)` | The same with a fixed task type. |
-| `IModelRouterService.DecisionMade` | Raised for every decision. |
+| `IModelRouterService.DecisionMade` | Raised for every decision. No caller in the app. |
 | `ITaskTypeDetector.Detect(string prompt)` | An explicit tag such as `[analysis]` at the start of the prompt wins; otherwise the first matching group of whole-word keywords (extraction, summarization, analysis, embedding, creative, code, generation, in that order; everyday uses such as "zip code" are ignored); otherwise `chat`. |
 
 ---
@@ -419,8 +424,8 @@ Starting a new generation cancels one that is still running. An empty reply is n
 | `ChatContextInspectionSnapshot? GetLatestContextInspection(long conversationId)` | The in-memory record of what the last assembled context contained (not persisted); shown by the chat's context inspector. |
 | `Task<ConversationSummaryRefreshResult> RefreshConversationSummaryInspectionAsync(long conversationId, CancellationToken ct = default)` | Refreshes the durable summary of one conversation and updates the cached inspection. |
 | `Task StopGenerationAsync()` | Cancels the running generation. |
-| `bool IsGenerating { get; }` | Whether a reply is being generated. |
-| `event EventHandler<bool>? GenerationStateChanged` | Raised when `IsGenerating` changes. |
+| `bool IsGenerating { get; }` | Whether a reply is being generated. No caller in the app. |
+| `event EventHandler<bool>? GenerationStateChanged` | Raised when `IsGenerating` changes. No caller in the app. |
 
 ---
 
@@ -437,10 +442,10 @@ Conversation and message persistence. Saving a message also has it embedded for 
 | `Task<IReadOnlyList<ConversationEntity>> GetAllConversationsAsync(bool includeArchived = false)` | All conversations: pinned ones first, then the newest update. |
 | `Task<IReadOnlyList<ConversationEntity>> GetRecentConversationsAsync(int limit = 5, bool includeArchived = false, CancellationToken ct = default)` | The most recently updated conversations. |
 | `Task<IReadOnlyList<ConversationEntity>> SearchConversationsAsync(string query)` | Non-archived conversations whose title or any message contains the text (SQL `LIKE`), pinned ones first; an empty query returns all. |
-| `Task UpdateConversationTitleAsync(long conversationId, string title)` | Renames a conversation. |
+| `Task UpdateConversationTitleAsync(long conversationId, string title)` | Renames a conversation. No caller in the app. |
 | `Task SetSystemPromptAsync(long conversationId, string? systemPrompt)` | Sets the instructions the model follows from the next answer on. Null or blank removes them. |
 | `Task TogglePinAsync(long conversationId)` | Pins or unpins a conversation. |
-| `Task ArchiveConversationAsync(long conversationId)` | Archives a conversation (hidden from the default list). |
+| `Task ArchiveConversationAsync(long conversationId)` | Archives a conversation (hidden from the default list). No caller in the app. |
 | `Task DeleteConversationAsync(long conversationId)` | Deletes a conversation and its messages. Its branches are kept: they are promoted into its place in the branch tree. |
 | `Task<IReadOnlyList<MessageEntity>> GetMessagesAsync(long conversationId)` | Messages in `SortOrder`. |
 | `Task AddMessageAsync(long conversationId, string role, string content, int? tokenCount = null, double? generationTimeMs = null, string? modelId = null, string? citationsJson = null)` | Adds a message (`user`, `assistant` or `system`) and updates the conversation. `modelId` is the model that wrote an assistant message; `citationsJson` its sources in the `MessageCitations` format (web pages or documents). |
@@ -450,7 +455,7 @@ Conversation and message persistence. Saving a message also has it embedded for 
 | `Task<long> GetTotalTokensUsedAsync()` | Sum of `TokensUsed` over all conversations. |
 | `Task SetConversationFolderAsync(long conversationId, string? folderName)` | Puts a conversation in a folder, or takes it out with null. |
 | `Task<IReadOnlyList<string>> GetAllFolderNamesAsync()` | Folder names in use. |
-| `Task AddTagToConversationAsync(long conversationId, long tagId)` / `Task RemoveTagFromConversationAsync(long conversationId, long tagId)` | Tags a conversation, or removes the tag. |
+| `Task AddTagToConversationAsync(long conversationId, long tagId)` / `Task RemoveTagFromConversationAsync(long conversationId, long tagId)` | Tags a conversation, or removes the tag. No caller in the app. |
 
 ---
 
@@ -463,12 +468,12 @@ Conversation branches. A branch is a conversation whose `ParentConversationId` a
 | Member | Description |
 |--------|-------------|
 | `Task<ConversationEntity> BranchAtMessageAsync(long conversationId, long messageId, string? branchLabel = null, CancellationToken ct = default)` | Creates a branch holding copies of all messages up to and including `messageId`. |
-| `Task<IReadOnlyList<ConversationEntity>> GetBranchesAsync(long conversationId, CancellationToken ct = default)` | Direct child branches. |
+| `Task<IReadOnlyList<ConversationEntity>> GetBranchesAsync(long conversationId, CancellationToken ct = default)` | Direct child branches. No caller in the app. |
 | `Task<ConversationBranchTree> GetBranchTreeAsync(long rootConversationId, CancellationToken ct = default)` | The whole tree, rooted at the ultimate root even when a branch id is passed. |
-| `Task<ConversationEntity> GetRootConversationAsync(long conversationId, CancellationToken ct = default)` | The conversation at the top of the tree. |
+| `Task<ConversationEntity> GetRootConversationAsync(long conversationId, CancellationToken ct = default)` | The conversation at the top of the tree. No caller in the app. |
 | `Task MergeMessagesAsync(long sourceConversationId, IReadOnlyList<long> messageIds, long targetConversationId, CancellationToken ct = default)` | Appends copies of the chosen messages to another conversation ("Merge to main" on the Chat page). |
-| `Task<int> GetBranchCountAsync(long conversationId, CancellationToken ct = default)` | Number of direct branches. |
-| `Task<bool> HasBranchesAtMessageAsync(long messageId, CancellationToken ct = default)` | Whether any branch forks at the message. |
+| `Task<int> GetBranchCountAsync(long conversationId, CancellationToken ct = default)` | Number of direct branches. No caller in the app. |
+| `Task<bool> HasBranchesAtMessageAsync(long messageId, CancellationToken ct = default)` | Whether any branch forks at the message. No caller in the app. |
 | `Task DeleteBranchAsync(long branchConversationId, bool recursive = true, CancellationToken ct = default)` | Deletes a branch (never a root), with its sub-branches by default. |
 
 ---
@@ -481,8 +486,8 @@ The memories chat keeps about the user, as the chat UI manages them: the context
 
 | Member | Description |
 |--------|-------------|
-| `Task ExtractMemoriesAsync(long conversationId, CancellationToken ct = default)` | Asks the active model for facts and preferences in the newest messages and stores them. No caller in the app. |
-| `Task<string> GetMemoryContextAsync(int maxMemories = 10, CancellationToken ct = default)` | Active memories as a context block for a system prompt. No caller in the app. |
+| `Task ExtractMemoriesAsync(long conversationId, CancellationToken ct = default)` | Asks the active model for facts and preferences in the newest messages and stores them. `ChatService` calls it only when no `ISemanticMemoryService` is registered, and the app registers one. |
+| `Task<string> GetMemoryContextAsync(int maxMemories = 10, CancellationToken ct = default)` | Active memories as a context block for a system prompt. `ChatService` calls it only when no `ISemanticMemoryService` is registered, and the app registers one. |
 | `Task<IReadOnlyList<string>> GetSuggestedQuestionsAsync(long conversationId, CancellationToken ct = default)` | Follow-up questions from the conversation and the memories, generated by the active model. |
 | `Task<IReadOnlyList<MemoryEntity>> GetAllMemoriesAsync(CancellationToken ct = default)` | Active (not dismissed) memories. |
 | `Task DismissMemoryAsync(long memoryId, CancellationToken ct = default)` | Hides a memory; its text stays in the database. No caller in the app. |
@@ -502,12 +507,12 @@ Embedding-based memory used by [IChatService](#ichatservice). Extraction reads t
 |--------|-------------|
 | `Task<IReadOnlyList<MemoryEntity>> RetrieveRelevantMemoriesAsync(string query, int maxMemories = 10, float minSimilarity = 0.7f, CancellationToken ct = default)` | Memories similar to the query, ranked by similarity times effective importance. |
 | `Task ExtractMemoriesAsync(long conversationId, CancellationToken ct = default)` | Extracts, embeds and links new memories. |
-| `Task LinkMemoriesAsync(long memoryId1, long memoryId2, CancellationToken ct = default)` | Links two memories. |
-| `Task ApplyFeedbackAsync(long memoryId, bool isPositive, CancellationToken ct = default)` | Raises or lowers a memory's importance. |
+| `Task LinkMemoriesAsync(long memoryId1, long memoryId2, CancellationToken ct = default)` | Links two memories. No caller in the app. |
+| `Task ApplyFeedbackAsync(long memoryId, bool isPositive, CancellationToken ct = default)` | Raises or lowers a memory's importance. No caller in the app. |
 | `double GetEffectiveImportance(MemoryEntity memory)` | Base importance times temporal decay. |
-| `Task<IReadOnlyList<MemoryEntity>> GetAllMemoriesAsync(CancellationToken ct = default)` | Active memories, by effective importance. |
-| `Task DismissMemoryAsync(long memoryId, CancellationToken ct = default)` | Hides a memory. |
-| `Task<int> GetMemoryCountAsync(CancellationToken ct = default)` | Number of active memories. |
+| `Task<IReadOnlyList<MemoryEntity>> GetAllMemoriesAsync(CancellationToken ct = default)` | Active memories, by effective importance. No caller in the app. |
+| `Task DismissMemoryAsync(long memoryId, CancellationToken ct = default)` | Hides a memory. No caller in the app. |
+| `Task<int> GetMemoryCountAsync(CancellationToken ct = default)` | Number of active memories. No caller in the app. |
 
 ---
 
@@ -578,17 +583,17 @@ Ratings of assistant messages, one row per message (a new rating replaces the ol
 
 **Namespace**: `AgentX.Core.Documents` | **Implementation**: `DocumentService`
 
-The import pipeline of the Knowledge Vault. An import checks that the file exists, hashes it (SHA-256), refuses content that is already in the vault (`DuplicateDocumentException`) unless duplicates are allowed, picks a processor, extracts the text and saves a `DocumentEntity` with status `pending`. A file the processor cannot read is still saved, with status `failed` and the reason in `IndexingError`, so the problem shows in the vault. After a successful extraction the service raises `DocumentPendingIndexing` with the extracted text, and [IIndexingService](#iindexingservice) queues the document at once and reuses that text.
+The import pipeline of the Knowledge Vault. An import checks that the file exists, hashes it (SHA-256), refuses content that is already in the vault (`DuplicateDocumentException`) unless duplicates are allowed (`ImportExternalContentAsync` does not check), picks a processor, extracts the text and saves a `DocumentEntity` with status `pending`. A file the processor cannot read is still saved, with status `failed` and the reason in `IndexingError`, so the problem shows in the vault. After a successful extraction the service raises `DocumentPendingIndexing` with the extracted text, and [IIndexingService](#iindexingservice) queues the document at once and reuses that text.
 
 Processor selection: the built-in [IDocumentProcessor](#idocumentprocessor) implementations first, then the processors of active plugins ([IPluginDocumentProcessorSource](#iplugindocumentprocessorsource)) for files no built-in processor claims.
 
 | Member | Description |
 |--------|-------------|
 | `event EventHandler<DocumentPendingIndexingEventArgs>? DocumentPendingIndexing` | Raised after a document was imported or reset for re-indexing and waits in `pending`; carries the document id and, when available, the extracted text. Handlers run on the caller's thread. |
-| `Task<DocumentEntity> ImportFileAsync(string filePath, long? collectionId = null, CancellationToken ct = default)` | Imports one file (optionally into a collection). Throws `FileNotFoundException`, `NotSupportedException` (no processor) or `DuplicateDocumentException`. |
-| `Task<DocumentEntity> ImportExternalContentAsync(string filePath, string fileTypeOverride, string displayName, string? sourceUrl = null, long? collectionId = null, CancellationToken ct = default)` | Imports a text file written for a connector item (calendar event, email), keeping the semantic file type (`CalendarEvent`, `EmailMessage`) and display name; the source URL is stored in the metadata. |
+| `Task<DocumentEntity> ImportFileAsync(string filePath, long? collectionId = null, CancellationToken ct = default)` | Imports one file (optionally into a collection). Throws `FileNotFoundException`, `InvalidOperationException` (a file name without an extension), `NotSupportedException` (no processor) or `DuplicateDocumentException`. |
+| `Task<DocumentEntity> ImportExternalContentAsync(string filePath, string fileTypeOverride, string displayName, string? sourceUrl = null, long? collectionId = null, CancellationToken ct = default)` | Imports a text file written for a connector item (calendar event, email) or a workflow result saved to the vault, keeping the semantic file type (`CalendarEvent`, `EmailMessage`, `WorkflowResult`) and display name; the source URL is stored in the metadata. |
 | `Task<DocumentEntity> ImportPreparedDocumentAsync(DocumentEntity document, long? collectionId = null, CancellationToken ct = default)` | Records a document for a file Agent-X wrote itself (a page saved by Web Import). The document and its collection link are saved together; throws `DuplicateDocumentException`, or `InvalidOperationException` when the collection does not exist. |
-| `Task<IReadOnlyList<DocumentEntity>> ImportFilesAsync(IReadOnlyList<string> filePaths, long? collectionId = null, IProgress<int>? progress = null, CancellationToken ct = default)` | Imports several files and returns the documents that were created; duplicates and files that could not be imported are skipped without an exception (use `ImportFilesWithReportAsync` to learn which). |
+| `Task<IReadOnlyList<DocumentEntity>> ImportFilesAsync(IReadOnlyList<string> filePaths, long? collectionId = null, IProgress<int>? progress = null, CancellationToken ct = default)` | Imports several files and returns the documents that were created; duplicates and files that could not be imported are skipped without an exception (use `ImportFilesWithReportAsync` to learn which). No caller in the app. |
 | `Task<DocumentImportReport> ImportFilesWithReportAsync(IReadOnlyList<string> filePaths, long? collectionId = null, bool allowDuplicates = false, IProgress<int>? progress = null, CancellationToken ct = default)` | Imports several files and reports each outcome: imported (possibly as failed), skipped as a duplicate, or not imported with a reason. One file's failure does not stop the batch. |
 | `Task<DocumentEntity?> GetDocumentAsync(long documentId)` | One document, or null. |
 | `Task<string?> GetDocumentPreviewTextAsync(long documentId, int maxChars = 1800, CancellationToken ct = default)` | The stored summary, else the first indexed chunk, cut at `maxChars` (at least 200, at most 4,000 characters); used to launch a workflow from a document. |
@@ -642,7 +647,7 @@ Plugins can add processors; see [IDocumentProcessorPlugin](#iplugin) and the [Pl
 
 **Namespace**: `AgentX.Core.Documents` | **Implementation**: `ChunkingService`
 
-Splits text into overlapping chunks for embedding: paragraphs first, then sentences, then words, with the last tokens of a chunk repeated at the start of the next. A chunk never exceeds the chunk size, overlap included, so a repeat can be shorter than the overlap or missing. Sizes are estimated tokens (`ITokenCounter`). The indexer passes `ChunkSize` and `ChunkOverlap`, which Settings calls "Passage Length" and "Passage Overlap". For content that [IAdaptiveChunkingService](#iadaptivechunkingservice) classifies as code or a table, its recommended size replaces the requested one, and the overlap is scaled with it. When a document has more than one page and its text separates pages with form feed characters, chunks are cut per page and keep their page numbers.
+Splits text into overlapping chunks for embedding: paragraphs first, then sentences, then words, with the last tokens of a chunk repeated at the start of the next. A chunk never exceeds the chunk size, overlap included, so a repeat can be shorter than the overlap or missing. Sizes are estimated tokens (`ITokenCounter`). The indexer passes `ChunkSize` and `ChunkOverlap`, which Settings calls "Passage Length (tokens)" and "Passage Overlap". For content that [IAdaptiveChunkingService](#iadaptivechunkingservice) classifies as code or a table, its recommended size replaces the requested one, and the overlap is scaled with it. When a document has more than one page and its text separates pages with form feed characters, chunks are cut per page and keep their page numbers.
 
 | Member | Description |
 |--------|-------------|
@@ -677,7 +682,7 @@ For each document, one at a time: take the text extracted at import when it stil
 | `Task<int> GetQueueLengthAsync()` | Documents waiting plus the one being processed. |
 | `Task<int> GetIndexedDocumentCountAsync()` | Number of documents that are indexed and can be searched. |
 | `bool IsProcessing { get; }` | Whether a document is being processed. |
-| `event EventHandler<IndexingProgressEventArgs>? ProgressChanged` | Raised when the queue changes; see [IndexingProgressEventArgs](#indexing-events). |
+| `event EventHandler<IndexingProgressEventArgs>? ProgressChanged` | Raised when the queue changes; see [IndexingProgressEventArgs](#indexing-events). No caller in the app. |
 | `event EventHandler<long>? DocumentIndexed` | Raised on the indexing thread after a document is indexed (document id). |
 | `event EventHandler<DocumentIndexingFailedEventArgs>? DocumentIndexingFailed` | Raised on the indexing thread after a document was saved as `failed` (`DocumentId`, `Error`). The Knowledge Vault updates its rows from these two events. |
 
@@ -697,8 +702,8 @@ Watch folders. New or changed files in an enabled watch folder are debounced for
 | `Task AddWatchFolderAsync(string path, bool includeSubfolders = true, string? fileTypeFilter = null, long? collectionId = null)` | Registers a folder and starts watching it. `fileTypeFilter` is a comma-separated extension list (null for every supported type). Throws when the folder does not exist or is already registered (paths compared ignoring case). |
 | `Task RemoveWatchFolderAsync(long watchFolderId)` | Stops watching and deletes the registration. |
 | `Task<IReadOnlyList<WatchFolderEntity>> GetWatchFoldersAsync()` | Registered folders. |
-| `bool IsWatching { get; }` | Whether any folder is being watched. |
-| `event EventHandler<string>? FileDetected` | Raised with the full path of a detected file. |
+| `bool IsWatching { get; }` | Whether any folder is being watched. No caller in the app. |
+| `event EventHandler<string>? FileDetected` | Raised with the full path of a detected file. No caller in the app. |
 
 ---
 
@@ -708,12 +713,12 @@ Watch folders. New or changed files in an enabled watch folder are debounced for
 
 **Namespace**: `AgentX.Core.Search` | **Implementation**: `SemanticSearchService`
 
-Vector search over indexed chunks, plus the search history of the Semantic Search page. The query is embedded, the vector store is asked for `TopK x RetrievalMultiplier` candidates (at most `RetrievalCap`), and the candidates are joined with their documents and filtered by collection, file type and import date. When a scoped search keeps too few candidates, the candidate pool is widened (up to 8 times `RetrievalCap`). Chunks stamped with a different `IEmbeddingService.ModelVersion` are left out (chunks without a version are kept). Excerpts are up to 200 characters around the best query-word match.
+Vector search over indexed chunks, plus the search history of the Semantic Search page. The query is embedded, the vector store is asked for `TopK x RetrievalMultiplier` candidates (at most `RetrievalCap`), and the candidates are joined with their documents and filtered by collections, file type and import date. When a scoped search keeps too few candidates, the candidate pool is widened (up to 8 times `RetrievalCap`). Chunks stamped with a different `IEmbeddingService.ModelVersion` are left out (chunks without a version are kept). Excerpts are up to 200 characters around the best query-word match.
 
 | Member | Description |
 |--------|-------------|
 | `Task<IReadOnlyList<SearchResult>> SearchAsync(SearchQuery query, CancellationToken ct = default)` | Results, most similar first; `Score` is the cosine similarity and `MinScore` is applied to it. Throws when the embedding model or the vector store fails. `CreatedAfter` and `CreatedBefore` filter on the document's import time (UTC). |
-| `Task SaveSearchHistoryAsync(SearchHistoryEntry entry)` | Stores a search with its mode, filters and order: in the history, or among the saved searches when `IsSaved` is set. Throws when it cannot be stored. |
+| `Task SaveSearchHistoryAsync(SearchHistoryEntry entry)` | Stores a search with its mode, filters (the collections among them) and order: in the history, or among the saved searches when `IsSaved` is set. Throws when it cannot be stored. |
 | `Task<IReadOnlyList<SearchHistoryEntry>> GetSearchHistoryAsync(int limit = 20)` | The most recent searches, without the saved ones. |
 | `Task ClearSearchHistoryAsync()` | Deletes the history. Saved searches stay. |
 | `Task<IReadOnlyList<SearchHistoryEntry>> GetSavedFiltersAsync()` | The saved searches. |
@@ -732,7 +737,7 @@ Full-text search with SQLite FTS5 (Porter stemmer, Unicode61 tokenizer) and BM25
 | `Task InitializeFtsAsync(CancellationToken ct = default)` | Creates the FTS5 table if needed. Startup step 1b, after the migration. |
 | `Task IndexDocumentChunksAsync(long documentId, CancellationToken ct = default)` | Adds a document's chunks to the index (called by the indexer). |
 | `Task RemoveDocumentFromFtsAsync(long documentId, CancellationToken ct = default)` | Removes a document's rows (on delete and before re-indexing). |
-| `Task<IReadOnlyList<SearchResult>> SearchAsync(SearchQuery query, CancellationToken ct = default)` | Stop words are ignored and any remaining term may match (a query made only of stop words has to match all of them); collection, file type and date filters run inside the query. Scores are 0 to 1 relative to the best hit of the search, and `MinScore` applies on that scale. |
+| `Task<IReadOnlyList<SearchResult>> SearchAsync(SearchQuery query, CancellationToken ct = default)` | Stop words are ignored and any remaining term may match (a query made only of stop words has to match all of them); the filters for collections, file type and dates run inside the query. Scores are 0 to 1 relative to the best hit of the search, and `MinScore` applies on that scale. |
 
 ---
 
@@ -777,12 +782,11 @@ Answers a question from the Knowledge Vault (Ask Your Files, and `DocumentLookup
 5. personal data (emails, phone numbers, SSNs, credit cards, API keys, IP addresses) is redacted from the chunks when `EnablePiiRedaction` is on, before any model sees them;
 6. `IRagReranker` removes near-duplicates and balances documents; `ILlmReranker` reorders with the model when `EnableLlmReranking` is on and more than 2 chunks remain;
 7. `IParentDocumentRetriever` adds neighbouring chunks, each once (redacted again); `IContextualCompressor` keeps the relevant sentences when the passages do not fit the context window;
-8. with Research Mode requested and web search configured, web results are added as `WebCitations`;
-9. the answer is streamed from the active provider (temperature 0.3, up to 2,048 tokens) with numbered context sections, `[N]` citations are resolved by `ICitationService`, and `IRagEvaluator` scores the answer in the background (sampled by `EvalSampleRate`).
+8. the answer is streamed from the active provider (temperature 0.3, up to 2,048 tokens) with numbered context sections, `[N]` citations are resolved by `ICitationService`, and `IRagEvaluator` scores the answer in the background (sampled by `EvalSampleRate`).
 
 | Member | Description |
 |--------|-------------|
-| `Task<RagResponse> AskAsync(string question, long? collectionId = null, Action<string>? onToken = null, bool enableResearchMode = false, CancellationToken ct = default)` | Runs the pipeline, calling `onToken` for each streamed token, and returns the answer with citations and timings ([RagResponse](#search-models)). `collectionId` limits the search to one collection. No caller in the app passes `enableResearchMode: true`; chat's Research Mode adds web results through [IChatService](#ichatservice) instead. |
+| `Task<RagResponse> AskAsync(string question, CollectionSet? collections = null, Action<string>? onToken = null, CancellationToken ct = default)` | Runs the pipeline, calling `onToken` for each streamed token, and returns the answer with citations and timings ([RagResponse](#search-models)). `collections` limits the search to documents in at least one of them; null searches every document. Web results are not part of this pipeline; Research Mode belongs to the chat (see [App Chat Coordinators](#app-chat-coordinators)). |
 | `Task<long> GetIndexedChunkCountAsync(CancellationToken ct = default)` | Number of indexed chunks (shown on the Dashboard). |
 
 ---
@@ -824,7 +828,7 @@ Web search for Research Mode. Every call reads the current settings (`WebSearchC
 
 Retrieval tuning and the RAG prompts, read from the app folder's `appsettings.json` (section `Rag`) and `RagPrompts.json`. The retrieval values are read once, when the service is created, so an edit of `appsettings.json` applies after a restart. The prompts are read through `IOptionsMonitor`, so an edit of `RagPrompts.json` applies on the next use.
 
-`IRagConfiguration` exposes read-only values (defaults in parentheses): retrieval `DefaultTopK` (8), `DefaultMinScore` (0.25), `MaxTopK` (50), `RetrievalMultiplier` (3), `RetrievalCap` (500); chunking `DefaultChunkSize` (512), `MaxChunkSize` (768), `MinChunkSize` (128); embeddings `DefaultEmbeddingDimensions` (384), `EmbeddingCacheExpirationMinutes` (10,080), `EmbeddingBatchSize` (32); context scoring `SemanticWeight` (0.68), `LexicalWeight` (0.22), `RecencyWeight` (0.10); memory `MemoryDecayRate` (0.01), `MemoryDaysBeforeFullDecay` (90); pipeline `EnableLlmReranking` (true), `RerankerMaxTokens` (800), `HydeMaxTokens` (256), `CompressionConcurrency` (4), `EvalSampleRate` (1.0), `EvalContextCharLimit` (800), `EnableHyde` (true), `HydeMinQueryLength` (80), `DefaultSearchMode` (`Hybrid`), `EnablePiiRedaction` (true), `PiiRedactionMask` (`***`); and `void Validate()`. Passage overlap, the embedding model and Research Mode are settings in `AppSettings`.
+`IRagConfiguration` exposes read-only values (defaults in parentheses): retrieval `DefaultTopK` (8), `DefaultMinScore` (0.25), `MaxTopK` (50), `RetrievalMultiplier` (3), `RetrievalCap` (500); chunking `DefaultChunkSize` (512), `MaxChunkSize` (768), `MinChunkSize` (128); embeddings `DefaultEmbeddingDimensions` (384), `EmbeddingCacheExpirationMinutes` (10,080), `EmbeddingBatchSize` (32); context scoring `SemanticWeight` (0.68), `LexicalWeight` (0.22), `RecencyWeight` (0.10); memory `MemoryDecayRate` (0.01), `MemoryDaysBeforeFullDecay` (90); pipeline `EnableLlmReranking` (true), `RerankerMaxTokens` (800), `HydeMaxTokens` (256), `CompressionConcurrency` (4), `EvalSampleRate` (1.0), `EvalContextCharLimit` (800), `EnableHyde` (true), `HydeMinQueryLength` (80), `DefaultSearchMode` (`Hybrid`), `EnablePiiRedaction` (true), `PiiRedactionMask` (`***`); and `void Validate()` (no caller in the app). Passage overlap, the embedding model and Research Mode are settings in `AppSettings`.
 
 `IRagPromptCatalog` exposes `RagSystemPrefix`, `EvalSystem`, `RerankerSystem`, `CompressorSystem`, `MultiQuerySystem` and `HydeSystem`. A missing or empty entry in `RagPrompts.json` falls back to the built-in default (`RagPromptDefaults`).
 
@@ -836,10 +840,10 @@ Retrieval tuning and the RAG prompts, read from the app folder's `appsettings.js
 
 | Member | Description |
 |--------|-------------|
-| `IRagMetrics.RecordSearch(SearchMetrics metrics)`, `RecordEvaluation(EvaluationMetrics metrics)`, `RecordTokensProcessed(int tokenCount)` | Record search latency and result counts, evaluation scores (not placeholder defaults) and token counts. The search orchestrator and the RAG pipeline record; nothing in the app reads the snapshot yet. |
-| `IRagMetrics.GetSnapshot()`, `Reset()`, `RegisterEmbeddingCacheProvider(Func<EmbeddingCacheStats?> provider)` | Aggregate snapshot (including embedding cache statistics pulled from `CachedEmbeddingService`), reset, and the cache statistics source. |
+| `IRagMetrics.RecordSearch(SearchMetrics metrics)`, `RecordEvaluation(EvaluationMetrics metrics)`, `RecordTokensProcessed(int tokenCount)` | Record search latency and result counts, evaluation scores (not placeholder defaults) and token counts. The search orchestrator records searches, the RAG pipeline searches and evaluations; nothing records token counts yet. |
+| `IRagMetrics.GetSnapshot()`, `Reset()`, `RegisterEmbeddingCacheProvider(Func<EmbeddingCacheStats?> provider)` | Aggregate snapshot (including embedding cache statistics pulled from `CachedEmbeddingService`), reset, and the cache statistics source, which `App.xaml.cs` registers. Nothing in the app reads the snapshot or resets it yet. |
 | `IPiiDetector.ContainsPii(string text)`, `DetectPii(string text)`, `RedactPii(string text, string mask = "***")` | Find or mask emails, phone numbers, SSNs, credit card numbers, API keys (including current OpenAI, Anthropic, GitHub and AWS key formats) and IP addresses. |
-| `IPiiDetector.AddCustomPattern(string regex, PiiType type, string? name = null)`, `GetStatistics(string text)` | Add a pattern; count matches per type. |
+| `IPiiDetector.AddCustomPattern(string regex, PiiType type, string? name = null)`, `GetStatistics(string text)` | Add a pattern; count matches per type. No caller in the app. |
 
 ---
 
@@ -858,7 +862,7 @@ Stores one embedding per chunk in the `vec_embeddings` table of `agentx.db` in t
 | `Task<IReadOnlyList<VectorSearchResult>> SearchAsync(float[] queryEmbedding, int topK = 5, double minSimilarity = 0.3, CancellationToken ct = default)` | Nearest neighbours by cosine similarity, most similar first. |
 | `Task DeleteEmbeddingAsync(long chunkId, CancellationToken ct = default)` | Removes one vector. |
 | `Task DeleteEmbeddingsForDocumentAsync(long documentId, IReadOnlyList<long> chunkIds, CancellationToken ct = default)` | Removes the vectors of the given chunks. |
-| `Task<long> GetEmbeddingCountAsync(CancellationToken ct = default)` | Number of stored vectors. |
+| `Task<long> GetEmbeddingCountAsync(CancellationToken ct = default)` | Number of stored vectors. No caller in the app. |
 | `Task SuspendAsync(CancellationToken ct = default)` | Waits for running operations, then closes the store's connection so the database file can be replaced (restore) or re-encrypted; later operations wait. Suspensions nest. |
 | `Task ResumeAsync(bool reloadFromDatabase, CancellationToken ct = default)` | Ends one suspension; the last one reopens the connection with the current key, and `reloadFromDatabase` drops the index derived from the old file and loads again (after a restore). |
 
@@ -877,7 +881,7 @@ Collections and their documents (Collection Manager, Knowledge Vault, imports). 
 | `Task<CollectionEntity> CreateCollectionAsync(string name, string? description = null, long? parentId = null)` | Creates a collection, optionally inside another. |
 | `Task<IReadOnlyList<CollectionEntity>> GetAllCollectionsAsync()` | All collections by sort order, then name, with their children. |
 | `Task<IReadOnlyList<CollectionEntity>> GetRootCollectionsAsync()` | Top-level collections with their children. |
-| `Task<IReadOnlyList<CollectionEntity>> GetChildCollectionsAsync(long parentId)` | Direct children. |
+| `Task<IReadOnlyList<CollectionEntity>> GetChildCollectionsAsync(long parentId)` | Direct children. No caller in the app. |
 | `Task<CollectionEntity?> GetCollectionAsync(long collectionId)` | One collection with its document links and children, or null. |
 | `Task UpdateCollectionAsync(long collectionId, string name, string? description = null)` | Renames and describes a collection. |
 | `Task DeleteCollectionAsync(long collectionId, bool deleteDocuments = false)` | Deletes a collection; its sub-collections move up to its parent. With `deleteDocuments` its documents are deleted through `IDocumentService.DeleteDocumentAsync`; otherwise they stay in the vault. |
@@ -900,11 +904,11 @@ Document tags. The indexer calls `ApplyAutoTagsAsync` after each indexed documen
 | `Task<IReadOnlyList<(string TagName, double Confidence)>> GenerateTagsAsync(string documentContent, int maxTags = 5, CancellationToken ct = default)` | Asks the active model for tags (through `IAiService.GenerateTagsAsync`, then a plain chat prompt as fallback) for the start of the text. Empty when the flag is off or the text is empty. |
 | `Task ApplyAutoTagsAsync(long documentId, CancellationToken ct = default)` | Generates up to 5 tags from the document's text (its chunks, else the file) and saves them: existing tags are matched by name ignoring case, new ones are created as auto-generated, and links the document already has are skipped. |
 | `Task<IReadOnlyList<TagEntity>> GetAllTagsAsync()` | All tags by name. |
-| `Task<TagEntity> CreateTagAsync(string name, string? colorHex = null)` | Creates a tag; the name must be unique. |
-| `Task DeleteTagAsync(long tagId)` | Deletes a tag and its document links. |
-| `Task AssignTagAsync(long documentId, long tagId)` | Tags a document manually (confidence 1.0). |
-| `Task RemoveTagAsync(long documentId, long tagId)` | Removes a tag from a document. |
-| `Task<IReadOnlyList<TagEntity>> GetTagsForDocumentAsync(long documentId)` | A document's tags. |
+| `Task<TagEntity> CreateTagAsync(string name, string? colorHex = null)` | Creates a tag; the name must be unique. No caller in the app. |
+| `Task DeleteTagAsync(long tagId)` | Deletes a tag and its document links. No caller in the app. |
+| `Task AssignTagAsync(long documentId, long tagId)` | Tags a document manually (confidence 1.0). No caller in the app. |
+| `Task RemoveTagAsync(long documentId, long tagId)` | Removes a tag from a document. No caller in the app. |
+| `Task<IReadOnlyList<TagEntity>> GetTagsForDocumentAsync(long documentId)` | A document's tags. No caller in the app. |
 | `Task<IReadOnlyDictionary<long, IReadOnlyList<TagEntity>>> GetTagsForDocumentsAsync(IReadOnlyList<long> documentIds)` | Tags of several documents in one query. |
 
 ---
@@ -919,7 +923,7 @@ Highlights and notes on documents. They are created from the Document Preview in
 |--------|-------------|
 | `Task<AnnotationEntity> CreateAnnotationAsync(long documentId, long? chunkId, int startOffset, int endOffset, string highlightedText, string color, string? noteText = null)` | Creates a highlight. `color` is `yellow`, `green`, `blue`, `red` or `purple`; a blank note is stored as no note. |
 | `Task<AnnotationPassage?> GetPassageAsync(long documentId, int position, CancellationToken ct = default)` | The chunk at `position` in reading order (clamped to the first or last) as `AnnotationPassage(ChunkId, Position, Count, PageNumber, Text)`; null when the document has no indexed text. Offsets of a highlight made on it point into `Text`. |
-| `Task<AnnotationEntity?> GetAnnotationAsync(long annotationId)` | One annotation with its document, or null. |
+| `Task<AnnotationEntity?> GetAnnotationAsync(long annotationId)` | One annotation with its document, or null. No caller in the app. |
 | `Task<IReadOnlyList<AnnotationEntity>> GetAnnotationsForDocumentAsync(long documentId)` | A document's annotations by start offset. |
 | `Task<IReadOnlyList<AnnotationEntity>> GetAnnotationsByColorAsync(string color)` | Annotations of one color, newest first. |
 | `Task<IReadOnlyList<AnnotationEntity>> SearchAnnotationsAsync(string query)` | Annotations whose highlighted text or note contains the query (case-insensitive `LIKE`). |
@@ -927,8 +931,8 @@ Highlights and notes on documents. They are created from the Document Preview in
 | `Task<int> GetAnnotationCountAsync(long? documentId = null)` | Count, for one document or all. |
 | `Task<AnnotationEntity> UpdateAnnotationAsync(long annotationId, string? noteText = null, string? color = null)` | Changes the note and/or color; null arguments leave the field as it is. |
 | `Task DeleteAnnotationAsync(long annotationId)` | Deletes one annotation (no error when missing). |
-| `Task DeleteAnnotationsForDocumentAsync(long documentId)` | Deletes a document's annotations. |
-| `Task<IReadOnlyList<AnnotationEntity>> GetRecentAnnotationsAsync(int count = 20)` | Newest annotations. |
+| `Task DeleteAnnotationsForDocumentAsync(long documentId)` | Deletes a document's annotations. No caller in the app. |
+| `Task<IReadOnlyList<AnnotationEntity>> GetRecentAnnotationsAsync(int count = 20)` | Newest annotations. No caller in the app. |
 | `Task<Dictionary<string, int>> GetColorDistributionAsync()` | Count per color in use. |
 | `Task<string> ExportAnnotationsAsMarkdownAsync(long? documentId = null)` | Markdown of one document's annotations, or of all grouped by document (timestamps in the invariant calendar). |
 
@@ -940,7 +944,7 @@ Highlights and notes on documents. They are created from the Document Preview in
 
 **Namespace**: `AgentX.Core.Services.Intelligence` | **Implementation**: `SummaryService`
 
-Document summaries, key points and translation with the active model (temperature 0.3, up to 2,048 tokens per request). Used by Quick Actions and the Smart Inbox. For a document, all indexed chunks are passed in order to [IHierarchicalSummaryService](#ihierarchicalsummaryservice).
+Document summaries, key points and translation with the active model. Used by Quick Actions and the Smart Inbox. For a summary or key points, all indexed chunks of the document are passed in order to [IHierarchicalSummaryService](#ihierarchicalsummaryservice), which makes the requests; translation sends its own (temperature 0.3, up to 2,048 tokens per request).
 
 | Member | Description |
 |--------|-------------|
@@ -954,7 +958,7 @@ Document summaries, key points and translation with the active model (temperatur
 
 **Namespace**: `AgentX.Core.Services.Intelligence` | **Implementation**: `HierarchicalSummaryService`
 
-Summarizes a document section by section and then as a whole. The text is split into sections of half the context window (the smaller of the Context Window and the built-in model's context size), each section is summarized, and neighbouring summaries are combined, in several rounds when they do not fit in one request. A single section's summary is used as it is. Key points come from the last round of summaries, or from the text itself when it is one section. At most 40 sections are read, about 160,000 tokens with the default window; of a longer document 40 sections spread evenly from its beginning to its end (`WasSectionLimitApplied`).
+Summarizes a document section by section and then as a whole. The text is split into sections of half the context window (the smaller of the Context Window and the built-in model's context size), each section is summarized, and neighbouring summaries are combined, in several rounds when they do not fit in one request. A single section's summary is used as it is. Key points come from the last round of summaries, or from the text itself when it is one section. Each request uses temperature 0.2 and answers with at most a quarter of that window, never more than 1,024 tokens. At most 40 sections are read, about 160,000 tokens with the default window; of a longer document 40 sections spread evenly from its beginning to its end (`WasSectionLimitApplied`).
 
 | Member | Description |
 |--------|-------------|
@@ -1009,7 +1013,7 @@ Weekly Digest reports, computed from the database (no model call) and saved as `
 | `Task<IReadOnlyList<DigestReportEntity>> GetReportHistoryAsync(int limit = 10, CancellationToken ct = default)` | Newest reports first. |
 | `Task<DigestReportEntity?> GetLatestReportAsync(CancellationToken ct = default)` | The newest report, or null. |
 | `Task MarkAsReadAsync(long reportId, CancellationToken ct = default)` | Marks a report read. |
-| `Task<bool> HasUnreadReportsAsync(CancellationToken ct = default)` | Whether any report is unread. |
+| `Task<bool> HasUnreadReportsAsync(CancellationToken ct = default)` | Whether any report is unread. No caller in the app. |
 | `IDigestInsightService.BuildSearchTrendsAsync(...)`, `BuildCollectionTrendsAsync(...)`, `BuildFileTypeTrendsAsync(...)` | Each takes `(DateTime periodStart, DateTime periodEnd, CancellationToken ct = default)` and compares the period with the one before it. |
 
 ---
@@ -1018,7 +1022,7 @@ Weekly Digest reports, computed from the database (no model call) and saved as `
 
 **Namespace**: `AgentX.Core.Services.Intelligence` | **Implementations**: `ComparisonService`, `DocumentSynthesisService`
 
-Compare Documents. For each call: duplicate ids are removed and each document gets a label unique within the comparison; one vault-wide semantic search (on `ComparisonOptions.FocusQuery`, or a broad overview query) supplies each document's best chunks, and a document the search does not surface, or every document when the search fails, is filled from its own stored chunks spread across it; `IDocumentSynthesisService.SynthesizeComparisonAsync` builds a prompt asking for a JSON report and runs it on the active model; the JSON is parsed into a `ComparisonReport`, with a plain-text fallback when parsing fails.
+Compare Documents. For each call: duplicate ids are removed and each document gets a label unique within the comparison; one vault-wide semantic search (on `ComparisonOptions.FocusQuery`, or a broad overview query) supplies each document's best chunks, and a document for which it finds fewer than `MaxChunksPerDoc` (every document when the search fails) is filled up from its own stored chunks, spread across it; `IDocumentSynthesisService.SynthesizeComparisonAsync` builds a prompt asking for a JSON report and runs it on the active model; the JSON is parsed into a `ComparisonReport`, with a plain-text fallback when parsing fails.
 
 | Member | Description |
 |--------|-------------|
@@ -1085,7 +1089,7 @@ Reads do not track entities, updates run as single `ExecuteUpdate` statements, a
 
 | Member | Description |
 |--------|-------------|
-| `Task ProcessMessageAsync(long messageId, CancellationToken ct = default)` | Belief tracking for a user message (other roles are ignored). A topic is the text after "that" in a sentence of 21 to 99 characters containing "I think", "I believe" or "I feel" (up to 5 per message). A new topic creates a belief with its stance (the sentence), a sentiment from a fixed word list and a confidence. A known topic gets the new stance, a moving-average sentiment and 0.05 more confidence; when the sentiment moves by more than 0.5 the belief is marked evolved and a `BeliefConflictEntity` records the previous and new stance. |
+| `Task ProcessMessageAsync(long messageId, CancellationToken ct = default)` | Belief tracking for a user message (other roles are ignored). A topic is the text after "that", 4 to 49 characters long, in a sentence of 21 to 99 characters containing "I think", "I believe" or "I feel" (up to 5 per message). A new topic creates a belief with its stance (the sentence), a sentiment from a fixed word list and a confidence. A known topic gets the new stance, a moving-average sentiment and 0.05 more confidence; when the sentiment moves by more than 0.5 the belief is marked evolved and a `BeliefConflictEntity` records the previous and new stance. |
 | `Task ProcessAnnotationAsync(long annotationId, CancellationToken ct = default)` | Saves the annotation as an insight (source `DocumentAnnotation`, significance 0.7): its note, or the highlighted text when there is no note; the topic is the first 50 characters of that text. |
 | `Task<PastSelfResponse?> GetPastSelfAsync(string topic, DateTime? at = null, CancellationToken ct = default)` | The stance held on a topic at `at` (the earliest recorded stance when null), its confidence, the evidence excerpt recorded with the first mention, and up to 3 conversation titles and 3 document file names that contain the topic and date from within 30 days of that time. When the stance changed after that time, `HasEvolved` is true and `CurrentStance` and `StanceChangedAt` give today's stance and when it changed. Null when the topic is unknown or was first recorded after `at`. The topic matches ignoring surrounding spaces and the case of ASCII letters. |
 | `Task<List<BeliefConflictEntity>> GetBeliefConflictsAsync(CancellationToken ct = default)` | Conflicts not yet acknowledged, largest sentiment shift first, with their belief. |
@@ -1163,7 +1167,7 @@ Models are files named `ggml-<size>.bin` in `%LOCALAPPDATA%\AgentX\Models\Whispe
 |--------|-------------|
 | `IReadOnlyList<string> SupportedFormats` | `.mp3`, `.wav`, `.m4a`, `.flac`, `.ogg`, `.webm`. |
 | `Task<TranscriptionResult> TranscribeFileAsync(string audioFilePath, TranscriptionOptions? options = null, IProgress<TranscriptionProgress>? progress = null, CancellationToken ct = default)` | Transcribes a file. Anything other than a 16 kHz integer-PCM WAV is first decoded and resampled into a temporary WAV, which is deleted afterwards. Progress runs from validation (0%) through audio preparation (10%), model loading (20%) and transcription (30 to 90%, with each finished segment attached) to 100%. Throws `FileNotFoundException` for a missing file; `NotSupportedException` for an unsupported extension or audio that cannot be decoded; `TranscriptionRuntimeUnavailableException` (a `NotSupportedException`) when the native Whisper runtime cannot load on this computer; `TranscriptionModelMissingException` (an `InvalidOperationException` carrying `ModelSize`) when the model is not installed; `InvalidOperationException` when the model file is damaged or incompatible. |
-| `Task<bool> IsModelAvailableAsync(string modelSize = "base")` | Whether the model file exists. |
+| `Task<bool> IsModelAvailableAsync(string modelSize = "base")` | Whether the model file exists. No caller in the app. |
 | `Task<long?> GetInstalledModelSizeAsync(string modelSize = "base")` | The installed file's size in bytes, or null. Throws `ArgumentException` for a size other than `tiny`, `base`, `small`, `medium` or `large`. |
 | `Task DownloadModelAsync(string modelSize = "base", IProgress<double>? progress = null, CancellationToken ct = default)` | Downloads the model unless it is already present, reporting 0.0 to 1.0. The file is written under a temporary name and moved into place only when its length matches the server's Content-Length (when sent) and it starts with the GGML magic; a cancelled, failed or incomplete download throws and leaves no file behind. |
 | `Task RemoveModelAsync(string modelSize = "base")` | Deletes the model file and any partial download; nothing happens when it is not installed. Throws `IOException` when the file cannot be deleted (for example while in use). |
@@ -1182,7 +1186,7 @@ Every method returns an empty `ScreenContextResult` without capturing when `AppS
 
 | Member | Description |
 |--------|-------------|
-| `Task<ScreenContextResult> CaptureAndOcrAsync(CancellationToken ct = default)` | The whole primary screen, with the foreground window's title. |
+| `Task<ScreenContextResult> CaptureAndOcrAsync(CancellationToken ct = default)` | The whole primary screen, with the foreground window's title. No caller in the app. |
 | `Task<ScreenContextResult> CaptureActiveWindowAndOcrAsync(CancellationToken ct = default)` | The foreground window. |
 | `Task<ScreenContextResult> CaptureWindowAndOcrAsync(IntPtr windowHandle, CancellationToken ct = default)` | The given window (HWND); empty for a zero handle. |
 
@@ -1245,11 +1249,11 @@ The page fetcher, the feed reader and the sitemap parser send their requests thr
 | Member | Description |
 |--------|-------------|
 | `ParsedContent IHtmlParser.Parse(string html, string url)` | Article text plus title, description, author, publish date and reading time. |
-| `string IHtmlParser.ExtractReadabilityText(string html)` | The main text by text density, without navigation, footers, scripts and styles. |
+| `string IHtmlParser.ExtractReadabilityText(string html)` | The main text by text density, without navigation, footers, scripts and styles. No caller in the app. |
 | `Metadata IHtmlParser.ExtractMetadata(string html, string url)` | Title, description, author, image, publish date and site name from Open Graph, Twitter Card, standard meta tags and JSON-LD. |
-| `JsonLdData? IStructuredDataExtractor.ExtractJsonLd(string html)` | The first schema.org object in the page's JSON-LD (arrays and `@graph` included). |
-| `OpenGraphData? IStructuredDataExtractor.ExtractOpenGraph(string html)` | `og:title`, `og:description`, `og:image`, `og:url` and `og:type`. |
-| `IReadOnlyList<StructuredTag> IStructuredDataExtractor.ExtractMetaTags(string html)` | Every `name` and `property` meta tag. |
+| `JsonLdData? IStructuredDataExtractor.ExtractJsonLd(string html)` | The first schema.org object in the page's JSON-LD (arrays and `@graph` included). No caller in the app. |
+| `OpenGraphData? IStructuredDataExtractor.ExtractOpenGraph(string html)` | `og:title`, `og:description`, `og:image`, `og:url` and `og:type`. No caller in the app. |
+| `IReadOnlyList<StructuredTag> IStructuredDataExtractor.ExtractMetaTags(string html)` | Every `name` and `property` meta tag. No caller in the app. |
 | `string? IStructuredDataExtractor.ExtractAuthor(string html)` | The author from JSON-LD, then meta tags, then `rel="author"` links. `WebScraperService` uses this for the author. |
 
 ---
@@ -1299,7 +1303,7 @@ Every export method returns an `ExportResult` (`Success`, `FilePath`, `FileSize`
 |--------|-------------|
 | `ExportFormat Format` | The format handled. |
 | `string FileExtension` | Extension with the leading dot. |
-| `string MimeType` | MIME type. |
+| `string MimeType` | MIME type. No caller in the app. |
 | `Task<string> ExportConversationAsync(ConversationEntity conversation, ExportOptions options, CancellationToken ct = default)` | One conversation as text; the binary formats return Base64, which `ExportService` decodes before writing. |
 | `Task<string> ExportConversationsAsync(IReadOnlyList<ConversationEntity> conversations, ExportOptions options, CancellationToken ct = default)` | Several conversations. |
 
@@ -1326,7 +1330,7 @@ Built-in layouts for a single-conversation Markdown export. Templates rearrange 
 
 | Member | Description |
 |--------|-------------|
-| `IReadOnlyList<ExportTemplate> GetTemplates()` | `ResearchReport` (Introduction, Methodology, Findings, Discussion, Conclusion, References), `ExecutiveSummary` (Executive Summary, Key Findings, Recommendations) and `AnnotatedBibliography` (Overview, Sources). Each `ExportTemplate` has `Id`, `Name`, `Description` and `Sections`. |
+| `IReadOnlyList<ExportTemplate> GetTemplates()` | `ResearchReport` (Introduction, Methodology, Findings, Discussion, Conclusion, References), `ExecutiveSummary` (Executive Summary, Key Findings, Recommendations) and `AnnotatedBibliography` (Overview, Sources). Each `ExportTemplate` has `Id`, `Name`, `Description` and `Sections`. No caller in the app. |
 | `Task<string> ApplyTemplateAsync(ExportTemplateId templateId, IReadOnlyList<TemplateMessage> messages, string title)` | The Markdown for one template; `TemplateMessage` has `Role`, `Content`, `Timestamp` and `DocumentName`. Throws `ArgumentOutOfRangeException` for an unknown id. |
 
 ---
@@ -1366,8 +1370,8 @@ Runs one workflow at a time and records each run (status `running`, then `comple
 |--------|-------------|
 | `Task<WorkflowRunResult> ExecuteWorkflowAsync(long workflowId, string input, IProgress<WorkflowStepResult>? progress = null, CancellationToken ct = default)` | Runs the steps in order, reporting each finished step to `progress` and `StepCompleted`. Throws `ArgumentException` for empty input and `InvalidOperationException` when another workflow is running, the workflow does not exist, or it has no steps. A step that times out without a cancellation request fails with a timeout message. |
 | `Task CancelExecutionAsync()` | Cancels the running workflow: a model or search call in progress is cancelled, and the run is saved as cancelled with the output so far. |
-| `bool IsRunning` | Whether a workflow is executing. |
-| `event EventHandler<WorkflowStepResult>? StepCompleted` | Raised after each step. |
+| `bool IsRunning` | Whether a workflow is executing. No caller in the app. |
+| `event EventHandler<WorkflowStepResult>? StepCompleted` | Raised after each step. No caller in the app. |
 
 `WorkflowStepResult`: `StepName`, `StepOrder`, `Output`, `TokensUsed`, `DurationMs`, `ModelUsed`, `Success`, `ErrorMessage`. `WorkflowRunResult`: `WorkflowName`, `Steps`, `FinalOutput`, `TotalTokensUsed`, `TotalDurationMs`, `Success`, `WasCancelled`.
 
@@ -1378,7 +1382,7 @@ Templates can use `{{input}}` (the run's input) and `{{previous_output}}`; both 
 | `StepType` | What it does | Settings |
 |------------|--------------|----------|
 | `AiPrompt` | Sends the resolved prompt template to the active model as one user message. `ModelOverride`, `TemperatureOverride` and `MaxTokensOverride` on the step apply to this call. | None. |
-| `DocumentLookup` | Asks the vault through [IRagPipeline](#iragpipeline) with the resolved template as the question; the output is the answer text. | Optional `collectionId`. |
+| `DocumentLookup` | Asks the vault through [IRagPipeline](#iragpipeline) with the resolved template as the question; the output is the answer text. | Optional `collection` (a collection's name in any letter case; every collection with that name is searched, and the step fails when there is none) or `collectionId`. |
 | `TextTransform` | Applies a text operation to the resolved template (or the previous output when the template is empty). No model call. | `transform`: `uppercase` (default), `lowercase`, `titlecase`, `trim`, `extract_lines`, `word_count`, `char_count`, `reverse_lines`, `deduplicate_lines`, `sort_lines`, `number_lines`. |
 | `ConditionalBranch` | Tests the previous output and outputs the resolved `trueBranch` or `falseBranch` text (each defaults to the previous output). Fails without settings. | `condition`: `contains`, `not_contains`, `starts_with`, `ends_with`, `equals` (all ignoring case), `matches` (a regular expression, limited to 2 seconds) or `length_greater_than`; `value`; `trueBranch`; `falseBranch`. |
 | `OutputFormat` | Formats the resolved template (or the previous output) and adds an optional prefix and suffix. | `format`: `json`, `markdown`, `html`, `bullet_list`, `numbered_list`; `prefix`; `suffix`. |
@@ -1398,7 +1402,7 @@ The Smart Inbox holds items for triage before they enter the vault. Items come f
 | Member | Description |
 |--------|-------------|
 | `Task<InboxItemEntity> AddToInboxAsync(string filePath, long? watchFolderId = null, string? sourceType = null, string? sourceUrl = null)` | Adds a pending item; a path that is already pending returns the existing row. |
-| `Task<IReadOnlyList<InboxItemEntity>> GetPendingItemsAsync()` | Pending items, oldest first. |
+| `Task<IReadOnlyList<InboxItemEntity>> GetPendingItemsAsync()` | Pending items, oldest first. No caller in the app. |
 | `Task<IReadOnlyList<InboxItemEntity>> GetAllItemsAsync(string? statusFilter = null, int skip = 0, int take = 50)` | A page of items, newest first, optionally of one status. |
 | `Task<int> GetPendingCountAsync()` | Number of pending items (the Inbox lamp and Operations). |
 | `Task<IReadOnlyDictionary<string, int>> GetStatusCountsAsync()` | Number of items per status (the "Status" list of the Smart Inbox page). |
@@ -1411,7 +1415,7 @@ The Smart Inbox holds items for triage before they enter the vault. Items come f
 | `Task<int> GetWithoutPreviewCountAsync()` | Number of pending items without a preview. |
 | `Task DeleteProcessedItemsAsync()` | "Delete Accepted and Rejected": deletes accepted and rejected rows (not files); pending and deferred items stay. |
 | `Task<ExternalTriageResult> UpsertExternalAsync(string fileName, string fileType, string sourceType, string? sourceUrl, string sourcePluginId, string? sourceCategory, string externalId, string? contentPreview, string contentText)` | Creates or refreshes the row for an external item, keyed by `(sourcePluginId, externalId)`. A new item gets its content written under the app data folder (the file name is a hash of the two ids), an accepted row and a vault import: outcome `Created`. Changed content or metadata rewrites the file and row and re-indexes the linked document: `Updated`. Otherwise nothing is written: `Unchanged`. A failed vault import is logged and the row is still returned. |
-| `Task<InboxItemEntity> TriageExternalAsync(...)` | The same parameters as `UpsertExternalAsync`; returns only the row. |
+| `Task<InboxItemEntity> TriageExternalAsync(...)` | The same parameters as `UpsertExternalAsync`; returns only the row. Offered to plugins; no caller in the app. |
 | `Task<IReadOnlyList<InboxItemEntity>> GetExternalItemsAsync(string sourcePluginId, string externalIdPrefix)` | A connector's rows whose external id starts with the prefix (for a calendar, every stored event of one calendar), untracked. |
 | `Task<ExternalRemovalResult> RemoveExternalAsync(string sourcePluginId, string externalId, Func<ExternalItemContent, ExternalItemContent> markRemoved)` | Retires an item that is gone at its source. No row: `NotFound`. A row without a vault document: the row and its file are deleted (`Deleted`). A row with a vault document: `markRemoved` rewrites its name, preview and text, and the document is renamed and re-indexed but never deleted (`Marked`, or `AlreadyMarked` when nothing changed). A later `UpsertExternalAsync` for the same item replaces the marked copy. |
 
@@ -1427,7 +1431,7 @@ OAuth 2.0 sign-in for the Calendar and Email connectors (Google and Microsoft). 
 |--------|-------------|
 | `Task<OAuthCredential> AuthorizeAsync(string provider, string? scopes = null, string? redirectUri = null, CancellationToken cancellationToken = default)` | Runs the consent flow and stores the credential. `scopes` adds to the provider's defaults. The redirect URI must be `http://localhost:` or `http://127.0.0.1:`; any request there other than the redirect with this sign-in's state is answered and ignored. Throws `OAuthProviderNotConfiguredException` for a provider without client configuration, `InvalidOperationException` when consent is denied or the token exchange fails, and `OperationCanceledException` on cancellation or when the consent timeout (`AuthTimeoutSeconds`, 300 by default) passes. |
 | `Task<string> GetAccessTokenAsync(string provider)` | A valid access token, refreshed first when it expires within the refresh buffer (`TokenRefreshBufferMinutes`, 5 by default). Refreshes are serialized per provider. Throws `InvalidOperationException` when there is no credential or the refresh fails. |
-| `Task<bool> RefreshTokenAsync(string provider)` | Refreshes with the stored refresh token; false when there is no credential or the refresh fails. |
+| `Task<bool> RefreshTokenAsync(string provider)` | Refreshes with the stored refresh token; false when there is no credential or the refresh fails. No caller in the app. |
 | `Task RevokeAsync(string provider)` | Revokes the grant at the provider when it has a revocation endpoint (Google; best effort, the refresh token is revoked when present), then deletes the local credential. |
 | `Task<OAuthCredential?> GetCredentialAsync(string provider)` | The stored credential, decrypted, or null. Does not refresh. |
 | `void ApplyProviderSettings(OAuthSettings settings)` | Registers Google and Microsoft from the saved client credentials: a provider with a client ID is (re)registered, one with an empty client ID is unregistered. Stored credentials are kept, so saved changes take effect without a restart. |
@@ -1439,7 +1443,7 @@ OAuth 2.0 sign-in for the Calendar and Email connectors (Google and Microsoft). 
 | `void ApplySettings(OAuthSettings settings)` | Applies the refresh buffer (clamped to 0 to 60 minutes) and consent timeout (30 seconds to 1 hour). |
 | `void RegisterProvider(OAuthProviderConfig config)` | Registers or replaces a provider configuration. |
 | `bool UnregisterProvider(string provider)` | Removes a provider configuration (credentials are kept); false when none was registered. |
-| `IReadOnlyDictionary<string, OAuthProviderConfig> GetRegisteredProviders()` | The registered configurations. |
+| `IReadOnlyDictionary<string, OAuthProviderConfig> GetRegisteredProviders()` | The registered configurations. No caller in the app. |
 
 `OAuthProviderNotConfiguredException` (an `InvalidOperationException`) carries `Provider`; the connector pages catch it and explain the setup.
 
@@ -1537,7 +1541,7 @@ Implemented by `GmailProvider` and `OutlookEmailProvider`.
 
 **Namespace**: `AgentX.Core.Services.Plugins`
 
-The plugin contract, packaging and loader are described step by step in the [Plugin Development Guide](PLUGIN-DEVELOPMENT-GUIDE.md). In short: a plugin is a .NET 8 assembly with a `manifest.json`, packaged as a ZIP (`.agentx-plugin` or `.zip`) and installed from the Plugins page. Each plugin loads into its own collectible `AssemblyLoadContext`, which resolves the plugin's private dependencies from its folder while `AgentX.Core`, Serilog, `Microsoft.Extensions.*` and the host's other assemblies always come from the host. Plugins are not sandboxed: they run in-process with the user's rights, and the host does not restrict their file-system or network access. Manifest `permissions` are informational only.
+The plugin contract, packaging and loader are described step by step in the [Plugin Development Guide](PLUGIN-DEVELOPMENT-GUIDE.md). In short: a plugin is a .NET 10 assembly with a `manifest.json`, packaged as a ZIP (`.agentx-plugin` or `.zip`) and installed from the Plugins page. Each plugin loads into its own collectible `AssemblyLoadContext`, which resolves the plugin's private dependencies from its folder while `AgentX.Core`, Serilog, `Microsoft.Extensions.*` and the host's other assemblies always come from the host. Plugins are not sandboxed: they run in-process with the user's rights, and the host does not restrict their file-system or network access. Manifest `permissions` are informational only.
 
 ### IPluginService
 
@@ -1552,8 +1556,8 @@ The plugin contract, packaging and loader are described step by step in the [Plu
 | `Task<PluginUninstallResult> UninstallPluginAsync(long id)` | Deactivates and unloads the plugin, deletes its folder (retrying while files are locked) and its record. `PluginUninstallResult(bool Found, string? LeftoverDirectory)` names the folder when files could not be deleted; `FilesRemoved` is true when everything went. |
 | `Task<PluginActivationSummary> ActivateEnabledPluginsAsync(CancellationToken cancellationToken = default)` | At startup: activates every enabled plugin, dependencies first. A plugin that fails is logged and marked disabled; the rest still start. `PluginActivationSummary(Activated, Failed)` lists the ids and `PluginActivationFailure(PluginId, Reason)` entries. |
 | `Task DeactivateAllPluginsAsync()` | At shutdown: deactivates, disposes and unloads every active plugin, dependents first, leaving them enabled for the next start. |
-| `Task<IReadOnlyList<IPlugin>> GetActivePluginsAsync()` | The loaded, active instances. |
-| `Task<T?> GetPluginInstanceAsync<T>(string pluginId) where T : class, IPlugin` | An active plugin by manifest id, cast to `T`; null when not active or not a `T`. |
+| `Task<IReadOnlyList<IPlugin>> GetActivePluginsAsync()` | The loaded, active instances. No caller in the app. |
+| `Task<T?> GetPluginInstanceAsync<T>(string pluginId) where T : class, IPlugin` | An active plugin by manifest id, cast to `T`; null when not active or not a `T`. No caller in the app. |
 
 `PluginException` (an `InvalidOperationException`) carries `Problem` (`InvalidPackage`, `AlreadyInstalled`, `NeedsNewerApp` or `NeedsOtherPlugins`) and `Subject`: the installed plugin's name, the Agent-X version needed, or the ids of the missing plugins. The Plugins page words these for the user; `Message` is for the log.
 
@@ -1643,7 +1647,7 @@ Collaborative Sync between Agent-X installations through a shared folder (a netw
 | `Task<SyncChangeSet> ExportChangesAsync(DateTime? since = null, CancellationToken ct = default)` | Collects changes since `since` (all when null), encrypts them and writes the file. |
 | `Task<int> ImportChangesAsync(SyncChangeSet changeSet, CancellationToken ct = default)` | Applies a peer's change set; each change is saved on its own, so one bad change does not affect the others. Returns the number applied. |
 | `Task<SyncRunResult> SyncNowAsync(CancellationToken ct = default)` | "Sync Now": exports changes since the saved export watermark, then imports the peer files not read here before. After a change of the folder, the key or the scope the export starts from the beginning. Waits for a pass already running. |
-| `Task<SyncRunResult> ImportNowAsync(CancellationToken ct = default)` | Imports the peer files not read here before, without exporting. A file counts as read only when all its changes were applied or deliberately discarded; otherwise it is retried next time. The files stay in the folder, because every other computer has to read them. |
+| `Task<SyncRunResult> ImportNowAsync(CancellationToken ct = default)` | Imports the peer files not read here before, without exporting. A file counts as read only when all its changes were applied or deliberately discarded; otherwise it is retried next time. The files stay in the folder, because every other computer has to read them. No caller in the app. |
 | `Task<IReadOnlyList<SyncLogEntity>> GetSyncHistoryAsync(int limit = 20)` | Sync log, newest first. |
 | `Task StartAutoSyncAsync(CancellationToken ct = default)` | Starts (or replaces) the auto-sync loop; does nothing when sync is not configured or auto-sync is off. |
 | `Task ResumeAutoSyncAsync(CancellationToken ct = default)` | Startup: restores the last sync time and starts auto-sync (soon after launch) when it is on. |
@@ -1669,8 +1673,8 @@ Supporting interfaces (namespaces `AgentX.Core.Services.Sync.Transport`, `.Codec
 | Member | Description |
 |--------|-------------|
 | `AgentXDbContext` | The one EF Core context the services share, over `%LOCALAPPDATA%\AgentX\agentx.db`. `EnterDatabaseGate()` enters the gate that serializes every operation on it (raw ADO.NET work on its connection must hold the gate); `SaveChanges` runs under the gate and discards the pending changes of a save that fails, so a rejected change cannot fail every later save; `EnsureKeyApplied()` opens the connection with the current database key (startup step 0). |
-| `Task<MigrationResult> IMigrationRunner.RunAsync(CancellationToken cancellationToken = default)` | Creates the database when it is missing and applies pending migrations; `MigrationResult(bool DatabaseCreated, IReadOnlyList<string> AppliedMigrations, IReadOnlyList<string> AlreadyApplied, string DatabasePath)`. Startup step 1; a failure puts the app in its recovery state. |
-| `Task<IReadOnlyList<string>> IMigrationRunner.GetPendingMigrationsAsync(CancellationToken cancellationToken = default)` | Names of the migrations not applied yet. |
+| `Task<MigrationResult> IMigrationRunner.RunAsync(CancellationToken cancellationToken = default)` | Creates the database when it is missing and applies pending migrations. A migration lock left by a start that was killed is removed first, so it cannot block the next one. `MigrationResult(bool DatabaseCreated, IReadOnlyList<string> AppliedMigrations, IReadOnlyList<string> AlreadyApplied, string DatabasePath)`. Startup step 1; a failure puts the app in its recovery state. |
+| `Task<IReadOnlyList<string>> IMigrationRunner.GetPendingMigrationsAsync(CancellationToken cancellationToken = default)` | Names of the migrations not applied yet. No caller in the app. |
 | `SqliteConnection IEncryptedConnectionFactory.OpenKeyed(string dbPath)`, `void ApplyKey(SqliteConnection openConnection)` | Open a connection with the current key, or apply the key to an open one; nothing is applied while the database is not encrypted. Used by code that opens its own connection: the vector stores and the backup service. |
 
 ---
@@ -1683,9 +1687,9 @@ The database can be encrypted at rest with SQLCipher (AES-256) from "Database En
 
 | Interface (implementation) | Members |
 |----------------------------|---------|
-| `IDatabaseEncryptionManager` (`DatabaseEncryptionManager`) | `bool IsEncryptionEnabled`; `KeyStorageMode? ProvisionedMode`; `Task<bool> EnableEncryptionAsync(CancellationToken ct = default)`: creates the key, releases the shared connection and suspends the vector store, migrates and verifies the file, writes the marker last and reopens the connection with the key. False when already encrypted; on failure the database stays plaintext without a marker and the exception propagates. |
+| `IDatabaseEncryptionManager` (`DatabaseEncryptionManager`) | `bool IsEncryptionEnabled` and `KeyStorageMode? ProvisionedMode` (no caller in the app); `Task<bool> EnableEncryptionAsync(CancellationToken ct = default)`: creates the key, releases the shared connection and suspends the vector store, migrates and verifies the file, writes the marker last and reopens the connection with the key. False when already encrypted; on failure the database stays plaintext without a marker and the exception propagates. |
 | `IDatabaseEncryptionMigrator` (`DatabaseEncryptionMigrator`) | `Task MigrateToEncryptedAsync(string dbPath, DatabaseKeyMaterial key)` and an overload with `Func<Task>? commitAsync` (run while the plaintext copy still exists; if it throws, the plaintext database is put back); `void RecoverIfNeeded(string dbPath)`, called at startup before any database access, finishes or undoes an interrupted migration and retires a marker whose database is plaintext. |
-| `IDatabaseKeyService` (`DatabaseKeyService`) | `GetOrCreateKeyAsync(KeyStorageMode mode, string? passphrase = null)`, `CreateUncommittedKeyAsync(KeyStorageMode mode, string? passphrase = null)` (a key whose marker the caller writes after the migration; throws when a marker exists), `UnlockWithPassphraseAsync(string passphrase)`, `IsProvisionedAsync()`, `GetProvisionedModeAsync()`. |
+| `IDatabaseKeyService` (`DatabaseKeyService`) | `GetOrCreateKeyAsync(KeyStorageMode mode, string? passphrase = null)`, `CreateUncommittedKeyAsync(KeyStorageMode mode, string? passphrase = null)` (a key whose marker the caller writes after the migration; throws when a marker exists), `UnlockWithPassphraseAsync(string passphrase)`, and `IsProvisionedAsync()` and `GetProvisionedModeAsync()`, which have no caller in the app. |
 | `IDatabaseKeyProvider` (`DatabaseKeyProvider`) | `DatabaseKeyMaterial? Current`: the key in use (`HexKey`, `Mode`), or null for a plaintext database. |
 | `IEncryptionStateFile` (`EncryptionStateFile`) | `Exists()`, `Read()`, `WriteAsync(EncryptionStateInfo info)`, `Delete()`, `MoveAside()` (renames the marker to `encryption.info.json.stale-<timestamp>` when it claims encryption for a plaintext database). |
 
@@ -1771,7 +1775,7 @@ UI languages: English (`en-US`), Spanish (`es`), German (`de`), French (`fr`), J
 
 **Namespace**: `AgentX.Core.Services.FeatureFlags` | **Implementation**: `FeatureFlagService`
 
-Three flags, all on by default and each checked by one service: `ai.auto_tagging` (`AutoTagService`), `search.caching` (`SearchCacheService`) and `intelligence.duplicate_detection` (`DuplicateDetectionService`). Overrides are stored in the database (`UserSettings`); no page changes them.
+Three flags, all on by default and each checked by one service: `ai.auto_tagging` (`AutoTagService`), `search.caching` (`SearchCacheService`) and `intelligence.duplicate_detection` (`DuplicateDetectionService`). Overrides are stored in the database (`UserSettings`); nothing in the app sets, resets or lists them.
 
 | Member | Description |
 |--------|-------------|
@@ -1787,18 +1791,35 @@ Three flags, all on by default and each checked by one service: `ai.auto_tagging
 
 **Namespace**: `AgentX.Core.Services.Workspace` | **Implementation**: `WorkspaceProfileService`
 
-Profiles page. A profile is a saved preset (a name, description, model id, collection ids and custom settings). Nothing applies a profile: choosing one or marking it as the default does not change the model, the collections in scope or any setting, and no profile is loaded at startup. At most one profile is the default.
+Stores the profiles of the Profiles page. A `WorkspaceProfileEntity` has a name, a description, a model (`ActiveModelId`, null for the model from Settings), collections (`ActiveCollectionIds`, null for every document) and the user's notes (`CustomSettings`, which nothing else reads). At most one profile is the default, the one used when Agent-X starts. This service only stores profiles; [IActiveProfileService](#iactiveprofileservice) puts one into use, and has to be told with `RefreshAsync` when the one in use is changed or deleted here.
 
 | Member | Description |
 |--------|-------------|
 | `Task<IReadOnlyList<WorkspaceProfileEntity>> GetAllProfilesAsync()` | All profiles, oldest first. |
 | `Task<WorkspaceProfileEntity?> GetProfileAsync(long id)` | One profile, or null. |
-| `Task<WorkspaceProfileEntity?> GetDefaultProfileAsync()` | The profile marked default, or null. |
+| `Task<WorkspaceProfileEntity?> GetDefaultProfileAsync()` | The profile marked "Use this profile when Agent-X starts", or null. |
 | `Task<WorkspaceProfileEntity> CreateProfileAsync(string name, string? description = null)` | Creates a profile. Throws `ArgumentException` for an empty name. |
-| `Task UpdateProfileAsync(WorkspaceProfileEntity profile)` | Saves name, description, model, collections and custom settings (not the default mark). Throws `InvalidOperationException` when the profile does not exist. |
-| `Task DeleteProfileAsync(long id)` | Deletes a profile. |
-| `Task SetDefaultProfileAsync(long id)` / `Task ClearDefaultProfileAsync(long id)` | Moves or removes the default mark. |
-| `Task<WorkspaceProfileEntity> DuplicateProfileAsync(long sourceId, string newName)` | Copies a profile (not marked default). |
+| `Task UpdateProfileAsync(WorkspaceProfileEntity profile)` | Saves name, description, model, collections and notes (not the default mark). Throws `InvalidOperationException` when the profile does not exist. |
+| `Task DeleteProfileAsync(long id)` | Deletes a profile. Throws `InvalidOperationException` when it does not exist. |
+| `Task SetDefaultProfileAsync(long id)` / `Task ClearDefaultProfileAsync(long id)` | Moves or removes the default mark. Throw `InvalidOperationException` when the profile does not exist. |
+| `Task<WorkspaceProfileEntity> DuplicateProfileAsync(long sourceId, string newName)` | Copies a profile (not marked default). Throws `ArgumentException` for an empty name and `InvalidOperationException` when the source does not exist. |
+
+---
+
+### IActiveProfileService
+
+**Namespace**: `AgentX.Core.Services.Workspace` | **Implementation**: `ActiveProfileService`
+
+Holds the workspace profile in use, one at a time. While a profile is in use its model answers ([`IAiService.UseProfileModelAsync`](#iaiservice)), and Ask Your Files and Semantic Search start with its collections. No setting is changed, and the profile in use is not stored: the next start begins with the one marked "Use this profile when Agent-X starts", or with none.
+
+| Member | Description |
+|--------|-------------|
+| `ProfileInUse? Current { get; }` | The profile in use, or null. `ProfileInUse(long Id, string Name, string? Model, CollectionSet? Collections)`: `Model` is null for the model from Settings, `Collections` ([CollectionSet](#search-models)) is null for every document. Some of the collections may have been deleted since. |
+| `event EventHandler? Changed` | Another profile, none, or a changed one is in use. Can be raised on any thread. |
+| `Task UseAsync(long id)` | "Use Profile": puts a saved profile into use. For the profile already in use it asks for the model again, because the user may have picked another one since. Throws `InvalidOperationException` when the profile does not exist. |
+| `Task StopAsync()` | "Stop Using": the model from Settings answers again. No-op when no profile is in use. |
+| `Task UseDefaultAsync()` | Uses the profile marked for the start, if there is one. Called at startup. |
+| `Task RefreshAsync()` | Takes over what was saved in the profile in use, and stops it when it was deleted. Call it after `UpdateProfileAsync` or `DeleteProfileAsync`, as the Profiles page does. |
 
 ---
 
@@ -1872,7 +1893,7 @@ These live in `AgentX.App` (namespace `AgentX.App.Services` unless noted) and ar
 | Member | Description |
 |--------|-------------|
 | `Task<StartupResult> IStartupOrchestrator.RunCriticalStartupAsync(CancellationToken cancellationToken = default)` | Awaits the database migration (`IMigrationRunner.RunAsync`). Only when it succeeds does it open the startup gate and start the Local REST API and then the built-in connectors; a failure of either is logged and does not stop the other. When the migration throws, the gate is failed, nothing data-backed starts, and the result has `IsRecoveryState` set, so the app shows a blocking dialog with the error and closes. `StartupResult(bool MigrationSucceeded, bool IsRecoveryState, MigrationResult? MigrationResult, Exception? Failure)`. |
-| `bool IStartupGate.IsDataReady` | Whether data-backed reads are allowed. |
+| `bool IStartupGate.IsDataReady` | Whether data-backed reads are allowed. No caller in the app. |
 | `Task IStartupGate.WaitForDataReadyAsync(CancellationToken cancellationToken = default)` | Completes when the migration has succeeded; throws `OperationCanceledException` when startup failed. The Dashboard awaits it before its first query, because the window shows before the migration ends. |
 | `void IStartupGate.SignalDataReady()` / `void IStartupGate.SignalStartupFailed()` | Open or fail the gate (once). |
 
@@ -1919,13 +1940,13 @@ Each action returns `Task<Outcome>`. `Outcome(string Status, string Text, string
 
 | Service | Description |
 |---------|-------------|
-| `IAppNavigationService` (`AppNavigationService`, extends `INavigationGate`) | `NavigateToPage(string pageKey, object? parameter = null)` (the parameter reaches the page, for example a query for Search or a document for the vault), `ExecuteAction(string actionId)` for commands such as a new conversation or a theme toggle, `CurrentPage`, event `PageChanged`; `SuppressNavigation` and `EnsureNavPaneVisible()` while the first-run wizard owns the window. Used by shortcuts, the command palette, Jump-To and the tray menu. |
+| `IAppNavigationService` (`AppNavigationService`, extends `INavigationGate`) | `NavigateToPage(string pageKey, object? parameter = null)` (the parameter reaches the page, for example a query for Search or a document for the vault), `ExecuteAction(string actionId)` for commands such as a new conversation or a theme toggle, `CurrentPage` and event `PageChanged` (no caller in the app); `SuppressNavigation` and `EnsureNavPaneVisible()` while the first-run wizard owns the window. Used by shortcuts, the command palette, Jump-To and the tray menu. |
 | `IOnboardingService` (`OnboardingService`) | The first-run wizard: `ShouldShowOnboardingAsync()`, `BeginOnboarding()`, `OnNavigatedAsync(bool destinationIsOnboarding)` (leaving the wizard any way other than Finish ends it like Skip, and it does not return on the next start), `SkipOnboardingAsync()`, `CompleteOnboardingAsync()` (saves `OnboardingCompleted`), `IsOnboardingActive`, event `OnboardingCompleted`. |
 | `IThemeService` (`ThemeService`) | `CurrentTheme`, `InitializeAsync()` (reads the saved theme at startup), `SetThemeAsync(ElementTheme theme)` (applies and saves), `ApplyTheme(ElementTheme theme)`. |
 | `IChromeService` (`ChromeService`) | `ConfigureWindow` (title, an opening size of 1440 x 900 fitted to the work area of the display, and the smallest size, 960 x 600, both in effective pixels), `ConfigureTitleBar` (content extended into the title bar, caption buttons painted from the theme and repainted when the theme or high contrast changes), `ConfigureBackdrop` (Mica Alt, then Acrylic, then a plain fallback), `ConfigureCompanion(Window window, UIElement captionStrip, int width, int height, CompanionPlace place)` for a second window such as Quick Chat (size, place `Center` or `Top`, title bar, theme of the main window; it closes with the main window). |
-| `IStatusBarService` (`StatusBarService`) | Polls the AI connection, active model, indexing queue and document count (every 30 seconds, from the moment the database and the AI provider are ready) and raises `StateChanged` with `StatusBarState(IsConnected, ConnectionStatus, ActiveModelName, IsIndexing, IndexingQueueLength, DocumentCount)`; also `IsConnected`, `ActiveModelName`, `StartPolling(int intervalMs = 30_000)` and `StopPolling()`. |
+| `IStatusBarService` (`StatusBarService`) | Polls the AI connection, active model, indexing queue, document count and the workspace profile in use (every 30 seconds, from the moment the database and the AI provider are ready) and raises `StateChanged` with `StatusBarState(IsConnected, ConnectionStatus, ActiveModelName, IsIndexing, IndexingQueueLength, DocumentCount, ProfileName = "")`; also `IsConnected`, `ActiveModelName`, `StartPolling(int intervalMs = 30_000)`, `PollAsync()` (reads the status once, without waiting for the interval) and `StopPolling()`. When the AI provider answers again after it was away, the poll asks it for the profile's model again. |
 | `IAnnunciatorService` (`AnnunciatorService`) | Polls the annunciator lamps (every 30 seconds, from the moment the database is ready; history queries every fourth cycle) and raises `StateChanged` with `AnnunciatorState(InboxPendingCount, SyncConfigured, SyncState, JobsRunning, JobsLastRunFailed, LastBackupUtc, BackupFilesMissing, ScheduledBackupFailed)`. Values come from typed queries, never display text; a failing source keeps its last reading. `JobsLastRunFailed` is null until the runs could be read, and true only for a failed run: a cancelled one is no fault. `StartPolling(int intervalMs = 30_000)` and `StopPolling()`. |
-| `INotificationService` (`NotificationService`) | In-app toasts: `Show(title, message, severity, durationMs)`, `ShowSuccess`, `ShowError`, `ShowWarning`, `ShowInfo`, `Dismiss(id)`, and the `Notifications` collection (at most 5 visible; each dismisses itself after its duration: 3 seconds for a success, 4 for information, 5 for a warning, 6 for an error unless the caller says otherwise). |
+| `INotificationService` (`NotificationService`) | In-app toasts: `Show(title, message, severity, durationMs)`, `ShowSuccess`, `ShowError`, `ShowWarning` (no caller in the app), `ShowInfo`, `Dismiss(id)`, and the `Notifications` collection (at most 5 visible; each dismisses itself after its duration: 3 seconds for a success, 4 for information, 5 for a warning, 6 for an error unless the caller says otherwise). |
 | `IWorkflowLaunchService` (`WorkflowLaunchService`) | `StageRequest(WorkflowLaunchRequest request)` / `ConsumePendingRequest()`: the Knowledge Vault and Search hand text (`InputText`, `SourceLabel`, `RecommendedWorkflowName`) to the Workflow Builder, which picks it up after navigation. |
 | `SystemTrayService` (class) | The tray icon (Open Agent-X, Quick Chat, Settings, Exit), hiding the window instead of closing it, the tooltip, and the global hotkey Win+Shift+A, which opens Quick Chat. |
 | `IAppRestart` (`AppRestart`) | `RestartAsync()`: hides the window and the tray icon, stops the services as at shutdown and starts Agent-X again (`AppInstance.Restart`). Settings offers it after a change of the language and Backup & Restore after a restore. When Agent-X cannot be started again, it ends and the log says why. |
@@ -1948,8 +1969,8 @@ The shared types the services above take and return. Models of a single service 
 | Type | Members |
 |------|---------|
 | `ChatMessage` | `Role` (`system`, `user`, `assistant` or `tool`), `Content`, `Timestamp` (UTC), `ToolCalls`, `ToolCallId`; factories `User(content)`, `Assistant(content)`, `System(content)`, `AssistantWithTools(toolCalls)`, `ToolResult(toolCallId, content)`. |
-| `ChatOptions` | `ModelId` (null uses the active model), `Temperature` (0.7), `MaxTokens` (2,048), `ContextWindow` (4,096), `TopP` (0.9), `FrequencyPenalty`, `PresencePenalty`, `StopSequences`, `ResponseFormat` (`Text` or `JsonObject`, which uses the provider's JSON mode), `CacheSystemPrompt` and `SystemPromptBlocks` (prompt caching, used by Anthropic; `SystemPromptBlock(string Text, bool Cacheable)`), `JsonSchema` and `JsonSchemaName` (strict structured output, used by OpenAI), and `Tools`, `ForceToolCall`, `ForceToolName`. |
-| `AiModel` | `Id`, `Name`, `ProviderId`, `Family`, `IsAvailable`, `SizeBytes`, `SizeFormatted`, `QuantizationLevel`, `ParameterCount`, `ContextLength`, `ModifiedAt`, `Digest`. |
+| `ChatOptions` | `ModelId` (null uses the active model), `Temperature` (0.7), `MaxTokens` (2,048), `ContextWindow` (4,096), `TopP` (0.9), `FrequencyPenalty`, `PresencePenalty`, `StopSequences`, `ResponseFormat` (`Text` or `JsonObject`, which uses the provider's JSON mode), `CacheSystemPrompt` and `SystemPromptBlocks` (prompt caching, used by Anthropic; `SystemPromptBlock(string Text, bool Cacheable)`), `JsonSchema` and `JsonSchemaName` (structured output: enforced by OpenAI and by the Anthropic models that accept a forced tool, an instruction for other Anthropic models; the other providers use the JSON mode only), and `Tools`, `ForceToolCall`, `ForceToolName`. |
+| `AiModel` | `Id`, `Name`, `ProviderId`, `Family`, `IsAvailable`, `SizeBytes`, `SizeFormatted`, `QuantizationLevel`, `ParameterCount`, `ContextLength`, `ModifiedAt`, `Digest`, `IsForEmbeddings` (judged by its name), `IsNamed(name)` (whether a name from the settings means this model). |
 | `ModelDownloadProgress` | `ModelId`, `Status`, `CompletedBytes`, `TotalBytes`, `PercentComplete`. |
 | `HardwareCapability` | `GpuName`, `GpuVramBytes`, `HasNpu`, `NpuName`, `CpuCores`, `CpuName`, `TotalRamBytes`, `AvailableRamBytes`, formatted sizes. A record; names are empty when Windows does not report them, and `GpuVramBytes` counts only memory the card has of its own. `ModelMemoryBytes` is the card's memory, or the free RAM (up to 7.5 billion bytes) without one; `Holds(modelBytes)` tells whether a model of that size fits with room for its context; `RecommendedMaxModelParameters` follows from it (`3B`, `8B`, `14B`, `32B` or `70B`); `IsGpuKnown`; `IsNvidiaGpu`; `RecommendedGpuLayers` from VRAM on an NVIDIA GPU (0 below 2 GB, 16 below 4 GB, 28 below 6 GB, else 33; 0 without an NVIDIA GPU). |
 | `ToolCall`, `ToolDefinition` | Tool-calling shapes (`Id`, `Name`, `Arguments`; `Name`, `Description`, `Parameters`, `Handler`). |
@@ -1964,11 +1985,12 @@ Tool calling is not implemented: no provider sends `Tools` to a model, so `Tools
 
 | Type | Members |
 |------|---------|
-| `SearchQuery` | `QueryText` (required), `TopK` (10), `MinScore` (0.3), `CollectionId`, `FileTypeFilter` (one file type such as `pdf`, or a family: `word`, `text`, `code`, `image`, `audio`), `CreatedAfter` and `CreatedBefore` (the document's import time, UTC), `Mode` (`SearchMode.Semantic` by default; `Keyword`, `Hybrid`). |
+| `SearchQuery` | `QueryText` (required), `TopK` (10), `MinScore` (0.3), `Collections` (a `CollectionSet`; null for every document), `FileTypeFilter` (one file type such as `pdf`, or a family: `word`, `text`, `code`, `image`, `audio`), `CreatedAfter` and `CreatedBefore` (the document's import time, UTC), `Mode` (`SearchMode.Semantic` by default; `Keyword`, `Hybrid`). |
 | `SearchResult` | `ChunkId`, `DocumentId`, `FileName`, `FilePath`, `FileType`, `PageNumber`, `ChunkIndex`, `MatchedText`, `Excerpt` (a shorter display excerpt), `Score` (0 to 1; its scale depends on the mode, see [Search Services](#search-and-rag-services)), `RelevancePercent`, `CollectionNames`. |
-| `RagResponse` | `AnswerText`, `Question`, `Citations`, `ContextChunksUsed`, `IsStreaming`, `TotalLatencyMs`, `SearchLatencyMs`, `CollectionScope`, `EvalMetrics` (`RagEvalMetrics`: `ContextRelevance`, `Faithfulness`, `AnswerRelevance`, `OverallScore` weighted 0.3, 0.4 and 0.3, `IsDefault`, `DefaultReason`; null until the evaluator has run), `WebCitations` (Research Mode). |
+| `RagResponse` | `AnswerText`, `Question`, `Citations`, `ContextChunksUsed`, `IsStreaming`, `TotalLatencyMs`, `SearchLatencyMs`, `EvalMetrics` (`RagEvalMetrics`: `ContextRelevance`, `Faithfulness`, `AnswerRelevance`, `OverallScore` weighted 0.3, 0.4 and 0.3, `IsDefault`, `DefaultReason`; null until the evaluator has run). |
 | `Citation` | `Number`, `DocumentId`, `ChunkId`, `FileName`, `FilePath`, `PageNumber`, `ChunkIndex`, `Excerpt`, `RelevanceScore`. |
-| `WebCitation` | `Title`, `Url`, `Snippet`, `Source` (`Vault` or `Web`), `DocumentName`. |
+| `CollectionSet` | The collections a search or question looks in (namespace `AgentX.Core.Services.Collections`): `Ids` (ascending, each once), `static CollectionSet? Of(params IEnumerable<long> ids)` (null when there are none), `static CollectionSet? Parse(string? stored)` and `ToString()` (the form `1,4,12` the database stores). Two sets with the same ids are equal. There is no empty set: null means every document. |
+| `WebCitation` | A source of a Research Mode answer in the chat: `Title`, `Url`, `Snippet`, `Source` (`Vault` or `Web`), `DocumentName`. |
 
 ---
 
@@ -2096,6 +2118,7 @@ Every service registered in `App.xaml.cs`, with the class registered for it and 
 | `ILocalizationService`, `IResourceLoaderAdapter` | `LocalizationService`, `WinUIResourceLoaderAdapter` | [ILocalizationService](#ilocalizationservice) |
 | `IFeatureFlagService` | `FeatureFlagService` | [IFeatureFlagService](#ifeatureflagservice) |
 | `IWorkspaceProfileService` | `WorkspaceProfileService` | [IWorkspaceProfileService](#iworkspaceprofileservice) |
+| `IActiveProfileService` | `ActiveProfileService` | [IActiveProfileService](#iactiveprofileservice) |
 | `IShortcutRegistry`, `ShortcutCatalog`, `ChordStateMachine` | `ShortcutRegistry` | [IShortcutRegistry](#ishortcutregistry) |
 | `IValidator<T>`, `IAppPathService` | `AppSettingsValidator`, `SyncConfigurationValidator`, `PluginManifestValidator`, `AppPathService` | [IValidator and IAppPathService](#ivalidator-and-iapppathservice) |
 | `IApiHostService` | `ApiHostService` | [IApiHostService](#iapihostservice) |
@@ -2141,12 +2164,14 @@ var rag = App.GetService<IRagPipeline>();
 
 var answer = await rag.AskAsync(
     "What did the Q3 report say about churn?",
-    collectionId: null,
+    collections: null,
     onToken: token => Debug.Write(token));
 
 foreach (var citation in answer.Citations)
     Debug.WriteLine($"[{citation.Number}] {citation.FileName}, page {citation.PageNumber}");
 ```
+
+Null looks in every document. `CollectionSet.Of(3, 7)` limits the question to the documents of those two collections, and `App.GetService<IActiveProfileService>().Current?.Collections` to those of the profile in use.
 
 ### Chat with streaming
 
@@ -2199,4 +2224,4 @@ A plugin has no `App.GetService`; it resolves `IInboxService` from `IPluginConte
 ---
 
 **Last Updated**: 2026-12-23
-**Version**: 2.3.0
+**Version**: 2.4.0

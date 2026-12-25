@@ -2,8 +2,8 @@
 
 ## Overview
 
-Agent-X keeps its data in one SQLite database file, managed by **Entity Framework Core 8.0.11**
-(`Microsoft.EntityFrameworkCore.Sqlite.Core` over `SQLitePCLRaw.bundle_e_sqlcipher` 2.1.7). The file
+Agent-X keeps its data in one SQLite database file, managed by **Entity Framework Core 10.0.16**
+(`Microsoft.EntityFrameworkCore.Sqlite.Core` over `SQLitePCLRaw.bundle_e_sqlcipher` 2.1.11). The file
 is optionally encrypted with SQLCipher. It lives at a fixed path:
 
 ```
@@ -16,7 +16,7 @@ by the `StoragePath` setting, which defaults to the same folder (it can only be 
 `PRAGMA journal_mode=WAL` when it opens the file, and SQLite keeps that journal mode in the file,
 so `agentx.db-wal` and `agentx.db-shm` appear next to it while the app runs.
 
-This document describes the schema as the code of version 2.3.0 defines it:
+This document describes the schema as the code of version 2.4.0 defines it:
 
 - the EF Core model: `src/AgentX.Core/Data/AgentXDbContext.cs` (fluent configuration in
   `OnModelCreating`), the entity classes in `src/AgentX.Core/Data/Entities/`, and the five
@@ -98,7 +98,9 @@ created no foreign key, so only databases built from the model (early `EnsureCre
 Columns that point at other rows without a foreign key: `conversations.BranchPointMessageId`,
 `annotations.ChunkId`, `inbox_items.DocumentId`, `inbox_items.WatchFolderId`,
 `inbox_items.SuggestedCollectionId`, `memories.SourceConversationId` and
-`insight_moments.SourceId`. A `belief_conflicts` table created by the startup compatibility
+`insight_moments.SourceId`. The id lists in `workspace_profiles.ActiveCollectionIds` and
+`search_history.CollectionFilter` have none either; collections deleted since are left out when a list
+is used. A `belief_conflicts` table created by the startup compatibility
 schema (see [Startup repairs](#startup-repairs)) has no foreign-key constraint either.
 
 Tables with no relationships: `search_history`, `system_prompts`, `user_settings`,
@@ -544,7 +546,7 @@ the history, is not counted as a search, and stays when the history is cleared.
 | `ResultCount` | INTEGER | req | | Results returned |
 | `SearchedAt` | TEXT | req | | Search time |
 | `IsSaved` | INTEGER | req | | Saved search |
-| `CollectionFilter` | TEXT | null | | Id of the collection the search was narrowed to |
+| `CollectionFilter` | TEXT | null | | Ids of the collections the search was narrowed to, separated by commas (for example `1,4,12`); null for every document |
 | `FileTypeFilter` | TEXT | null | | Kind of document the search was narrowed to (`pdf`, `word`, `text`, `code`, `image`, `audio`, `web`, `CalendarEvent`, `EmailMessage`) |
 | `MinScore` | REAL | null | | Saved minimum score |
 | `MaxResults` | INTEGER | null | | Saved result limit |
@@ -748,18 +750,19 @@ and which packages of the other computers were read; Collaborative Sync, `SyncSe
 
 ### WorkspaceProfileEntity
 **Table:** `workspace_profiles`
-**Purpose:** A saved workspace profile. Its values are stored only: selecting a profile does not
-switch models or collections, and nothing loads the default profile at start.
+**Purpose:** A saved workspace profile: a model, collections and notes. `ActiveProfileService` puts one
+into use. Its model then answers, and Ask Your Files and Semantic Search start with its collections.
+Which profile is in use is not stored; at each start it is the one with `IsDefault`, if there is one.
 
 | Column | Type | Null | Default | Notes |
 |--------|------|------|---------|-------|
 | `Id` | INTEGER | req | | Primary key |
 | `Name` | TEXT | req | | Profile name |
 | `Description` | TEXT | null | | Description |
-| `ActiveModelId` | TEXT | null | | Model id saved with the profile |
-| `ActiveCollectionIds` | TEXT | null | | Comma-separated collection ids |
-| `CustomSettings` | TEXT | null | | Free-form text |
-| `IsDefault` | INTEGER | req | `0` | Marked as default |
+| `ActiveModelId` | TEXT | null | | Model that answers while the profile is in use; null for the one from Settings |
+| `ActiveCollectionIds` | TEXT | null | | Ids of its collections, separated by commas (no FK); null for every document |
+| `CustomSettings` | TEXT | null | | The user's notes (Notes on the Profiles page); nothing interprets them |
+| `IsDefault` | INTEGER | req | `0` | The profile is put into use when Agent-X starts; at most one row has it |
 | `CreatedAt` | TEXT | req | | Creation time |
 | `UpdatedAt` | TEXT | req | | Last change |
 
@@ -1004,7 +1007,13 @@ key applies. `HnswVectorStore` also keeps an in-memory HNSW index; see
 ### `__EFMigrationsHistory`
 
 EF Core's list of applied migrations (`MigrationId`, `ProductVersion`). `MigrationRunner` creates it
-itself when it adopts a database that has none, and stamps rows with product version `8.0.11`.
+itself when it adopts a database that has none, and stamps rows with the version of EF Core it runs on.
+
+### `__EFMigrationsLock`
+
+EF Core creates this table when it applies migrations and holds a row in it while they run; another
+run waits for as long as that row is there. `MigrationRunner` drops the table at every start (see
+[Startup repairs](#startup-repairs)).
 
 ---
 
@@ -1033,7 +1042,7 @@ Only the first three migrations have `.Designer.cs` files; the later ones carry 
 
 ### Adding a migration
 
-The repository pins `dotnet-ef` 8.0.11 in `.config/dotnet-tools.json`. From the repository root:
+The repository pins `dotnet-ef` 10.0.16 in `.config/dotnet-tools.json`. From the repository root:
 
 ```powershell
 dotnet tool restore
@@ -1055,24 +1064,28 @@ which is git-ignored and never encrypted. The next launch applies the new migrat
 the startup sequence in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)). One run at a time holds its
 lock. In order:
 
-1. **Prior state.** The runner decides whether a database already existed from its schema (an
+1. **Left-over migration lock.** The runner drops `__EFMigrationsLock`. A process that ends while a
+   migration runs leaves its row there, and every later start would wait for it. Only one Agent-X runs
+   for each data folder, so a lock found here is always left over.
+2. **Prior state.** The runner decides whether a database already existed from its schema (an
    `__EFMigrationsHistory` table or any application table), not from the file: the key-apply step
    before it creates an empty file on a fresh install.
-2. **Baseline adoption** (application tables but no history table, from builds that used
+3. **Baseline adoption** (application tables but no history table, from builds that used
    `EnsureCreated`). The runner creates `__EFMigrationsHistory`, makes sure all 28 baseline tables
    exist (a missing one is created from `InitialBaseline`'s own operations through EF's SQL
    generator, then brought forward with the later migrations' column and index additions), and
    stamps `InitialBaseline`. It then stamps each later migration whose schema is already present,
    so EF does not replay it. If a baseline table is still missing after the repair it throws
    `BaselineSchemaIncompleteException` instead of stamping.
-3. **Stamped-baseline repair** (a history table that stamps `InitialBaseline` while baseline tables
+4. **Stamped-baseline repair** (a history table that stamps `InitialBaseline` while baseline tables
    are missing). The missing tables are recreated the same way and brought forward through the
-   migrations already stamped as applied.
-4. **Reconciliation.** A history row with the old placeholder id
+   migrations already stamped as applied. A table that an applied migration dropped (`licenses`) does
+   not count as missing.
+5. **Reconciliation.** A history row with the old placeholder id
    `20260430XXXXXX_AddTemporalIdentity` is renamed to the real id, and
    `AddSemanticMemoryColumns` is stamped when the `memories` table already has its columns.
-5. **Pending migrations** are applied with `MigrateAsync()`.
-6. **Idempotent schema repairs**, on every run:
+6. **Pending migrations** are applied with `MigrateAsync()`.
+7. **Idempotent schema repairs**, on every run:
    - `plugins`, `sync_logs`, `workflows`, `workflow_runs` and `workflow_steps` with their indexes
      are created if missing;
    - **Temporal Identity columns.** The `AddTemporalIdentity` migration created its tables without

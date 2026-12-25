@@ -6,6 +6,7 @@ using AgentX.Core.Search;
 using AgentX.Core.Search.Models;
 using AgentX.Core.Services.Collections;
 using AgentX.Core.Services.Localization;
+using AgentX.Core.Services.Workspace;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Serilog;
@@ -51,13 +52,14 @@ public partial class AskFilesViewModel : ObservableObject
     public ObservableCollection<AskFilesMessage> Messages { get; } = new();
     public ObservableCollection<CitationItem> ActiveCitations { get; } = new();
 
-    /// <summary>The collection the questions are about.</summary>
-    public CollectionPicker Scope { get; }
+    /// <summary>The collections the questions are about.</summary>
+    public ScopePicker Scope { get; }
 
     public AskFilesViewModel(
         IRagPipeline ragPipeline,
         IDocumentService documentService,
         ICollectionService collectionService,
+        IActiveProfileService activeProfile,
         ILogger logger,
         ILocalizationService localization)
     {
@@ -66,7 +68,7 @@ public partial class AskFilesViewModel : ObservableObject
         _logger = logger;
         _localization = localization;
         _sourcesNote = localization.GetString("AskFiles_SourcesNote");
-        Scope = new CollectionPicker(collectionService, localization.GetString("Collections_All"));
+        Scope = new ScopePicker(collectionService, activeProfile, localization);
     }
 
     public async Task InitializeAsync()
@@ -105,7 +107,7 @@ public partial class AskFilesViewModel : ObservableObject
         {
             var response = await _ragPipeline.AskAsync(
                 question,
-                collectionId: Scope.SelectedId,
+                collections: Scope.Collections,
                 onToken: token => AppendToken(answer, token, uiContext),
                 ct: ct);
             var citations = await DescribeAsync(response.Citations);

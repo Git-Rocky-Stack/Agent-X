@@ -85,7 +85,7 @@
                         <StackPanel>
                             <controls:EngravedLabel x:Uid="Search_Title" Text="Semantic Search"
                                        Style="{StaticResource PageTitleStyle}" />
-                            <TextBlock x:Uid="Search_Subtitle" Text="Search every document in the Knowledge Vault."
+                            <TextBlock x:Uid="Search_Subtitle" Text="Search the documents in the Knowledge Vault."
                                        Style="{StaticResource BodySecondaryStyle}" />
                         </StackPanel>
 
@@ -161,8 +161,8 @@
                                     <controls:EngravedLabel x:Name="CollectionLabel" x:Uid="Search_CollectionOverline" Text="Collection"
                                                Style="{StaticResource PlateLabelStyle}" />
                                     <ComboBox AutomationProperties.LabeledBy="{x:Bind CollectionLabel}"
-                                              ItemsSource="{x:Bind ViewModel.CollectionOptions}"
-                                              SelectedItem="{x:Bind ViewModel.SelectedCollectionOption, Mode=TwoWay}"
+                                              ItemsSource="{x:Bind ViewModel.Scope.Options}"
+                                              SelectedItem="{x:Bind ViewModel.ChosenScope, Mode=TwoWay}"
                                               MinWidth="160" MaxWidth="280" />
                                 </StackPanel>
 
@@ -409,9 +409,9 @@
                                                 <TextBlock Text="{x:Bind FileTypeName}"
                                                            Style="{StaticResource CaptionStyle}"
                                                            Visibility="{x:Bind FileTypeName, Converter={StaticResource StringToVis}}" />
-                                                <TextBlock Text="{x:Bind CollectionName}"
+                                                <TextBlock Text="{x:Bind CollectionNames}"
                                                            Style="{StaticResource CaptionStyle}"
-                                                           Visibility="{x:Bind CollectionName, Converter={StaticResource StringToVis}}" />
+                                                           Visibility="{x:Bind CollectionNames, Converter={StaticResource StringToVis}}" />
                                                 <TextBlock Text="{x:Bind SavedAt}" Style="{StaticResource CaptionStyle}" />
                                             </controls:FlowPanel>
                                         </StackPanel>

@@ -1,9 +1,9 @@
 # Agent-X Architecture Documentation
 
-**Version:** 2.3.0
+**Version:** 2.4.0
 **Last Updated:** 2026-12-23
 **Platform:** Windows 10 version 2004 (build 19041) or later; the app builds for x86, x64 and ARM64, the installer ships x64
-**Runtime:** .NET 8 / WinUI 3 (Windows App SDK 1.6)
+**Runtime:** .NET 10 / WinUI 3 (Windows App SDK 1.6)
 
 ---
 
@@ -58,7 +58,7 @@
 
 ## 1. Executive Summary
 
-Agent-X is a Windows desktop application built with WinUI 3 and .NET 8. It imports documents into a
+Agent-X is a Windows desktop application built with WinUI 3 and .NET 10. It imports documents into a
 local Knowledge Vault, indexes them, answers questions over them with cited sources, and chats with
 AI models. Retrieval-Augmented Generation (RAG) grounds answers in the user's own documents.
 
@@ -96,8 +96,9 @@ whenever one of them, model routing or Research Mode sends data off the computer
 Agent-X/
   AgentX.sln                        Solution: AgentX.App, AgentX.Core, AgentX.Tests,
                                     LocaleAudit.Tool, LocaleAudit.Tests
-  Directory.Build.props             Shared properties (C# 12, nullable, the version of the app)
-  global.json                       Pins the .NET SDK (8.0.421, roll forward to latest feature)
+  Directory.Build.props             Shared properties (C# 14, nullable, the version of the app)
+  global.json                       Pins the .NET SDK (10.0.405, roll forward to latest feature)
+  LICENSE, THIRD-PARTY-NOTICES.txt  The license of Agent-X and the notices of what it ships
   src/
     AgentX.App/                     WinUI 3 presentation layer
       App.xaml / App.xaml.cs        Entry point, DI host, startup and shutdown
@@ -124,7 +125,7 @@ Agent-X/
       Strings/<locale>/Resources.resw   UI strings in six languages
       appsettings.json              "Rag" options
       RagPrompts.json               RAG prompt texts (reloaded when the file changes)
-    AgentX.Core/                    .NET 8 class library (service and data layers)
+    AgentX.Core/                    .NET 10 class library (service and data layers)
       AI/                           AiService, providers, embeddings, context, routing, agents
         Providers/                  LocalLlmProvider, OllamaProvider, OpenAiProvider,
                                     AnthropicProvider and what they share (time limits, lifetime)
@@ -149,6 +150,7 @@ Agent-X/
                                     Workspace
       Observability/                RagMetrics, PiiDetector, LogRedaction, UserTextLogEnricher
       Validation/                   Settings, sync configuration and plugin manifest validators
+      Exceptions/, Math/            Exception types and vector math
       Helpers/                      PathHelper, HashHelper, FormatHelper, FileTypeHelper, Excerpt,
                                     LocalizedWords, ...
     AgentX.Mobile/                  .NET MAUI Android companion (not in AgentX.sln)
@@ -431,22 +433,25 @@ Jump-To, the tray or a status lamp also moves the rail's selection indicator. Al
 picked (for example a conversation from Jump-To).
 
 **Instrument strip (status bar):** from left to right the strip holds the Menu key, a display with
-the model in use, the counts Queue and Vault, and the lamps. Two typed pollers feed it.
+the model and the profile in use, the counts Queue and Vault, and the lamps. Two typed pollers feed
+it. The startup sequence starts them once the AI service is initialized (section 12), because they
+read the database and the provider; each polls at once and then every 30 seconds.
 
-- `StatusBarService` polls every 30 seconds after a 5-second delay: the active provider's
-  connection (`CheckConnectionAsync`) and model for the Model lamp and the display, the indexing
-  queue for Queue, and the document count for Vault. The display names the connected model, or the
-  active provider when it is not available, in the user's language. Each cycle also re-evaluates
-  the Local/Network lamp through `IPrivacyStatusService`.
-- `AnnunciatorService` polls every 30 seconds after a 6-second delay. The inbox pending count and
-  sync state are read every cycle; backup age and workflow-run health every fourth cycle. They drive
-  the Inbox, Sync, Jobs and Backup lamps.
+- `StatusBarService` reads the active provider's connection (`CheckConnectionAsync`) and model for
+  the Model lamp and the display, the indexing queue for Queue, and the document count for Vault.
+  The display names the connected model, or the active provider when it is not available, in the
+  user's language, and beside it the workspace profile in use, if there is one. A change of the
+  profile in use polls at once. Each cycle also re-evaluates the Local/Network lamp through
+  `IPrivacyStatusService`.
+- `AnnunciatorService` reads the inbox pending count and sync state every cycle, and backup age and
+  workflow-run health on the first and then every fourth cycle. They drive the Inbox, Sync, Jobs and
+  Backup lamps.
 
 Lamps map typed states, never display strings (`StripLamps`):
 
 | Lamp | States | Click opens |
 |---|---|---|
-| Model | Go when the active provider is connected, Hold when it is not | Model Manager |
+| Model | Go when the active provider is connected, Hold when it is not; its words also name the profile in use | Model Manager |
 | Inbox | Hold while items wait for triage, otherwise Off | Smart Inbox |
 | Sync | Off when sync is not configured; NoGo on error, Scope while syncing, otherwise Go | Collaborative Sync |
 | Jobs | Scope while a workflow runs, NoGo when the latest run failed, Hold when the runs could not be read, otherwise Off | Operations |
@@ -491,7 +496,7 @@ Page view models, with the page each one serves:
 | `AnalyticsViewModel` | Analytics | Usage, file type, indexing, workflow and conversation-intelligence metrics |
 | `PastSelfViewModel` | Past Self | The recorded topics, the view held on one at a chosen time, insights, Draft as Me |
 | `ChatViewModel` | AI Chat | Conversation list, streaming messages, branches, memories, context inspector (with the coordinators) |
-| `AskFilesViewModel` | Ask Your Files | RAG questions with streamed answers and cited sources |
+| `AskFilesViewModel` | Ask Your Files | RAG questions with streamed answers and cited sources, over every document, one collection or those of the profile in use |
 | `QuickActionsViewModel` | Quick Actions | Summarize, extract key points, translate, find duplicates and near-duplicates, suggest organization, recommended actions |
 | `WorkflowBuilderViewModel` | Workflows | Build, edit, run and inspect workflows |
 | `KnowledgeVaultViewModel` | Knowledge Vault | Document list, import, filters, preview, delete with confirmation, engagement timing |
@@ -506,7 +511,7 @@ Page view models, with the page each one serves:
 | `ModelManagerViewModel` | Model Manager | Ollama models, and the speech-to-text model through `SpeechModelViewModel` |
 | `HardwareAdvisorViewModel` | Hardware Advisor | Hardware detection and model recommendations |
 | `BackupRestoreViewModel` | Backup & Restore | Create, validate, restore and delete backups; backup schedule |
-| `WorkspaceProfileViewModel` | Profiles | Create, edit, duplicate and delete profiles, and mark one as the default |
+| `WorkspaceProfileViewModel` | Profiles | Create, edit, duplicate and delete profiles, use one or stop using it, and mark one for the start of the app |
 | `PluginManagerViewModel` | Plugins | Install, enable, disable and uninstall plugins |
 | `SyncSettingsViewModel` | Collaborative Sync | Sync folder and encryption key, Sync Now, auto-sync, history |
 | `CalendarSettingsViewModel` | Calendar | Connect accounts, choose calendars, sync settings, Sync Now (both on `ConnectorSettingsViewModel`) |
@@ -519,7 +524,9 @@ Privacy Policy and Terms of Service are pages without a view model.
 
 Support view models: `CommandPaletteViewModel`, `JumpToViewModel`, `CheatsheetViewModel`,
 `QuickChatViewModel` (Quick Chat window), `BranchComparisonViewModel` (branch comparison window),
-`ExportViewModel` (export dialog, used from Chat and Collections), `OAuthAppCredentialsViewModel`
+`ExportViewModel` (export dialog, used from Chat and Collections), `ScopePicker` (the collections Ask
+Your Files and Semantic Search look in; it starts on those of the profile in use),
+`OAuthAppCredentialsViewModel`
 (the credentials forms of the accounts on the Calendar and Email pages), `ModelDownload` (a model
 download with progress and Cancel), `Outcome` and `ConfirmationRequest` (how an action ended, and
 the question before one), and item types such as `ChatMessageItem`, `ConversationListItem` and
@@ -630,8 +637,8 @@ AiService (IAiService)
     active provider: ActiveProviderId from settings ("local" by default); an unknown or
                      unregistered id falls back to another registered provider
     operations: StreamChatAsync, ChatAsync, SummarizeAsync, GenerateTagsAsync,
-                SwitchProviderAsync, SetActiveModelAsync, GetProvider, IsProviderAvailableAsync,
-                GetDefaultModelId, ResolveEmbeddingTarget
+                SwitchProviderAsync, SetActiveModelAsync, UseProfileModelAsync, GetProvider,
+                IsProviderAvailableAsync, GetDefaultModelId, ResolveEmbeddingTarget
 ```
 
 **`IAiProvider`** is the low-level contract every provider implements: `CheckConnectionAsync`,
@@ -643,7 +650,10 @@ AiService (IAiService)
 completely before publishing it, so a bad setting never leaves the service without a provider, and
 it keeps a provider instance whose configuration did not change, so saving settings does not reload
 the built-in model or cut off a stream. `SwitchProviderAsync` changes the active provider at run
-time.
+time. `UseProfileModelAsync` sets the model of the workspace profile in use: it answers with every
+provider that has it, and the model from Settings answers with the others. Nothing is written to the
+settings, and a model the user picks meanwhile (`SetActiveModelAsync`) takes its place without being
+saved. It lasts until the profile is no longer used.
 
 **Provider details:**
 
@@ -860,16 +870,20 @@ through `DocumentService`, into the folder's target collection when one is set.
 `SemanticSearchService.SearchAsync(query)`:
 1. Embeds the query text (`IEmbeddingService.EmbedAsync`).
 2. Searches the vector store (`IVectorStore.SearchAsync(embedding, topK, minSimilarity)`): the HNSW
-   index when it is in use, otherwise a linear cosine scan. Scoped searches (collection, file type,
-   date range) restrict the candidates first.
-3. Loads the chunks, documents and collection names from EF Core, skipping chunks whose embedding
-   version differs from the current one (chunks without a version, from before versioning, are
+   index when it is in use, otherwise a linear cosine scan.
+3. Loads the chunks, documents and collection names from EF Core. A scoped search (collections, file
+   type, date range) loads only the candidates in its scope, and asks the store for more candidates,
+   up to 8 x `Rag:RetrievalCap`, until enough of them are in scope. Chunks whose embedding version
+   differs from the current one are skipped (chunks without a version, from before versioning, are
    kept).
 4. Returns `SearchResult` objects with the matched text, an excerpt centered on the query terms, and
    the score, clamped to 0 to 1.
 
 It also saves and reads the search history and the saved searches, which keep the mode, the
-collection, the file type and the other filters.
+collections, the file type and the other filters.
+
+The collections of a search are a `CollectionSet`: one or more collection ids, stored as `1,4,12`. No
+set means every document.
 
 A file type filter is one type (`pdf`, `cs`) or a family: `word`, `text`, `code`, `image` or `audio`
 (`DocumentFileTypeFilter`).
@@ -911,7 +925,7 @@ does not cache them. When both fail, or the only one asked, the search throws.
 
 #### RAG Pipeline
 
-`RagPipeline.AskAsync(question, collectionId, onToken, enableResearchMode)`:
+`RagPipeline.AskAsync(question, collections, onToken)`:
 
 ```
 1.  Multi-query expansion: MultiQueryGenerator returns the question plus variations (3 requested)
@@ -929,20 +943,18 @@ does not cache them. When both fail, or the only one asked, the search throws.
 8.  ParentDocumentRetriever expands chunks with their neighbors; PII redaction again
 9.  ContextualCompressor keeps the relevant sentences, only when the passages do not fit the
     context window
-10. Research Mode: web search results added to the response as web citations (not to the
-    prompt), when requested and a provider is configured
-11. System prompt with numbered sections [1], [2], ... (prompt texts from RagPrompts.json;
+10. System prompt with numbered sections [1], [2], ... (prompt texts from RagPrompts.json;
     a cacheable static prefix block for Anthropic)
-12. Stream the answer: temperature 0.3, max tokens 2048, top-p 0.9; onToken for each token
-13. CitationCheck moves a citation to the passage that contains the words and figures of its
+11. Stream the answer: temperature 0.3, max tokens 2048, top-p 0.9; onToken for each token
+12. CitationCheck moves a citation to the passage that contains the words and figures of its
     sentence; CitationService.ExtractCitations maps [N] in the answer to documents and pages
-14. RagEvaluator scores the answer in the background (a random share of the answers when
+13. RagEvaluator scores the answer in the background (a random share of the answers when
     Rag:EvalSampleRate is below its default of 1.0)
 ```
 
 Each optional stage that throws is logged and skipped; a search or an answer that fails is thrown to
-the caller. The response carries the answer, citations,
-web citations, the number of context chunks, and search and total latency.
+the caller. The response carries the answer, citations, the number of context chunks, and search and
+total latency. Web search (Research Mode) is a part of AI Chat, not of this pipeline.
 
 **Relevant files:**
 - `src/AgentX.Core/Search/SemanticSearchService.cs`
@@ -1084,7 +1096,7 @@ confidence. Failures are logged and never fail indexing.
 | Screen | `ScreenCaptureService` | Screen text for Quick Chat when Screen Awareness is on |
 | Annotations | `AnnotationService` | Highlights and notes; each new annotation is also handed to Temporal Identity |
 | Feedback | `FeedbackService` | Ratings of answers |
-| Profiles | `WorkspaceProfileService` | Records of a model, collections and notes; nothing else in the app reads them, so no profile switches a model, a collection or a setting |
+| Profiles | `WorkspaceProfileService`, `ActiveProfileService` | The first stores profiles (a model, collections and notes), the second puts one into use: its model answers (`UseProfileModelAsync`), and Ask Your Files and Semantic Search start with its collections. One profile is in use at a time, held in memory only; Settings do not change. The one marked for the start is used at every start |
 | Analytics | `AnalyticsService` | Read-only queries over local data for the Analytics page; no telemetry |
 | Local API | `ApiHostService`, `ApiHostLifecycleService`, `LocalApiSecurity` | See [API_ENDPOINTS.md](../API_ENDPOINTS.md) |
 | Privacy | `PrivacyStatusService` | Settings-wide disclosure and per-message recipients for chat |
@@ -1121,6 +1133,10 @@ awaits `IMigrationRunner.RunAsync()` before anything data-backed starts.
 - `RunAsync()` applies pending migrations and returns a `MigrationResult` (database path, whether
   the database was created, migrations applied or adopted, migrations already applied).
 - `GetPendingMigrationsAsync()` returns pending migration names.
+
+A run first drops the `__EFMigrationsLock` table. EF Core marks a running migration with a row in it
+and waits for as long as the row exists. A process that ends during a migration never removes it, and
+only one Agent-X runs for each data folder, so a mark found at startup is always left over.
 
 Before and after `MigrateAsync()` it repairs databases created by older builds:
 
@@ -1365,7 +1381,7 @@ regeneration keeps the previous answer.
 User asks a question (AskFilesPage)
     |
     v
-AskFilesViewModel -> RagPipeline.AskAsync(question, collectionId, onToken)
+AskFilesViewModel -> RagPipeline.AskAsync(question, collections, onToken)
     query variations + HyDE document
     hybrid search per query (semantic + FTS5, RRF), merged by chunk
     no results -> fixed no-results answer, no model call
@@ -1384,7 +1400,7 @@ RagResponse {answer, citations, web citations, chunks used, latencies}
 ### 8.4 Search Mode Routing and Hybrid Search
 
 ```
-SearchQuery {QueryText, TopK, MinScore, Mode, CollectionId?, FileTypeFilter?,
+SearchQuery {QueryText, TopK, MinScore, Mode, Collections?, FileTypeFilter?,
              CreatedAfter?, CreatedBefore?}
     |
     v
@@ -1488,7 +1504,7 @@ options bindings. Pages and view models are not registered (section 4.1). Groupe
 | Export | `IExportFormatter` x 8 (Markdown, plain text, CSV, HTML, JSON, PDF, DOCX, PPTX), `IExportService`, `IExportTemplateService` |
 | Workflows | `IWorkflowService`, `IWorkflowEngine`, `IWorkflowLaunchService` |
 | Web | `IWebContentFetcher`, `IHtmlParser`, `IStructuredDataExtractor`, `IWebScraperService`, `IWebImportService`, `IFeedService`, `ISitemapParser`, `IJsRenderingService` |
-| Features | `IScreenCaptureService`, `IBackupService`, `IAnnotationService`, `IInboxService`, `IWorkspaceProfileService`, `ITranscriptionService`, `IAnalyticsService`, `IFeedbackService`, `ITemporalIdentityService`, `IVoiceDraftService` |
+| Features | `IScreenCaptureService`, `IBackupService`, `IAnnotationService`, `IInboxService`, `IWorkspaceProfileService`, `IActiveProfileService`, `ITranscriptionService`, `IAnalyticsService`, `IFeedbackService`, `ITemporalIdentityService`, `IVoiceDraftService` |
 | Localization | `IResourceLoaderAdapter` by `WinUIResourceLoaderAdapter`, `ILocalizationService` by `LocalizationService` |
 | Plugins and connectors | `IPluginService` by `PluginService`, `IPluginDocumentProcessorSource` (the same `PluginService` instance), `CalendarPlugin`, `ICalendarService` (factory), `EmailPlugin`, `IEmailService` (factory), `IBuiltinConnectorLifecycleService` |
 | Collaborative Sync | `ISyncTransport`, `ISyncPackageCodec`, `ISyncConflictResolver`, `ISyncService` (factory) |
@@ -1564,8 +1580,8 @@ OnLaunched
                                    FocusReturn.Attach
   3. new MainWindow()          services resolved, page and nav maps, ShortcutCatalog.SeedDefaults,
                                ShortcutInputRouter, Command Palette from the rail, window size,
-                               title bar, backdrop, status strip pollers, queued navigation to
-                               the Dashboard and the onboarding check
+                               title bar, backdrop, queued navigation to the Dashboard and the
+                               onboarding check
      ConfigureWindowLifecycleServices; SystemTrayService.ShowMainWindow("startup")
   4. InitializeCoreServicesAsync (async void; each step awaited)
      a. Batteries_V2.Init
@@ -1581,20 +1597,24 @@ OnLaunched
      f. KeywordSearchService.InitializeFtsAsync()
      g. ISyncService.ResumeAutoSyncAsync()      (first cycle about a minute later)
      h. IWorkflowService.ReconcileInterruptedRunsAsync()
-     i. IAiService.InitializeAsync()            (providers from settings)
-     j. IFeatureFlagService.InitializeAsync()
-     k. IThemeService.InitializeAsync() and ApplyTheme on the UI thread
-     l. IPluginService.ActivateEnabledPluginsAsync()   (before indexing and watch folders, so
+     i. IActiveProfileService.UseDefaultAsync() (the profile marked for the start, if any;
+                                                 the AI service then starts with its model)
+     j. IAiService.InitializeAsync()            (providers from settings)
+     k. IStatusBarService.StartPolling() and IAnnunciatorService.StartPolling()
+     l. IFeatureFlagService.InitializeAsync()
+     m. IThemeService.InitializeAsync() and ApplyTheme on the UI thread
+     n. IPluginService.ActivateEnabledPluginsAsync()   (before indexing and watch folders, so
                                                         imports can use plugin processors)
-     m. IBackupService.StartScheduledBackupsAsync()    (only when a schedule is enabled)
-     n. IIndexingService.InitializeAsync() on the thread pool (vector store, recovery,
+     o. IBackupService.StartScheduledBackupsAsync()    (only when a schedule is enabled)
+     p. IIndexingService.InitializeAsync() on the thread pool (vector store, recovery,
         pending documents, background loop)
-     o. IFileWatcherService.InitializeAsync() on the thread pool (when Auto-index watch folders
+     q. IFileWatcherService.InitializeAsync() on the thread pool (when Auto-index watch folders
         is on; catch-up scan)
 ```
 
-Steps f to o each catch and log their own failure; the app keeps running without that feature.
-The status strip polls start on their own delays (5 and 6 seconds).
+Steps f to q, except k, each catch and log their own failure; the app keeps running without that
+feature. Step k comes after the migration and the AI service, because before them the strip would
+read an old schema or a locked database, and report the provider as not available.
 
 **Shutdown** (`AppShutdown`): stop the built-in connectors (15-second cap), stop the REST API, stop
 scheduled backups, deactivate plugins (each capped by the plugin service), and dispose the host (which
@@ -1667,7 +1687,7 @@ limits, advanced models, intelligence services) behind paid tiers. That subsyste
 
 ## 15. Testing Architecture
 
-`tests/AgentX.Tests` is an xUnit project (`net8.0-windows10.0.22621.0`) that references
+`tests/AgentX.Tests` is an xUnit project (`net10.0-windows10.0.22621.0`) that references
 `AgentX.Core` and compiles selected `AgentX.App` sources (view models, coordinators, services such
 as `LocalizationService`) as linked files, so they are tested without WinUI.
 
@@ -1693,7 +1713,7 @@ tests/AgentX.Tests/
 ```
 
 Packages: xUnit 2.9.2, FluentAssertions 6.12.2, Moq 4.20.72, coverlet.collector 6.0.2,
-Microsoft.NET.Test.Sdk 17.12.0, Xunit.SkippableFact.
+Microsoft.NET.Test.Sdk 17.14.2, Xunit.SkippableFact 1.5.23.
 
 Strategies:
 - Database tests use temporary SQLite files; the migration tests build the schema through
@@ -1731,8 +1751,8 @@ preprocessor flag:
    (SLIM) or `installer-output\AgentX-Setup-<version>-x64-offline.exe` (OFFLINE). The version is
    `MyAppVersion` in the script.
 
-`scripts/build-installers.ps1` runs both steps. The latest published installer is 2.1.1; there is none
-for 2.2.0 or 2.3.0.
+`scripts/build-installers.ps1` runs both steps. The latest published installers are those of 2.1.1;
+2.1.2, 2.2.0, 2.3.0 and 2.4.0 are source only.
 
 **Installer behavior:**
 - Installs to `{autopf}\Agent-X`; `PrivilegesRequired=lowest`, so a per-user install needs no
@@ -1740,6 +1760,8 @@ for 2.2.0 or 2.3.0.
 - x64 only (`ArchitecturesAllowed=x64compatible`), Windows 10 build 19041 or later
   (`MinVersion=10.0.19041`).
 - Start Menu entry; an optional desktop shortcut.
+- `LICENSE` and `THIRD-PARTY-NOTICES.txt` are installed beside the app; the Terms of Service page opens
+  the notices.
 - Lists a running Agent-X on a page that asks before closing it (`CloseApplications=force`: it is
   ended by force only when it does not close by itself).
 - Creates `%LocalAppData%\AgentX\Logs` and `Models`; on uninstall removes the log files and keeps
@@ -1818,7 +1840,7 @@ REST API, the AI providers and web services the user configures, and the connect
 
 **File system:**
 - Imports store the original path; source files are not copied or modified.
-- Logs record operations and the names of files, folders and collections. Search texts, questions and
+- Logs record operations and the names of files, folders, collections, tags, workflows and profiles. Search texts, questions and
   titles appear only as their length (`UserTextLogEnricher`). They stay in
   `%LocalAppData%\AgentX\Logs`.
 
@@ -1938,5 +1960,5 @@ the global shortcuts (section 5.7); pages register theirs with `RegisterShortcut
 
 ---
 
-*This document reflects the Agent-X codebase at version 2.3.0 (2026-12-23). Paths are relative to
+*This document reflects the Agent-X codebase at version 2.4.0 (2026-12-23). Paths are relative to
 the repository root.*

@@ -12,6 +12,7 @@
 
     <Page.Resources>
         <converters:BoolToVisibilityConverter x:Key="BoolToVis" />
+        <converters:BoolToVisibilityConverter x:Key="InverseBoolToVis" IsInverted="True" />
         <converters:NullToVisibilityConverter x:Key="NullToVis" />
         <converters:NullToVisibilityConverter x:Key="InverseNullToVis" IsInverted="True" />
         <converters:StringToVisibilityConverter x:Key="StringToVis" />
@@ -130,7 +131,10 @@
                                                    TextTrimming="CharacterEllipsis" />
                                     </StackPanel>
                                     <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
-                                        <TextBlock x:Uid="Workspace_Default" Text="Default"
+                                        <controls:StatusLamp x:Uid="Workspace_InUse" Status="ready" Text="In use"
+                                                             HorizontalAlignment="Right"
+                                                             Visibility="{x:Bind IsInUse, Mode=OneWay, Converter={StaticResource BoolToVis}}" />
+                                        <TextBlock x:Uid="Workspace_Default" Text="At start"
                                                    Style="{StaticResource CaptionStyle}"
                                                    HorizontalAlignment="Right"
                                                    Visibility="{x:Bind IsDefault, Mode=OneWay, Converter={StaticResource BoolToVis}}" />
@@ -170,7 +174,7 @@
                     <StackPanel HorizontalAlignment="Left" Spacing="8">
                         <TextBlock x:Uid="Workspace_SelectAProfile" Text="Pick a profile"
                                    Style="{StaticResource HeadingSmallStyle}" />
-                        <TextBlock x:Uid="Workspace_ChooseAWorkspaceProfile" Text="A profile keeps the model, the collections and the notes that belong to one piece of work."
+                        <TextBlock x:Uid="Workspace_ChooseAWorkspaceProfile" Text="A profile holds the model and the collections of one piece of work. While it is in use, its model answers and your questions look in its collections."
                                    Style="{StaticResource BodySecondaryStyle}"
                                    TextWrapping="Wrap" />
                     </StackPanel>
@@ -190,6 +194,10 @@
                                     MinWidth="{x:Bind helpers:ContentColumn.Fill(PageScroller.ViewportWidth, 880), Mode=OneWay}">
 
                             <Grid ColumnSpacing="24">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
@@ -206,18 +214,37 @@
                                         </TextBlock>
                                     </StackPanel>
                                 </StackPanel>
-                                <Button Grid.Column="1"
-                                        x:Uid="Workspace_Duplicate" Content="Duplicate"
-                                        Style="{StaticResource SecondaryButtonStyle}"
-                                        Command="{x:Bind ViewModel.DuplicateProfileCommand}"
-                                        VerticalAlignment="Top" />
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12" VerticalAlignment="Top">
+                                    <Button x:Uid="Workspace_UseProfile" Content="Use Profile"
+                                            Style="{StaticResource SecondaryButtonStyle}"
+                                            Command="{x:Bind ViewModel.UseProfileCommand}"
+                                            Visibility="{x:Bind ViewModel.SelectedProfile.IsInUse, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}" />
+                                    <Button x:Uid="Workspace_StopProfile" Content="Stop Using"
+                                            Style="{StaticResource SecondaryButtonStyle}"
+                                            Command="{x:Bind ViewModel.StopProfileCommand}"
+                                            Visibility="{x:Bind ViewModel.SelectedProfile.IsInUse, Mode=OneWay, Converter={StaticResource BoolToVis}}" />
+                                    <Button x:Uid="Workspace_Duplicate" Content="Duplicate"
+                                            Style="{StaticResource SecondaryButtonStyle}"
+                                            Command="{x:Bind ViewModel.DuplicateProfileCommand}" />
+                                </StackPanel>
+
+                                <!-- What follows from using it -->
+                                <StackPanel Grid.Row="1" Grid.ColumnSpan="2" Spacing="4" Margin="0,16,0,0"
+                                            Visibility="{x:Bind ViewModel.SelectedProfile.IsInUse, Mode=OneWay, Converter={StaticResource BoolToVis}}">
+                                    <controls:StatusLamp x:Uid="Workspace_InUse" Status="ready" Text="In use" Margin="0,0,0,4" />
+                                    <TextBlock Text="{x:Bind ViewModel.ModelInUse, Mode=OneWay}"
+                                               Style="{StaticResource BodyStyle}"
+                                               Visibility="{x:Bind ViewModel.ModelInUse, Mode=OneWay, Converter={StaticResource StringToVis}}" />
+                                    <TextBlock Text="{x:Bind ViewModel.ScopeInUse, Mode=OneWay}"
+                                               Style="{StaticResource BodyStyle}" />
+                                </StackPanel>
                             </Grid>
 
                             <StackPanel Spacing="16">
                                 <StackPanel Spacing="8">
                                     <controls:EngravedLabel x:Uid="Workspace_ProfileConfiguration" Text="Details"
                                                             Style="{StaticResource SectionTitleStyle}" />
-                                    <TextBlock x:Uid="Workspace_EditThisProfileS" Text="A profile is a record: Agent-X does not switch the model, the collections or any setting to match it."
+                                    <TextBlock x:Uid="Workspace_EditThisProfileS" Text="These hold while the profile is in use. Settings stay as they are."
                                                Style="{StaticResource BodySecondaryStyle}"
                                                TextWrapping="Wrap" />
                                 </StackPanel>
@@ -237,10 +264,14 @@
                                     <StackPanel Grid.Column="1" Spacing="8">
                                         <controls:EngravedLabel x:Name="ModelLabel" x:Uid="Workspace_ActiveModelId" Text="Model"
                                                                 Style="{StaticResource PlateLabelStyle}" />
-                                        <TextBox AutomationProperties.LabeledBy="{x:Bind ModelLabel}"
-                                                 Style="{StaticResource InputTextBoxStyle}"
-                                                 x:Uid="Workspace_EGLlama32Ph" PlaceholderText="Example: llama3.2"
-                                                 Text="{x:Bind ViewModel.EditModel, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                        <ComboBox AutomationProperties.LabeledBy="{x:Bind ModelLabel}"
+                                                  ItemsSource="{x:Bind ViewModel.Model.Options}"
+                                                  SelectedItem="{x:Bind ViewModel.Model.Selected, Mode=TwoWay}"
+                                                  HorizontalAlignment="Stretch" />
+                                        <TextBlock Text="{x:Bind ViewModel.ModelNote, Mode=OneWay}"
+                                                   Style="{StaticResource CaptionStyle}"
+                                                   TextWrapping="Wrap"
+                                                   Visibility="{x:Bind ViewModel.ModelNote, Mode=OneWay, Converter={StaticResource StringToVis}}" />
                                     </StackPanel>
                                 </Grid>
 
@@ -257,18 +288,26 @@
                                                             Style="{StaticResource PlateLabelStyle}" />
                                     <TextBox AutomationProperties.LabeledBy="{x:Bind NotesLabel}"
                                              Style="{StaticResource InputTextAreaStyle}"
-                                             x:Uid="Workspace_JsonOrKeyValuePh" PlaceholderText="Example: temperature 0.2, short answers"
+                                             x:Uid="Workspace_JsonOrKeyValuePh" PlaceholderText="Example: open questions, people to ask"
                                              Text="{x:Bind ViewModel.EditNotes, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                              MaxHeight="160" />
+                                    <TextBlock x:Uid="Workspace_NotesHint" Text="For you to read. They are not part of what the model is told."
+                                               Style="{StaticResource CaptionStyle}"
+                                               TextWrapping="Wrap" />
                                 </StackPanel>
 
-                                <CheckBox x:Uid="Workspace_DefaultProfile" Content="Default profile"
+                                <CheckBox x:Uid="Workspace_DefaultProfile" Content="Use this profile when Agent-X starts"
                                           IsChecked="{x:Bind ViewModel.EditIsDefault, Mode=TwoWay}" />
                             </StackPanel>
 
                             <StackPanel Spacing="16">
-                                <controls:EngravedLabel x:Uid="Workspace_ActiveCollectionIds" Text="Collections"
-                                                        Style="{StaticResource SectionTitleStyle}" />
+                                <StackPanel Spacing="8">
+                                    <controls:EngravedLabel x:Uid="Workspace_ActiveCollectionIds" Text="Collections"
+                                                            Style="{StaticResource SectionTitleStyle}" />
+                                    <TextBlock x:Uid="Workspace_CollectionsHint" Text="Ask Your Files and Semantic Search start with the ones you check. With none checked, they look in every document."
+                                               Style="{StaticResource BodySecondaryStyle}"
+                                               TextWrapping="Wrap" />
+                                </StackPanel>
                                 <TextBlock Text="{x:Bind ViewModel.CollectionsNote, Mode=OneWay}"
                                            Style="{StaticResource BodySecondaryStyle}"
                                            TextWrapping="Wrap"

@@ -1,9 +1,10 @@
+using System.ComponentModel;
 using System.Diagnostics;
 using Serilog;
 
 namespace AgentX.App.Helpers;
 
-/// <summary>Shows a document's file in Windows Explorer.</summary>
+/// <summary>Opens a file, or shows it in Windows Explorer.</summary>
 public static class FileExplorer
 {
     /// <summary>
@@ -25,5 +26,19 @@ public static class FileExplorer
             UseShellExecute = true
         });
         return true;
+    }
+
+    /// <summary>Opens a file in the program Windows has for it, and shows it in its folder when there is none.</summary>
+    public static void Open(string filePath)
+    {
+        try
+        {
+            using var program = Process.Start(new ProcessStartInfo { FileName = filePath, UseShellExecute = true });
+        }
+        catch (Win32Exception ex)
+        {
+            Log.Warning(ex, "No program opened {FilePath}", filePath);
+            Show(filePath);
+        }
     }
 }

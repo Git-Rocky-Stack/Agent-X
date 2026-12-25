@@ -1,4 +1,5 @@
 using AgentX.Core.Documents;
+using AgentX.Core.Services.Collections;
 
 namespace AgentX.Core.Search.Models;
 
@@ -31,8 +32,8 @@ public class SearchQuery
     /// <summary>Minimum similarity score (0.0 to 1.0) to include in results.</summary>
     public float MinScore { get; init; } = 0.3f;
 
-    /// <summary>Optional collection ID to scope the search.</summary>
-    public long? CollectionId { get; init; }
+    /// <summary>The collections to look in, or null for every document.</summary>
+    public CollectionSet? Collections { get; init; }
 
     /// <summary>
     /// Optional file type (e.g., "pdf"), or a family such as "code" (see <see cref="DocumentFileTypeFilter"/>).

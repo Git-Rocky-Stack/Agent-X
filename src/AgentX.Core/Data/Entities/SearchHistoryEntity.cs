@@ -8,7 +8,7 @@ public class SearchHistoryEntity
     public int ResultCount { get; set; }
     public DateTime SearchedAt { get; set; }
     public bool IsSaved { get; set; }
-    public string? CollectionFilter { get; set; } // id of the collection the search was narrowed to
+    public string? CollectionFilter { get; set; } // ids of the collections the search was narrowed to, separated by commas
 
     /// <summary>The kind of document the search was narrowed to ("pdf", "word", ...); null for every kind.</summary>
     public string? FileTypeFilter { get; set; }

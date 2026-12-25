@@ -21,6 +21,7 @@ on:
       - 'scripts/*.ps1'
       - '.claude/verify-ignore'
       - '.github/workflows/**'
+      - 'THIRD-PARTY-NOTICES.txt'
       - 'Directory.Build.props'
       - 'global.json'
       - 'coverlet.runsettings'
@@ -34,6 +35,7 @@ on:
       - 'scripts/*.ps1'
       - '.claude/verify-ignore'
       - '.github/workflows/**'
+      - 'THIRD-PARTY-NOTICES.txt'
       - 'Directory.Build.props'
       - 'global.json'
       - 'coverlet.runsettings'
@@ -50,10 +52,10 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Setup .NET 8
+      - name: Setup .NET 10
         uses: actions/setup-dotnet@v5
         with:
-          dotnet-version: '8.0.x'
+          dotnet-version: '10.0.x'
 
       - name: Restore
         run: dotnet restore tests/AgentX.Tests/AgentX.Tests.csproj

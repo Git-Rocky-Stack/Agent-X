@@ -307,4 +307,111 @@ public sealed class AiServiceTests : IDisposable
             field!.GetValue(provider).Should().BeSameAs(tracker, $"{id} must record its token usage");
         }
     }
+
+    // -- The model of a workspace profile -------------------------------------
+    // It answers in place of the one in Settings and never replaces it there.
+
+    private Mock<IAiProvider> FakeWithModels(string id, params string[] models)
+    {
+        var provider = Fake(id);
+        provider.Setup(p => p.ListModelsAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync(models.Select(model => new AiModel { Id = model, Name = model, ProviderId = id }).ToList());
+        return provider;
+    }
+
+    [Fact]
+    public async Task The_model_of_a_profile_answers_until_the_profile_is_stopped()
+    {
+        FakeWithModels("ollama", "llama3.2:latest", "mistral:latest");
+        var service = CreateService();
+        await service.InitializeAsync();
+
+        await service.UseProfileModelAsync("mistral");
+
+        service.ActiveModelId.Should().Be("mistral:latest");
+        service.ProfileModelId.Should().Be("mistral");
+        _settings.DefaultModel.Should().Be("llama3.2", "a profile leaves Settings alone");
+        _settingsService.Verify(s => s.SaveSettingsAsync(It.IsAny<AppSettings>()), Times.Never);
+
+        await service.UseProfileModelAsync(null);
+
+        service.ActiveModelId.Should().Be("llama3.2");
+        service.ProfileModelId.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task The_model_of_a_profile_can_be_asked_for_before_the_start_and_outlives_saved_settings()
+    {
+        FakeWithModels("ollama", "llama3.2:latest", "mistral:latest");
+        var service = CreateService();
+        await service.UseProfileModelAsync("mistral:latest");
+
+        await service.InitializeAsync();
+        service.ActiveModelId.Should().Be("mistral:latest");
+
+        _settings.DefaultModel = "gemma3";
+        await service.InitializeAsync();
+        service.ActiveModelId.Should().Be("mistral:latest", "saving Settings does not stop the profile");
+    }
+
+    [Fact]
+    public async Task A_model_the_provider_does_not_have_leaves_the_one_from_Settings_answering()
+    {
+        FakeWithModels("ollama", "llama3.2:latest");
+        FakeWithModels("openai", "gpt-4o", "gpt-4.1");
+        var service = CreateService();
+        await service.InitializeAsync();
+
+        await service.UseProfileModelAsync("gpt-4.1");
+        service.ActiveModelId.Should().Be("llama3.2");
+
+        (await service.SwitchProviderAsync("openai")).Should().BeTrue();
+        service.ActiveModelId.Should().Be("gpt-4.1", "this provider has the model that is asked for");
+    }
+
+    [Fact]
+    public async Task The_model_of_a_profile_stands_while_the_provider_cannot_be_asked_for_its_models()
+    {
+        var ollama = Fake("ollama", connected: false);
+        ollama.Setup(p => p.ListModelsAsync(It.IsAny<CancellationToken>())).ThrowsAsync(new HttpRequestException("refused"));
+        var service = CreateService();
+
+        await service.UseProfileModelAsync("mistral:latest");
+        await service.InitializeAsync();
+
+        service.ActiveModelId.Should().Be("mistral:latest", "Ollama is often started after Agent-X");
+    }
+
+    [Fact]
+    public async Task A_model_picked_while_a_profile_is_in_use_answers_until_the_profile_is_stopped()
+    {
+        FakeWithModels("ollama", "llama3.2:latest", "mistral:latest", "gemma3:latest");
+        var service = CreateService();
+        await service.InitializeAsync();
+        await service.UseProfileModelAsync("mistral:latest");
+
+        await service.SetActiveModelAsync("gemma3:latest");
+
+        service.ActiveModelId.Should().Be("gemma3:latest");
+        _settings.DefaultModel.Should().Be("llama3.2", "a profile leaves Settings alone");
+        await service.InitializeAsync();
+        service.ActiveModelId.Should().Be("gemma3:latest", "saving Settings does not undo the pick");
+
+        await service.UseProfileModelAsync(null);
+        service.ActiveModelId.Should().Be("llama3.2");
+    }
+
+    [Fact]
+    public async Task Stopping_a_profile_without_a_model_leaves_the_users_pick_alone()
+    {
+        // The pick of another built-in model holds for the session only, so Settings cannot bring it back.
+        _settings.ActiveProviderId = "local";
+        var service = CreateService();
+        await service.InitializeAsync();
+        await service.SetActiveModelAsync("llama-3.2-1b-instruct-q4_k_m.gguf");
+
+        await service.UseProfileModelAsync(null);
+
+        service.ActiveModelId.Should().Be("llama-3.2-1b-instruct-q4_k_m.gguf");
+    }
 }

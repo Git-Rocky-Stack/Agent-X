@@ -131,6 +131,16 @@ public sealed class WorkflowStepSettingsTests
     }
 
     [Fact]
+    public void A_collection_name_is_text()
+    {
+        WorkflowStepSettings.Validate("DocumentLookup", "{\"collection\": \"Contracts\"}").Should().BeNull();
+
+        var problem = WorkflowStepSettings.Validate("DocumentLookup", "{\"collection\": 3}");
+        problem!.Kind.Should().Be(WorkflowStepSettingsProblemKind.NotText);
+        problem.Setting.Should().Be("collection");
+    }
+
+    [Fact]
     public void Every_transform_passes_in_any_letter_case()
     {
         foreach (var transform in WorkflowStepSettings.TextTransforms)
@@ -171,7 +181,7 @@ public sealed class WorkflowStepSettingsTests
 
     [Theory]
     [InlineData("TextTransform", "{\"Transform\": \"lowercase\"}", "Transform", new[] { "transform" })]
-    [InlineData("DocumentLookup", "{\"collection\": 3}", "collection", new[] { "collectionId" })]
+    [InlineData("DocumentLookup", "{\"Collection\": \"Contracts\"}", "Collection", new[] { "collection", "collectionId" })]
     [InlineData("ConditionalBranch", "{\"condition\": \"contains\", \"value\": \"x\", \"true\": \"y\"}", "true", new[] { "condition", "value", "trueBranch", "falseBranch" })]
     [InlineData("OutputFormat", "{\"format\": \"json\", \"header\": \"x\"}", "header", new[] { "format", "prefix", "suffix" })]
     public void A_setting_the_step_does_not_read_is_reported(string stepType, string configJson, string setting, string[] settings)

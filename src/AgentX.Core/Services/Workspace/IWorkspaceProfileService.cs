@@ -4,14 +4,13 @@ namespace AgentX.Core.Services.Workspace;
 
 /// <summary>
 /// Defines the contract for managing <see cref="WorkspaceProfileEntity"/> records,
-/// which capture a user-defined combination of model identifier, collection IDs,
-/// and custom settings.
+/// which capture a user-defined combination of a model, collections and notes.
 /// </summary>
 /// <remarks>
 /// <para>
-/// Profiles are saved presets only. Nothing in the application applies a profile:
-/// selecting one, or marking one as the default, does not switch the active model,
-/// the collections in scope, or any setting, and no profile is loaded at startup.
+/// This service stores profiles. <see cref="IActiveProfileService"/> puts one into use,
+/// and has to be told (<see cref="IActiveProfileService.RefreshAsync"/>) when the one in
+/// use is changed or deleted here.
 /// </para>
 /// <para>
 /// All methods are asynchronous and safe to call from the UI thread; they never
@@ -39,8 +38,7 @@ public interface IWorkspaceProfileService
 
     /// <summary>
     /// Returns the profile that is currently marked as the default, or <c>null</c>
-    /// when no profile carries the mark. The mark is informational: nothing loads
-    /// the default profile at startup.
+    /// when no profile carries the mark. It is put into use when the application starts.
     /// </summary>
     Task<WorkspaceProfileEntity?> GetDefaultProfileAsync();
 
