@@ -541,4 +541,4 @@ the extension needs the token from Settings > Connections (regenerating it revok
 
 ---
 
-*Last updated: 2026-12-23*
+*Last updated: 2026-12-25*

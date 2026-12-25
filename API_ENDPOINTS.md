@@ -751,4 +751,4 @@ interface. See [`docs/PLUGIN-DEVELOPMENT-GUIDE.md`](docs/PLUGIN-DEVELOPMENT-GUID
 
 ---
 
-**Last updated:** 2026-12-23
+**Last updated:** 2026-12-25

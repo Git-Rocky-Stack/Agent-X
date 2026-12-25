@@ -1668,7 +1668,8 @@ Added: Workspace Profiles, Smart Inbox, Comparative Analysis, Voice Input, Plugi
 
 ---
 
-[Unreleased]: https://github.com/Git-Rocky-Stack/Agent-X/compare/v2.4.0...HEAD
+[Unreleased]: https://github.com/Git-Rocky-Stack/Agent-X/compare/v2.5.0...HEAD
+[2.5.0]: https://github.com/Git-Rocky-Stack/Agent-X/releases/tag/v2.5.0
 [2.4.0]: https://github.com/Git-Rocky-Stack/Agent-X/releases/tag/v2.4.0
 [2.3.0]: https://github.com/Git-Rocky-Stack/Agent-X/releases/tag/v2.3.0
 [2.2.0]: https://github.com/Git-Rocky-Stack/Agent-X/releases/tag/v2.2.0

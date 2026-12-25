@@ -1,7 +1,7 @@
 # Agent-X Architecture Documentation
 
 **Version:** 2.5.0
-**Last Updated:** 2026-12-23
+**Last Updated:** 2026-12-25
 **Platform:** Windows 10 version 2004 (build 19041) or later; the app builds for x86, x64 and ARM64, the installer ships x64
 **Runtime:** .NET 10 / WinUI 3 (Windows App SDK 2.7)
 

@@ -512,8 +512,9 @@ system-wide hotkey registered by `SystemTrayService`; it opens Quick Chat. To ad
 ### 4.5 Startup Sequence
 
 1. `Program.Main()`: `SingleInstance.TryStart`. When another copy runs on the same data folder, it shows
-   its window and this process ends. Nothing may end the process once WinUI runs, except
-   `Application.Current.Exit()`: on Windows older than 11 24H2 that counts as a crash.
+   its window and this process ends. Once WinUI runs, end the process only the way Exit and Restart do
+   (`Application.Current.Exit()`, or `IAppRestart`, which stops the services first).
+   `Environment.Exit` there counts as a crash on Windows older than 11 24H2.
 2. `App()`: `InitializeComponent`, `ConfigureLogging()` (Serilog), `ConfigureExceptionHandling()`.
 3. `OnLaunched()`:
    - builds the host (`appsettings.json`, `RagPrompts.json`, `UseSerilog`, `ConfigureServices`) and the
