@@ -12,15 +12,19 @@
 
 *The app at work, 38 seconds. With sound: [download the film](https://github.com/Git-Rocky-Stack/Agent-X/raw/main/docs/media/agent-x-2.3.0.mp4) (MP4, 7 MB). The lease is a sample; the answer is the built-in model's own, with the waiting time cut.*
 
-> **This version:** [2.4.0 "Preset"](https://github.com/Git-Rocky-Stack/Agent-X/releases/tag/v2.4.0), with a code-signed installer. How releases are signed, and how to check a download: [`docs/RELEASE-SIGNING.md`](docs/RELEASE-SIGNING.md).
+> **This version:** [2.5.0 "Chassis"](https://github.com/Git-Rocky-Stack/Agent-X/releases/tag/v2.5.0), with a code-signed installer. How releases are signed, and how to check a download: [`docs/RELEASE-SIGNING.md`](docs/RELEASE-SIGNING.md).
 >
 > **License:** MIT, see [LICENSE](LICENSE). Copyright (c) 2026 Rocky Elsalaymeh.
 
 ---
 
-## What's New in 2.4.0 "Preset"
+## What's New in 2.5.0 "Chassis"
 
-Every change is in the [changelog](CHANGELOG.md); the [release notes](docs/v2.4.0-RELEASE-NOTES.md) say what to know before you upgrade. There is no installer for this version yet, so [build it from source](#build-from-source) to use it today.
+Every change is in the [changelog](CHANGELOG.md); the [release notes](docs/v2.5.0-RELEASE-NOTES.md) say what to know before you upgrade.
+
+- **Windows App SDK 2.** Agent-X looks and works as before, on the version of Microsoft's app framework that gets fixes. Support for the one before ended in September 2025.
+
+## What 2.4.0 "Preset" Brought
 
 [![The Profiles page: one profile in use, with its model and its collections](docs/media/profiles.png)](docs/media/profiles.png)
 
@@ -79,7 +83,7 @@ The documents in the pictures are samples.
 
 | Installer | Size | Local model | Best for |
 |---|---|---|---|
-| [`AgentX-Setup-2.4.0-x64.exe` (SLIM)](https://github.com/Git-Rocky-Stack/Agent-X/releases/tag/v2.4.0) | 189 MB | Downloaded on first run | Most users |
+| [`AgentX-Setup-2.5.0-x64.exe` (SLIM)](https://github.com/Git-Rocky-Stack/Agent-X/releases/tag/v2.5.0) | 191 MB | Downloaded on first run | Most users |
 
 The installer is code-signed, so Windows names its publisher. SmartScreen may still ask you to confirm while the release is new. `SHA256SUMS.txt` on the release page lists its SHA-256.
 
@@ -160,7 +164,7 @@ Product, architecture and developer documentation lives under [`docs/`](docs/REA
 
 Indexes for AI crawlers: [`docs/llms.txt`](docs/llms.txt) and [`docs/long-llms.txt`](docs/long-llms.txt).
 
-**Release notes:** [v2.4.0 "Preset"](docs/v2.4.0-RELEASE-NOTES.md), [v2.3.0 "Solid State"](docs/v2.3.0-RELEASE-NOTES.md), [v2.2.0 "Command Console"](CHANGELOG.md), [v2.1.2](CHANGELOG.md), [v2.1.0 "Bedrock"](docs/v2.1.0-RELEASE-NOTES.md), [v2.1.0-preview.1](docs/v2.1.0-preview.1-RELEASE-NOTES.md), [v1.5.0](docs/v1.5.0-RELEASE-NOTES.md), [v1.4.0](docs/v1.4.0-RELEASE-NOTES.md), [v1.3.0](docs/v1.3.0-RELEASE-NOTES.md).
+**Release notes:** [v2.5.0 "Chassis"](docs/v2.5.0-RELEASE-NOTES.md), [v2.4.0 "Preset"](docs/v2.4.0-RELEASE-NOTES.md), [v2.3.0 "Solid State"](docs/v2.3.0-RELEASE-NOTES.md), [v2.2.0 "Command Console"](CHANGELOG.md), [v2.1.2](CHANGELOG.md), [v2.1.0 "Bedrock"](docs/v2.1.0-RELEASE-NOTES.md), [v2.1.0-preview.1](docs/v2.1.0-preview.1-RELEASE-NOTES.md), [v1.5.0](docs/v1.5.0-RELEASE-NOTES.md), [v1.4.0](docs/v1.4.0-RELEASE-NOTES.md), [v1.3.0](docs/v1.3.0-RELEASE-NOTES.md).
 
 ## Build from Source
 

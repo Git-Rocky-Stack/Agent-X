@@ -6,8 +6,9 @@ using WinRT.Interop;
 namespace AgentX.App.Helpers;
 
 /// <summary>
-/// Keeps a window from being drawn smaller than its pages can be read. AppWindow has no such limit
-/// in this version of the Windows App SDK, so the window's own question about it is answered here.
+/// Keeps a window from being drawn smaller than its pages can be read, by answering the window's own
+/// question about it. OverlappedPresenter.PreferredMinimumWidth and PreferredMinimumHeight set such a
+/// limit too, but in pixels, so it would have to be set again whenever the display scale changes.
 /// </summary>
 internal sealed class SmallestWindow
 {

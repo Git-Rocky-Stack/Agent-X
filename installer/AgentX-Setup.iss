@@ -20,7 +20,7 @@
 ; -----------------------------------------------------------------------------
 
 #define MyAppName "Agent-X"
-#define MyAppVersion "2.4.0"
+#define MyAppVersion "2.5.0"
 #define MyAppPublisher "Rocky Elsalaymeh"
 #define MyAppURL "https://github.com/Git-Rocky-Stack/Agent-X"
 #define MyAppExeName "AgentX.App.exe"

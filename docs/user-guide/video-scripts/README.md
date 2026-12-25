@@ -12,7 +12,7 @@ setting that exists in the app, named as the English interface names it; the
 ground in writing. Record with the English interface unless a video is made for another
 language.
 
-The scripts describe version 2.4.0. Record with its installer or with a build made from the current
+The scripts describe version 2.5.0. Record with its installer or with a build made from the current
 source (see [Build from Source](../../README.md#build-from-source)).
 
 ---

@@ -10,6 +10,31 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
 
 Nothing yet.
 
+## [2.5.0] - 2026-12-25 - "Chassis"
+
+Agent-X moves to Windows App SDK 2, the only version of Microsoft's app framework that is supported.
+
+**Before you upgrade**
+
+- There is no database migration and no change to your settings. Install it over the version you have.
+
+### Changed
+
+- Windows App SDK 2.7.2 instead of 1.6, whose support ended in September 2025. Support for 2.x runs
+  until April 29, 2027. An installed Agent-X brings its own copy, so there is nothing to install.
+- The AI, machine learning, search and widget parts of the SDK, about 60 MB, are left out. Agent-X
+  does not use them.
+- An answer with sources in Ask Your Files is as wide as its text, like every other message, and the
+  Keyboard Shortcuts window is 20 pixels narrower. SDK 2 measures lists more closely.
+- `THIRD-PARTY-NOTICES.txt` has the license and the notices of the new SDK.
+
+### For developers
+
+- `Program.Main` decides whether another copy runs, before WinUI starts. Ending the process from
+  inside `Application.Start` counts as a crash with SDK 2 on Windows older than 11 24H2.
+- The resource index keeps the name `resources.pri`. SDK 2 would name it after the app, and an app
+  installed over an older version would show the texts and pages of that one.
+
 ## [2.4.0] - 2026-12-24 - "Preset"
 
 Workspace Profiles do what their name says, and Agent-X moves to a supported .NET.
@@ -1645,7 +1670,8 @@ Added: Workspace Profiles, Smart Inbox, Comparative Analysis, Voice Input, Plugi
 
 ---
 
-[Unreleased]: https://github.com/Git-Rocky-Stack/Agent-X/compare/v2.4.0...HEAD
+[Unreleased]: https://github.com/Git-Rocky-Stack/Agent-X/compare/v2.5.0...HEAD
+[2.5.0]: https://github.com/Git-Rocky-Stack/Agent-X/releases/tag/v2.5.0
 [2.4.0]: https://github.com/Git-Rocky-Stack/Agent-X/releases/tag/v2.4.0
 [2.3.0]: https://github.com/Git-Rocky-Stack/Agent-X/releases/tag/v2.3.0
 [2.2.0]: https://github.com/Git-Rocky-Stack/Agent-X/releases/tag/v2.2.0

@@ -11,7 +11,7 @@
     Style="{StaticResource PlateDialogStyle}">
 
     <ScrollViewer MinWidth="480" Margin="0,0,-16,0">
-        <ItemsRepeater ItemsSource="{x:Bind ViewModel.Groups, Mode=OneWay}" Margin="0,0,16,0">
+        <ItemsRepeater ItemsSource="{x:Bind ViewModel.Groups}" Margin="0,0,16,0">
             <ItemsRepeater.Layout>
                 <StackLayout Spacing="20" />
             </ItemsRepeater.Layout>

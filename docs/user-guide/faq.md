@@ -90,7 +90,7 @@ The installer bundles the .NET runtime and the Windows App SDK, so nothing else 
 
 ### How do I install Agent-X?
 
-1. Download `AgentX-Setup-2.4.0-x64.exe` (SLIM, 189 MiB) from the [v2.4.0 release](https://github.com/Git-Rocky-Stack/Agent-X/releases/tag/v2.4.0). It is code-signed, so Windows names its publisher; SmartScreen may still ask you to confirm while the release is new. The OFFLINE installer, which includes the model, is not published for 2.4.0; you can build it from source (see [the product README](../README.md#build-from-source)).
+1. Download `AgentX-Setup-2.5.0-x64.exe` (SLIM, 191 MiB) from the [v2.5.0 release](https://github.com/Git-Rocky-Stack/Agent-X/releases/tag/v2.5.0). It is code-signed, so Windows names its publisher; SmartScreen may still ask you to confirm while the release is new. The OFFLINE installer, which includes the model, is not published for 2.5.0; you can build it from source (see [the product README](../README.md#build-from-source)).
 2. Run the installer. It needs no administrator rights and offers an optional desktop shortcut.
 3. Launch Agent-X from the Start Menu, the desktop shortcut, or the installer's last page.
 4. Follow the setup wizard: it can download the built-in model (SLIM), test an Ollama connection, choose Ollama models and take optional OpenAI and Anthropic API keys. No passphrase is needed.
@@ -332,7 +332,7 @@ No. Agent-X passes a single layer count for the built-in model (`LocalLlmProvide
 
 | Component | Size |
 |-----------|------|
-| **SLIM installer** | 189 MiB (v2.4.0) |
+| **SLIM installer** | 191 MiB (v2.5.0) |
 | **Built-in model** | About 2 GB (3B), or about 800 MB for the 1B model |
 | **Speech-to-text model** | About 142 MB, only if you install it |
 | **Database** | Grows with your vault: the extracted text, its passages and one embedding per passage. An embedding takes 1,536 bytes with `all-minilm` (384 dimensions) and 12,288 bytes with the built-in model (3,072 dimensions) |

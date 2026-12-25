@@ -8,8 +8,8 @@ OFFLINE Inno Setup installers. It also enforces a provenance gate, Authenticode-
 timestamps the artifacts when it is given a certificate, verifies the signatures, and records
 SHA-256 sums.
 
-**Status, December 2026:** 2.4.0 is the first release with both signing layers below. It has the SLIM
-installer only. The installers of 2.1.1 were published before either layer existed.
+**Status, December 2026:** 2.4.0 is the first release with both signing layers below. It and 2.5.0 have
+the SLIM installer only. The installers of 2.1.1 were published before either layer existed.
 
 ## The two signing layers
 

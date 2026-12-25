@@ -19,13 +19,13 @@ move data off the machine.
 
 | Version | Supported |
 | ------- | --------- |
-| 2.4.x   | Yes       |
-| 2.3.x   | No        |
-| < 2.3   | No        |
+| 2.5.x   | Yes       |
+| 2.4.x   | No        |
+| < 2.4   | No        |
 
 Agent-X is maintained by a single author. Security fixes land on the latest release only.
 If you are running an older build, upgrade before reporting. The latest
-installer is on the [release page](https://github.com/Git-Rocky-Stack/Agent-X/releases/tag/v2.4.0). The version you are
+installer is on the [release page](https://github.com/Git-Rocky-Stack/Agent-X/releases/tag/v2.5.0). The version you are
 running is shown at the bottom of the Settings page.
 
 ## Reporting a vulnerability
