@@ -1884,8 +1884,8 @@ Output goes to `installer-output\AgentX-Setup-<version>-x64.exe` (OFFLINE adds `
 and the compiles, and Authenticode-signs the binaries and installers when given a certificate
 (`-RequireSign` makes an unsigned build an error and refuses `-SkipPublish`); see
 [RELEASE-SIGNING.md](RELEASE-SIGNING.md).
-`ReleaseScriptsMatchTheAppTests` checks that the scripts sign the executable the installer ships,
-sign and list only what they built, fetch the model file the app loads, and that the installer
+`ReleaseScriptsMatchTheAppTests` checks that the scripts sign the program the installer ships, stamp
+the time, sign and list only what they built, fetch the model file the app loads, and that the installer
 carries the app's version.
 
 ### 11.4 Version Numbering
@@ -1903,7 +1903,7 @@ For a release, update both, record the changes in `CHANGELOG.md`, then build.
 ```powershell
 dotnet build -c Release -p:Platform=x64
 dotnet test tests/AgentX.Tests/AgentX.Tests.csproj -c Release -p:Platform=x64
-./scripts/build-installers.ps1 -Profiles both -CertificateThumbprint <thumbprint> -RequireSign
+./scripts/build-installers.ps1 -Profiles both -RequireSign -AzureSigningMetadata <path to the JSON file>
 # Output: installer-output\AgentX-Setup-2.4.0-x64.exe and ...-x64-offline.exe
 ```
 

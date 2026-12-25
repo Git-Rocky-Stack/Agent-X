@@ -30,24 +30,58 @@ depends on; cosign/Rekor lets anyone check the released file. The rest of this d
 covers Layer 1 (local); Layer 2 is described under
 [CI keyless provenance](#layer-2---ci-keyless-provenance-cosign--rekor) below.
 
-> **No cert yet?** A free Authenticode certificate for open-source projects is being pursued through
-> the SignPath Foundation - see [`SIGNPATH-APPLICATION.md`](SIGNPATH-APPLICATION.md). The workflow of
-> Layer 2 (cosign/Rekor) is in place and needs no certificate.
+> **Where the certificate comes from.** Agent-X signs with Azure Artifact Signing (formerly Trusted
+> Signing). [`SIGNPATH-APPLICATION.md`](SIGNPATH-APPLICATION.md) describes another way, a free
+> certificate for open-source projects. Layer 2 (cosign/Rekor) needs no certificate.
 
 ## Layer 1 - Authenticode (local)
 
 ### Prerequisites
 
 - **Inno Setup 6** (`ISCC.exe`) on PATH or in its default install location.
-- **Windows SDK signing tools** (`signtool.exe`).
-- A **code-signing certificate** - OV, or EV for instant SmartScreen reputation. Either:
-  - imported into the Windows certificate store (preferred - reference it by **thumbprint**, so
-    no secret appears on the command line), or
+- **`signtool.exe`**, from the Windows SDK or from the build tools package that every build of the app
+  restores. The script finds either.
+- A **code-signing certificate**, one of:
+  - **Azure Artifact Signing** (what Agent-X uses): the key stays in Azure, and no secret is stored on
+    the computer or typed on the command line;
+  - a certificate in the Windows certificate store, referenced by its **thumbprint**;
   - a **PFX** file + password.
+
+### Set up Azure Artifact Signing (once per computer)
+
+1. Install the add-on for `signtool` and the Azure CLI. The add-on needs the .NET 8 runtime.
+
+   ```powershell
+   winget install -e --id Microsoft.Azure.ArtifactSigningClientTools
+   winget install -e --id Microsoft.AzureCLI
+   ```
+
+2. Sign in with `az login`. The account needs the role **Artifact Signing Certificate Profile Signer**
+   on the signing account or its certificate profile.
+3. Write a JSON file outside the repository. The endpoint must be the one of the region the signing
+   account is in; a wrong one ends in "403 Forbidden".
+
+   ```json
+   {
+     "Endpoint": "https://<region>.codesigning.azure.net",
+     "CodeSigningAccountName": "<signing account>",
+     "CertificateProfileName": "<certificate profile>"
+   }
+   ```
 
 ### Build + sign (release)
 
-Using a cert-store certificate (preferred):
+Using Azure Artifact Signing:
+
+```powershell
+scripts/build-installers.ps1 -Profiles both -RequireSign `
+    -AzureSigningMetadata C:\path\to\agentx-signing.json
+```
+
+The script then uses Microsoft's time stamp server. These certificates are valid for three days, and
+the time stamp is what keeps a signature valid after that.
+
+Using a cert-store certificate:
 
 ```powershell
 scripts/build-installers.ps1 -Profiles both -RequireSign `
@@ -76,14 +110,15 @@ loud warning is printed and the artifacts must not be published).
    contains the security types `LocalApiSecurity` and `ResolveContainedPath`. If they are absent
    the build aborts - this is exactly the regression that shipped in the public v2.1.1 asset,
    which was built from stale source. The source commit is printed.
-3. **Signing + timestamp (AX-QA-007).** `AgentX.App.exe` and the installers of this run are signed
-   with SHA-256 and an RFC-3161 timestamp, so signatures stay valid after the certificate expires.
+3. **Signing + timestamp (AX-QA-007).** `AgentX.App.exe`, the two libraries that hold the program
+   (`AgentX.App.dll`, `AgentX.Core.dll`) and the installers of this run are signed with SHA-256 and an
+   RFC-3161 timestamp, so signatures stay valid after the certificate expires.
 4. **Verification.** Every signed file is checked with `Get-AuthenticodeSignature`; any status
-   other than `Valid` aborts the build.
+   other than `Valid`, or a signature without a time stamp, aborts the build.
 5. **Hashes.** `installer-output/SHA256SUMS.txt` records the SHA-256 of each installer this run
    built plus the source commit (and says so when there were uncommitted changes), for the release
-   notes. A release needs both installers from one run (`-Profiles both`), because the manifest is
-   written anew each time.
+   notes. A release that offers both installers needs both from one run (`-Profiles both`), because
+   the manifest is written anew each time.
 
 `scripts/publish-offline-installer.ps1` uploads the OFFLINE installer to Cloudflare R2. It stops
 unless the file has a valid signature and `SHA256SUMS.txt` beside it lists exactly that file, and it
@@ -92,9 +127,9 @@ checks and uploads nothing.
 
 ### Why Authenticode stays local
 
-The signing **certificate must not leave the maintainer's protected environment**, so Authenticode
-signing runs in this manual release pipeline rather than a normal CI job. CI covers everything that
-does not need the certificate: build, tests, coverage, formatting, dependency + locale audits, the
+Signing needs the **maintainer's own sign-in to Azure**, or a certificate that must not leave the
+maintainer's computer, so it runs in this manual release pipeline rather than a normal CI job. CI
+covers everything that does not need the certificate: build, tests, coverage, formatting, dependency + locale audits, the
 Android build - and Layer 2 provenance below, which needs **no** secret.
 
 ## Release checklist (from the QA audit)

@@ -114,6 +114,36 @@ public sealed class ReleaseScriptsMatchTheAppTests
             .Should().Equal("@()", "Build-Installer", "Build-Installer -Suffix '-offline' -Defines '/DAgentXOffline=1'");
     }
 
+    /// <summary>
+    /// AgentX.App.exe only starts the program, which is in the two libraries. Windows would have
+    /// named the publisher of the starter and of nothing it runs.
+    /// </summary>
+    [Fact]
+    public void BuildInstallers_SignsTheProgramAndNotOnlyItsStarter()
+    {
+        var script = Read("scripts", "build-installers.ps1");
+
+        script.Should().Contain("$appFiles = @($appExe) + @('AgentX.App.dll', 'AgentX.Core.dll' | ForEach-Object { Join-Path $publishDir $_ })");
+        script.Should().Contain("Invoke-Sign -Files $appFiles");
+        script.Should().Contain("Confirm-Signature -Files ($appFiles + $installers)");
+    }
+
+    /// <summary>
+    /// A certificate of Azure Artifact Signing is valid for three days, so a signature without a time
+    /// stamp ends with it. The key stays in Azure: signtool reaches it through a library and a file
+    /// that names the account.
+    /// </summary>
+    [Fact]
+    public void BuildInstallers_CanSignWithAzure_AndAlwaysStampsTheTime()
+    {
+        var script = Read("scripts", "build-installers.ps1");
+
+        script.Should().Contain("$signArgs += @('/dlib', (Find-AzureSigningLibrary), '/dmdf', $AzureSigningMetadata)");
+        script.Should().Contain("$TimestampUrl = 'http://timestamp.acs.microsoft.com'");
+        Regex.Match(script, @"\$signArgs = @\((.*)\)").Groups[1].Value.Should().Contain("'/tr', $TimestampUrl");
+        Regex.Match(script, @"\$signingConfigured = ([\s\S]*?)\r?\nif").Groups[1].Value.Should().Contain("$AzureSigningMetadata");
+    }
+
     /// <summary>The names the script expects are the names Inno Setup writes, for both profiles.</summary>
     [Fact]
     public void BuildInstallers_LooksForTheFilesTheInstallerScriptWrites()
