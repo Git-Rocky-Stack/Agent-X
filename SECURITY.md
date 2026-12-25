@@ -81,6 +81,6 @@ Release artifacts are covered by a two-layer provenance model. Details, includin
 [`docs/RELEASE-SIGNING.md`](docs/RELEASE-SIGNING.md).
 
 Prior security work on this project is recorded in the [CHANGELOG](CHANGELOG.md), most
-substantially in the 2.1.2 release, which closed the security audit recorded in
-[`AGENTX_AUDIT_FINDINGS.md`](AGENTX_AUDIT_FINDINGS.md) and the full QA audit in
-[`docs/COMPREHENSIVE-QA-AUDIT-2026-06-19.md`](docs/COMPREHENSIVE-QA-AUDIT-2026-06-19.md).
+substantially in the 2.1.2 release, which answered the security audit of 2026-06-02 and the QA
+audit of 2026-06-19. Comments in the code cite the findings of the second one by number
+(AX-QA-001 to AX-QA-016); the CHANGELOG explains each number.
