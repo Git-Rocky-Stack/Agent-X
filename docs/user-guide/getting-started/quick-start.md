@@ -41,9 +41,9 @@ The OFFLINE installer is about 2 GB, too large for a GitHub release asset, so it
 link is in the release notes. To check that a download is genuine, follow
 [`RELEASE-SIGNING.md`](../../RELEASE-SIGNING.md#verifying-a-download).
 
-This guide describes version 2.4.0. Its SLIM installer is on the
-[release page](https://github.com/Git-Rocky-Stack/Agent-X/releases/tag/v2.4.0); the OFFLINE installer
-of 2.4.0 is not published, so [build it from source](../../README.md#build-from-source) if you need it.
+This guide describes version 2.5.0. Its SLIM installer is on the
+[release page](https://github.com/Git-Rocky-Stack/Agent-X/releases/tag/v2.5.0); the OFFLINE installer
+of 2.5.0 is not published, so [build it from source](../../README.md#build-from-source) if you need it.
 
 **Running the installer:**
 

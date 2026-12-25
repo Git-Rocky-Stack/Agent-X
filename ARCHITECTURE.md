@@ -16,7 +16,7 @@ the table reference is [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md), and the local R
 
 | Layer | Technology |
 |-------|-----------|
-| **UI framework** | WinUI 3 (Windows App SDK 1.6), unpackaged and self-contained |
+| **UI framework** | WinUI 3 (Windows App SDK 2.7), unpackaged and self-contained |
 | **Runtime** | .NET 10 (`net10.0-windows10.0.22621.0`), Windows 10 version 2004 (build 19041) or later |
 | **Language** | C# 14 with nullable reference types |
 | **ORM** | Entity Framework Core 10.0.16 on SQLite, with SQLCipher through `SQLitePCLRaw.bundle_e_sqlcipher` |
@@ -693,4 +693,4 @@ linear scan for small vaults.
 
 ---
 
-**Last Updated:** 2026-12-23, for version 2.4.0
+**Last Updated:** 2026-12-25, for version 2.5.0

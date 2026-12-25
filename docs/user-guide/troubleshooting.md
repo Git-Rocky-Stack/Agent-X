@@ -43,7 +43,7 @@ Two places help with almost every problem below: the **log files** in `%LocalApp
 
 4. **Verify the download**
    - Re-download the installer
-   - `AgentX-Setup-2.4.0-x64.exe` (SLIM) is 189 MiB
+   - `AgentX-Setup-2.5.0-x64.exe` (SLIM) is 191 MiB
    - Compare `Get-FileHash <file> -Algorithm SHA256` with `SHA256SUMS.txt` on the release page
 
 ### Installation Fails Mid-Process

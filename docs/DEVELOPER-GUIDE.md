@@ -1,6 +1,6 @@
 # Agent-X Developer Guide
 
-Version 2.4.0 | Last updated: December 2026
+Version 2.5.0 | Last updated: December 2026
 
 ---
 
@@ -49,7 +49,7 @@ code.
 
 | Layer | Technology |
 |---|---|
-| UI | WinUI 3 (Windows App SDK 1.6.250108002), unpackaged, self-contained |
+| UI | WinUI 3 (Windows App SDK 2.7.2), unpackaged, self-contained |
 | Language and runtime | C# 14, .NET 10 (`net10.0-windows10.0.22621.0`, minimum Windows 10.0.19041) |
 | MVVM | CommunityToolkit.Mvvm 8.2.2 |
 | Host and DI | Microsoft.Extensions.Hosting 10.0.16 |
@@ -78,7 +78,7 @@ code.
 | Windows | 10 version 2004 (build 19041) or later | The app's minimum platform and the installer's `MinVersion` |
 | .NET SDK | 10.0.405 or a later 10.0 feature band | Pinned in `global.json` (`rollForward: latestFeature`) |
 | Visual Studio | 2026, or another version that supports the .NET 10 SDK, with the .NET desktop and WinUI (Windows application development) workloads | Optional: the `dotnet` CLI is enough |
-| Windows App SDK | 1.6 | Restored from NuGet; nothing to install |
+| Windows App SDK | 2.7 | Restored from NuGet; nothing to install |
 | Ollama | Any current release | Optional, only to develop against the Ollama provider |
 | Node 20 | | Only for `browser-extension/` |
 | MAUI Android workload | `dotnet workload install maui-android` | Only for `src/AgentX.Mobile`, which also needs JDK 21 and the Android SDK |
@@ -1895,8 +1895,8 @@ carries the app's version.
 The version is set in two places:
 
 - `Directory.Build.props`: `Version`, `AssemblyVersion`, `FileVersion` and `InformationalVersion`
-  (2.4.0). The app shows `InformationalVersion` up to a `+`.
-- `installer/AgentX-Setup.iss`: `#define MyAppVersion "2.4.0"`.
+  (2.5.0). The app shows `InformationalVersion` up to a `+`.
+- `installer/AgentX-Setup.iss`: `#define MyAppVersion "2.5.0"`.
 
 For a release, update both, record the changes in `CHANGELOG.md`, then build.
 
@@ -1906,10 +1906,10 @@ For a release, update both, record the changes in `CHANGELOG.md`, then build.
 dotnet build -c Release -p:Platform=x64
 dotnet test tests/AgentX.Tests/AgentX.Tests.csproj -c Release -p:Platform=x64
 ./scripts/build-installers.ps1 -Profiles both -RequireSign -AzureSigningMetadata <path to the JSON file>
-# Output: installer-output\AgentX-Setup-2.4.0-x64.exe and ...-x64-offline.exe
+# Output: installer-output\AgentX-Setup-2.5.0-x64.exe and ...-x64-offline.exe
 ```
 
-The latest published installer is the SLIM installer of 2.4.0.
+The latest published installer is the SLIM installer of 2.5.0.
 
 ---
 
@@ -2236,5 +2236,5 @@ See [5.5](#55-adding-a-keyboard-shortcut).
 
 ---
 
-*This guide describes the Agent-X code as of version 2.4.0 (December 2026). For the system design
+*This guide describes the Agent-X code as of version 2.5.0 (December 2026). For the system design
 see [ARCHITECTURE.md](ARCHITECTURE.md); for the public API see [API-REFERENCE.md](API-REFERENCE.md).*

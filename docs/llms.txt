@@ -10,7 +10,7 @@
 **Description:** Local-first AI document intelligence for Windows: import your documents,
 search them by meaning, and ask questions answered from them with citations. The AI runs on
 your computer by default; cloud providers and web search are opt-in.
-**Version:** 2.4.0 ("Preset"), December 24, 2026
+**Version:** 2.5.0 ("Chassis"), December 25, 2026
 **Repository:** https://github.com/Git-Rocky-Stack/Agent-X
 **License:** MIT
 **Main documentation:** docs/README.md
@@ -22,7 +22,7 @@ your computer by default; cloud providers and web search are opt-in.
 **Getting Started:**
 - Quick Start: docs/user-guide/getting-started/quick-start.md
 - Installation: SLIM installer (built-in model downloaded on first run) or OFFLINE installer
-  (model bundled), from the GitHub Releases page. v2.4.0 has a
+  (model bundled), from the GitHub Releases page. v2.5.0 has a
   code-signed SLIM installer; its OFFLINE installer is built from the source tree.
 - First run: a five-step setup wizard (overview, built-in model download, Ollama connection and
   models, optional OpenAI and Anthropic keys, summary). No passphrase.
@@ -36,7 +36,7 @@ your computer by default; cloud providers and web search are opt-in.
 - Scenarios: docs/user-guide/scenarios/README.md
 - Templates: docs/user-guide/templates/README.md
 - Known Issues: docs/KNOWN-ISSUES.md
-- Release notes: docs/v2.4.0-RELEASE-NOTES.md; every version: CHANGELOG.md
+- Release notes: docs/v2.5.0-RELEASE-NOTES.md; every version: CHANGELOG.md
 
 **Developers:**
 - Contributing: CONTRIBUTING.md
@@ -208,7 +208,7 @@ Windows account. Off by default.
 
 - Windows 10 version 2004 (build 19041) or later, or Windows 11
 - x64 installers (Inno Setup); per-user install needs no administrator rights
-- .NET 10 and WinUI 3 (Windows App SDK 1.6), both bundled with the app
+- .NET 10 and WinUI 3 (Windows App SDK 2.7), both bundled with the app
 - Data folder: `%LOCALAPPDATA%\AgentX`
 
 ---
@@ -250,5 +250,5 @@ libraries, fonts and AI models keep their own licenses: see THIRD-PARTY-NOTICES.
 
 ## Version
 
-**Documentation Version:** 2.4.0
+**Documentation Version:** 2.5.0
 **Last Updated:** 2026-12-23

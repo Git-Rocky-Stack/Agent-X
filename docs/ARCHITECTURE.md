@@ -1,9 +1,9 @@
 # Agent-X Architecture Documentation
 
-**Version:** 2.4.0
+**Version:** 2.5.0
 **Last Updated:** 2026-12-23
 **Platform:** Windows 10 version 2004 (build 19041) or later; the app builds for x86, x64 and ARM64, the installer ships x64
-**Runtime:** .NET 10 / WinUI 3 (Windows App SDK 1.6)
+**Runtime:** .NET 10 / WinUI 3 (Windows App SDK 2.7)
 
 ---
 
@@ -1752,8 +1752,8 @@ preprocessor flag:
    (SLIM) or `installer-output\AgentX-Setup-<version>-x64-offline.exe` (OFFLINE). The version is
    `MyAppVersion` in the script.
 
-`scripts/build-installers.ps1` runs both steps and signs the result. The SLIM installer of 2.4.0 is
-published; 2.1.2, 2.2.0 and 2.3.0 are source only.
+`scripts/build-installers.ps1` runs both steps and signs the result. The SLIM installers of 2.4.0
+and 2.5.0 are published; 2.1.2, 2.2.0 and 2.3.0 are source only.
 
 **Installer behavior:**
 - Installs to `{autopf}\Agent-X`; `PrivilegesRequired=lowest`, so a per-user install needs no
@@ -1961,5 +1961,5 @@ the global shortcuts (section 5.7); pages register theirs with `RegisterShortcut
 
 ---
 
-*This document reflects the Agent-X codebase at version 2.4.0 (2026-12-23). Paths are relative to
+*This document reflects the Agent-X codebase at version 2.5.0 (2026-12-25). Paths are relative to
 the repository root.*

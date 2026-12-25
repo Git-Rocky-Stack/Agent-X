@@ -2224,4 +2224,4 @@ A plugin has no `App.GetService`; it resolves `IInboxService` from `IPluginConte
 ---
 
 **Last Updated**: 2026-12-23
-**Version**: 2.4.0
+**Version**: 2.5.0

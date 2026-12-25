@@ -6,7 +6,7 @@
 
 ## Project Overview
 
-**Agent-X** (version 2.4.0, "Preset") is a native Windows desktop application built
+**Agent-X** (version 2.5.0, "Chassis") is a native Windows desktop application built
 on .NET 10 and WinUI 3. It turns a personal document collection into a searchable knowledge
 base: you import documents, search them by meaning or keyword, and ask questions that are
 answered from the documents with citations. It is MIT-licensed; the source is at
@@ -42,7 +42,7 @@ https://github.com/Git-Rocky-Stack/Agent-X.
 
 | Layer | Technology |
 |-------|------------|
-| Shell | WinUI 3, Windows App SDK 1.6 (self-contained, unpackaged) |
+| Shell | WinUI 3, Windows App SDK 2.7 (self-contained, unpackaged) |
 | Runtime | .NET 10 (the installed app is self-contained) |
 | MVVM and DI | CommunityToolkit.Mvvm, Microsoft.Extensions.Hosting |
 | Database | SQLite through EF Core 10 on the SQLCipher provider; 37 tables, EF Core migrations |
@@ -98,7 +98,7 @@ and the version. A click on a lamp opens its page.
   1.9 GB, is downloaded from Hugging Face on first run) and
   `AgentX-Setup-<version>-x64-offline.exe` (OFFLINE, model bundled, hosted outside GitHub).
   A per-user install needs no administrator rights and goes to
-  `%LOCALAPPDATA%\Programs\Agent-X`; installing for all users is also offered. v2.4.0 has a
+  `%LOCALAPPDATA%\Programs\Agent-X`; installing for all users is also offered. v2.5.0 has a
   code-signed SLIM installer; its OFFLINE installer is built from the source tree.
 - **Setup wizard (five steps):** Overview; Built-in Model (its state, Download Model, and
   whether the graphics card is used); Ollama (Ollama address, Test Connection, the chat model
