@@ -52,8 +52,6 @@ your computer by default; cloud providers and web search are opt-in.
   wording)
 - Release signing: docs/RELEASE-SIGNING.md
 - Security policy: SECURITY.md
-- Past audits (dated records, not the current state): AGENTX_AUDIT_FINDINGS.md (2026-06-02) and
-  docs/COMPREHENSIVE-QA-AUDIT-2026-06-19.md
 
 **Community:**
 - GitHub Issues: https://github.com/Git-Rocky-Stack/Agent-X/issues

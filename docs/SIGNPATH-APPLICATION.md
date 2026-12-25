@@ -69,8 +69,8 @@ traceable to public source. Agent-X meets each criterion:
   user can encrypt (SQLCipher). With a local model, documents and questions stay on the computer.
   Signing removes a warning that keeps less technical users from installing it.
 - **Active and maintained.** The project has a tagged release history, a unit-test suite with a
-  coverage gate in CI, security audits (`AGENTX_AUDIT_FINDINGS.md` and the 2026-06-19 QA audit, whose
-  findings AX-QA-001 to AX-QA-016 are covered in `CHANGELOG.md` under 2.1.2), and a documented release
+  coverage gate in CI, security audits (their findings, AX-QA-001 to AX-QA-016 among them, are covered
+  in `CHANGELOG.md` under 2.1.2), and a documented release
   process. The signature itself (AX-QA-007) is what this application is for.
 
 ---
@@ -158,8 +158,7 @@ today. Local signing with an own certificate stays available.
 - Installer build script: `scripts/build-installers.ps1`
 - Inno Setup definition: `installer/AgentX-Setup.iss`
 - Keyless provenance workflow: `.github/workflows/release-provenance.yml`
-- Security audits: `AGENTX_AUDIT_FINDINGS.md`, `docs/COMPREHENSIVE-QA-AUDIT-2026-06-19.md`,
-  `CHANGELOG.md` (2.1.2)
+- Security audits and what was done about them: `CHANGELOG.md` (2.1.2)
 
 ---
 

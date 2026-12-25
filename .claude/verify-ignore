@@ -65,15 +65,10 @@ docs/user-guide/video-scripts/README.md
 docs/user-guide/templates/README.md
 
 # --- Dated records: describe a moment, not the current build ---
-# Release notes, audit reports and handoffs are frozen accounts of what was true on
-# their date. Re-anchoring them against today's code would falsify the record, and
-# "correcting" a shipped release note is how a changelog stops being evidence. What
-# each one claimed is verified once, at the time, by the CHANGELOG entry it belongs to.
-AGENTX_AUDIT_FINDINGS.md
-docs/COMPREHENSIVE-QA-AUDIT-2026-06-19.md
-docs/HANDOFF-2026-05-31.md
-docs/HANDOFF-2026-06-01.md
-docs/HANDOFF-2026-06-02.md
+# Release notes are frozen accounts of what was true on their date. Re-anchoring them
+# against today's code would falsify the record, and "correcting" a shipped release note is
+# how a changelog stops being evidence. What each one claimed is verified once, at the time,
+# by the CHANGELOG entry it belongs to.
 docs/v1.3.0-RELEASE-NOTES.md
 docs/v1.4.0-RELEASE-NOTES.md
 docs/v1.5.0-RELEASE-NOTES.md

@@ -783,7 +783,6 @@ Agent-X/
 | [CI.md](CI.md), [RELEASE-SIGNING.md](RELEASE-SIGNING.md) | CI workflows and signing releases |
 | [DESIGN.md](../DESIGN.md) | The Solid State design system |
 | [CHANGELOG](../CHANGELOG.md), release notes of [2.4.0](v2.4.0-RELEASE-NOTES.md) and [2.3.0](v2.3.0-RELEASE-NOTES.md) | What changed, and what to know before an upgrade |
-| [Audit of 2026-06-02](../AGENTX_AUDIT_FINDINGS.md), [audit of 2026-06-19](COMPREHENSIVE-QA-AUDIT-2026-06-19.md) | Dated records of two past audits, with the state of each finding |
 
 ---
 
