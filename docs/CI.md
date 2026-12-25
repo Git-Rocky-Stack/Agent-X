@@ -14,6 +14,7 @@ finding **AX-QA-006** ("CI does not gate the surfaces that failed this audit").
 | Dependency Audit | `dependency-audit.yml` | Windows and Linux | NuGet vulnerable-package scans of `AgentX.sln` and the standalone sample plugin (Windows job) and of `AgentX.Mobile` (Linux job with the `maui-android` workload). Fails on any High or Critical advisory not on the accepted list, or when a scan cannot run. |
 | Extension CI | `extension-ci.yml` | Linux | Browser extension: `npm ci`, lint, typecheck, tests, production build, and `npm audit --audit-level=high` over the full dependency tree. |
 | Android Build | `android-build.yml` | Linux | Sets up JDK 21, installs the `maui-android` workload and builds `src/AgentX.Mobile` for `net10.0-android` (Release). A blocking gate. |
+| Release Installer | `release-installer.yml` | Windows and Linux | **Started by hand, not a PR gate.** From `main` (a rehearsal) or a version tag, and only after the maintainer approves it: builds and signs the SLIM installer, installs it, starts the app, removes it, and for a tag drafts the release. See [RELEASE-SIGNING.md](RELEASE-SIGNING.md#make-a-release-on-github). |
 | Release Provenance | `release-provenance.yml` | Linux | **Release-triggered, not a PR gate.** On a published release (or a manual `workflow_dispatch` for a tag), keyless-signs the release `SHA256SUMS.txt` with `cosign` via GitHub OIDC (no secret), records it in the public Rekor transparency log, and attaches the signature and certificate to the release. A release with no assets at all has nothing to sign and stops there; a release with assets but no manifest fails. See [`RELEASE-SIGNING.md`](RELEASE-SIGNING.md#layer-2---ci-keyless-provenance-cosign--rekor). |
 
 ### When each workflow runs
@@ -30,7 +31,7 @@ Every gating workflow runs on pull requests and on pushes to `main`, filtered by
 | Android Build | `src/AgentX.Mobile/**`, `src/AgentX.App/Assets/Hardware/**`, `Directory.Build.props`, `global.json`, the workflow file |
 
 Every workflow states what its token may do: it reads the code, and only the job that needs more
-asks for it (the LocaleAudit comment, the release signature). No script in a workflow contains a
+asks for it (the LocaleAudit comment, the signatures and the draft of a release). No script in a workflow contains a
 `${{ }}` expression; a value reaches it through an environment variable, so the name of a tag or
 branch cannot become a command. `WorkflowsAreGuardedTests` checks both, and that Build & Test runs
 for the files the tests read.
@@ -91,9 +92,9 @@ outside the solution) and scans it the same way. Both upload their reports as ar
 | Build iOS | Not applicable | The companion targets `net10.0-android` only; it has no iOS head. |
 | Enforce code coverage | Added | `build-test.yml` collects coverage on the test run and `scripts/check-coverage.ps1` gates it (AX-QA-009). Global floor plus elevated floors for critical namespaces; see [Coverage gate](#coverage-gate-ax-qa-009) below. |
 | `dotnet format --verify-no-changes` | Added | `format.yml`. The mechanical normalization (LF via `.gitattributes eol=lf`, whitespace, using order) landed in the same change as the gate, with no functional edits mixed in (AX-QA-012 resolved). The gate runs at **default severity**: formatting and imports only; info-level analyzer refactors (CA1861, IDE0300) are out of scope. |
-| Publish / install / smoke-test the Windows artifact | Deferred (AX-QA-001 / 007) | Belongs to the signed release pipeline (`scripts/build-installers.ps1`), which the maintainer runs manually. |
+| Publish / install / smoke-test the Windows artifact | In the release pipeline | `release-installer.yml` publishes, signs, installs, starts and removes the app before a release is drafted. |
 | Verify the artifact was built from the release tag/HEAD (provenance) | In the release pipeline and in CI | `build-installers.ps1` aborts if the freshly published `AgentX.Core.dll` lacks the security types (`LocalApiSecurity`, `ResolveContainedPath`) and records the source commit and `SHA256SUMS.txt` (AX-QA-001). On release, `release-provenance.yml` adds keyless `cosign` provenance over `SHA256SUMS.txt` (GitHub OIDC identity, Fulcio certificate, public Rekor log), so anyone can check that a file is the one the release manifest lists. See [`RELEASE-SIGNING.md`](RELEASE-SIGNING.md). |
-| Sign / verify signatures | In the release pipeline | `build-installers.ps1` Authenticode-signs and timestamps the app binaries and installers and verifies every signature when a certificate is supplied (`-CertificateThumbprint` / `-CertificatePath`); `-RequireSign` makes an unsigned build a hard error (AX-QA-007). The certificate stays with the maintainer, not in CI. |
+| Sign / verify signatures | In the release pipeline | `build-installers.ps1` Authenticode-signs and timestamps the app binaries and installers and verifies every signature when a certificate is supplied (`-AzureSigningMetadata`, `-CertificateThumbprint` or `-CertificatePath`); `-RequireSign` makes an unsigned build a hard error (AX-QA-007). The key stays in Azure; a CI job can use it only after the maintainer approves the run. |
 
 ## NuGet vulnerability allowlist
 

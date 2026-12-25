@@ -25,6 +25,7 @@
     ./build-installers.ps1                       # publish + build both
     ./build-installers.ps1 -Profiles slim        # GitHub asset only
     ./build-installers.ps1 -Profiles offline     # R2 asset only (needs the model in models\)
+    ./build-installers.ps1 -Profiles slim -RequireSign -AzureSigningMetadata C:\keys\agentx-signing.json
 #>
 
 [CmdletBinding()]
@@ -34,10 +35,15 @@ param(
     [switch]$SkipPublish,
 
     # --- Code signing (AX-QA-001 / AX-QA-007) ---
-    # Authenticode-sign the app binaries and installers. Supply EITHER a cert-store thumbprint
-    # (preferred - no secret on the command line) OR a PFX path + password. With neither, the
+    # Authenticode-sign the app binaries and installers. Supply ONE of these: the metadata file of
+    # Azure Artifact Signing (the key stays in Azure), a cert-store thumbprint (no secret on the
+    # command line either), or a PFX path + password. With none, the
     # build is UNSIGNED and prints a loud warning; pass -RequireSign to make that a hard error
     # (use this in the real release pipeline so an unsigned asset can never be produced).
+    # A JSON file with Endpoint, CodeSigningAccountName and CertificateProfileName. Sign in first (az login).
+    [string]$AzureSigningMetadata,
+    # Microsoft's library for signtool. Left out, it is the one the client tools install.
+    [string]$AzureSigningLibrary = (Join-Path $env:LOCALAPPDATA "Microsoft\MicrosoftArtifactSigningClientTools\Azure.CodeSigning.Dlib.dll"),
     [string]$CertificateThumbprint,
     [string]$CertificatePath,
     [string]$CertificatePassword,
@@ -57,6 +63,7 @@ $outputDir = Join-Path $projectRoot "installer-output"
 function Find-Iscc {
     $candidates = @(
         (Join-Path $env:LOCALAPPDATA "Programs\Inno\ISCC.exe"),
+        (Join-Path $env:LOCALAPPDATA "Programs\Inno Setup 6\ISCC.exe"),
         "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe",
         "$env:ProgramFiles\Inno Setup 6\ISCC.exe"
     )
@@ -67,23 +74,42 @@ function Find-Iscc {
 }
 
 # -- Code signing (AX-QA-001 / AX-QA-007) ---------------------------------------------------
-$signingConfigured = -not [string]::IsNullOrWhiteSpace($CertificateThumbprint) -or
+$signingConfigured = -not [string]::IsNullOrWhiteSpace($AzureSigningMetadata) -or
+                     -not [string]::IsNullOrWhiteSpace($CertificateThumbprint) -or
                      -not [string]::IsNullOrWhiteSpace($CertificatePath)
 if ($RequireSign -and -not $signingConfigured) {
-    throw "-RequireSign was set but no signing certificate was provided. Pass -CertificateThumbprint or -CertificatePath."
+    throw "-RequireSign was set but no signing certificate was provided. Pass -AzureSigningMetadata, -CertificateThumbprint or -CertificatePath."
 }
 if ($RequireSign -and $SkipPublish) {
     throw "-RequireSign makes a release, and -SkipPublish would sign a folder published earlier from unknown source. Leave one out."
 }
 
+# The Windows SDK has signtool, and so has the build tools package that every build of the app restores.
 function Find-SignTool {
-    $candidates = Get-ChildItem -Path "${env:ProgramFiles(x86)}\Windows Kits\10\bin" -Recurse -Filter signtool.exe -ErrorAction SilentlyContinue |
-        Where-Object { $_.FullName -match '\\x64\\' } |
-        Sort-Object FullName -Descending
-    if ($candidates) { return $candidates[0].FullName }
+    foreach ($folder in "${env:ProgramFiles(x86)}\Windows Kits\10\bin", "$env:USERPROFILE\.nuget\packages\microsoft.windows.sdk.buildtools") {
+        $candidates = @(Get-ChildItem -Path $folder -Recurse -Filter signtool.exe -ErrorAction SilentlyContinue |
+            Where-Object { $_.FullName -match '\\x64\\' } |
+            Sort-Object FullName -Descending)
+        if ($candidates) { return $candidates[0].FullName }
+    }
     $cmd = Get-Command signtool.exe -ErrorAction SilentlyContinue
     if ($cmd) { return $cmd.Source }
     throw "signtool.exe not found. Install the Windows SDK signing tools or add signtool.exe to PATH."
+}
+
+# Checked before the publish, which takes minutes.
+if (-not [string]::IsNullOrWhiteSpace($AzureSigningMetadata)) {
+    if (-not (Test-Path -LiteralPath $AzureSigningMetadata)) { throw "Azure signing metadata not found: $AzureSigningMetadata" }
+    $AzureSigningMetadata = (Resolve-Path -LiteralPath $AzureSigningMetadata).Path
+    $azureAccount = Get-Content -LiteralPath $AzureSigningMetadata -Raw | ConvertFrom-Json
+    foreach ($name in 'Endpoint', 'CodeSigningAccountName', 'CertificateProfileName') {
+        if ([string]::IsNullOrWhiteSpace($azureAccount.$name)) { throw "$AzureSigningMetadata has no $name." }
+    }
+    if (-not (Test-Path -LiteralPath $AzureSigningLibrary)) {
+        throw "$AzureSigningLibrary not found. Install it: winget install -e --id Microsoft.Azure.ArtifactSigningClientTools"
+    }
+    # These certificates are valid for three days. The time stamp keeps the signature valid after that.
+    if (-not $PSBoundParameters.ContainsKey('TimestampUrl')) { $TimestampUrl = 'http://timestamp.acs.microsoft.com' }
 }
 
 function Invoke-Sign {
@@ -91,7 +117,9 @@ function Invoke-Sign {
 
     $signtool = Find-SignTool
     $signArgs = @('sign', '/fd', 'SHA256', '/tr', $TimestampUrl, '/td', 'SHA256', '/v')
-    if (-not [string]::IsNullOrWhiteSpace($CertificateThumbprint)) {
+    if (-not [string]::IsNullOrWhiteSpace($AzureSigningMetadata)) {
+        $signArgs += @('/dlib', $AzureSigningLibrary, '/dmdf', $AzureSigningMetadata)
+    } elseif (-not [string]::IsNullOrWhiteSpace($CertificateThumbprint)) {
         $signArgs += @('/sha1', $CertificateThumbprint)
     } else {
         if (-not (Test-Path $CertificatePath)) { throw "Certificate file not found: $CertificatePath" }
@@ -111,6 +139,7 @@ function Confirm-Signature {
         $sig = Get-AuthenticodeSignature -FilePath $file
         Write-Host ("  {0}: {1}" -f (Split-Path $file -Leaf), $sig.Status)
         if ($sig.Status -ne 'Valid') { throw "Signature verification failed for $file (status: $($sig.Status))." }
+        if (-not $sig.TimeStamperCertificate) { throw "The signature of $file has no time stamp and would end with the certificate." }
     }
 }
 
@@ -159,11 +188,13 @@ Write-Host "Provenance OK: security types present in published Core DLL (source:
 # failed on a missing file. Fail early with a clear message if the publish layout changes again.
 $appExe = Join-Path $publishDir "AgentX.App.exe"
 if (-not (Test-Path $appExe)) { throw "Application executable not found: $appExe. Check the publish output." }
+# The executable only starts the program, which is in these two libraries.
+$appFiles = @($appExe) + @('AgentX.App.dll', 'AgentX.Core.dll' | ForEach-Object { Join-Path $publishDir $_ })
 if ($signingConfigured) {
     Write-Host "`nSigning application binaries..."
-    Invoke-Sign -Files @($appExe)
+    Invoke-Sign -Files $appFiles
 } else {
-    Write-Warning "UNSIGNED BUILD: no signing certificate provided. Authenticode signatures are required for a public release (SmartScreen/trust). Pass -CertificateThumbprint (preferred) or -CertificatePath, or -RequireSign to enforce."
+    Write-Warning "UNSIGNED BUILD: no signing certificate provided. Authenticode signatures are required for a public release (SmartScreen/trust). Pass -AzureSigningMetadata, -CertificateThumbprint or -CertificatePath, or -RequireSign to enforce."
 }
 
 $iscc = Find-Iscc
@@ -197,7 +228,7 @@ if ($signingConfigured) {
     Write-Host "`nSigning installers..."
     Invoke-Sign -Files $installers
     Write-Host "`nVerifying Authenticode signatures..."
-    Confirm-Signature -Files (@($appExe) + $installers)
+    Confirm-Signature -Files ($appFiles + $installers)
 }
 
 # SHA-256 sums and the source, so a published asset can be proven to match its commit.
@@ -212,7 +243,7 @@ Write-Host "`nWrote $sumsPath"
 Write-Host "`nDone. Built in installer-output\:"
 Get-Item $installers | ForEach-Object { Write-Host ("  {0}  ({1:N1} MB)" -f $_.Name, ($_.Length / 1MB)) }
 if ($Profiles -ne 'both') {
-    Write-Warning "SHA256SUMS.txt lists the $Profiles installer only. A release needs both, from one run."
+    Write-Warning "SHA256SUMS.txt lists the $Profiles installer only. A release that offers both needs both from one run."
 }
 if (-not $signingConfigured) {
     Write-Warning "Reminder: this build is UNSIGNED and must not be published. See docs/RELEASE-SIGNING.md."

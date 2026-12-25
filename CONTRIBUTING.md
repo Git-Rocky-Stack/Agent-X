@@ -92,9 +92,11 @@ request.
 | [`extension-ci.yml`](.github/workflows/extension-ci.yml) | Lint, typecheck, test, build, audit | `npm ci`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` (production) and `npm audit --audit-level=high` over the whole dependency tree |
 | [`android-build.yml`](.github/workflows/android-build.yml) | Build AgentX.Mobile (net10.0-android) | `dotnet build src/AgentX.Mobile/AgentX.Mobile.csproj -c Release` on Linux with JDK 21 and the `maui-android` workload |
 
-A seventh workflow, [`release-provenance.yml`](.github/workflows/release-provenance.yml), is
-not a pull-request gate: it signs a published release's `SHA256SUMS.txt` with keyless
-cosign. See [`docs/RELEASE-SIGNING.md`](docs/RELEASE-SIGNING.md).
+Two more workflows are not pull-request gates.
+[`release-installer.yml`](.github/workflows/release-installer.yml) builds and signs the installer
+when the maintainer starts and approves it, and
+[`release-provenance.yml`](.github/workflows/release-provenance.yml) signs a published release's
+`SHA256SUMS.txt` with keyless cosign. See [`docs/RELEASE-SIGNING.md`](docs/RELEASE-SIGNING.md).
 
 [`docs/CI.md`](docs/CI.md) describes every gate in more detail.
 
