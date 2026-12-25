@@ -1907,7 +1907,7 @@ dotnet test tests/AgentX.Tests/AgentX.Tests.csproj -c Release -p:Platform=x64
 # Output: installer-output\AgentX-Setup-2.4.0-x64.exe and ...-x64-offline.exe
 ```
 
-The latest published installer is 2.1.1. No installer for a later version has been published.
+The latest published installer is the SLIM installer of 2.4.0.
 
 ---
 

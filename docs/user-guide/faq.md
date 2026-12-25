@@ -90,7 +90,7 @@ The installer bundles the .NET runtime and the Windows App SDK, so nothing else 
 
 ### How do I install Agent-X?
 
-1. Download an installer. The latest published installers are those of the v2.1.1 release: `AgentX-Setup-2.1.1-x64.exe` (SLIM, 228 MiB, attached to the release) and `AgentX-Setup-2.1.1-x64-offline.exe` (OFFLINE, 2.07 GiB, linked from the release notes). They are not code-signed, so Windows SmartScreen asks you to confirm. Versions 2.1.2, 2.2.0, 2.3.0 and 2.4.0 have no published installers (they wait for a code-signing certificate), so the v2.1.1 files predate later fixes, among them the token that protects the local API; to run version 2.4.0, build it from source (see [the product README](../README.md#build-from-source)).
+1. Download `AgentX-Setup-2.4.0-x64.exe` (SLIM, 189 MiB) from the [v2.4.0 release](https://github.com/Git-Rocky-Stack/Agent-X/releases/tag/v2.4.0). It is code-signed, so Windows names its publisher; SmartScreen may still ask you to confirm while the release is new. The OFFLINE installer, which includes the model, is not published for 2.4.0; you can build it from source (see [the product README](../README.md#build-from-source)).
 2. Run the installer. It needs no administrator rights and offers an optional desktop shortcut.
 3. Launch Agent-X from the Start Menu, the desktop shortcut, or the installer's last page.
 4. Follow the setup wizard: it can download the built-in model (SLIM), test an Ollama connection, choose Ollama models and take optional OpenAI and Anthropic API keys. No passphrase is needed.
@@ -332,7 +332,7 @@ No. Agent-X passes a single layer count for the built-in model (`LocalLlmProvide
 
 | Component | Size |
 |-----------|------|
-| **SLIM installer** | 228 MiB (v2.1.1) |
+| **SLIM installer** | 189 MiB (v2.4.0) |
 | **Built-in model** | About 2 GB (3B), or about 800 MB for the 1B model |
 | **Speech-to-text model** | About 142 MB, only if you install it |
 | **Database** | Grows with your vault: the extracted text, its passages and one embedding per passage. An embedding takes 1,536 bytes with `all-minilm` (384 dimensions) and 12,288 bytes with the built-in model (3,072 dimensions) |
@@ -392,7 +392,7 @@ Yes. Consider:
 | Factor | Notes |
 |--------|-------|
 | **Data policy** | Data stays on the computer unless you set up the services listed above |
-| **Approval** | Check with IT before installing; the current installers are not code-signed |
+| **Approval** | Check with IT before installing; the installer is code-signed |
 | **Licensing** | MIT: free for commercial use, no per-seat fees |
 | **Support** | GitHub issues on the project repository, or support@strategia-x.com |
 

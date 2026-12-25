@@ -14,7 +14,7 @@ The default AI model runs inside Agent-X on your computer. Text leaves the compu
 - **29 pages on the navigation rail and six UI languages**, a Command Palette and Jump To, and a local REST API for the browser extension and the Android companion.
 - **Optional NVIDIA GPU offload** of the built-in model, sized from the GPU's video memory. It needs the NVIDIA CUDA 12 Toolkit on the computer (`src/AgentX.Core/AI/Providers/LocalLlmProvider.cs`).
 
-> **Version:** 2.4.0 "Preset", December 23, 2026; see the [CHANGELOG](../CHANGELOG.md)
+> **Version:** 2.4.0 "Preset", December 24, 2026; see the [CHANGELOG](../CHANGELOG.md)
 > **Scope:** 29 navigation pages (`src/AgentX.App/MainWindow.xaml`), 37 database tables (`src/AgentX.Core/Data/AgentXDbContext.cs`), 6 UI languages (`src/AgentX.App/Strings/`)
 > **Publisher:** Rocky Elsalaymeh (Strategia-X)
 > **Platform:** Windows 10 version 2004 (build 19041) or later, x64
@@ -51,7 +51,7 @@ The default AI model runs inside Agent-X on your computer. Text leaves the compu
 
 Version 2.4.0 "Preset" is the version in this source tree. It makes Workspace Profiles take effect and moves Agent-X to .NET 10. The [release notes](v2.4.0-RELEASE-NOTES.md) say what to know before an upgrade, and the [CHANGELOG](../CHANGELOG.md) has the details. Coming from 2.2.0 or earlier, read the [release notes of 2.3.0](v2.3.0-RELEASE-NOTES.md) first: that version rebuilt every page in the Solid State design ([DESIGN.md](../DESIGN.md)) and repaired most of what is behind the pages.
 
-Versions 2.1.2, 2.2.0, 2.3.0 and 2.4.0 are source code and release notes only; their installers wait for a code-signing certificate. The most recent release with installers attached is [v2.1.1](https://github.com/Git-Rocky-Stack/Agent-X/releases/tag/v2.1.1). To run 2.4.0, build it from this source tree ([Build from Source](#build-from-source)).
+The [v2.4.0 release](https://github.com/Git-Rocky-Stack/Agent-X/releases/tag/v2.4.0) has a code-signed SLIM installer. Versions 2.1.2, 2.2.0 and 2.3.0 are source code and release notes only.
 
 ---
 
@@ -177,12 +177,12 @@ The local REST API listens on `http://localhost:9846`, the loopback name, and is
 
 ### Installers
 
-The installers attached to the [v2.1.1 release](https://github.com/Git-Rocky-Stack/Agent-X/releases/tag/v2.1.1) are:
+There are two kinds of installer:
 
-- **SLIM**: `AgentX-Setup-2.1.1-x64.exe` (228 MiB), attached to the release. It does not contain the model; the onboarding wizard downloads it on first run.
-- **OFFLINE**: `AgentX-Setup-2.1.1-x64-offline.exe` (2.07 GiB), hosted at `downloads.strategia-x.com` and linked from the release notes, because it exceeds GitHub's size limit for a release file. It contains the model, so the computer never needs a connection.
+- **SLIM**: `AgentX-Setup-2.4.0-x64.exe` (189 MiB), attached to the [v2.4.0 release](https://github.com/Git-Rocky-Stack/Agent-X/releases/tag/v2.4.0). It does not contain the model; the onboarding wizard downloads it on first run.
+- **OFFLINE**: `AgentX-Setup-2.4.0-x64-offline.exe` (about 2 GiB). It contains the model, so the computer never needs a connection. It has not been published for 2.4.0; build it yourself ([Build from Source](#build-from-source)).
 
-They are not code-signed, so Windows SmartScreen asks you to confirm, and they predate the security fixes of 2.1.2, among them the token that now protects the local REST API. For 2.4.0, build the installers yourself ([Build from Source](#build-from-source)).
+The published installer is code-signed, so Windows names its publisher. SmartScreen may still ask you to confirm while the release is new. The installers of 2.1.1 are not signed and lack later security fixes, among them the token that protects the local REST API; do not use them.
 
 ### Setup
 

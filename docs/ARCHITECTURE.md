@@ -1751,8 +1751,8 @@ preprocessor flag:
    (SLIM) or `installer-output\AgentX-Setup-<version>-x64-offline.exe` (OFFLINE). The version is
    `MyAppVersion` in the script.
 
-`scripts/build-installers.ps1` runs both steps. The latest published installers are those of 2.1.1;
-2.1.2, 2.2.0, 2.3.0 and 2.4.0 are source only.
+`scripts/build-installers.ps1` runs both steps and signs the result. The SLIM installer of 2.4.0 is
+published; 2.1.2, 2.2.0 and 2.3.0 are source only.
 
 **Installer behavior:**
 - Installs to `{autopf}\Agent-X`; `PrivilegesRequired=lowest`, so a per-user install needs no

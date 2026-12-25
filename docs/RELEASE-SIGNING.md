@@ -8,9 +8,8 @@ OFFLINE Inno Setup installers. It also enforces a provenance gate, Authenticode-
 timestamps the artifacts when it is given a certificate, verifies the signatures, and records
 SHA-256 sums.
 
-**Status, December 2026:** the latest published installer is 2.1.1. It was published before either
-signing layer below existed. No installer for a later version has been published. This document is
-the process for the next one.
+**Status, December 2026:** 2.4.0 is the first release with both signing layers below. It has the SLIM
+installer only. The installers of 2.1.1 were published before either layer existed.
 
 ## The two signing layers
 
@@ -190,7 +189,7 @@ release with files but without the manifest fails.
 ## Verifying a download
 
 For a release that carries the manifest and its signature, anyone can prove that a downloaded
-installer is one the manifest lists, unmodified. The published 2.1.1 installer predates this. The check
+installer is one the manifest lists, unmodified. The 2.1.1 installers predate this. The check
 needs [`cosign`](https://docs.sigstore.dev/cosign/installation/) and the GitHub CLI (`gh`):
 
 ```bash

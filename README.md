@@ -12,7 +12,7 @@
 
 *The app at work, 38 seconds. With sound: [download the film](https://github.com/Git-Rocky-Stack/Agent-X/raw/main/docs/media/agent-x-2.3.0.mp4) (MP4, 7 MB). The lease is a sample; the answer is the built-in model's own, with the waiting time cut.*
 
-> **This version:** 2.4.0 "Preset", source only. **Latest installers:** [v2.1.1](https://github.com/Git-Rocky-Stack/Agent-X/releases/tag/v2.1.1). They are not code-signed yet, so Windows SmartScreen shows an "unknown publisher" prompt. Installers for later versions wait for a code-signing certificate; see [`docs/RELEASE-SIGNING.md`](docs/RELEASE-SIGNING.md).
+> **This version:** [2.4.0 "Preset"](https://github.com/Git-Rocky-Stack/Agent-X/releases/tag/v2.4.0), with a code-signed installer. How releases are signed, and how to check a download: [`docs/RELEASE-SIGNING.md`](docs/RELEASE-SIGNING.md).
 >
 > **License:** MIT, see [LICENSE](LICENSE). Copyright (c) 2026 Rocky Elsalaymeh.
 
@@ -79,10 +79,11 @@ The documents in the pictures are samples.
 
 | Installer | Size | Local model | Best for |
 |---|---|---|---|
-| [`AgentX-Setup-2.1.1-x64.exe` (SLIM)](https://github.com/Git-Rocky-Stack/Agent-X/releases/tag/v2.1.1) | 228 MB | Downloaded on first run | Most users |
-| `AgentX-Setup-2.1.1-x64-offline.exe` (OFFLINE), linked from the [v2.1.1 release notes](https://github.com/Git-Rocky-Stack/Agent-X/releases/tag/v2.1.1) | 2.1 GB | Llama 3.2 3B included | Air-gapped or offline installs |
+| [`AgentX-Setup-2.4.0-x64.exe` (SLIM)](https://github.com/Git-Rocky-Stack/Agent-X/releases/tag/v2.4.0) | 189 MB | Downloaded on first run | Most users |
 
-The release notes list the SHA-256 of both installers. These installers contain version 2.1.1, without anything described above under 2.4.0 and 2.3.0.
+The installer is code-signed, so Windows names its publisher. SmartScreen may still ask you to confirm while the release is new. `SHA256SUMS.txt` on the release page lists its SHA-256.
+
+For a computer without internet access, build the OFFLINE installer, which includes the model, from source: [`docs/DEVELOPER-GUIDE.md`](docs/DEVELOPER-GUIDE.md#115-release-build). The installers of 2.1.1 lack later security fixes; do not use them.
 
 Requirements: Windows 10 build 19041 or later, or Windows 11, on x64. No account, no subscription, no telemetry.
 
