@@ -24,6 +24,8 @@ Agent-X moves to Windows App SDK 2, the only version of Microsoft's app framewor
   until April 29, 2027. An installed Agent-X brings its own copy, so there is nothing to install.
 - The AI, machine learning, search and widget parts of the SDK, about 60 MB, are left out. Agent-X
   does not use them.
+- An answer with sources in Ask Your Files is as wide as its text, like every other message, and the
+  Keyboard Shortcuts window is 20 pixels narrower. SDK 2 measures lists more closely.
 - `THIRD-PARTY-NOTICES.txt` has the license and the notices of the new SDK.
 
 ### For developers
