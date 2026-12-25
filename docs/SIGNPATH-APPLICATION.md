@@ -103,8 +103,8 @@ the project files; Inno Setup 6. A reviewer can rebuild from a clean checkout of
 result is the same application but not the same bytes, because signatures and build times differ, so
 `SHA256SUMS.txt` identifies the published files and not a rebuild.
 
-**Status, December 2026:** the latest published installer is 2.1.1, unsigned. No installer for a later
-version has been published.
+**Status, December 2026:** the latest published installer is 2.4.0, signed through Azure Artifact
+Signing (see [RELEASE-SIGNING.md](RELEASE-SIGNING.md)). The installers before it were not signed.
 
 ---
 
