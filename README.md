@@ -20,7 +20,7 @@
 
 ## What's New in 2.4.0 "Preset"
 
-Every change is in the [changelog](CHANGELOG.md); the [release notes](docs/v2.4.0-RELEASE-NOTES.md) say what to know before you upgrade. There is no installer for this version yet, so [build it from source](#build-from-source) to use it today.
+Every change is in the [changelog](CHANGELOG.md); the [release notes](docs/v2.4.0-RELEASE-NOTES.md) say what to know before you upgrade.
 
 [![The Profiles page: one profile in use, with its model and its collections](docs/media/profiles.png)](docs/media/profiles.png)
 
