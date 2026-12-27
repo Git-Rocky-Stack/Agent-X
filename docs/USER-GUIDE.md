@@ -2,7 +2,7 @@
 
 **Agent-X: local-first document intelligence for Windows**
 
-Version 2.5.0 | Last updated: December 25, 2026
+Version 2.5.0 | Last updated: December 26, 2026
 
 ---
 

@@ -5,7 +5,7 @@ that have been fixed are recorded in the [CHANGELOG](../CHANGELOG.md), not here.
 #2 to #9 in earlier versions of this page, which comments in the installer script and in two test
 files still cite, were fixed in June 2026; the CHANGELOG has the details.
 
-_Last reviewed: 2026-12-25._
+_Last reviewed: 2026-12-26._
 
 ---
 

@@ -10,7 +10,7 @@
 **Description:** Local-first AI document intelligence for Windows: import your documents,
 search them by meaning, and ask questions answered from them with citations. The AI runs on
 your computer by default; cloud providers and web search are opt-in.
-**Version:** 2.5.0 ("Chassis"), December 25, 2026
+**Version:** 2.5.0 ("Chassis"), December 26, 2026
 **Repository:** https://github.com/Git-Rocky-Stack/Agent-X
 **License:** MIT
 **Main documentation:** docs/README.md
@@ -251,4 +251,4 @@ libraries, fonts and AI models keep their own licenses: see THIRD-PARTY-NOTICES.
 ## Version
 
 **Documentation Version:** 2.5.0
-**Last Updated:** 2026-12-25
+**Last Updated:** 2026-12-26

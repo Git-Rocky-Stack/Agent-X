@@ -10,7 +10,7 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
 
 Nothing yet.
 
-## [2.5.0] - 2026-12-25 - "Chassis"
+## [2.5.0] - 2026-12-26 - "Chassis"
 
 Agent-X moves to Windows App SDK 2, the only version of Microsoft's app framework that is supported.
 
