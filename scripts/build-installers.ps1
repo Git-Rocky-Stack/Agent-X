@@ -143,6 +143,19 @@ function Confirm-Signature {
     }
 }
 
+# AgentX.App.csproj names the resource index and drops the parts of the Windows App SDK the app does not
+# use. The build says nothing when that stops working: a copy installed over an older version would show
+# the pages of that one, and the download would grow by 60 MB.
+function Confirm-SdkFiles {
+    param([Parameter(Mandatory)][string]$Folder)
+    if (-not (Test-Path (Join-Path $Folder 'resources.pri'))) {
+        throw "resources.pri is not in $Folder. An upgraded copy would show the pages of the version before."
+    }
+    $unwanted = 'AgentX.App.pri', 'onnxruntime.dll', 'DirectML.dll', 'Microsoft.Windows.AI.MachineLearning.dll'
+    $found = @(Get-ChildItem -LiteralPath $Folder -Recurse -File | Where-Object { $_.Name -in $unwanted } | ForEach-Object { $_.Name })
+    if ($found) { throw "$Folder has files that AgentX.App.csproj leaves out: $($found -join ', ')." }
+}
+
 # Compiles one installer and returns its path. The file an earlier run left under that name is removed
 # first, so a compile that writes nothing cannot pass the old one on to be signed.
 function Build-Installer {
@@ -182,7 +195,10 @@ $source = if ($SkipPublish) { "unknown (reused publish folder)" } else { "commit
 if (-not $SkipPublish -and (& git -C $projectRoot status --porcelain)) { $source += " with uncommitted changes" }
 Write-Host "Provenance OK: security types present in published Core DLL (source: $source)."
 
-# 1c. Sign the application binaries before packaging (AX-QA-007).
+# 1c. What the Windows App SDK put in the folder.
+Confirm-SdkFiles -Folder $publishDir
+
+# 1d. Sign the application binaries before packaging (AX-QA-007).
 # The executable takes the project's assembly name (AgentX.App.csproj sets no AssemblyName), and
 # installer\AgentX-Setup.iss ships it as MyAppExeName; "AgentX.exe" never existed, so signing
 # failed on a missing file. Fail early with a clear message if the publish layout changes again.
