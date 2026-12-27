@@ -112,13 +112,19 @@ Apache License 2.0 (5.2)
 BSD licenses
 
   Markdig 0.37.0                                                 Copyright (c) 2018-2019, Alexandre Mutel
-  Microsoft.Web.WebView2 1.0.2651.64                             Copyright (C) Microsoft Corporation
+  Microsoft.Web.WebView2 1.0.3719.77                             Copyright (C) Microsoft Corporation
 
   Markdig: see 5.4. WebView2: see 5.5.
 
 Microsoft license terms
 
-  Microsoft.WindowsAppSDK 1.6.250108002                          Copyright (c) Microsoft Corporation
+  Microsoft.WindowsAppSDK 2.7.2                                  Copyright (c) Microsoft Corporation
+  Microsoft.WindowsAppSDK.Base 2.7.2                             Copyright (c) Microsoft Corporation
+  Microsoft.WindowsAppSDK.DWrite 2.7.2                           Copyright (c) Microsoft Corporation
+  Microsoft.WindowsAppSDK.Foundation 2.7.2                       Copyright (c) Microsoft Corporation
+  Microsoft.WindowsAppSDK.InteractiveExperiences 2.7.2           Copyright (c) Microsoft Corporation
+  Microsoft.WindowsAppSDK.Runtime 2.7.2                          Copyright (c) Microsoft Corporation
+  Microsoft.WindowsAppSDK.WinUI 2.7.2                            Copyright (c) Microsoft Corporation
   Microsoft.Windows.SDK.NET.Ref 10.0.22621.57                    Copyright (c) Microsoft Corporation
 
   Windows App SDK: see 5.6. Windows SDK: https://aka.ms/WinSDKLicenseURL
@@ -313,7 +319,16 @@ These packages build the desktop app and are not part of it:
 
   Microsoft.EntityFrameworkCore.Design 10.0.16
   Microsoft.VisualStudio.Threading.Analyzers 17.10.48
-  Microsoft.Windows.SDK.BuildTools 10.0.26100.1742
+  Microsoft.Windows.SDK.BuildTools 10.0.26100.4654
+  Microsoft.Windows.SDK.BuildTools.MSIX 1.7.251221100
+
+These parts of the Windows App SDK are left out of the build:
+
+  Microsoft.Windows.AI.MachineLearning 2.5.103
+  Microsoft.WindowsAppSDK.AI 2.7.2
+  Microsoft.WindowsAppSDK.ML 2.7.2
+  Microsoft.WindowsAppSDK.Search 2.7.2
+  Microsoft.WindowsAppSDK.Widgets 2.7.2
 
 What only the tests use is named in the project files under tests/ and tools/.
 
@@ -815,7 +830,8 @@ ACCEPT THESE TERMS.
 
     a) General. Subject to the terms of this agreement, you may install and use any
     number of copies of the software to develop and test your applications, solely for
-    use on Windows.
+    use on Windows. When building Generative AI applications follow the guidelines in
+    https://learn.microsoft.com/windows/ai/rai.
 
     b) Included Microsoft Applications. The software may include other Microsoft
     applications. These license terms apply to those included applications, if any,
@@ -852,10 +868,14 @@ this Section.
     a) Distribution Rights. The code and test files described below are distributable if
     included with the software.
 
-        i. Image Library. You may copy and distribute images, graphics, and animations
+        i. Any files that are binplaced with your application by the WindowsAppSDK NuGet
+        package are, by definition, permitted to be redistributed.  This applies to both
+        framework package dependent and self-contained deployments.
+
+        ii. Image Library. You may copy and distribute images, graphics, and animations
         in the Image Library as described in the software documentation; and
 
-        ii. Third Party Distribution. You may permit distributors of your applications
+        iii. Third Party Distribution. You may permit distributors of your applications
         to copy and distribute any of this distributable code you elect to distribute
         with your applications.
 
@@ -1004,6 +1024,10 @@ damages. The above limitation or exclusion may not apply to you because your sta
 province, or country may not allow the exclusion or limitation of incidental,
 consequential, or other damages.
 
+[Agent-X: the notice of the SDK also lists what its AI, machine learning and search parts are
+made of. Agent-X does not ship those parts, so their entries are left out here. The whole notice
+is NOTICE.txt in https://www.nuget.org/packages/Microsoft.WindowsAppSDK/2.7.2.]
+
 NOTICES AND INFORMATION
 Do Not Translate or Localize
 
@@ -1052,6 +1076,84 @@ COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
 IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
+
+---------------------------------------------------------
+
+Microsoft GSL
+
+Copyright (c) 2015 Microsoft Corporation. All rights reserved.
+
+This code is licensed under the MIT License (MIT).
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies
+of the Software, and to permit persons to whom the Software is furnished to do
+so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+---------------------------------------------------------
+
+microsoft/wil
+
+MIT License
+
+Copyright (c) Microsoft Corporation. All rights reserved.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE
+
+---------------------------------------------------------
+
+dcleblanc/SafeInt
+
+MIT License
+
+Copyright (c) 2018 Microsoft
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
 
 ---------------------------------------------------------
 

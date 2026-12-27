@@ -64,10 +64,7 @@ public partial class App : Application
     private static Window? _mainWindow;
     private static AppShutdown? _shutdown;
 
-    private static readonly TimeSpan ShutdownLimit = TimeSpan.FromSeconds(20);
-
-    // Held until the process ends.
-    private static readonly SingleInstance Instance = new(AgentX.Core.Helpers.PathHelper.AppDataRoot);
+    internal static readonly TimeSpan ShutdownLimit = TimeSpan.FromSeconds(20);
 
     /// <summary>
     /// Gets the main application window. Used by pages that need the HWND
@@ -77,12 +74,6 @@ public partial class App : Application
 
     public App()
     {
-        // Before the log and the database are opened. One that is closing is given the time it may take.
-        if (!Instance.TryStart(ShutdownLimit + TimeSpan.FromSeconds(5)))
-        {
-            Environment.Exit(0);
-        }
-
         InitializeComponent();
         ConfigureLogging();
         ConfigureExceptionHandling();
@@ -131,7 +122,7 @@ public partial class App : Application
         }
 
         GetService<SystemTrayService>().ShowMainWindow("startup");
-        Instance.OnStartedAgain(() => _mainWindow.DispatcherQueue.TryEnqueue(ShowForAnotherStart));
+        Program.Instance.OnStartedAgain(() => _mainWindow.DispatcherQueue.TryEnqueue(ShowForAnotherStart));
 
         // Critical services: migration is AWAITED and gates the API/connectors/FTS/data features.
         // Runs after the shell exists so its UI prompts have a XamlRoot; fails closed on migration
@@ -149,7 +140,7 @@ public partial class App : Application
         if (systemTray.HasLeftScreen) return;
 
         systemTray.ShowMainWindow("started again");
-        Instance.WindowShown();
+        Program.Instance.WindowShown();
     }
 
     /// <summary>

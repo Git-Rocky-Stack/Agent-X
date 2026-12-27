@@ -12,7 +12,7 @@ follows.
 - **.NET 10 SDK 10.0.405 or a later 10.0 SDK.** [`global.json`](global.json) pins 10.0.405
   with `rollForward: latestFeature`.
 - **No separate Windows App SDK install.** The app references the `Microsoft.WindowsAppSDK`
-  1.6 NuGet package and builds self-contained (`WindowsAppSDKSelfContained`), so a restore
+  2.7 NuGet package and builds self-contained (`WindowsAppSDKSelfContained`), so a restore
   brings everything WinUI 3 needs.
 - **Visual Studio 2026**, or another version that supports the .NET 10 SDK, with the .NET desktop and
   WinUI workloads, or the `dotnet` CLI alone. CI uses the CLI only.
@@ -192,7 +192,7 @@ after `dotnet workload install maui-android`, with JDK 21. It targets Android on
 ## Reporting bugs
 
 Open an issue with the version shown at the bottom of the **Settings** page (for example
-`Agent-X v2.4.0`), your Windows build, and reproduction steps. The log files in
+`Agent-X v2.5.0`), your Windows build, and reproduction steps. The log files in
 `%LOCALAPPDATA%\AgentX\Logs` (one file per day, the last seven kept) usually show what
 went wrong. They name files, folders and collections, so read a log before you attach it.
 For anything security-related, follow [`SECURITY.md`](SECURITY.md) instead and do not open a

@@ -1,30 +1,24 @@
 # Known Issues
 
-Current limitations of Agent-X, each checked against the source code of version 2.4.0. Problems
+Current limitations of Agent-X, each checked against the source code of version 2.5.0. Problems
 that have been fixed are recorded in the [CHANGELOG](../CHANGELOG.md), not here. Issues numbered
 #2 to #9 in earlier versions of this page, which comments in the installer script and in two test
 files still cite, were fixed in June 2026; the CHANGELOG has the details.
 
-_Last reviewed: 2026-12-23._
+_Last reviewed: 2026-12-25._
 
 ---
 
 ## Installation and distribution
 
 ### SmartScreen may still ask about a new release
-The installer of 2.4.0 is code-signed, so Windows names its publisher. SmartScreen also looks at
+The installer of 2.5.0 is code-signed, so Windows names its publisher. SmartScreen also looks at
 how often a file has been downloaded, so it can ask you to confirm while a release is new. See
 [RELEASE-SIGNING.md](RELEASE-SIGNING.md) for how to check a download.
 
-### No OFFLINE installer for 2.4.0
+### No OFFLINE installer for 2.5.0
 Only the SLIM installer is published, and it downloads the built-in model on first run. For a
 computer without internet access, build the OFFLINE installer from source.
-
-### Windows App SDK 1.6 is no longer supported by Microsoft
-Agent-X is built with Windows App SDK 1.6 (package version 1.6.250108002), which brings WinUI 3,
-and ships its own copy of it. Microsoft's support for 1.6 ended in September 2025
-([release channels](https://learn.microsoft.com/en-us/windows/apps/windows-app-sdk/release-channels)),
-so it gets no more fixes, and Windows Update does not replace the copy inside Agent-X.
 
 ---
 

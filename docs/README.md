@@ -14,7 +14,7 @@ The default AI model runs inside Agent-X on your computer. Text leaves the compu
 - **29 pages on the navigation rail and six UI languages**, a Command Palette and Jump To, and a local REST API for the browser extension and the Android companion.
 - **Optional NVIDIA GPU offload** of the built-in model, sized from the GPU's video memory. It needs the NVIDIA CUDA 12 Toolkit on the computer (`src/AgentX.Core/AI/Providers/LocalLlmProvider.cs`).
 
-> **Version:** 2.4.0 "Preset", December 24, 2026; see the [CHANGELOG](../CHANGELOG.md)
+> **Version:** 2.5.0 "Chassis", December 25, 2026; see the [CHANGELOG](../CHANGELOG.md)
 > **Scope:** 29 navigation pages (`src/AgentX.App/MainWindow.xaml`), 37 database tables (`src/AgentX.Core/Data/AgentXDbContext.cs`), 6 UI languages (`src/AgentX.App/Strings/`)
 > **Publisher:** Rocky Elsalaymeh (Strategia-X)
 > **Platform:** Windows 10 version 2004 (build 19041) or later, x64
@@ -49,9 +49,9 @@ The default AI model runs inside Agent-X on your computer. Text leaves the compu
 
 ## Release Status
 
-Version 2.4.0 "Preset" is the version in this source tree. It makes Workspace Profiles take effect and moves Agent-X to .NET 10. The [release notes](v2.4.0-RELEASE-NOTES.md) say what to know before an upgrade, and the [CHANGELOG](../CHANGELOG.md) has the details. Coming from 2.2.0 or earlier, read the [release notes of 2.3.0](v2.3.0-RELEASE-NOTES.md) first: that version rebuilt every page in the Solid State design ([DESIGN.md](../DESIGN.md)) and repaired most of what is behind the pages.
+Version 2.5.0 "Chassis" is the version in this source tree. It moves Agent-X to Windows App SDK 2, the version Microsoft supports. The [release notes](v2.5.0-RELEASE-NOTES.md) say what to know before an upgrade, and the [CHANGELOG](../CHANGELOG.md) has the details. Coming from 2.3.0, read the [release notes of 2.4.0](v2.4.0-RELEASE-NOTES.md) too: that version made Workspace Profiles take effect and moved Agent-X to .NET 10. Coming from 2.2.0 or earlier, read the [release notes of 2.3.0](v2.3.0-RELEASE-NOTES.md) first: that version rebuilt every page in the Solid State design ([DESIGN.md](../DESIGN.md)) and repaired most of what is behind the pages.
 
-The [v2.4.0 release](https://github.com/Git-Rocky-Stack/Agent-X/releases/tag/v2.4.0) has a code-signed SLIM installer. Versions 2.1.2, 2.2.0 and 2.3.0 are source code and release notes only.
+The [v2.5.0 release](https://github.com/Git-Rocky-Stack/Agent-X/releases/tag/v2.5.0) has a code-signed SLIM installer, and so has 2.4.0. Versions 2.1.2, 2.2.0 and 2.3.0 are source code and release notes only.
 
 ---
 
@@ -179,8 +179,8 @@ The local REST API listens on `http://localhost:9846`, the loopback name, and is
 
 There are two kinds of installer:
 
-- **SLIM**: `AgentX-Setup-2.4.0-x64.exe` (189 MiB), attached to the [v2.4.0 release](https://github.com/Git-Rocky-Stack/Agent-X/releases/tag/v2.4.0). It does not contain the model; the onboarding wizard downloads it on first run.
-- **OFFLINE**: `AgentX-Setup-2.4.0-x64-offline.exe` (about 2 GiB). It contains the model, so the computer never needs a connection. It has not been published for 2.4.0; build it yourself ([Build from Source](#build-from-source)).
+- **SLIM**: `AgentX-Setup-2.5.0-x64.exe` (191 MiB), attached to the [v2.5.0 release](https://github.com/Git-Rocky-Stack/Agent-X/releases/tag/v2.5.0). It does not contain the model; the onboarding wizard downloads it on first run.
+- **OFFLINE**: `AgentX-Setup-2.5.0-x64-offline.exe` (about 2 GiB). It contains the model, so the computer never needs a connection. It has not been published for 2.5.0; build it yourself ([Build from Source](#build-from-source)).
 
 The published installer is code-signed, so Windows names its publisher. SmartScreen may still ask you to confirm while the release is new. The installers of 2.1.1 are not signed and lack later security fixes, among them the token that protects the local REST API; do not use them.
 
@@ -245,7 +245,7 @@ The project also lists the `win-x86` and `win-arm64` runtime identifiers (`src/A
 ```
 
 - The OFFLINE profile needs `models\llama-3.2-3b-instruct-q4_k_m.gguf`; `scripts/download-model.ps1` fetches it.
-- The output is `installer-output\AgentX-Setup-2.4.0-x64.exe` and `installer-output\AgentX-Setup-2.4.0-x64-offline.exe`, plus `SHA256SUMS.txt`.
+- The output is `installer-output\AgentX-Setup-2.5.0-x64.exe` and `installer-output\AgentX-Setup-2.5.0-x64-offline.exe`, plus `SHA256SUMS.txt`.
 - The script stops if the published `AgentX.Core.dll` lacks the security types of the audit fixes (a provenance check). Signing is optional: pass `-CertificateThumbprint` or `-CertificatePath` (with `-CertificatePassword`), and `-RequireSign` to fail without a certificate (it refuses `-SkipPublish`). See [RELEASE-SIGNING.md](RELEASE-SIGNING.md).
 
 ---
@@ -290,7 +290,7 @@ Changes on the Settings page are saved with **Save Settings** (`Ctrl+S`), except
 | Connections | Local API | On | Takes effect when you save |
 | | API Token | Generated on first start | Masked; **Show**, **Copy** and **Regenerate** (which revokes the old token at once) |
 
-The version appears at the bottom of the page ("Agent-X v2.4.0") and in the instrument strip.
+The version appears at the bottom of the page ("Agent-X v2.5.0") and in the instrument strip.
 
 ### settings.json
 
@@ -702,6 +702,7 @@ Agent-X/
     THIRD-PARTY-NOTICES.txt     Licenses of the libraries, fonts and AI models; ships with the app
     src/
         AgentX.App/             WinUI 3 desktop app
+            Program.cs          Entry point: one copy for each data folder
             App.xaml.cs         Host, service registration, startup, logging
             MainWindow.*        Shell: navigation, Command Palette, Jump To, instrument strip,
                                 tray, onboarding
@@ -740,7 +741,7 @@ Agent-X/
 
 | Category | Package | Version |
 |---|---|---|
-| UI framework | Microsoft.WindowsAppSDK (WinUI 3, self-contained) | 1.6.250108002 |
+| UI framework | Microsoft.WindowsAppSDK (WinUI 3, self-contained) | 2.7.2 |
 | MVVM | CommunityToolkit.Mvvm | 8.2.2 |
 | WinUI controls and animations | CommunityToolkit.WinUI.Controls.Primitives, CommunityToolkit.WinUI.Animations | 8.1.240916 |
 | Hosting and DI | Microsoft.Extensions.Hosting | 10.0.16 |
@@ -782,7 +783,7 @@ Agent-X/
 | [PLUGIN-DEVELOPMENT-GUIDE.md](PLUGIN-DEVELOPMENT-GUIDE.md) | Writing plugins |
 | [CI.md](CI.md), [RELEASE-SIGNING.md](RELEASE-SIGNING.md) | CI workflows and signing releases |
 | [DESIGN.md](../DESIGN.md) | The Solid State design system |
-| [CHANGELOG](../CHANGELOG.md), release notes of [2.4.0](v2.4.0-RELEASE-NOTES.md) and [2.3.0](v2.3.0-RELEASE-NOTES.md) | What changed, and what to know before an upgrade |
+| [CHANGELOG](../CHANGELOG.md), release notes of [2.5.0](v2.5.0-RELEASE-NOTES.md), [2.4.0](v2.4.0-RELEASE-NOTES.md) and [2.3.0](v2.3.0-RELEASE-NOTES.md) | What changed, and what to know before an upgrade |
 
 ---
 

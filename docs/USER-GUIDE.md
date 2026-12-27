@@ -2,7 +2,7 @@
 
 **Agent-X: local-first document intelligence for Windows**
 
-Version 2.4.0 | Last updated: December 23, 2026
+Version 2.5.0 | Last updated: December 25, 2026
 
 ---
 
@@ -12,7 +12,7 @@ Version 2.4.0 | Last updated: December 23, 2026
 2. [System Requirements](#2-system-requirements)
 3. [Installation and Model Setup](#3-installation-and-model-setup)
 4. [First Run Onboarding](#4-first-run-onboarding)
-   - [What Ships in 2.4.0](#what-ships-in-240)
+   - [What Ships in 2.5.0](#what-ships-in-250)
 5. [Navigation Map](#5-navigation-map)
 6. [Dashboard](#6-dashboard)
 7. [Operations](#7-operations)
@@ -91,7 +91,7 @@ Agent-X works on CPU-only systems; CPU inference is slower, so choose smaller mo
 
 ### Install Agent-X
 
-Download `AgentX-Setup-2.4.0-x64.exe` from the [v2.4.0 release](https://github.com/Git-Rocky-Stack/Agent-X/releases/tag/v2.4.0). It is code-signed, so Windows names its publisher; SmartScreen may still ask you to confirm while the release is new.
+Download `AgentX-Setup-2.5.0-x64.exe` from the [v2.5.0 release](https://github.com/Git-Rocky-Stack/Agent-X/releases/tag/v2.5.0). It is code-signed, so Windows names its publisher; SmartScreen may still ask you to confirm while the release is new.
 
 The installer does not include the built-in model. Setup offers **Download Model** (about 1.9 GB), and OpenAI or Anthropic keys work at once without it. For a computer without internet access, [build the OFFLINE installer from source](README.md#build-from-source); it includes the built-in model (Llama 3.2 3B, Q4_K_M).
 
@@ -181,7 +181,7 @@ After setup the Dashboard opens. In the background, the indexer queues documents
 
 ---
 
-## What Ships in 2.4.0
+## What Ships in 2.5.0
 
 A summary of the main capabilities, each described in its own section.
 

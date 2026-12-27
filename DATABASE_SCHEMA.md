@@ -16,7 +16,7 @@ by the `StoragePath` setting, which defaults to the same folder (it can only be 
 `PRAGMA journal_mode=WAL` when it opens the file, and SQLite keeps that journal mode in the file,
 so `agentx.db-wal` and `agentx.db-shm` appear next to it while the app runs.
 
-This document describes the schema as the code of version 2.4.0 defines it:
+This document describes the schema as the code of version 2.5.0 defines it:
 
 - the EF Core model: `src/AgentX.Core/Data/AgentXDbContext.cs` (fluent configuration in
   `OnModelCreating`), the entity classes in `src/AgentX.Core/Data/Entities/`, and the five

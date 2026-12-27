@@ -110,7 +110,7 @@ out: `error` is absent on success, `data` is absent on error, and a null field i
 absent too.
 
 ```json
-{ "success": true, "data": { "authenticated": true, "version": "2.4.0" }, "timestamp": "2026-09-27T10:15:30.1234567Z" }
+{ "success": true, "data": { "authenticated": true, "version": "2.5.0" }, "timestamp": "2026-09-27T10:15:30.1234567Z" }
 ```
 
 ```json
@@ -159,7 +159,7 @@ Public (no token). Returns no user data.
   "success": true,
   "data": {
     "connected": true,
-    "version": "2.4.0",
+    "version": "2.5.0",
     "inboxEnabled": true,
     "provider": "local"
   },
@@ -179,7 +179,7 @@ Public (no token). Returns no user data.
 Answers only when the bearer token is valid; otherwise the request gets `401`.
 
 ```json
-{ "success": true, "data": { "authenticated": true, "version": "2.4.0" }, "timestamp": "2026-09-27T10:15:30.1234567Z" }
+{ "success": true, "data": { "authenticated": true, "version": "2.5.0" }, "timestamp": "2026-09-27T10:15:30.1234567Z" }
 ```
 
 #### GET /api/health
@@ -189,7 +189,7 @@ Answers only when the bearer token is valid; otherwise the request gets `401`.
   "success": true,
   "data": {
     "status": "ok",
-    "version": "2.4.0",
+    "version": "2.5.0",
     "uptime": "2h 15m 40s",
     "documentCount": 42,
     "conversationCount": 7
@@ -751,4 +751,4 @@ interface. See [`docs/PLUGIN-DEVELOPMENT-GUIDE.md`](docs/PLUGIN-DEVELOPMENT-GUID
 
 ---
 
-**Last updated:** 2026-12-23
+**Last updated:** 2026-12-25
