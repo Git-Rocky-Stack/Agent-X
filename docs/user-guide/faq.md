@@ -69,7 +69,7 @@ A few things to know:
 Yes, once the built-in model is on the computer. How it gets there depends on the installer:
 
 - **SLIM** (the default, attached to the GitHub release): the installer does not contain the model. On first run the setup wizard's **Built-in Model** step offers **Download Model**, a download of about 2 GB from Hugging Face. That download needs an internet connection; nothing after it does.
-- **OFFLINE** (hosted at `downloads.strategia-x.com` and linked from the release notes): the model is inside the installer, so the machine never needs a connection.
+- **OFFLINE** (not published at the moment; [build it from source](../../README.md#build-from-source)): the model is inside the installer, so the machine never needs a connection.
 
 Features that use the network by nature (cloud AI providers, Research Mode, Web Import, the calendar and email connectors) need a connection when you use them.
 

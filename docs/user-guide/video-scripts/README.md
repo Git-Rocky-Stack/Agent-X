@@ -46,9 +46,8 @@ next ten minutes we'll install it, import a few documents and ask questions abou
 **Visual:** GitHub Releases page, installer wizard
 
 **Audio:**
-"Download the installer from the Releases page on GitHub. The standard installer is small,
-and you download the built-in AI model on first run; the offline installer, linked from the
-release notes, already contains it.
+"Download the installer from the Releases page on GitHub. It is small, and you download the
+built-in AI model on first run.
 
 Setup asks whether to install just for you, which needs no administrator rights, or for all
 users. Leave Launch Agent-X checked on the last page."

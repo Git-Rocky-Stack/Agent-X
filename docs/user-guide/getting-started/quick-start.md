@@ -29,16 +29,17 @@ language, and **Settings > Appearance > Language** changes it.
 **Requirements:** a 64-bit (x64) PC with Windows 10 version 2004 (build 19041) or later, or
 Windows 11. The installer refuses older Windows builds.
 
-Download an installer from the
-[GitHub Releases page](https://github.com/Git-Rocky-Stack/Agent-X/releases). There are two:
+Download the SLIM installer from the
+[GitHub Releases page](https://github.com/Git-Rocky-Stack/Agent-X/releases). Agent-X has two kinds of
+installer:
 
 | Installer | Built-in AI model | Use it when |
 |-----------|-------------------|-------------|
 | `AgentX-Setup-<version>-x64.exe` (SLIM) | Not included. The setup wizard offers to download it (about 1.9 GB) on first run. | Most installs |
 | `AgentX-Setup-<version>-x64-offline.exe` (OFFLINE) | Included (Llama 3.2 3B Instruct), so the model works without a download | Machines with no or slow internet access |
 
-The OFFLINE installer is about 2 GB, too large for a GitHub release asset, so its download
-link is in the release notes. To check that a download is genuine, follow
+The OFFLINE installer is about 2 GB, too large for a GitHub release asset. When a version has one,
+its download link is in the release notes. To check that a download is genuine, follow
 [`RELEASE-SIGNING.md`](../../RELEASE-SIGNING.md#verifying-a-download).
 
 This guide describes version 2.4.0. Its SLIM installer is on the
