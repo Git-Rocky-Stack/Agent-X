@@ -14,7 +14,7 @@ The default AI model runs inside Agent-X on your computer. Text leaves the compu
 - **29 pages on the navigation rail and six UI languages**, a Command Palette and Jump To, and a local REST API for the browser extension and the Android companion.
 - **Optional NVIDIA GPU offload** of the built-in model, sized from the GPU's video memory. It needs the NVIDIA CUDA 12 Toolkit on the computer (`src/AgentX.Core/AI/Providers/LocalLlmProvider.cs`).
 
-> **Version:** 2.5.0 "Chassis", December 25, 2026; see the [CHANGELOG](../CHANGELOG.md)
+> **Version:** 2.5.0 "Chassis", December 26, 2026; see the [CHANGELOG](../CHANGELOG.md)
 > **Scope:** 29 navigation pages (`src/AgentX.App/MainWindow.xaml`), 37 database tables (`src/AgentX.Core/Data/AgentXDbContext.cs`), 6 UI languages (`src/AgentX.App/Strings/`)
 > **Publisher:** Rocky Elsalaymeh (Strategia-X)
 > **Platform:** Windows 10 version 2004 (build 19041) or later, x64
