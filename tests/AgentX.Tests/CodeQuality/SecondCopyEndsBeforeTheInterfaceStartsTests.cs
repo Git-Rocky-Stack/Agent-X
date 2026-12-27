@@ -19,23 +19,33 @@ public sealed class SecondCopyEndsBeforeTheInterfaceStartsTests
     }
 
     [Fact]
-    public void It_asks_for_the_other_copy_before_the_interface_starts()
+    public void The_interface_starts_only_when_no_other_copy_runs()
     {
-        var start = Read("Program.cs");
-        var asks = start.IndexOf(".TryStart(", StringComparison.Ordinal);
-        var starts = start.IndexOf("XamlGeneratedProgram.XamlGeneratedMain()", StringComparison.Ordinal);
-
-        asks.Should().BePositive();
-        starts.Should().BeGreaterThan(asks);
+        Read("Program.cs").Should().MatchRegex(
+            @"if \(Instance\.TryStart\([^{};]*\)\)\s*\{\s*XamlGeneratedProgram\.XamlGeneratedMain\(\);\s*\}\s*\}",
+            "TryStart is true for the first copy, and nothing follows for the second");
     }
 
+    /// <summary>Without it the clipboard, drag and drop and the file pickers fail, and the build does not say so.</summary>
     [Fact]
-    public void Nothing_ends_the_process_while_the_interface_runs()
+    public void The_start_runs_on_the_thread_the_interface_needs()
     {
-        Directory.EnumerateFiles(App, "*.cs", SearchOption.AllDirectories)
-            .Where(file => !Regex.IsMatch(file, @"[\\/](obj|bin)[\\/]"))
-            .Where(file => Regex.IsMatch(File.ReadAllText(file), @"\bEnvironment\.(Exit|FailFast)\("))
-            .Select(file => Path.GetRelativePath(App, file))
+        Read("Program.cs").Should().MatchRegex(@"\[STAThread\]\s*private static void Main\(\)");
+    }
+
+    [Theory]
+    [InlineData("AgentX.App")]
+    [InlineData("AgentX.Core")]
+    public void Nothing_ends_the_process_while_the_interface_runs(string project)
+    {
+        var folder = Path.Combine(RepositoryFiles.Source, project);
+        var files = Directory.EnumerateFiles(folder, "*.cs", SearchOption.AllDirectories)
+            .Where(file => !Regex.IsMatch(Path.GetRelativePath(folder, file), @"(^|[\\/])(obj|bin)[\\/]"))
+            .ToList();
+
+        files.Should().NotBeEmpty();
+        files.Where(file => Regex.IsMatch(File.ReadAllText(file), @"\bEnvironment\s*\.\s*(Exit|FailFast)\s*\("))
+            .Select(file => Path.GetRelativePath(folder, file))
             .Should().BeEmpty("Application.Current.Exit() ends the app in order");
     }
 
