@@ -459,6 +459,97 @@ public sealed class KeywordSearchServiceTests : IDisposable
         KeywordSearchService.SanitizeFtsQuery(input).Should().Be(expected);
     }
 
+    // --- UpdateOlderRowsAsync -------------------------------------------------------
+
+    /// <summary>A document as version 2.5.1 and earlier put it into the index: the text as it is.</summary>
+    private async Task<DocumentEntity> SeedOlderDocumentAsync(string fileName, params string[] chunkContents)
+    {
+        var doc = SeedDocument(fileName, "txt", chunkContents: chunkContents);
+        await ExecuteRawAsync(
+            "INSERT INTO fts_chunks (content, document_id, chunk_id, file_name, file_path, file_type, page_number, chunk_index) " +
+            "SELECT c.Content, CAST(d.Id AS TEXT), CAST(c.Id AS TEXT), d.FileName, d.FilePath, d.FileType, " +
+            "CAST(c.PageNumber AS TEXT), CAST(c.ChunkIndex AS TEXT) " +
+            $"FROM document_chunks c JOIN documents d ON d.Id = c.DocumentId WHERE d.Id = {doc.Id};");
+        return doc;
+    }
+
+    private async Task<string?[]> FindAsync(string text) =>
+        (await _service.SearchAsync(Q(text))).Select(r => r.FileName).Order().ToArray();
+
+    [Fact]
+    public async Task Documents_indexed_by_an_older_version_are_found_after_the_update()
+    {
+        await _service.InitializeFtsAsync();
+        await SeedOlderDocumentAsync("contract.txt", "Page one.", JaContract);
+        await SeedOlderDocumentAsync("zh.txt", ZhContract);
+        await SeedOlderDocumentAsync("en.txt", "The termination clause.");
+        (await FindAsync("\u5951\u7D04")).Should().BeEmpty("the older rows hold the sentence as one word");
+
+        var updated = await _service.UpdateOlderRowsAsync();
+
+        updated.Should().Be(2, "the English document needs no update");
+        (await FindAsync("\u5951\u7D04")).Should().Equal("contract.txt");
+        (await FindAsync("\u5408\u540C")).Should().Equal("zh.txt");
+        (await FindAsync("termination")).Should().Equal("en.txt");
+        (await CountFtsRowsAsync()).Should().Be(4);
+    }
+
+    [Fact]
+    public async Task The_update_of_older_rows_happens_once()
+    {
+        await _service.InitializeFtsAsync();
+        await SeedOlderDocumentAsync("first.txt", JaContract);
+        await _service.UpdateOlderRowsAsync();
+
+        // Only a row that no version writes any more shows whether the text is read again.
+        await SeedOlderDocumentAsync("second.txt", JaLease);
+
+        (await _service.UpdateOlderRowsAsync()).Should().Be(0);
+        (await FindAsync("\u5951\u7D04")).Should().Equal("first.txt");
+    }
+
+    [Fact]
+    public async Task The_update_goes_on_at_the_next_start_after_a_document_failed()
+    {
+        await _service.InitializeFtsAsync();
+        var failing = await SeedOlderDocumentAsync("a.txt", JaContract);
+        await SeedOlderDocumentAsync("b.txt", JaLease);
+        await ExecuteRawAsync(
+            $"CREATE TRIGGER fail BEFORE INSERT ON fts_chunks_content WHEN new.c1 = '{failing.Id}' BEGIN SELECT RAISE(ABORT, 'disk'); END;");
+
+        (await _service.UpdateOlderRowsAsync()).Should().Be(1);
+        (await FindAsync("\u5951\u7D04")).Should().Equal("b.txt");
+        (await CountFtsRowsAsync(failing.Id)).Should().Be(1, "a document that fails keeps the rows it had");
+
+        await ExecuteRawAsync("DROP TRIGGER fail;");
+        (await _service.UpdateOlderRowsAsync()).Should().Be(1, "only the document that failed is left");
+        (await FindAsync("\u5951\u7D04")).Should().Equal("a.txt", "b.txt");
+    }
+
+    [Fact]
+    public async Task The_update_finds_older_rows_behind_many_others()
+    {
+        await _service.InitializeFtsAsync();
+        await _service.IndexDocumentChunksAsync(
+            SeedDocument("long.txt", chunkContents: Enumerable.Repeat("plain English text", 1200).ToArray()).Id);
+        await SeedOlderDocumentAsync("last.txt", JaContract);
+
+        (await _service.UpdateOlderRowsAsync()).Should().Be(1);
+        (await FindAsync("\u5951\u7D04")).Should().Equal("last.txt");
+    }
+
+    [Fact]
+    public async Task The_update_stops_when_it_is_cancelled_and_is_not_marked_done()
+    {
+        await _service.InitializeFtsAsync();
+        await SeedOlderDocumentAsync("a.txt", JaContract);
+
+        await FluentActions.Awaiting(() => _service.UpdateOlderRowsAsync(new CancellationToken(canceled: true)))
+            .Should().ThrowAsync<OperationCanceledException>();
+
+        (await _service.UpdateOlderRowsAsync()).Should().Be(1);
+    }
+
     // --- SearchAsync: guards -----------------------------------------------------
 
     [Fact]

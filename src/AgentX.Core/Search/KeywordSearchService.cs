@@ -40,6 +40,15 @@ public sealed class KeywordSearchService : IKeywordSearchService
     /// </summary>
     private const int MaxExcerptLength = 200;
 
+    /// <summary>
+    /// What <c>PRAGMA user_version</c> says when every row has its Japanese and Chinese characters
+    /// set apart. Nothing else in Agent-X uses this number; it is 0 in a database from before.
+    /// </summary>
+    private const int CurrentRowsVersion = 1;
+
+    /// <summary>How many rows are looked at before other work gets its turn at the database.</summary>
+    private const int RowsPerLook = 500;
+
     public KeywordSearchService(AgentXDbContext db, ILogger logger)
     {
         _db = db ?? throw new ArgumentNullException(nameof(db));
@@ -176,6 +185,45 @@ public sealed class KeywordSearchService : IKeywordSearchService
 
         var deleted = await cmd.ExecuteNonQueryAsync(ct).ConfigureAwait(false);
         _logger.Debug("Removed {Count} FTS5 entries for document {DocumentId}", deleted, documentId);
+    }
+
+    /// <inheritdoc />
+    public async Task<int> UpdateOlderRowsAsync(CancellationToken ct = default)
+    {
+        ct.ThrowIfCancellationRequested();
+
+        if (Convert.ToInt32(await ExecuteScalarAsync("PRAGMA user_version;", ct).ConfigureAwait(false)) >= CurrentRowsVersion)
+        {
+            return 0;
+        }
+
+        var documentIds = await FindDocumentsWithOlderRowsAsync(ct).ConfigureAwait(false);
+        var updated = 0;
+
+        foreach (var documentId in documentIds)
+        {
+            ct.ThrowIfCancellationRequested();
+
+            try
+            {
+                await IndexDocumentChunksAsync(documentId, ct).ConfigureAwait(false);
+                updated++;
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException and not ObjectDisposedException)
+            {
+                // Logged where it happened. The document keeps its older rows until the next call.
+            }
+        }
+
+        if (updated == documentIds.Count)
+        {
+            await ExecuteScalarAsync($"PRAGMA user_version = {CurrentRowsVersion};", ct).ConfigureAwait(false);
+        }
+
+        _logger.Information(
+            "Keyword index updated for Japanese and Chinese: {Updated} of {Count} documents", updated, documentIds.Count);
+
+        return updated;
     }
 
     /// <inheritdoc />
@@ -381,6 +429,60 @@ public sealed class KeywordSearchService : IKeywordSearchService
     }
 
     // -- Private helpers --
+
+    /// <summary>The documents with a row that has Japanese or Chinese characters, but not set apart.</summary>
+    private async Task<IReadOnlyCollection<long>> FindDocumentsWithOlderRowsAsync(CancellationToken ct)
+    {
+        var documentIds = new SortedSet<long>();
+        long lastRow = 0;
+        int seen;
+
+        do
+        {
+            using var gate = EnterRawSqlSection();
+            var connection = _db.Database.GetDbConnection();
+            await EnsureConnectionOpenAsync(connection, ct).ConfigureAwait(false);
+
+            // The content table of FTS5: c0 is the text and c1 the document.
+            using var cmd = connection.CreateCommand();
+            cmd.CommandText = @"
+                SELECT id, c1, c0 GLOB @pattern AND instr(c0, @separator) = 0
+                FROM fts_chunks_content
+                WHERE id > @lastRow
+                ORDER BY id
+                LIMIT @count;";
+            cmd.Parameters.Add(CreateParameter(cmd, "@pattern", CjkText.GlobPattern));
+            cmd.Parameters.Add(CreateParameter(cmd, "@separator", CjkText.Separator.ToString()));
+            cmd.Parameters.Add(CreateParameter(cmd, "@lastRow", lastRow));
+            cmd.Parameters.Add(CreateParameter(cmd, "@count", RowsPerLook));
+
+            seen = 0;
+            using var reader = await cmd.ExecuteReaderAsync(ct).ConfigureAwait(false);
+            while (await reader.ReadAsync(ct).ConfigureAwait(false))
+            {
+                seen++;
+                lastRow = reader.GetInt64(0);
+                if (reader.GetInt64(2) != 0)
+                {
+                    documentIds.Add(long.Parse(reader.GetString(1)));
+                }
+            }
+        }
+        while (seen == RowsPerLook);
+
+        return documentIds;
+    }
+
+    private async Task<object?> ExecuteScalarAsync(string sql, CancellationToken ct)
+    {
+        using var gate = EnterRawSqlSection();
+        var connection = _db.Database.GetDbConnection();
+        await EnsureConnectionOpenAsync(connection, ct).ConfigureAwait(false);
+
+        using var cmd = connection.CreateCommand();
+        cmd.CommandText = sql;
+        return await cmd.ExecuteScalarAsync(ct).ConfigureAwait(false);
+    }
 
     /// <summary>
     /// Holds the shared context's database gate for a raw ADO.NET section. Commands created
