@@ -6,14 +6,26 @@ namespace AgentX.Core.Search;
 internal static class QueryText
 {
     /// <summary>
+    /// What stands between two words: spaces, and the punctuation of English and of Japanese and
+    /// Chinese (its space, comma, full stop, brackets, and the full-width signs).
+    /// </summary>
+    public static readonly char[] Separators =
+    [
+        ' ', '\t', '\n', '\r', ',', '.', '!', '?', ';', ':', '(', ')', '[', ']', '{', '}', '"', '\'',
+        '\u3000', '\u3001', '\u3002', '\u300C', '\u300D', '\u300E', '\u300F', '\u3010', '\u3011',
+        '\uFF01', '\uFF08', '\uFF09', '\uFF0C', '\uFF1A', '\uFF1B', '\uFF1F'
+    ];
+
+    /// <summary>
     /// The words an excerpt is centered on. Words of one or two letters occur everywhere and are
-    /// left out, except in Chinese and Japanese, where most words are that short.
+    /// left out, except in Chinese and Japanese, where most words are that short. A question in these
+    /// languages is one long word, so its parts are among them.
     /// </summary>
     public static IReadOnlyList<string> Words(string query) =>
         query
-            .Split([' ', '\t', '\n', '\r', ',', '.', '!', '?', ';', ':', '"', '\'', '(', ')', '[', ']', '{', '}'],
-                StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Split(Separators, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
             .Where(word => word.Length >= 3 || word.Any(TokenEstimator.IsCjk))
+            .SelectMany(word => CjkText.Terms(word).Prepend(word))
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToList();
 }
