@@ -109,8 +109,8 @@ and the version. A click on a lamp opens its page.
   downloaded in the wizard becomes the active provider at once. Leaving the wizard early counts
   as skipping it. There is no passphrase on a new installation.
 - **Release verification:** releases with installers get a cosign-signed `SHA256SUMS.txt`
-  (docs/RELEASE-SIGNING.md). The v2.1.1 installers were published before this and have no such
-  signature.
+  (docs/RELEASE-SIGNING.md). The v2.1.1 installers, which had no such
+  signature, are no longer offered.
 
 ---
 
@@ -541,4 +541,4 @@ the extension needs the token from Settings > Connections (regenerating it revok
 
 ---
 
-*Last updated: 2026-12-26*
+*Last updated: 2026-12-29*
