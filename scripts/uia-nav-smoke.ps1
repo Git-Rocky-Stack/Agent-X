@@ -455,6 +455,11 @@ function Invoke-Shift([string]$shift) {
                     continue
                 }
 
+                # The title of this column belongs to the editor. New Workflow opens it, Cancel closes
+                # it below, and nothing is saved in between.
+                $editor = $col.Tag -eq 'Workflows' -and (Invoke-ByName $root $reswValues['WfBuilder_NewWorkflow.Content'])
+                if ($editor) { Start-Sleep -Milliseconds 900 }
+
                 $title = Find-Title $scroller $col.Title
                 $content = Measure-Content $scroller
                 if (-not $title -or $content.Count -lt 1) {
@@ -482,6 +487,7 @@ function Invoke-Shift([string]$shift) {
                 $results += [pscustomobject]@{ Shift=$shift; Page="$($col.Tag) column"; Result=($(if ($ok) {'PASS'} else {'FAIL'})); Detail=$detail }
                 Write-Host ("  {0,-5} {1,-18} {2}" -f $(if ($ok) {'PASS'} else {'FAIL'}), "$($col.Tag) column", $detail)
                 if ($CaptureDir) { Save-Capture $hwnd (Join-Path $CaptureDir "$shift-$($col.Tag)-column.png") | Out-Null }
+                if ($editor) { Invoke-ByName $scroller $reswValues['WfBuilder_Cancel.Content'] | Out-Null }
             }
         }
 
