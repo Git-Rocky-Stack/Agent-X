@@ -1,18 +1,10 @@
-# Agent-X - Intelligence Hub
+# Agent-X Product Documentation
 
-**Local-first AI document intelligence for Windows**
+Agent-X is a native Windows app that turns the documents on your computer into a knowledge base. You import files, web pages and audio; Agent-X splits their text into passages and indexes them by meaning and by word. You can then search them, ask questions that are answered from them with citations, and chat with a language model.
 
-Agent-X is a native Windows desktop application that turns the documents on your computer into a knowledge base you can search and question in plain language. You import files, web pages and audio; Agent-X extracts their text, splits it into passages, embeds the passages and adds them to a keyword index. You can then search by meaning or by keyword, ask questions that are answered from your own documents with citations, and chat with a language model that keeps facts you told it.
+The default AI model runs on your computer. Text leaves it only through services you set up; [Privacy](#privacy-what-leaves-the-computer-and-when) lists every case. Agent-X sends no telemetry and needs no account.
 
-The default AI model runs inside Agent-X on your computer. Text leaves the computer only through services you configure: a cloud AI provider (OpenAI or Anthropic), an Ollama server on another machine, an OpenAI embedding model, web search for Research Mode, the calendar and email connectors, Web Import, and model downloads. [Privacy: What Leaves the Computer and When](#privacy-what-leaves-the-computer-and-when) lists every case. Agent-X sends no telemetry and needs no account.
-
-**What makes Agent-X different:**
-
-- **Built-in local model.** Llama 3.2 3B Instruct (a Q4_K_M GGUF file of about 2 GB) runs inside the app through LLamaSharp, with no separate server. The OFFLINE installer bundles it; with the default SLIM installer the onboarding wizard downloads it from Hugging Face (`src/AgentX.Core/AI/BuiltInModelCatalog.cs`).
-- **A retrieval pipeline for Ask Your Files.** Multi-query expansion, a hypothetical answer (HyDE) for long questions, hybrid semantic and keyword search merged with Reciprocal Rank Fusion, PII redaction, reranking, parent-passage expansion, compression and numbered citations (`src/AgentX.Core/Search/RagPipeline.cs`).
-- **One local database.** SQLite with 37 Entity Framework Core tables, a vector table and an FTS5 keyword index; optional SQLCipher encryption; an HNSW index once the vault holds more than 10,000 embeddings.
-- **29 pages on the navigation rail and six UI languages**, a Command Palette and Jump To, and a local REST API for the browser extension and the Android companion.
-- **Optional NVIDIA GPU offload** of the built-in model, sized from the GPU's video memory. It needs the NVIDIA CUDA 12 Toolkit on the computer (`src/AgentX.Core/AI/Providers/LocalLlmProvider.cs`).
+This page describes every feature, setting and data file. New here? Start with the [Quick start](user-guide/getting-started/quick-start.md).
 
 > **Version:** 2.5.1 "Chassis", December 29, 2026; see the [CHANGELOG](../CHANGELOG.md)
 > **Scope:** 29 navigation pages (`src/AgentX.App/MainWindow.xaml`), 37 database tables (`src/AgentX.Core/Data/AgentXDbContext.cs`), 6 UI languages (`src/AgentX.App/Strings/`)
@@ -31,33 +23,29 @@ The default AI model runs inside Agent-X on your computer. Text leaves the compu
 5. [Installation](#installation)
 6. [Build from Source](#build-from-source)
 7. [Configuration](#configuration)
-8. [Application Architecture](#application-architecture)
-9. [Pages and Navigation](#pages-and-navigation)
-10. [Core Service Layer](#core-service-layer)
-11. [Data Storage](#data-storage)
-12. [Backup, Sync and Connectors](#backup-sync-and-connectors)
-13. [Companion Apps and Plugins](#companion-apps-and-plugins)
-14. [Keyboard Shortcuts](#keyboard-shortcuts)
-15. [Pricing](#pricing)
-16. [Project Structure](#project-structure)
-17. [Technology Stack](#technology-stack)
-18. [Further Documentation](#further-documentation)
-19. [Contributing](#contributing)
-20. [License](#license)
+8. [Pages and Navigation](#pages-and-navigation)
+9. [How It Works](#how-it-works)
+10. [Data Storage](#data-storage)
+11. [Backup, Sync and Connectors](#backup-sync-and-connectors)
+12. [Companion Apps and Plugins](#companion-apps-and-plugins)
+13. [Keyboard Shortcuts](#keyboard-shortcuts)
+14. [Technology Stack](#technology-stack)
+15. [Further Documentation](#further-documentation)
+16. [License](#license)
 
 ---
 
 ## Release Status
 
-Version 2.5.1 "Chassis" is the version in this source tree. It repairs two small things in 2.5.0, the version that moved Agent-X to Windows App SDK 2, which Microsoft supports. The [release notes](v2.5.1-RELEASE-NOTES.md) say what to know before an upgrade, and the [CHANGELOG](../CHANGELOG.md) has the details. Coming from 2.3.0, read the [release notes of 2.4.0](v2.4.0-RELEASE-NOTES.md) too: that version made Workspace Profiles take effect and moved Agent-X to .NET 10. Coming from 2.2.0 or earlier, read the [release notes of 2.3.0](v2.3.0-RELEASE-NOTES.md) first: that version rebuilt every page in the Solid State design ([DESIGN.md](../DESIGN.md)) and repaired most of what is behind the pages.
+This source tree is version 2.5.1 "Chassis". The [release](https://github.com/Git-Rocky-Stack/Agent-X/releases/tag/v2.5.1) has a code-signed SLIM installer, and so have 2.5.0 and 2.4.0; 2.1.2, 2.2.0 and 2.3.0 are source code only.
 
-The [v2.5.1 release](https://github.com/Git-Rocky-Stack/Agent-X/releases/tag/v2.5.1) has a code-signed SLIM installer, and so have 2.5.0 and 2.4.0. Versions 2.1.2, 2.2.0 and 2.3.0 are source code and release notes only.
+Before an upgrade, read the release notes of each version since yours: [2.5.1](v2.5.1-RELEASE-NOTES.md), [2.5.0](v2.5.0-RELEASE-NOTES.md), [2.4.0](v2.4.0-RELEASE-NOTES.md), [2.3.0](v2.3.0-RELEASE-NOTES.md). Every change is in the [changelog](../CHANGELOG.md).
 
 ---
 
 ## Feature Overview
 
-Every feature is free and available to every user. The built-in model and Ollama run on your computer; OpenAI and Anthropic are optional and use your own API keys.
+Every feature is free: there are no paid tiers, activation or limits. OpenAI, Anthropic and web search services bill you directly, under your own keys.
 
 ### Documents and Knowledge
 
@@ -182,7 +170,7 @@ There are two kinds of installer:
 - **SLIM**: `AgentX-Setup-2.5.1-x64.exe` (191 MiB), attached to the [v2.5.1 release](https://github.com/Git-Rocky-Stack/Agent-X/releases/tag/v2.5.1). It does not contain the model; the onboarding wizard downloads it on first run.
 - **OFFLINE**: `AgentX-Setup-2.5.1-x64-offline.exe` (about 2 GiB). It contains the model, so the computer never needs a connection. It has not been published for 2.5.1; build it yourself ([Build from Source](#build-from-source)).
 
-The published installer is code-signed, so Windows names its publisher. SmartScreen may still ask you to confirm while the release is new. The installers of 2.1.1 are not signed and lack later security fixes, among them the token that protects the local REST API; do not use them.
+The published installer is code-signed, so Windows names its publisher. SmartScreen may still ask you to confirm while the release is new.
 
 ### Setup
 
@@ -345,53 +333,6 @@ A search, a question, a title or a branch name appears in a line as its length, 
 
 ---
 
-## Application Architecture
-
-`AgentX.sln` holds the desktop app, its core library and the tests. The desktop app depends on the core library; the core library has no WinUI dependency.
-
-```
-AgentX.sln
-  src/AgentX.App           WinUI 3 desktop app (views, view models, shell, UI services)
-  src/AgentX.Core          Services, AI providers, search, data layer
-  tests/AgentX.Tests       xUnit tests for Core, plus App view models and services compiled in by link
-  tools/LocaleAudit        Translation key parity checker (with tests/LocaleAudit.Tests)
-```
-
-Outside the solution: `src/AgentX.Mobile` (the MAUI Android companion), `browser-extension/` (the Agent-X Web Clipper) and `plugins/sample-plugin/`.
-
-### AgentX.App
-
-- **Composition root.** `App.xaml.cs` builds the host with `Microsoft.Extensions.Hosting`, registers the services, loads `appsettings.json` and `RagPrompts.json`, and configures Serilog.
-- **Shell.** `MainWindow` hosts the `NavigationView` rail and the page `Frame`, the Command Palette, Jump To (`MainWindow.JumpTo.cs`), keyboard shortcut routing (`ShortcutCatalog`, `ShortcutInputRouter`), the folding of the rail (`MainWindow.Rail.cs`), the instrument strip, the notification-area icon and the onboarding flow (`MainWindow.StatusTrayOnboarding.cs`), and the window backdrop (Mica Alt, then Desktop Acrylic, then a solid background, in `ChromeService`).
-- **Views and view models.** Pages in `Views/`, view models in `ViewModels/` built with `CommunityToolkit.Mvvm` (`ObservableObject`, `[ObservableProperty]`, `[RelayCommand]`). Pages keep their instance in the `Frame` cache (`NavigationCacheMode="Enabled"`), except the Knowledge Graph and Onboarding, which are rebuilt on each visit. Pages create their view model with `PageViewModelFactory.Create<T>()`, which uses `ActivatorUtilities` so the root container does not hold a view model after its page is gone; code outside constructors resolves services with `App.GetService<T>()`.
-- **Resources.** UI text comes from `Strings/<locale>/Resources.resw` through `x:Uid`; styles and theme dictionaries follow the Solid State design system in [DESIGN.md](../DESIGN.md).
-
-### AgentX.Core
-
-| Folder | Contents |
-|---|---|
-| `AI/` | Provider interface and providers, `AiService`, embeddings, context window management, model routing, multi-agent orchestration, hardware detection, the built-in model catalog and download |
-| `Configuration/` | `RagConfiguration` (the `Rag` section of `appsettings.json`) |
-| `Data/` | `AgentXDbContext`, entities, EF Core migrations and the migration runner, the encrypted connection factory, vector stores |
-| `Documents/` | `DocumentService`, file processors, chunking |
-| `Search/` | Semantic, keyword and hybrid search, and the stages of the retrieval pipeline |
-| `Services/` | Analytics, Annotations, Api, Audio, Backup, Chat, Collections, Export, FeatureFlags, Feedback, Inbox, Indexing, Intelligence, Localization, OAuth, Plugins, Privacy, Screen, Search (web search), Security, Settings, Shortcuts, Sync, Tagging, TemporalIdentity, Web, Workflows, Workspace |
-| Other | `Constants/`, `Exceptions/`, `Helpers/`, `Math/`, `Observability/`, `Validation/` |
-
-### Startup Sequence
-
-1. `OnLaunched` builds the host and applies the saved UI language before any window exists, so the shell loads in that language.
-2. The main window is created and shown, and the notification-area icon is set up.
-3. `InitializeCoreServicesAsync` finishes or undoes an encryption change a crash interrupted, then unlocks the database: with the DPAPI-wrapped key, or for an older passphrase keystore by asking for the passphrase.
-4. The startup orchestrator applies pending EF Core migrations and, only if that succeeds, starts the local REST API and the built-in connectors. If migration fails, Agent-X starts no data feature and shows "Agent-X could not start" with recovery steps.
-5. The FTS5 keyword index is initialized, auto-sync resumes when it was on, workflow runs left running by an earlier session are marked as interrupted, and the profile marked **Use this profile when Agent-X starts** is put into use.
-6. The AI service creates the active provider, with the model of the profile in use if there is one, and checks its connection (this loads the built-in model when it is the active provider). Then the instrument strip starts its readings, and feature flags, the theme, enabled plugins, scheduled backups, the indexing pipeline and the watch folders start. Japanese and Chinese documents indexed by version 2.5.1 or earlier get their keyword entries again, once, in the background.
-7. If onboarding has not been completed, the shell hides the navigation rail and opens the onboarding wizard.
-
-One copy runs for each data folder. Starting Agent-X a second time shows the window of the copy that is running, also when it was closed to the notification area.
-
----
-
 ## Pages and Navigation
 
 The rail in `MainWindow.xaml` has 29 pages: 28 in four groups and Settings in its footer. The tag is the page's navigation key. Onboarding is not on the rail; it opens from Jump To.
@@ -431,40 +372,22 @@ The rail in `MainWindow.xaml` has 29 pages: 28 in four groups and Settings in it
 
 ---
 
-## Core Service Layer
+## How It Works
+
+The app is a WinUI 3 desktop app (`src/AgentX.App`) on a library without interface code (`src/AgentX.Core`). This section covers what affects your results. [ARCHITECTURE.md](ARCHITECTURE.md) describes the solution, the startup, every service and the data flows.
+
+One copy runs for each data folder. Starting Agent-X a second time shows the window of the copy that is running, also when it was closed to the notification area.
 
 ### AI Providers
 
-Each backend implements `IAiProvider` (`src/AgentX.Core/AI/IAiProvider.cs`):
-
-```csharp
-public interface IAiProvider : IDisposable
-{
-    string ProviderId { get; }
-    string DisplayName { get; }
-    bool IsAvailable { get; }
-
-    Task<bool> CheckConnectionAsync(CancellationToken ct = default);
-    Task<IReadOnlyList<AiModel>> ListModelsAsync(CancellationToken ct = default);
-    Task PullModelAsync(string modelName, IProgress<ModelDownloadProgress>? progress = null, CancellationToken ct = default);
-    Task DeleteModelAsync(string modelName, CancellationToken ct = default);
-    IAsyncEnumerable<string> StreamChatAsync(IReadOnlyList<ChatMessage> messages, ChatOptions? options = null, CancellationToken ct = default);
-    Task<string> ChatAsync(IReadOnlyList<ChatMessage> messages, ChatOptions? options = null, CancellationToken ct = default);
-    Task<float[]> GenerateEmbeddingAsync(string text, string modelName, CancellationToken ct = default);
-    Task<IReadOnlyList<float[]>> GenerateEmbeddingsAsync(IReadOnlyList<string> texts, string modelName, CancellationToken ct = default);
-}
-```
-
-| Id | Class | Transport and behavior |
+| Id | Runs | Behavior |
 |---|---|---|
-| `local` | `LocalLlmProvider` | LLamaSharp 0.19.0 inside the app, loading a GGUF file from `Models` with an 8,192-token context. Two catalog models: Llama 3.2 3B Instruct Q4_K_M (the default) and Llama 3.2 1B Instruct Q4_K_M, both from Hugging Face. A download is used only when it has the SHA-256 the catalog lists. Picking a model with Set Active in Model Manager lasts for the session only |
-| `ollama` | `OllamaProvider` | OllamaSharp 4.0.6 over HTTP to the Ollama address. The connection check gives up after 3 seconds, so a missing Ollama server is reported quickly |
-| `openai` | `OpenAiProvider` | `HttpClient` to the Chat Completions API, streamed with server-sent events. Reasoning models (o1, o3, o4 and gpt-5 families) get `max_completion_tokens` and no sampling parameters |
-| `anthropic` | `AnthropicProvider` | `HttpClient` to the Messages API, streamed with server-sent events. The model list comes from the Models API, with a fallback list (Claude Opus 5.5, Claude Sonnet 5, Claude Haiku 4.5). Temperature is sent only to older model families, clamped to 0 to 1. No embeddings |
+| `local` | Inside the app (LLamaSharp) | A GGUF file from `Models`, with a context of 8,192 tokens. Two models can be downloaded: Llama 3.2 3B Instruct (the default) and 1B Instruct, both Q4_K_M. A download is used only when it has the SHA-256 the catalog lists. A model picked with Set Active lasts for the session |
+| `ollama` | At the Ollama address | Any model of the server. A server that does not answer within 3 seconds counts as missing |
+| `openai` | OpenAI, or a compatible server | Chat Completions API. Reasoning models (o1, o3, o4 and gpt-5 families) get no temperature |
+| `anthropic` | Anthropic | Messages API. The models come from your account; when the list cannot be read, Claude Opus 5.5, Claude Sonnet 5 and Claude Haiku 4.5 are offered. Temperature is sent only to older models. No embeddings |
 
-Cloud usage is recorded by the cost tracker (`src/AgentX.Core/AI/Models/CostTracker.cs`).
-
-While a workspace profile is in use, `ActiveProfileService` (`src/AgentX.Core/Services/Workspace/`) has `AiService` answer with the model of the profile. Settings are not written, and when the active provider does not have that model, the one from Settings answers.
+While a workspace profile is in use, its model answers. When the active provider does not have that model, the one from Settings does.
 
 ### Embeddings
 
@@ -477,28 +400,11 @@ While a workspace profile is in use, `ActiveProfileService` (`src/AgentX.Core/Se
 
 Sizes differ by model: `all-minilm` gives 384 dimensions, `nomic-embed-text` 768, `text-embedding-3-small` 1,536 and the built-in 3B model 3,072. Passages embedded with another model are left out of semantic search, so re-index the vault after changing the embedding model (Knowledge Vault: **Select**, **Select All**, **Re-index**).
 
-### Hybrid Search and RRF Fusion
+### Search
 
-`HybridSearchOrchestrator` runs a `SearchQuery` in one of three modes:
-
-- **Semantic:** `SemanticSearchService` embeds the query and asks `IVectorStore` for the nearest passages (cosine similarity).
-- **Keyword:** `KeywordSearchService` queries the `fts_chunks` FTS5 table with BM25 ranking. Stop words are dropped, the remaining terms are combined with OR, and scores are relative to the best match.
-- **Hybrid:** both run in parallel with `TopK` multiplied by `RetrievalMultiplier` (3, at most `RetrievalCap`, 500). Each side first drops results below the minimum score on its own scale, then the lists are merged with Reciprocal Rank Fusion:
-
-```
-RRF_score = sum(1 / (k + rank_i))   k = 60, over each list the passage appears in
-```
-
-The fused score is divided by the highest possible score, 2 / (k + 1), to fall between 0 and 1. If one backend fails, the results of the other are returned.
-
-### Vector Store
-
-Embeddings are stored as float BLOBs with a precomputed magnitude in the `vec_embeddings` table of the main database. `VectorStoreFactory` picks the store from `settings.json`:
-
-- `enableHnswIndex` `true` (the default): `HnswVectorStore` builds an in-memory HNSW index (HnswLite; `hnswM` 16, `hnswEfConstruction` 200) and uses it once there are more than `hnswFallbackThreshold` (10,000) embeddings. Below that, and for a query embedding of another size, it scans all embeddings. The index is saved as `hnsw-index.bin`, `hnsw-index.json` and `hnsw-stale-ids.json` in the data folder while the database is not encrypted; with encryption on it is kept in memory only and rebuilt at each start.
-- `enableHnswIndex` `false`: `SqliteVecStore` always scans.
-
-The database uses WAL journal mode, so searches can run while documents are indexed.
+- **Semantic** embeds the query and finds the nearest passages by cosine similarity. Up to 10,000 embeddings are compared one by one; above that, an HNSW index is used.
+- **Keyword** looks the words up in an FTS5 index, ranked by BM25. Common English words are ignored, any of the others may match, and scores are relative to the best hit. Japanese and Chinese words are found inside a sentence too. Documents in these languages that version 2.5.1 or earlier indexed get their entries for this once, in the background, at the first start.
+- **Hybrid** runs both in parallel, each for three times as many results (at most 500), and merges the lists with Reciprocal Rank Fusion (k = 60). If one fails, the results of the other are returned.
 
 ### Document Processing Pipeline
 
@@ -536,38 +442,9 @@ Plugins can add formats that no built-in processor handles. The Import Files pic
 
 The number of passages kept is Passages per Answer (Settings, default 5). The prompts are in `RagPrompts.json`.
 
-### Conversation Memory
-
-The desktop app uses `SemanticMemoryService`. After each completed reply it extracts memories with a background model call, in categories such as `user_preference`, `project_context` and `technical_preference`, each with a confidence. For every new message it retrieves up to 8 memories whose embedding similarity to the message is 0.65 or more and adds them to the context. `ConversationMemoryService` reads and deletes the stored memories for the Context panel, asks the model for the three suggested follow-up questions after a reply, and extracts memories itself only when no semantic memory service is registered. Long conversations also get durable summaries (`ConversationSummaryService`), which are part of the context and appear in the Context panel and on the Analytics page.
-
-### Knowledge Graph Construction
-
-`KnowledgeGraphService.BuildGraphAsync`:
-
-1. Loads the documents with their Collections and tags, all Collections and all tags.
-2. Creates nodes: a document node grows with its passage count (14 + 2 per passage, at most 40), Collection nodes are 32 and tag nodes 16.
-3. Creates edges from documents to their Collections and tags, and between documents that share a Collection or tag of at most 50 documents, weighted by how many they share.
-4. Places the nodes at random positions from a fixed seed (42), so the layout is the same each time.
-5. Runs 100 iterations of a force-directed layout: repulsion between all nodes (strength 5000), attraction along edges (strength 0.01, ideal length 100), gravity toward the center (0.01) and damping (0.85).
-
-The page draws the result on a `Canvas`, scaled to the window, and zooms in from the whole graph up to 4 times; zoomed in, it scrolls.
-
 ### Local REST API
 
-`ApiHostService` listens on `http://localhost:9846/` while **Local API** is on. Every route except `GET /api/extension/health` needs the header `Authorization: Bearer <API Token>`.
-
-| Method and path | Purpose |
-|---|---|
-| `GET /api/health` | Status of the app |
-| `GET /api/documents`, `GET /api/documents/{id}` | Documents |
-| `GET /api/conversations`, `GET /api/conversations/{id}` | Conversations |
-| `GET /api/collections` | Collections |
-| `POST /api/search` | Search the vault |
-| `POST /api/inbox/clip` | Add a clipped page to the Smart Inbox |
-| `GET /api/auth/check` | Check a token |
-| `GET /api/extension/health` | Health probe for the browser extension (no token) |
-
-[API-REFERENCE.md](API-REFERENCE.md) documents the requests and responses.
+While **Local API** is on, Agent-X answers on `http://localhost:9846/`: documents, conversations, collections, search, and clipping to the Smart Inbox. Every route except the extension's health probe needs the header `Authorization: Bearer <API Token>`. [API_ENDPOINTS.md](../API_ENDPOINTS.md) documents the routes.
 
 ---
 
@@ -686,57 +563,6 @@ Global shortcuts are defined in `ShortcutCatalog` (`src/AgentX.App/Services/Shor
 
 ---
 
-## Pricing
-
-Agent-X is free and open-source under the MIT License ([LICENSE](../LICENSE)). There are no paid tiers, subscriptions, activation, document limits or feature gates. Cloud providers (OpenAI, Anthropic) and web search services bill you directly under your own accounts.
-
----
-
-## Project Structure
-
-```
-Agent-X/
-    AgentX.sln                  Desktop app, core library, tests, LocaleAudit
-    Directory.Build.props       Version, C# 14, shared build settings
-    global.json                 .NET SDK 10.0.405, rollForward latestFeature
-    THIRD-PARTY-NOTICES.txt     Licenses of the libraries, fonts and AI models; ships with the app
-    src/
-        AgentX.App/             WinUI 3 desktop app
-            Program.cs          Entry point: one copy for each data folder
-            App.xaml.cs         Host, service registration, startup, logging
-            MainWindow.*        Shell: navigation, Command Palette, Jump To, instrument strip,
-                                tray, onboarding
-            Assets/             Icon and the images of the hardware look
-            Controls/           Plates, displays, lamps, readouts, chat messages, notifications,
-                                connector accounts
-            Converters/, Helpers/, Models/, Selectors/
-            Services/           Shortcuts, localization, theme, tray, instrument strip, Operations
-            Strings/<locale>/   Resources.resw for en-US, de, es, fr, ja, zh-CN
-            Styles/, Themes/    Resource dictionaries (Solid State design system)
-            ViewModels/         Page and dialog view models
-            Views/              Pages, dialogs, Quick Chat window
-            appsettings.json    Rag section
-            RagPrompts.json     Retrieval prompts
-        AgentX.Core/            Services, AI, search, data (no WinUI)
-            AI/, Configuration/, Constants/, Data/, Documents/, Exceptions/,
-            Helpers/, Math/, Observability/, Search/, Services/, Validation/
-        AgentX.Mobile/          MAUI Android companion (not in AgentX.sln)
-    tests/
-        AgentX.Tests/           xUnit tests
-        LocaleAudit.Tests/      Tests for the locale audit tool
-    tools/LocaleAudit/          Translation key parity checker (CI gate)
-    browser-extension/          Agent-X Web Clipper (Manifest V3, TypeScript)
-    plugins/sample-plugin/      Sample document processor plugin
-    installer/AgentX-Setup.iss  Inno Setup 6 script (SLIM and OFFLINE profiles)
-    scripts/                    build-installers.ps1, publish-offline-installer.ps1,
-                                download-model.ps1, check-coverage.ps1, uia-nav-smoke.ps1
-                                and localization helpers
-    models/                     The GGUF file the OFFLINE installer bundles (empty in git)
-    docs/                       Documentation
-```
-
----
-
 ## Technology Stack
 
 | Category | Package | Version |
@@ -779,17 +605,13 @@ Agent-X/
 | [FAQ](user-guide/faq.md), [Troubleshooting](user-guide/troubleshooting.md), [Glossary](user-guide/glossary.md), [Keyboard shortcuts](user-guide/keyboard-shortcuts.md) | Answers, fixes, terms and keys |
 | [KNOWN-ISSUES.md](KNOWN-ISSUES.md) | Current limitations |
 | [ARCHITECTURE.md](ARCHITECTURE.md), [DEVELOPER-GUIDE.md](DEVELOPER-GUIDE.md), [SERVICE-REFERENCE.md](SERVICE-REFERENCE.md) | Architecture, development and services |
-| [API-REFERENCE.md](API-REFERENCE.md), [MOBILE-TRANSPORT.md](MOBILE-TRANSPORT.md) | Local REST API and the Android connection |
+| [API_ENDPOINTS.md](../API_ENDPOINTS.md), [MOBILE-TRANSPORT.md](MOBILE-TRANSPORT.md) | The local REST API, every outbound connection, and the Android connection |
+| [API-REFERENCE.md](API-REFERENCE.md), [DATABASE_SCHEMA.md](../DATABASE_SCHEMA.md) | The types of `AgentX.Core`, and the database tables |
 | [PLUGIN-DEVELOPMENT-GUIDE.md](PLUGIN-DEVELOPMENT-GUIDE.md) | Writing plugins |
+| [CONTRIBUTING.md](../CONTRIBUTING.md), [SECURITY.md](../SECURITY.md) | How to contribute, and how to report a vulnerability |
 | [CI.md](CI.md), [RELEASE-SIGNING.md](RELEASE-SIGNING.md) | CI workflows and signing releases |
 | [DESIGN.md](../DESIGN.md) | The Solid State design system |
 | [CHANGELOG](../CHANGELOG.md), release notes of [2.5.1](v2.5.1-RELEASE-NOTES.md), [2.5.0](v2.5.0-RELEASE-NOTES.md), [2.4.0](v2.4.0-RELEASE-NOTES.md) and [2.3.0](v2.3.0-RELEASE-NOTES.md) | What changed, and what to know before an upgrade |
-
----
-
-## Contributing
-
-[CONTRIBUTING.md](../CONTRIBUTING.md) covers building, the tests, what CI checks (build and tests, formatting, locale parity, dependency audit, the extension and the Android build) and the code conventions. Report security problems as described in [SECURITY.md](../SECURITY.md), and see [CODE_OF_CONDUCT.md](../CODE_OF_CONDUCT.md). Bugs and feature requests go to [GitHub Issues](https://github.com/Git-Rocky-Stack/Agent-X/issues).
 
 ---
 

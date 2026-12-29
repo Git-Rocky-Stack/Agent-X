@@ -205,6 +205,9 @@ public partial class ChatViewModel : ObservableObject, IDisposable
     /// <summary>How long typing has to pause before the list is searched.</summary>
     internal TimeSpan ConversationSearchDelay { get; set; } = TimeSpan.FromMilliseconds(250);
 
+    /// <summary>The search the last letter typed has started; it ends when the list shows the result.</summary>
+    internal Task ConversationSearch { get; private set; } = Task.CompletedTask;
+
     private int _conversationListRequest;
     private string? _listedFolder;
 
@@ -961,7 +964,7 @@ public partial class ChatViewModel : ObservableObject, IDisposable
     }
 
     partial void OnConversationSearchQueryChanged(string value)
-        => _ = SearchConversationsSoonAsync();
+        => ConversationSearch = SearchConversationsSoonAsync();
 
     // -- Commands: Messaging --
 
