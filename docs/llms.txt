@@ -159,7 +159,9 @@ Windows account. Off by default.
     local REST API on localhost:9846, and an Android companion app.
 11. **Workspace Profiles:** switch model and collections together with Use Profile and Stop Using;
     one profile can be used from the start of the app.
-12. **Six UI languages:** English, German, Spanish, French, Japanese, Simplified Chinese.
+12. **Past Self:** a local record of the beliefs you state in English, shown as they were at an earlier
+    time, and drafts with the sentence length and tone of your own writing.
+13. **Six UI languages:** English, German, Spanish, French, Japanese, Simplified Chinese.
 
 ---
 
@@ -251,4 +253,4 @@ libraries, fonts and AI models keep their own licenses: see THIRD-PARTY-NOTICES.
 ## Version
 
 **Documentation Version:** 2.5.1
-**Last Updated:** 2026-12-26
+**Last Updated:** 2026-12-29
