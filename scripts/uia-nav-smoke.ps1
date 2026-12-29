@@ -12,30 +12,27 @@
     1. the process is still alive (a page that throws during realization kills
        the app or leaves the previous page on screen),
     2. the rail reports the item selected,
-    3. the content area now contains an element declared by that page's XAML:
+    3. the content area now contains an element that only this page declares:
        the live UIA tree's AutomationIds and Names are intersected with the
-       x:Name values and Text literals read from Views\<Page>.xaml, so the anchor
-       set maintains itself when pages change.
+       x:Name values and Text literals read from Views\<Page>.xaml, less those
+       that another page or the rail has too. The anchor set maintains itself
+       when pages change.
 
-  Then it opens the Ctrl+K palette, checks that a row exists for every rail
-  label, types a query and checks the matching row survives, and closes it.
+  Then it opens the Ctrl+K palette, scrolls through its list and checks that a row
+  exists for every rail label, types a query and checks the matching row survives,
+  and closes it.
 
-  Then it measures the centering of every width-capped content column, and
-  exercises Ctrl+N:
+  Then it measures where every page's content column stands, and exercises Ctrl+N:
 
-    4. content centering: every page whose named, not-Collapsed ScrollViewer wraps
-       a content column capped at 600 or more is visited, and the union of that
-       scroller's onscreen descendants is measured against the scroller. The page
-       set is read from the XAML's structure rather than from the presence of the
-       ContentColumn.Fill binding, because keying the check off the fix means
-       deleting the fix also deletes the check.
-
-       Both failure modes are checked, because each hides the other: a Stretch
-       column is arranged at its cap but positioned where a content-sized one
-       would be centered, which put Weekly Digest and Model Manager 275 and 540px
-       right of center, while a plain Center column sits right but shrinks to its
-       content. So the left and right gutters must match AND the column must still
-       fill the cap.
+    4. content column: every page whose named, not-Collapsed ScrollViewer wraps a
+       column capped at 600 or more, with the page title in it, is visited. The
+       title must stand at the page margin (PaddingPage), on the same line as on
+       every other page, and nothing in the column may end past the scroller's
+       right edge (DESIGN.md: every column starts at the plate's left margin, every
+       page title stands on the same line). A Stretch column with a cap once stood
+       up to 540px right of its place, off the window. The page set is read from the
+       XAML's structure and not from the ContentColumn binding, because keying the
+       check off the fix means deleting the fix also deletes the check.
 
     5. Ctrl+N: from a page that is not Chat, the accelerator must select Chat on
        the rail and leave a blank conversation on screen (the empty-state title,
@@ -69,9 +66,9 @@
   onboarding checks still run.
 
 .PARAMETER Onboarding
-  Also open the Onboarding page through Jump To (Ctrl+P), step to its last panel
-  by invoking "Get Started" and "Next" by their UIA names, and capture it. This
-  is the one page off the rail, and the only place the chrome cap CTA lives.
+  Also open the setup wizard through Jump To (Ctrl+P), step to its last page by
+  invoking "Next" by its UIA name, and capture it. "Finish Setup" is not pressed. This
+  is the one page off the rail.
 
 .EXAMPLE
   pwsh scripts/uia-nav-smoke.ps1 -Theme Both -CaptureDir out\captures
@@ -102,9 +99,14 @@ public static class Win32 {
   [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
   [DllImport("user32.dll")] public static extern void keybd_event(byte vk, byte scan, uint flags, UIntPtr extra);
   [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
+  [DllImport("user32.dll")] public static extern IntPtr SetThreadDpiAwarenessContext(IntPtr context);
+  [DllImport("user32.dll")] public static extern uint GetDpiForWindow(IntPtr h);
   [StructLayout(LayoutKind.Sequential)] public struct RECT { public int Left, Top, Right, Bottom; }
 }
 "@
+
+# Real pixels, so that places and sizes are right on a scaled display too.
+[void][Win32]::SetThreadDpiAwarenessContext([IntPtr]-4)
 
 $repo = Resolve-Path (Join-Path $PSScriptRoot '..')
 $Exe = [System.IO.Path]::GetFullPath($Exe)
@@ -142,10 +144,12 @@ $Pages = @($Pages | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim(
 $visit = if ($Pages.Count) { $rail | Where-Object { $Pages -contains $_.Tag } } else { $rail }
 if ($Pages.Count -and -not $visit) { throw "none of the requested pages are on the rail: $($Pages -join ', ')" }
 
-# Pages whose named ScrollViewer wraps a width-capped content column. Derived from the XAML's
-# structure, deliberately NOT from the presence of the ContentColumn.Fill binding: keying the
-# scan off the fix means deleting the fix also deletes its check, which is how a column drifts
-# back off center with every light still green.
+# Pages whose named ScrollViewer wraps a width-capped content column with the page title in it.
+# Derived from the XAML's structure, deliberately NOT from the presence of the ContentColumn
+# binding: keying the scan off the fix means deleting the fix also deletes its check.
+$colors = Get-Content (Join-Path $repo 'src\AgentX.App\Styles\Colors.xaml') -Raw
+if ($colors -notmatch '<Thickness x:Key="PaddingPage">(\d+),') { throw 'PaddingPage not found in Colors.xaml' }
+$pageMargin = [int]$Matches[1]
 $contentColumns = @()
 foreach ($tag in $pageMap.Keys) {
     $pageFile = Join-Path $repo "src\AgentX.App\Views\$($pageMap[$tag]).xaml"
@@ -169,25 +173,24 @@ foreach ($tag in $pageMap.Keys) {
         if (-not $capAttr) { continue }
         $cap = 0.0
         if (-not [double]::TryParse($capAttr.Value, [ref]$cap)) { continue }
-        # 600 and up is a page content column; the smaller caps are chat bubbles and side panels,
-        # which are meant to sit off center.
+        # 600 and up is a page content column; the smaller caps are chat bubbles and side panels.
         if ($cap -lt 600) { continue }
+        # Where the title stands on a side plate, the column belongs to what is picked there.
+        $title = $sv.SelectNodes(".//*[local-name()='EngravedLabel']") | Where-Object { $_.GetAttribute('Style') -eq '{StaticResource PageTitleStyle}' } | Select-Object -First 1
+        if (-not $title) { continue }
+        $titleText = $reswValues["$($title.Attributes['x:Uid'].Value).Text"]
+        if (-not $titleText) { throw "no text for the title of $tag" }
         $contentColumns += [pscustomobject]@{
-            Tag = $tag; Id = $railItem.Id; Scroller = $svName; Cap = $cap
+            Tag = $tag; Id = $railItem.Id; Scroller = $svName; Title = $titleText
         }
     }
 }
-if ($contentColumns.Count -lt 3) { throw "content column scan found only $($contentColumns.Count) columns" }
+if ($contentColumns.Count -lt 15) { throw "content column scan found only $($contentColumns.Count) columns" }
 
-function Get-PageAnchors([string]$tag) {
-    $page = $pageMap[$tag]
-    if (-not $page) { return @() }
-    $xaml = Get-Content (Join-Path $repo "src\AgentX.App\Views\$page.xaml") -Raw
+function Get-DeclaredNames([string]$xaml) {
     $set = New-Object System.Collections.Generic.HashSet[string]
     foreach ($m in [regex]::Matches($xaml, 'x:Name="([A-Za-z0-9_]+)"')) { [void]$set.Add($m.Groups[1].Value) }
-    foreach ($m in [regex]::Matches($xaml, '\bText="([^"{}]{3,})"')) { [void]$set.Add($m.Groups[1].Value) }
-    foreach ($m in [regex]::Matches($xaml, '\bContent="([^"{}]{3,})"')) { [void]$set.Add($m.Groups[1].Value) }
-    foreach ($m in [regex]::Matches($xaml, '\bPlaceholderText="([^"{}]{3,})"')) { [void]$set.Add($m.Groups[1].Value) }
+    foreach ($m in [regex]::Matches($xaml, '\b(?:Text|Content|PlaceholderText)="([^"{}]{3,})"')) { [void]$set.Add([System.Net.WebUtility]::HtmlDecode($m.Groups[1].Value)) }
     # Localized elements carry their text in the resw, not the XAML: resolve every x:Uid's
     # Text/Content/Header/PlaceholderText value so a fully localized page still has anchors.
     foreach ($m in [regex]::Matches($xaml, 'x:Uid="([A-Za-z0-9_]+)"')) {
@@ -197,7 +200,24 @@ function Get-PageAnchors([string]$tag) {
             if ($v -and $v.Length -ge 3) { [void]$set.Add($v) }
         }
     }
-    return $set
+    return , $set
+}
+
+# What proves that a page is open is what only this page has. PageScroller is on nearly every page,
+# and a page's title is on the rail as well, whichever page is open.
+$declared = @{}; $timesDeclared = @{}
+foreach ($file in Get-ChildItem (Join-Path $repo 'src\AgentX.App\Views') -Filter '*Page.xaml') {
+    $declared[$file.BaseName] = Get-DeclaredNames (Get-Content $file.FullName -Raw)
+    foreach ($name in $declared[$file.BaseName]) { $timesDeclared[$name]++ }
+}
+$onShell = Get-DeclaredNames $shellXaml
+
+function Get-PageAnchors([string]$page) {
+    if (-not $page -or -not $declared.ContainsKey($page)) { return @() }
+    return @($declared[$page] | Where-Object { $timesDeclared[$_] -eq 1 -and -not $onShell.Contains($_) })
+}
+foreach ($item in $rail) {
+    if (-not (Get-PageAnchors $pageMap[$item.Tag])) { throw "nothing on $($item.Tag) is its own, so nothing would prove that it is open" }
 }
 
 # ---------------------------------------------------------------- helpers
@@ -268,10 +288,10 @@ function Invoke-ByName($root, [string]$name) {
     return $false
 }
 
-# Union of the onscreen descendants of one element, as Left/Right in screen pixels.
+# Where the onscreen descendants of one element end on the right, in screen pixels.
 function Measure-Content($element) {
     $all = $element.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition)
-    $minLeft = [double]::MaxValue; $maxRight = [double]::MinValue; $counted = 0
+    $maxRight = [double]::MinValue; $counted = 0
     foreach ($e in $all) {
         try {
             # IsOffscreen, not the bounding rect: a collapsed or scrolled-out element reports a
@@ -279,17 +299,40 @@ function Measure-Content($element) {
             if ($e.Current.IsOffscreen) { continue }
             $r = $e.Current.BoundingRectangle
             if ($r.Width -le 0 -or $r.Height -le 0) { continue }
-            if ($r.Left -lt $minLeft) { $minLeft = $r.Left }
             if ($r.Right -gt $maxRight) { $maxRight = $r.Right }
             $counted++
         } catch { }
     }
-    return [pscustomobject]@{ Count = $counted; Left = $minLeft; Right = $maxRight }
+    return [pscustomobject]@{ Count = $counted; Right = $maxRight }
 }
 
 function Find-ById($root, [string]$id) {
     $cond = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty, $id)
     return $root.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $cond)
+}
+
+# A page title: the lettering of that name that is on screen. The rail has the same words.
+function Find-Title($root, [string]$text) {
+    $cond = New-Object System.Windows.Automation.AndCondition(
+        (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ClassNameProperty, 'EngravedLabel')),
+        (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty, $text)))
+    return $root.FindAll([System.Windows.Automation.TreeScope]::Descendants, $cond) | Where-Object { -not $_.Current.IsOffscreen } | Select-Object -First 1
+}
+
+# Every text in the palette's list. The list makes only the rows on screen, so it is scrolled through.
+function Get-PaletteRows($root) {
+    $rows = New-Object System.Collections.Generic.HashSet[string]
+    $list = Find-ById $root 'ResultsList'
+    if (-not $list) { return , $rows }
+    $text = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty, [System.Windows.Automation.ControlType]::Text)
+    $scroll = try { $list.GetCurrentPattern([System.Windows.Automation.ScrollPattern]::Pattern) } catch { $null }
+    for ($screen = 0; $screen -lt 40; $screen++) {
+        foreach ($e in $list.FindAll([System.Windows.Automation.TreeScope]::Descendants, $text)) { try { [void]$rows.Add($e.Current.Name) } catch { } }
+        if (-not $scroll -or -not $scroll.Current.VerticallyScrollable -or $scroll.Current.VerticalScrollPercent -ge 99.9) { break }
+        $scroll.Scroll([System.Windows.Automation.ScrollAmount]::NoAmount, [System.Windows.Automation.ScrollAmount]::LargeIncrement)
+        Start-Sleep -Milliseconds 300
+    }
+    return , $rows
 }
 
 # ---------------------------------------------------------------- one shift
@@ -312,7 +355,6 @@ function Invoke-Shift([string]$shift) {
         Start-Sleep -Seconds 8
         if (-not (Set-Foreground $hwnd)) { Write-Warning "could not foreground the window; captures may be skipped" }
         $root = [System.Windows.Automation.AutomationElement]::FromHandle($hwnd)
-        $previous = Get-LiveIdentifiers $root
 
         foreach ($item in $visit) {
             $proc.Refresh()
@@ -322,7 +364,7 @@ function Invoke-Shift([string]$shift) {
             try { ($nav.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern)).Select() }
             catch { $results += [pscustomobject]@{ Shift=$shift; Page=$item.Tag; Result='FAIL'; Detail="select failed: $($_.Exception.Message)" }; continue }
 
-            $anchors = Get-PageAnchors $item.Tag
+            $anchors = Get-PageAnchors $pageMap[$item.Tag]
             $hit = $null; $selected = $false
             $deadline = (Get-Date).AddSeconds(8)
             do {
@@ -342,7 +384,6 @@ function Invoke-Shift([string]$shift) {
             $results += [pscustomobject]@{ Shift=$shift; Page=$item.Tag; Result=($(if ($ok) {'PASS'} else {'FAIL'})); Detail=$detail }
             Write-Host ("  {0,-5} {1,-18} {2}" -f $(if ($ok) {'PASS'} else {'FAIL'}), $item.Tag, $detail)
             if ($CaptureDir) { Save-Capture $hwnd (Join-Path $CaptureDir "$shift-$($item.Tag).png") | Out-Null }
-            $previous = $live
         }
 
         # ---- palette
@@ -351,33 +392,21 @@ function Invoke-Shift([string]$shift) {
             if (Set-Foreground $hwnd) {
                 [System.Windows.Forms.SendKeys]::SendWait('^k')
                 Start-Sleep -Seconds 2
-                # The palette is open only if its search well is in the tree and has focus
-                # (SearchInput is its x:Name). Without this, the rail's own TextBlocks would
-                # satisfy a label search and the check would pass with the palette closed.
-                $search = Find-ById $root 'SearchInput'
+                # The palette is open only if its search field is in the tree and has focus.
+                # Without this, the rail's own TextBlocks would satisfy a label search and the
+                # check would pass with the palette closed.
+                $search = Find-ById $root 'SearchBox'
                 $focused = try { [System.Windows.Automation.AutomationElement]::FocusedElement.Current.AutomationId } catch { '' }
-                $paletteOpen = ($null -ne $search) -and (-not $search.Current.IsOffscreen) -and ($focused -eq 'SearchInput')
+                $paletteOpen = ($null -ne $search) -and (-not $search.Current.IsOffscreen) -and ($focused -eq 'SearchBox')
                 $labels = @()
                 foreach ($item in $rail) {
                     $nav = Find-ById $root $item.Id
                     if ($nav) { $labels += $nav.Current.Name }
                 }
-                # Rows live inside the palette card, to the right of the rail: count Text
-                # elements with the label whose left edge is past the pane.
-                $missing = @()
-                if ($paletteOpen) {
-                    foreach ($label in $labels) {
-                        $cond = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty, $label)
-                        $found = $root.FindAll([System.Windows.Automation.TreeScope]::Descendants, $cond)
-                        $rows = 0
-                        foreach ($f in $found) {
-                            if ($f.Current.ControlType.ProgrammaticName -eq 'ControlType.Text' -and $f.Current.BoundingRectangle.Left -gt 400) { $rows++ }
-                        }
-                        if ($rows -lt 1) { $missing += $label }
-                    }
-                }
+                $rows = Get-PaletteRows $root
+                $missing = @($labels | Where-Object { -not $rows.Contains($_) })
                 $ok = $paletteOpen -and $missing.Count -eq 0
-                $detail = if (-not $paletteOpen) { "palette did not open (search well present=$($null -ne $search), focused='$focused')" } elseif ($ok) { "$($labels.Count) rail labels present as rows" } else { "missing rows: $($missing -join ', ')" }
+                $detail = if (-not $paletteOpen) { "palette did not open (search field present=$($null -ne $search), focused='$focused')" } elseif ($ok) { "$($labels.Count) rail labels present as rows" } else { "missing rows: $($missing -join ', ')" }
                 $results += [pscustomobject]@{ Shift=$shift; Page='(palette rows)'; Result=($(if ($ok) {'PASS'} else {'FAIL'})); Detail=$detail }
                 Write-Host ("  {0,-5} {1,-18} {2}" -f $(if ($ok) {'PASS'} else {'FAIL'}), '(palette rows)', $results[-1].Detail)
                 if ($CaptureDir) { Save-Capture $hwnd (Join-Path $CaptureDir "$shift-palette.png") | Out-Null }
@@ -385,11 +414,9 @@ function Invoke-Shift([string]$shift) {
                 [System.Windows.Forms.SendKeys]::SendWait($PaletteQuery)
                 Start-Sleep -Seconds 1
                 $expected = $labels | Where-Object { $_ -match [regex]::Escape($PaletteQuery) } | Select-Object -First 1
-                $cond = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty, $expected)
-                $found = $root.FindAll([System.Windows.Automation.TreeScope]::Descendants, $cond)
-                $stillThere = $false
-                foreach ($f in $found) { if ($f.Current.ControlType.ProgrammaticName -eq 'ControlType.Text' -and $f.Current.BoundingRectangle.Left -gt 400) { $stillThere = $true } }
-                $results += [pscustomobject]@{ Shift=$shift; Page='(palette filter)'; Result=($(if ($stillThere) {'PASS'} else {'FAIL'})); Detail="query '$PaletteQuery' keeps '$expected'" }
+                $rows = Get-PaletteRows $root
+                $stillThere = $expected -and $rows.Contains($expected)
+                $results += [pscustomobject]@{ Shift=$shift; Page='(palette filter)'; Result=($(if ($stillThere) {'PASS'} else {'FAIL'})); Detail="query '$PaletteQuery' keeps '$expected', $($rows.Count) texts left" }
                 Write-Host ("  {0,-5} {1,-18} {2}" -f $(if ($stillThere) {'PASS'} else {'FAIL'}), '(palette filter)', $results[-1].Detail)
                 if ($CaptureDir) { Save-Capture $hwnd (Join-Path $CaptureDir "$shift-palette-filtered.png") | Out-Null }
                 [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
@@ -400,61 +427,67 @@ function Invoke-Shift([string]$shift) {
             }
         }
 
-        # ---- content centering
+        # ---- content columns
         $proc.Refresh()
         if (-not $proc.HasExited) {
-            foreach ($col in $contentColumns) {
+            $scale = [Win32]::GetDpiForWindow($hwnd) / 96
+            $titleLine = $null
+            foreach ($col in ($contentColumns | Sort-Object Tag)) {
                 $nav = Find-ById $root $col.Id
                 if (-not $nav) {
-                    $results += [pscustomobject]@{ Shift=$shift; Page="$($col.Tag) centering"; Result='FAIL'; Detail="rail item $($col.Id) not in UIA tree" }
-                    Write-Host ("  {0,-5} {1,-18} {2}" -f 'FAIL', "$($col.Tag) center", "rail item $($col.Id) not in UIA tree")
+                    $results += [pscustomobject]@{ Shift=$shift; Page="$($col.Tag) column"; Result='FAIL'; Detail="rail item $($col.Id) not in UIA tree" }
+                    Write-Host ("  {0,-5} {1,-18} {2}" -f 'FAIL', "$($col.Tag) column", "rail item $($col.Id) not in UIA tree")
                     continue
                 }
                 try { ($nav.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern)).Select() } catch { }
                 Start-Sleep -Milliseconds 2500
                 $proc.Refresh()
                 if ($proc.HasExited) {
-                    $results += [pscustomobject]@{ Shift=$shift; Page="$($col.Tag) centering"; Result='FAIL'; Detail="app died navigating to $($col.Tag)" }
-                    Write-Host ("  {0,-5} {1,-18} {2}" -f 'FAIL', "$($col.Tag) center", "app died navigating to $($col.Tag)")
+                    $results += [pscustomobject]@{ Shift=$shift; Page="$($col.Tag) column"; Result='FAIL'; Detail="app died navigating to $($col.Tag)" }
+                    Write-Host ("  {0,-5} {1,-18} {2}" -f 'FAIL', "$($col.Tag) column", "app died navigating to $($col.Tag)")
                     break
                 }
 
                 $scroller = Find-ById $root $col.Scroller
                 if (-not $scroller) {
-                    $results += [pscustomobject]@{ Shift=$shift; Page="$($col.Tag) centering"; Result='FAIL'; Detail="scroller $($col.Scroller) not in UIA tree" }
-                    Write-Host ("  {0,-5} {1,-18} {2}" -f 'FAIL', "$($col.Tag) center", "scroller $($col.Scroller) not in UIA tree")
+                    $results += [pscustomobject]@{ Shift=$shift; Page="$($col.Tag) column"; Result='FAIL'; Detail="scroller $($col.Scroller) not in UIA tree" }
+                    Write-Host ("  {0,-5} {1,-18} {2}" -f 'FAIL', "$($col.Tag) column", "scroller $($col.Scroller) not in UIA tree")
+                    continue
+                }
+
+                # The title of this column belongs to the editor. New Workflow opens it, Cancel closes
+                # it below, and nothing is saved in between.
+                $editor = $col.Tag -eq 'Workflows' -and (Invoke-ByName $root $reswValues['WfBuilder_NewWorkflow.Content'])
+                if ($editor) { Start-Sleep -Milliseconds 900 }
+
+                $title = Find-Title $scroller $col.Title
+                $content = Measure-Content $scroller
+                if (-not $title -or $content.Count -lt 1) {
+                    $results += [pscustomobject]@{ Shift=$shift; Page="$($col.Tag) column"; Result='FAIL'; Detail="title '$($col.Title)' not on screen" }
+                    Write-Host ("  {0,-5} {1,-18} {2}" -f 'FAIL', "$($col.Tag) column", "title '$($col.Title)' not on screen")
                     continue
                 }
 
                 $sr = $scroller.Current.BoundingRectangle
-                $content = Measure-Content $scroller
-                if ($content.Count -lt 1) {
-                    $results += [pscustomobject]@{ Shift=$shift; Page="$($col.Tag) centering"; Result='FAIL'; Detail="scroller has no onscreen descendants to measure" }
-                    Write-Host ("  {0,-5} {1,-18} {2}" -f 'FAIL', "$($col.Tag) center", "scroller has no onscreen descendants to measure")
-                    continue
-                }
+                $tr = $title.Current.BoundingRectangle
+                $left = ($tr.Left - $sr.Left) / $scale
+                $top = ($tr.Top - $root.Current.BoundingRectangle.Top) / $scale
+                if ($null -eq $titleLine) { $titleLine = $top }
 
-                $gutterLeft = $content.Left - $sr.Left
-                $gutterRight = $sr.Right - $content.Right
-                $skew = [math]::Abs($gutterLeft - $gutterRight)
-                $width = $content.Right - $content.Left
-                # The column fills min(viewport, cap). PaddingPage (32,24,32,24) takes 64 off the
-                # measured content, and 16 more is left for sub-pixel and DPI rounding.
-                $expected = [math]::Min($sr.Width, $col.Cap) - 80
-
-                $centered = $skew -le 8
-                $fills = $width -ge $expected
+                $atMargin = [math]::Abs($left - $pageMargin) -le 2
+                $onLine = [math]::Abs($top - $titleLine) -le 2
                 $inside = $content.Right -le ($sr.Right + 2)
-                $ok = $centered -and $fills -and $inside
+                $ok = $atMargin -and $onLine -and $inside
 
-                $detail = "gutters $([math]::Round($gutterLeft))/$([math]::Round($gutterRight)), skew $([math]::Round($skew)), width $([math]::Round($width)) of cap $($col.Cap)"
-                if (-not $centered) { $detail += "; OFF CENTER" }
-                if (-not $fills) { $detail += "; shrank below the cap (expected >= $([math]::Round($expected)))" }
+                $detail = "title at $([math]::Round($left)), line $([math]::Round($top))"
+                if (-not $atMargin) { $detail += "; NOT AT THE MARGIN ($pageMargin)" }
+                if (-not $onLine) { $detail += "; not on the line of the other pages ($([math]::Round($titleLine)))" }
                 if (-not $inside) { $detail += "; runs past the scroller's right edge" }
 
-                $results += [pscustomobject]@{ Shift=$shift; Page="$($col.Tag) centering"; Result=($(if ($ok) {'PASS'} else {'FAIL'})); Detail=$detail }
-                Write-Host ("  {0,-5} {1,-18} {2}" -f $(if ($ok) {'PASS'} else {'FAIL'}), "$($col.Tag) center", $detail)
-                if ($CaptureDir) { Save-Capture $hwnd (Join-Path $CaptureDir "$shift-$($col.Tag)-centering.png") | Out-Null }
+                $results += [pscustomobject]@{ Shift=$shift; Page="$($col.Tag) column"; Result=($(if ($ok) {'PASS'} else {'FAIL'})); Detail=$detail }
+                Write-Host ("  {0,-5} {1,-18} {2}" -f $(if ($ok) {'PASS'} else {'FAIL'}), "$($col.Tag) column", $detail)
+                if ($CaptureDir) { Save-Capture $hwnd (Join-Path $CaptureDir "$shift-$($col.Tag)-column.png") | Out-Null }
+                if ($editor) { Invoke-ByName $scroller $reswValues['WfBuilder_Cancel.Content'] | Out-Null }
             }
         }
 
@@ -516,20 +549,21 @@ function Invoke-Shift([string]$shift) {
             Start-Sleep -Seconds 1
             [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
             Start-Sleep -Seconds 3
-            $anchors = Get-PageAnchors 'Onboarding'
+            $anchors = Get-PageAnchors 'OnboardingPage'
             $live = Get-LiveIdentifiers $root
             $hit = $null; foreach ($a in $anchors) { if ($live.Contains($a)) { $hit = $a; break } }
             $stepped = 0
             if ($hit) {
-                foreach ($label in @('Get Started', 'Next', 'Next')) {
-                    if (Invoke-ByName $root $label) { $stepped++; Start-Sleep -Milliseconds 900 }
+                foreach ($step in 1..4) {
+                    if (Invoke-ByName $root $reswValues['Onb_Next']) { $stepped++; Start-Sleep -Milliseconds 900 }
                 }
             }
-            $ok = $hit -and $stepped -eq 3
-            $detail = if ($hit) { "anchor '$hit', stepped $stepped/3 to the Launch panel" } else { 'Onboarding page not reached through Jump To' }
+            $last = $null -ne (Find-Title $root $reswValues['Onb_StepSummary.Text'])
+            $ok = $hit -and $stepped -eq 4 -and $last
+            $detail = if ($hit) { "anchor '$hit', stepped $stepped/4, last page on screen=$last" } else { 'the setup wizard was not reached through Jump To' }
             $results += [pscustomobject]@{ Shift=$shift; Page='Onboarding'; Result=($(if ($ok) {'PASS'} else {'FAIL'})); Detail=$detail }
             Write-Host ("  {0,-5} {1,-18} {2}" -f $(if ($ok) {'PASS'} else {'FAIL'}), 'Onboarding', $detail)
-            if ($CaptureDir) { Save-Capture $hwnd (Join-Path $CaptureDir "$shift-Onboarding-launch.png") | Out-Null }
+            if ($CaptureDir) { Save-Capture $hwnd (Join-Path $CaptureDir "$shift-Onboarding-last.png") | Out-Null }
         }
     }
     finally {

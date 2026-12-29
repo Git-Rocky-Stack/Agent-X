@@ -1,6 +1,6 @@
 # Agent-X Developer Guide
 
-Version 2.5.0 | Last updated: December 2026
+Version 2.5.1 | Last updated: December 2026
 
 ---
 
@@ -1896,8 +1896,8 @@ carries the app's version.
 The version is set in two places:
 
 - `Directory.Build.props`: `Version`, `AssemblyVersion`, `FileVersion` and `InformationalVersion`
-  (2.5.0). The app shows `InformationalVersion` up to a `+`.
-- `installer/AgentX-Setup.iss`: `#define MyAppVersion "2.5.0"`.
+  (2.5.1). The app shows `InformationalVersion` up to a `+`.
+- `installer/AgentX-Setup.iss`: `#define MyAppVersion "2.5.1"`.
 
 For a release, update both, record the changes in `CHANGELOG.md`, then build.
 
@@ -1907,10 +1907,10 @@ For a release, update both, record the changes in `CHANGELOG.md`, then build.
 dotnet build -c Release -p:Platform=x64
 dotnet test tests/AgentX.Tests/AgentX.Tests.csproj -c Release -p:Platform=x64
 ./scripts/build-installers.ps1 -Profiles both -RequireSign -AzureSigningMetadata <path to the JSON file>
-# Output: installer-output\AgentX-Setup-2.5.0-x64.exe and ...-x64-offline.exe
+# Output: installer-output\AgentX-Setup-2.5.1-x64.exe and ...-x64-offline.exe
 ```
 
-The latest published installer is the SLIM installer of 2.5.0.
+The latest published installer is the SLIM installer of 2.5.1.
 
 ---
 
@@ -2237,5 +2237,5 @@ See [5.5](#55-adding-a-keyboard-shortcut).
 
 ---
 
-*This guide describes the Agent-X code as of version 2.5.0 (December 2026). For the system design
+*This guide describes the Agent-X code as of version 2.5.1 (December 2026). For the system design
 see [ARCHITECTURE.md](ARCHITECTURE.md); for the public API see [API-REFERENCE.md](API-REFERENCE.md).*

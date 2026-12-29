@@ -36,8 +36,10 @@ public sealed class ThemeVaryingBrushesAreResolvedPerRootTests
         "http://schemas.microsoft.com/winfx/2006/xaml";
 
     private static readonly Regex AppLevelLookup = new(
-        @"Application\s*\.\s*Current\s*\.\s*Resources\s*\[\s*""(?<key>[^""]+)""\s*\]",
+        @"Application\s*\.\s*Current\s*\.\s*Resources\s*\[(?<index>[^\]]*)\]",
         RegexOptions.Compiled);
+
+    private static readonly Regex Literal = new(@"""(?<key>[^""]+)""", RegexOptions.Compiled);
 
     [Fact]
     public void NoCodeBehindLookup_ResolvesAThemeVaryingResourceAgainstTheApplication()
@@ -56,23 +58,17 @@ public sealed class ThemeVaryingBrushesAreResolvedPerRootTests
 
         foreach (var path in EnumerateSourceFiles(appRoot))
         {
-            var lines = File.ReadAllLines(path);
-            for (var i = 0; i < lines.Length; i++)
-            {
-                if (lines[i].TrimStart().StartsWith("//", StringComparison.Ordinal))
-                {
-                    continue;
-                }
+            var source = Regex.Replace(File.ReadAllText(path), @"^[ \t]*//.*$", string.Empty, RegexOptions.Multiline);
 
-                foreach (Match match in AppLevelLookup.Matches(lines[i]))
-                {
-                    var key = match.Groups["key"].Value;
-                    if (themeVarying.Contains(key))
-                    {
-                        offenders.Add(
-                            $"{Path.GetRelativePath(sourceRoot, path)}:{i + 1} -> {key}");
-                    }
-                }
+            // The key may be chosen by a condition and stand on a line of its own. The strip at the
+            // bottom of the window did that, and kept the color of high contrast after it ended.
+            foreach (Match lookup in AppLevelLookup.Matches(source))
+            {
+                var line = source[..lookup.Index].Count(character => character == '\n') + 1;
+                offenders.AddRange(Literal.Matches(lookup.Groups["index"].Value)
+                    .Select(literal => literal.Groups["key"].Value)
+                    .Where(themeVarying.Contains)
+                    .Select(key => $"{Path.GetRelativePath(sourceRoot, path)}:{line} -> {key}"));
             }
         }
 

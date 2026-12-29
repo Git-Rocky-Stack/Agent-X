@@ -36,6 +36,8 @@ internal static class LocalServerHttpHandler
         var second = first == toOne ? toOther : toOne;
         if (!first.IsCompletedSuccessfully)
         {
+            // Read, or .NET reports it as a failure nobody saw. The answer is what the second one says.
+            _ = first.Exception;
             return await second.ConfigureAwait(false);
         }
 

@@ -5,7 +5,6 @@ using AgentX.App.ViewModels;
 using AgentX.App.Views;
 using AgentX.Core.Services.Localization;
 using Microsoft.UI.Xaml;
-using Microsoft.UI.Xaml.Media;
 using Serilog;
 
 namespace AgentX.App;
@@ -85,8 +84,8 @@ public sealed partial class MainWindow
         StatusText.Text = state.IsConnected && !string.IsNullOrWhiteSpace(state.ActiveModelName)
             ? state.ActiveModelName
             : state.ConnectionStatus;
-        StatusText.Foreground = (Brush)Application.Current.Resources[
-            state.IsConnected ? "LcdPhosphorBrush" : "LcdAmberBrush"];
+        // A style and not a brush: the brush would stay as it is when high contrast is switched on or off.
+        StatusText.Style = state.IsConnected ? null : (Style)Application.Current.Resources["AmberGlowTextStyle"];
         Light(MdlLamp, StripLamps.Model(state, App.GetService<ILocalizationService>()));
 
         ProfileText.Text = state.ProfileName;

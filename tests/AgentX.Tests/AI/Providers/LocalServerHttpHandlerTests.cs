@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Net;
 using System.Net.Sockets;
@@ -35,14 +36,49 @@ public sealed class LocalServerHttpHandlerTests
     }
 
     [Fact]
-    public async Task Without_a_server_the_request_fails()
+    public Task Without_a_server_the_request_fails() => AskWithoutAServerAsync(FreePort());
+
+    /// <summary>
+    /// Both addresses refuse then. The app writes an error to its log for every failure nobody looked
+    /// at, and one of the two was left like that each time Ollama was asked for and did not run.
+    /// </summary>
+    [Fact]
+    public async Task Without_a_server_no_failure_is_left_unseen()
     {
-        int port;
-        using (var server = LocalServer.On(IPAddress.Loopback))
+        var unseen = new ConcurrentQueue<string>();
+        void Note(object? sender, UnobservedTaskExceptionEventArgs e)
         {
-            port = server.Port;
+            // Tests beside this one may leave failures of their own.
+            if (e.Exception.ToString().Contains(nameof(LocalServerHttpHandler), StringComparison.Ordinal)) unseen.Enqueue(e.Exception.Message);
         }
 
+        TaskScheduler.UnobservedTaskException += Note;
+        try
+        {
+            await AskWithoutAServerAsync(FreePort());
+            for (var round = 0; round < 10 && unseen.IsEmpty; round++)
+            {
+                await Task.Delay(20);
+                GC.Collect();
+                GC.WaitForPendingFinalizers();
+            }
+        }
+        finally
+        {
+            TaskScheduler.UnobservedTaskException -= Note;
+        }
+
+        unseen.Should().BeEmpty();
+    }
+
+    private static int FreePort()
+    {
+        using var server = LocalServer.On(IPAddress.Loopback);
+        return server.Port;
+    }
+
+    private static async Task AskWithoutAServerAsync(int port)
+    {
         using var client = new HttpClient(LocalServerHttpHandler.Create());
 
         var act = () => client.GetStringAsync($"http://localhost:{port}/");

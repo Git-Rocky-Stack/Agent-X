@@ -133,6 +133,27 @@ public sealed class ReleaseScriptsMatchTheAppTests
     /// stamp ends with it. The key stays in Azure: signtool reaches it through a library and a file
     /// that names the account.
     /// </summary>
+    /// <summary>
+    /// With the index under another name an upgraded copy shows the pages of the version before, and
+    /// the parts of the SDK the app does not use add 60 MB. The project file sees to both, and neither
+    /// breaks the build when it stops doing so.
+    /// </summary>
+    [Fact]
+    public void BuildInstallers_ChecksWhatTheWindowsAppSdkPutInTheFolder_BeforeItSignsOrPacks()
+    {
+        var script = Read("scripts", "build-installers.ps1");
+        var index = Regex.Match(Read("src", "AgentX.App", "AgentX.App.csproj"), "<ProjectPriFileName>([^<]+)<").Groups[1].Value;
+
+        var check = script.IndexOf("Confirm-SdkFiles -Folder $publishDir", StringComparison.Ordinal);
+
+        index.Should().NotBeEmpty();
+        script.Should().Contain($"Join-Path $Folder '{index}'");
+        script.Should().ContainAll("'AgentX.App.pri'", "'onnxruntime.dll'", "'DirectML.dll'");
+        check.Should().BeGreaterThan(script.IndexOf("& dotnet publish", StringComparison.Ordinal));
+        check.Should().BeLessThan(script.IndexOf("Invoke-Sign -Files $appFiles", StringComparison.Ordinal));
+        check.Should().BeLessThan(script.IndexOf("$installers += Build-Installer", StringComparison.Ordinal));
+    }
+
     [Fact]
     public void BuildInstallers_CanSignWithAzure_AndAlwaysStampsTheTime()
     {

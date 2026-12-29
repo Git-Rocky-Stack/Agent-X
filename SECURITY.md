@@ -25,7 +25,7 @@ move data off the machine.
 
 Agent-X is maintained by a single author. Security fixes land on the latest release only.
 If you are running an older build, upgrade before reporting. The latest
-installer is on the [release page](https://github.com/Git-Rocky-Stack/Agent-X/releases/tag/v2.5.0). The version you are
+installer is on the [release page](https://github.com/Git-Rocky-Stack/Agent-X/releases/tag/v2.5.1). The version you are
 running is shown at the bottom of the Settings page.
 
 ## Reporting a vulnerability

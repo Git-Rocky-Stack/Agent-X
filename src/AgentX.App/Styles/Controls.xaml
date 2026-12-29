@@ -1889,6 +1889,11 @@
         <Setter Property="Foreground" Value="{ThemeResource LcdAmberBrush}" />
     </Style>
 
+    <!-- A lit value the user has to act on -->
+    <Style x:Key="AmberGlowTextStyle" TargetType="controls:GlowText">
+        <Setter Property="Foreground" Value="{ThemeResource LcdAmberBrush}" />
+    </Style>
+
     <!-- A tray milled into the plate, for things that belong together -->
     <Style x:Key="CardStyle" TargetType="Border" BasedOn="{StaticResource TrayStyle}">
         <Setter Property="Padding" Value="{StaticResource PaddingCard}" />

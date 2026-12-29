@@ -693,4 +693,4 @@ linear scan for small vaults.
 
 ---
 
-**Last Updated:** 2026-12-26, for version 2.5.0
+**Last Updated:** 2026-12-26, for version 2.5.1
