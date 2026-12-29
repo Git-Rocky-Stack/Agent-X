@@ -12,6 +12,8 @@ using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore; // UseSqlite extension for the closed-connection test
 using Moq;
 using Serilog;
+using Serilog.Core;
+using Serilog.Events;
 using Xunit;
 
 namespace AgentX.Tests.Search;
@@ -446,8 +448,50 @@ public sealed class KeywordSearchServiceTests : IDisposable
         await SeedJapaneseAndChineseAsync();
         var random = new Random(1);
         var page = string.Concat(Enumerable.Range(0, 2000).Select(_ => (char)random.Next(0x4E00, 0x9FA0)));
+        await _service.IndexDocumentChunksAsync(SeedDocument("page.txt", chunkContents: page[600..1300]).Id);
 
-        (await _service.SearchAsync(Q(page + JaMeeting))).Should().Contain(r => r.FileName == "meeting.txt");
+        (await _service.SearchAsync(Q(page)))[0].FileName.Should().Be("page.txt");
+
+        // Each term costs time while the rest of the app waits for the database.
+        KeywordSearchService.SanitizeFtsQuery(page).Split(" OR ").Should().HaveCount(CjkText.MostTerms);
+    }
+
+    [Fact]
+    public async Task Search_ranks_by_a_noun_in_hiragana_too()
+    {
+        // "The treatment of cancer is chosen by its stage." and "The treatment of depression is
+        // chosen by its stage. There is more than one treatment.": gan no chiryouhou, utsu no chiryouhou
+        const string treatment = "\u306E\u6CBB\u7642\u6CD5";
+        const string rest = "\u306F\u6BB5\u968E\u3067\u9078\u3073\u307E\u3059\u3002";
+        await _service.InitializeFtsAsync();
+        foreach (var (name, text) in new[]
+                 {
+                     ("cancer.txt", "\u304C\u3093" + treatment + rest + "\u533B\u5E2B\u306B\u76F8\u8AC7\u3057\u307E\u3059\u3002"),
+                     ("depression.txt", "\u3046\u3064" + treatment + rest),
+                     ("meeting.txt", JaMeeting), ("lease.txt", JaLease), ("contract.txt", JaContract)
+                 })
+        {
+            await _service.IndexDocumentChunksAsync(SeedDocument(name, "txt", chunkContents: text).Id);
+        }
+
+        var results = await _service.SearchAsync(Q("\u304C\u3093" + treatment));
+
+        results[0].FileName.Should().Be("cancer.txt");
+    }
+
+    [Theory]
+    [InlineData("\u300A\u4E09\u4F53\u4EBA\u300B")] // a title in Chinese title marks: san ti ren
+    [InlineData("\u201C\u4E09\u4F53\u4EBA\u201D")]
+    [InlineData("\u3008\u4E09\u4F53\u4EBA\u3009")]
+    public async Task Search_for_a_title_in_its_marks_finds_only_the_title(string title)
+    {
+        await _service.InitializeFtsAsync();
+        var book = SeedDocument("book.txt", chunkContents: "\u6211\u5728\u8BFB\u4E09\u4F53\u4EBA\u8FD9\u672C\u4E66\u3002");
+        var part = SeedDocument("part.txt", chunkContents: "\u4E09\u4F53\u95EE\u9898\u5F88\u96BE\u3002");
+        await _service.IndexDocumentChunksAsync(book.Id);
+        await _service.IndexDocumentChunksAsync(part.Id);
+
+        (await _service.SearchAsync(Q(title))).Should().ContainSingle().Which.DocumentId.Should().Be(book.Id);
     }
 
     [Theory]
@@ -517,13 +561,66 @@ public sealed class KeywordSearchServiceTests : IDisposable
         await ExecuteRawAsync(
             $"CREATE TRIGGER fail BEFORE INSERT ON fts_chunks_content WHEN new.c1 = '{failing.Id}' BEGIN SELECT RAISE(ABORT, 'disk'); END;");
 
-        (await _service.UpdateOlderRowsAsync()).Should().Be(1);
+        var log = new List<string>();
+        using var logger = new LoggerConfiguration().WriteTo.Sink(new Lines(log)).CreateLogger();
+        (await new KeywordSearchService(_db, logger).UpdateOlderRowsAsync()).Should().Be(1);
+        log.Should().Contain(line => line.StartsWith("Warning") && line.Contains($"document {failing.Id}"));
         (await FindAsync("\u5951\u7D04")).Should().Equal("b.txt");
         (await CountFtsRowsAsync(failing.Id)).Should().Be(1, "a document that fails keeps the rows it had");
 
         await ExecuteRawAsync("DROP TRIGGER fail;");
         (await _service.UpdateOlderRowsAsync()).Should().Be(1, "only the document that failed is left");
         (await FindAsync("\u5951\u7D04")).Should().Equal("a.txt", "b.txt");
+    }
+
+    [Fact]
+    public async Task Closing_the_app_ends_the_update_between_two_documents()
+    {
+        await _service.InitializeFtsAsync();
+        foreach (var name in new[] { "a.txt", "b.txt", "c.txt" })
+        {
+            await SeedOlderDocumentAsync(name, JaContract);
+        }
+
+        var closing = new CloseAfterTheFirstDocument();
+        using var logger = new LoggerConfiguration().MinimumLevel.Debug().WriteTo.Sink(closing).CreateLogger();
+        var service = new KeywordSearchService(_db, logger);
+        closing.Service = service;
+
+        var update = Task.Run(() => service.UpdateOlderRowsAsync());
+        await FluentActions.Awaiting(() => update).Should().ThrowAsync<OperationCanceledException>();
+        await closing.Closed!.WaitAsync(TimeSpan.FromSeconds(10));
+
+        closing.UpdateHadEnded.Should().BeTrue("the database is closed right after the service");
+        (await FindAsync("\u5951\u7D04")).Should().Equal("a.txt");
+        (await CountFtsRowsAsync()).Should().Be(3);
+        (await _service.UpdateOlderRowsAsync()).Should().Be(2, "the next start goes on");
+    }
+
+    /// <summary>Closes the service while the first document is reported, and gives that a moment to begin.</summary>
+    private sealed class CloseAfterTheFirstDocument : ILogEventSink
+    {
+        private volatile bool _reportEnded;
+
+        public KeywordSearchService? Service { get; set; }
+        public Task? Closed { get; private set; }
+        public bool UpdateHadEnded { get; private set; }
+
+        public void Emit(LogEvent logEvent)
+        {
+            if (Closed is not null || !logEvent.MessageTemplate.Text.StartsWith("Indexed ", StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            Closed = Task.Run(() =>
+            {
+                Service!.Dispose();
+                UpdateHadEnded = _reportEnded;
+            });
+            Thread.Sleep(300);
+            _reportEnded = true;
+        }
     }
 
     [Fact]
@@ -536,6 +633,11 @@ public sealed class KeywordSearchServiceTests : IDisposable
 
         (await _service.UpdateOlderRowsAsync()).Should().Be(1);
         (await FindAsync("\u5951\u7D04")).Should().Equal("last.txt");
+    }
+
+    private sealed class Lines(List<string> lines) : ILogEventSink
+    {
+        public void Emit(LogEvent logEvent) => lines.Add($"{logEvent.Level} {logEvent.RenderMessage()}");
     }
 
     [Fact]

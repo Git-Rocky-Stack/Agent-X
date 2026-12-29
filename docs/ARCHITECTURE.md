@@ -901,8 +901,10 @@ term for `MATCH`, apply the file type, collection and date filters inside the SQ
 The tokenizer splits at spaces and punctuation, which Japanese and Chinese text hardly has. `CjkText`
 puts a separator (U+001F) around each of their characters before a row is written and removes it when
 the row is read. In a query, a word of up to four characters becomes one phrase; a longer one becomes
-its Latin, digit and katakana runs and every pair of neighbours, without the pairs of two hiragana,
-which are grammar. `UpdateOlderRowsAsync` rewrites the rows of documents indexed before this, once.
+its Latin, digit and katakana runs and every pair of neighbours, without a list of hiragana pairs that
+are grammar. One query has at most 100 such terms, spread over its text, because a search holds the
+database. `UpdateOlderRowsAsync` rewrites the rows of documents indexed before this, once; closing the
+app ends it between two documents, and the next start goes on.
 
 #### Hybrid Search (Reciprocal Rank Fusion)
 

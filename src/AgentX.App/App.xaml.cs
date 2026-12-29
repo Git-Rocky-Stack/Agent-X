@@ -416,7 +416,15 @@ public partial class App : Application
         {
             try
             {
-                await GetService<IKeywordSearchService>().UpdateOlderRowsAsync();
+                if (await GetService<IKeywordSearchService>().UpdateOlderRowsAsync() > 0)
+                {
+                    // A search made meanwhile did not find everything.
+                    GetService<ISearchCacheService>().InvalidateAll();
+                }
+            }
+            catch (OperationCanceledException)
+            {
+                Log.Information("The app closed before the keyword index of older documents was updated; the next start goes on");
             }
             catch (Exception ex)
             {

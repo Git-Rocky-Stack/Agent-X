@@ -22,10 +22,12 @@ namespace AgentX.Core.Search;
 /// on that relative scale. Japanese and Chinese text is stored with its characters set apart
 /// (see <see cref="CjkText"/>) and joined again when a row is read.
 /// </summary>
-public sealed class KeywordSearchService : IKeywordSearchService
+public sealed class KeywordSearchService : IKeywordSearchService, IDisposable
 {
     private readonly AgentXDbContext _db;
     private readonly ILogger _logger;
+    private readonly CancellationTokenSource _closing = new();
+    private readonly SemaphoreSlim _updating = new(1, 1);
 
     /// <summary>
     /// Removes the rows of one document. FTS5 finds rows by a word or by their number only, and
@@ -187,11 +189,38 @@ public sealed class KeywordSearchService : IKeywordSearchService
         _logger.Debug("Removed {Count} FTS5 entries for document {DocumentId}", deleted, documentId);
     }
 
+    /// <summary>
+    /// Ends <see cref="UpdateOlderRowsAsync"/> and waits for it. The database is closed after this
+    /// service, and must not be closed under a document that is being written.
+    /// </summary>
+    public void Dispose()
+    {
+        _closing.Cancel();
+
+        if (_updating.Wait(TimeSpan.FromSeconds(5)))
+        {
+            _updating.Release();
+        }
+    }
+
     /// <inheritdoc />
     public async Task<int> UpdateOlderRowsAsync(CancellationToken ct = default)
     {
-        ct.ThrowIfCancellationRequested();
+        using var stop = CancellationTokenSource.CreateLinkedTokenSource(ct, _closing.Token);
+        await _updating.WaitAsync(stop.Token).ConfigureAwait(false);
 
+        try
+        {
+            return await UpdateDocumentsWithOlderRowsAsync(stop.Token).ConfigureAwait(false);
+        }
+        finally
+        {
+            _updating.Release();
+        }
+    }
+
+    private async Task<int> UpdateDocumentsWithOlderRowsAsync(CancellationToken ct)
+    {
         if (Convert.ToInt32(await ExecuteScalarAsync("PRAGMA user_version;", ct).ConfigureAwait(false)) >= CurrentRowsVersion)
         {
             return 0;
@@ -211,7 +240,7 @@ public sealed class KeywordSearchService : IKeywordSearchService
             }
             catch (Exception ex) when (ex is not OperationCanceledException and not ObjectDisposedException)
             {
-                // Logged where it happened. The document keeps its older rows until the next call.
+                _logger.Warning(ex, "The keyword rows of document {DocumentId} stay as they were until the next start", documentId);
             }
         }
 
@@ -560,12 +589,12 @@ public sealed class KeywordSearchService : IKeywordSearchService
 
         // Split on whitespace and punctuation; a term must contain a letter or digit, or the
         // tokenizer would reduce it to an empty phrase.
-        var terms = queryText
+        var terms = CjkText.Limit(queryText
             .Split(QueryText.Separators, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
             .Where(t => t.EnumerateRunes().Any(Rune.IsLetterOrDigit))
             .SelectMany(CjkText.Terms)
             .Distinct(StringComparer.OrdinalIgnoreCase)
-            .ToList();
+            .ToList());
 
         if (terms.Count == 0)
         {

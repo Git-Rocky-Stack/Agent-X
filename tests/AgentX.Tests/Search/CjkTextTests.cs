@@ -83,12 +83,52 @@ public sealed class CjkTextTests
             Contract, Termination, "\u7D04\u6761", Condition);
     }
 
-    [Fact]
-    public void Terms_of_a_long_phrase_in_hiragana_are_its_pairs()
+    [Theory]
+    [InlineData("\u304C\u3093\u306E\u6CBB\u7642\u6CD5", "\u304C\u3093")] // gan no chiryouhou: gan, cancer
+    [InlineData("\u308A\u3093\u3054\u306E\u4FA1\u683C", "\u308A\u3093", "\u3093\u3054")] // ringo no kakaku: ringo, apple
+    [InlineData("\u3055\u304F\u3089\u3093\u307C", "\u3055\u304F", "\u304F\u3089", "\u3089\u3093", "\u3093\u307C")] // sakuranbo, cherry
+    public void Terms_keeps_a_noun_that_is_written_in_hiragana(string text, params string[] parts)
     {
-        // arigatou
-        CjkText.Terms("\u3042\u308A\u304C\u3068\u3046").Should().Equal(
-            "\u3042\u308A", "\u308A\u304C", "\u304C\u3068", "\u3068\u3046");
+        CjkText.Terms(text).Should().Contain(parts);
+    }
+
+    [Fact]
+    public void Terms_of_nothing_but_grammar_are_its_pairs()
+    {
+        // shite imasu, is doing
+        CjkText.Terms("\u3057\u3066\u3044\u307E\u3059").Should().Equal(
+            "\u3057\u3066", "\u3066\u3044", "\u3044\u307E", "\u307E\u3059");
+    }
+
+    [Fact]
+    public void Terms_does_not_count_punctuation()
+    {
+        // T-shatsu, with a hyphen: four letters
+        CjkText.Terms("T-\u30B7\u30E3\u30C4").Should().Equal("T-\u30B7\u30E3\u30C4");
+    }
+
+    [Fact]
+    public void Limit_keeps_the_words_and_spreads_the_rest_over_the_text()
+    {
+        // 300 pairs of a character and a hiragana, 10 pairs of characters among them, 200 English words
+        var mixed = Enumerable.Range(0, 300).Select(i => $"{(char)(0x4E00 + i)}\u306E").ToList();
+        var words = Enumerable.Range(0, 10).Select(i => $"{(char)(0x6000 + i)}{(char)(0x7000 + i)}").ToList();
+        var english = Enumerable.Range(0, 200).Select(i => $"word{i}").ToList();
+
+        var kept = CjkText.Limit([.. mixed, .. words, .. english]);
+
+        kept.Should().Contain(words).And.Contain(english);
+        kept.Should().HaveCount(CjkText.MostTerms + english.Count);
+        kept.Select(term => mixed.IndexOf(term)).Where(i => i >= 0).Should()
+            .Contain(i => i < 10).And.Contain(i => i > 140 && i < 160).And.Contain(i => i > 290).And.BeInAscendingOrder();
+    }
+
+    [Fact]
+    public void Limit_leaves_an_ordinary_question_alone()
+    {
+        var terms = CjkText.Terms(Contract + "\u306E" + Termination + Condition + "\u306F\u4F55\u3067\u3059\u304B");
+
+        CjkText.Limit(terms).Should().Equal(terms);
     }
 
     [Fact]
