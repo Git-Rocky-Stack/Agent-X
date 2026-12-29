@@ -967,7 +967,7 @@ public sealed class ChatViewModelTests
         }
 
         viewModel.ConversationSearchQuery = search;
-        await Task.Delay(viewModel.ConversationSearchDelay + TimeSpan.FromMilliseconds(150));
+        await viewModel.ConversationSearch.WaitAsync(TimeSpan.FromSeconds(30));
     }
 
     // -- The conversation's row in the list -----------------------------------
