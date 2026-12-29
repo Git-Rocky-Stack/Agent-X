@@ -10,6 +10,27 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
 
 Nothing yet.
 
+## [2.5.1] - 2026-12-29 - "Chassis" two small repairs
+
+**Before you upgrade**
+
+- There is no database migration and no change to your settings. Install it over the version you have.
+
+### Fixed
+
+- The model's name in the strip at the bottom kept the color of high contrast after that was switched
+  off, and was hard to read on the dark glass.
+- The log no longer gets an error each time Agent-X looks for Ollama and it does not run.
+
+### For developers
+
+- `build-installers.ps1` stops when the published folder lacks `resources.pri` or has the parts of the
+  Windows App SDK that Agent-X leaves out.
+- `uia-nav-smoke.ps1` knows the pages as they are since 2.3.0: columns at the left margin, titles on
+  one line, the five steps of setup. A page now has to show something that no other page has.
+- The tests see a color looked up in code when a condition chooses it, and more ways to break the start
+  of the app.
+
 ## [2.5.0] - 2026-12-26 - "Chassis"
 
 Agent-X moves to Windows App SDK 2, the only version of Microsoft's app framework that is supported.

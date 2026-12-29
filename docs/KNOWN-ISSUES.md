@@ -1,6 +1,6 @@
 # Known Issues
 
-Current limitations of Agent-X, each checked against the source code of version 2.5.0. Problems
+Current limitations of Agent-X, each checked against the source code of version 2.5.1. Problems
 that have been fixed are recorded in the [CHANGELOG](../CHANGELOG.md), not here. Issues numbered
 #2 to #9 in earlier versions of this page, which comments in the installer script and in two test
 files still cite, were fixed in June 2026; the CHANGELOG has the details.
@@ -12,11 +12,11 @@ _Last reviewed: 2026-12-26._
 ## Installation and distribution
 
 ### SmartScreen may still ask about a new release
-The installer of 2.5.0 is code-signed, so Windows names its publisher. SmartScreen also looks at
+The installer of 2.5.1 is code-signed, so Windows names its publisher. SmartScreen also looks at
 how often a file has been downloaded, so it can ask you to confirm while a release is new. See
 [RELEASE-SIGNING.md](RELEASE-SIGNING.md) for how to check a download.
 
-### No OFFLINE installer for 2.5.0
+### No OFFLINE installer for 2.5.1
 Only the SLIM installer is published, and it downloads the built-in model on first run. For a
 computer without internet access, build the OFFLINE installer from source.
 

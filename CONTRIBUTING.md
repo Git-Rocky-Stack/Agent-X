@@ -192,7 +192,7 @@ after `dotnet workload install maui-android`, with JDK 21. It targets Android on
 ## Reporting bugs
 
 Open an issue with the version shown at the bottom of the **Settings** page (for example
-`Agent-X v2.5.0`), your Windows build, and reproduction steps. The log files in
+`Agent-X v2.5.1`), your Windows build, and reproduction steps. The log files in
 `%LOCALAPPDATA%\AgentX\Logs` (one file per day, the last seven kept) usually show what
 went wrong. They name files, folders and collections, so read a log before you attach it.
 For anything security-related, follow [`SECURITY.md`](SECURITY.md) instead and do not open a
