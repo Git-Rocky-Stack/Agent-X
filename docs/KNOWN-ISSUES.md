@@ -32,16 +32,6 @@ toolkit the built-in model runs on the CPU, whatever **Automatic GPU layers** or
 says under Settings > AI Providers > Built-in model. AMD and Intel GPUs are not used by the
 built-in model; Ollama decides its own GPU use.
 
-### Model downloads are checked for size and format, not against pinned hashes
-The built-in model (the Llama 3.2 3B or 1B GGUF file) and the speech-to-text model (Whisper base)
-are downloaded from Hugging Face addresses that follow each publisher's `main` branch. A
-download is accepted when it is complete (its size matches the one the server announced, when it
-announces one) and plausible: a built-in model file must be at least 1.7 GB (3B) or 700 MB (1B), and a Whisper file
-must start with the GGML header that whisper.cpp needs. No SHA-256 is pinned, so a file replaced
-upstream would be accepted. `scripts/download-model.ps1`, which fetches the model for the
-OFFLINE installer, makes the same checks and prints the SHA-256 of what it downloaded, but
-compares it with none.
-
 ### Speech-to-text uses one model, on the CPU
 Audio import and voice input always use the Whisper base model, and the bundled Whisper runtime
 runs on the CPU. There is no model choice, no setting to force the spoken language (it is

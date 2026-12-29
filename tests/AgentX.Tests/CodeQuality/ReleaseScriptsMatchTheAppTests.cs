@@ -87,6 +87,24 @@ public sealed class ReleaseScriptsMatchTheAppTests
         }
     }
 
+    /// <summary>The model inside the OFFLINE installer is never downloaded by the app, so only the script can check it.</summary>
+    [Fact]
+    public void DownloadModel_ComparesTheFileWithTheHashInTheCatalog()
+    {
+        var catalog = Read("src", "AgentX.Core", "AI", "BuiltInModelCatalog.cs");
+        var script = Read("scripts", "download-model.ps1");
+
+        script.Should().Contain(
+            @"[regex]::Match($text, ""FileName: """"$([regex]::Escape($FileName))""""[\s\S]*?Sha256: """"([0-9a-f]{64})"""""")");
+        script.Should().Contain("(Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash -ne $expectedHash");
+
+        foreach (var model in BuiltInModelCatalog.All)
+        {
+            Regex.Match(catalog, $@"FileName: ""{Regex.Escape(model.FileName)}""[\s\S]*?Sha256: ""([0-9a-f]{{64}})""")
+                .Groups[1].Value.Should().Be(model.Sha256, model.FileName);
+        }
+    }
+
     [Fact]
     public void OfflineInstaller_BundlesTheModelFileTheAppLoads()
     {

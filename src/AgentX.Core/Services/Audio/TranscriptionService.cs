@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using AgentX.Core.Helpers;
 using AgentX.Core.Services.Audio.Models;
 using Serilog;
@@ -50,19 +51,32 @@ public sealed class TranscriptionService : ITranscriptionService
             "tiny", "base", "small", "medium", "large"
         };
 
+    /// <summary>Where a model is downloaded from, and the SHA-256 (hex) the file must have.</summary>
+    internal sealed record PinnedModel(string Url, string Sha256);
+
     /// <summary>
-    /// Maps each model size to its HuggingFace download URL for the quantised GGML file.
-    /// These are the standard ggerganov/whisper.cpp model URLs used by the community.
-    /// Replace with your preferred mirror or private model hosting as needed.
+    /// The model of each size, from ggerganov/whisper.cpp on Hugging Face. The address names a commit
+    /// and not a branch, so the file behind it stays the one the hash was taken from. To move to
+    /// another revision, download its files and change address and hash together.
     /// </summary>
-    private static readonly IReadOnlyDictionary<string, string> ModelDownloadUrls =
-        new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+    internal static readonly IReadOnlyDictionary<string, PinnedModel> ModelDownloads =
+        new Dictionary<string, PinnedModel>(StringComparer.OrdinalIgnoreCase)
         {
-            ["tiny"] = "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-tiny.bin",
-            ["base"] = "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.bin",
-            ["small"] = "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-small.bin",
-            ["medium"] = "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-medium.bin",
-            ["large"] = "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3.bin",
+            ["tiny"] = new(
+                "https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-tiny.bin",
+                "be07e048e1e599ad46341c8d2a135645097a538221678b7acdd1b1919c6e1b21"),
+            ["base"] = new(
+                "https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-base.bin",
+                "60ed5bc3dd14eea856493d334349b405782ddcaf0028d4b5df4088345fba2efe"),
+            ["small"] = new(
+                "https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-small.bin",
+                "1be3a9b2063867b937e64e2ec7483364a79917e157fa98c5d94b5c1fffea987b"),
+            ["medium"] = new(
+                "https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-medium.bin",
+                "6c14d5adee5f86394037b4e4e8b59f1673b6cee10e3cf0b11bbdbee79c156208"),
+            ["large"] = new(
+                "https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-large-v3.bin",
+                "64d182b440b98d5203c4f9bd541544d84c605196c4f7b845dfa11fb23594d1e2"),
         };
 
     /// <summary>
@@ -99,6 +113,9 @@ public sealed class TranscriptionService : ITranscriptionService
     /// <summary>Handler model downloads are sent through; null uses a default handler.</summary>
     private readonly HttpMessageHandler? _httpHandler;
 
+    /// <summary>The hash a download must have instead of the pinned one; only tests set it.</summary>
+    private readonly string? _expectedSha256;
+
     /// <summary>
     /// Serializes downloads and removals, so two downloads never write the same temporary file
     /// and a removal never runs while a download is moving its file into place.
@@ -127,13 +144,16 @@ public sealed class TranscriptionService : ITranscriptionService
     /// Keeps models in <paramref name="modelDirectory"/> and downloads them through
     /// <paramref name="httpHandler"/> (the caller keeps ownership of it). Internal so the DI
     /// container, which only sees public constructors, keeps using the one above; tests use it
-    /// to download from a stub handler into a temporary directory.
+    /// to download from a stub handler into a temporary directory, and give the hash of the file
+    /// the stub serves as <paramref name="expectedSha256"/>.
     /// </summary>
-    internal TranscriptionService(ILogger logger, string modelDirectory, HttpMessageHandler? httpHandler)
+    internal TranscriptionService(
+        ILogger logger, string modelDirectory, HttpMessageHandler? httpHandler, string? expectedSha256 = null)
     {
         _log = logger.ForContext<TranscriptionService>();
         _modelDirectory = modelDirectory;
         _httpHandler = httpHandler;
+        _expectedSha256 = expectedSha256;
     }
 
     // -- ITranscriptionService ------------------------------------------------
@@ -171,17 +191,17 @@ public sealed class TranscriptionService : ITranscriptionService
     {
         ValidateModelSize(modelSize);
 
-        if (!ModelDownloadUrls.TryGetValue(modelSize, out var downloadUrl))
+        if (!ModelDownloads.TryGetValue(modelSize, out var model))
         {
             // Should not reach here after ValidateModelSize, but guard defensively.
             throw new InvalidOperationException(
-                $"No download URL configured for Whisper model size '{modelSize}'.");
+                $"No download configured for Whisper model size '{modelSize}'.");
         }
 
         await _modelFileGate.WaitAsync(ct).ConfigureAwait(false);
         try
         {
-            await DownloadModelCoreAsync(modelSize, downloadUrl, progress, ct).ConfigureAwait(false);
+            await DownloadModelCoreAsync(modelSize, model, progress, ct).ConfigureAwait(false);
         }
         finally
         {
@@ -226,7 +246,7 @@ public sealed class TranscriptionService : ITranscriptionService
     /// </summary>
     private async Task DownloadModelCoreAsync(
         string modelSize,
-        string downloadUrl,
+        PinnedModel model,
         IProgress<double>? progress,
         CancellationToken ct)
     {
@@ -244,7 +264,7 @@ public sealed class TranscriptionService : ITranscriptionService
 
         _log.Information(
             "Initiating Whisper model download - size: {ModelSize}, url: {Url}, destination: {Destination}",
-            modelSize, downloadUrl, modelPath);
+            modelSize, model.Url, modelPath);
 
         PathHelper.EnsureDirectoryExists(_modelDirectory);
 
@@ -252,7 +272,7 @@ public sealed class TranscriptionService : ITranscriptionService
 
         try
         {
-            await DownloadToFileAsync(modelSize, downloadUrl, tempPath, progress, ct).ConfigureAwait(false);
+            await DownloadToFileAsync(modelSize, model, tempPath, progress, ct).ConfigureAwait(false);
 
             // A rename within one directory: the model appears complete or not at all.
             File.Move(tempPath, modelPath, overwrite: true);
@@ -267,7 +287,7 @@ public sealed class TranscriptionService : ITranscriptionService
             }
             else
             {
-                _log.Error(ex, "Failed to download Whisper model '{ModelSize}' from {Url}", modelSize, downloadUrl);
+                _log.Error(ex, "Failed to download Whisper model '{ModelSize}' from {Url}", modelSize, model.Url);
             }
 
             throw;
@@ -281,13 +301,13 @@ public sealed class TranscriptionService : ITranscriptionService
     }
 
     /// <summary>
-    /// Streams the model at <paramref name="downloadUrl"/> into <paramref name="tempPath"/> and
-    /// checks the result: the byte count must equal the Content-Length the server announced (when
-    /// it announced one) and the file must start with the GGML magic. Throws on any mismatch.
+    /// Streams <paramref name="model"/> into <paramref name="tempPath"/> and checks the result: the
+    /// byte count must equal the Content-Length the server announced (when it announced one), the
+    /// file must start with the GGML magic, and it must have the pinned SHA-256. Throws on any mismatch.
     /// </summary>
     private async Task DownloadToFileAsync(
         string modelSize,
-        string downloadUrl,
+        PinnedModel model,
         string tempPath,
         IProgress<double>? progress,
         CancellationToken ct)
@@ -298,7 +318,7 @@ public sealed class TranscriptionService : ITranscriptionService
         httpClient.Timeout = TimeSpan.FromMinutes(30);
 
         using var response = await httpClient
-            .GetAsync(downloadUrl, HttpCompletionOption.ResponseHeadersRead, ct)
+            .GetAsync(model.Url, HttpCompletionOption.ResponseHeadersRead, ct)
             .ConfigureAwait(false);
 
         response.EnsureSuccessStatusCode();
@@ -349,6 +369,16 @@ public sealed class TranscriptionService : ITranscriptionService
         {
             throw new InvalidDataException(
                 $"The file downloaded for the Whisper '{modelSize}' model is not a Whisper model.");
+        }
+
+        var expectedHash = _expectedSha256 ?? model.Sha256;
+        await using var downloaded = File.OpenRead(tempPath);
+        var actualHash = Convert.ToHexString(await SHA256.HashDataAsync(downloaded, ct).ConfigureAwait(false));
+        if (!string.Equals(actualHash, expectedHash, StringComparison.OrdinalIgnoreCase))
+        {
+            throw new InvalidDataException(
+                $"The file downloaded for the Whisper '{modelSize}' model is not the published one: " +
+                $"its SHA-256 is {actualHash}, not {expectedHash}.");
         }
     }
 

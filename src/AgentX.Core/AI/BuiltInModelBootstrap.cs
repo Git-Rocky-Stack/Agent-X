@@ -16,7 +16,7 @@ public sealed class BuiltInModelBootstrap : IBuiltInModelBootstrap
 
     /// <summary>Default public download source (HuggingFace, no auth required).</summary>
     public const string DefaultDownloadUrl =
-        "https://huggingface.co/hugging-quants/Llama-3.2-3B-Instruct-Q4_K_M-GGUF/resolve/main/llama-3.2-3b-instruct-q4_k_m.gguf";
+        "https://huggingface.co/hugging-quants/Llama-3.2-3B-Instruct-Q4_K_M-GGUF/resolve/eb72f2a08dd2b9edd07ffacfe5aa56938b7939b0/llama-3.2-3b-instruct-q4_k_m.gguf";
 
     // Validity floor for a GGUF the catalog does not know: any real model is far larger than
     // this, so only an obviously truncated leftover is rejected.

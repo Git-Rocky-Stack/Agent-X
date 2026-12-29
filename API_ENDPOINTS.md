@@ -656,15 +656,15 @@ Downloads start only when you ask for them, in first-run setup or on the Model M
 
 | Model | Source |
 |-------|--------|
-| Built-in chat model, Llama 3.2 3B Instruct Q4_K_M (default) | `https://huggingface.co/hugging-quants/Llama-3.2-3B-Instruct-Q4_K_M-GGUF/resolve/main/llama-3.2-3b-instruct-q4_k_m.gguf` |
-| Llama 3.2 1B Instruct Q4_K_M (pulled by its file name on the Model Manager page while the built-in provider is active) | `https://huggingface.co/hugging-quants/Llama-3.2-1B-Instruct-Q4_K_M-GGUF/resolve/main/llama-3.2-1b-instruct-q4_k_m.gguf` |
-| Speech-to-text model, Whisper base (Model Manager, **Speech-to-Text Model**) | `https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.bin` |
+| Built-in chat model, Llama 3.2 3B Instruct Q4_K_M (default) | `https://huggingface.co/hugging-quants/Llama-3.2-3B-Instruct-Q4_K_M-GGUF/resolve/eb72f2a08dd2b9edd07ffacfe5aa56938b7939b0/llama-3.2-3b-instruct-q4_k_m.gguf` |
+| Llama 3.2 1B Instruct Q4_K_M (pulled by its file name on the Model Manager page while the built-in provider is active) | `https://huggingface.co/hugging-quants/Llama-3.2-1B-Instruct-Q4_K_M-GGUF/resolve/7d1f70022fcab2038000074bd0342e03e1d8b755/llama-3.2-1b-instruct-q4_k_m.gguf` |
+| Speech-to-text model, Whisper base (Model Manager, **Speech-to-Text Model**) | `https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-base.bin` |
 
 `TranscriptionService` also knows the `tiny`, `small`, `medium` and `large` (`ggml-large-v3.bin`)
-files from the same repository, but the app only asks for `base`. The built-in model downloads
-are checked against a minimum size (`BuiltInModelCatalog`); no SHA-256 hash is pinned yet, and the
-URLs follow the publisher's `main` branch. Ollama models are downloaded by the Ollama server
-(`POST /api/pull`), not by Agent-X.
+files from the same repository, but the app only asks for `base`. Each address names one commit of
+the publisher's repository, and a downloaded file is used only when it has the SHA-256 that
+`BuiltInModelCatalog` or `TranscriptionService` lists for it. Ollama models are downloaded by the
+Ollama server (`POST /api/pull`), not by Agent-X.
 
 ### Errors, retries and usage costs
 

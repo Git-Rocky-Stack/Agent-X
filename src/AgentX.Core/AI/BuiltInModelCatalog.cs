@@ -25,10 +25,9 @@ public sealed record BuiltInModelSource(
 /// (<see cref="BuiltInModelBootstrap"/>) and the Model Manager pull path use this single table,
 /// so a download of the same file always goes through the same integrity checks.
 /// <para>
-/// The URLs still track the publisher's <c>main</c> branch and no SHA-256 is pinned yet: the
-/// hashes must come from a verified download of the exact revision, not be written from memory.
-/// Pinning <c>resolve/&lt;commit&gt;/</c> URLs together with their SHA-256 values is a tracked
-/// follow-up; once filled in here, verification applies to every download automatically.
+/// Each URL names a commit and not a branch, so the file behind it stays the one the SHA-256 was
+/// taken from. To move to another revision, download that file and change URL and hash together:
+/// a hash comes from a download, never from memory. <c>scripts/download-model.ps1</c> reads both.
 /// </para>
 /// </summary>
 public static class BuiltInModelCatalog
@@ -37,19 +36,19 @@ public static class BuiltInModelCatalog
     public static BuiltInModelSource Llama32Instruct3B { get; } = new(
         FileName: "llama-3.2-3b-instruct-q4_k_m.gguf",
         DisplayName: "Llama 3.2 3B Instruct (Q4_K_M)",
-        DownloadUrl: "https://huggingface.co/hugging-quants/Llama-3.2-3B-Instruct-Q4_K_M-GGUF/resolve/main/llama-3.2-3b-instruct-q4_k_m.gguf",
+        DownloadUrl: BuiltInModelBootstrap.DefaultDownloadUrl,
         ExpectedSizeBytes: 2_019_000_000L,
         MinimumValidBytes: 1_700_000_000L,
-        Sha256: null);
+        Sha256: "c55a83bfb6396799337853ca69918a0b9bbb2917621078c34570bc17d20fd7a1");
 
     /// <summary>Llama 3.2 1B Instruct, the small alternative for low-memory machines.</summary>
     public static BuiltInModelSource Llama32Instruct1B { get; } = new(
         FileName: "llama-3.2-1b-instruct-q4_k_m.gguf",
         DisplayName: "Llama 3.2 1B Instruct (Q4_K_M)",
-        DownloadUrl: "https://huggingface.co/hugging-quants/Llama-3.2-1B-Instruct-Q4_K_M-GGUF/resolve/main/llama-3.2-1b-instruct-q4_k_m.gguf",
+        DownloadUrl: "https://huggingface.co/hugging-quants/Llama-3.2-1B-Instruct-Q4_K_M-GGUF/resolve/7d1f70022fcab2038000074bd0342e03e1d8b755/llama-3.2-1b-instruct-q4_k_m.gguf",
         ExpectedSizeBytes: 808_000_000L,
         MinimumValidBytes: 700_000_000L,
-        Sha256: null);
+        Sha256: "1d0e9419ec4e12aef73ccf4ffd122703e94c48344a96bc7c5f0f2772c2152ce3");
 
     /// <summary>All downloadable models.</summary>
     public static IReadOnlyList<BuiltInModelSource> All { get; } = [Llama32Instruct3B, Llama32Instruct1B];

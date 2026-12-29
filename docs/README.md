@@ -457,7 +457,7 @@ public interface IAiProvider : IDisposable
 
 | Id | Class | Transport and behavior |
 |---|---|---|
-| `local` | `LocalLlmProvider` | LLamaSharp 0.19.0 inside the app, loading a GGUF file from `Models` with an 8,192-token context. Two catalog models: Llama 3.2 3B Instruct Q4_K_M (the default) and Llama 3.2 1B Instruct Q4_K_M, both from Hugging Face. A downloaded file is checked for its announced size and the GGUF format; no SHA-256 is pinned. Picking a model with Set Active in Model Manager lasts for the session only |
+| `local` | `LocalLlmProvider` | LLamaSharp 0.19.0 inside the app, loading a GGUF file from `Models` with an 8,192-token context. Two catalog models: Llama 3.2 3B Instruct Q4_K_M (the default) and Llama 3.2 1B Instruct Q4_K_M, both from Hugging Face. A download is used only when it has the SHA-256 the catalog lists. Picking a model with Set Active in Model Manager lasts for the session only |
 | `ollama` | `OllamaProvider` | OllamaSharp 4.0.6 over HTTP to the Ollama address. The connection check gives up after 3 seconds, so a missing Ollama server is reported quickly |
 | `openai` | `OpenAiProvider` | `HttpClient` to the Chat Completions API, streamed with server-sent events. Reasoning models (o1, o3, o4 and gpt-5 families) get `max_completion_tokens` and no sampling parameters |
 | `anthropic` | `AnthropicProvider` | `HttpClient` to the Messages API, streamed with server-sent events. The model list comes from the Models API, with a fallback list (Claude Opus 5.5, Claude Sonnet 5, Claude Haiku 4.5). Temperature is sent only to older model families, clamped to 0 to 1. No embeddings |
