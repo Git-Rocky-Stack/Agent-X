@@ -166,6 +166,23 @@ public sealed class BuiltInModelBootstrapTests : IDisposable
         standard.ExpectedSizeBytes.Should().Be(BuiltInModelCatalog.Llama32Instruct3B.ExpectedSizeBytes);
     }
 
+    /// <summary>
+    /// A branch moves: a file replaced by its publisher, or by somebody with the publisher's
+    /// password, was downloaded and loaded like the real one.
+    /// </summary>
+    [Fact]
+    public void Every_catalog_model_is_one_exact_file()
+    {
+        BuiltInModelCatalog.All.Should().NotBeEmpty().And.AllSatisfy(model =>
+        {
+            model.DownloadUrl.Should().MatchRegex("^https://huggingface\\.co/[^/]+/[^/]+/resolve/[0-9a-f]{40}/[^/]+$");
+            model.DownloadUrl.Should().EndWith("/" + model.FileName);
+            model.Sha256.Should().MatchRegex("^[0-9a-f]{64}$");
+        });
+        BuiltInModelCatalog.All.Select(model => model.Sha256).Should().OnlyHaveUniqueItems();
+        BuiltInModelBootstrap.DefaultDownloadUrl.Should().Be(BuiltInModelCatalog.Llama32Instruct3B.DownloadUrl);
+    }
+
     [Fact]
     public async Task Unknown_model_file_has_no_download_source_instead_of_fetching_the_3B_model()
     {

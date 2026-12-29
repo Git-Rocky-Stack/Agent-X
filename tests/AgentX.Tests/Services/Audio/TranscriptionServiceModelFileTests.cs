@@ -1,4 +1,5 @@
 using System.Net;
+using System.Security.Cryptography;
 using AgentX.Core.Services.Audio;
 using FluentAssertions;
 using Serilog;
@@ -15,7 +16,7 @@ namespace AgentX.Tests.Services.Audio;
 /// </summary>
 public sealed class TranscriptionServiceModelFileTests : IDisposable
 {
-    private const string BaseModelUrl = "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.bin";
+    private const string BaseModelUrl = "https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-base.bin";
 
     private readonly string _modelDirectory =
         Path.Combine(Path.GetTempPath(), "agentx-whisper-" + Guid.NewGuid().ToString("N"));
@@ -32,10 +33,12 @@ public sealed class TranscriptionServiceModelFileTests : IDisposable
         try { Directory.Delete(_modelDirectory, recursive: true); } catch (IOException) { }
     }
 
+    /// <summary>A service that takes <see cref="ModelBytes"/> for the published model.</summary>
     private TranscriptionService CreateSut(Func<HttpRequestMessage, HttpResponseMessage> respond)
     {
         _handler = new StubHandler(respond);
-        return new TranscriptionService(Log.Logger, _modelDirectory, _handler);
+        return new TranscriptionService(
+            Log.Logger, _modelDirectory, _handler, Convert.ToHexString(SHA256.HashData(ModelBytes())));
     }
 
     /// <summary>A plausible model: the GGML magic followed by enough bytes for several reads.</summary>
@@ -128,6 +131,33 @@ public sealed class TranscriptionServiceModelFileTests : IDisposable
         await act.Should().ThrowAsync<InvalidDataException>();
         File.Exists(ModelPath).Should().BeFalse();
         File.Exists(PartialPath).Should().BeFalse();
+    }
+
+    /// <summary>A model is a program's input: one that was replaced can be made to break the reader.</summary>
+    [Fact]
+    public async Task Download_OfAnotherModelThanThePublishedOne_FailsAndLeavesNothingBehind()
+    {
+        using var handler = new StubHandler(_ => Ok(new ByteArrayContent(ModelBytes())));
+        var sut = new TranscriptionService(Log.Logger, _modelDirectory, handler);
+
+        var act = () => sut.DownloadModelAsync("base");
+
+        (await act.Should().ThrowAsync<InvalidDataException>()).WithMessage("*SHA-256*");
+        File.Exists(ModelPath).Should().BeFalse();
+        File.Exists(PartialPath).Should().BeFalse();
+        (await sut.IsModelAvailableAsync("base")).Should().BeFalse();
+    }
+
+    [Fact]
+    public void EveryModelIsOneExactFile()
+    {
+        TranscriptionService.ModelDownloads.Keys.Should().BeEquivalentTo("tiny", "base", "small", "medium", "large");
+        TranscriptionService.ModelDownloads.Values.Should().AllSatisfy(model =>
+        {
+            model.Url.Should().MatchRegex("^https://huggingface\\.co/ggerganov/whisper\\.cpp/resolve/[0-9a-f]{40}/ggml-[a-z0-9-]+\\.bin$");
+            model.Sha256.Should().MatchRegex("^[0-9a-f]{64}$");
+        });
+        TranscriptionService.ModelDownloads.Values.Select(model => model.Sha256).Should().OnlyHaveUniqueItems();
     }
 
     [Fact]

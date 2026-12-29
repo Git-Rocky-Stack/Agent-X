@@ -13,13 +13,10 @@
     so the OFFLINE installer bundles the same build the app downloads on first run.
 
     A download goes to a file ending in .partial and gets its real name only when it is complete:
-    as long as the server announced, a GGUF file, and not below the size the app accepts for the
-    model (MinimumValidBytes in BuiltInModelCatalog.cs). A run that fails or is stopped leaves no
-    file that the installer would bundle or the app would load.
-
-    Known gap: neither this script nor the app pins the download to a repository revision or
-    verifies a SHA-256 (the URL follows the mutable "main" branch). The hash of the downloaded
-    file is printed so a release can record it.
+    as long as the server announced, a GGUF file, not below the size the app accepts for the
+    model, and with the SHA-256 the app expects (MinimumValidBytes and Sha256 in
+    BuiltInModelCatalog.cs). A run that fails or is stopped leaves no file that the installer
+    would bundle or the app would load. A model that is there already is checked the same way.
 
 .EXAMPLE
     .\download-model.ps1
@@ -60,6 +57,14 @@ function Get-MinimumBytes([string]$FileName) {
 }
 $minimumBytes = Get-MinimumBytes $ModelFileName
 
+# The SHA-256 the app expects of a model; nothing for a file its catalog does not know.
+function Get-ExpectedHash([string]$FileName) {
+    $text = [IO.File]::ReadAllText((Join-Path $projectRoot "src\AgentX.Core\AI\BuiltInModelCatalog.cs"))
+    $entry = [regex]::Match($text, "FileName: ""$([regex]::Escape($FileName))""[\s\S]*?Sha256: ""([0-9a-f]{64})""")
+    return $entry.Groups[1].Value
+}
+$expectedHash = Get-ExpectedHash $ModelFileName
+
 # Says what is wrong with a model file, or nothing when it can be used.
 function Get-ModelFault([string]$Path) {
     $stream = [IO.File]::OpenRead($Path)
@@ -70,6 +75,9 @@ function Get-ModelFault([string]$Path) {
         if ($stream.Length -lt $minimumBytes) { return "it has $($stream.Length) bytes and the app expects at least $minimumBytes" }
     }
     finally { $stream.Dispose() }
+    if ($expectedHash -and (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash -ne $expectedHash) {
+        return "its SHA-256 is not $expectedHash"
+    }
 }
 
 # Downloads to $Path, which must be a name nothing else reads. Reading in pieces keeps Ctrl+C working.

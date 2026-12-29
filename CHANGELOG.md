@@ -8,7 +8,16 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
 
 ## [Unreleased]
 
-Nothing yet.
+### Security
+
+- The AI models Agent-X downloads (the built-in model and the one for speech-to-text) are each one
+  exact file now: the address names a fixed revision, and a file with another SHA-256 is refused.
+  Before, a model replaced on the download page would have been accepted. Models you have already
+  downloaded stay as they are.
+
+### For developers
+
+- `download-model.ps1`, which fetches the model for the OFFLINE installer, makes the same check.
 
 ## [2.5.1] - 2026-12-29 - "Chassis" two small repairs
 

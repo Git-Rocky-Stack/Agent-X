@@ -219,9 +219,9 @@ public sealed class LocalLlmProviderTests : IDisposable
     public void Catalog_maps_known_models_and_rejects_unknown()
     {
         BuiltInModelCatalog.Find("llama-3.2-3b-instruct-q4_k_m.gguf")!.DownloadUrl.Should()
-            .Be("https://huggingface.co/hugging-quants/Llama-3.2-3B-Instruct-Q4_K_M-GGUF/resolve/main/llama-3.2-3b-instruct-q4_k_m.gguf");
+            .Be("https://huggingface.co/hugging-quants/Llama-3.2-3B-Instruct-Q4_K_M-GGUF/resolve/eb72f2a08dd2b9edd07ffacfe5aa56938b7939b0/llama-3.2-3b-instruct-q4_k_m.gguf");
         BuiltInModelCatalog.Find("LLAMA-3.2-1B-INSTRUCT-Q4_K_M.GGUF")!.DownloadUrl.Should()
-            .Be("https://huggingface.co/hugging-quants/Llama-3.2-1B-Instruct-Q4_K_M-GGUF/resolve/main/llama-3.2-1b-instruct-q4_k_m.gguf");
+            .Be("https://huggingface.co/hugging-quants/Llama-3.2-1B-Instruct-Q4_K_M-GGUF/resolve/7d1f70022fcab2038000074bd0342e03e1d8b755/llama-3.2-1b-instruct-q4_k_m.gguf");
         BuiltInModelCatalog.Find("mystery.gguf").Should().BeNull();
     }
 
