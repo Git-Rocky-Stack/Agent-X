@@ -1,5 +1,6 @@
 using System.Data;
 using System.Data.Common;
+using System.Text;
 using System.Text.Json;
 using AgentX.Core.Data;
 using AgentX.Core.Data.Entities;
@@ -18,7 +19,8 @@ namespace AgentX.Core.Search;
 /// Uses the Porter stemmer and Unicode61 tokenizer for broad language support.
 /// BM25 ranks are reported on a 0-1 scale relative to the best hit of each search
 /// (the best keyword match scores 1.0); <see cref="SearchQuery.MinScore"/> is applied
-/// on that relative scale.
+/// on that relative scale. Japanese and Chinese text is stored with its characters set apart
+/// (see <see cref="CjkText"/>) and joined again when a row is read.
 /// </summary>
 public sealed class KeywordSearchService : IKeywordSearchService
 {
@@ -126,7 +128,7 @@ public sealed class KeywordSearchService : IKeywordSearchService
                     INSERT INTO fts_chunks (content, document_id, chunk_id, file_name, file_path, file_type, page_number, chunk_index)
                     VALUES (@content, @documentId, @chunkId, @fileName, @filePath, @fileType, @pageNumber, @chunkIndex);";
 
-                cmd.Parameters.Add(CreateParameter(cmd, "@content", chunk.Content));
+                cmd.Parameters.Add(CreateParameter(cmd, "@content", CjkText.Separate(chunk.Content)));
                 cmd.Parameters.Add(CreateParameter(cmd, "@documentId", documentId.ToString()));
                 cmd.Parameters.Add(CreateParameter(cmd, "@chunkId", chunk.Id.ToString()));
                 cmd.Parameters.Add(CreateParameter(cmd, "@fileName", document.FileName));
@@ -213,7 +215,7 @@ public sealed class KeywordSearchService : IKeywordSearchService
         // top rows afterwards: filtering a LIMITed result set returned nothing whenever the
         // in-scope matches ranked below the cut. Table and column names are the ones mapped
         // in AgentXDbContext (documents, document_collections).
-        var sql = new System.Text.StringBuilder(@"
+        var sql = new StringBuilder(@"
             SELECT content, document_id, chunk_id, file_name, file_path, file_type,
                    page_number, chunk_index, rank
             FROM fts_chunks
@@ -269,7 +271,7 @@ public sealed class KeywordSearchService : IKeywordSearchService
             {
                 rawResults.Add(new FtsRawResult
                 {
-                    Content = reader.GetString(0),
+                    Content = CjkText.Join(reader.GetString(0)),
                     DocumentId = long.Parse(reader.GetString(1)),
                     ChunkId = long.Parse(reader.GetString(2)),
                     FileName = reader.GetString(3),
@@ -438,18 +440,14 @@ public sealed class KeywordSearchService : IKeywordSearchService
         "you", "your", "yours", "yourself", "yourselves"
     };
 
-    private static readonly char[] QueryTermSeparators =
-    {
-        ' ', '\t', '\n', '\r', ',', '.', '!', '?', ';', ':', '(', ')', '[', ']', '{', '}', '"', '\''
-    };
-
     /// <summary>
     /// Turns user input into an FTS5 MATCH expression. Every term is double-quoted (embedded
     /// quotes doubled), so operators (AND, OR, NOT, NEAR), prefix stars, column filters and
     /// punctuation in the input are matched as text, never interpreted. Stop words are dropped
     /// and the remaining terms are joined with OR: a passage matching any of them qualifies
     /// and BM25 ranks those containing more, and rarer, terms first. A query made only of stop
-    /// words still requires all of its terms, so it matches something specific.
+    /// words still requires all of its terms, so it matches something specific. A Japanese or
+    /// Chinese word is a phrase of its characters, and a sentence its parts.
     /// </summary>
     internal static string SanitizeFtsQuery(string queryText)
     {
@@ -461,8 +459,9 @@ public sealed class KeywordSearchService : IKeywordSearchService
         // Split on whitespace and punctuation; a term must contain a letter or digit, or the
         // tokenizer would reduce it to an empty phrase.
         var terms = queryText
-            .Split(QueryTermSeparators, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-            .Where(t => t.Any(char.IsLetterOrDigit))
+            .Split(QueryText.Separators, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Where(t => t.EnumerateRunes().Any(Rune.IsLetterOrDigit))
+            .SelectMany(CjkText.Terms)
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToList();
 
@@ -478,7 +477,7 @@ public sealed class KeywordSearchService : IKeywordSearchService
             : string.Join(" ", terms.Select(QuoteFtsTerm)); // implicit AND
     }
 
-    private static string QuoteFtsTerm(string term) => $"\"{term.Replace("\"", "\"\"")}\"";
+    private static string QuoteFtsTerm(string term) => $"\"{CjkText.Separate(term).Replace("\"", "\"\"")}\"";
 
     /// <summary>
     /// Parses a nullable integer from a string. Returns null for empty strings.

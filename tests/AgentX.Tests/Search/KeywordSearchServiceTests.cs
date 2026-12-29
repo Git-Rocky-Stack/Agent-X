@@ -355,6 +355,110 @@ public sealed class KeywordSearchServiceTests : IDisposable
         results.Should().ContainSingle().Which.Excerpt.Should().Contain("\u5951\u7D04");
     }
 
+    // --- SearchAsync: Japanese and Chinese ------------------------------------------
+
+    // "This contract ends thirty days after the notice of termination.", "Conditions for the
+    // termination of a lease in Tokyo", "There was a meeting in Kyoto.", all in Japanese, and
+    // "The termination conditions of the contract are in article five." in Chinese.
+    private const string JaContract = "\u672C\u5951\u7D04\u66F8\u306F\u3001\u89E3\u7D04\u3092\u901A\u77E5\u3057\u305F\u65E5\u304B\u3089\u4E09\u5341\u65E5\u5F8C\u306B\u7D42\u4E86\u3059\u308B\u3002";
+    private const string JaLease = "\u6771\u4EAC\u90FD\u306E\u8CC3\u8CB8\u5951\u7D04\u306B\u95A2\u3059\u308B\u89E3\u7D04\u6761\u4EF6\u306F\u6B21\u306E\u3068\u304A\u308A\u3067\u3059\u3002";
+    private const string JaMeeting = "\u4EAC\u90FD\u3067\u4F1A\u8B70\u304C\u3042\u308A\u307E\u3057\u305F\u3002";
+    private const string ZhContract = "\u5408\u540C\u7684\u89E3\u7EA6\u6761\u4EF6\u5728\u7B2C\u4E94\u6761\u4E2D\u89C4\u5B9A\u3002";
+
+    private async Task SeedJapaneseAndChineseAsync()
+    {
+        await _service.InitializeFtsAsync();
+        foreach (var (name, text) in new[]
+                 {
+                     ("contract.txt", JaContract), ("lease.txt", JaLease), ("meeting.txt", JaMeeting),
+                     ("zh.txt", ZhContract), ("en.txt", "The termination clause of the contract applies.")
+                 })
+        {
+            await _service.IndexDocumentChunksAsync(SeedDocument(name, "txt", chunkContents: text).Id);
+        }
+    }
+
+    [Theory]
+    [InlineData("\u5951\u7D04", "contract.txt", "lease.txt")] // keiyaku, contract
+    [InlineData("\u89E3\u7D04\u6761\u4EF6", "lease.txt")] // kaiyaku jouken, conditions for termination
+    [InlineData("\u5951\u7D04\u66F8", "contract.txt")] // keiyakusho, written contract
+    [InlineData("\u4EAC\u90FD", "lease.txt", "meeting.txt")] // Kyoto, also inside Tokyo Metropolis
+    [InlineData("\u5408\u540C", "zh.txt")] // hetong, contract
+    [InlineData("\u89E3\u7EA6\u6761\u4EF6", "zh.txt")] // jieyue tiaojian, conditions for termination
+    [InlineData("\u7D04\u5951")] // the characters of a contract the wrong way round
+    [InlineData("\u5951\u7D04\u3001\u4F1A\u8B70", "contract.txt", "lease.txt", "meeting.txt")] // contract, meeting
+    [InlineData("terminated", "en.txt")]
+    public async Task Search_finds_a_word_inside_a_sentence_without_spaces(string word, params string[] expected)
+    {
+        await SeedJapaneseAndChineseAsync();
+
+        var results = await _service.SearchAsync(Q(word));
+
+        results.Select(r => r.FileName).Should().BeEquivalentTo(expected);
+    }
+
+    [Fact]
+    public async Task Search_gives_a_Japanese_passage_back_as_it_was()
+    {
+        await SeedJapaneseAndChineseAsync();
+
+        var result = (await _service.SearchAsync(Q("\u5951\u7D04\u66F8"))).Should().ContainSingle().Subject;
+
+        result.MatchedText.Should().Be(JaContract);
+        result.Excerpt.Should().Be(JaContract);
+    }
+
+    [Fact]
+    public async Task Search_with_a_Japanese_question_puts_the_passage_with_most_of_it_first()
+    {
+        await SeedJapaneseAndChineseAsync();
+
+        // chintai keiyaku no kaiyaku jouken wa nan desu ka: what are the conditions for the
+        // termination of a lease?
+        var results = await _service.SearchAsync(
+            Q("\u8CC3\u8CB8\u5951\u7D04\u306E\u89E3\u7D04\u6761\u4EF6\u306F\u4F55\u3067\u3059\u304B\uFF1F"));
+
+        results[0].FileName.Should().Be("lease.txt");
+        results.Select(r => r.FileName).Should().Contain("contract.txt").And.NotContain(["meeting.txt", "en.txt"]);
+    }
+
+    [Theory]
+    [InlineData("\u7B2C5\u6761")] // dai 5 jou, article 5
+    [InlineData("iPhone")]
+    [InlineData("\U00020BB7\u91CE\u5BB6")] // Yoshinoya with the rare first character
+    [InlineData("\U00020BB7")]
+    public async Task Search_finds_digits_Latin_letters_and_rare_characters_among_Japanese(string word)
+    {
+        // dai 5 jou: iPhone no keiyaku wa Yoshinoya to musubu. The other one has article 15.
+        await _service.InitializeFtsAsync();
+        var article5 = SeedDocument("5.txt", chunkContents:
+            "\u7B2C5\u6761iPhone\u306E\u5951\u7D04\u306F\U00020BB7\u91CE\u5BB6\u3068\u7D50\u3076\u3002");
+        var article15 = SeedDocument("15.txt", chunkContents: "\u7B2C15\u6761\u91CE\u5BB6\u306E\u5951\u7D04\u3002");
+        await _service.IndexDocumentChunksAsync(article5.Id);
+        await _service.IndexDocumentChunksAsync(article15.Id);
+
+        (await _service.SearchAsync(Q(word))).Should().ContainSingle().Which.DocumentId.Should().Be(article5.Id);
+    }
+
+    [Fact]
+    public async Task Search_takes_a_whole_pasted_page_of_Japanese()
+    {
+        await SeedJapaneseAndChineseAsync();
+        var random = new Random(1);
+        var page = string.Concat(Enumerable.Range(0, 2000).Select(_ => (char)random.Next(0x4E00, 0x9FA0)));
+
+        (await _service.SearchAsync(Q(page + JaMeeting))).Should().Contain(r => r.FileName == "meeting.txt");
+    }
+
+    [Theory]
+    [InlineData("\u5951\u7D04", "\"\u5951\u001F\u7D04\u001F\"")]
+    [InlineData("the \u5951\u7D04", "\"\u5951\u001F\u7D04\u001F\"")]
+    [InlineData("\u3002\u3001", "")]
+    public void SanitizeFtsQuery_asks_for_the_characters_of_a_word_in_a_row(string input, string expected)
+    {
+        KeywordSearchService.SanitizeFtsQuery(input).Should().Be(expected);
+    }
+
     // --- SearchAsync: guards -----------------------------------------------------
 
     [Fact]

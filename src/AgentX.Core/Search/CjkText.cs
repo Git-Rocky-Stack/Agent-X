@@ -9,7 +9,7 @@ namespace AgentX.Core.Search;
 /// </summary>
 internal static class CjkText
 {
-    /// <summary>Stands around each character in the index. A control character: documents have none.</summary>
+    /// <summary>Stands around each character in the index. A control character: no document shows it.</summary>
     public const char Separator = '\u001F';
 
     /// <summary>A word up to this many characters has to be in a passage as it was typed.</summary>
