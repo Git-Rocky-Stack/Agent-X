@@ -163,6 +163,7 @@ The services of the Agent-X desktop app: the interfaces and classes in `AgentX.C
 | 4b | `IPluginService.ActivateEnabledPluginsAsync` activates enabled plugins, dependencies first, before indexing so that plugin document processors are available to imports. |
 | 4c | `IBackupService.StartScheduledBackupsAsync` starts the backup schedule when one is enabled. |
 | 5 | `IIndexingService.InitializeAsync` (on a pool thread) starts the indexing pipeline. |
+| 5b | `IKeywordSearchService.UpdateOlderRowsAsync` runs in the background and is not awaited. It does its work once. |
 | 6 | `IFileWatcherService.InitializeAsync` (on a pool thread) starts the watch folders when "Auto-index watch folders" is on. |
 
 Every step after the migration is best effort: a failure is logged and startup continues.
@@ -730,13 +731,14 @@ Vector search over indexed chunks, plus the search history of the Semantic Searc
 
 **Namespace**: `AgentX.Core.Search` | **Implementation**: `KeywordSearchService`
 
-Full-text search with SQLite FTS5 (Porter stemmer, Unicode61 tokenizer) and BM25 ranking. Raw SQL on the shared connection runs under the database gate.
+Full-text search with SQLite FTS5 (Porter stemmer, Unicode61 tokenizer) and BM25 ranking. Raw SQL on the shared connection runs under the database gate. Japanese and Chinese characters are indexed one by one, so a word is found inside a sentence.
 
 | Member | Description |
 |--------|-------------|
 | `Task InitializeFtsAsync(CancellationToken ct = default)` | Creates the FTS5 table if needed. Startup step 1b, after the migration. |
 | `Task IndexDocumentChunksAsync(long documentId, CancellationToken ct = default)` | Adds a document's chunks to the index (called by the indexer). |
 | `Task RemoveDocumentFromFtsAsync(long documentId, CancellationToken ct = default)` | Removes a document's rows (on delete and before re-indexing). |
+| `Task<int> UpdateOlderRowsAsync(CancellationToken ct = default)` | Writes the rows of Japanese and Chinese documents again that version 2.5.1 or earlier indexed, once per database and one document at a time. A document that fails is tried again at the next start. Startup step 5b. |
 | `Task<IReadOnlyList<SearchResult>> SearchAsync(SearchQuery query, CancellationToken ct = default)` | Stop words are ignored and any remaining term may match (a query made only of stop words has to match all of them); the filters for collections, file type and dates run inside the query. Scores are 0 to 1 relative to the best hit of the search, and `MinScore` applies on that scale. |
 
 ---

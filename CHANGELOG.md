@@ -8,6 +8,15 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
 
 ## [Unreleased]
 
+### Fixed
+
+- Keyword search finds Japanese and Chinese words inside a sentence. Before, a sentence without spaces
+  counted as one word. A word of up to four characters has to appear as you typed it; a longer text,
+  such as a question, is searched for by its parts, and the passages with more of them come first.
+  Hybrid mode and Ask Your Files use the same index and find more in these languages too.
+- Documents you already have are updated by themselves, once, in the background after the first start.
+  There is nothing to import again.
+
 ### Security
 
 - The AI models Agent-X downloads (the built-in model and the one for speech-to-text) are each one

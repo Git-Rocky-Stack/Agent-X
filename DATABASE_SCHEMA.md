@@ -985,6 +985,11 @@ looked up in `fts_chunks_content`, the FTS5 table that holds the column values (
 Searches use `MATCH` and order by FTS5's `rank` (BM25). FTS5 keeps its own shadow tables
 (`fts_chunks_data`, `fts_chunks_idx` and so on) next to it.
 
+Japanese and Chinese are written without spaces, so in `content` each of their characters stands
+between two U+001F separators (`CjkText`), and each is a word of its own to the tokenizer. The
+separators are taken out when a row is read; `document_chunks` holds the text as it is.
+`PRAGMA user_version` is 1 when no row from version 2.5.1 or earlier, without them, is left.
+
 ### `vec_embeddings`
 
 Created by the vector store (`SqliteVecStore` or `HnswVectorStore`) when it initializes:
