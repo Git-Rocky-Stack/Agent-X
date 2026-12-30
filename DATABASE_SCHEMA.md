@@ -373,7 +373,7 @@ No indexes besides the primary key.
 | `Language` | TEXT | null | | Language of a recording or web page, or the programming language of a code file |
 | `ThumbnailPath` | TEXT | null | | Not written by the app |
 | `MetadataJson` | TEXT | null | | Extra metadata as JSON |
-| `IsFromSync` | INTEGER | req | | Collaborative Sync brought it here |
+| `IsFromSync` | INTEGER | req | `0` | Collaborative Sync brought it here |
 
 **Indexes:** `ContentHash`, `FileType`, `IndexingStatus`, `ImportedAt`, `FileName`.
 
@@ -487,7 +487,7 @@ No indexes besides the primary key.
 | `Color` | TEXT | req | `'yellow'` | `yellow`, `green`, `blue`, `red` or `purple` |
 | `CreatedAt` | TEXT | req | | Creation time |
 | `UpdatedAt` | TEXT | req | | Last change |
-| `IsFromSync` | INTEGER | req | | Collaborative Sync brought it here |
+| `IsFromSync` | INTEGER | req | `0` | Collaborative Sync brought it here |
 
 **Indexes:** `DocumentId`, `ChunkId`, `Color`, `CreatedAt`.
 

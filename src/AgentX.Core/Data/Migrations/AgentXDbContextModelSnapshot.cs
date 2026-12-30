@@ -46,7 +46,9 @@ namespace AgentX.Core.Data.Migrations
                         .HasColumnType("TEXT");
 
                     b.Property<bool>("IsFromSync")
-                        .HasColumnType("INTEGER");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasDefaultValue(false);
 
                     b.Property<string>("NoteText")
                         .HasColumnType("TEXT");
@@ -137,7 +139,9 @@ namespace AgentX.Core.Data.Migrations
                         .HasColumnType("TEXT");
 
                     b.Property<bool>("IsFromSync")
-                        .HasColumnType("INTEGER");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasDefaultValue(false);
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -662,7 +666,9 @@ namespace AgentX.Core.Data.Migrations
                         .HasDefaultValue("pending");
 
                     b.Property<bool>("IsFromSync")
-                        .HasColumnType("INTEGER");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasDefaultValue(false);
 
                     b.Property<string>("Language")
                         .HasColumnType("TEXT");

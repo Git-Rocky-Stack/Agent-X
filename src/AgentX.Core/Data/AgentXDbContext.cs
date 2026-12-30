@@ -563,6 +563,7 @@ public class AgentXDbContext : DbContext
             entity.Property(e => e.ImportedAt).IsRequired();
             entity.Property(e => e.FileModifiedAt).IsRequired();
             entity.Property(e => e.IndexingStatus).IsRequired().HasDefaultValue("pending");
+            entity.Property(e => e.IsFromSync).HasDefaultValue(false);
 
             // Indexes
             entity.HasIndex(e => e.ContentHash);
@@ -607,6 +608,7 @@ public class AgentXDbContext : DbContext
             entity.Property(e => e.Name).IsRequired();
             entity.Property(e => e.CreatedAt).IsRequired();
             entity.Property(e => e.UpdatedAt).IsRequired();
+            entity.Property(e => e.IsFromSync).HasDefaultValue(false);
 
             // Self-referencing relationship: Collection can have a parent and children
             entity.HasOne(e => e.ParentCollection)
@@ -932,6 +934,7 @@ public class AgentXDbContext : DbContext
             entity.Property(e => e.Color).IsRequired().HasDefaultValue("yellow");
             entity.Property(e => e.CreatedAt).IsRequired();
             entity.Property(e => e.UpdatedAt).IsRequired();
+            entity.Property(e => e.IsFromSync).HasDefaultValue(false);
 
             // Relationship: Annotation belongs to Document (cascade delete)
             entity.HasOne(e => e.Document)
