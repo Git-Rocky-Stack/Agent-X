@@ -7,7 +7,9 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace AgentX.Core.Data.Migrations
 {
     /// <summary>
-    /// Adds <c>deletions</c>: what was deleted here or by a sync package, without names or text.
+    /// Adds what Collaborative Sync needs to carry deletions: <c>deletions</c> (what was deleted here
+    /// or by a sync package, without names or text), which items sync brought here, and the earlier
+    /// contents of documents whose file changed.
     /// </summary>
     [DbContext(typeof(AgentXDbContext))]
     [Migration("20261229120000_AddDeletions")]
@@ -35,11 +37,33 @@ namespace AgentX.Core.Data.Migrations
                 table: "deletions",
                 columns: new[] { "Kind", "KeyDigest" },
                 unique: true);
+
+            foreach (var table in new[] { "documents", "annotations", "collections" })
+            {
+                migrationBuilder.AddColumn<bool>(
+                    name: "IsFromSync",
+                    table: table,
+                    type: "INTEGER",
+                    nullable: false,
+                    defaultValue: false);
+            }
+
+            migrationBuilder.AddColumn<string>(
+                name: "EarlierHashes",
+                table: "documents",
+                type: "TEXT",
+                nullable: true);
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.DropColumn(name: "EarlierHashes", table: "documents");
+            foreach (var table in new[] { "documents", "annotations", "collections" })
+            {
+                migrationBuilder.DropColumn(name: "IsFromSync", table: table);
+            }
+
             migrationBuilder.DropTable(name: "deletions");
         }
     }

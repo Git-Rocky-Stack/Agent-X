@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.Json.Nodes;
 using AgentX.Core.Data;
 using AgentX.Core.Data.Entities;
 using AgentX.Core.Data.VectorDb;
@@ -247,10 +248,10 @@ public sealed class SyncDeletionsTests : IDisposable
     }
 
     [Fact]
-    public async Task ADocumentDeletedAndImportedAgain_WhileTheOtherComputerWasOff_IsLeftAloneThere()
+    public async Task ADocumentDeletedAndImportedAgain_WhileTheOtherComputerWasOff_KeepsItsIndexAndNewerNotesThere()
     {
-        // Deleted in one sync and imported again in the next: read together, nothing happened, and
-        // the other computer must not lose the notes and the index of its own copy.
+        // Deleted in one sync and imported again in the next. Read together, the document stays with
+        // its index and the notes made since; the notes that were there before went with the deletion.
         var (a, b) = await TwoComputersAsync();
         var id = await ImportEverywhereAsync(a, b, "plan.txt");
         var onB = (await b.DocumentAsync("plan.txt"))!.Id;
@@ -258,12 +259,13 @@ public sealed class SyncDeletionsTests : IDisposable
 
         await a.Documents.DeleteDocumentAsync(id);
         await a.Sync.SyncNowAsync();
+        await b.AddNoteAsync(onB, "pl");
         await a.ImportAsync("plan.txt", "plan.txt");
         await a.Sync.SyncNowAsync();
         await b.Sync.ImportNowAsync();
 
         (await b.DocumentAsync("plan.txt"))!.Id.Should().Be(onB);
-        (await b.NotesAsync()).Should().Equal("plan");
+        (await b.NotesAsync()).Should().Equal("pl");
     }
 
     [Fact]
@@ -641,6 +643,520 @@ public sealed class SyncDeletionsTests : IDisposable
         sent.Changes.Single(c => c.EntityType == nameof(DocumentEntity)).Timestamp.Should().Be(since);
     }
 
+    // ---- What only one computer shares ----
+
+    [Fact]
+    public async Task WideningTheScope_DoesNotSendWhatWasDeletedOutsideIt()
+    {
+        // Received documents belong to no collection. The question said that only this computer is
+        // affected, and that has to stay true when everything is synced later.
+        var (a, b) = await TwoComputersAsync();
+        await a.SelectAsync(await a.AddCollectionAsync("Chosen"));
+        for (var i = 0; i < 3; i++)
+        {
+            await b.AddNoteAsync(await b.ImportAsync($"{i}.txt", $"text {i}"), "text");
+        }
+
+        await SyncAllAsync(b, a);
+        var received = await a.Db.Documents.AsNoTracking().Select(d => d.Id).ToListAsync();
+        received.Should().HaveCount(3);
+        (await a.Sync.DeletionReachesOthersAsync(DeletedKinds.Document, received)).Should().BeFalse();
+        await a.Documents.BulkDeleteAsync(received);
+
+        await a.JoinAsync(); // the same folder and key, with everything in scope
+        await SyncAllAsync(a, b);
+
+        (await b.Db.Documents.AsNoTracking().CountAsync()).Should().Be(3);
+        (await b.NotesAsync()).Should().HaveCount(3);
+    }
+
+    [Fact]
+    public async Task WideningTheScope_StillSendsWhatWasDeletedInsideIt()
+    {
+        var (a, b) = await TwoComputersAsync();
+        var chosen = await a.AddCollectionAsync("Chosen");
+        var id = await a.ImportAsync("plan.txt", "plan");
+        await a.FileAsync(id, "Chosen");
+        await a.SelectAsync(chosen);
+        await SyncAllAsync(a, b);
+
+        await a.Documents.DeleteDocumentAsync(id);
+        await a.JoinAsync();
+        await SyncAllAsync(a, b);
+
+        (await b.DocumentAsync("plan.txt")).Should().BeNull();
+    }
+
+    [Fact]
+    public async Task WideningTheScope_DoesNotLetAnOlderDeletionReachWhatWasPrivate()
+    {
+        var (a, b) = await TwoComputersAsync();
+        await b.SelectAsync(await b.AddCollectionAsync("Shared"));
+        var onA = await a.ImportAsync("plan.txt", "plan");
+        await b.AddNoteAsync(await b.ImportAsync("plan.txt", "plan"), "plan");
+        await SyncAllAsync(a, b);
+
+        await a.Documents.DeleteDocumentAsync(onA);
+        await a.Sync.SyncNowAsync();
+        await b.JoinAsync(); // before it has heard of the deletion
+        await SyncAllAsync(b, a);
+
+        (await b.DocumentAsync("plan.txt")).Should().NotBeNull();
+        (await b.NotesAsync()).Should().Equal("plan");
+    }
+
+    [Fact]
+    public async Task WhatAComputerDoesNotShare_IsNotDeletedByAnother()
+    {
+        var (a, b) = await TwoComputersAsync();
+        var shared = await b.AddCollectionAsync("Shared");
+        await b.AddCollectionAsync("Invoices");
+        await b.FileAsync(await b.ImportAsync("mine.txt", "only on b"), "Invoices");
+        await b.SelectAsync(shared);
+        var onA = await a.ImportAsync("plan.txt", "plan");
+        var noteOnA = await a.AddNoteAsync(onA, "pl");
+        await a.AddCollectionAsync("Invoices");
+        var onB = await b.ImportAsync("plan.txt", "plan");
+        await b.AddNoteAsync(onB, "pl");
+        await SyncAllAsync(a, b);
+
+        await a.Annotations.DeleteAnnotationAsync(noteOnA);
+        await a.Sync.SyncNowAsync();
+        await a.Documents.DeleteDocumentAsync(onA);
+        await a.DeleteCollectionAsync("Invoices");
+        await SyncAllAsync(a, b);
+
+        (await b.DocumentAsync("plan.txt")).Should().NotBeNull();
+        (await b.NotesAsync()).Should().Equal("pl");
+        (await b.CollectionsAsync()).Should().BeEquivalentTo("Shared", "Invoices");
+    }
+
+    [Fact]
+    public async Task WhatAComputerReceived_IsDeletedThereToo_WhenItSharesOnlySomeCollections()
+    {
+        var (a, b) = await TwoComputersAsync();
+        await b.SelectAsync(await b.AddCollectionAsync("Shared"));
+        var doomed = await a.ImportAsync("plan.txt", "plan");
+        var kept = await a.ImportAsync("kept.txt", "kept");
+        var note = await a.AddNoteAsync(kept, "kept");
+        await a.AddCollectionAsync("Work/2026");
+        await SyncAllAsync(a, b);
+        (await b.CollectionsAsync()).Should().BeEquivalentTo("Shared", "Work", "Work/2026");
+
+        await a.Documents.DeleteDocumentAsync(doomed);
+        await a.Annotations.DeleteAnnotationAsync(note);
+        await a.DeleteCollectionAsync("Work/2026");
+        await SyncAllAsync(a, b);
+
+        (await b.DocumentAsync("plan.txt")).Should().BeNull();
+        (await b.DocumentAsync("kept.txt")).Should().NotBeNull();
+        (await b.NotesAsync()).Should().BeEmpty();
+        (await b.CollectionsAsync()).Should().BeEquivalentTo("Shared", "Work");
+    }
+
+    [Fact]
+    public async Task WhatIsInTheSharedCollections_IsDeletedByAnother()
+    {
+        var (a, b) = await TwoComputersAsync();
+        var shared = await b.AddCollectionAsync("Shared");
+        var id = await b.ImportAsync("plan.txt", "plan");
+        await b.FileAsync(id, "Shared", at: DateTime.UtcNow.AddDays(-1));
+        await b.SelectAsync(shared);
+        await SyncAllAsync(b, a);
+
+        await a.Documents.DeleteDocumentAsync((await a.DocumentAsync("plan.txt"))!.Id);
+        await SyncAllAsync(a, b);
+
+        (await b.DocumentAsync("plan.txt")).Should().BeNull();
+    }
+
+    // ---- Documents whose file was changed ----
+
+    [Fact]
+    public async Task ADocumentWhoseFileChanged_IsDeletedElsewhere_AlsoInItsEarlierVersion()
+    {
+        var (a, b) = await TwoComputersAsync();
+        var id = await ImportEverywhereAsync(a, b, "plan.txt");
+        await a.EditAsync(id, "plan.txt", "plan, second version");
+        await a.EditAsync(id, "plan.txt", "plan, third version");
+        await SyncAllAsync(a, b);
+
+        (await a.Sync.DeletionReachesOthersAsync(DeletedKinds.Document, [id])).Should().BeTrue();
+        await a.Documents.DeleteDocumentAsync(id);
+        await SyncAllAsync(a, b);
+
+        (await b.DocumentAsync("plan.txt")).Should().BeNull("the question said it is deleted there too");
+        (await a.DocumentAsync("plan.txt")).Should().BeNull();
+    }
+
+    [Fact]
+    public async Task TheEarlierVersionOfADeletedDocument_DoesNotComeBack()
+    {
+        var a = await ComputerAsync("a");
+        var b = await ComputerAsync("b");
+        var c = await ComputerAsync("c");
+        var id = await a.ImportAsync("plan.txt", "plan");
+        await a.AddNoteAsync(id, "plan");
+        await SyncAllAsync(a, b, c);
+        await a.EditAsync(id, "plan.txt", "plan, second version");
+        await a.Documents.DeleteDocumentAsync(id);
+        await a.Sync.SyncNowAsync();
+
+        // Everything C has, before it hears of the deletion
+        await c.Sync.ExportChangesAsync();
+        await SyncAllAsync(a, b);
+
+        (await a.Db.Documents.AsNoTracking().CountAsync()).Should().Be(0);
+        (await b.Db.Documents.AsNoTracking().CountAsync()).Should().Be(0);
+    }
+
+    [Fact]
+    public async Task ANoteOnADocumentWhoseFileChanged_ArrivesOnTheEarlierVersion_WithoutASecondCopy()
+    {
+        var (a, b) = await TwoComputersAsync();
+        var id = await ImportEverywhereAsync(a, b, "plan.txt");
+        await a.EditAsync(id, "plan.txt", "plan, second version");
+
+        await a.AddNoteAsync(id, "second");
+        await SyncAllAsync(a, b);
+        await b.AddNoteAsync((await b.DocumentAsync("plan.txt"))!.Id, "plan");
+        await SyncAllAsync(a, b);
+
+        foreach (var computer in new[] { a, b })
+        {
+            (await computer.Db.Documents.AsNoTracking().CountAsync()).Should().Be(1);
+            (await computer.NotesAsync()).Should().BeEquivalentTo("second", "plan");
+        }
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task ANoteOnADocumentWhoseFileChanged_IsDeletedElsewhere(bool whereTheFileChanged)
+    {
+        var (a, b) = await TwoComputersAsync();
+        var id = await a.ImportAsync("plan.txt", "plan");
+        await a.AddNoteAsync(id, "plan");
+        await SyncAllAsync(a, b);
+        await a.EditAsync(id, "plan.txt", "plan, second version");
+
+        var computer = whereTheFileChanged ? a : b;
+        await computer.Annotations.DeleteAnnotationAsync(
+            (await computer.Db.Annotations.AsNoTracking().SingleAsync()).Id);
+        await SyncAllAsync(a, b);
+
+        (await a.NotesAsync()).Should().BeEmpty();
+        (await b.NotesAsync()).Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task ADocumentMadeFromATemplate_DoesNotTakeTheTemplateWithIt()
+    {
+        // Saved from a template and imported at once, it began with the content of the template.
+        var (a, b) = await TwoComputersAsync();
+        await b.ImportAsync("template.txt", "Dear ...");
+        var letter = await a.ImportAsync("letter.txt", "Dear ...");
+        await a.EditAsync(letter, "letter.txt", "Dear Kim");
+
+        await a.Documents.DeleteDocumentAsync(letter);
+        await SyncAllAsync(a, b);
+
+        (await b.DocumentAsync("template.txt")).Should().NotBeNull();
+        (await a.DocumentAsync("template.txt")).Should().NotBeNull();
+    }
+
+    [Fact]
+    public async Task ATemplate_DoesNotTakeTheDocumentsMadeFromItWithIt()
+    {
+        var (a, b) = await TwoComputersAsync();
+        await b.ImportAsync("template.txt", "Dear ...");
+        var letter = await a.ImportAsync("letter.txt", "Dear ...");
+        await a.EditAsync(letter, "letter.txt", "Dear Kim");
+        await SyncAllAsync(a, b);
+
+        await b.Documents.DeleteDocumentAsync((await b.DocumentAsync("template.txt"))!.Id);
+        await SyncAllAsync(a, b);
+
+        (await a.DocumentAsync("letter.txt")).Should().NotBeNull();
+        (await a.DocumentAsync("template.txt")).Should().BeNull();
+    }
+
+    // ---- The order in which computers hear of things ----
+
+    [Fact]
+    public async Task AnOlderDeletionReadLate_DoesNotDeleteWhatAnotherImportedSince()
+    {
+        var a = await ComputerAsync("a");
+        var b = await ComputerAsync("b");
+        var c = await ComputerAsync("c");
+        await a.ImportAsync("plan.txt", "plan");
+        await a.Sync.SyncNowAsync();
+        await c.Sync.SyncNowAsync();
+
+        // C deletes it while it is offline; B imports the same file afterwards
+        await c.Documents.DeleteDocumentAsync((await c.DocumentAsync("plan.txt"))!.Id);
+        await b.ImportAsync("plan.txt", "plan");
+        await b.Sync.SyncNowAsync();
+        await a.Sync.SyncNowAsync(); // A hears of B's import first
+        await SyncAllAsync(c, a, b);
+
+        foreach (var computer in new[] { a, b, c })
+        {
+            (await computer.DocumentAsync("plan.txt")).Should().NotBeNull();
+        }
+    }
+
+    [Fact]
+    public async Task ADocumentImportedAgain_SurvivesTheOlderDeletionOfAThirdComputer()
+    {
+        var a = await ComputerAsync("a");
+        var b = await ComputerAsync("b");
+        var c = await ComputerAsync("c");
+        var id = await a.ImportAsync("plan.txt", "plan");
+        await SyncAllAsync(a, b, c);
+
+        await a.Documents.DeleteDocumentAsync(id);
+        await c.Documents.DeleteDocumentAsync((await c.DocumentAsync("plan.txt"))!.Id);
+        await a.ImportAsync("plan.txt", "plan");
+        await a.Sync.SyncNowAsync();
+        await b.Sync.SyncNowAsync();
+        await SyncAllAsync(c, a, b);
+
+        foreach (var computer in new[] { a, b, c })
+        {
+            (await computer.DocumentAsync("plan.txt")).Should().NotBeNull();
+        }
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ANoteDeletedWithItsDocument_DoesNotReturn_WhenTheDocumentIsImportedAgain(bool sentBeforeItWasHeard)
+    {
+        var (a, b) = await TwoComputersAsync();
+        var id = await a.ImportAsync("plan.txt", "a secret and more words");
+        await a.AddNoteAsync(id, "a secret");
+        await SyncAllAsync(a, b);
+
+        await a.Documents.DeleteDocumentAsync(id);
+        await a.Sync.SyncNowAsync();
+        await a.ImportAsync("plan.txt", "a secret and more words");
+        await a.Sync.SyncNowAsync();
+        if (!sentBeforeItWasHeard)
+        {
+            await b.Sync.ImportNowAsync();
+        }
+
+        // Its new note makes B send the document with all the notes it has
+        await b.AddNoteAsync((await b.DocumentAsync("plan.txt"))!.Id, "a sec");
+        await SyncAllAsync(b, a);
+
+        (await a.NotesAsync()).Should().Equal("a sec");
+        (await b.NotesAsync()).Should().Equal("a sec");
+    }
+
+    [Fact]
+    public async Task ADocumentThatCouldNotBeSavedOnce_StillArrives()
+    {
+        // It carries the time of an earlier deletion, which must not count before it is here.
+        var a = await ComputerAsync("a");
+        var b = await ComputerAsync("b");
+        var first = await a.ImportAsync("one.txt", "the same words");
+        await a.ImportAsync("two.txt", "the same words", again: true);
+        await a.Documents.DeleteDocumentAsync(first);
+        await a.Sync.SyncNowAsync();
+        await b.Db.Database.ExecuteSqlRawAsync(
+            "CREATE TRIGGER refuse BEFORE INSERT ON documents BEGIN SELECT RAISE(ABORT, 'refused'); END;");
+        (await b.Sync.ImportNowAsync()).ChangesFailed.Should().Be(1);
+
+        await b.Db.Database.ExecuteSqlRawAsync("DROP TRIGGER refuse;");
+        await b.Sync.ImportNowAsync();
+
+        (await b.DocumentAsync("two.txt")).Should().NotBeNull();
+    }
+
+    // ---- What an update or an interruption must not lose ----
+
+    [Fact]
+    public async Task ADeletionThatAnOlderVersionRead_IsCarriedOutAfterTheUpdate_Once()
+    {
+        var (a, b) = await TwoComputersAsync();
+        var id = await ImportEverywhereAsync(a, b, "plan.txt");
+        var before = a.Packages();
+        await a.Documents.DeleteDocumentAsync(id);
+        await a.Sync.SyncNowAsync();
+        var deletion = Path.GetFileName(a.Packages().Except(before).Single());
+
+        // What 2.5.1 leaves behind: it counted the deletion as unchanged and remembered the package
+        await b.ChangeStateAsync(state =>
+        {
+            foreach (var unknown in state.Select(field => field.Key)
+                         .Except(["exportWatermarkUtc", "exportTarget", "lastExportAtUtc", "lastImportAtUtc", "peers", "importedFiles"])
+                         .ToList())
+            {
+                state.Remove(unknown);
+            }
+
+            state["importedFiles"]!.AsArray().Add(deletion);
+        });
+
+        var first = await b.Sync.SyncNowAsync();
+        (await b.DocumentAsync("plan.txt")).Should().BeNull();
+        first.PeerFilesFound.Should().Be(0, "it was read before");
+        first.HasProblems.Should().BeFalse();
+
+        b.Codec.Read = 0;
+        await b.Sync.SyncNowAsync();
+        b.Codec.Read.Should().Be(0, "the packages are read again only once");
+    }
+
+    [Fact]
+    public async Task ALongFirstSync_KeepsWhatItHasDone_WhenItIsStopped()
+    {
+        var a = await ComputerAsync("a");
+        await a.ImportAsync("plan.txt", "plan");
+        await a.Sync.SyncNowAsync();
+        var package = a.Packages().Single();
+        for (var i = 1; i < SyncService.PackagesPerBatch + 5; i++)
+        {
+            File.Copy(package, package.Replace(".axs", $"{i:D4}.axs", StringComparison.Ordinal));
+        }
+
+        var b = await ComputerAsync("b");
+        using var stop = new CancellationTokenSource();
+        b.Codec.OnRead = count =>
+        {
+            if (count == SyncService.PackagesPerBatch + 2) stop.Cancel();
+        };
+        await FluentActions.Awaiting(() => b.Sync.ImportNowAsync(stop.Token)).Should().ThrowAsync<OperationCanceledException>();
+        b.Codec.OnRead = null;
+
+        (await b.DocumentAsync("plan.txt")).Should().NotBeNull();
+        (await b.Sync.ImportNowAsync()).PeerFilesFound.Should().Be(5);
+    }
+
+    [Fact]
+    public async Task ANewKeyWhileAPassRuns_CountsAsJoining()
+    {
+        var a = await ComputerAsync("a");
+        await a.ImportAsync("plan.txt", "plan");
+        await a.Sync.SyncNowAsync();
+        var package = a.Packages().Single();
+        for (var i = 1; i < 150; i++)
+        {
+            File.Copy(package, package.Replace(".axs", $"{i:D4}.axs", StringComparison.Ordinal));
+        }
+
+        var b = await ComputerAsync("b");
+        await b.ImportAsync("plan.txt", "plan");
+        var import = Task.Run(() => b.Sync.ImportNowAsync());
+        var lost = 0;
+        for (var i = 0; i < 1000 && !import.IsCompleted; i++)
+        {
+            var config = b.Configuration();
+            config.EncryptionKey = $"another-passphrase-{i}";
+            var at = DateTime.UtcNow;
+            await Task.Run(() => b.Sync.ConfigureAsync(config));
+            await Task.Delay(5);
+            await b.ReadStateAsync(state =>
+            {
+                if (state["joinedAtUtc"]!.GetValue<DateTime>().ToUniversalTime() < at) lost++;
+            });
+        }
+
+        await import;
+        lost.Should().Be(0);
+    }
+
+    [Fact]
+    public async Task AFirstMessageWrittenDuringTheImport_IsNeverDeleted()
+    {
+        var (a, b) = await TwoComputersAsync();
+        for (var i = 0; i < 200; i++)
+        {
+            await a.AddConversationAsync($"c{i}", withMessage: false);
+        }
+
+        await SyncAllAsync(a, b);
+        foreach (var id in await a.Db.Conversations.AsNoTracking().OrderBy(c => c.Id).Select(c => c.Id).ToListAsync())
+        {
+            await a.Conversations.DeleteConversationAsync(id);
+        }
+
+        await a.Sync.SyncNowAsync();
+
+        var written = new List<long>();
+        var import = Task.Run(() => b.Sync.ImportNowAsync());
+        while (!import.IsCompleted)
+        {
+            // Always the conversation that is about to go
+            var next = await b.Db.Conversations.AsNoTracking()
+                .Where(c => !b.Db.Messages.Any(m => m.ConversationId == c.Id))
+                .OrderBy(c => c.Id)
+                .Select(c => (long?)c.Id)
+                .FirstOrDefaultAsync();
+            if (next is not { } id)
+            {
+                break;
+            }
+
+            try
+            {
+                await Task.Run(() => b.Conversations.AddMessageAsync(id, "user", "exists nowhere else"));
+                written.Add(id);
+            }
+            catch (Exception)
+            {
+                // Already gone, and the page says so
+            }
+        }
+
+        await import;
+        var left = await b.Db.Messages.AsNoTracking().Select(m => m.ConversationId).ToListAsync();
+        written.Except(left).Should().BeEmpty($"{written.Count} messages were saved");
+    }
+
+    [Fact]
+    public async Task ANoteMadeAtTheLastMoment_KeepsTheDocument()
+    {
+        var (a, b) = await TwoComputersAsync();
+        await a.Documents.DeleteDocumentAsync(await ImportEverywhereAsync(a, b, "plan.txt"));
+        await a.Sync.SyncNowAsync();
+
+        b.BeforeDeletion = id => b.AddNoteAsync(id, "plan");
+        await b.Sync.ImportNowAsync();
+
+        (await b.DocumentAsync("plan.txt")).Should().NotBeNull();
+        (await b.NotesAsync()).Should().Equal("plan");
+    }
+
+    [Fact]
+    public async Task ManyDeletions_LeaveNoRecordsBehindInMemory()
+    {
+        // The app keeps one database context: whatever stays in it slows down every later save.
+        var (a, b) = await TwoComputersAsync();
+        var ids = new List<long>();
+        for (var i = 0; i < 5; i++)
+        {
+            ids.Add(await a.ImportAsync($"{i}.txt", $"text {i}"));
+        }
+
+        await a.AddNoteAsync(ids[0], "text");
+        await a.AddCollectionAsync("Work");
+        await a.AddConversationAsync("empty", withMessage: false);
+        await SyncAllAsync(a, b);
+
+        await a.Annotations.DeleteAnnotationAsync((await a.Db.Annotations.AsNoTracking().SingleAsync()).Id);
+        await a.Documents.BulkDeleteAsync(ids);
+        await a.DeleteCollectionAsync("Work");
+        await a.DeleteConversationAsync("empty");
+        a.Db.ChangeTracker.Entries<DeletionEntity>().Should().BeEmpty();
+        await SyncAllAsync(a, b);
+
+        (await b.Db.Deletions.AsNoTracking().CountAsync()).Should().Be(8);
+        b.Db.ChangeTracker.Entries<DeletionEntity>().Should().BeEmpty();
+    }
+
     // ---- The computers ----
 
     private async Task<Computer> ComputerAsync(string name, bool joins = true)
@@ -691,7 +1207,16 @@ public sealed class SyncDeletionsTests : IDisposable
 
         public byte[] Encrypt(byte[] plaintext, string passphrase) => plaintext;
 
-        public byte[] Decrypt(byte[] cipherData, string passphrase) => cipherData;
+        public byte[] Decrypt(byte[] cipherData, string passphrase)
+        {
+            OnRead?.Invoke(++Read);
+            return cipherData;
+        }
+
+        /// <summary>How many packages were read.</summary>
+        public int Read { get; set; }
+
+        public Action<int>? OnRead { get; set; }
 
         public bool IsValidHeader(byte[] data) => data.Length > 0;
     }
@@ -731,8 +1256,14 @@ public sealed class SyncDeletionsTests : IDisposable
             Annotations = new AnnotationService(Db, log);
             Collections = new CollectionService(Db, log, Documents);
             Conversations = new ConversationService(Db, log);
+            var documents = new Mock<IDocumentService>();
+            documents.Setup(d => d.DeleteDocumentForSyncAsync(It.IsAny<long>(), It.IsAny<DateTime>())).Returns(async (long id, DateTime deletedAt) =>
+            {
+                if (BeforeDeletion is { } act) await act(id);
+                return await Documents.DeleteDocumentForSyncAsync(id, deletedAt);
+            });
             Sync = new SyncService(
-                Db, log, new SyncTransport(log), new PlainCodec(), new SyncConflictResolver(), Documents);
+                Db, log, new SyncTransport(log), Codec, new SyncConflictResolver(), documents.Object);
         }
 
         public string Files { get; }
@@ -744,6 +1275,10 @@ public sealed class SyncDeletionsTests : IDisposable
         public CollectionService Collections { get; }
         public ConversationService Conversations { get; }
         public SyncService Sync { get; }
+        public PlainCodec Codec { get; } = new();
+
+        /// <summary>What happens on this computer just before sync deletes a document.</summary>
+        public Func<long, Task>? BeforeDeletion { get; set; }
 
         public SyncConfiguration Configuration() => new() { SyncFolderPath = _shared, EncryptionKey = "passphrase-123" };
 
@@ -767,6 +1302,25 @@ public sealed class SyncDeletionsTests : IDisposable
             return again
                 ? (await Documents.ImportFilesWithReportAsync([path], allowDuplicates: true)).Imported.Single().Id
                 : (await Documents.ImportFileAsync(path)).Id;
+        }
+
+        /// <summary>Changes the file of a document and has it read again.</summary>
+        public async Task EditAsync(long documentId, string name, string content)
+        {
+            await File.WriteAllTextAsync(Path.Combine(Files, name), content);
+            await Documents.ReindexDocumentAsync(documentId);
+        }
+
+        public async Task ReadStateAsync(Action<JsonObject> read) =>
+            read(JsonNode.Parse((await Db.UserSettings.AsNoTracking().SingleAsync(s => s.Key == "SyncState")).Value!)!.AsObject());
+
+        public async Task ChangeStateAsync(Action<JsonObject> change)
+        {
+            var row = await Db.UserSettings.SingleAsync(s => s.Key == "SyncState");
+            var state = JsonNode.Parse(row.Value!)!.AsObject();
+            change(state);
+            row.Value = state.ToJsonString();
+            await Db.SaveChangesAsync();
         }
 
         public Task<DocumentEntity?> DocumentAsync(string name) =>

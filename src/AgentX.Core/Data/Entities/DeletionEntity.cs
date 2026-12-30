@@ -19,7 +19,10 @@ public class DeletionEntity
     /// <summary>UTC time of the deletion, on the computer where it was made.</summary>
     public DateTime DeletedAt { get; set; }
 
-    /// <summary>Whether the item was deleted on this computer, and not by a sync package.</summary>
+    /// <summary>
+    /// Whether this computer tells the others: the item was deleted here, not by a sync package, and
+    /// was in the scope of sync.
+    /// </summary>
     public bool IsLocal { get; set; }
 
     /// <summary>

@@ -2,6 +2,7 @@ using System.Security.Cryptography;
 using System.Text;
 using AgentX.Core.Data;
 using AgentX.Core.Data.Entities;
+using AgentX.Core.Documents;
 using Microsoft.EntityFrameworkCore;
 
 namespace AgentX.Core.Services.Sync;
@@ -37,11 +38,16 @@ internal static class DeletionLog
     public static async Task StageDocumentAsync(
         AgentXDbContext db, DocumentEntity document, CancellationToken ct = default)
     {
-        var key = SyncNaturalKeys.ForDocument(document.ContentHash, document.FilePath, document.FileName);
+        var now = DateTime.UtcNow;
         var collections = await CollectionsOfAsync(db, [document.Id], ct).ConfigureAwait(false);
-        await StageAsync(
-            db, DeletedKinds.Document, DigestOf(key), DateTime.UtcNow, isLocal: true, collections[document.Id], ct)
-            .ConfigureAwait(false);
+        var keys = (await EarlierHashesOfAsync(db, document.Id, document.EarlierHashes, ct).ConfigureAwait(false))
+            .Select(hash => SyncNaturalKeys.ForEarlierVersion(hash, document.FileName))
+            .Prepend(SyncNaturalKeys.ForDocument(document.ContentHash, document.FilePath, document.FileName));
+        foreach (var key in keys)
+        {
+            await StageAsync(db, DeletedKinds.Document, DigestOf(key), now, isLocal: true, collections[document.Id], ct)
+                .ConfigureAwait(false);
+        }
     }
 
     public static async Task StageAnnotationsAsync(
@@ -53,24 +59,34 @@ internal static class DeletionLog
         var documents = await db.Documents
             .AsNoTracking()
             .Where(d => documentIds.Contains(d.Id))
-            .Select(d => new { d.Id, d.ContentHash, d.FilePath, d.FileName })
+            .Select(d => new { d.Id, d.ContentHash, d.EarlierHashes, d.FilePath, d.FileName })
             .ToDictionaryAsync(d => d.Id, ct)
             .ConfigureAwait(false);
         var collections = await CollectionsOfAsync(db, documentIds, ct).ConfigureAwait(false);
+        var now = DateTime.UtcNow;
 
-        foreach (var annotation in annotations)
+        foreach (var ofDocument in annotations.GroupBy(a => a.DocumentId))
         {
-            if (!documents.TryGetValue(annotation.DocumentId, out var document))
+            if (!documents.TryGetValue(ofDocument.Key, out var document))
             {
                 continue;
             }
 
-            var key = SyncNaturalKeys.ForAnnotation(
-                SyncNaturalKeys.ForDocument(document.ContentHash, document.FilePath, document.FileName),
-                annotation.StartOffset, annotation.EndOffset, annotation.HighlightedText);
-            await StageAsync(
-                db, DeletedKinds.Annotation, DigestOf(key), DateTime.UtcNow, isLocal: true, collections[document.Id], ct)
-                .ConfigureAwait(false);
+            var documentKeys = (await EarlierHashesOfAsync(db, document.Id, document.EarlierHashes, ct).ConfigureAwait(false))
+                .Prepend(document.ContentHash)
+                .Select(hash => SyncNaturalKeys.ForDocument(hash, document.FilePath, document.FileName))
+                .ToList();
+            foreach (var annotation in ofDocument)
+            {
+                foreach (var documentKey in documentKeys)
+                {
+                    var key = SyncNaturalKeys.ForAnnotation(
+                        documentKey, annotation.StartOffset, annotation.EndOffset, annotation.HighlightedText);
+                    await StageAsync(
+                        db, DeletedKinds.Annotation, DigestOf(key), now, isLocal: true, collections[document.Id], ct)
+                        .ConfigureAwait(false);
+                }
+            }
         }
     }
 
@@ -106,12 +122,15 @@ internal static class DeletionLog
             [],
             ct);
 
-    /// <summary>Adds the record, or renews an older one of the same item.</summary>
+    /// <summary>
+    /// Adds the record, or renews an older one of the same item. Once it is saved, the context lets
+    /// go of it: the app keeps one context, and every record in it would slow down each later save.
+    /// </summary>
     /// <param name="db">The context to stage it in.</param>
     /// <param name="kind">One of <see cref="DeletedKinds"/>.</param>
     /// <param name="keyDigest">The <see cref="DigestOf"/> its key.</param>
     /// <param name="deletedAt">When it was deleted, on the computer where that happened.</param>
-    /// <param name="isLocal">Whether that was this computer, which then tells the others.</param>
+    /// <param name="isLocal">Whether this computer tells the others.</param>
     /// <param name="collectionIds">The collections it belonged to here.</param>
     /// <param name="ct">Cancellation token.</param>
     public static async Task StageAsync(
@@ -124,20 +143,54 @@ internal static class DeletionLog
         CancellationToken ct = default)
     {
         var row = db.Deletions.Local.FirstOrDefault(d => d.Kind == kind && d.KeyDigest == keyDigest)
-            ?? await db.Deletions.FirstOrDefaultAsync(d => d.Kind == kind && d.KeyDigest == keyDigest, ct).ConfigureAwait(false);
+            ?? await FindAsync(db, kind, keyDigest, ct).ConfigureAwait(false);
+        if (row?.DeletedAt >= deletedAt)
+        {
+            return;
+        }
+
         if (row is null)
         {
             row = new DeletionEntity { Kind = kind, KeyDigest = keyDigest };
             db.Deletions.Add(row);
         }
-        else if (row.DeletedAt >= deletedAt)
+        else if (db.Entry(row).State == EntityState.Detached)
         {
-            return;
+            db.Deletions.Attach(row);
         }
 
         row.DeletedAt = deletedAt;
         row.IsLocal = isLocal;
         row.CollectionIds = string.Join(',', collectionIds) is { Length: > 0 } ids ? ids : null;
+        db.SavedChanges += LetGo;
+
+        void LetGo(object? sender, SavedChangesEventArgs e)
+        {
+            db.SavedChanges -= LetGo;
+            db.Entry(row).State = EntityState.Detached;
+        }
+    }
+
+    /// <summary>
+    /// The earlier contents of a document that no other document has now: deleting one that was made
+    /// from a template says nothing about the template.
+    /// </summary>
+    private static async Task<IReadOnlyList<string>> EarlierHashesOfAsync(
+        AgentXDbContext db, long documentId, string? earlierHashes, CancellationToken ct)
+    {
+        var hashes = DocumentVersions.EarlierHashesOf(earlierHashes);
+        if (hashes.Count == 0)
+        {
+            return hashes;
+        }
+
+        var elsewhere = await db.Documents
+            .AsNoTracking()
+            .Where(d => d.Id != documentId && hashes.Contains(d.ContentHash))
+            .Select(d => d.ContentHash)
+            .ToListAsync(ct)
+            .ConfigureAwait(false);
+        return [.. hashes.Except(elsewhere)];
     }
 
     private static async Task<ILookup<long, long>> CollectionsOfAsync(

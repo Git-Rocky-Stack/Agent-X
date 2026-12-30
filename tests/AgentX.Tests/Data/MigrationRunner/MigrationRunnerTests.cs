@@ -120,7 +120,7 @@ public class MigrationRunnerTests
         try
         {
             await new Core.Data.MigrationRunner.MigrationRunner(seedCtx).RunAsync();
-            await seedCtx.Database.ExecuteSqlRawAsync("DROP TABLE deletions;");
+            await UndoAddDeletionsAsync(seedCtx);
             await seedCtx.Database.ExecuteSqlRawAsync(
                 "DELETE FROM \"__EFMigrationsHistory\" WHERE \"MigrationId\" = '20261229120000_AddDeletions';");
             await seedCtx.DisposeAsync();
@@ -140,6 +140,18 @@ public class MigrationRunnerTests
         }
     }
 
+    private static async Task UndoAddDeletionsAsync(AgentXDbContext db)
+    {
+        await db.Database.ExecuteSqlRawAsync(
+            """
+            DROP TABLE deletions;
+            ALTER TABLE documents DROP COLUMN IsFromSync;
+            ALTER TABLE documents DROP COLUMN EarlierHashes;
+            ALTER TABLE annotations DROP COLUMN IsFromSync;
+            ALTER TABLE collections DROP COLUMN IsFromSync;
+            """);
+    }
+
     [Fact]
     public async Task RunAsync_on_a_database_of_version_2_2_adds_the_file_type_and_keeps_the_saved_searches()
     {
@@ -148,7 +160,7 @@ public class MigrationRunnerTests
         {
             await new Core.Data.MigrationRunner.MigrationRunner(seedCtx).RunAsync();
             await seedCtx.Database.ExecuteSqlRawAsync("ALTER TABLE search_history DROP COLUMN FileTypeFilter;");
-            await seedCtx.Database.ExecuteSqlRawAsync("DROP TABLE deletions;");
+            await UndoAddDeletionsAsync(seedCtx);
             await seedCtx.Database.ExecuteSqlRawAsync(
                 "DELETE FROM \"__EFMigrationsHistory\" WHERE \"MigrationId\" >= '20261223120000_AddSearchFileTypeFilter';");
             await seedCtx.Database.ExecuteSqlRawAsync(

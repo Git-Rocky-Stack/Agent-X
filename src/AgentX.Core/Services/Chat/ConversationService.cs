@@ -364,45 +364,52 @@ public class ConversationService : IConversationService
     {
         try
         {
-            var conversation = await _db.Conversations.FindAsync(conversationId);
-            if (conversation is null)
+            // One gate from finding the conversation to saving the message: sync deletes copies without
+            // messages, and a first message must not go with one of them
+            MessageEntity message;
+            using (_db.EnterDatabaseGate())
             {
-                _log.Error(
-                    "Cannot add message: conversation {ConversationId} not found",
-                    conversationId);
-                throw new InvalidOperationException(
-                    $"Conversation {conversationId} not found.");
+                var conversation = await _db.Conversations.FindAsync(conversationId).ConfigureAwait(false);
+                if (conversation is null)
+                {
+                    _log.Error(
+                        "Cannot add message: conversation {ConversationId} not found",
+                        conversationId);
+                    throw new InvalidOperationException(
+                        $"Conversation {conversationId} not found.");
+                }
+
+                // Determine the next sort order for this conversation
+                var maxSortOrder = await _db.Messages
+                    .Where(m => m.ConversationId == conversationId)
+                    .MaxAsync(m => (int?)m.SortOrder).ConfigureAwait(false) ?? -1;
+
+                message = new MessageEntity
+                {
+                    ConversationId = conversationId,
+                    Role = role,
+                    Content = content,
+                    Timestamp = DateTime.UtcNow,
+                    TokenCount = tokenCount ?? 0,
+                    GenerationTimeMs = generationTimeMs,
+                    ModelId = string.IsNullOrWhiteSpace(modelId) ? null : modelId,
+                    CitationsJson = string.IsNullOrWhiteSpace(citationsJson) ? null : citationsJson,
+                    SortOrder = maxSortOrder + 1,
+                };
+
+                _db.Messages.Add(message);
+
+                // Update conversation metadata
+                conversation.MessageCount += 1;
+                if (tokenCount.HasValue)
+                {
+                    conversation.TokensUsed += tokenCount.Value;
+                }
+                conversation.UpdatedAt = DateTime.UtcNow;
+
+                await _db.SaveChangesAsync().ConfigureAwait(false);
             }
 
-            // Determine the next sort order for this conversation
-            var maxSortOrder = await _db.Messages
-                .Where(m => m.ConversationId == conversationId)
-                .MaxAsync(m => (int?)m.SortOrder) ?? -1;
-
-            var message = new MessageEntity
-            {
-                ConversationId = conversationId,
-                Role = role,
-                Content = content,
-                Timestamp = DateTime.UtcNow,
-                TokenCount = tokenCount ?? 0,
-                GenerationTimeMs = generationTimeMs,
-                ModelId = string.IsNullOrWhiteSpace(modelId) ? null : modelId,
-                CitationsJson = string.IsNullOrWhiteSpace(citationsJson) ? null : citationsJson,
-                SortOrder = maxSortOrder + 1,
-            };
-
-            _db.Messages.Add(message);
-
-            // Update conversation metadata
-            conversation.MessageCount += 1;
-            if (tokenCount.HasValue)
-            {
-                conversation.TokensUsed += tokenCount.Value;
-            }
-            conversation.UpdatedAt = DateTime.UtcNow;
-
-            await _db.SaveChangesAsync();
             _conversationRecallService?.EmbedInBackground(message.Id);
             await TryMarkSummaryStaleAsync(conversationId);
 

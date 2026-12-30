@@ -585,20 +585,22 @@ public sealed class DocumentService : IDocumentService
     }
 
     /// <inheritdoc />
-    public Task DeleteDocumentAsync(long documentId) => DeleteDocumentAsync(documentId, deletedHere: true);
+    public Task DeleteDocumentAsync(long documentId) => DeleteDocumentAsync(documentId, deletedElsewhereAt: null);
 
     /// <inheritdoc />
-    public Task DeleteDocumentForSyncAsync(long documentId) => DeleteDocumentAsync(documentId, deletedHere: false);
+    public Task<bool> DeleteDocumentForSyncAsync(long documentId, DateTime deletedAt) =>
+        DeleteDocumentAsync(documentId, deletedElsewhereAt: deletedAt);
 
-    private async Task DeleteDocumentAsync(long documentId, bool deletedHere)
+    private async Task<bool> DeleteDocumentAsync(long documentId, DateTime? deletedElsewhereAt)
     {
+        var deletedHere = deletedElsewhereAt is null;
         var document = await _db.Documents
             .FirstOrDefaultAsync(d => d.Id == documentId);
 
         if (document is null)
         {
             _logger.Warning("Attempted to delete non-existent document: {DocumentId}", documentId);
-            return;
+            return true;
         }
 
         // One gate from reading the chunk ids to deleting the rows: the indexer writes a
@@ -607,6 +609,14 @@ public sealed class DocumentService : IDocumentService
         List<long> chunkIds;
         using (_db.EnterDatabaseGate())
         {
+            // Asked here and not before, or a note made in between would go with the document
+            if (deletedElsewhereAt is { } at
+                && (await _db.Documents.AnyAsync(d => d.Id == documentId && d.ImportedAt > at).ConfigureAwait(false)
+                    || await _db.Annotations.AnyAsync(a => a.DocumentId == documentId && a.UpdatedAt > at).ConfigureAwait(false)))
+            {
+                return false;
+            }
+
             chunkIds = await GetChunkIdsAsync(documentId).ConfigureAwait(false);
 
             // Keyword hits carry their indexed text straight into search results and RAG
@@ -660,6 +670,7 @@ public sealed class DocumentService : IDocumentService
         _searchCacheService?.InvalidateForDocument(documentId);
 
         _logger.Information("Deleted document: {FileName} (ID {DocumentId})", document.FileName, documentId);
+        return true;
     }
 
     private Task<List<long>> GetChunkIdsAsync(long documentId, CancellationToken ct = default) =>
@@ -797,7 +808,7 @@ public sealed class DocumentService : IDocumentService
                 document.Summary = null;
             }
 
-            document.ContentHash = file.ContentHash;
+            DocumentVersions.SetContentHash(document, file.ContentHash);
             document.FileSizeBytes = file.SizeBytes;
             document.FileModifiedAt = file.ModifiedAtUtc;
             document.PageCount = processed.PageCount;

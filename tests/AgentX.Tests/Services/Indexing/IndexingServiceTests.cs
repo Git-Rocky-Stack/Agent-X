@@ -287,6 +287,12 @@ public sealed class IndexingServiceTests : IDisposable
             await db.Documents.ExecuteUpdateAsync(set => set.SetProperty(d => d.Summary, "About the imported version."));
         }
 
+        string imported;
+        using (var db = NewContext())
+        {
+            imported = await db.Documents.Where(d => d.Id == id).Select(d => d.ContentHash).SingleAsync();
+        }
+
         File.WriteAllText(path, "the version that is indexed, which is longer");
 
         var service = NewService();
@@ -299,6 +305,7 @@ public sealed class IndexingServiceTests : IDisposable
         var document = await fresh.Documents.SingleAsync(d => d.Id == id);
         var file = new FileInfo(path);
         document.ContentHash.Should().Be(await HashHelper.ComputeFileHashAsync(path));
+        document.EarlierHashes.Should().Be(imported, "sync may have sent the imported version");
         document.FileSizeBytes.Should().Be(file.Length);
         document.FileModifiedAt.Ticks.Should().Be(file.LastWriteTimeUtc.Ticks);
         document.Summary.Should().BeNull("it described the other version");

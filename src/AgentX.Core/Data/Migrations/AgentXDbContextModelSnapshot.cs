@@ -45,6 +45,9 @@ namespace AgentX.Core.Data.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<bool>("IsFromSync")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("NoteText")
                         .HasColumnType("TEXT");
 
@@ -132,6 +135,9 @@ namespace AgentX.Core.Data.Migrations
 
                     b.Property<string>("IconGlyph")
                         .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsFromSync")
+                        .HasColumnType("INTEGER");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -619,6 +625,9 @@ namespace AgentX.Core.Data.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("EarlierHashes")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("ExtractedTitle")
                         .HasColumnType("TEXT");
 
@@ -651,6 +660,9 @@ namespace AgentX.Core.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("TEXT")
                         .HasDefaultValue("pending");
+
+                    b.Property<bool>("IsFromSync")
+                        .HasColumnType("INTEGER");
 
                     b.Property<string>("Language")
                         .HasColumnType("TEXT");

@@ -1,6 +1,7 @@
 using System.Globalization;
 using AgentX.Core.Data;
 using AgentX.Core.Data.Entities;
+using AgentX.Core.Documents;
 using AgentX.Core.Services.Sync.Models;
 using Microsoft.EntityFrameworkCore;
 
@@ -27,31 +28,60 @@ public sealed partial class SyncService
 
     private readonly record struct DeletionKey(string Kind, string Digest);
 
-    // ---- Joining ----
+    // ---- Joining and the scope ----
 
     /// <summary>
     /// A computer joins when its folder or its key is set or changed. It keeps what it has: what
     /// others deleted before is not deleted here, and what was deleted here before is not sent.
     /// The highest ids tell its own items from those it receives afterwards.
+    /// <para>
+    /// A new scope works the same way for what it did not cover before: who deleted something there
+    /// was told that only this computer is affected, and older deletions do not reach what is there.
+    /// </para>
     /// </summary>
-    private async Task RecordJoiningAsync(SyncConfiguration? before, SyncConfiguration after)
+    private async Task RecordNewConfigurationAsync(SyncConfiguration? before, SyncConfiguration after)
     {
-        if (before is not null
-            && before.EncryptionKey == after.EncryptionKey
-            && string.Equals(FolderOf(before), FolderOf(after), StringComparison.OrdinalIgnoreCase))
+        var state = await LoadSyncStateAsync().ConfigureAwait(false);
+        if (before is null
+            || before.EncryptionKey != after.EncryptionKey
+            || !string.Equals(FolderOf(before), FolderOf(after), StringComparison.OrdinalIgnoreCase))
+        {
+            await _db.Deletions
+                .Where(d => d.IsLocal)
+                .ExecuteUpdateAsync(row => row.SetProperty(d => d.IsLocal, false))
+                .ConfigureAwait(false);
+            state.JoinedAtUtc = DateTime.UtcNow;
+            state.OwnIds = new Dictionary<string, long>
+            {
+                [DeletedKinds.Document] = await _db.Documents.MaxAsync(d => (long?)d.Id).ConfigureAwait(false) ?? 0,
+                [DeletedKinds.Annotation] = await _db.Annotations.MaxAsync(a => (long?)a.Id).ConfigureAwait(false) ?? 0,
+                [DeletedKinds.Collection] = await _db.Collections.MaxAsync(c => (long?)c.Id).ConfigureAwait(false) ?? 0,
+                [DeletedKinds.Conversation] = await _db.Conversations.MaxAsync(c => (long?)c.Id).ConfigureAwait(false) ?? 0,
+            };
+            state.ScopeChangedAtUtc = null;
+            state.EarlierSelection = null;
+            state.KnowsDeletions = true;
+        }
+        else if (SelectedCollectionsOf(before) is { } selected
+                 && !(SelectedCollectionsOf(after)?.IsSubsetOf(selected) ?? false))
+        {
+            var exported = WithParents(selected, await CollectionParentsAsync().ConfigureAwait(false));
+            var untold = (await _db.Deletions.AsNoTracking().Where(d => d.IsLocal).ToListAsync().ConfigureAwait(false))
+                .Where(d => !WasInScope(d, selected, exported))
+                .Select(d => d.Id)
+                .ToList();
+            await _db.Deletions
+                .Where(d => untold.Contains(d.Id))
+                .ExecuteUpdateAsync(row => row.SetProperty(d => d.IsLocal, false))
+                .ConfigureAwait(false);
+            state.ScopeChangedAtUtc = DateTime.UtcNow;
+            state.EarlierSelection = before.SelectedCollectionIds;
+        }
+        else
         {
             return;
         }
 
-        var state = await LoadSyncStateAsync().ConfigureAwait(false);
-        state.JoinedAtUtc = DateTime.UtcNow;
-        state.OwnIds = new Dictionary<string, long>
-        {
-            [DeletedKinds.Document] = await _db.Documents.MaxAsync(d => (long?)d.Id).ConfigureAwait(false) ?? 0,
-            [DeletedKinds.Annotation] = await _db.Annotations.MaxAsync(a => (long?)a.Id).ConfigureAwait(false) ?? 0,
-            [DeletedKinds.Collection] = await _db.Collections.MaxAsync(c => (long?)c.Id).ConfigureAwait(false) ?? 0,
-            [DeletedKinds.Conversation] = await _db.Conversations.MaxAsync(c => (long?)c.Id).ConfigureAwait(false) ?? 0,
-        };
         await SaveSyncStateAsync(state).ConfigureAwait(false);
 
         static string FolderOf(SyncConfiguration config) =>
@@ -68,38 +98,43 @@ public sealed partial class SyncService
             return false;
         }
 
-        if (SelectedCollectionsOf(config) is not { } selected)
-        {
-            return true;
-        }
+        return SelectedCollectionsOf(config) is not { } selected
+            || await IsAnyInScopeAsync(selected, kind, ids, CancellationToken.None).ConfigureAwait(false);
+    }
 
+    /// <summary>Whether sync sends one of the items when only <paramref name="selected"/> is synced.</summary>
+    private async Task<bool> IsAnyInScopeAsync(
+        HashSet<long> selected, string kind, IReadOnlyCollection<long> ids, CancellationToken ct)
+    {
         switch (kind)
         {
             case DeletedKinds.Document:
                 return await _db.DocumentCollections
-                    .AnyAsync(dc => ids.Contains(dc.DocumentId) && selected.Contains(dc.CollectionId))
+                    .AnyAsync(dc => ids.Contains(dc.DocumentId) && selected.Contains(dc.CollectionId), ct)
                     .ConfigureAwait(false);
             case DeletedKinds.Annotation:
                 return await _db.Annotations
                     .AnyAsync(a => ids.Contains(a.Id) && _db.DocumentCollections.Any(dc =>
-                        dc.DocumentId == a.DocumentId && selected.Contains(dc.CollectionId)))
+                        dc.DocumentId == a.DocumentId && selected.Contains(dc.CollectionId)), ct)
                     .ConfigureAwait(false);
             case DeletedKinds.Collection:
-                var parents = await _db.Collections
-                    .AsNoTracking()
-                    .ToDictionaryAsync(c => c.Id, c => c.ParentCollectionId)
-                    .ConfigureAwait(false);
-                return WithParents(selected, parents).Overlaps(ids);
+                return WithParents(selected, await CollectionParentsAsync(ct).ConfigureAwait(false)).Overlaps(ids);
             default:
                 return false;
         }
     }
 
+    private Task<Dictionary<long, long?>> CollectionParentsAsync(CancellationToken ct = default) =>
+        _db.Collections.AsNoTracking().ToDictionaryAsync(c => c.Id, c => c.ParentCollectionId, ct);
+
     /// <summary>The collections chosen for sync, or null when everything is synced.</summary>
     private static HashSet<long>? SelectedCollectionsOf(SyncConfiguration config) =>
-        config.SyncScope != SyncScope.SelectedCollections || string.IsNullOrWhiteSpace(config.SelectedCollectionIds)
+        config.SyncScope != SyncScope.SelectedCollections ? null : ParseSelection(config.SelectedCollectionIds);
+
+    private static HashSet<long>? ParseSelection(string? collectionIds) =>
+        string.IsNullOrWhiteSpace(collectionIds)
             ? null
-            : config.SelectedCollectionIds
+            : collectionIds
                 .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
                 .Select(s => long.TryParse(s, out var id) ? id : -1L)
                 .Where(id => id > 0)
@@ -130,11 +165,9 @@ public sealed partial class SyncService
     private async Task<List<SyncChange>> CollectDeletionsAsync(
         DateTime cutoff, HashSet<long>? selected, HashSet<long>? exported, CancellationToken ct)
     {
-        var joinedAt = (await LoadSyncStateAsync().ConfigureAwait(false)).JoinedAtUtc;
-        var from = joinedAt > cutoff ? joinedAt.Value : cutoff;
         var deletions = await _db.Deletions
             .AsNoTracking()
-            .Where(d => d.IsLocal && d.DeletedAt >= from)
+            .Where(d => d.IsLocal && d.DeletedAt >= cutoff)
             .OrderBy(d => d.DeletedAt)
             .ToListAsync(ct)
             .ConfigureAwait(false);
@@ -143,7 +176,7 @@ public sealed partial class SyncService
         var changes = new List<SyncChange>();
         foreach (var deletion in deletions)
         {
-            if (selected is not null && !IsInScope(deletion))
+            if (selected is not null && !WasInScope(deletion, selected, exported!))
             {
                 continue;
             }
@@ -164,16 +197,19 @@ public sealed partial class SyncService
         }
 
         return changes;
+    }
 
-        // A deleted collection is no longer above the chosen ones, but it named those directly below it
-        bool IsInScope(DeletionEntity deletion)
-        {
-            var ids = (deletion.CollectionIds ?? string.Empty)
-                .Split(',', StringSplitOptions.RemoveEmptyEntries)
-                .Select(id => long.Parse(id, CultureInfo.InvariantCulture))
-                .ToList();
-            return selected.Overlaps(ids) || (deletion.Kind == DeletedKinds.Collection && exported!.Overlaps(ids));
-        }
+    /// <summary>
+    /// Whether a deleted item was synced with only <paramref name="selected"/> chosen. A deleted
+    /// collection is no longer above the chosen ones, but it named those directly below it.
+    /// </summary>
+    private static bool WasInScope(DeletionEntity deletion, HashSet<long> selected, HashSet<long> exported)
+    {
+        var ids = (deletion.CollectionIds ?? string.Empty)
+            .Split(',', StringSplitOptions.RemoveEmptyEntries)
+            .Select(id => long.Parse(id, CultureInfo.InvariantCulture))
+            .ToList();
+        return selected.Overlaps(ids) || (deletion.Kind == DeletedKinds.Collection && exported.Overlaps(ids));
     }
 
     /// <summary>When the documents that were ever deleted were deleted, by the digest of their key.</summary>
@@ -194,11 +230,25 @@ public sealed partial class SyncService
 
         public required IReadOnlyDictionary<string, long> OwnIds { get; init; }
 
+        /// <summary>The collections chosen for sync here, or null when everything is synced.</summary>
+        public required HashSet<long>? Selected { get; init; }
+
+        /// <summary>Those chosen before <see cref="ScopeChangedAt"/>, or null.</summary>
+        public required HashSet<long>? SelectedEarlier { get; init; }
+
+        public required DateTime? ScopeChangedAt { get; init; }
+
+        /// <summary>Whether the file of any document here was changed since it was imported.</summary>
+        public required bool HasEarlierVersions { get; init; }
+
         /// <summary>The latest deletion of each item in the packages that are being read.</summary>
         public Dictionary<DeletionKey, DateTime> DeletedAt { get; } = [];
 
         /// <summary>The latest import or change of each item in the packages that are being read.</summary>
         public Dictionary<DeletionKey, DateTime> ChangedAt { get; } = [];
+
+        /// <summary>The latest import of each document in the packages that are being read.</summary>
+        public Dictionary<DeletionKey, DateTime> ImportedAt { get; } = [];
     }
 
     /// <summary>
@@ -208,26 +258,65 @@ public sealed partial class SyncService
     private async Task<ImportPass> PrepareImportAsync(IEnumerable<SyncChangeSet> changeSets)
     {
         var state = await LoadSyncStateAsync().ConfigureAwait(false);
+        var config = await GetConfigurationAsync().ConfigureAwait(false);
         var pass = new ImportPass
         {
             Here = new LocalItems(_db),
             JoinedAt = state.JoinedAtUtc,
             OwnIds = state.OwnIds ?? [],
+            Selected = config is null ? null : SelectedCollectionsOf(config),
+            SelectedEarlier = ParseSelection(state.EarlierSelection),
+            ScopeChangedAt = state.ScopeChangedAtUtc,
+            HasEarlierVersions = await _db.Documents.AnyAsync(d => d.EarlierHashes != null).ConfigureAwait(false),
         };
 
         foreach (var change in changeSets.SelectMany(set => set.Changes))
         {
-            if (DeletionKeyOf(change) is { } key)
+            if (change.ChangeType != SyncChangeType.Deleted && change.EntityType == nameof(DocumentEntity))
             {
-                var times = change.ChangeType == SyncChangeType.Deleted ? pass.DeletedAt : pass.ChangedAt;
-                if (!times.TryGetValue(key, out var known) || known < change.Timestamp)
+                var (keys, importedAt) = DocumentKeysOf(change);
+                foreach (var key in keys)
                 {
-                    times[key] = change.Timestamp;
+                    KeepLatest(pass.ChangedAt, key, change.Timestamp);
+                    KeepLatest(pass.ImportedAt, key, importedAt);
                 }
+            }
+            else if (DeletionKeyOf(change) is { } key)
+            {
+                KeepLatest(change.ChangeType == SyncChangeType.Deleted ? pass.DeletedAt : pass.ChangedAt, key, change.Timestamp);
             }
         }
 
         return pass;
+
+        static void KeepLatest(Dictionary<DeletionKey, DateTime> times, DeletionKey key, DateTime time)
+        {
+            if (!times.TryGetValue(key, out var known) || known < time)
+                times[key] = time;
+        }
+    }
+
+    /// <summary>
+    /// The keys under which the deletion of an arriving document is known, as this content and as
+    /// the earlier version of another, and when it was imported.
+    /// </summary>
+    private static (IReadOnlyList<DeletionKey> Keys, DateTime ImportedAt) DocumentKeysOf(SyncChange change)
+    {
+        if (DeletionKeyOf(change) is not { } key || string.IsNullOrWhiteSpace(change.SerializedData))
+            return ([], default);
+
+        try
+        {
+            var document = Deserialize<DocumentEntity>(change);
+            return string.IsNullOrWhiteSpace(document.ContentHash)
+                ? ([key], document.ImportedAt)
+                : ([key, new DeletionKey(DeletedKinds.Document, DeletionLog.DigestOf(
+                    SyncNaturalKeys.ForEarlierVersion(document.ContentHash, document.FileName)))], document.ImportedAt);
+        }
+        catch (RejectedChangeException)
+        {
+            return ([], default); // unreadable data; applying the change reports it
+        }
     }
 
     /// <summary>The key under which the deletion of a changed item is known; null for what has none.</summary>
@@ -281,6 +370,17 @@ public sealed partial class SyncService
     /// <summary>Whether an item that arrives was deleted since, and must not come back.</summary>
     private async Task<bool> WasDeletedAsync(SyncChange change, ImportContext context, CancellationToken ct)
     {
+        if (change.EntityType == nameof(DocumentEntity))
+        {
+            foreach (var documentKey in DocumentKeysOf(change).Keys)
+            {
+                if (await DeletionTimeOfAsync(documentKey, context.Pass, ct).ConfigureAwait(false) >= change.Timestamp)
+                    return true;
+            }
+
+            return false;
+        }
+
         if (DeletionKeyOf(change) is not { } key)
         {
             return false;
@@ -319,9 +419,23 @@ public sealed partial class SyncService
 
     /// <summary>Whether the document of an annotation is missing because it was deleted.</summary>
     private async Task<bool> WasDocumentDeletedAsync(string documentKey, ImportContext context, CancellationToken ct) =>
-        await DeletionTimeOfAsync(
+        context.IgnoredDocuments.Contains(documentKey)
+        || await DeletionTimeOfAsync(
             new DeletionKey(DeletedKinds.Document, DeletionLog.DigestOf(documentKey)), context.Pass, ct)
             .ConfigureAwait(false) is not null;
+
+    /// <summary>
+    /// Whether an annotation was deleted together with its document, which was imported again since.
+    /// The import brings the document back, not the notes from before.
+    /// </summary>
+    private async Task<bool> WentWithItsDocumentAsync(
+        SyncChange change, string documentKey, long documentId, ImportContext context, CancellationToken ct)
+    {
+        var key = new DeletionKey(DeletedKinds.Document, DeletionLog.DigestOf(documentKey));
+        return await DeletionTimeOfAsync(key, context.Pass, ct).ConfigureAwait(false) is { } deletedAt
+            && deletedAt >= change.Timestamp
+            && await _db.Documents.AnyAsync(d => d.Id == documentId && d.ImportedAt > deletedAt, ct).ConfigureAwait(false);
+    }
 
     /// <summary>Takes note of a deletion that the sender of a document knows to be settled.</summary>
     private async Task RememberEarlierDeletionAsync(SyncChange change, CancellationToken ct)
@@ -360,71 +474,110 @@ public sealed partial class SyncService
             return ChangeOutcome.Unchanged;
 
         var pass = context.Pass;
-        var returnedSince = key.Kind != DeletedKinds.Conversation
-            && pass.ChangedAt.TryGetValue(key, out var changedAt)
-            && changedAt > change.Timestamp;
+        var deletedAt = change.Timestamp;
         var outcome = ChangeOutcome.Unchanged;
-        if (!returnedSince)
+        foreach (var id in await pass.Here.FindAsync(key, ct).ConfigureAwait(false))
         {
-            foreach (var id in await pass.Here.FindAsync(key, ct).ConfigureAwait(false))
+            if (!await IsSharedAsync(key.Kind, id, deletedAt, pass, ct).ConfigureAwait(false))
+                continue;
+
+            var isRemoved = false;
+            if (key.Kind == DeletedKinds.Document
+                && (pass.ImportedAt.GetValueOrDefault(key) > deletedAt
+                    || await _db.Documents.AnyAsync(d => d.Id == id && d.ImportedAt > deletedAt, ct).ConfigureAwait(false)))
             {
-                if (change.Timestamp < pass.JoinedAt && id <= pass.OwnIds.GetValueOrDefault(key.Kind))
-                    continue;
-
-                if (await WasUsedAfterAsync(key.Kind, id, change.Timestamp, ct).ConfigureAwait(false))
-                {
-                    if (outcome == ChangeOutcome.Unchanged)
-                        outcome = ChangeOutcome.KeptLocal;
-                    continue;
-                }
-
-                await RemoveAsync(key.Kind, id, ct).ConfigureAwait(false);
-                outcome = ChangeOutcome.Applied;
+                isRemoved = await RemoveNotesAsync(id, deletedAt, ct).ConfigureAwait(false);
+            }
+            else if (key.Kind == DeletedKinds.Conversation || !(pass.ChangedAt.GetValueOrDefault(key) > deletedAt))
+            {
+                isRemoved = await RemoveAsync(key.Kind, id, deletedAt, ct).ConfigureAwait(false);
             }
 
-            if (key.Kind == DeletedKinds.Collection)
-                context.CollectionIdsByKey = null; // the paths below it changed
+            if (isRemoved)
+                outcome = ChangeOutcome.Applied;
+            else if (outcome == ChangeOutcome.Unchanged)
+                outcome = ChangeOutcome.KeptLocal;
         }
 
-        await RememberAsync(key, change.Timestamp, ct).ConfigureAwait(false);
+        if (key.Kind == DeletedKinds.Collection)
+            context.CollectionIdsByKey = null; // the paths below it changed
+
+        await RememberAsync(key, deletedAt, ct).ConfigureAwait(false);
         return outcome;
     }
 
     /// <summary>
-    /// Whether the item was imported, changed or given a note after <paramref name="deletedAt"/>.
-    /// A conversation counts as used as soon as it holds a message.
+    /// Whether a deletion made elsewhere may reach an item here. It may not reach what this computer
+    /// had when it joined, nor what it does not share: with only some collections in the scope, that
+    /// is everything else, except what sync itself brought. A conversation has no scope, but only
+    /// copies without messages are ever deleted.
     /// </summary>
-    private async Task<bool> WasUsedAfterAsync(string kind, long id, DateTime deletedAt, CancellationToken ct) => kind switch
+    private async Task<bool> IsSharedAsync(string kind, long id, DateTime deletedAt, ImportPass pass, CancellationToken ct)
     {
-        DeletedKinds.Document =>
-            await _db.Documents.AnyAsync(d => d.Id == id && d.ImportedAt > deletedAt, ct).ConfigureAwait(false)
-            || await _db.Annotations.AnyAsync(a => a.DocumentId == id && a.UpdatedAt > deletedAt, ct).ConfigureAwait(false),
-        DeletedKinds.Annotation =>
-            await _db.Annotations.AnyAsync(a => a.Id == id && a.UpdatedAt > deletedAt, ct).ConfigureAwait(false),
-        DeletedKinds.Collection =>
-            await _db.Collections.AnyAsync(c => c.Id == id && c.UpdatedAt > deletedAt, ct).ConfigureAwait(false),
-        _ => await _db.Messages.AnyAsync(m => m.ConversationId == id, ct).ConfigureAwait(false),
-    };
+        if (deletedAt < pass.JoinedAt && id <= pass.OwnIds.GetValueOrDefault(kind))
+            return false;
 
-    /// <summary>
-    /// Removes one item. Nothing it touches counts as changed here: a collection that lost a
-    /// document or moved up must not win against its own deletion that follows.
-    /// </summary>
-    private async Task RemoveAsync(string kind, long id, CancellationToken ct)
-    {
-        if (kind == DeletedKinds.Document)
+        var isOlderThanTheScope = deletedAt < pass.ScopeChangedAt;
+        if (kind == DeletedKinds.Conversation
+            || (pass.Selected is null && !(isOlderThanTheScope && pass.SelectedEarlier is not null)))
         {
-            await _documents.DeleteDocumentForSyncAsync(id).ConfigureAwait(false);
-            return;
+            return true;
         }
 
+        var isFromSync = kind switch
+        {
+            DeletedKinds.Document => _db.Documents.AnyAsync(d => d.Id == id && d.IsFromSync, ct),
+            DeletedKinds.Annotation => _db.Annotations.AnyAsync(a => a.Id == id && a.IsFromSync, ct),
+            _ => _db.Collections.AnyAsync(c => c.Id == id && c.IsFromSync, ct),
+        };
+        if (await isFromSync.ConfigureAwait(false))
+            return true;
+
+        return (pass.Selected is null || await IsAnyInScopeAsync(pass.Selected, kind, [id], ct).ConfigureAwait(false))
+            && (!isOlderThanTheScope
+                || pass.SelectedEarlier is null
+                || await IsAnyInScopeAsync(pass.SelectedEarlier, kind, [id], ct).ConfigureAwait(false));
+    }
+
+    /// <summary>
+    /// Removes the notes that a document had when it was deleted. It was imported again since, and
+    /// stays with the notes made later.
+    /// </summary>
+    private async Task<bool> RemoveNotesAsync(long documentId, DateTime deletedAt, CancellationToken ct)
+    {
+        using var gate = _db.EnterDatabaseGate();
+        var notes = await _db.Annotations
+            .Where(a => a.DocumentId == documentId && a.UpdatedAt <= deletedAt)
+            .ToListAsync(ct)
+            .ConfigureAwait(false);
+        _db.RemoveRange(notes);
+        await _db.SaveChangesAsync(ct).ConfigureAwait(false);
+        return notes.Count > 0;
+    }
+
+    /// <summary>
+    /// Removes one item, unless it was changed or given a note after <paramref name="deletedAt"/>. A
+    /// conversation stays as soon as it holds a message. Nothing it touches counts as changed here:
+    /// a collection that lost a document or moved up must not win against its own deletion that follows.
+    /// </summary>
+    /// <returns>False when the item stays.</returns>
+    private async Task<bool> RemoveAsync(string kind, long id, DateTime deletedAt, CancellationToken ct)
+    {
+        if (kind == DeletedKinds.Document)
+            return await _documents.DeleteDocumentForSyncAsync(id, deletedAt).ConfigureAwait(false);
+
+        // One gate from the question to the deletion: the person may be using the item right now
         using var gate = _db.EnterDatabaseGate();
         switch (kind)
         {
             case DeletedKinds.Annotation:
                 {
-                    if (await _db.Annotations.FirstOrDefaultAsync(a => a.Id == id, ct).ConfigureAwait(false) is { } annotation)
-                        _db.Remove(annotation);
+                    if (await _db.Annotations.FirstOrDefaultAsync(a => a.Id == id, ct).ConfigureAwait(false) is not { } annotation)
+                        return true;
+                    if (annotation.UpdatedAt > deletedAt)
+                        return false;
+
+                    _db.Remove(annotation);
                     break;
                 }
             case DeletedKinds.Collection:
@@ -435,7 +588,9 @@ public sealed partial class SyncService
                         .FirstOrDefaultAsync(c => c.Id == id, ct)
                         .ConfigureAwait(false);
                     if (collection is null)
-                        return;
+                        return true;
+                    if (collection.UpdatedAt > deletedAt)
+                        return false;
 
                     foreach (var child in collection.ChildCollections)
                         child.ParentCollectionId = collection.ParentCollectionId;
@@ -446,7 +601,9 @@ public sealed partial class SyncService
                 {
                     var conversation = await _db.Conversations.FirstOrDefaultAsync(c => c.Id == id, ct).ConfigureAwait(false);
                     if (conversation is null)
-                        return;
+                        return true;
+                    if (await _db.Messages.AnyAsync(m => m.ConversationId == id, ct).ConfigureAwait(false))
+                        return false;
 
                     // Without messages it has no branch point, so its branches only move up
                     foreach (var branch in await _db.Conversations
@@ -461,6 +618,7 @@ public sealed partial class SyncService
         }
 
         await _db.SaveChangesAsync(ct).ConfigureAwait(false);
+        return true;
     }
 
     /// <summary>
@@ -497,22 +655,27 @@ public sealed partial class SyncService
             switch (kind)
             {
                 case DeletedKinds.Document:
-                    return (await db.Documents
+                    // Under its content, and as what may be the earlier version of a document elsewhere
+                    return [.. (await db.Documents
                             .AsNoTracking()
                             .Select(d => new { d.Id, d.ContentHash, d.FilePath, d.FileName })
                             .ToListAsync(ct).ConfigureAwait(false))
-                        .ConvertAll(d => (SyncNaturalKeys.ForDocument(d.ContentHash, d.FilePath, d.FileName), d.Id));
+                        .SelectMany(d => new[]
+                        {
+                            (SyncNaturalKeys.ForDocument(d.ContentHash, d.FilePath, d.FileName), d.Id),
+                            (SyncNaturalKeys.ForEarlierVersion(d.ContentHash, d.FileName), d.Id),
+                        })];
                 case DeletedKinds.Annotation:
-                    return (await (
+                    return [.. (await (
                                 from a in db.Annotations.AsNoTracking()
                                 join d in db.Documents.AsNoTracking() on a.DocumentId equals d.Id
-                                select new { a.Id, a.StartOffset, a.EndOffset, a.HighlightedText, d.ContentHash, d.FilePath, d.FileName })
+                                select new { a.Id, a.StartOffset, a.EndOffset, a.HighlightedText, d.ContentHash, d.EarlierHashes, d.FilePath, d.FileName })
                             .ToListAsync(ct).ConfigureAwait(false))
-                        .ConvertAll(a => (
+                        .SelectMany(a => DocumentVersions.EarlierHashesOf(a.EarlierHashes).Append(a.ContentHash).Select(hash => (
                             SyncNaturalKeys.ForAnnotation(
-                                SyncNaturalKeys.ForDocument(a.ContentHash, a.FilePath, a.FileName),
+                                SyncNaturalKeys.ForDocument(hash, a.FilePath, a.FileName),
                                 a.StartOffset, a.EndOffset, a.HighlightedText),
-                            a.Id));
+                            a.Id)))];
                 case DeletedKinds.Collection:
                     var collections = await db.Collections
                         .AsNoTracking()
