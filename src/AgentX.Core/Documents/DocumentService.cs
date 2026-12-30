@@ -585,7 +585,12 @@ public sealed class DocumentService : IDocumentService
     }
 
     /// <inheritdoc />
-    public async Task DeleteDocumentAsync(long documentId)
+    public Task DeleteDocumentAsync(long documentId) => DeleteDocumentAsync(documentId, deletedHere: true);
+
+    /// <inheritdoc />
+    public Task DeleteDocumentForSyncAsync(long documentId) => DeleteDocumentAsync(documentId, deletedHere: false);
+
+    private async Task DeleteDocumentAsync(long documentId, bool deletedHere)
     {
         var document = await _db.Documents
             .FirstOrDefaultAsync(d => d.Id == documentId);
@@ -624,11 +629,17 @@ public sealed class DocumentService : IDocumentService
                 foreach (var collection in collections)
                 {
                     collection.DocumentCount = Math.Max(0, collection.DocumentCount - 1);
-                    collection.UpdatedAt = DateTime.UtcNow;
+                    if (deletedHere)
+                    {
+                        collection.UpdatedAt = DateTime.UtcNow;
+                    }
                 }
             }
 
-            await DeletionLog.StageDocumentAsync(_db, document).ConfigureAwait(false);
+            if (deletedHere)
+            {
+                await DeletionLog.StageDocumentAsync(_db, document).ConfigureAwait(false);
+            }
 
             // Tracked dependents are removed by EF, the rest by the database cascade.
             _db.Documents.Remove(document);

@@ -153,6 +153,13 @@ public interface IDocumentService
     Task DeleteDocumentAsync(long documentId);
 
     /// <summary>
+    /// Deletes a document that was deleted on another computer: everything
+    /// <see cref="DeleteDocumentAsync"/> removes, but no deletion of this computer is recorded, and
+    /// its collections do not count as changed.
+    /// </summary>
+    Task DeleteDocumentForSyncAsync(long documentId);
+
+    /// <summary>
     /// Re-processes a document: re-extracts its text first, then deletes the existing chunks,
     /// vectors and keyword rows, resets the status to "pending" and raises
     /// <see cref="DocumentPendingIndexing"/> so the indexing pipeline picks it up. When the

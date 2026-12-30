@@ -34,20 +34,19 @@ internal static class DeletionLog
         AgentXDbContext db, string kind, string keyDigest, CancellationToken ct = default) =>
         db.Deletions.AsNoTracking().FirstOrDefaultAsync(d => d.Kind == kind && d.KeyDigest == keyDigest, ct);
 
-    /// <param name="deletedElsewhereAt">When another computer deleted it; null for a deletion made here.</param>
     public static async Task StageDocumentAsync(
-        AgentXDbContext db, DocumentEntity document, DateTime? deletedElsewhereAt = null, CancellationToken ct = default)
+        AgentXDbContext db, DocumentEntity document, CancellationToken ct = default)
     {
         var key = SyncNaturalKeys.ForDocument(document.ContentHash, document.FilePath, document.FileName);
         var collections = await CollectionsOfAsync(db, [document.Id], ct).ConfigureAwait(false);
         await StageAsync(
-            db, DeletedKinds.Document, DigestOf(key), deletedElsewhereAt, collections[document.Id], ct).ConfigureAwait(false);
+            db, DeletedKinds.Document, DigestOf(key), DateTime.UtcNow, isLocal: true, collections[document.Id], ct)
+            .ConfigureAwait(false);
     }
 
     public static async Task StageAnnotationsAsync(
         AgentXDbContext db,
         IReadOnlyCollection<AnnotationEntity> annotations,
-        DateTime? deletedElsewhereAt = null,
         CancellationToken ct = default)
     {
         var documentIds = annotations.Select(a => a.DocumentId).Distinct().ToList();
@@ -70,12 +69,13 @@ internal static class DeletionLog
                 SyncNaturalKeys.ForDocument(document.ContentHash, document.FilePath, document.FileName),
                 annotation.StartOffset, annotation.EndOffset, annotation.HighlightedText);
             await StageAsync(
-                db, DeletedKinds.Annotation, DigestOf(key), deletedElsewhereAt, collections[document.Id], ct).ConfigureAwait(false);
+                db, DeletedKinds.Annotation, DigestOf(key), DateTime.UtcNow, isLocal: true, collections[document.Id], ct)
+                .ConfigureAwait(false);
         }
     }
 
     public static async Task StageCollectionAsync(
-        AgentXDbContext db, CollectionEntity collection, DateTime? deletedElsewhereAt = null, CancellationToken ct = default)
+        AgentXDbContext db, CollectionEntity collection, CancellationToken ct = default)
     {
         var rows = await db.Collections
             .AsNoTracking()
@@ -91,29 +91,38 @@ internal static class DeletionLog
 
         // Whoever syncs a sub-collection has its parent on the other computers too
         var ids = rows.Where(c => c.ParentCollectionId == collection.Id).Select(c => c.Id).Prepend(collection.Id);
-        await StageAsync(db, DeletedKinds.Collection, DigestOf(key), deletedElsewhereAt, ids, ct).ConfigureAwait(false);
+        await StageAsync(db, DeletedKinds.Collection, DigestOf(key), DateTime.UtcNow, isLocal: true, ids, ct)
+            .ConfigureAwait(false);
     }
 
     public static Task StageConversationAsync(
-        AgentXDbContext db, ConversationEntity conversation, DateTime? deletedElsewhereAt = null, CancellationToken ct = default) =>
+        AgentXDbContext db, ConversationEntity conversation, CancellationToken ct = default) =>
         StageAsync(
             db,
             DeletedKinds.Conversation,
             DigestOf(SyncNaturalKeys.ForDeletedConversation(conversation.CreatedAt)),
-            deletedElsewhereAt,
+            DateTime.UtcNow,
+            isLocal: true,
             [],
             ct);
 
     /// <summary>Adds the record, or renews an older one of the same item.</summary>
+    /// <param name="db">The context to stage it in.</param>
+    /// <param name="kind">One of <see cref="DeletedKinds"/>.</param>
+    /// <param name="keyDigest">The <see cref="DigestOf"/> its key.</param>
+    /// <param name="deletedAt">When it was deleted, on the computer where that happened.</param>
+    /// <param name="isLocal">Whether that was this computer, which then tells the others.</param>
+    /// <param name="collectionIds">The collections it belonged to here.</param>
+    /// <param name="ct">Cancellation token.</param>
     public static async Task StageAsync(
         AgentXDbContext db,
         string kind,
         string keyDigest,
-        DateTime? deletedElsewhereAt,
+        DateTime deletedAt,
+        bool isLocal,
         IEnumerable<long> collectionIds,
         CancellationToken ct = default)
     {
-        var deletedAt = deletedElsewhereAt ?? DateTime.UtcNow;
         var row = db.Deletions.Local.FirstOrDefault(d => d.Kind == kind && d.KeyDigest == keyDigest)
             ?? await db.Deletions.FirstOrDefaultAsync(d => d.Kind == kind && d.KeyDigest == keyDigest, ct).ConfigureAwait(false);
         if (row is null)
@@ -127,7 +136,7 @@ internal static class DeletionLog
         }
 
         row.DeletedAt = deletedAt;
-        row.IsLocal = deletedElsewhereAt is null;
+        row.IsLocal = isLocal;
         row.CollectionIds = string.Join(',', collectionIds) is { Length: > 0 } ids ? ids : null;
     }
 

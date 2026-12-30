@@ -277,7 +277,7 @@ public sealed class FileWatcherServiceTests : IDisposable
         await DeletionLog.StageAsync(
             _db, DeletedKinds.Document,
             DeletionLog.DigestOf(SyncNaturalKeys.ForDocument(file.ContentHash, path, Path.GetFileName(path))),
-            deletedAt, []);
+            deletedAt, isLocal: false, []);
         await _db.SaveChangesAsync();
     }
 

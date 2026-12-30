@@ -4,6 +4,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using AgentX.Core.Data;
 using AgentX.Core.Data.Entities;
+using AgentX.Core.Documents;
 using AgentX.Core.Services.Sync;
 using AgentX.Core.Services.Sync.Codec;
 using AgentX.Core.Services.Sync.ConflictResolution;
@@ -78,7 +79,7 @@ public sealed class SyncServiceTests
             Resolver = new Mock<ISyncConflictResolver>();
 
             ISyncConflictResolver resolver = mockResolver ? Resolver.Object : new SyncConflictResolver();
-            Service = new SyncService(Db, Logger, Transport.Object, Codec.Object, resolver);
+            Service = new SyncService(Db, Logger, Transport.Object, Codec.Object, resolver, Mock.Of<IDocumentService>());
         }
 
         /// <summary>
@@ -242,7 +243,7 @@ public sealed class SyncServiceTests
     public void Constructor_NullDbContext_Throws()
     {
         using var h = new SyncHarness();
-        Action act = () => new SyncService(null!, h.Logger, h.Transport.Object, h.Codec.Object, h.Resolver.Object);
+        Action act = () => new SyncService(null!, h.Logger, h.Transport.Object, h.Codec.Object, h.Resolver.Object, Mock.Of<IDocumentService>());
         act.Should().Throw<ArgumentNullException>().WithParameterName("dbContext");
     }
 
@@ -250,7 +251,7 @@ public sealed class SyncServiceTests
     public void Constructor_NullLogger_Throws()
     {
         using var h = new SyncHarness();
-        Action act = () => new SyncService(h.Db, null!, h.Transport.Object, h.Codec.Object, h.Resolver.Object);
+        Action act = () => new SyncService(h.Db, null!, h.Transport.Object, h.Codec.Object, h.Resolver.Object, Mock.Of<IDocumentService>());
         act.Should().Throw<ArgumentNullException>().WithParameterName("logger");
     }
 
@@ -258,7 +259,7 @@ public sealed class SyncServiceTests
     public void Constructor_NullTransport_Throws()
     {
         using var h = new SyncHarness();
-        Action act = () => new SyncService(h.Db, h.Logger, null!, h.Codec.Object, h.Resolver.Object);
+        Action act = () => new SyncService(h.Db, h.Logger, null!, h.Codec.Object, h.Resolver.Object, Mock.Of<IDocumentService>());
         act.Should().Throw<ArgumentNullException>().WithParameterName("transport");
     }
 
@@ -266,7 +267,7 @@ public sealed class SyncServiceTests
     public void Constructor_NullCodec_Throws()
     {
         using var h = new SyncHarness();
-        Action act = () => new SyncService(h.Db, h.Logger, h.Transport.Object, null!, h.Resolver.Object);
+        Action act = () => new SyncService(h.Db, h.Logger, h.Transport.Object, null!, h.Resolver.Object, Mock.Of<IDocumentService>());
         act.Should().Throw<ArgumentNullException>().WithParameterName("codec");
     }
 
@@ -274,8 +275,16 @@ public sealed class SyncServiceTests
     public void Constructor_NullConflictResolver_Throws()
     {
         using var h = new SyncHarness();
-        Action act = () => new SyncService(h.Db, h.Logger, h.Transport.Object, h.Codec.Object, null!);
+        Action act = () => new SyncService(h.Db, h.Logger, h.Transport.Object, h.Codec.Object, null!, Mock.Of<IDocumentService>());
         act.Should().Throw<ArgumentNullException>().WithParameterName("conflictResolver");
+    }
+
+    [Fact]
+    public void Constructor_NullDocumentService_Throws()
+    {
+        using var h = new SyncHarness();
+        Action act = () => new SyncService(h.Db, h.Logger, h.Transport.Object, h.Codec.Object, h.Resolver.Object, null!);
+        act.Should().Throw<ArgumentNullException>().WithParameterName("documents");
     }
 
     [Fact]
@@ -569,7 +578,7 @@ public sealed class SyncServiceTests
             });
             ctx.Collections.Add(new CollectionEntity { Id = 1, Name = "c", CreatedAt = before, UpdatedAt = after });
             ctx.Conversations.Add(new ConversationEntity { Id = 1, Title = "t", ModelId = "m", CreatedAt = before, UpdatedAt = after });
-            // Annotation parent, imported before the cutoff so it is itself excluded.
+            // Imported before the cutoff, but it travels with its changed annotation.
             ctx.Documents.Add(new DocumentEntity
             {
                 Id = 2,
@@ -597,9 +606,8 @@ public sealed class SyncServiceTests
 
         var result = await h.Service.ExportChangesAsync(cutoff);
 
-        result.Changes.Should().Contain(c => c.EntityType == nameof(DocumentEntity) && c.EntityId == 1);
-        result.Changes.Should().NotContain(c => c.EntityType == nameof(DocumentEntity) && c.EntityId == 2);
-        result.Changes.Single(c => c.EntityType == nameof(DocumentEntity)).ChangeType.Should().Be(SyncChangeType.Updated);
+        result.Changes.Where(c => c.EntityType == nameof(DocumentEntity)).Select(c => c.EntityId).Should().BeEquivalentTo([1L, 2L]);
+        result.Changes.Where(c => c.EntityType == nameof(DocumentEntity)).Should().OnlyContain(c => c.ChangeType == SyncChangeType.Updated);
         result.Changes.Single(c => c.EntityType == nameof(CollectionEntity)).ChangeType.Should().Be(SyncChangeType.Updated);
         result.Changes.Single(c => c.EntityType == nameof(ConversationEntity)).ChangeType.Should().Be(SyncChangeType.Updated);
         result.Changes.Single(c => c.EntityType == nameof(AnnotationEntity)).ChangeType.Should().Be(SyncChangeType.Updated);
@@ -1249,30 +1257,6 @@ public sealed class SyncServiceTests
     }
 
     [Fact]
-    public async Task ImportChangesAsync_DeletedChange_RemovesTheEntityMatchedByNaturalKey()
-    {
-        using var h = new SyncHarness();
-        var old = DateTime.UtcNow.AddHours(-1);
-        h.Seed(ctx => ctx.SystemPrompts.Add(new SystemPromptEntity
-        {
-            Id = 7,
-            Name = "doomed",
-            Content = "c",
-            Category = "General",
-            CreatedAt = old,
-            UpdatedAt = old,
-        }));
-
-        var deletion = Change(nameof(SystemPromptEntity), 1234, SyncChangeType.Deleted, null);
-        deletion.NaturalKey = "doomed";
-        var applied = await h.Service.ImportChangesAsync(ChangeSet(deletion));
-
-        applied.Should().Be(1);
-        using var ctx = h.Fresh();
-        (await ctx.SystemPrompts.CountAsync()).Should().Be(0);
-    }
-
-    [Fact]
     public async Task ImportChangesAsync_DeletionWithoutNaturalKey_IsRejected_NeverAppliedByNumericId()
     {
         using var h = new SyncHarness();
@@ -1293,59 +1277,6 @@ public sealed class SyncServiceTests
         applied.Should().Be(0);
         using var ctx = h.Fresh();
         (await ctx.SystemPrompts.SingleAsync()).Name.Should().Be("survivor");
-    }
-
-    [Fact]
-    public async Task ImportChangesAsync_DeletesEveryEntityType()
-    {
-        using var h = new SyncHarness();
-        var old = new DateTime(2026, 1, 1, 12, 0, 0, 500, DateTimeKind.Utc);
-        h.Seed(ctx =>
-        {
-            ctx.Documents.Add(Doc(700, "p")); // annotation parent, kept
-            ctx.Annotations.Add(new AnnotationEntity
-            {
-                Id = 701,
-                DocumentId = 700,
-                StartOffset = 0,
-                EndOffset = 2,
-                HighlightedText = "x",
-                Color = "yellow",
-                CreatedAt = old,
-                UpdatedAt = old,
-            });
-            ctx.Documents.Add(Doc(702, "d"));
-            ctx.Collections.Add(new CollectionEntity { Id = 703, Name = "c", CreatedAt = old, UpdatedAt = old });
-            ctx.Tags.Add(new TagEntity { Id = 704, Name = "tag-del", CreatedAt = old });
-            ctx.Conversations.Add(new ConversationEntity { Id = 705, Title = "t", ModelId = "m", CreatedAt = old, UpdatedAt = old });
-            ctx.SystemPrompts.Add(new SystemPromptEntity { Id = 706, Name = "p", Content = "c", Category = "General", CreatedAt = old, UpdatedAt = old });
-        });
-
-        SyncChange Deletion(string type, string key)
-        {
-            var change = Change(type, 1, SyncChangeType.Deleted, null);
-            change.NaturalKey = key;
-            return change;
-        }
-
-        var changeSet = ChangeSet(
-            Deletion(nameof(AnnotationEntity), SyncNaturalKeys.ForAnnotation("sha:p", 0, 2, "x")),
-            Deletion(nameof(DocumentEntity), "sha:d"),
-            Deletion(nameof(CollectionEntity), "c"),
-            Deletion(nameof(TagEntity), "tag-del"),
-            Deletion(nameof(ConversationEntity), SyncNaturalKeys.ForConversation(old, "t")),
-            Deletion(nameof(SystemPromptEntity), "p"));
-
-        var applied = await h.Service.ImportChangesAsync(changeSet);
-
-        applied.Should().Be(6);
-        using var ctx = h.Fresh();
-        (await ctx.Annotations.CountAsync()).Should().Be(0);
-        (await ctx.Documents.Select(d => d.Id).ToListAsync()).Should().Equal(700L); // parent untouched
-        (await ctx.Collections.CountAsync()).Should().Be(0);
-        (await ctx.Tags.CountAsync()).Should().Be(0);
-        (await ctx.Conversations.CountAsync()).Should().Be(0);
-        (await ctx.SystemPrompts.CountAsync()).Should().Be(0);
     }
 
     [Fact]
@@ -1625,7 +1556,7 @@ public sealed class SyncServiceTests
 
         // Simulate an application restart: a new service instance over the same database.
         using var db = h.Factory.CreateContext();
-        var restarted = new SyncService(db, h.Logger, h.Transport.Object, h.Codec.Object, new SyncConflictResolver());
+        var restarted = new SyncService(db, h.Logger, h.Transport.Object, h.Codec.Object, new SyncConflictResolver(), Mock.Of<IDocumentService>());
         await restarted.GetConfigurationAsync();
         restarted.Status.LastSyncAt.Should().NotBeNull("the last sync time survives a restart");
 
@@ -1906,7 +1837,7 @@ public sealed class SyncServiceTests
             async Task<(SyncService Service, AgentXDbContext Db)> ComputerAsync(TestDbContextFactory store)
             {
                 var db = store.CreateContext();
-                var service = new SyncService(db, log, new SyncTransport(log), new SyncPackageCodec(log), new SyncConflictResolver());
+                var service = new SyncService(db, log, new SyncTransport(log), new SyncPackageCodec(log), new SyncConflictResolver(), Mock.Of<IDocumentService>());
                 await service.ConfigureAsync(ValidConfig(folder: folder));
                 return (service, db);
             }

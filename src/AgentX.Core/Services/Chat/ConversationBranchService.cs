@@ -487,7 +487,7 @@ public class ConversationBranchService : IConversationBranchService
             {
                 foreach (var conversation in removed)
                 {
-                    await DeletionLog.StageConversationAsync(_db, conversation, ct: ct).ConfigureAwait(false);
+                    await DeletionLog.StageConversationAsync(_db, conversation, ct).ConfigureAwait(false);
                     _db.Conversations.Remove(conversation);
                 }
 
