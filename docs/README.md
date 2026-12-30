@@ -513,7 +513,7 @@ Every installation reads every package once and remembers which it has read; pac
 
 A package carries document records, Collections, tags, conversations, annotations and system prompts. It does not carry document files, passages or embeddings, chat messages, settings, or which Collections a document is in. A document arrives pending when its file exists at the same path on the receiving computer. The sync configuration, including the key, is stored in the database (`user_settings`).
 
-A deleted document, annotation or Collection is deleted on the other installations too, unless it was changed, annotated or imported again later. A deleted conversation is removed only where the copy has no messages; deleted tags and system prompts stay. A package names a deleted item by a digest only, and an installation that joins keeps what it has.
+A deleted document, annotation or Collection is deleted on the other installations too, unless it was changed, annotated or imported again later. A deleted conversation is removed only where the copy has no messages. A package names a deleted item by a digest only, and an installation that joins keeps what it has.
 
 ### Calendar and Email Connectors
 

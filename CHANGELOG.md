@@ -24,7 +24,7 @@ Good to know:
 - Every computer needs this version. Older ones ignore deletions.
 - What you deleted before the update has to be deleted once more on the other computers.
 - A computer that joins, or changes the sync folder or the key, keeps what it has.
-- Deleted tags and system prompts stay on the other computers.
+- After you restore a backup, the next sync deletes again what your other computers deleted since.
 - Encrypted packages that are already in the sync folder still hold the name, summary and annotations
   of a document deleted since, but not its full text.
 

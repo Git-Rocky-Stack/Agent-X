@@ -908,7 +908,6 @@ All computers that share a folder need Agent-X 2.3.0 or later.
 
 - Original files, their text, and their index. A document whose file is at the same path on the other computer is indexed there; otherwise it is marked **Failed** there, with the reason.
 - Chat messages and settings.
-- Deleted tags and system prompts: they stay on the other computers.
 - Which documents a collection holds: collections arrive empty.
 
 ### What happens when you delete
@@ -917,6 +916,7 @@ All computers that share a folder need Agent-X 2.3.0 or later.
 - The later action wins. If you import the document again, or annotate it, after it was deleted elsewhere, it stays and returns to every computer.
 - A conversation disappears elsewhere only where the copy has no messages. Where the messages are, delete it there.
 - A computer that is new to the sync folder, or that changes the folder or the key, keeps what it has.
+- After you restore a backup, the next sync deletes again what the other computers deleted since. To keep a document, import its file again.
 - Every computer needs a version later than 2.5.1. Older ones ignore deletions, and what you deleted with an older version has to be deleted once more on the other computers.
 - Encrypted packages already in the sync folder can still hold the name, summary, and annotations of a document you deleted since, but not its full text.
 
