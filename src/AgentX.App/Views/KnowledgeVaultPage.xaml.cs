@@ -314,7 +314,7 @@ public sealed partial class KnowledgeVaultPage : Page
             title,
             body,
             localization.GetString("Vault_DeleteConfirm"),
-            localization.GetString("Vault_DeleteCancel")));
+            localization.GetString("Vault_DeleteCancel")).WithNote(request.SyncNote));
     }
 
     // Preview annotations

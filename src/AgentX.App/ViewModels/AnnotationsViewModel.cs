@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using AgentX.Core.Data.Entities;
 using AgentX.Core.Services.Annotations;
 using AgentX.Core.Services.Localization;
+using AgentX.Core.Services.Sync;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Serilog;
@@ -12,6 +13,7 @@ public partial class AnnotationsViewModel : ObservableObject
 {
     private readonly IAnnotationService _annotationService;
     private readonly ILocalizationService _localization;
+    private readonly ISyncService _sync;
 
     // -- Page State -------------------------------------------
     /// <summary>What became of the last export, or what could not be read or deleted.</summary>
@@ -63,9 +65,11 @@ public partial class AnnotationsViewModel : ObservableObject
     /// </summary>
     public Func<AnnotationEdit, string?, Task<AnnotationEdit?>>? AskForEditAsync { get; set; }
 
-    public AnnotationsViewModel(IAnnotationService annotationService, ILocalizationService localization)
+    public AnnotationsViewModel(
+        IAnnotationService annotationService, ILocalizationService localization, ISyncService sync)
     {
         _annotationService = annotationService;
+        _sync = sync;
         _localization = localization ?? throw new ArgumentNullException(nameof(localization));
 
         EditColorOptions = new[] { "yellow", "green", "blue", "red", "purple" }
@@ -225,7 +229,9 @@ public partial class AnnotationsViewModel : ObservableObject
             _localization.GetString("Annot_DeleteConfirmTitle"),
             _localization.GetString("Annot_DeleteConfirmMessage", documentName),
             _localization.GetString("Annot_DeleteConfirmButton"),
-            _localization.GetString("Annot_ConfirmCancelButton")).IsConfirmedByAsync(ConfirmDestructiveActionAsync);
+            _localization.GetString("Annot_ConfirmCancelButton"))
+            .WithNote(await SyncDeletionNote.ForAsync(_sync, _localization, DeletedKinds.Annotation, annotationId))
+            .IsConfirmedByAsync(ConfirmDestructiveActionAsync);
         if (!confirmed)
         {
             Log.Information("Delete of annotation {Id} was not confirmed", annotationId);

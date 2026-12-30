@@ -49,6 +49,14 @@ public interface ISyncService
     /// </returns>
     Task<SyncConfiguration?> GetConfigurationAsync();
 
+    /// <summary>
+    /// Whether deleting any of these items here also deletes it on the other computers: sync is set
+    /// up, and the item belongs to what is synced. To be asked before the deletion.
+    /// </summary>
+    /// <param name="kind">One of <see cref="DeletedKinds"/>.</param>
+    /// <param name="ids">The items that would be deleted.</param>
+    Task<bool> DeletionReachesOthersAsync(string kind, IReadOnlyCollection<long> ids);
+
     // -- Core sync operations --------------------------------------------------
 
     /// <summary>

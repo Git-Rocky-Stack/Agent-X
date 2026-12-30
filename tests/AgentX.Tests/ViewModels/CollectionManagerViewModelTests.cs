@@ -5,6 +5,7 @@ using AgentX.Core.Documents;
 using AgentX.Core.Helpers;
 using AgentX.Core.Services.Collections;
 using AgentX.Core.Services.Localization;
+using AgentX.Core.Services.Sync;
 using AgentX.Tests.Helpers;
 using FluentAssertions;
 using Moq;
@@ -15,6 +16,7 @@ namespace AgentX.Tests.ViewModels;
 public sealed class CollectionManagerViewModelTests
 {
     private readonly Mock<ICollectionService> _collectionService = new();
+    private readonly Mock<ISyncService> _sync = new();
     private readonly Mock<IDocumentService> _documentService = new();
     private readonly Mock<ILocalizationService> _localization = KeyEchoingLocalization();
 
@@ -178,6 +180,27 @@ public sealed class CollectionManagerViewModelTests
     // --- Delete asks first ---
     // Deleting one collection ran on a single click, while Delete Selected asked first. Both now
     // ask through the same page-supplied confirmation, and nothing is deleted without a yes.
+
+    [Fact]
+    public async Task DeletingCollections_SaysThatSyncDeletesThemElsewhereToo()
+    {
+        _sync.Setup(s => s.DeletionReachesOthersAsync(DeletedKinds.Collection, new long[] { 7 })).ReturnsAsync(true);
+        var viewModel = CreateViewModel(ReswLocalization.For());
+        viewModel.Collections.Add(new CollectionDisplayItem { Id = 7, Name = "Tax 2025" });
+        viewModel.SelectedCollectionIds.Add(7);
+        var messages = new List<string>();
+        viewModel.ConfirmDestructiveActionAsync = request =>
+        {
+            messages.Add(request.Message);
+            return Task.FromResult(false);
+        };
+
+        await viewModel.DeleteCollectionCommand.ExecuteAsync(7L);
+        await viewModel.BulkDeleteCollectionsCommand.ExecuteAsync(null);
+
+        messages.Should().HaveCount(2).And.OnlyContain(message =>
+            message.EndsWith("\n\n" + ReswLocalization.For().GetString("Sync_DeletionNote")));
+    }
 
     [Fact]
     public async Task DeleteCollectionCommand_AsksWithTheCollectionsName_AndDeletesOnlyOnConfirm()
@@ -675,7 +698,7 @@ public sealed class CollectionManagerViewModelTests
     }
 
     private CollectionManagerViewModel CreateViewModel(ILocalizationService? localization = null) =>
-        new(_collectionService.Object, _documentService.Object, localization ?? _localization.Object)
+        new(_collectionService.Object, _documentService.Object, localization ?? _localization.Object, _sync.Object)
         {
             ConfirmDestructiveActionAsync = _ => Task.FromResult(true)
         };
@@ -697,7 +720,7 @@ public sealed class CollectionManagerViewModelTests
         _collectionService.Setup(s => s.GetDocumentsInCollectionAsync(collectionId))
             .ReturnsAsync(Array.Empty<DocumentEntity>());
         var viewModel = new CollectionManagerViewModel(
-            _collectionService.Object, _documentService.Object, localization ?? _localization.Object);
+            _collectionService.Object, _documentService.Object, localization ?? _localization.Object, _sync.Object);
         var collection = new CollectionDisplayItem { Id = collectionId, Name = "Research" };
         viewModel.Collections.Add(collection);
         await viewModel.SelectCollectionCommand.ExecuteAsync(collection);

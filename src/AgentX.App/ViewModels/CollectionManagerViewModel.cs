@@ -6,6 +6,7 @@ using AgentX.Core.Documents;
 using AgentX.Core.Helpers;
 using AgentX.Core.Services.Collections;
 using AgentX.Core.Services.Localization;
+using AgentX.Core.Services.Sync;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Serilog;
@@ -26,6 +27,7 @@ public partial class CollectionManagerViewModel : ObservableObject
     private readonly ICollectionService _collectionService;
     private readonly IDocumentService _documentService;
     private readonly ILocalizationService _localization;
+    private readonly ISyncService _sync;
 
     // Whether the rows on screen came from a read that succeeded.
     private bool _collectionsWereRead;
@@ -99,11 +101,13 @@ public partial class CollectionManagerViewModel : ObservableObject
     public CollectionManagerViewModel(
         ICollectionService collectionService,
         IDocumentService documentService,
-        ILocalizationService localization)
+        ILocalizationService localization,
+        ISyncService sync)
     {
         _collectionService = collectionService;
         _documentService = documentService;
         _localization = localization;
+        _sync = sync;
         Log.Debug("CollectionManagerViewModel created with services");
     }
 
@@ -386,7 +390,9 @@ public partial class CollectionManagerViewModel : ObservableObject
             _localization.GetString("CollMgr_DeleteConfirmTitle"),
             _localization.GetString("CollMgr_DeleteConfirmMessage", name),
             _localization.GetString("CollMgr_DeleteConfirmButton"),
-            _localization.GetString("CollMgr_ConfirmCancelButton")).IsConfirmedByAsync(ConfirmDestructiveActionAsync);
+            _localization.GetString("CollMgr_ConfirmCancelButton"))
+            .WithNote(await SyncDeletionNote.ForAsync(_sync, _localization, DeletedKinds.Collection, id))
+            .IsConfirmedByAsync(ConfirmDestructiveActionAsync);
         if (!confirmed)
         {
             Log.Information("Delete of collection {CollectionId} was not confirmed", id);
@@ -695,7 +701,10 @@ public partial class CollectionManagerViewModel : ObservableObject
             _localization.GetString("CollMgr_BulkDeleteConfirmTitle"),
             _localization.GetString("CollMgr_BulkDeleteConfirmMessage", count),
             _localization.GetString("CollMgr_DeleteConfirmButton"),
-            _localization.GetString("CollMgr_ConfirmCancelButton")).IsConfirmedByAsync(ConfirmDestructiveActionAsync);
+            _localization.GetString("CollMgr_ConfirmCancelButton"))
+            .WithNote(await SyncDeletionNote.ForAsync(
+                _sync, _localization, DeletedKinds.Collection, [.. SelectedCollectionIds]))
+            .IsConfirmedByAsync(ConfirmDestructiveActionAsync);
         if (!confirmed)
         {
             Log.Information("Bulk delete of {Count} collections was not confirmed", count);

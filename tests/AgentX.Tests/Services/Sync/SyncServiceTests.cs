@@ -509,7 +509,7 @@ public sealed class SyncServiceTests
 
         var hint = ReswLocalization.For("en-US").GetString("Sync_NotConfiguredHint.Text");
         hint.Should().Contain("document list, collections, tags, annotations, conversations and system prompts")
-            .And.EndWith("Document files, chat messages, settings and deletions are not synced.");
+            .And.EndWith("Document files, chat messages and settings are not synced.");
     }
 
     [Fact]

@@ -60,14 +60,75 @@ public sealed partial class SyncService
 
     // ---- Sending ----
 
+    /// <inheritdoc />
+    public async Task<bool> DeletionReachesOthersAsync(string kind, IReadOnlyCollection<long> ids)
+    {
+        if (await GetConfigurationAsync().ConfigureAwait(false) is not { } config)
+        {
+            return false;
+        }
+
+        if (SelectedCollectionsOf(config) is not { } selected)
+        {
+            return true;
+        }
+
+        switch (kind)
+        {
+            case DeletedKinds.Document:
+                return await _db.DocumentCollections
+                    .AnyAsync(dc => ids.Contains(dc.DocumentId) && selected.Contains(dc.CollectionId))
+                    .ConfigureAwait(false);
+            case DeletedKinds.Annotation:
+                return await _db.Annotations
+                    .AnyAsync(a => ids.Contains(a.Id) && _db.DocumentCollections.Any(dc =>
+                        dc.DocumentId == a.DocumentId && selected.Contains(dc.CollectionId)))
+                    .ConfigureAwait(false);
+            case DeletedKinds.Collection:
+                var parents = await _db.Collections
+                    .AsNoTracking()
+                    .ToDictionaryAsync(c => c.Id, c => c.ParentCollectionId)
+                    .ConfigureAwait(false);
+                return WithParents(selected, parents).Overlaps(ids);
+            default:
+                return false;
+        }
+    }
+
+    /// <summary>The collections chosen for sync, or null when everything is synced.</summary>
+    private static HashSet<long>? SelectedCollectionsOf(SyncConfiguration config) =>
+        config.SyncScope != SyncScope.SelectedCollections || string.IsNullOrWhiteSpace(config.SelectedCollectionIds)
+            ? null
+            : config.SelectedCollectionIds
+                .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .Select(s => long.TryParse(s, out var id) ? id : -1L)
+                .Where(id => id > 0)
+                .ToHashSet();
+
+    /// <summary>Those of the collections that exist, and every collection above them.</summary>
+    private static HashSet<long> WithParents(IEnumerable<long> ids, Dictionary<long, long?> parents)
+    {
+        var all = new HashSet<long>();
+        foreach (var id in ids)
+        {
+            var current = (long?)id;
+            while (current is { } node && parents.ContainsKey(node) && all.Add(node))
+                current = parents[node];
+        }
+
+        return all;
+    }
+
     /// <summary>
     /// The deletions made on this computer since <paramref name="cutoff"/>. An item that is here
     /// again, or of which another copy is here, is not deleted.
     /// </summary>
     /// <param name="cutoff">The time of the last export.</param>
-    /// <param name="scope">The collections that are synced, or null when everything is.</param>
+    /// <param name="selected">The collections chosen for sync, or null when everything is synced.</param>
+    /// <param name="exported">Those and the ones above them, which are sent without what is filed in them.</param>
     /// <param name="ct">Cancellation token.</param>
-    private async Task<List<SyncChange>> CollectDeletionsAsync(DateTime cutoff, HashSet<long>? scope, CancellationToken ct)
+    private async Task<List<SyncChange>> CollectDeletionsAsync(
+        DateTime cutoff, HashSet<long>? selected, HashSet<long>? exported, CancellationToken ct)
     {
         var joinedAt = (await LoadSyncStateAsync().ConfigureAwait(false)).JoinedAtUtc;
         var from = joinedAt > cutoff ? joinedAt.Value : cutoff;
@@ -82,7 +143,7 @@ public sealed partial class SyncService
         var changes = new List<SyncChange>();
         foreach (var deletion in deletions)
         {
-            if (scope is not null && !scope.Overlaps(CollectionIdsOf(deletion)))
+            if (selected is not null && !IsInScope(deletion))
             {
                 continue;
             }
@@ -104,10 +165,15 @@ public sealed partial class SyncService
 
         return changes;
 
-        static IEnumerable<long> CollectionIdsOf(DeletionEntity deletion) =>
-            (deletion.CollectionIds ?? string.Empty)
+        // A deleted collection is no longer above the chosen ones, but it named those directly below it
+        bool IsInScope(DeletionEntity deletion)
+        {
+            var ids = (deletion.CollectionIds ?? string.Empty)
                 .Split(',', StringSplitOptions.RemoveEmptyEntries)
-                .Select(id => long.Parse(id, CultureInfo.InvariantCulture));
+                .Select(id => long.Parse(id, CultureInfo.InvariantCulture))
+                .ToList();
+            return selected.Overlaps(ids) || (deletion.Kind == DeletedKinds.Collection && exported!.Overlaps(ids));
+        }
     }
 
     /// <summary>When the documents that were ever deleted were deleted, by the digest of their key.</summary>

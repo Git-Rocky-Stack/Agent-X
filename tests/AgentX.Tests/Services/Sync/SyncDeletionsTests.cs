@@ -558,10 +558,7 @@ public sealed class SyncDeletionsTests : IDisposable
         await a.FileAsync(inside, "Chosen");
         await a.FileAsync(outside, "Other");
         await a.AddConversationAsync("chat", withMessage: false);
-        var config = a.Configuration();
-        config.SyncScope = SyncScope.SelectedCollections;
-        config.SelectedCollectionIds = chosen.ToString();
-        await a.Sync.ConfigureAsync(config);
+        await a.SelectAsync(chosen);
         await a.Sync.SyncNowAsync();
 
         await a.Documents.DeleteDocumentAsync(inside);
@@ -576,6 +573,56 @@ public sealed class SyncDeletionsTests : IDisposable
             .Should().Equal(DeletedKinds.Document);
         second.Changes.Where(c => c.ChangeType == SyncChangeType.Deleted).Select(c => c.EntityType)
             .Should().BeEquivalentTo(DeletedKinds.Document, DeletedKinds.Collection);
+    }
+
+    [Fact]
+    public async Task WithASelectedSubCollection_WhatIsFiledAboveItStaysOutOfSync()
+    {
+        var a = await ComputerAsync("a");
+        var chosen = await a.AddCollectionAsync("Work/2026");
+        var above = await a.ImportAsync("above.txt", "above");
+        await a.FileAsync(above, "Work");
+        await a.SelectAsync(chosen);
+
+        (await a.Sync.DeletionReachesOthersAsync(DeletedKinds.Document, [above])).Should().BeFalse();
+        await a.Documents.DeleteDocumentAsync(above);
+
+        (await a.Sync.ExportChangesAsync(DateTime.UtcNow.AddMinutes(-5))).Changes
+            .Should().NotContain(c => c.ChangeType == SyncChangeType.Deleted);
+    }
+
+    [Fact]
+    public async Task ADeletionReachesOthers_OnlyForWhatIsSynced()
+    {
+        var a = await ComputerAsync("a", joins: false);
+        var chosen = await a.AddCollectionAsync("Work/2026");
+        var work = (await a.Db.Collections.AsNoTracking().SingleAsync(c => c.Name == "Work")).Id;
+        var other = await a.AddCollectionAsync("Other");
+        var inside = await a.ImportAsync("in.txt", "inside");
+        var outside = await a.ImportAsync("out.txt", "outside");
+        await a.FileAsync(inside, "Work/2026");
+        await a.FileAsync(outside, "Other");
+        var noteInside = await a.AddNoteAsync(inside, "inside");
+        var noteOutside = await a.AddNoteAsync(outside, "outside");
+        var chat = await a.AddConversationAsync("chat", withMessage: false);
+        Task<bool> Reaches(string kind, params long[] ids) => a.Sync.DeletionReachesOthersAsync(kind, ids);
+
+        (await Reaches(DeletedKinds.Document, inside)).Should().BeFalse("sync is not set up");
+
+        await a.JoinAsync();
+        (await Reaches(DeletedKinds.Document, outside)).Should().BeTrue();
+        (await Reaches(DeletedKinds.Conversation, chat)).Should().BeTrue();
+
+        await a.SelectAsync(chosen);
+        (await Reaches(DeletedKinds.Document, inside)).Should().BeTrue();
+        (await Reaches(DeletedKinds.Document, outside)).Should().BeFalse();
+        (await Reaches(DeletedKinds.Document, outside, inside)).Should().BeTrue("one of them is synced");
+        (await Reaches(DeletedKinds.Annotation, noteInside)).Should().BeTrue();
+        (await Reaches(DeletedKinds.Annotation, noteOutside)).Should().BeFalse();
+        (await Reaches(DeletedKinds.Collection, chosen)).Should().BeTrue();
+        (await Reaches(DeletedKinds.Collection, work)).Should().BeTrue("it travels with the selected one below it");
+        (await Reaches(DeletedKinds.Collection, other)).Should().BeFalse();
+        (await Reaches(DeletedKinds.Conversation, chat)).Should().BeFalse();
     }
 
     [Fact]
@@ -701,6 +748,15 @@ public sealed class SyncDeletionsTests : IDisposable
         public SyncConfiguration Configuration() => new() { SyncFolderPath = _shared, EncryptionKey = "passphrase-123" };
 
         public Task JoinAsync() => Sync.ConfigureAsync(Configuration());
+
+        /// <summary>Syncs only one collection from now on.</summary>
+        public Task SelectAsync(long collectionId)
+        {
+            var config = Configuration();
+            config.SyncScope = SyncScope.SelectedCollections;
+            config.SelectedCollectionIds = collectionId.ToString();
+            return Sync.ConfigureAsync(config);
+        }
 
         public string[] Packages() => Directory.GetFiles(_shared, "*.axs");
 

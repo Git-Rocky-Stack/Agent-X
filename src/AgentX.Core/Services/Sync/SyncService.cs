@@ -868,18 +868,7 @@ public sealed partial class SyncService : ISyncService
         var changes = new List<SyncChange>();
         var cutoff = since ?? DateTime.MinValue;
 
-        HashSet<long>? selectedCollectionIds = null;
-
-        if (config.SyncScope == SyncScope.SelectedCollections
-            && !string.IsNullOrWhiteSpace(config.SelectedCollectionIds))
-        {
-            selectedCollectionIds = config.SelectedCollectionIds
-                .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-                .Select(s => long.TryParse(s, out var id) ? id : -1L)
-                .Where(id => id > 0)
-                .ToHashSet();
-        }
-
+        var selectedCollectionIds = SelectedCollectionsOf(config);
         var scoped = selectedCollectionIds is not null;
 
         // Every collection's natural key is its name path, so keys need the whole tree.
@@ -894,18 +883,9 @@ public sealed partial class SyncService : ISyncService
 
         // In the selected scope the ancestors of each chosen collection travel too, so the
         // receiving side can rebuild the same hierarchy (and the same keys).
-        HashSet<long>? exportedCollectionIds = null;
-        if (selectedCollectionIds is not null)
-        {
-            var parents = collectionRows.ToDictionary(c => c.Id, c => c.ParentCollectionId);
-            exportedCollectionIds = new HashSet<long>();
-            foreach (var id in selectedCollectionIds)
-            {
-                var current = (long?)id;
-                while (current is { } node && parents.ContainsKey(node) && exportedCollectionIds.Add(node))
-                    current = parents[node];
-            }
-        }
+        var exportedCollectionIds = selectedCollectionIds is null
+            ? null
+            : WithParents(selectedCollectionIds, collectionRows.ToDictionary(c => c.Id, c => c.ParentCollectionId));
 
         // ---- Documents ----
         // One with a new note travels again, with all its notes and the time of the newest: where
@@ -1098,9 +1078,8 @@ public sealed partial class SyncService : ISyncService
         }
 
         // ---- Deletions ----
-        // Which collections are chosen, and those above them that travel with them
-        HashSet<long>? scope = selectedCollectionIds is null ? null : [.. selectedCollectionIds, .. exportedCollectionIds!];
-        changes.AddRange(await CollectDeletionsAsync(cutoff, scope, ct).ConfigureAwait(false));
+        changes.AddRange(await CollectDeletionsAsync(
+            cutoff, selectedCollectionIds, exportedCollectionIds, ct).ConfigureAwait(false));
 
         _log.Debug("SyncService.CollectChangesAsync: collected {Count} change(s)", changes.Count);
 

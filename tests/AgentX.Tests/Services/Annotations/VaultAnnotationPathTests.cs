@@ -4,6 +4,7 @@ using AgentX.Core.Data.Entities;
 using AgentX.Core.Documents;
 using AgentX.Core.Services.Annotations;
 using AgentX.Core.Services.Settings;
+using AgentX.Core.Services.Sync;
 using AgentX.Core.Services.TemporalIdentity;
 using AgentX.Core.Services.TemporalIdentity.Models;
 using AgentX.Tests.Helpers;
@@ -89,7 +90,7 @@ public sealed class VaultAnnotationPathTests : IDisposable
         using var db = _factory.CreateContext();
         var (documentId, chunkIds) = await SeedDocumentAsync(db, "Latency budgets matter.", "Budgets beat heroics.");
         var service = new AnnotationService(db, _logger, new TemporalIdentityService(db));
-        var preview = new DocumentNotesViewModel(service, ReswLocalization.For());
+        var preview = new DocumentNotesViewModel(service, ReswLocalization.For(), Mock.Of<ISyncService>());
 
         await preview.ShowDocumentAsync(documentId);
         await preview.NextPassageCommand.ExecuteAsync(null);
@@ -107,7 +108,7 @@ public sealed class VaultAnnotationPathTests : IDisposable
         stored.Color.Should().Be("yellow");
         preview.Annotations.Should().ContainSingle().Which.Id.Should().Be(stored.Id);
 
-        var annotationsPage = new AnnotationsViewModel(service, ReswLocalization.For());
+        var annotationsPage = new AnnotationsViewModel(service, ReswLocalization.For(), Mock.Of<ISyncService>());
         await annotationsPage.InitializeAsync();
 
         annotationsPage.TotalCount.Should().Be(1);
