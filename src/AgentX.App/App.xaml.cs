@@ -409,6 +409,29 @@ public partial class App : Application
             Log.Error(ex, "Indexing pipeline failed to start; imported documents will not be indexed");
         }
 
+        // 5b. Japanese and Chinese documents that version 2.5.1 or earlier indexed: their keyword
+        //     rows are written again, once. Not awaited: it takes a while in a large vault, and
+        //     everything else works meanwhile. What is left when the app closes is done next time.
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                if (await GetService<IKeywordSearchService>().UpdateOlderRowsAsync() > 0)
+                {
+                    // A search made meanwhile did not find everything.
+                    GetService<ISearchCacheService>().InvalidateAll();
+                }
+            }
+            catch (OperationCanceledException)
+            {
+                Log.Information("The app closed before the keyword index of older documents was updated; the next start goes on");
+            }
+            catch (Exception ex)
+            {
+                Log.Warning(ex, "The keyword index of older documents could not be updated; the next start tries again");
+            }
+        });
+
         // 6. Watch folders: when AutoIndexWatchFolders is on, start monitoring and run a
         //    catch-up scan for files added or changed while the app was closed. After step 5,
         //    so the files it imports are picked up by the running indexing pipeline.

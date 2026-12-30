@@ -537,8 +537,9 @@ system-wide hotkey registered by `SystemTrayService`; it opens Quick Chat. To ad
       runs, the workspace profile marked for the start (`IActiveProfileService.UseDefaultAsync`,
       before the AI service, which then starts with the profile's model),
       `IAiService.InitializeAsync()`, the pollers of the instrument strip, feature flags, theme,
-      enabled plugins, scheduled backups, then the indexing pipeline and the watch folders on the
-      thread pool. A step that fails is logged and startup continues.
+      enabled plugins, scheduled backups, then the indexing pipeline, the one-time update of older
+      keyword rows (in the background) and the watch folders on the thread pool. A step that fails is
+      logged and startup continues.
 
 The full sequence, including shutdown, is in [ARCHITECTURE.md, section 12](ARCHITECTURE.md#12-startup-sequence).
 
@@ -1281,7 +1282,12 @@ ORDER BY rank
 LIMIT @topK;
 ```
 
-(the collection, file type and date conditions are added only when the query asks for them). An FTS5
+(the collection, file type and date conditions are added only when the query asks for them).
+
+Always write `content` through `CjkText.Separate` and read it through `CjkText.Join`: Japanese and
+Chinese characters are stored with a separator (U+001F) around each, so that `unicode61` sees every one
+as a word. `UpdateOlderRowsAsync` rewrites rows from before that and then sets `PRAGMA user_version` to 1;
+a later change to what the rows hold needs the next number and a pass of its own. An FTS5
 initialization failure is logged as a warning and startup continues; keyword search then returns no
 results.
 
@@ -1432,7 +1438,8 @@ single collection.
 
 1. Turns the input into a MATCH expression: every term is double-quoted, so FTS5 operators and
    punctuation are matched as text; stop words are dropped and the remaining terms are joined with
-   `OR` (a query of stop words only requires all of them).
+   `OR` (a query of stop words only requires all of them). `CjkText.Terms` splits a Japanese or
+   Chinese text of more than four characters into its parts.
 2. Runs the query shown in [6.6](#66-fts5-full-text-search), with the file type, collection and date
    filters inside the SQL.
 3. Builds each excerpt around the query words in C# (`Excerpt.Around`) and reports scores relative to

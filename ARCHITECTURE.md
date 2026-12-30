@@ -264,7 +264,8 @@ The number of passages comes from the setting Passages per Answer (`TopKResults`
   the chunks and documents that match the collection, file type and date filters. While too few
   match, it asks the vector store for more candidates.
 - **Keyword**: `KeywordSearchService` runs an FTS5 `MATCH` over `fts_chunks` (Porter stemmer,
-  Unicode tokenizer), with the filters inside the SQL, ranked by BM25.
+  Unicode tokenizer), with the filters inside the SQL, ranked by BM25. Japanese and Chinese
+  characters are indexed one by one, and a word is searched for as its characters in a row.
 - **Hybrid**: both run in parallel with a larger candidate pool, and results merge by Reciprocal
   Rank Fusion (`k = 60`). If one backend fails, the other's results are returned; if both fail, the
   search fails and says so.

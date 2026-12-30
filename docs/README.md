@@ -403,7 +403,7 @@ Sizes differ by model: `all-minilm` gives 384 dimensions, `nomic-embed-text` 768
 ### Search
 
 - **Semantic** embeds the query and finds the nearest passages by cosine similarity. Up to 10,000 embeddings are compared one by one; above that, an HNSW index is used.
-- **Keyword** looks the words up in an FTS5 index, ranked by BM25. Common English words are ignored, any of the others may match, and scores are relative to the best hit.
+- **Keyword** looks the words up in an FTS5 index, ranked by BM25. Common English words are ignored, any of the others may match, and scores are relative to the best hit. Japanese and Chinese words are found inside a sentence too. Documents in these languages that version 2.5.1 or earlier indexed get their entries for this once, in the background, at the first start.
 - **Hybrid** runs both in parallel, each for three times as many results (at most 500), and merges the lists with Reciprocal Rank Fusion (k = 60). If one fails, the results of the other are returned.
 
 ### Document Processing Pipeline

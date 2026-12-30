@@ -12,6 +12,8 @@ using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore; // UseSqlite extension for the closed-connection test
 using Moq;
 using Serilog;
+using Serilog.Core;
+using Serilog.Events;
 using Xunit;
 
 namespace AgentX.Tests.Search;
@@ -353,6 +355,301 @@ public sealed class KeywordSearchServiceTests : IDisposable
         var results = await _service.SearchAsync(Q("\u5951\u7D04"));
 
         results.Should().ContainSingle().Which.Excerpt.Should().Contain("\u5951\u7D04");
+    }
+
+    // --- SearchAsync: Japanese and Chinese ------------------------------------------
+
+    // "This contract ends thirty days after the notice of termination.", "Conditions for the
+    // termination of a lease in Tokyo", "There was a meeting in Kyoto.", all in Japanese, and
+    // "The termination conditions of the contract are in article five." in Chinese.
+    private const string JaContract = "\u672C\u5951\u7D04\u66F8\u306F\u3001\u89E3\u7D04\u3092\u901A\u77E5\u3057\u305F\u65E5\u304B\u3089\u4E09\u5341\u65E5\u5F8C\u306B\u7D42\u4E86\u3059\u308B\u3002";
+    private const string JaLease = "\u6771\u4EAC\u90FD\u306E\u8CC3\u8CB8\u5951\u7D04\u306B\u95A2\u3059\u308B\u89E3\u7D04\u6761\u4EF6\u306F\u6B21\u306E\u3068\u304A\u308A\u3067\u3059\u3002";
+    private const string JaMeeting = "\u4EAC\u90FD\u3067\u4F1A\u8B70\u304C\u3042\u308A\u307E\u3057\u305F\u3002";
+    private const string ZhContract = "\u5408\u540C\u7684\u89E3\u7EA6\u6761\u4EF6\u5728\u7B2C\u4E94\u6761\u4E2D\u89C4\u5B9A\u3002";
+
+    private async Task SeedJapaneseAndChineseAsync()
+    {
+        await _service.InitializeFtsAsync();
+        foreach (var (name, text) in new[]
+                 {
+                     ("contract.txt", JaContract), ("lease.txt", JaLease), ("meeting.txt", JaMeeting),
+                     ("zh.txt", ZhContract), ("en.txt", "The termination clause of the contract applies.")
+                 })
+        {
+            await _service.IndexDocumentChunksAsync(SeedDocument(name, "txt", chunkContents: text).Id);
+        }
+    }
+
+    [Theory]
+    [InlineData("\u5951\u7D04", "contract.txt", "lease.txt")] // keiyaku, contract
+    [InlineData("\u89E3\u7D04\u6761\u4EF6", "lease.txt")] // kaiyaku jouken, conditions for termination
+    [InlineData("\u5951\u7D04\u66F8", "contract.txt")] // keiyakusho, written contract
+    [InlineData("\u4EAC\u90FD", "lease.txt", "meeting.txt")] // Kyoto, also inside Tokyo Metropolis
+    [InlineData("\u5408\u540C", "zh.txt")] // hetong, contract
+    [InlineData("\u89E3\u7EA6\u6761\u4EF6", "zh.txt")] // jieyue tiaojian, conditions for termination
+    [InlineData("\u7D04\u5951")] // the characters of a contract the wrong way round
+    [InlineData("\u5951\u7D04\u3001\u4F1A\u8B70", "contract.txt", "lease.txt", "meeting.txt")] // contract, meeting
+    [InlineData("terminated", "en.txt")]
+    public async Task Search_finds_a_word_inside_a_sentence_without_spaces(string word, params string[] expected)
+    {
+        await SeedJapaneseAndChineseAsync();
+
+        var results = await _service.SearchAsync(Q(word));
+
+        results.Select(r => r.FileName).Should().BeEquivalentTo(expected);
+    }
+
+    [Fact]
+    public async Task Search_gives_a_Japanese_passage_back_as_it_was()
+    {
+        await SeedJapaneseAndChineseAsync();
+
+        var result = (await _service.SearchAsync(Q("\u5951\u7D04\u66F8"))).Should().ContainSingle().Subject;
+
+        result.MatchedText.Should().Be(JaContract);
+        result.Excerpt.Should().Be(JaContract);
+    }
+
+    [Fact]
+    public async Task Search_with_a_Japanese_question_puts_the_passage_with_most_of_it_first()
+    {
+        await SeedJapaneseAndChineseAsync();
+
+        // chintai keiyaku no kaiyaku jouken wa nan desu ka: what are the conditions for the
+        // termination of a lease?
+        var results = await _service.SearchAsync(
+            Q("\u8CC3\u8CB8\u5951\u7D04\u306E\u89E3\u7D04\u6761\u4EF6\u306F\u4F55\u3067\u3059\u304B\uFF1F"));
+
+        results[0].FileName.Should().Be("lease.txt");
+        results.Select(r => r.FileName).Should().Contain("contract.txt").And.NotContain(["meeting.txt", "en.txt"]);
+    }
+
+    [Theory]
+    [InlineData("\u7B2C5\u6761")] // dai 5 jou, article 5
+    [InlineData("iPhone")]
+    [InlineData("\U00020BB7\u91CE\u5BB6")] // Yoshinoya with the rare first character
+    [InlineData("\U00020BB7")]
+    public async Task Search_finds_digits_Latin_letters_and_rare_characters_among_Japanese(string word)
+    {
+        // dai 5 jou: iPhone no keiyaku wa Yoshinoya to musubu. The other one has article 15.
+        await _service.InitializeFtsAsync();
+        var article5 = SeedDocument("5.txt", chunkContents:
+            "\u7B2C5\u6761iPhone\u306E\u5951\u7D04\u306F\U00020BB7\u91CE\u5BB6\u3068\u7D50\u3076\u3002");
+        var article15 = SeedDocument("15.txt", chunkContents: "\u7B2C15\u6761\u91CE\u5BB6\u306E\u5951\u7D04\u3002");
+        await _service.IndexDocumentChunksAsync(article5.Id);
+        await _service.IndexDocumentChunksAsync(article15.Id);
+
+        (await _service.SearchAsync(Q(word))).Should().ContainSingle().Which.DocumentId.Should().Be(article5.Id);
+    }
+
+    [Fact]
+    public async Task Search_takes_a_whole_pasted_page_of_Japanese()
+    {
+        await SeedJapaneseAndChineseAsync();
+        var random = new Random(1);
+        var page = string.Concat(Enumerable.Range(0, 2000).Select(_ => (char)random.Next(0x4E00, 0x9FA0)));
+        await _service.IndexDocumentChunksAsync(SeedDocument("page.txt", chunkContents: page[600..1300]).Id);
+
+        (await _service.SearchAsync(Q(page)))[0].FileName.Should().Be("page.txt");
+
+        // Each term costs time while the rest of the app waits for the database.
+        KeywordSearchService.SanitizeFtsQuery(page).Split(" OR ").Should().HaveCount(CjkText.MostTerms);
+    }
+
+    [Fact]
+    public async Task Search_ranks_by_a_noun_in_hiragana_too()
+    {
+        // "The treatment of cancer is chosen by its stage." and "The treatment of depression is
+        // chosen by its stage. There is more than one treatment.": gan no chiryouhou, utsu no chiryouhou
+        const string treatment = "\u306E\u6CBB\u7642\u6CD5";
+        const string rest = "\u306F\u6BB5\u968E\u3067\u9078\u3073\u307E\u3059\u3002";
+        await _service.InitializeFtsAsync();
+        foreach (var (name, text) in new[]
+                 {
+                     ("cancer.txt", "\u304C\u3093" + treatment + rest + "\u533B\u5E2B\u306B\u76F8\u8AC7\u3057\u307E\u3059\u3002"),
+                     ("depression.txt", "\u3046\u3064" + treatment + rest),
+                     ("meeting.txt", JaMeeting), ("lease.txt", JaLease), ("contract.txt", JaContract)
+                 })
+        {
+            await _service.IndexDocumentChunksAsync(SeedDocument(name, "txt", chunkContents: text).Id);
+        }
+
+        var results = await _service.SearchAsync(Q("\u304C\u3093" + treatment));
+
+        results[0].FileName.Should().Be("cancer.txt");
+    }
+
+    [Theory]
+    [InlineData("\u300A\u4E09\u4F53\u4EBA\u300B")] // a title in Chinese title marks: san ti ren
+    [InlineData("\u201C\u4E09\u4F53\u4EBA\u201D")]
+    [InlineData("\u3008\u4E09\u4F53\u4EBA\u3009")]
+    public async Task Search_for_a_title_in_its_marks_finds_only_the_title(string title)
+    {
+        await _service.InitializeFtsAsync();
+        var book = SeedDocument("book.txt", chunkContents: "\u6211\u5728\u8BFB\u4E09\u4F53\u4EBA\u8FD9\u672C\u4E66\u3002");
+        var part = SeedDocument("part.txt", chunkContents: "\u4E09\u4F53\u95EE\u9898\u5F88\u96BE\u3002");
+        await _service.IndexDocumentChunksAsync(book.Id);
+        await _service.IndexDocumentChunksAsync(part.Id);
+
+        (await _service.SearchAsync(Q(title))).Should().ContainSingle().Which.DocumentId.Should().Be(book.Id);
+    }
+
+    [Theory]
+    [InlineData("\u5951\u7D04", "\"\u5951\u001F\u7D04\u001F\"")]
+    [InlineData("the \u5951\u7D04", "\"\u5951\u001F\u7D04\u001F\"")]
+    [InlineData("\u3002\u3001", "")]
+    public void SanitizeFtsQuery_asks_for_the_characters_of_a_word_in_a_row(string input, string expected)
+    {
+        KeywordSearchService.SanitizeFtsQuery(input).Should().Be(expected);
+    }
+
+    // --- UpdateOlderRowsAsync -------------------------------------------------------
+
+    /// <summary>A document as version 2.5.1 and earlier put it into the index: the text as it is.</summary>
+    private async Task<DocumentEntity> SeedOlderDocumentAsync(string fileName, params string[] chunkContents)
+    {
+        var doc = SeedDocument(fileName, "txt", chunkContents: chunkContents);
+        await ExecuteRawAsync(
+            "INSERT INTO fts_chunks (content, document_id, chunk_id, file_name, file_path, file_type, page_number, chunk_index) " +
+            "SELECT c.Content, CAST(d.Id AS TEXT), CAST(c.Id AS TEXT), d.FileName, d.FilePath, d.FileType, " +
+            "CAST(c.PageNumber AS TEXT), CAST(c.ChunkIndex AS TEXT) " +
+            $"FROM document_chunks c JOIN documents d ON d.Id = c.DocumentId WHERE d.Id = {doc.Id};");
+        return doc;
+    }
+
+    private async Task<string?[]> FindAsync(string text) =>
+        (await _service.SearchAsync(Q(text))).Select(r => r.FileName).Order().ToArray();
+
+    [Fact]
+    public async Task Documents_indexed_by_an_older_version_are_found_after_the_update()
+    {
+        await _service.InitializeFtsAsync();
+        await SeedOlderDocumentAsync("contract.txt", "Page one.", JaContract);
+        await SeedOlderDocumentAsync("zh.txt", ZhContract);
+        await SeedOlderDocumentAsync("en.txt", "The termination clause.");
+        (await FindAsync("\u5951\u7D04")).Should().BeEmpty("the older rows hold the sentence as one word");
+
+        var updated = await _service.UpdateOlderRowsAsync();
+
+        updated.Should().Be(2, "the English document needs no update");
+        (await FindAsync("\u5951\u7D04")).Should().Equal("contract.txt");
+        (await FindAsync("\u5408\u540C")).Should().Equal("zh.txt");
+        (await FindAsync("termination")).Should().Equal("en.txt");
+        (await CountFtsRowsAsync()).Should().Be(4);
+    }
+
+    [Fact]
+    public async Task The_update_of_older_rows_happens_once()
+    {
+        await _service.InitializeFtsAsync();
+        await SeedOlderDocumentAsync("first.txt", JaContract);
+        await _service.UpdateOlderRowsAsync();
+
+        // Only a row that no version writes any more shows whether the text is read again.
+        await SeedOlderDocumentAsync("second.txt", JaLease);
+
+        (await _service.UpdateOlderRowsAsync()).Should().Be(0);
+        (await FindAsync("\u5951\u7D04")).Should().Equal("first.txt");
+    }
+
+    [Fact]
+    public async Task The_update_goes_on_at_the_next_start_after_a_document_failed()
+    {
+        await _service.InitializeFtsAsync();
+        var failing = await SeedOlderDocumentAsync("a.txt", JaContract);
+        await SeedOlderDocumentAsync("b.txt", JaLease);
+        await ExecuteRawAsync(
+            $"CREATE TRIGGER fail BEFORE INSERT ON fts_chunks_content WHEN new.c1 = '{failing.Id}' BEGIN SELECT RAISE(ABORT, 'disk'); END;");
+
+        var log = new List<string>();
+        using var logger = new LoggerConfiguration().WriteTo.Sink(new Lines(log)).CreateLogger();
+        (await new KeywordSearchService(_db, logger).UpdateOlderRowsAsync()).Should().Be(1);
+        log.Should().Contain(line => line.StartsWith("Warning") && line.Contains($"document {failing.Id}"));
+        (await FindAsync("\u5951\u7D04")).Should().Equal("b.txt");
+        (await CountFtsRowsAsync(failing.Id)).Should().Be(1, "a document that fails keeps the rows it had");
+
+        await ExecuteRawAsync("DROP TRIGGER fail;");
+        (await _service.UpdateOlderRowsAsync()).Should().Be(1, "only the document that failed is left");
+        (await FindAsync("\u5951\u7D04")).Should().Equal("a.txt", "b.txt");
+    }
+
+    [Fact]
+    public async Task Closing_the_app_ends_the_update_between_two_documents()
+    {
+        await _service.InitializeFtsAsync();
+        foreach (var name in new[] { "a.txt", "b.txt", "c.txt" })
+        {
+            await SeedOlderDocumentAsync(name, JaContract);
+        }
+
+        var closing = new CloseAfterTheFirstDocument();
+        using var logger = new LoggerConfiguration().MinimumLevel.Debug().WriteTo.Sink(closing).CreateLogger();
+        var service = new KeywordSearchService(_db, logger);
+        closing.Service = service;
+
+        var update = Task.Run(() => service.UpdateOlderRowsAsync());
+        await FluentActions.Awaiting(() => update).Should().ThrowAsync<OperationCanceledException>();
+        await closing.Closed!.WaitAsync(TimeSpan.FromSeconds(10));
+
+        closing.UpdateHadEnded.Should().BeTrue("the database is closed right after the service");
+        (await FindAsync("\u5951\u7D04")).Should().Equal("a.txt");
+        (await CountFtsRowsAsync()).Should().Be(3);
+        (await _service.UpdateOlderRowsAsync()).Should().Be(2, "the next start goes on");
+    }
+
+    /// <summary>Closes the service while the first document is reported, and gives that a moment to begin.</summary>
+    private sealed class CloseAfterTheFirstDocument : ILogEventSink
+    {
+        private volatile bool _reportEnded;
+
+        public KeywordSearchService? Service { get; set; }
+        public Task? Closed { get; private set; }
+        public bool UpdateHadEnded { get; private set; }
+
+        public void Emit(LogEvent logEvent)
+        {
+            if (Closed is not null || !logEvent.MessageTemplate.Text.StartsWith("Indexed ", StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            Closed = Task.Run(() =>
+            {
+                Service!.Dispose();
+                UpdateHadEnded = _reportEnded;
+            });
+            Thread.Sleep(300);
+            _reportEnded = true;
+        }
+    }
+
+    [Fact]
+    public async Task The_update_finds_older_rows_behind_many_others()
+    {
+        await _service.InitializeFtsAsync();
+        await _service.IndexDocumentChunksAsync(
+            SeedDocument("long.txt", chunkContents: Enumerable.Repeat("plain English text", 1200).ToArray()).Id);
+        await SeedOlderDocumentAsync("last.txt", JaContract);
+
+        (await _service.UpdateOlderRowsAsync()).Should().Be(1);
+        (await FindAsync("\u5951\u7D04")).Should().Equal("last.txt");
+    }
+
+    private sealed class Lines(List<string> lines) : ILogEventSink
+    {
+        public void Emit(LogEvent logEvent) => lines.Add($"{logEvent.Level} {logEvent.RenderMessage()}");
+    }
+
+    [Fact]
+    public async Task The_update_stops_when_it_is_cancelled_and_is_not_marked_done()
+    {
+        await _service.InitializeFtsAsync();
+        await SeedOlderDocumentAsync("a.txt", JaContract);
+
+        await FluentActions.Awaiting(() => _service.UpdateOlderRowsAsync(new CancellationToken(canceled: true)))
+            .Should().ThrowAsync<OperationCanceledException>();
+
+        (await _service.UpdateOlderRowsAsync()).Should().Be(1);
     }
 
     // --- SearchAsync: guards -----------------------------------------------------

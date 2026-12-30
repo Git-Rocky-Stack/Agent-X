@@ -1272,6 +1272,7 @@ Full-text search with SQLite FTS5 and BM25 ranking.
 | `Task InitializeFtsAsync(CancellationToken ct = default)` | Creates the FTS5 table when it does not exist. Called once at startup. |
 | `Task IndexDocumentChunksAsync(long documentId, CancellationToken ct = default)` | Adds a document's chunks to the FTS table (the indexer does this before it reports the document complete). |
 | `Task RemoveDocumentFromFtsAsync(long documentId, CancellationToken ct = default)` | Removes a document's FTS rows (on delete and re-index). |
+| `Task<int> UpdateOlderRowsAsync(CancellationToken ct = default)` | Writes the rows of Japanese and Chinese documents from version 2.5.1 or earlier again, once. Returns the number of documents. Called in the background at startup. |
 | `Task<IReadOnlyList<SearchResult>> SearchAsync(SearchQuery query, CancellationToken ct = default)` | FTS5 `MATCH` search. Stop words are ignored and any remaining term may match. Collection, file type and date filters are applied in the query. Scores are relative to the best match (0-1), and `MinScore` applies on that scale. |
 
 ---

@@ -1,5 +1,6 @@
 using System.Data;
 using System.Data.Common;
+using System.Text;
 using System.Text.Json;
 using AgentX.Core.Data;
 using AgentX.Core.Data.Entities;
@@ -18,12 +19,15 @@ namespace AgentX.Core.Search;
 /// Uses the Porter stemmer and Unicode61 tokenizer for broad language support.
 /// BM25 ranks are reported on a 0-1 scale relative to the best hit of each search
 /// (the best keyword match scores 1.0); <see cref="SearchQuery.MinScore"/> is applied
-/// on that relative scale.
+/// on that relative scale. Japanese and Chinese text is stored with its characters set apart
+/// (see <see cref="CjkText"/>) and joined again when a row is read.
 /// </summary>
-public sealed class KeywordSearchService : IKeywordSearchService
+public sealed class KeywordSearchService : IKeywordSearchService, IDisposable
 {
     private readonly AgentXDbContext _db;
     private readonly ILogger _logger;
+    private readonly CancellationTokenSource _closing = new();
+    private readonly SemaphoreSlim _updating = new(1, 1);
 
     /// <summary>
     /// Removes the rows of one document. FTS5 finds rows by a word or by their number only, and
@@ -37,6 +41,15 @@ public sealed class KeywordSearchService : IKeywordSearchService
     /// Maximum character length for the generated excerpt text.
     /// </summary>
     private const int MaxExcerptLength = 200;
+
+    /// <summary>
+    /// What <c>PRAGMA user_version</c> says when every row has its Japanese and Chinese characters
+    /// set apart. Nothing else in Agent-X uses this number; it is 0 in a database from before.
+    /// </summary>
+    private const int CurrentRowsVersion = 1;
+
+    /// <summary>How many rows are looked at before other work gets its turn at the database.</summary>
+    private const int RowsPerLook = 500;
 
     public KeywordSearchService(AgentXDbContext db, ILogger logger)
     {
@@ -126,7 +139,7 @@ public sealed class KeywordSearchService : IKeywordSearchService
                     INSERT INTO fts_chunks (content, document_id, chunk_id, file_name, file_path, file_type, page_number, chunk_index)
                     VALUES (@content, @documentId, @chunkId, @fileName, @filePath, @fileType, @pageNumber, @chunkIndex);";
 
-                cmd.Parameters.Add(CreateParameter(cmd, "@content", chunk.Content));
+                cmd.Parameters.Add(CreateParameter(cmd, "@content", CjkText.Separate(chunk.Content)));
                 cmd.Parameters.Add(CreateParameter(cmd, "@documentId", documentId.ToString()));
                 cmd.Parameters.Add(CreateParameter(cmd, "@chunkId", chunk.Id.ToString()));
                 cmd.Parameters.Add(CreateParameter(cmd, "@fileName", document.FileName));
@@ -176,6 +189,72 @@ public sealed class KeywordSearchService : IKeywordSearchService
         _logger.Debug("Removed {Count} FTS5 entries for document {DocumentId}", deleted, documentId);
     }
 
+    /// <summary>
+    /// Ends <see cref="UpdateOlderRowsAsync"/> and waits for it. The database is closed after this
+    /// service, and must not be closed under a document that is being written.
+    /// </summary>
+    public void Dispose()
+    {
+        _closing.Cancel();
+
+        if (_updating.Wait(TimeSpan.FromSeconds(5)))
+        {
+            _updating.Release();
+        }
+    }
+
+    /// <inheritdoc />
+    public async Task<int> UpdateOlderRowsAsync(CancellationToken ct = default)
+    {
+        using var stop = CancellationTokenSource.CreateLinkedTokenSource(ct, _closing.Token);
+        await _updating.WaitAsync(stop.Token).ConfigureAwait(false);
+
+        try
+        {
+            return await UpdateDocumentsWithOlderRowsAsync(stop.Token).ConfigureAwait(false);
+        }
+        finally
+        {
+            _updating.Release();
+        }
+    }
+
+    private async Task<int> UpdateDocumentsWithOlderRowsAsync(CancellationToken ct)
+    {
+        if (Convert.ToInt32(await ExecuteScalarAsync("PRAGMA user_version;", ct).ConfigureAwait(false)) >= CurrentRowsVersion)
+        {
+            return 0;
+        }
+
+        var documentIds = await FindDocumentsWithOlderRowsAsync(ct).ConfigureAwait(false);
+        var updated = 0;
+
+        foreach (var documentId in documentIds)
+        {
+            ct.ThrowIfCancellationRequested();
+
+            try
+            {
+                await IndexDocumentChunksAsync(documentId, ct).ConfigureAwait(false);
+                updated++;
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException and not ObjectDisposedException)
+            {
+                _logger.Warning(ex, "The keyword rows of document {DocumentId} stay as they were until the next start", documentId);
+            }
+        }
+
+        if (updated == documentIds.Count)
+        {
+            await ExecuteScalarAsync($"PRAGMA user_version = {CurrentRowsVersion};", ct).ConfigureAwait(false);
+        }
+
+        _logger.Information(
+            "Keyword index updated for Japanese and Chinese: {Updated} of {Count} documents", updated, documentIds.Count);
+
+        return updated;
+    }
+
     /// <inheritdoc />
     public async Task<IReadOnlyList<SearchResult>> SearchAsync(SearchQuery query, CancellationToken ct = default)
     {
@@ -213,7 +292,7 @@ public sealed class KeywordSearchService : IKeywordSearchService
         // top rows afterwards: filtering a LIMITed result set returned nothing whenever the
         // in-scope matches ranked below the cut. Table and column names are the ones mapped
         // in AgentXDbContext (documents, document_collections).
-        var sql = new System.Text.StringBuilder(@"
+        var sql = new StringBuilder(@"
             SELECT content, document_id, chunk_id, file_name, file_path, file_type,
                    page_number, chunk_index, rank
             FROM fts_chunks
@@ -269,7 +348,7 @@ public sealed class KeywordSearchService : IKeywordSearchService
             {
                 rawResults.Add(new FtsRawResult
                 {
-                    Content = reader.GetString(0),
+                    Content = CjkText.Join(reader.GetString(0)),
                     DocumentId = long.Parse(reader.GetString(1)),
                     ChunkId = long.Parse(reader.GetString(2)),
                     FileName = reader.GetString(3),
@@ -380,6 +459,60 @@ public sealed class KeywordSearchService : IKeywordSearchService
 
     // -- Private helpers --
 
+    /// <summary>The documents with a row that has Japanese or Chinese characters, but not set apart.</summary>
+    private async Task<IReadOnlyCollection<long>> FindDocumentsWithOlderRowsAsync(CancellationToken ct)
+    {
+        var documentIds = new SortedSet<long>();
+        long lastRow = 0;
+        int seen;
+
+        do
+        {
+            using var gate = EnterRawSqlSection();
+            var connection = _db.Database.GetDbConnection();
+            await EnsureConnectionOpenAsync(connection, ct).ConfigureAwait(false);
+
+            // The content table of FTS5: c0 is the text and c1 the document.
+            using var cmd = connection.CreateCommand();
+            cmd.CommandText = @"
+                SELECT id, c1, c0 GLOB @pattern AND instr(c0, @separator) = 0
+                FROM fts_chunks_content
+                WHERE id > @lastRow
+                ORDER BY id
+                LIMIT @count;";
+            cmd.Parameters.Add(CreateParameter(cmd, "@pattern", CjkText.GlobPattern));
+            cmd.Parameters.Add(CreateParameter(cmd, "@separator", CjkText.Separator.ToString()));
+            cmd.Parameters.Add(CreateParameter(cmd, "@lastRow", lastRow));
+            cmd.Parameters.Add(CreateParameter(cmd, "@count", RowsPerLook));
+
+            seen = 0;
+            using var reader = await cmd.ExecuteReaderAsync(ct).ConfigureAwait(false);
+            while (await reader.ReadAsync(ct).ConfigureAwait(false))
+            {
+                seen++;
+                lastRow = reader.GetInt64(0);
+                if (reader.GetInt64(2) != 0)
+                {
+                    documentIds.Add(long.Parse(reader.GetString(1)));
+                }
+            }
+        }
+        while (seen == RowsPerLook);
+
+        return documentIds;
+    }
+
+    private async Task<object?> ExecuteScalarAsync(string sql, CancellationToken ct)
+    {
+        using var gate = EnterRawSqlSection();
+        var connection = _db.Database.GetDbConnection();
+        await EnsureConnectionOpenAsync(connection, ct).ConfigureAwait(false);
+
+        using var cmd = connection.CreateCommand();
+        cmd.CommandText = sql;
+        return await cmd.ExecuteScalarAsync(ct).ConfigureAwait(false);
+    }
+
     /// <summary>
     /// Holds the shared context's database gate for a raw ADO.NET section. Commands created
     /// from <c>Database.GetDbConnection()</c> are invisible to EF, so without the gate an EF
@@ -438,18 +571,14 @@ public sealed class KeywordSearchService : IKeywordSearchService
         "you", "your", "yours", "yourself", "yourselves"
     };
 
-    private static readonly char[] QueryTermSeparators =
-    {
-        ' ', '\t', '\n', '\r', ',', '.', '!', '?', ';', ':', '(', ')', '[', ']', '{', '}', '"', '\''
-    };
-
     /// <summary>
     /// Turns user input into an FTS5 MATCH expression. Every term is double-quoted (embedded
     /// quotes doubled), so operators (AND, OR, NOT, NEAR), prefix stars, column filters and
     /// punctuation in the input are matched as text, never interpreted. Stop words are dropped
     /// and the remaining terms are joined with OR: a passage matching any of them qualifies
     /// and BM25 ranks those containing more, and rarer, terms first. A query made only of stop
-    /// words still requires all of its terms, so it matches something specific.
+    /// words still requires all of its terms, so it matches something specific. A Japanese or
+    /// Chinese word is a phrase of its characters, and a sentence its parts.
     /// </summary>
     internal static string SanitizeFtsQuery(string queryText)
     {
@@ -460,11 +589,12 @@ public sealed class KeywordSearchService : IKeywordSearchService
 
         // Split on whitespace and punctuation; a term must contain a letter or digit, or the
         // tokenizer would reduce it to an empty phrase.
-        var terms = queryText
-            .Split(QueryTermSeparators, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-            .Where(t => t.Any(char.IsLetterOrDigit))
+        var terms = CjkText.Limit(queryText
+            .Split(QueryText.Separators, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Where(t => t.EnumerateRunes().Any(Rune.IsLetterOrDigit))
+            .SelectMany(CjkText.Terms)
             .Distinct(StringComparer.OrdinalIgnoreCase)
-            .ToList();
+            .ToList());
 
         if (terms.Count == 0)
         {
@@ -478,7 +608,7 @@ public sealed class KeywordSearchService : IKeywordSearchService
             : string.Join(" ", terms.Select(QuoteFtsTerm)); // implicit AND
     }
 
-    private static string QuoteFtsTerm(string term) => $"\"{term.Replace("\"", "\"\"")}\"";
+    private static string QuoteFtsTerm(string term) => $"\"{CjkText.Separate(term).Replace("\"", "\"\"")}\"";
 
     /// <summary>
     /// Parses a nullable integer from a string. Returns null for empty strings.

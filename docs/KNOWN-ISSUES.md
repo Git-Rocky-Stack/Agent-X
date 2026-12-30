@@ -84,12 +84,6 @@ show existing annotations; they are listed under Annotations below it.
 Changing **Passage Length** or **Passage Overlap** (Settings > Knowledge Vault) does not touch
 documents that are already indexed: they keep their old passages until you use Re-index on them.
 
-### Keyword search does not find Japanese or Chinese words inside a sentence
-The keyword index splits text at spaces and punctuation, so Japanese or Chinese text written
-without spaces is indexed as one long word. Keyword search finds such a word only where it stands
-alone. Use Semantic mode for these languages; Hybrid mode and Ask Your Files search by meaning as
-well.
-
 ### Script-built web pages may import with little text
 When a fetched page is only a script shell, Web Import tries to render it in a headless Chromium
 through Playwright. Agent-X does not install that browser, so where it is missing the page is

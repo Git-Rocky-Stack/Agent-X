@@ -456,6 +456,7 @@ If the page says "The search failed. This mode needs an embedding model: check i
 
 3. **Use Keyword mode for exact terms**
    - Names, IDs and code match best in Keyword mode; the words of a query are matched separately, and common words are ignored
+   - In Japanese and Chinese, type the word itself: up to four characters are matched exactly as typed, longer text by its parts
 
 4. **Scope the search**
    - Pick a Collection or a file type

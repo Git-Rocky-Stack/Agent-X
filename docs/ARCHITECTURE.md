@@ -898,6 +898,14 @@ indexed; tokenizer `porter unicode61`). `InitializeFtsAsync()` creates it at sta
 term for `MATCH`, apply the file type, collection and date filters inside the SQL, order by `rank`
 (BM25), and report scores relative to the best hit. Every raw SQL section holds the database gate.
 
+The tokenizer splits at spaces and punctuation, which Japanese and Chinese text hardly has. `CjkText`
+puts a separator (U+001F) around each of their characters before a row is written and removes it when
+the row is read. In a query, a word of up to four characters becomes one phrase; a longer one becomes
+its Latin, digit and katakana runs and every pair of neighbours, without a list of hiragana pairs that
+are grammar. One query has at most 100 such terms, spread over its text, because a search holds the
+database. `UpdateOlderRowsAsync` rewrites the rows of documents indexed before this, once; closing the
+app ends it between two documents, and the next start goes on.
+
 #### Hybrid Search (Reciprocal Rank Fusion)
 
 `HybridSearchOrchestrator.SearchAsync(query)` routes by `SearchMode`:
@@ -1609,6 +1617,8 @@ OnLaunched
      o. IBackupService.StartScheduledBackupsAsync()    (only when a schedule is enabled)
      p. IIndexingService.InitializeAsync() on the thread pool (vector store, recovery,
         pending documents, background loop)
+        IKeywordSearchService.UpdateOlderRowsAsync() in the background, not awaited (Japanese and
+        Chinese documents indexed by version 2.5.1 or earlier, once)
      q. IFileWatcherService.InitializeAsync() on the thread pool (when Auto-index watch folders
         is on; catch-up scan)
 ```
