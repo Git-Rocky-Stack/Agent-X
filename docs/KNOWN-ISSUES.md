@@ -138,8 +138,14 @@ later: version 2.2.0 renames the packages it reads, so the other computers never
 Deleting a document, annotation or Collection deletes it on the other computers at their next sync,
 but not everything follows:
 - A conversation is deleted elsewhere only where the copy has no messages.
-- After a backup is restored, the next sync deletes again what the other computers deleted since.
-  Import the file again to keep a document.
+- After a backup is restored, the next sync deletes again what the other computers deleted since. To
+  get a document back, import its file again after that sync.
+- A document whose file was changed and read again on one computer stays there when another computer
+  deletes it. Delete it where it was changed, and it goes everywhere.
+- A computer that syncs only selected Collections keeps everything outside them that did not arrive by
+  sync. It also keeps what arrived with version 2.5.1 or earlier.
+- When a Collection is deleted on one computer while another adds a sub-collection to it, the
+  sub-collection can end up in a different place on each.
 - Every computer needs a version later than 2.5.1. Older ones ignore deletions, and what was deleted
   with an older version has to be deleted once more on the other computers.
 - Encrypted packages written earlier stay in the sync folder. They can still hold the name, summary

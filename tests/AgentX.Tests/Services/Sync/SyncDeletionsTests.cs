@@ -310,6 +310,27 @@ public sealed class SyncDeletionsTests : IDisposable
     }
 
     [Fact]
+    public async Task ALaterNote_ReadTogetherWithTheDeletion_LeavesTheDocumentWithItsIndex()
+    {
+        var a = await ComputerAsync("a");
+        var b = await ComputerAsync("b");
+        var c = await ComputerAsync("c");
+        var id = await a.ImportAsync("plan.txt", "an early word and a later word");
+        await a.AddNoteAsync(id, "early");
+        await SyncAllAsync(a, b, c);
+        var onB = (await b.DocumentAsync("plan.txt"))!.Id;
+
+        await a.Documents.DeleteDocumentAsync(id);
+        await a.Sync.SyncNowAsync();
+        await c.AddNoteAsync((await c.DocumentAsync("plan.txt"))!.Id, "later");
+        await c.Sync.SyncNowAsync();
+        await b.Sync.ImportNowAsync();
+
+        (await b.DocumentAsync("plan.txt"))!.Id.Should().Be(onB, "it was never removed");
+        (await b.NotesAsync()).Should().BeEquivalentTo("early", "later");
+    }
+
+    [Fact]
     public async Task ANoteMadeBeforeTheDeletion_DoesNotKeepTheDocument()
     {
         var (a, b) = await TwoComputersAsync();
@@ -866,6 +887,23 @@ public sealed class SyncDeletionsTests : IDisposable
     }
 
     [Fact]
+    public async Task OneOfTwoCopies_ChangedAndDeleted_LeavesTheOtherEverywhere()
+    {
+        // The other computer keeps one document for both copies, under the name of the first.
+        var (a, b) = await TwoComputersAsync();
+        var first = await a.ImportAsync("one.txt", "the same words");
+        await a.ImportAsync("two.txt", "the same words", again: true);
+        await SyncAllAsync(a, b);
+        (await b.DocumentAsync("one.txt")).Should().NotBeNull();
+
+        await a.EditAsync(first, "one.txt", "other words");
+        await a.Documents.DeleteDocumentAsync(first);
+        await SyncAllAsync(a, b);
+
+        (await b.Db.Documents.AsNoTracking().CountAsync()).Should().Be(1);
+    }
+
+    [Fact]
     public async Task ATemplate_DoesNotTakeTheDocumentsMadeFromItWithIt()
     {
         var (a, b) = await TwoComputersAsync();
@@ -1209,7 +1247,8 @@ public sealed class SyncDeletionsTests : IDisposable
 
         public byte[] Decrypt(byte[] cipherData, string passphrase)
         {
-            OnRead?.Invoke(++Read);
+            Read++;
+            OnRead?.Invoke(Read);
             return cipherData;
         }
 

@@ -24,6 +24,10 @@ Good to know:
 - Every computer needs this version. Older ones ignore deletions.
 - What you deleted before the update has to be deleted once more on the other computers.
 - A computer that joins, or changes the sync folder or the key, keeps what it has.
+- A computer that shares only some collections loses only what is in them and what sync brought to it.
+- A document whose file you changed is deleted elsewhere too when you delete it where you changed it.
+  Deleted on another computer, it stays where it was changed.
+- When you delete a document and import it again, it returns without its earlier annotations.
 - After you restore a backup, the next sync deletes again what your other computers deleted since.
 - Encrypted packages that are already in the sync folder still hold the name, summary and annotations
   of a document deleted since, but not its full text.
@@ -32,6 +36,9 @@ Good to know:
 
 - A watch folder no longer brings back a document you deleted while its file is still there. Importing
   the file yourself does, and so does a changed file.
+- An annotation on a document whose file you changed arrives on the other computers. Before, sync
+  skipped it there.
+- While sync ran, saving something else, such as a chat message, could fail.
 - Keyword search finds Japanese and Chinese words inside a sentence. Before, a sentence without spaces
   counted as one word. A word of up to four characters has to appear as you typed it; a longer text,
   such as a question, is searched for by its parts, and the passages with more of them come first.
@@ -49,7 +56,8 @@ Good to know:
 ### For developers
 
 - New table `deletions` (migration `20261229120000_AddDeletions`). It holds a digest of each deleted
-  item, never its name or text.
+  item, never its name or text. The same migration adds `IsFromSync` to `documents`, `annotations` and
+  `collections`, and `EarlierHashes` to `documents`.
 - `download-model.ps1`, which fetches the model for the OFFLINE installer, makes the same check.
 
 ## [2.5.1] - 2026-12-29 - "Chassis" two small repairs

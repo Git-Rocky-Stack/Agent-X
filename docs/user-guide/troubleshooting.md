@@ -679,7 +679,7 @@ If the page says "The search failed. This mode needs an embedding model: check i
 5. **Know what sync carries**
    - Documents arrive as records: one whose file is not at the same path on this computer arrives as failed. When two computers changed the same record, the newer change wins
    - Document files, chat messages, settings and profiles are not synced, and neither is which documents a Collection holds
-   - A document, annotation or Collection deleted on one computer is deleted on the others, unless it was changed, annotated or imported again later. To bring one back, import the file again. The exceptions are in [KNOWN-ISSUES](../KNOWN-ISSUES.md)
+   - A document, annotation or Collection deleted on one computer is deleted on the others, unless it was changed, annotated or imported again later. To bring a document back, import its file again. The exceptions are in [KNOWN-ISSUES](../KNOWN-ISSUES.md)
 
 ### Browser Extension Not Working
 

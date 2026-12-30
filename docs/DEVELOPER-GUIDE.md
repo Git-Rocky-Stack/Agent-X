@@ -1175,7 +1175,7 @@ the recovery state described in [4.7](#47-error-handling-strategy).
 | `20260503000000_AddEmbeddingModelVersioning` | Embedding model version, dimensions and time on chunks and memories |
 | `20260528120000_DropLicensesTable` | Drops `licenses` (there are no license tiers) |
 | `20261223120000_AddSearchFileTypeFilter` | Adds `FileTypeFilter` to `search_history` |
-| `20261229120000_AddDeletions` | Creates `deletions` |
+| `20261229120000_AddDeletions` | Creates `deletions`; adds `IsFromSync` to `documents`, `annotations` and `collections`, and `documents.EarlierHashes` |
 
 **Adding a migration.** Restore the pinned tool first (`dotnet tool restore`), then from the
 repository root:
