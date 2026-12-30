@@ -130,10 +130,19 @@ prompts. It does not carry document files, passages or embeddings, chat messages
 document arrives pending when its file exists at the same path on the receiving computer, where it
 is then indexed again, and failed otherwise; a conversation arrives without its messages.
 
-Deletions are not synced, so an item deleted on one computer stays on the others, and neither is
-which documents a Collection holds. When the same item was changed on two computers, the last
+Which documents a Collection holds is not synced either. When the same item was changed on two computers, the last
 change wins; there is no way to choose by hand. Every computer needs version 2.3.0 or
 later: version 2.2.0 renames the packages it reads, so the other computers never see them.
+
+### Deletions reach other computers with exceptions
+Deleting a document, annotation or Collection deletes it on the other computers at their next sync,
+but not everything follows:
+- A conversation is deleted elsewhere only where the copy has no messages.
+- Deleted tags and system prompts stay on the other computers.
+- Every computer needs a version later than 2.5.1. Older ones ignore deletions, and what was deleted
+  with an older version has to be deleted once more on the other computers.
+- Encrypted packages written earlier stay in the sync folder. They can still hold the name, summary
+  and annotations of a document deleted since, but not its full text.
 
 ### The Android companion works over USB or the emulator only
 The desktop's local API listens on `http://localhost:9846` and serves plain HTTP. The Android app

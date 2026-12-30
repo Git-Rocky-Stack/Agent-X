@@ -28,7 +28,7 @@ Free and open source. No account, no subscription, no telemetry.
 - **Workflows and Quick Actions.** AI tasks in several steps that you run again and again; summaries, key points, translation and a search for duplicates.
 - **Past Self.** Shows what you thought about a topic at an earlier time (texts in English), and drafts with the sentence length and tone of your own writing.
 - **Smart Inbox and connectors.** Clip web pages with the browser extension. Read Google and Microsoft calendars and mail through your own OAuth app.
-- **Backup, sync and encryption.** Scheduled backups, optional AES-256 encryption of the database, and sync between your computers through any shared folder (records, not files or deletions).
+- **Backup, sync and encryption.** Scheduled backups, optional AES-256 encryption of the database, and sync between your computers through any shared folder (records, not files).
 - **Plugins, a local REST API and an Android companion** that reads your vault over USB.
 
 The app speaks English, German, Spanish, French, Japanese and Simplified Chinese. It has a dark and a light theme, follows the contrast themes of Windows, and names every control in words.

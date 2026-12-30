@@ -45,7 +45,7 @@ https://github.com/Git-Rocky-Stack/Agent-X.
 | Shell | WinUI 3, Windows App SDK 2.7 (self-contained, unpackaged) |
 | Runtime | .NET 10 (the installed app is self-contained) |
 | MVVM and DI | CommunityToolkit.Mvvm, Microsoft.Extensions.Hosting |
-| Database | SQLite through EF Core 10 on the SQLCipher provider; 37 tables, EF Core migrations |
+| Database | SQLite through EF Core 10 on the SQLCipher provider; 38 tables, EF Core migrations |
 | Keyword search | SQLite FTS5 (BM25 ranking) |
 | Vector search | Exact scan for smaller vaults; HNSW index (HnswLite) above about 10,000 embedded chunks |
 | Built-in model | LLamaSharp 0.19 (CPU backend, CUDA 12 backend when the NVIDIA CUDA 12 Toolkit is installed) |
@@ -302,9 +302,10 @@ recorded views.
   Backup lamp red and is tried again within the hour); restore and history.
 - **Collaborative Sync:** keeps installations in step through a shared folder, encrypted with
   a passphrase that must match on every installation (AES-GCM, PBKDF2). Every installation reads
-  every package; the later change wins. Deletions, collection membership, document files,
-  passages, chat messages and settings are not synced. Every installation needs version
-  2.3.0 or later.
+  every package; the later change wins. Deleted documents, annotations and collections are deleted
+  on the other installations too (not in 2.5.1 and earlier); a deleted conversation only where the
+  copy has no messages. Collection membership, document files, passages, chat messages and settings
+  are not synced. Every installation needs version 2.3.0 or later.
 - **Profiles:** a profile holds a name, a description, a model, collections and notes for the user.
   Use Profile puts one into use: its model answers wherever the chat model is used, and Ask Your
   Files and Semantic Search start with its collections, as the entry "Profile: <name>". When the

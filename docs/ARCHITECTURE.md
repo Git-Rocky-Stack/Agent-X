@@ -74,7 +74,7 @@ The application has three layers:
   intelligence features, workflows, web import and web search, the Smart Inbox and its calendar and
   email connectors, plugins, backup, Collaborative Sync, Temporal Identity, security, settings and
   the local REST API.
-- **Data layer** (`AgentX.Core/Data`): SQLite through Entity Framework Core with 37 entity types, EF
+- **Data layer** (`AgentX.Core/Data`): SQLite through Entity Framework Core with 38 entity types, EF
   migrations plus startup repairs (`MigrationRunner`), and a vector store that keeps embeddings as
   BLOBs in the same database file.
 
@@ -1099,7 +1099,7 @@ confidence. Failures are logged and never fail indexing.
 | Web search | `SettingsAwareWebSearchService` over Brave, Serper and SearXNG, `WebSearchCache` | Reads the provider, key or SearXNG URL and cache time on every search |
 | Export | `ExportService`, `ExportTemplateService`, formatters for Markdown, plain text, CSV, HTML, JSON, PDF (QuestPDF), DOCX and PPTX | Conversations, search results, collections; CSV formulas neutralized, HTML escaped |
 | Backup | `BackupService` | `.agentxbak` archives (optionally AES-256 encrypted), restore with validation, scheduled backups; one that fails is tried again after an hour (or after the interval when that is shorter) |
-| Collaborative Sync | `SyncService`, `SyncTransport`, `SyncPackageCodec`, `SyncConflictResolver` | Encrypted `.axs` change files in a shared folder, which stay there for every computer to read; each computer remembers what it has read; rows matched by natural keys, conflicts settled by last writer wins; auto-sync loop |
+| Collaborative Sync | `SyncService`, `SyncTransport`, `SyncPackageCodec`, `SyncConflictResolver` | Encrypted `.axs` change files in a shared folder, which stay there for every computer to read; each computer remembers what it has read; rows matched by natural keys, conflicts settled by last writer wins; deletions, recorded by `DeletionLog` in the same save as the deletion itself; auto-sync loop |
 | Temporal Identity | `TemporalIdentityService`, `VoiceDraftService`, `EngagementTracker` | Beliefs, belief conflicts, insights, engagement time, voice profile; Draft as Me through the active provider |
 | Audio | `TranscriptionService`, `WhisperAudioConverter` | Whisper models under `Models\Whisper`, verified downloads, 16 kHz PCM conversion |
 | Screen | `ScreenCaptureService` | Screen text for Quick Chat when Screen Awareness is on |
@@ -1134,7 +1134,7 @@ The full table reference is in [DATABASE_SCHEMA.md](../DATABASE_SCHEMA.md).
 #### 7.1.1 Migrations
 
 Schema changes ship as EF Core migrations in `src/AgentX.Core/Data/Migrations/` (twelve, from
-`20260417011607_InitialBaseline` to `20261223120000_AddSearchFileTypeFilter`). `StartupOrchestrator`
+`20260417011607_InitialBaseline` to `20261229120000_AddDeletions`). `StartupOrchestrator`
 awaits `IMigrationRunner.RunAsync()` before anything data-backed starts.
 
 `MigrationRunner` (`src/AgentX.Core/Data/MigrationRunner/MigrationRunner.cs`):
@@ -1229,7 +1229,7 @@ commit point, so a failure at any step leaves a plaintext database and no marker
 
 ### 7.2 Entity Relationship Model
 
-The model has 37 entity types. The main relationships (foreign key, delete behavior):
+The model has 38 entity types. The main relationships (foreign key, delete behavior):
 
 ```
 conversations 1-N messages (cascade); messages 1-1 feedback (cascade, unique)
@@ -1255,8 +1255,8 @@ temporal_beliefs 1-N belief_conflicts (cascade)
 ```
 
 Standalone tables: `search_history`, `system_prompts`, `user_settings`, `digest_reports`,
-`backups`, `inbox_items`, `workspace_profiles`, `sync_logs`, `plugins`, `oauth_credentials`,
-`insight_moments`, `engagement_metrics`, `voice_profiles`. See
+`backups`, `inbox_items`, `workspace_profiles`, `sync_logs`, `deletions`, `plugins`,
+`oauth_credentials`, `insight_moments`, `engagement_metrics`, `voice_profiles`. See
 [DATABASE_SCHEMA.md](../DATABASE_SCHEMA.md) for every column.
 
 ### 7.3 Vector Store Implementation
@@ -1557,7 +1557,7 @@ callbacks.
 
 ```
 agentx.db
-    37 EF tables (see DATABASE_SCHEMA.md), including
+    38 EF tables (see DATABASE_SCHEMA.md), including
         conversations, messages, documents, document_chunks, collections, tags,
         memories, workflows, inbox_items, plugins, oauth_credentials,
         temporal_beliefs, insight_moments, engagement_metrics, belief_conflicts,

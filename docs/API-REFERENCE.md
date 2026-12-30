@@ -920,7 +920,8 @@ Returns documents with optional filters. The documents are not tracked by the da
 | Member | Description |
 |--------|-------------|
 | `Task<IReadOnlyList<DocumentEntity>> GetRecentDocumentsAsync(int limit = 5, CancellationToken ct = default)` | The most recently imported documents, newest first (at least 1). |
-| `Task DeleteDocumentAsync(long documentId)` | Deletes the document with its chunks, vectors and keyword index rows, and lowers the document count of every collection it belonged to. A missing id is logged and ignored. |
+| `Task DeleteDocumentAsync(long documentId)` | Deletes the document with its chunks, vectors and keyword index rows, and lowers the document count of every collection it belonged to. The deletion is recorded for Collaborative Sync. A missing id is logged and ignored. |
+| `Task DeleteDocumentForSyncAsync(long documentId)` | The same for a document deleted on another computer; records no deletion of this one. |
 | `Task<bool> SetExtractedTitleAsync(long documentId, string title, CancellationToken ct = default)` | Sets the title of a document. Returns `false` when the document does not exist. `ArgumentException` for a blank title. |
 | `Task ReindexDocumentAsync(long documentId, CancellationToken ct = default)` | Extracts the text again first. On success it removes the old chunks, vectors and keyword rows, resets the status to `"pending"` and raises `DocumentPendingIndexing`. A title the document has, and metadata that records its source address, are kept; a summary is dropped when the file changed. When the source file is missing or extraction fails, the document is marked `"failed"` and its current index data is kept. |
 | `Task<DocumentEntity?> GetDocumentByHashAsync(string contentHash)` | Finds a document by its SHA-256 content hash. |

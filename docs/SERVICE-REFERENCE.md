@@ -600,7 +600,8 @@ Processor selection: the built-in [IDocumentProcessor](#idocumentprocessor) impl
 | `Task<string?> GetDocumentPreviewTextAsync(long documentId, int maxChars = 1800, CancellationToken ct = default)` | The stored summary, else the first indexed chunk, cut at `maxChars` (at least 200, at most 4,000 characters); used to launch a workflow from a document. |
 | `Task<IReadOnlyList<DocumentEntity>> GetAllDocumentsAsync(string? fileTypeFilter = null, string? statusFilter = null, string? tagFilter = null, long? collectionId = null, DateTime? importedAfter = null, DateTime? importedBefore = null, string? sortBy = null, CancellationToken ct = default)` | Filtered document list, newest import first. `fileTypeFilter` is one file type, usually the extension without the dot, or a family from `DocumentFileTypeFilter` that covers several: `word`, `text`, `code`, `image` or `audio`. `statusFilter` is a stored indexing status, or `DocumentStatusFilter.NotIndexed` (`not-indexed`) for every document that is not `completed`. `sortBy` is `name`, `date` (default), `size` or `type`. |
 | `Task<IReadOnlyList<DocumentEntity>> GetRecentDocumentsAsync(int limit = 5, CancellationToken ct = default)` | The newest imports. |
-| `Task DeleteDocumentAsync(long documentId)` | Deletes the document with its vectors, keyword rows, chunks, collection links (keeping collection counts right), tags and annotations, and drops cached search results. The file on disk is not touched. |
+| `Task DeleteDocumentAsync(long documentId)` | Deletes the document with its vectors, keyword rows, chunks, collection links (keeping collection counts right), tags and annotations, and drops cached search results. The file on disk is not touched. The deletion is recorded for Collaborative Sync. |
+| `Task DeleteDocumentForSyncAsync(long documentId)` | The same for a document deleted on another computer: records no deletion of this one, and its collections do not count as changed. Called by `SyncService` only. |
 | `Task ReindexDocumentAsync(long documentId, CancellationToken ct = default)` | Extracts the text again first; only then removes the old chunks, vectors and keyword rows, resets the document to `pending` and raises `DocumentPendingIndexing`. A title the document has, and metadata that records its source address, are kept; the summary is dropped when the content changed. A missing source or a failed extraction marks the document `failed` and leaves its current index data alone. |
 | `Task<DocumentEntity?> GetDocumentByHashAsync(string contentHash)` | The document with that SHA-256 hash, or null. |
 | `Task<long> GetTotalDocumentCountAsync()` | Number of documents. |
@@ -1636,9 +1637,11 @@ Backup & Restore page. A backup is a ZIP archive with the extension `.agentxbak`
 
 ### ISyncService
 
-**Namespace**: `AgentX.Core.Services.Sync` | **Implementation**: `SyncService` (uses `ISyncTransport`, `ISyncPackageCodec`, `ISyncConflictResolver`)
+**Namespace**: `AgentX.Core.Services.Sync` | **Implementation**: `SyncService` (uses `ISyncTransport`, `ISyncPackageCodec`, `ISyncConflictResolver`, `IDocumentService`)
 
 Collaborative Sync between Agent-X installations through a shared folder (a network share, OneDrive, a USB drive and so on). Each pass exports local changes to an encrypted `agentx-sync-{deviceId}-{timestamp}.axs` file and imports the other installations' files. What is exchanged: document records (the files themselves are not copied; a record whose file path does not exist on this computer is saved as failed), collections, tags, conversations (title and other descriptive fields; messages are not synced), annotations and system prompts. With the scope `SelectedCollections` only the chosen collections, their documents and those documents' annotations are exported. Each change is matched to a local row by a natural key, never by id, and settled by last writer wins on the modification time, with a device-id tie-break.
+
+Deletions travel as changes of the types in `DeletedKinds`, which name the item only by the SHA-256 of its natural key. The services that delete stage a row in `deletions` in the same save (`DeletionLog`); `EveryDeletionIsRecordedTests` fails when one does not. A receiver reads all unread packages first, then weighs each deletion once: it is carried out unless the item was imported, changed or annotated later, and is remembered either way. Conversations are deleted only when they hold no messages. An installation that sets or changes its folder or key keeps what it has and does not send what it deleted before.
 
 | Member | Description |
 |--------|-------------|
@@ -1646,6 +1649,7 @@ Collaborative Sync between Agent-X installations through a shared folder (a netw
 | `event Action<SyncStatus>? StatusChanged` | Raised on a pool thread when the status changes. |
 | `Task ConfigureAsync(SyncConfiguration config)` | Saves the configuration: `SyncFolderPath`, `EncryptionKey` (the passphrase, identical on every installation), `AutoSyncEnabled`, `SyncIntervalMinutes` (30), `SyncScope` (`All` or `SelectedCollections`), `SelectedCollectionIds`. |
 | `Task<SyncConfiguration?> GetConfigurationAsync()` | The saved configuration, or null before setup. |
+| `Task<bool> DeletionReachesOthersAsync(string kind, IReadOnlyCollection<long> ids)` | Whether deleting any of these items also deletes it on the other computers: sync is set up and the item is in its scope. The delete questions ask this first. |
 | `Task<SyncChangeSet> ExportChangesAsync(DateTime? since = null, CancellationToken ct = default)` | Collects changes since `since` (all when null), encrypts them and writes the file. |
 | `Task<int> ImportChangesAsync(SyncChangeSet changeSet, CancellationToken ct = default)` | Applies a peer's change set; each change is saved on its own, so one bad change does not affect the others. Returns the number applied. |
 | `Task<SyncRunResult> SyncNowAsync(CancellationToken ct = default)` | "Sync Now": exports changes since the saved export watermark, then imports the peer files not read here before. After a change of the folder, the key or the scope the export starts from the beginning. Waits for a pass already running. |

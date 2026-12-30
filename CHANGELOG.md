@@ -8,8 +8,30 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
 
 ## [Unreleased]
 
+### Added
+
+- **Collaborative Sync carries deletions.** A document, annotation or collection you delete on one
+  computer is deleted on your other computers at their next sync: a document with its searchable text
+  and its annotations, a collection without its documents. Files on disk are never touched.
+- The later action wins. A document you import again, or annotate, after it was deleted elsewhere
+  stays and returns to every computer.
+- A deleted conversation disappears from the other computers only where the copy has no messages,
+  because messages are not synced. Where they are, you decide.
+- When sync is set up, the question before a deletion says that your other computers are affected.
+
+Good to know:
+
+- Every computer needs this version. Older ones ignore deletions.
+- What you deleted before the update has to be deleted once more on the other computers.
+- A computer that joins, or changes the sync folder or the key, keeps what it has.
+- Deleted tags and system prompts stay on the other computers.
+- Encrypted packages that are already in the sync folder still hold the name, summary and annotations
+  of a document deleted since, but not its full text.
+
 ### Fixed
 
+- A watch folder no longer brings back a document you deleted while its file is still there. Importing
+  the file yourself does, and so does a changed file.
 - Keyword search finds Japanese and Chinese words inside a sentence. Before, a sentence without spaces
   counted as one word. A word of up to four characters has to appear as you typed it; a longer text,
   such as a question, is searched for by its parts, and the passages with more of them come first.
@@ -26,6 +48,8 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
 
 ### For developers
 
+- New table `deletions` (migration `20261229120000_AddDeletions`). It holds a digest of each deleted
+  item, never its name or text.
 - `download-model.ps1`, which fetches the model for the OFFLINE installer, makes the same check.
 
 ## [2.5.1] - 2026-12-29 - "Chassis" two small repairs
