@@ -9,6 +9,7 @@ using AgentX.Core.Search;
 using AgentX.Core.Services.Plugins;
 using AgentX.Core.Services.Search;
 using AgentX.Core.Services.Settings;
+using AgentX.Core.Services.Sync;
 using Microsoft.EntityFrameworkCore;
 using Serilog;
 
@@ -626,6 +627,8 @@ public sealed class DocumentService : IDocumentService
                     collection.UpdatedAt = DateTime.UtcNow;
                 }
             }
+
+            await DeletionLog.StageDocumentAsync(_db, document).ConfigureAwait(false);
 
             // Tracked dependents are removed by EF, the rest by the database cascade.
             _db.Documents.Remove(document);

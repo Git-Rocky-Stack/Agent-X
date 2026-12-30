@@ -658,6 +658,12 @@ public sealed class MigrationRunner : IMigrationRunner
             await StampMigrationAsync(searchFileTypeMigration, adopted, cancellationToken);
         }
 
+        if (await TableExistsAsync("deletions", cancellationToken)
+            && FindMigration(allMigrations, "_AddDeletions") is { } deletionsMigration)
+        {
+            await StampMigrationAsync(deletionsMigration, adopted, cancellationToken);
+        }
+
         return adopted;
     }
 

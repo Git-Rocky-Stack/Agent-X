@@ -1,6 +1,7 @@
 using AgentX.Core.Data;
 using AgentX.Core.Data.Entities;
 using AgentX.Core.Helpers;
+using AgentX.Core.Services.Sync;
 using Microsoft.EntityFrameworkCore;
 using Serilog;
 
@@ -297,18 +298,23 @@ public class ConversationService : IConversationService
                 .Where(c => c.ParentConversationId == conversationId)
                 .ToListAsync();
 
-            await SaveStagedChangesAsync(() =>
+            // One gate, so that the record of the deletion is in the same save
+            using (_db.EnterDatabaseGate())
             {
-                foreach (var branch in branches)
+                await DeletionLog.StageConversationAsync(_db, conversation).ConfigureAwait(false);
+                await SaveStagedChangesAsync(() =>
                 {
-                    branch.ParentConversationId = conversation.ParentConversationId;
-                    branch.BranchPointMessageId = conversation.ParentConversationId is null
-                        ? null
-                        : conversation.BranchPointMessageId;
-                }
+                    foreach (var branch in branches)
+                    {
+                        branch.ParentConversationId = conversation.ParentConversationId;
+                        branch.BranchPointMessageId = conversation.ParentConversationId is null
+                            ? null
+                            : conversation.BranchPointMessageId;
+                    }
 
-                _db.Conversations.Remove(conversation);
-            });
+                    _db.Conversations.Remove(conversation);
+                }).ConfigureAwait(false);
+            }
 
             _log.Information(
                 "Deleted conversation {ConversationId} (cascade deletes messages, {BranchCount} branches promoted)",
@@ -694,7 +700,7 @@ public class ConversationService : IConversationService
 
         try
         {
-            await _db.SaveChangesAsync();
+            await _db.SaveChangesAsync().ConfigureAwait(false);
         }
         catch
         {

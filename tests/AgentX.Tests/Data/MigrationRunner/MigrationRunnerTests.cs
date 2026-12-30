@@ -114,6 +114,33 @@ public class MigrationRunnerTests
     }
 
     [Fact]
+    public async Task RunAsync_on_a_database_of_version_2_5_1_adds_the_table_of_deletions()
+    {
+        var (seedCtx, dbPath) = CreateContextAtTempPath();
+        try
+        {
+            await new Core.Data.MigrationRunner.MigrationRunner(seedCtx).RunAsync();
+            await seedCtx.Database.ExecuteSqlRawAsync("DROP TABLE deletions;");
+            await seedCtx.Database.ExecuteSqlRawAsync(
+                "DELETE FROM \"__EFMigrationsHistory\" WHERE \"MigrationId\" = '20261229120000_AddDeletions';");
+            await seedCtx.DisposeAsync();
+            SqliteConnection.ClearAllPools();
+            await using var ctx = new AgentXDbContext(
+                new DbContextOptionsBuilder<AgentXDbContext>().UseSqlite($"Data Source={dbPath};Pooling=False").Options);
+
+            var result = await new Core.Data.MigrationRunner.MigrationRunner(ctx).RunAsync();
+
+            result.AppliedMigrations.Should().Equal("20261229120000_AddDeletions");
+            (await ctx.Deletions.CountAsync()).Should().Be(0);
+        }
+        finally
+        {
+            SqliteConnection.ClearAllPools();
+            File.Delete(dbPath);
+        }
+    }
+
+    [Fact]
     public async Task RunAsync_on_a_database_of_version_2_2_adds_the_file_type_and_keeps_the_saved_searches()
     {
         var (seedCtx, dbPath) = CreateContextAtTempPath();
@@ -121,8 +148,9 @@ public class MigrationRunnerTests
         {
             await new Core.Data.MigrationRunner.MigrationRunner(seedCtx).RunAsync();
             await seedCtx.Database.ExecuteSqlRawAsync("ALTER TABLE search_history DROP COLUMN FileTypeFilter;");
+            await seedCtx.Database.ExecuteSqlRawAsync("DROP TABLE deletions;");
             await seedCtx.Database.ExecuteSqlRawAsync(
-                "DELETE FROM \"__EFMigrationsHistory\" WHERE \"MigrationId\" = '20261223120000_AddSearchFileTypeFilter';");
+                "DELETE FROM \"__EFMigrationsHistory\" WHERE \"MigrationId\" >= '20261223120000_AddSearchFileTypeFilter';");
             await seedCtx.Database.ExecuteSqlRawAsync(
                 "INSERT INTO search_history (Query, SearchType, ResultCount, SearchedAt, IsSaved) VALUES ('kept', 'hybrid', 3, '2026-09-13 10:00:00', 1);");
             await seedCtx.DisposeAsync();
@@ -132,7 +160,7 @@ public class MigrationRunnerTests
 
             var result = await new Core.Data.MigrationRunner.MigrationRunner(ctx).RunAsync();
 
-            result.AppliedMigrations.Should().Equal("20261223120000_AddSearchFileTypeFilter");
+            result.AppliedMigrations.Should().Equal("20261223120000_AddSearchFileTypeFilter", "20261229120000_AddDeletions");
             var saved = await ctx.SearchHistory.SingleAsync();
             saved.Query.Should().Be("kept");
             saved.FileTypeFilter.Should().BeNull();

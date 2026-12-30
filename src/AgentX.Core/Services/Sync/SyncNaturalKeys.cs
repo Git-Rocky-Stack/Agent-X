@@ -119,6 +119,13 @@ internal static class SyncNaturalKeys
     public static string ForConversation(DateTime createdAt, string? title) =>
         createdAt.Ticks.ToString(CultureInfo.InvariantCulture) + Separator + (title ?? string.Empty);
 
+    /// <summary>
+    /// The key of a deleted conversation: its creation time alone. Titles change, also after a
+    /// conversation has reached another computer.
+    /// </summary>
+    public static string ForDeletedConversation(DateTime createdAt) =>
+        createdAt.Ticks.ToString(CultureInfo.InvariantCulture);
+
     public static bool TryParseConversation(string? key, out DateTime createdAt, out string title)
     {
         createdAt = default;

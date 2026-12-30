@@ -1,6 +1,7 @@
 using AgentX.Core.Data;
 using AgentX.Core.Data.Entities;
 using AgentX.Core.Documents;
+using AgentX.Core.Services.Sync;
 using Microsoft.EntityFrameworkCore;
 using Serilog;
 
@@ -328,14 +329,6 @@ public class CollectionService : ICollectionService
                 return;
             }
 
-            // Re-parent children to the deleted collection's parent (or root if null)
-            var newParentId = collection.ParentCollectionId;
-            foreach (var child in collection.ChildCollections)
-            {
-                child.ParentCollectionId = newParentId;
-                child.UpdatedAt = DateTime.UtcNow;
-            }
-
             if (deleteDocuments)
             {
                 // Cascade delete all documents associated with this collection
@@ -364,6 +357,11 @@ public class CollectionService : ICollectionService
                         .Where(d => documentIds.Contains(d.Id))
                         .ToListAsync();
 
+                    foreach (var document in documents)
+                    {
+                        await DeletionLog.StageDocumentAsync(_db, document);
+                    }
+
                     _db.Documents.RemoveRange(documents);
 
                     _log.Information(
@@ -372,10 +370,23 @@ public class CollectionService : ICollectionService
                 }
             }
 
-            // Remove the collection itself (DocumentCollectionEntity entries are
-            // cascade-deleted by the DB relationship configured in OnModelCreating)
-            _db.Collections.Remove(collection);
-            await _db.SaveChangesAsync();
+            // One gate, so that the record of the deletion is in the same save
+            using (_db.EnterDatabaseGate())
+            {
+                await DeletionLog.StageCollectionAsync(_db, collection).ConfigureAwait(false);
+
+                // Re-parent children to the deleted collection's parent (or root if null)
+                foreach (var child in collection.ChildCollections)
+                {
+                    child.ParentCollectionId = collection.ParentCollectionId;
+                    child.UpdatedAt = DateTime.UtcNow;
+                }
+
+                // Remove the collection itself (DocumentCollectionEntity entries are
+                // cascade-deleted by the DB relationship configured in OnModelCreating)
+                _db.Collections.Remove(collection);
+                await _db.SaveChangesAsync().ConfigureAwait(false);
+            }
 
             _log.Information(
                 "Deleted collection {CollectionId} '{Name}' (deleteDocuments={DeleteDocuments}, re-parented {ChildCount} children)",

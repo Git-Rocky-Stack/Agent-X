@@ -446,6 +446,37 @@ namespace AgentX.Core.Data.Migrations
                     b.ToTable("conversation_theme_memberships", (string)null);
                 });
 
+            modelBuilder.Entity("AgentX.Core.Data.Entities.DeletionEntity", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("CollectionIds")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("DeletedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsLocal")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("KeyDigest")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Kind", "KeyDigest")
+                        .IsUnique();
+
+                    b.ToTable("deletions", (string)null);
+                });
+
             modelBuilder.Entity("AgentX.Core.Data.Entities.DigestReportEntity", b =>
                 {
                     b.Property<long>("Id")

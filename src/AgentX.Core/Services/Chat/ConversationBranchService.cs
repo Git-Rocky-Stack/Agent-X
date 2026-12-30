@@ -2,6 +2,7 @@ using AgentX.Core.Data;
 using AgentX.Core.Data.Entities;
 using AgentX.Core.Helpers;
 using AgentX.Core.Services.Chat.Models;
+using AgentX.Core.Services.Sync;
 using Microsoft.EntityFrameworkCore;
 using Serilog;
 
@@ -453,6 +454,7 @@ public class ConversationBranchService : IConversationBranchService
                     "Use DeleteConversationAsync instead.");
             }
 
+            var removed = new List<ConversationEntity>();
             if (recursive)
             {
                 // Collect all descendant branch IDs in depth-first order
@@ -468,7 +470,7 @@ public class ConversationBranchService : IConversationBranchService
                         new object[] { descendantId }, ct);
                     if (descendant is not null)
                     {
-                        _db.Conversations.Remove(descendant);
+                        removed.Add(descendant);
                     }
                 }
 
@@ -477,9 +479,20 @@ public class ConversationBranchService : IConversationBranchService
                     branchConversationId, branchIdsToDelete.Count);
             }
 
-            // Delete the branch itself
-            _db.Conversations.Remove(branch);
-            await _db.SaveChangesAsync(ct);
+            // The branch itself comes last
+            removed.Add(branch);
+
+            // One gate, so that the records of the deletions are in the same save
+            using (_db.EnterDatabaseGate())
+            {
+                foreach (var conversation in removed)
+                {
+                    await DeletionLog.StageConversationAsync(_db, conversation, ct: ct).ConfigureAwait(false);
+                    _db.Conversations.Remove(conversation);
+                }
+
+                await _db.SaveChangesAsync(ct).ConfigureAwait(false);
+            }
 
             _log.Information(
                 "Deleted branch {BranchId} (recursive={Recursive}, cascade deletes messages)",
