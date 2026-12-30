@@ -3,6 +3,7 @@ using AgentX.Core.Data;
 using AgentX.Core.Data.Entities;
 using AgentX.Core.Documents;
 using AgentX.Core.Services.Settings;
+using AgentX.Core.Services.Sync;
 using Microsoft.EntityFrameworkCore;
 using Serilog;
 
@@ -557,6 +558,12 @@ public sealed class FileWatcherService : IFileWatcherService
             return true;
         }
 
+        if (await WasDeletedSinceAsync(fullPath, context, ct).ConfigureAwait(false))
+        {
+            _logger.Debug("Skipped a file whose document was deleted: {FilePath}", fullPath);
+            return false;
+        }
+
         try
         {
             // Import the file through DocumentService
@@ -576,6 +583,33 @@ public sealed class FileWatcherService : IFileWatcherService
             _logger.Debug("Skipped duplicate file in watch folder: {FilePath}", fullPath);
             return false;
         }
+    }
+
+    /// <summary>
+    /// Whether the document of this file was deleted, here or on another computer, while the file
+    /// already lay in the watched folder. The file itself stays on disk, so without this every
+    /// scan would bring the document back. A file that changed, or that was put there after the
+    /// deletion, is new, and a folder added after the deletion is a wish to have its files.
+    /// </summary>
+    private async Task<bool> WasDeletedSinceAsync(string fullPath, WatchFolderContext context, CancellationToken ct)
+    {
+        var fileCreatedAt = File.GetCreationTimeUtc(fullPath);
+        var since = fileCreatedAt > context.WatchedSince ? fileCreatedAt : context.WatchedSince;
+
+        // The file is only read when a deletion could concern it
+        if (!await _db.Deletions
+                .AnyAsync(d => d.Kind == DeletedKinds.Document && d.DeletedAt > since, ct)
+                .ConfigureAwait(false))
+        {
+            return false;
+        }
+
+        var file = await FileFingerprint.ReadAsync(fullPath, ct).ConfigureAwait(false);
+        var key = SyncNaturalKeys.ForDocument(file.ContentHash, fullPath, Path.GetFileName(fullPath));
+        var deletion = await DeletionLog
+            .FindAsync(_db, DeletedKinds.Document, DeletionLog.DigestOf(key), ct)
+            .ConfigureAwait(false);
+        return deletion is not null && deletion.DeletedAt > since;
     }
 
     /// <summary>
@@ -606,6 +640,7 @@ public sealed class FileWatcherService : IFileWatcherService
     {
         WatchFolderId = entity.Id,
         TargetCollectionId = entity.TargetCollectionId,
+        WatchedSince = entity.CreatedAt,
         AllowedExtensions = ParseFileTypeFilter(entity.FileTypeFilter)
     };
 
@@ -736,6 +771,7 @@ public sealed class FileWatcherService : IFileWatcherService
     {
         public long WatchFolderId { get; init; }
         public long? TargetCollectionId { get; init; }
+        public DateTime WatchedSince { get; init; }
         public HashSet<string>? AllowedExtensions { get; init; }
     }
 }

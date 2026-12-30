@@ -43,8 +43,12 @@ public sealed class DeletionLogTests : IDisposable
     {
         var document = new DocumentEntity
         {
-            FileName = name, FilePath = @"C:\private\" + name, FileType = "txt", ContentHash = hash,
-            ImportedAt = Created, IndexingStatus = "indexed",
+            FileName = name,
+            FilePath = @"C:\private\" + name,
+            FileType = "txt",
+            ContentHash = hash,
+            ImportedAt = Created,
+            IndexingStatus = "indexed",
         };
         _db.Documents.Add(document);
         await _db.SaveChangesAsync();
@@ -55,8 +59,14 @@ public sealed class DeletionLogTests : IDisposable
     {
         var annotation = new AnnotationEntity
         {
-            DocumentId = documentId, HighlightedText = text, StartOffset = start, EndOffset = start + text.Length,
-            Color = "yellow", NoteText = "a private note", CreatedAt = Created, UpdatedAt = Created,
+            DocumentId = documentId,
+            HighlightedText = text,
+            StartOffset = start,
+            EndOffset = start + text.Length,
+            Color = "yellow",
+            NoteText = "a private note",
+            CreatedAt = Created,
+            UpdatedAt = Created,
         };
         _db.Annotations.Add(annotation);
         await _db.SaveChangesAsync();
@@ -67,7 +77,10 @@ public sealed class DeletionLogTests : IDisposable
     {
         var collection = new CollectionEntity
         {
-            Name = name, ParentCollectionId = parentId, CreatedAt = Created, UpdatedAt = Created,
+            Name = name,
+            ParentCollectionId = parentId,
+            CreatedAt = Created,
+            UpdatedAt = Created,
         };
         _db.Collections.Add(collection);
         await _db.SaveChangesAsync();

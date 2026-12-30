@@ -3,6 +3,7 @@ using AgentX.Core.Data.Entities;
 using AgentX.Core.Documents;
 using AgentX.Core.Services.Indexing;
 using AgentX.Core.Services.Settings;
+using AgentX.Core.Services.Sync;
 using AgentX.Tests.Helpers;
 using FluentAssertions;
 using Moq;
@@ -223,7 +224,62 @@ public sealed class FileWatcherServiceTests : IDisposable
         imported.Should().Be(0);
     }
 
+    [Fact]
+    public async Task CatchUpScan_LeavesAFileAlone_WhoseDocumentWasDeletedWhileTheFolderWasWatched()
+    {
+        // The file stays on disk when its document is deleted, and every start brought it back.
+        SeedWatchFolder(watchedSince: DateTime.UtcNow.AddDays(-2));
+        var path = WriteFile("notes.txt", "deleted here or on another computer", createdAt: DateTime.UtcNow.AddDays(-1));
+        await SeedDeletionAsync(path, DateTime.UtcNow.AddHours(-1));
+
+        var imported = await NewService().ScanWatchFoldersAsync();
+
+        imported.Should().Be(0);
+        _documents.Verify(d => d.ImportFileAsync(It.IsAny<string>(), It.IsAny<long?>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task CatchUpScan_ImportsAFileThatChangedAfterItsDocumentWasDeleted()
+    {
+        SeedWatchFolder(watchedSince: DateTime.UtcNow.AddDays(-2));
+        var path = WriteFile("notes.txt", "first version", createdAt: DateTime.UtcNow.AddDays(-1));
+        await SeedDeletionAsync(path, DateTime.UtcNow.AddHours(-1));
+        File.WriteAllText(path, "second version");
+
+        (await NewService().ScanWatchFoldersAsync()).Should().Be(1);
+    }
+
+    [Fact]
+    public async Task CatchUpScan_ImportsAFile_WhenTheFolderWasAddedAfterTheDeletion()
+    {
+        SeedWatchFolder(watchedSince: DateTime.UtcNow.AddMinutes(-5));
+        var path = WriteFile("notes.txt", "wanted again", createdAt: DateTime.UtcNow.AddDays(-1));
+        await SeedDeletionAsync(path, DateTime.UtcNow.AddHours(-1));
+
+        (await NewService().ScanWatchFoldersAsync()).Should().Be(1);
+    }
+
+    [Fact]
+    public async Task CatchUpScan_ImportsAFile_ThatWasPutThereAfterTheDeletion()
+    {
+        SeedWatchFolder(watchedSince: DateTime.UtcNow.AddDays(-2));
+        var path = WriteFile("notes.txt", "copied here again", createdAt: DateTime.UtcNow.AddMinutes(-5));
+        await SeedDeletionAsync(path, DateTime.UtcNow.AddHours(-1));
+
+        (await NewService().ScanWatchFoldersAsync()).Should().Be(1);
+    }
+
     // Helpers
+
+    private async Task SeedDeletionAsync(string path, DateTime deletedAt)
+    {
+        var file = await FileFingerprint.ReadAsync(path, CancellationToken.None);
+        await DeletionLog.StageAsync(
+            _db, DeletedKinds.Document,
+            DeletionLog.DigestOf(SyncNaturalKeys.ForDocument(file.ContentHash, path, Path.GetFileName(path))),
+            deletedAt, []);
+        await _db.SaveChangesAsync();
+    }
 
     private FileWatcherService NewService()
     {
@@ -235,7 +291,7 @@ public sealed class FileWatcherServiceTests : IDisposable
     private void SetAutoIndex(bool enabled)
         => _settings.Setup(s => s.GetSettingsAsync()).ReturnsAsync(new AppSettings { AutoIndexWatchFolders = enabled });
 
-    private long SeedWatchFolder(string? fileTypeFilter = null, bool includeSubfolders = true)
+    private long SeedWatchFolder(string? fileTypeFilter = null, bool includeSubfolders = true, DateTime? watchedSince = null)
     {
         var collection = new CollectionEntity { Name = "Watched", CreatedAt = DateTime.UtcNow, UpdatedAt = DateTime.UtcNow };
         _db.Collections.Add(collection);
@@ -248,7 +304,7 @@ public sealed class FileWatcherServiceTests : IDisposable
             IncludeSubfolders = includeSubfolders,
             FileTypeFilter = fileTypeFilter,
             TargetCollectionId = collection.Id,
-            CreatedAt = DateTime.UtcNow
+            CreatedAt = watchedSince ?? DateTime.UtcNow
         });
         _db.SaveChanges();
         return collection.Id;
@@ -272,11 +328,16 @@ public sealed class FileWatcherServiceTests : IDisposable
         return document.Id;
     }
 
-    private string WriteFile(string relativePath, string content)
+    private string WriteFile(string relativePath, string content, DateTime? createdAt = null)
     {
         var path = Path.Combine(_folder, relativePath);
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         File.WriteAllText(path, content);
+        if (createdAt is { } time)
+        {
+            File.SetCreationTimeUtc(path, time);
+        }
+
         return path;
     }
 }
