@@ -7,7 +7,7 @@ The default AI model runs on your computer. Text leaves it only through services
 This page describes every feature, setting and data file. New here? Start with the [Quick start](user-guide/getting-started/quick-start.md).
 
 > **Version:** 2.5.1 "Chassis", December 29, 2026; see the [CHANGELOG](../CHANGELOG.md)
-> **Scope:** 29 navigation pages (`src/AgentX.App/MainWindow.xaml`), 37 database tables (`src/AgentX.Core/Data/AgentXDbContext.cs`), 6 UI languages (`src/AgentX.App/Strings/`)
+> **Scope:** 29 navigation pages (`src/AgentX.App/MainWindow.xaml`), 38 database tables (`src/AgentX.Core/Data/AgentXDbContext.cs`), 6 UI languages (`src/AgentX.App/Strings/`)
 > **Publisher:** Rocky Elsalaymeh (Strategia-X)
 > **Platform:** Windows 10 version 2004 (build 19041) or later, x64
 > **License:** MIT, see [LICENSE](../LICENSE)
@@ -474,14 +474,14 @@ All data lives under `%LOCALAPPDATA%\AgentX\`:
 
 ### Database Schema
 
-`AgentXDbContext` maps 37 entity types, one table each; `vec_embeddings`, the `fts_chunks` FTS5 table and `__EFMigrationsHistory` are managed outside the model. [DATABASE_SCHEMA.md](../DATABASE_SCHEMA.md) has the columns.
+`AgentXDbContext` maps 38 entity types, one table each; `vec_embeddings`, the `fts_chunks` FTS5 table and `__EFMigrationsHistory` are managed outside the model. [DATABASE_SCHEMA.md](../DATABASE_SCHEMA.md) has the columns.
 
 | Area | Tables |
 |---|---|
 | Documents and organization | `documents`, `document_chunks`, `collections`, `document_collections`, `tags`, `document_tags`, `annotations`, `watch_folders`, `indexing_jobs` |
 | Conversations | `conversations`, `messages`, `conversation_tags`, `conversation_summary_snapshots`, `conversation_summary_states`, `conversation_theme_clusters`, `conversation_theme_daily_metrics`, `conversation_theme_memberships`, `memories`, `system_prompts`, `feedback` |
 | Search and reports | `search_history`, `digest_reports` |
-| Automation and integration | `workflows`, `workflow_steps`, `workflow_runs`, `inbox_items`, `sync_logs`, `plugins`, `oauth_credentials`, `backups`, `workspace_profiles`, `user_settings` |
+| Automation and integration | `workflows`, `workflow_steps`, `workflow_runs`, `inbox_items`, `sync_logs`, `deletions`, `plugins`, `oauth_credentials`, `backups`, `workspace_profiles`, `user_settings` |
 | Temporal Identity | `temporal_beliefs`, `belief_conflicts`, `insight_moments`, `engagement_metrics`, `voice_profiles` |
 
 EF Core migrations are applied at startup by the migration runner, which adopts databases created before migrations existed.
@@ -511,7 +511,9 @@ The Collaborative Sync page exchanges encrypted `.axs` packages (AES-256-GCM, ke
 
 Every installation reads every package once and remembers which it has read; packages are not renamed. When the same record changed in two places, the later change wins. Changing the folder, the key or the scope writes everything again. Every installation needs version 2.3.0 or later: 2.2 renamed the packages it read, which hid them from the others.
 
-A package carries document records, Collections, tags, conversations, annotations and system prompts. It does not carry document files, passages or embeddings, chat messages, settings, deletions, or which Collections a document is in. A document arrives pending when its file exists at the same path on the receiving computer. The sync configuration, including the key, is stored in the database (`user_settings`).
+A package carries document records, Collections, tags, conversations, annotations and system prompts. It does not carry document files, passages or embeddings, chat messages, settings, or which Collections a document is in. A document arrives pending when its file exists at the same path on the receiving computer. The sync configuration, including the key, is stored in the database (`user_settings`).
+
+A deleted document, annotation or Collection is deleted on the other installations too, unless it was changed, annotated or imported again later. A deleted conversation is removed only where the copy has no messages. A package names a deleted item by a digest only, and an installation that joins keeps what it has.
 
 ### Calendar and Email Connectors
 

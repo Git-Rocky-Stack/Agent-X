@@ -787,7 +787,7 @@ public sealed class IndexingService : IIndexingService
                 document.Summary = null;
             }
 
-            document.ContentHash = file.ContentHash;
+            DocumentVersions.SetContentHash(document, file.ContentHash);
             document.FileSizeBytes = file.SizeBytes;
             document.FileModifiedAt = file.ModifiedAtUtc;
             document.WordCount = processed.WordCount;

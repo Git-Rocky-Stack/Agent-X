@@ -12,6 +12,7 @@ using AgentX.Core.Services.Chat;
 using AgentX.Core.Services.Chat.Models;
 using AgentX.Core.Services.Localization;
 using AgentX.Core.Services.Privacy;
+using AgentX.Core.Services.Sync;
 using AgentX.Core.Services.TemporalIdentity;
 using AgentX.Core.Services.TemporalIdentity.Models;
 using AgentX.Tests.Helpers;
@@ -24,6 +25,7 @@ namespace AgentX.Tests.ViewModels;
 public sealed class ChatViewModelTests
 {
     private readonly Mock<IConversationCoordinator> _conversationCoordinator = new();
+    private readonly Mock<ISyncService> _sync = new();
     private readonly Mock<IMessagingCoordinator> _messagingCoordinator = new();
     private readonly Mock<IVoiceCoordinator> _voiceCoordinator = new();
     private readonly Mock<IBranchingCoordinator> _branchingCoordinator = new();
@@ -2624,6 +2626,23 @@ public sealed class ChatViewModelTests
     }
 
     [Fact]
+    public async Task DeletingABranch_SaysWhatSyncDeletesElsewhere()
+    {
+        _sync.Setup(s => s.DeletionReachesOthersAsync(DeletedKinds.Conversation, new long[] { 78 })).ReturnsAsync(true);
+        var viewModel = await OpenBranchFamilyAsync(openConversationId: 78);
+        ConfirmationRequest? asked = null;
+        viewModel.ConfirmBranchActionAsync = request =>
+        {
+            asked = request;
+            return Task.FromResult(false);
+        };
+
+        await viewModel.DeleteBranchCommand.ExecuteAsync(null);
+
+        asked!.Message.Should().EndWith("\n\n" + _localization.GetString("Sync_ConversationDeletionNote"));
+    }
+
+    [Fact]
     public async Task ABranchThatWasNotDeleted_StaysOpen()
     {
         var viewModel = await OpenBranchFamilyAsync(openConversationId: 78);
@@ -3109,7 +3128,7 @@ public sealed class ChatViewModelTests
             _notificationService.Object,
             _temporalIdentity.Object,
             _privacyStatusService.Object,
-            localization ?? _localization);
+            localization ?? _localization, _sync.Object);
 
     private static ChatContextInspectionSnapshot CreateInspectionSnapshot(
         long conversationId,

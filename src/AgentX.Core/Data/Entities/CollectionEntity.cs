@@ -13,6 +13,9 @@ public class CollectionEntity
     public int DocumentCount { get; set; }
     public int SortOrder { get; set; }
 
+    /// <summary>Whether Collaborative Sync brought it here, so that it may also take it away again.</summary>
+    public bool IsFromSync { get; set; }
+
     // Navigation
     public CollectionEntity? ParentCollection { get; set; }
     public ICollection<CollectionEntity> ChildCollections { get; set; } = new List<CollectionEntity>();

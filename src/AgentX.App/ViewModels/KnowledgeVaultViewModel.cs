@@ -11,6 +11,7 @@ using AgentX.Core.Services.Annotations;
 using AgentX.Core.Services.Collections;
 using AgentX.Core.Services.Indexing;
 using AgentX.Core.Services.Localization;
+using AgentX.Core.Services.Sync;
 using AgentX.Core.Services.Tagging;
 using AgentX.Core.Services.TemporalIdentity;
 using AgentX.Core.Services.TemporalIdentity.Models;
@@ -37,6 +38,7 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
     private readonly IAutoTagService _autoTagService;
     private readonly ICollectionService _collectionService;
     private readonly ILocalizationService _localization;
+    private readonly ISyncService _sync;
     private readonly IWorkflowLaunchService _workflowLaunchService;
     private readonly IOperationsDrillInService _operationsDrillInService;
     private bool _suppressFilterRefresh;
@@ -238,7 +240,8 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
         IWorkflowLaunchService workflowLaunchService,
         IOperationsDrillInService operationsDrillInService,
         ITemporalIdentityService temporalIdentity,
-        IAnnotationService annotationService)
+        IAnnotationService annotationService,
+        ISyncService sync)
     {
         _documentService = documentService;
         _indexingService = indexingService;
@@ -249,8 +252,9 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
         CollectionOptions = new(CollectionPicker.List(_localization.GetString("Collections_All"), []));
         _workflowLaunchService = workflowLaunchService;
         _operationsDrillInService = operationsDrillInService;
+        _sync = sync;
         _documentEngagement = new EngagementTracker(temporalIdentity, EngagementTargetType.Document, () => UtcNow());
-        Notes = new DocumentNotesViewModel(annotationService, localization);
+        Notes = new DocumentNotesViewModel(annotationService, localization, sync);
 
         // Rows showed the status they were loaded with until the next refresh, so a document
         // imported as "pending" never turned "Indexed" (or "Failed") on screen.
@@ -891,6 +895,9 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
         await InitializeAsync();
     }
 
+    private Task<string?> SyncNoteAsync(params long[] ids) =>
+        SyncDeletionNote.ForAsync(_sync, _localization, DeletedKinds.Document, ids);
+
     [RelayCommand]
     private async Task DeleteDocumentAsync(long id)
     {
@@ -904,7 +911,7 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
             return;
         }
 
-        if (!await IsDeletionConfirmedAsync(new DocumentDeletionRequest(1, name)))
+        if (!await IsDeletionConfirmedAsync(new DocumentDeletionRequest(1, name, await SyncNoteAsync(id))))
         {
             Log.Information("Delete of document {DocumentId} was not confirmed", id);
             return;
@@ -1190,7 +1197,7 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
 
         // A single document is named in the confirmation; several are counted.
         var name = ids.Count == 1 ? await GetDocumentNameAsync(ids[0]) : null;
-        if (!await IsDeletionConfirmedAsync(new DocumentDeletionRequest(ids.Count, name)))
+        if (!await IsDeletionConfirmedAsync(new DocumentDeletionRequest(ids.Count, name, await SyncNoteAsync([.. ids]))))
         {
             Log.Information("Bulk delete of {Count} documents was not confirmed", ids.Count);
             return;
@@ -1668,4 +1675,5 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
 /// </summary>
 /// <param name="Count">How many documents would be deleted.</param>
 /// <param name="DocumentName">The file name when exactly one document would be deleted.</param>
-public sealed record DocumentDeletionRequest(int Count, string? DocumentName);
+/// <param name="SyncNote">What sync does with the deletion; null when only this computer is affected.</param>
+public sealed record DocumentDeletionRequest(int Count, string? DocumentName, string? SyncNote = null);

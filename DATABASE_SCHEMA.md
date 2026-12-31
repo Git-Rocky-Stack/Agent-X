@@ -28,7 +28,7 @@ This document describes the schema as the code of version 2.5.1 defines it:
 
 ### Conventions
 
-- **37 entity types, one table each.** Table names are set with `ToTable(...)` in snake_case.
+- **38 entity types, one table each.** Table names are set with `ToTable(...)` in snake_case.
   Column names are the C# property names (PascalCase), as EF generates them.
 - **Configuration** is fluent, in one `ConfigureXxx(ModelBuilder)` method per area. The only data
   annotations are three `[MaxLength]` attributes on `InboxItemEntity`.
@@ -104,8 +104,8 @@ is used. A `belief_conflicts` table created by the startup compatibility
 schema (see [Startup repairs](#startup-repairs)) has no foreign-key constraint either.
 
 Tables with no relationships: `search_history`, `system_prompts`, `user_settings`,
-`digest_reports`, `backups`, `inbox_items`, `workspace_profiles`, `sync_logs`, `plugins`,
-`oauth_credentials`, `insight_moments`, `engagement_metrics`, `voice_profiles`.
+`digest_reports`, `backups`, `inbox_items`, `workspace_profiles`, `sync_logs`, `deletions`,
+`plugins`, `oauth_credentials`, `insight_moments`, `engagement_metrics`, `voice_profiles`.
 
 ---
 
@@ -359,7 +359,8 @@ No indexes besides the primary key.
 | `MimeType` | TEXT | null | | MIME type |
 | `FileSizeBytes` | INTEGER | req | | File size |
 | `ContentHash` | TEXT | req | | SHA-256 of the file, used for duplicate detection |
-| `ImportedAt` | TEXT | req | | Import time |
+| `EarlierHashes` | TEXT | null | | Hashes it had before its file changed, oldest first, separated by commas (at most 50); sync finds the versions other computers have by them |
+| `ImportedAt` | TEXT | req | | Import time; sync raises it to the latest import on any computer |
 | `FileModifiedAt` | TEXT | req | | File's last write time |
 | `LastIndexedAt` | TEXT | null | | Last completed indexing |
 | `IndexingStatus` | TEXT | req | `'pending'` | `pending`, `processing`, `completed` or `failed` |
@@ -372,6 +373,7 @@ No indexes besides the primary key.
 | `Language` | TEXT | null | | Language of a recording or web page, or the programming language of a code file |
 | `ThumbnailPath` | TEXT | null | | Not written by the app |
 | `MetadataJson` | TEXT | null | | Extra metadata as JSON |
+| `IsFromSync` | INTEGER | req | `0` | Collaborative Sync brought it here |
 
 **Indexes:** `ContentHash`, `FileType`, `IndexingStatus`, `ImportedAt`, `FileName`.
 
@@ -418,6 +420,7 @@ No indexes besides the primary key.
 | `UpdatedAt` | TEXT | req | Last change |
 | `DocumentCount` | INTEGER | req | Denormalized document count |
 | `SortOrder` | INTEGER | req | Display order |
+| `IsFromSync` | INTEGER | req | Collaborative Sync brought it here |
 
 **Index:** `ParentCollectionId`.
 
@@ -484,6 +487,7 @@ No indexes besides the primary key.
 | `Color` | TEXT | req | `'yellow'` | `yellow`, `green`, `blue`, `red` or `purple` |
 | `CreatedAt` | TEXT | req | | Creation time |
 | `UpdatedAt` | TEXT | req | | Last change |
+| `IsFromSync` | INTEGER | req | `0` | Collaborative Sync brought it here |
 
 **Indexes:** `DocumentId`, `ChunkId`, `Color`, `CreatedAt`.
 
@@ -676,6 +680,24 @@ message "Interrupted: Agent-X closed before this run finished."
 | `IsSuccess` | INTEGER | req | The pass completed |
 
 **Indexes:** `SyncedAt`, `Direction`, `IsSuccess`.
+
+---
+
+### DeletionEntity
+**Table:** `deletions`
+**Purpose:** Remembers that an item was deleted, so that Collaborative Sync can tell the other
+computers and neither a package nor a watch folder brings it back. It holds no name and no text.
+
+| Column | Type | Null | Notes |
+|--------|------|------|-------|
+| `Id` | INTEGER | req | Primary key |
+| `Kind` | TEXT | req | `DeletedDocument`, `DeletedAnnotation`, `DeletedCollection` or `DeletedConversation` |
+| `KeyDigest` | TEXT | req | SHA-256 of the item's natural key, in hexadecimal; a document whose file changed has one row for each version |
+| `DeletedAt` | TEXT | req | When it was deleted, on the computer where that happened |
+| `IsLocal` | INTEGER | req | Deleted on this computer and in the scope of sync; only these are sent |
+| `CollectionIds` | TEXT | null | Local ids of its collections, for the scope `SelectedCollections` |
+
+**Index:** `Kind` + `KeyDigest` unique: one row per item, with its latest deletion.
 
 ---
 
@@ -1041,6 +1063,7 @@ The migrations live in `src/AgentX.Core/Data/Migrations/`; the model snapshot is
 | `20260503000000_AddEmbeddingModelVersioning` | Adds `EmbeddingModelVersion`, `EmbeddingDimensions` and `EmbeddedAt` to `document_chunks` and `memories`, and `EmbeddingDimensions` to `messages` |
 | `20260528120000_DropLicensesTable` | Drops `licenses`: Agent-X has no license tiers |
 | `20261223120000_AddSearchFileTypeFilter` | Adds `FileTypeFilter` to `search_history` |
+| `20261229120000_AddDeletions` | Creates `deletions`; adds `IsFromSync` to `documents`, `annotations` and `collections`, and `documents.EarlierHashes` |
 
 Only the first three migrations have `.Designer.cs` files; the later ones carry their
 `[DbContext]` and `[Migration]` attributes in the migration file itself.

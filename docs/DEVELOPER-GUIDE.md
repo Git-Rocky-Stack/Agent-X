@@ -247,7 +247,7 @@ src/AgentX.Core/
   Data/                 AgentXDbContext, AgentXDbContextFactory (design time),
                         SerializingConcurrencyDetector, SerializingQueryCompiler,
                         EncryptedConnectionFactory
-    Entities/           32 of the 37 EF entities (the other five are in
+    Entities/           33 of the 38 EF entities (the other five are in
                         Services/TemporalIdentity/Models)
     Migrations/         The migrations (listed in 6.3) and the model snapshot
     MigrationRunner/    MigrationRunner, MigrationResult, BaselineSchemaIncompleteException
@@ -1063,11 +1063,11 @@ chords is a `Chord` list with more than one `KeyChord`.
 The database is one SQLite file at `%LocalAppData%\AgentX\agentx.db`. The native SQLite library
 is SQLCipher (`SQLitePCLRaw.bundle_e_sqlcipher`) whether or not encryption is on; when it is on,
 `IEncryptedConnectionFactory` applies the key (`PRAGMA key`) to every connection. The EF model maps
-37 entities to snake_case tables; two more tables are created with raw SQL:
+38 entities to snake_case tables; two more tables are created with raw SQL:
 
 | Table | Created by | Purpose |
 |---|---|---|
-| 37 EF tables | Migrations and `MigrationRunner` | Conversations, messages, documents, chunks, collections, tags, memories, inbox, workflows, sync, plugins, temporal identity and more |
+| 38 EF tables | Migrations and `MigrationRunner` | Conversations, messages, documents, chunks, collections, tags, memories, inbox, workflows, sync, plugins, temporal identity and more |
 | `fts_chunks` | `KeywordSearchService.InitializeFtsAsync()` | FTS5 keyword index over chunk text |
 | `vec_embeddings` | The vector store's `InitializeAsync()` | Embedding vectors (float32 BLOBs) with their precomputed norms |
 
@@ -1175,6 +1175,7 @@ the recovery state described in [4.7](#47-error-handling-strategy).
 | `20260503000000_AddEmbeddingModelVersioning` | Embedding model version, dimensions and time on chunks and memories |
 | `20260528120000_DropLicensesTable` | Drops `licenses` (there are no license tiers) |
 | `20261223120000_AddSearchFileTypeFilter` | Adds `FileTypeFilter` to `search_history` |
+| `20261229120000_AddDeletions` | Creates `deletions`; adds `IsFromSync` to `documents`, `annotations` and `collections`, and `documents.EarlierHashes` |
 
 **Adding a migration.** Restore the pinned tool first (`dotnet tool restore`), then from the
 repository root:

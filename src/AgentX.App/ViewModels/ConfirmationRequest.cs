@@ -9,6 +9,10 @@ namespace AgentX.App.ViewModels;
 /// </summary>
 public sealed record ConfirmationRequest(string Title, string Message, string ConfirmText, string CancelText)
 {
+    /// <summary>The same question with <paramref name="note"/> as a paragraph of its own, if there is one.</summary>
+    public ConfirmationRequest WithNote(string? note) =>
+        note is null ? this : this with { Message = $"{Message}\n\n{note}" };
+
     /// <summary>
     /// Asks <paramref name="confirm"/>. No handler, or a dialog that fails to open, counts as
     /// "not confirmed": nothing is deleted without an answer.

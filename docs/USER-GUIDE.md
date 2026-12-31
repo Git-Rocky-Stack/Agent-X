@@ -394,7 +394,7 @@ The Knowledge Vault (`Ctrl+I`) lists your documents and shows how far they are i
 - **Import Files**: pick one or more files. The picker offers every format Agent-X can read, including images, audio, web shortcuts and formats added by active plugins.
 - **Import Folder**: imports every supported file in a folder and its subfolders, including images and audio.
 - **Drag and drop**: while the vault is empty, drop files or folders on the page. Once documents are listed there is no drop area.
-- **Watch folders** (Settings > Knowledge Vault > Watch Folders): folders Agent-X keeps importing from. Add one with **Add Folder**, with or without its subfolders. While **Auto-index watch folders** is on, Agent-X imports the supported files already in it, then new and changed files while it runs. Removing a folder stops watching it; documents already imported stay. Adding or removing a folder takes effect at once, and turning **Auto-index watch folders** on or off takes effect when you save settings.
+- **Watch folders** (Settings > Knowledge Vault > Watch Folders): folders Agent-X keeps importing from. Add one with **Add Folder**, with or without its subfolders. While **Auto-index watch folders** is on, Agent-X imports the supported files already in it, then new and changed files while it runs. Removing a folder stops watching it; documents already imported stay. A document you delete is not imported again while its file stays unchanged, even if you move the file to another watch folder; import the file yourself to bring it back. Adding or removing a folder takes effect at once, and turning **Auto-index watch folders** on or off takes effect when you save settings.
 - Web Import, accepted Smart Inbox items, and workflow results saved as documents.
 
 Import Files and drag and drop first compare each file's content with the vault. Exact copies of documents already there are listed, and you choose **Skip Duplicates**, **Import All**, or **Cancel Import**. A folder import skips such copies and says how many. Every import ends with a line that counts what was imported and names the files that were not, with the reason.
@@ -908,8 +908,19 @@ All computers that share a folder need Agent-X 2.3.0 or later.
 
 - Original files, their text, and their index. A document whose file is at the same path on the other computer is indexed there; otherwise it is marked **Failed** there, with the reason.
 - Chat messages and settings.
-- Deletions: what you delete on one computer stays on the others.
 - Which documents a collection holds: collections arrive empty.
+
+### What happens when you delete
+
+- A document, annotation, or collection you delete is deleted on the other computers at their next sync: a document with its searchable text and its annotations, a collection without its documents. The files on disk are never touched. The question before the deletion says when sync is involved.
+- The later action wins. If you annotate a document after it was deleted elsewhere, it stays and returns to every computer. If it is gone already, import its file again: it returns everywhere, without the annotations from before.
+- A conversation disappears elsewhere only where the copy has no messages. Where the messages are, delete it there.
+- A computer that is new to the sync folder, or that changes the folder or the key, keeps what it has.
+- With **Selected Collections**, a computer loses only what is in those collections and what sync brought to it.
+- If you changed the file of a document, delete the document on the computer where you changed it. Deleted on another one, it stays there.
+- After you restore a backup, the next sync deletes again what the other computers deleted since. To get a document back, import its file again after that sync.
+- Every computer needs a version later than 2.5.1. Older ones ignore deletions, and what you deleted with an older version has to be deleted once more on the other computers.
+- Encrypted packages already in the sync folder can still hold the name, summary, and annotations of a document you deleted since, but not its full text.
 
 ### Configuration
 
@@ -1290,7 +1301,7 @@ In `%LocalAppData%\AgentX\`.
 
 **Can I move Agent-X to another computer?**
 
-Backup & Restore moves the database and the pages saved by Web Import; files you imported from other folders are not in the backup, so copy them to the same paths or import them again. A backup of an encrypted database can only be restored by the installation and Windows account that created it. Collaborative Sync exchanges records only: no document files, no chat messages, and no deletions.
+Backup & Restore moves the database and the pages saved by Web Import; files you imported from other folders are not in the backup, so copy them to the same paths or import them again. A backup of an encrypted database can only be restored by the installation and Windows account that created it. Collaborative Sync exchanges records only: no document files and no chat messages.
 
 **Why should I use collections if search already works?**
 

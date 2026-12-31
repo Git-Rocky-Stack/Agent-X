@@ -1,6 +1,7 @@
 using AgentX.App.ViewModels;
 using AgentX.Core.Data.Entities;
 using AgentX.Core.Services.Annotations;
+using AgentX.Core.Services.Sync;
 using AgentX.Tests.Helpers;
 using FluentAssertions;
 using Moq;
@@ -365,7 +366,7 @@ public sealed class DocumentNotesViewModelTests
         viewModel.ShowNoTextHint.Should().BeFalse("the text may exist; it only could not be read");
     }
 
-    private DocumentNotesViewModel CreateViewModel() => new(_annotations.Object, ReswLocalization.For());
+    private DocumentNotesViewModel CreateViewModel() => new(_annotations.Object, ReswLocalization.For(), Mock.Of<ISyncService>());
 
     /// <summary>
     /// Serves <paramref name="texts"/> as the passages of <paramref name="documentId"/>, with

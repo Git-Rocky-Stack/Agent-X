@@ -4,6 +4,7 @@ using AgentX.App.ViewModels.Coordinators;
 using AgentX.Core.Services.Chat.Models;
 using AgentX.Core.Services.Localization;
 using AgentX.Core.Services.Shortcuts;
+using AgentX.Core.Services.Sync;
 using Microsoft.UI.Input;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -541,7 +542,9 @@ public sealed partial class ChatPage : Page
             localization.GetString("Chat_DeleteConversationTitle"),
             localization.GetString("Chat_DeleteConversationBody", conversation.Title),
             localization.GetString("Chat_DeleteConversationConfirm"),
-            localization.GetString("Chat_DeleteConversationCancel"));
+            localization.GetString("Chat_DeleteConversationCancel"))
+            .WithNote(await SyncDeletionNote.ForAsync(
+                App.GetService<ISyncService>(), localization, DeletedKinds.Conversation, conversation.Id));
         if (await ConfirmationDialog.ShowAsync(XamlRoot, request))
         {
             await ViewModel.DeleteConversationCommand.ExecuteAsync(conversation.Id);

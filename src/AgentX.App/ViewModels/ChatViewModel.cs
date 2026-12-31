@@ -19,6 +19,7 @@ using AgentX.Core.Services.Chat.Models;
 using AgentX.Core.Services.Feedback;
 using AgentX.Core.Services.Localization;
 using AgentX.Core.Services.Privacy;
+using AgentX.Core.Services.Sync;
 using AgentX.Core.Services.TemporalIdentity;
 using AgentX.Core.Services.TemporalIdentity.Models;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -365,6 +366,7 @@ public partial class ChatViewModel : ObservableObject, IDisposable
     private readonly ITemporalIdentityService _temporalIdentity;
     private readonly IPrivacyStatusService _privacyStatusService;
     private readonly ILocalizationService _localization;
+    private readonly ISyncService _sync;
 
     // -- Streaming assistant message (for token-by-token updates) --
     // The generation streaming into the screen. Null when nothing this view model started is
@@ -414,7 +416,8 @@ public partial class ChatViewModel : ObservableObject, IDisposable
         INotificationService notificationService,
         ITemporalIdentityService temporalIdentity,
         IPrivacyStatusService privacyStatusService,
-        ILocalizationService localization)
+        ILocalizationService localization,
+        ISyncService sync)
     {
         _conversationCoordinator = conversationCoordinator;
         _messagingCoordinator = messagingCoordinator;
@@ -429,6 +432,7 @@ public partial class ChatViewModel : ObservableObject, IDisposable
         _temporalIdentity = temporalIdentity;
         _privacyStatusService = privacyStatusService;
         _localization = localization;
+        _sync = sync;
 
         FolderFilter = new FilterPicker<string>(_localization.GetString("Chat_AllConversations"));
         FolderFilter.PropertyChanged += OnFolderFilterChanged;
@@ -1913,7 +1917,9 @@ public partial class ChatViewModel : ObservableObject, IDisposable
             _localization.GetString("Chat_DeleteBranchTitle"),
             _localization.GetString("Chat_DeleteBranchBody", BranchTitle(branch)),
             _localization.GetString("Chat_DeleteConversationConfirm"),
-            _localization.GetString("Chat_DeleteConversationCancel"));
+            _localization.GetString("Chat_DeleteConversationCancel"))
+            .WithNote(await SyncDeletionNote.ForAsync(
+                _sync, _localization, DeletedKinds.Conversation, branch.Conversation.Id));
         if (!await request.IsConfirmedByAsync(ConfirmBranchActionAsync)) return;
 
         // Nothing may still be writing into the thread being deleted

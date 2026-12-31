@@ -118,6 +118,7 @@
     <Compile Include="..\..\src\AgentX.App\ViewModels\PluginManagerViewModel.cs" Link="ViewModels\PluginManagerViewModel.cs" />
     <!-- The confirmation both of them ask the page for before deleting or uninstalling. -->
     <Compile Include="..\..\src\AgentX.App\ViewModels\ConfirmationRequest.cs" Link="ViewModels\ConfirmationRequest.cs" />
+    <Compile Include="..\..\src\AgentX.App\ViewModels\SyncDeletionNote.cs" Link="ViewModels\SyncDeletionNote.cs" />
     <!-- The Hardware Advisor, and the download its rows share with the Model Manager. -->
     <Compile Include="..\..\src\AgentX.App\ViewModels\ModelDownload.cs" Link="ViewModels\ModelDownload.cs" />
     <Compile Include="..\..\src\AgentX.App\ViewModels\RecommendedModel.cs" Link="ViewModels\RecommendedModel.cs" />

@@ -35,6 +35,13 @@ internal static class SyncNaturalKeys
             ? HashPrefix + contentHash.Trim()
             : PathPrefix + (filePath ?? string.Empty) + Separator + (fileName ?? string.Empty);
 
+    /// <summary>
+    /// The key of an earlier version of a document. Here the content alone is not enough: every
+    /// document made from a template began with the content of the template.
+    /// </summary>
+    public static string ForEarlierVersion(string contentHash, string? fileName) =>
+        "was:" + contentHash.Trim() + Separator + (fileName ?? string.Empty);
+
     /// <summary>Splits a document key into its content hash, or its path and file name.</summary>
     public static bool TryParseDocument(string? key, out string? contentHash, out string? filePath, out string? fileName)
     {
@@ -118,6 +125,13 @@ internal static class SyncNaturalKeys
 
     public static string ForConversation(DateTime createdAt, string? title) =>
         createdAt.Ticks.ToString(CultureInfo.InvariantCulture) + Separator + (title ?? string.Empty);
+
+    /// <summary>
+    /// The key of a deleted conversation: its creation time alone. Titles change, also after a
+    /// conversation has reached another computer.
+    /// </summary>
+    public static string ForDeletedConversation(DateTime createdAt) =>
+        createdAt.Ticks.ToString(CultureInfo.InvariantCulture);
 
     public static bool TryParseConversation(string? key, out DateTime createdAt, out string title)
     {

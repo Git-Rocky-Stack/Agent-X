@@ -3,6 +3,7 @@ using System.Text;
 using AgentX.Core.Data;
 using AgentX.Core.Data.Entities;
 using AgentX.Core.Helpers;
+using AgentX.Core.Services.Sync;
 using AgentX.Core.Services.TemporalIdentity;
 using Microsoft.EntityFrameworkCore;
 using Serilog;
@@ -424,8 +425,7 @@ public class AnnotationService : IAnnotationService
                 return;
             }
 
-            _db.Annotations.Remove(annotation);
-            await _db.SaveChangesAsync();
+            await RemoveAsync([annotation]);
 
             _log.Information("Deleted annotation {AnnotationId}", annotationId);
         }
@@ -434,6 +434,15 @@ public class AnnotationService : IAnnotationService
             _log.Error(ex, "Failed to delete annotation {AnnotationId}", annotationId);
             throw;
         }
+    }
+
+    /// <summary>Removes the annotations and records it, under one gate so that both are in one save.</summary>
+    private async Task RemoveAsync(IReadOnlyList<AnnotationEntity> annotations)
+    {
+        using var gate = _db.EnterDatabaseGate();
+        await DeletionLog.StageAnnotationsAsync(_db, annotations).ConfigureAwait(false);
+        _db.Annotations.RemoveRange(annotations);
+        await _db.SaveChangesAsync().ConfigureAwait(false);
     }
 
     /// <inheritdoc />
@@ -453,8 +462,7 @@ public class AnnotationService : IAnnotationService
                 return;
             }
 
-            _db.Annotations.RemoveRange(annotations);
-            await _db.SaveChangesAsync();
+            await RemoveAsync(annotations);
 
             _log.Information(
                 "Deleted {Count} annotations for document {DocumentId}",

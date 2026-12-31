@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using AgentX.Core.Data.Entities;
 using AgentX.Core.Services.Annotations;
 using AgentX.Core.Services.Localization;
+using AgentX.Core.Services.Sync;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Serilog;
@@ -26,6 +27,7 @@ public partial class DocumentNotesViewModel : ObservableObject
 
     private readonly IAnnotationService _annotations;
     private readonly ILocalizationService _localization;
+    private readonly ISyncService _sync;
 
     // A document switch claims the next document generation and every passage load the next
     // passage generation. A load that is no longer the newest when its data arrives belongs to
@@ -37,9 +39,10 @@ public partial class DocumentNotesViewModel : ObservableObject
     private AnnotationPassage? _passage;
     private AnnotationRange? _draftRange;
 
-    public DocumentNotesViewModel(IAnnotationService annotations, ILocalizationService localization)
+    public DocumentNotesViewModel(IAnnotationService annotations, ILocalizationService localization, ISyncService sync)
     {
         _annotations = annotations;
+        _sync = sync;
         _localization = localization;
     }
 
@@ -326,7 +329,8 @@ public partial class DocumentNotesViewModel : ObservableObject
                 "Annot_DeleteConfirmMessage",
                 _documentName ?? _localization.GetString("Annot_UnknownDocument")),
             _localization.GetString("Annot_DeleteConfirmButton"),
-            _localization.GetString("Annot_ConfirmCancelButton"));
+            _localization.GetString("Annot_ConfirmCancelButton"))
+            .WithNote(await SyncDeletionNote.ForAsync(_sync, _localization, DeletedKinds.Annotation, annotationId));
         if (!await question.IsConfirmedByAsync(ConfirmDestructiveActionAsync))
         {
             Log.Information("Delete of annotation {AnnotationId} was not confirmed", annotationId);

@@ -1,8 +1,10 @@
 using System.Diagnostics;
+using System.Globalization;
 using System.Security.Cryptography;
 using System.Text.Json;
 using AgentX.Core.Data;
 using AgentX.Core.Data.Entities;
+using AgentX.Core.Documents;
 using AgentX.Core.Services.Sync.Codec;
 using AgentX.Core.Services.Sync.ConflictResolution;
 using AgentX.Core.Services.Sync.Models;
@@ -42,7 +44,7 @@ namespace AgentX.Core.Services.Sync;
 ///   called concurrently without data races, and complete passes are serialised by
 ///   <see cref="_passGate"/> so a manual pass never overlaps a scheduled one.
 /// </summary>
-public sealed class SyncService : ISyncService
+public sealed partial class SyncService : ISyncService
 {
     // ---- Constants ----
 
@@ -82,6 +84,7 @@ public sealed class SyncService : ISyncService
     private readonly ISyncTransport _transport;
     private readonly ISyncPackageCodec _codec;
     private readonly ISyncConflictResolver _conflictResolver;
+    private readonly IDocumentService _documents;
 
     /// <summary>Current sync status, mutated only through <see cref="SetStatus"/>.</summary>
     private SyncStatus _status = new();
@@ -97,6 +100,9 @@ public sealed class SyncService : ISyncService
 
     /// <summary>Serialises complete sync passes (manual and scheduled).</summary>
     private readonly SemaphoreSlim _passGate = new(1, 1);
+
+    /// <summary>How many packages are read before the first of them is applied.</summary>
+    internal const int PackagesPerBatch = 200;
 
     /// <summary>Cancels the currently-running auto-sync loop when not null.</summary>
     private CancellationTokenSource? _autoSyncCts;
@@ -124,12 +130,14 @@ public sealed class SyncService : ISyncService
     /// <param name="transport">File-system transport for .axs files.</param>
     /// <param name="codec">Serialisation and encryption codec.</param>
     /// <param name="conflictResolver">Last-writer-wins conflict resolution engine.</param>
+    /// <param name="documents">Deletes a document together with its text, keyword rows and vectors.</param>
     public SyncService(
         AgentXDbContext dbContext,
         ILogger logger,
         ISyncTransport transport,
         ISyncPackageCodec codec,
-        ISyncConflictResolver conflictResolver)
+        ISyncConflictResolver conflictResolver,
+        IDocumentService documents)
     {
         _db = dbContext ?? throw new ArgumentNullException(nameof(dbContext));
         _log = (logger ?? throw new ArgumentNullException(nameof(logger)))
@@ -137,6 +145,7 @@ public sealed class SyncService : ISyncService
         _transport = transport ?? throw new ArgumentNullException(nameof(transport));
         _codec = codec ?? throw new ArgumentNullException(nameof(codec));
         _conflictResolver = conflictResolver ?? throw new ArgumentNullException(nameof(conflictResolver));
+        _documents = documents ?? throw new ArgumentNullException(nameof(documents));
 
         _log.Information("SyncService initialised");
     }
@@ -174,8 +183,16 @@ public sealed class SyncService : ISyncService
             config.SyncIntervalMinutes,
             config.SyncScope);
 
-        var json = JsonSerializer.Serialize(config, JsonOptions);
-        await UpsertSettingAsync(SyncConfigKey, json).ConfigureAwait(false);
+        var before = await GetConfigurationAsync().ConfigureAwait(false);
+        using (_db.EnterDatabaseGate())
+        {
+            // Together, and without a catch: a computer that does not know when it joined would
+            // delete from its own library what others deleted long ago
+            await using var transaction = await _db.Database.BeginTransactionAsync().ConfigureAwait(false);
+            await RecordNewConfigurationAsync(before, config).ConfigureAwait(false);
+            await UpsertSettingAsync(SyncConfigKey, JsonSerializer.Serialize(config, JsonOptions)).ConfigureAwait(false);
+            await transaction.CommitAsync().ConfigureAwait(false);
+        }
 
         _log.Information("SyncService.ConfigureAsync: configuration saved");
     }
@@ -377,7 +394,8 @@ public sealed class SyncService : ISyncService
     {
         ArgumentNullException.ThrowIfNull(changeSet);
 
-        var result = await ImportChangeSetAsync(changeSet, ct).ConfigureAwait(false);
+        var pass = await PrepareImportAsync([changeSet]).ConfigureAwait(false);
+        var result = await ImportChangeSetAsync(changeSet, pass, ct).ConfigureAwait(false);
         return result.Applied;
     }
 
@@ -388,6 +406,7 @@ public sealed class SyncService : ISyncService
     /// </summary>
     private async Task<SyncImportResult> ImportChangeSetAsync(
         SyncChangeSet changeSet,
+        ImportPass pass,
         CancellationToken ct)
     {
         var sw = Stopwatch.StartNew();
@@ -412,6 +431,7 @@ public sealed class SyncService : ISyncService
             {
                 LocalDeviceId = await GetOrCreateDeviceIdAsync().ConfigureAwait(false),
                 RemoteDeviceId = changeSet.DeviceId ?? string.Empty,
+                Pass = pass,
             };
 
             var result = await ApplyChangesAsync(changeSet.Changes, context, ct).ConfigureAwait(false);
@@ -739,64 +759,137 @@ public sealed class SyncService : ISyncService
 
         var inFolder = _transport.ListPeerFiles(config.SyncFolderPath, localDeviceId);
         var state = await LoadSyncStateAsync().ConfigureAwait(false);
-        var unread = inFolder.Where(name => !state.ImportedFiles.Contains(name)).ToList();
-        result.PeerFilesFound = unread.Count;
+        result.PeerFilesFound = inFolder.Count(name => !state.ImportedFiles.Contains(name));
 
-        foreach (var fileName in unread)
+        // Versions before 2.6 counted deletions as read without carrying them out, so after the
+        // update the packages they knew are read once more, for their deletions only
+        var catchesUp = !state.KnowsDeletions;
+        var pending = inFolder.Where(name => !state.KnowsDeletions || !state.ImportedFiles.Contains(name));
+        foreach (var batch in pending.Chunk(PackagesPerBatch))
+        {
+            // All of a batch are read before the first is applied: see PrepareImportAsync
+            var packages = new Queue<(string FileName, SyncChangeSet ChangeSet)>();
+            foreach (var fileName in batch)
+            {
+                ct.ThrowIfCancellationRequested();
+
+                if (state.ImportedFiles.Contains(fileName))
+                {
+                    var (deletions, isRead) = await ReadDeletionsAsync(config, fileName, ct).ConfigureAwait(false);
+                    catchesUp &= isRead;
+                    if (deletions is not null)
+                        packages.Enqueue((fileName, deletions));
+                }
+                else if (await ReadPackageAsync(config, fileName, result, ct).ConfigureAwait(false) is { } changeSet)
+                {
+                    packages.Enqueue((fileName, changeSet));
+                }
+            }
+
+            catchesUp &= await ApplyPackagesAsync(packages, state.ImportedFiles, inFolder, result, ct).ConfigureAwait(false);
+        }
+
+        if (catchesUp)
+            await UpdateSyncStateAsync(current => current.KnowsDeletions = true).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// The deletions in a package that was read before, or null when it has none, and whether it
+    /// could be opened. One that this key does not open was read under another: nothing to report.
+    /// </summary>
+    private async Task<(SyncChangeSet? Deletions, bool IsRead)> ReadDeletionsAsync(
+        SyncConfiguration config, string fileName, CancellationToken ct)
+    {
+        try
+        {
+            var data = await _transport.ReadSyncFileAsync(config.SyncFolderPath, fileName, ct).ConfigureAwait(false);
+            var changeSet = _codec.Deserialise(_codec.Decrypt(data, config.EncryptionKey));
+            changeSet.Changes = changeSet.Changes.Where(c => c.ChangeType == SyncChangeType.Deleted).ToList();
+            return (changeSet.Changes.Count == 0 ? null : changeSet, true);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            _log.Warning(ex, "SyncService: {FileName} cannot be opened yet to look for deletions", fileName);
+            return (null, false);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            _log.Debug(ex, "SyncService: {FileName} was read before and cannot be read now", fileName);
+            return (null, true);
+        }
+    }
+
+    /// <summary>Reads a new package; null when it cannot be read now, which <paramref name="result"/> then says.</summary>
+    private async Task<SyncChangeSet?> ReadPackageAsync(
+        SyncConfiguration config, string fileName, SyncRunResult result, CancellationToken ct)
+    {
+        _log.Information("SyncService.ImportPeerFilesAsync: processing peer file {FileName}", fileName);
+
+        byte[] data;
+        try
+        {
+            data = await _transport.ReadSyncFileAsync(config.SyncFolderPath, fileName, ct).ConfigureAwait(false);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // Usually still being copied by the network share or the cloud client
+            _log.Warning(ex, "SyncService.ImportPeerFilesAsync: {FileName} cannot be opened yet", fileName);
+            return null;
+        }
+
+        if (!_codec.IsValidHeader(data))
+        {
+            _log.Warning(
+                "SyncService.ImportPeerFilesAsync: {FileName} has an invalid header, skipping",
+                fileName);
+            result.PeerFilesUnreadable++;
+            result.Errors.Add($"{fileName}: not a valid sync file.");
+            return null;
+        }
+
+        try
+        {
+            return _codec.Deserialise(_codec.Decrypt(data, config.EncryptionKey));
+        }
+        catch (CryptographicException ex)
+        {
+            _log.Warning(ex,
+                "SyncService.ImportPeerFilesAsync: decryption failed for {FileName}, " +
+                "wrong passphrase or corrupted file",
+                fileName);
+            result.PeerFilesUnreadable++;
+            result.Errors.Add($"{fileName}: could not be decrypted (wrong passphrase or corrupted file).");
+            return null;
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            _log.Error(ex, "SyncService.ImportPeerFilesAsync: could not read {FileName}", fileName);
+            result.PeerFilesUnreadable++;
+            result.Errors.Add($"{fileName}: could not be read ({ex.Message}).");
+            return null;
+        }
+    }
+
+    /// <summary>Applies the packages of one batch and remembers each that was applied completely.</summary>
+    /// <returns>Whether all that were read before (<paramref name="known"/>) were applied completely.</returns>
+    private async Task<bool> ApplyPackagesAsync(
+        Queue<(string FileName, SyncChangeSet ChangeSet)> packages,
+        IReadOnlySet<string> known,
+        IReadOnlyList<string> inFolder,
+        SyncRunResult result,
+        CancellationToken ct)
+    {
+        var knownAreDone = true;
+        var pass = await PrepareImportAsync(packages.Select(package => package.ChangeSet)).ConfigureAwait(false);
+        while (packages.TryDequeue(out var package))
         {
             ct.ThrowIfCancellationRequested();
 
-            _log.Information("SyncService.ImportPeerFilesAsync: processing peer file {FileName}", fileName);
-
-            byte[] data;
-            try
-            {
-                data = await _transport.ReadSyncFileAsync(config.SyncFolderPath, fileName, ct).ConfigureAwait(false);
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-            {
-                // Usually still being copied by the network share or the cloud client
-                _log.Warning(ex, "SyncService.ImportPeerFilesAsync: {FileName} cannot be opened yet", fileName);
-                continue;
-            }
-
-            if (!_codec.IsValidHeader(data))
-            {
-                _log.Warning(
-                    "SyncService.ImportPeerFilesAsync: {FileName} has an invalid header, skipping",
-                    fileName);
-                result.PeerFilesUnreadable++;
-                result.Errors.Add($"{fileName}: not a valid sync file.");
-                continue;
-            }
-
-            SyncChangeSet changeSet;
-            try
-            {
-                changeSet = _codec.Deserialise(_codec.Decrypt(data, config.EncryptionKey));
-            }
-            catch (CryptographicException ex)
-            {
-                _log.Warning(ex,
-                    "SyncService.ImportPeerFilesAsync: decryption failed for {FileName}, " +
-                    "wrong passphrase or corrupted file",
-                    fileName);
-                result.PeerFilesUnreadable++;
-                result.Errors.Add($"{fileName}: could not be decrypted (wrong passphrase or corrupted file).");
-                continue;
-            }
-            catch (Exception ex) when (ex is not OperationCanceledException)
-            {
-                _log.Error(ex, "SyncService.ImportPeerFilesAsync: could not read {FileName}", fileName);
-                result.PeerFilesUnreadable++;
-                result.Errors.Add($"{fileName}: could not be read ({ex.Message}).");
-                continue;
-            }
-
+            var (fileName, changeSet) = package;
             SyncImportResult imported;
             try
             {
-                imported = await ImportChangeSetAsync(changeSet, ct).ConfigureAwait(false);
+                imported = await ImportChangeSetAsync(changeSet, pass, ct).ConfigureAwait(false);
             }
             catch (OperationCanceledException) when (ct.IsCancellationRequested)
             {
@@ -807,6 +900,7 @@ public sealed class SyncService : ISyncService
                 _log.Error(ex,
                     "SyncService.ImportPeerFilesAsync: import of {FileName} failed, it will be retried",
                     fileName);
+                knownAreDone &= !known.Contains(fileName);
                 result.PeerFilesPendingRetry++;
                 result.Errors.Add($"{fileName}: import failed ({ex.Message}); it will be retried.");
                 continue;
@@ -822,6 +916,7 @@ public sealed class SyncService : ISyncService
             {
                 // Not remembered as read: the failed changes are retried next cycle and the ones
                 // already applied are recognised as current by last writer wins.
+                knownAreDone &= !known.Contains(fileName);
                 result.PeerFilesPendingRetry++;
                 _log.Warning(
                     "SyncService.ImportPeerFilesAsync: {Failed} change(s) in {FileName} failed; it is read again next time",
@@ -829,9 +924,14 @@ public sealed class SyncService : ISyncService
                 continue;
             }
 
+            if (known.Contains(fileName))
+                continue;
+
             await RecordPeerImportAsync(fileName, changeSet, inFolder).ConfigureAwait(false);
             result.PeerFilesImported++;
         }
+
+        return knownAreDone;
     }
 
     // ---- Private: change collection ----
@@ -844,18 +944,7 @@ public sealed class SyncService : ISyncService
         var changes = new List<SyncChange>();
         var cutoff = since ?? DateTime.MinValue;
 
-        HashSet<long>? selectedCollectionIds = null;
-
-        if (config.SyncScope == SyncScope.SelectedCollections
-            && !string.IsNullOrWhiteSpace(config.SelectedCollectionIds))
-        {
-            selectedCollectionIds = config.SelectedCollectionIds
-                .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-                .Select(s => long.TryParse(s, out var id) ? id : -1L)
-                .Where(id => id > 0)
-                .ToHashSet();
-        }
-
+        var selectedCollectionIds = SelectedCollectionsOf(config);
         var scoped = selectedCollectionIds is not null;
 
         // Every collection's natural key is its name path, so keys need the whole tree.
@@ -870,21 +959,15 @@ public sealed class SyncService : ISyncService
 
         // In the selected scope the ancestors of each chosen collection travel too, so the
         // receiving side can rebuild the same hierarchy (and the same keys).
-        HashSet<long>? exportedCollectionIds = null;
-        if (selectedCollectionIds is not null)
-        {
-            var parents = collectionRows.ToDictionary(c => c.Id, c => c.ParentCollectionId);
-            exportedCollectionIds = new HashSet<long>();
-            foreach (var id in selectedCollectionIds)
-            {
-                var current = (long?)id;
-                while (current is { } node && parents.ContainsKey(node) && exportedCollectionIds.Add(node))
-                    current = parents[node];
-            }
-        }
+        var exportedCollectionIds = selectedCollectionIds is null
+            ? null
+            : WithParents(selectedCollectionIds, collectionRows.ToDictionary(c => c.Id, c => c.ParentCollectionId));
 
         // ---- Documents ----
-        var docsQuery = _db.Documents.AsNoTracking().Where(d => d.ImportedAt >= cutoff);
+        // One with a new note travels again, with all its notes and the time of the newest: where
+        // it was deleted before that note was made, it has to come back
+        var docsQuery = _db.Documents.AsNoTracking().Where(d =>
+            d.ImportedAt >= cutoff || _db.Annotations.Any(a => a.DocumentId == d.Id && a.UpdatedAt >= cutoff));
 
         if (selectedCollectionIds is not null)
         {
@@ -892,18 +975,34 @@ public sealed class SyncService : ISyncService
             // long ago it was imported here
             docsQuery = _db.Documents.AsNoTracking().Where(d => d.DocumentCollections.Any(dc =>
                 selectedCollectionIds.Contains(dc.CollectionId)
-                && (d.ImportedAt >= cutoff || dc.AddedAt >= cutoff)));
+                && (d.ImportedAt >= cutoff
+                    || dc.AddedAt >= cutoff
+                    || _db.Annotations.Any(a => a.DocumentId == d.Id && a.UpdatedAt >= cutoff))));
         }
+
+        var newestNotes = await _db.Annotations
+            .AsNoTracking()
+            .GroupBy(a => a.DocumentId)
+            .Select(notes => new { DocumentId = notes.Key, At = notes.Max(a => a.UpdatedAt) })
+            .ToDictionaryAsync(notes => notes.DocumentId, notes => notes.At, ct)
+            .ConfigureAwait(false);
+        var deletionTimes = await DocumentDeletionTimesAsync(ct).ConfigureAwait(false);
 
         foreach (var doc in await docsQuery.ToListAsync(ct).ConfigureAwait(false))
         {
+            var key = SyncNaturalKeys.ForDocument(doc.ContentHash, doc.FilePath, doc.FileName);
+            var deletedAt = deletionTimes.Count > 0 && deletionTimes.TryGetValue(DeletionLog.DigestOf(key), out var time)
+                ? time.ToString("O", CultureInfo.InvariantCulture)
+                : null;
+
             changes.Add(new SyncChange
             {
                 EntityType = nameof(DocumentEntity),
                 EntityId = doc.Id,
                 ChangeType = cutoff == DateTime.MinValue ? SyncChangeType.Created : SyncChangeType.Updated,
-                Timestamp = doc.ImportedAt,
-                NaturalKey = SyncNaturalKeys.ForDocument(doc.ContentHash, doc.FilePath, doc.FileName),
+                Timestamp = newestNotes.TryGetValue(doc.Id, out var notedAt) && notedAt > doc.ImportedAt ? notedAt : doc.ImportedAt,
+                NaturalKey = key,
+                References = deletedAt is null ? null : new Dictionary<string, string> { [EarlierDeletionReference] = deletedAt },
                 SerializedData = JsonSerializer.Serialize(doc, JsonOptions),
             });
         }
@@ -999,6 +1098,7 @@ public sealed class SyncService : ISyncService
             from a in _db.Annotations.AsNoTracking()
             join d in _db.Documents.AsNoTracking() on a.DocumentId equals d.Id
             where a.UpdatedAt >= cutoff
+                || _db.Annotations.Any(other => other.DocumentId == d.Id && other.UpdatedAt >= cutoff)
             select new { Annotation = a, Document = d };
 
         if (selectedCollectionIds is not null)
@@ -1053,6 +1153,10 @@ public sealed class SyncService : ISyncService
             }
         }
 
+        // ---- Deletions ----
+        changes.AddRange(await CollectDeletionsAsync(
+            cutoff, selectedCollectionIds, exportedCollectionIds, ct).ConfigureAwait(false));
+
         _log.Debug("SyncService.CollectChangesAsync: collected {Count} change(s)", changes.Count);
 
         return changes;
@@ -1067,8 +1171,16 @@ public sealed class SyncService : ISyncService
 
         public required string RemoteDeviceId { get; init; }
 
+        public required ImportPass Pass { get; init; }
+
         /// <summary>Local collection id by natural key; built on first use, kept current on insert.</summary>
         public Dictionary<string, long>? CollectionIdsByKey { get; set; }
+
+        /// <summary>Documents that are here in another version, by the key under which they arrived.</summary>
+        public Dictionary<string, long> OtherVersions { get; } = new(StringComparer.Ordinal);
+
+        /// <summary>The keys of documents that arrived and were ignored, because they were deleted.</summary>
+        public HashSet<string> IgnoredDocuments { get; } = new(StringComparer.Ordinal);
     }
 
     /// <summary>The local copy of an entity an incoming change refers to.</summary>
@@ -1143,8 +1255,9 @@ public sealed class SyncService : ISyncService
 
     /// <summary>
     /// Upserts go parents-first (tags and collections before documents, documents before
-    /// annotations, root collections and conversations before their children); deletions run
-    /// after every upsert, children first.
+    /// annotations, root collections and conversations before their children). Deletions follow in
+    /// the order in which they were made, except those of collections, which come first: their
+    /// sub-collections moved up, and an upsert finds them under the new path only afterwards.
     /// </summary>
     private static IEnumerable<SyncChange> OrderForApply(IReadOnlyList<SyncChange> changes)
     {
@@ -1173,10 +1286,10 @@ public sealed class SyncService : ISyncService
 
         var deletions = changes
             .Where(c => c.ChangeType == SyncChangeType.Deleted)
-            .OrderByDescending(c => Rank(c.EntityType))
-            .ThenByDescending(Depth);
+            .OrderBy(c => c.Timestamp)
+            .ToLookup(c => c.EntityType == DeletedKinds.Collection);
 
-        return upserts.Concat(deletions);
+        return deletions[true].Concat(upserts).Concat(deletions[false]);
     }
 
     private async Task<ChangeOutcome> ProcessChangeAsync(SyncChange change, ImportContext context, CancellationToken ct)
@@ -1187,9 +1300,16 @@ public sealed class SyncService : ISyncService
         if (string.IsNullOrWhiteSpace(change.SerializedData))
             throw new RejectedChangeException("the change carries no data");
 
-        return change.EntityType switch
+        if (await WasDeletedAsync(change, context, ct).ConfigureAwait(false))
         {
-            nameof(DocumentEntity) => await UpsertDocumentAsync(change, ct).ConfigureAwait(false),
+            if (change is { EntityType: nameof(DocumentEntity), NaturalKey: { } ignored })
+                context.IgnoredDocuments.Add(ignored);
+            return ChangeOutcome.Unchanged;
+        }
+
+        var outcome = change.EntityType switch
+        {
+            nameof(DocumentEntity) => await UpsertDocumentAsync(change, context, ct).ConfigureAwait(false),
             nameof(CollectionEntity) => await UpsertCollectionAsync(change, context, ct).ConfigureAwait(false),
             nameof(TagEntity) => await UpsertTagAsync(change, ct).ConfigureAwait(false),
             nameof(ConversationEntity) => await UpsertConversationAsync(change, context, ct).ConfigureAwait(false),
@@ -1197,21 +1317,34 @@ public sealed class SyncService : ISyncService
             nameof(SystemPromptEntity) => await UpsertSystemPromptAsync(change, context, ct).ConfigureAwait(false),
             _ => throw new RejectedChangeException($"unrecognised entity type '{change.EntityType}'"),
         };
+
+        // Only now: if the document could not be saved, it must not count as deleted next time
+        await RememberEarlierDeletionAsync(change, ct).ConfigureAwait(false);
+        return outcome;
     }
 
     // Documents carry no modification time and their path, index state and chunks belong to
     // the machine that indexed them, so a matching local document is kept and only descriptive
-    // fields it lacks are filled in. A new document is inserted as not yet indexed: pending when
+    // fields it lacks are filled in. Its import time follows the latest import anywhere: an older
+    // deletion that arrives afterwards must not win against that. A new document is inserted as not yet indexed: pending when
     // the file exists at the same path here, failed with an explanation otherwise.
-    private async Task<ChangeOutcome> UpsertDocumentAsync(SyncChange change, CancellationToken ct)
+    private async Task<ChangeOutcome> UpsertDocumentAsync(SyncChange change, ImportContext context, CancellationToken ct)
     {
         var incoming = Deserialize<DocumentEntity>(change);
         var key = change.NaturalKey ?? SyncNaturalKeys.ForDocument(incoming.ContentHash, incoming.FilePath, incoming.FileName);
         var localId = await FindDocumentIdAsync(key, ct).ConfigureAwait(false);
+        var isOtherVersion = false;
+        if (localId is null && await FindOtherVersionAsync(incoming, context.Pass, ct).ConfigureAwait(false) is { } otherId)
+        {
+            localId = otherId;
+            isOtherVersion = true;
+            context.OtherVersions[key] = otherId;
+        }
 
         if (localId is null)
         {
-            var fileAvailable = IsFileAvailableLocally(incoming.FilePath);
+            var fileAvailable = IsFileAvailableLocally(incoming.FilePath); // a network drive takes its time
+            using var insertGate = _db.EnterDatabaseGate();
             var entity = new DocumentEntity
             {
                 FileName = incoming.FileName,
@@ -1220,6 +1353,7 @@ public sealed class SyncService : ISyncService
                 MimeType = incoming.MimeType,
                 FileSizeBytes = incoming.FileSizeBytes,
                 ContentHash = incoming.ContentHash,
+                EarlierHashes = incoming.EarlierHashes,
                 ImportedAt = incoming.ImportedAt,
                 FileModifiedAt = incoming.FileModifiedAt,
                 LastIndexedAt = null,
@@ -1233,32 +1367,41 @@ public sealed class SyncService : ISyncService
                 Language = incoming.Language,
                 ThumbnailPath = null,
                 MetadataJson = incoming.MetadataJson,
+                IsFromSync = true,
             };
 
             var work = new TrackedWork();
             work.Track(_db.Documents.Add(entity), release: true);
             await SaveAsync(work, ct).ConfigureAwait(false);
+            context.Pass.Here.Add(DeletedKinds.Document, key, entity.Id);
+            context.Pass.Here.Add(
+                DeletedKinds.Document, SyncNaturalKeys.ForEarlierVersion(entity.ContentHash, entity.FileName), entity.Id);
             return ChangeOutcome.Applied;
         }
 
+        using var gate = _db.EnterDatabaseGate();
         var current = await _db.Documents
             .AsNoTracking()
             .Where(d => d.Id == localId.Value)
-            .Select(d => new { d.Summary, d.ExtractedTitle, d.Language })
+            .Select(d => new { d.Summary, d.ExtractedTitle, d.Language, d.ImportedAt })
             .FirstAsync(ct)
             .ConfigureAwait(false);
 
-        var fillSummary = string.IsNullOrWhiteSpace(current.Summary) && !string.IsNullOrWhiteSpace(incoming.Summary);
-        var fillTitle = string.IsNullOrWhiteSpace(current.ExtractedTitle) && !string.IsNullOrWhiteSpace(incoming.ExtractedTitle);
-        var fillLanguage = string.IsNullOrWhiteSpace(current.Language) && !string.IsNullOrWhiteSpace(incoming.Language);
+        // What describes the text of another version does not describe this one
+        var fillSummary = !isOtherVersion && string.IsNullOrWhiteSpace(current.Summary) && !string.IsNullOrWhiteSpace(incoming.Summary);
+        var fillTitle = !isOtherVersion && string.IsNullOrWhiteSpace(current.ExtractedTitle) && !string.IsNullOrWhiteSpace(incoming.ExtractedTitle);
+        var fillLanguage = !isOtherVersion && string.IsNullOrWhiteSpace(current.Language) && !string.IsNullOrWhiteSpace(incoming.Language);
 
-        if (!fillSummary && !fillTitle && !fillLanguage)
+        var wasImportedLater = incoming.ImportedAt > current.ImportedAt;
+
+        if (!fillSummary && !fillTitle && !fillLanguage && !wasImportedLater)
             return ChangeOutcome.Unchanged;
 
         var (local, wasTracked) = await LoadForUpdateAsync<DocumentEntity>(localId.Value, ct).ConfigureAwait(false);
         if (fillSummary) local.Summary = incoming.Summary;
         if (fillTitle) local.ExtractedTitle = incoming.ExtractedTitle;
         if (fillLanguage) local.Language = incoming.Language;
+        if (wasImportedLater) local.ImportedAt = incoming.ImportedAt;
 
         var update = new TrackedWork();
         update.Track(_db.Entry(local), release: !wasTracked);
@@ -1269,6 +1412,7 @@ public sealed class SyncService : ISyncService
     private async Task<ChangeOutcome> UpsertCollectionAsync(SyncChange change, ImportContext context, CancellationToken ct)
     {
         var incoming = Deserialize<CollectionEntity>(change);
+        using var gate = _db.EnterDatabaseGate();
         var key = change.NaturalKey ?? SyncNaturalKeys.ForCollectionPath([incoming.Name]);
         var index = await GetCollectionIndexAsync(context, ct).ConfigureAwait(false);
 
@@ -1289,6 +1433,7 @@ public sealed class SyncService : ISyncService
                 UpdatedAt = incoming.UpdatedAt,
                 DocumentCount = 0, // memberships are not synced; the local count starts empty
                 SortOrder = incoming.SortOrder,
+                IsFromSync = true,
             };
 
             work.Track(_db.Collections.Add(entity), release: true);
@@ -1379,6 +1524,7 @@ public sealed class SyncService : ISyncService
                 // arriving later is normally newer and replaces these defaults.
                 CreatedAt = incoming.CreatedAt,
                 UpdatedAt = incoming.CreatedAt,
+                IsFromSync = true,
             };
 
             work.Track(_db.Collections.Add(placeholder), release: true);
@@ -1400,6 +1546,7 @@ public sealed class SyncService : ISyncService
         if (string.IsNullOrWhiteSpace(name))
             throw new RejectedChangeException("the tag has no name");
 
+        using var gate = _db.EnterDatabaseGate();
         var local = await _db.Tags
             .AsNoTracking()
             .Where(t => t.Name == name)
@@ -1441,6 +1588,7 @@ public sealed class SyncService : ISyncService
     private async Task<ChangeOutcome> UpsertConversationAsync(SyncChange change, ImportContext context, CancellationToken ct)
     {
         var incoming = Deserialize<ConversationEntity>(change);
+        using var gate = _db.EnterDatabaseGate();
         var key = change.NaturalKey ?? SyncNaturalKeys.ForConversation(incoming.CreatedAt, incoming.Title);
         var local = await FindConversationAsync(key, ct).ConfigureAwait(false);
 
@@ -1455,7 +1603,7 @@ public sealed class SyncService : ISyncService
             }
 
             var work = new TrackedWork();
-            work.Track(_db.Conversations.Add(new ConversationEntity
+            var entity = new ConversationEntity
             {
                 Title = incoming.Title,
                 SystemPrompt = incoming.SystemPrompt,
@@ -1470,8 +1618,11 @@ public sealed class SyncService : ISyncService
                 ParentConversationId = parentId,
                 BranchPointMessageId = null, // message ids are local to each installation
                 BranchLabel = incoming.BranchLabel,
-            }), release: true);
+            };
+            work.Track(_db.Conversations.Add(entity), release: true);
             await SaveAsync(work, ct).ConfigureAwait(false);
+            context.Pass.Here.Add(
+                DeletedKinds.Conversation, SyncNaturalKeys.ForDeletedConversation(entity.CreatedAt), entity.Id);
             return ChangeOutcome.Applied;
         }
 
@@ -1505,8 +1656,21 @@ public sealed class SyncService : ISyncService
         if (string.IsNullOrWhiteSpace(documentKey))
             throw new RejectedChangeException("the annotation does not identify its document (file from an older version)");
 
-        var documentId = await FindDocumentIdAsync(documentKey, ct).ConfigureAwait(false)
-            ?? throw new RejectedChangeException("its document is not present on this machine");
+        using var gate = _db.EnterDatabaseGate();
+        if (!context.OtherVersions.TryGetValue(documentKey, out var documentId))
+        {
+            if (await FindDocumentIdAsync(documentKey, ct).ConfigureAwait(false) is not { } foundId)
+            {
+                return await WasDocumentDeletedAsync(documentKey, context, ct).ConfigureAwait(false)
+                    ? ChangeOutcome.Unchanged
+                    : throw new RejectedChangeException("its document is not present on this machine");
+            }
+
+            documentId = foundId;
+        }
+
+        if (await WentWithItsDocumentAsync(change, documentKey, documentId, context, ct).ConfigureAwait(false))
+            return ChangeOutcome.Unchanged;
 
         var local = await FindAnnotationAsync(documentId, incoming.StartOffset, incoming.EndOffset, incoming.HighlightedText, ct)
             .ConfigureAwait(false);
@@ -1514,7 +1678,7 @@ public sealed class SyncService : ISyncService
         if (local is null)
         {
             var work = new TrackedWork();
-            work.Track(_db.Annotations.Add(new AnnotationEntity
+            var entity = new AnnotationEntity
             {
                 DocumentId = documentId,
                 ChunkId = null, // chunk ids are local to each installation
@@ -1525,8 +1689,14 @@ public sealed class SyncService : ISyncService
                 Color = string.IsNullOrWhiteSpace(incoming.Color) ? "yellow" : incoming.Color,
                 CreatedAt = incoming.CreatedAt,
                 UpdatedAt = incoming.UpdatedAt,
-            }), release: true);
+                IsFromSync = true,
+            };
+            work.Track(_db.Annotations.Add(entity), release: true);
             await SaveAsync(work, ct).ConfigureAwait(false);
+            context.Pass.Here.Add(
+                DeletedKinds.Annotation,
+                SyncNaturalKeys.ForAnnotation(documentKey, entity.StartOffset, entity.EndOffset, entity.HighlightedText),
+                entity.Id);
             return ChangeOutcome.Applied;
         }
 
@@ -1552,6 +1722,7 @@ public sealed class SyncService : ISyncService
         if (string.IsNullOrWhiteSpace(name))
             throw new RejectedChangeException("the system prompt has no name");
 
+        using var gate = _db.EnterDatabaseGate();
         var local = await FindSystemPromptAsync(name, ct).ConfigureAwait(false);
 
         if (local is null)
@@ -1588,120 +1759,6 @@ public sealed class SyncService : ISyncService
         return ChangeOutcome.Applied;
     }
 
-    /// <summary>
-    /// Deletes the local entity the change's natural key identifies. A deletion without a
-    /// natural key (older file format) is rejected rather than applied by numeric id.
-    /// </summary>
-    private async Task<ChangeOutcome> ApplyDeletionAsync(SyncChange change, ImportContext context, CancellationToken ct)
-    {
-        if (string.IsNullOrWhiteSpace(change.NaturalKey))
-            throw new RejectedChangeException("the deletion does not identify the entity by natural key");
-
-        var local = await TryLocateLocalVersionAsync(change, context, ct).ConfigureAwait(false);
-        if (local is null)
-            return ChangeOutcome.Unchanged;
-
-        // Types without a modification time (documents, tags) have nothing to weigh the
-        // deletion against, so it is applied.
-        if (local.ModifiedAt is not null)
-        {
-            var decision = Decide(change, context, local.ModifiedAt);
-            if (decision != SyncDecision.ApplyRemote)
-                return Outcome(decision);
-        }
-
-        var work = new TrackedWork();
-        switch (change.EntityType)
-        {
-            case nameof(DocumentEntity): await StageRemovalAsync<DocumentEntity>(local.EntityId, work, ct).ConfigureAwait(false); break;
-            case nameof(CollectionEntity): await StageRemovalAsync<CollectionEntity>(local.EntityId, work, ct).ConfigureAwait(false); break;
-            case nameof(TagEntity): await StageRemovalAsync<TagEntity>(local.EntityId, work, ct).ConfigureAwait(false); break;
-            case nameof(ConversationEntity): await StageRemovalAsync<ConversationEntity>(local.EntityId, work, ct).ConfigureAwait(false); break;
-            case nameof(AnnotationEntity): await StageRemovalAsync<AnnotationEntity>(local.EntityId, work, ct).ConfigureAwait(false); break;
-            case nameof(SystemPromptEntity): await StageRemovalAsync<SystemPromptEntity>(local.EntityId, work, ct).ConfigureAwait(false); break;
-            default:
-                throw new RejectedChangeException($"unrecognised entity type '{change.EntityType}'");
-        }
-
-        await SaveAsync(work, ct).ConfigureAwait(false);
-
-        if (change.EntityType == nameof(CollectionEntity) && context.CollectionIdsByKey is { } index)
-            index.Remove(change.NaturalKey);
-
-        return ChangeOutcome.Applied;
-    }
-
-    private async Task StageRemovalAsync<TEntity>(long id, TrackedWork work, CancellationToken ct)
-        where TEntity : class
-    {
-        var (entity, wasTracked) = await LoadForUpdateAsync<TEntity>(id, ct).ConfigureAwait(false);
-        work.Track(_db.Set<TEntity>().Remove(entity), release: !wasTracked);
-    }
-
-    // ---- Private: local matching by natural key ----
-
-    /// <summary>
-    /// Finds the local copy of the entity a deletion refers to. Returns null when no local entity matches or the change cannot be keyed.
-    /// </summary>
-    private async Task<SyncLocalVersion?> TryLocateLocalVersionAsync(SyncChange change, ImportContext context, CancellationToken ct)
-    {
-        try
-        {
-            switch (change.EntityType)
-            {
-                case nameof(DocumentEntity):
-                    {
-                        var key = change.NaturalKey ?? KeyFromPayload<DocumentEntity>(change, d => SyncNaturalKeys.ForDocument(d.ContentHash, d.FilePath, d.FileName));
-                        var id = key is null ? null : await FindDocumentIdAsync(key, ct).ConfigureAwait(false);
-                        return id is null ? null : new SyncLocalVersion(id.Value, null);
-                    }
-                case nameof(CollectionEntity):
-                    {
-                        var key = change.NaturalKey ?? KeyFromPayload<CollectionEntity>(change, c => SyncNaturalKeys.ForCollectionPath([c.Name]));
-                        var index = await GetCollectionIndexAsync(context, ct).ConfigureAwait(false);
-                        if (key is null || !index.TryGetValue(key, out var id))
-                            return null;
-                        var updatedAt = await _db.Collections.AsNoTracking().Where(c => c.Id == id)
-                            .Select(c => (DateTime?)c.UpdatedAt).FirstOrDefaultAsync(ct).ConfigureAwait(false);
-                        return updatedAt is null ? null : new SyncLocalVersion(id, updatedAt);
-                    }
-                case nameof(TagEntity):
-                    {
-                        var name = change.NaturalKey ?? KeyFromPayload<TagEntity>(change, t => t.Name);
-                        var id = name is null ? null : await _db.Tags.AsNoTracking().Where(t => t.Name == name)
-                            .Select(t => (long?)t.Id).FirstOrDefaultAsync(ct).ConfigureAwait(false);
-                        return id is null ? null : new SyncLocalVersion(id.Value, null);
-                    }
-                case nameof(ConversationEntity):
-                    {
-                        var key = change.NaturalKey ?? KeyFromPayload<ConversationEntity>(change, c => SyncNaturalKeys.ForConversation(c.CreatedAt, c.Title));
-                        return key is null ? null : await FindConversationAsync(key, ct).ConfigureAwait(false);
-                    }
-                case nameof(AnnotationEntity):
-                    {
-                        if (SyncNaturalKeys.TryParseAnnotation(change.NaturalKey, out var documentKey, out var start, out var end, out var text))
-                        {
-                            var documentId = await FindDocumentIdAsync(documentKey, ct).ConfigureAwait(false);
-                            return documentId is null ? null : await FindAnnotationAsync(documentId.Value, start, end, text, ct).ConfigureAwait(false);
-                        }
-
-                        return null;
-                    }
-                case nameof(SystemPromptEntity):
-                    {
-                        var name = change.NaturalKey ?? KeyFromPayload<SystemPromptEntity>(change, p => p.Name);
-                        return name is null ? null : await FindSystemPromptAsync(name, ct).ConfigureAwait(false);
-                    }
-                default:
-                    return null;
-            }
-        }
-        catch (RejectedChangeException)
-        {
-            return null;
-        }
-    }
-
     private async Task<long?> FindDocumentIdAsync(string key, CancellationToken ct)
     {
         if (!SyncNaturalKeys.TryParseDocument(key, out var contentHash, out var filePath, out var fileName))
@@ -1713,6 +1770,27 @@ public sealed class SyncService : ISyncService
             : query.Where(d => d.FilePath == filePath && d.FileName == fileName);
 
         return await query
+            .OrderBy(d => d.Id)
+            .Select(d => (long?)d.Id)
+            .FirstOrDefaultAsync(ct)
+            .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Finds a document whose file was changed, here or on the sending computer, so that both hold
+    /// a different version of it. The name has to be the same: see <see cref="SyncNaturalKeys.ForEarlierVersion"/>.
+    /// </summary>
+    private async Task<long?> FindOtherVersionAsync(DocumentEntity incoming, ImportPass pass, CancellationToken ct)
+    {
+        var earlier = DocumentVersions.EarlierHashesOf(incoming.EarlierHashes);
+        if (string.IsNullOrWhiteSpace(incoming.ContentHash) || (earlier.Count == 0 && !pass.HasEarlierVersions))
+            return null;
+
+        return await _db.Documents
+            .AsNoTracking()
+            .Where(d => d.FileName == incoming.FileName
+                        && (earlier.Contains(d.ContentHash)
+                            || (d.EarlierHashes != null && d.EarlierHashes.Contains(incoming.ContentHash))))
             .OrderBy(d => d.Id)
             .Select(d => (long?)d.Id)
             .FirstOrDefaultAsync(ct)
@@ -1845,7 +1923,9 @@ public sealed class SyncService : ISyncService
     }
 
     private static string Describe(SyncChange change) =>
-        $"{change.EntityType.Replace("Entity", string.Empty, StringComparison.Ordinal)} (remote id {change.EntityId})";
+        change.ChangeType == SyncChangeType.Deleted
+            ? $"The deletion of a {change.EntityType.Replace("Deleted", string.Empty, StringComparison.Ordinal).ToLowerInvariant()} (remote id {change.EntityId})"
+            : $"{change.EntityType.Replace("Entity", string.Empty, StringComparison.Ordinal)} (remote id {change.EntityId})";
 
     private static string? DescribeProblems(SyncImportResult result)
     {
@@ -2002,6 +2082,7 @@ public sealed class SyncService : ISyncService
 
     private async Task UpsertSettingAsync(string key, string value)
     {
+        using var gate = _db.EnterDatabaseGate();
         var entity = await _db.UserSettings
             .FirstOrDefaultAsync(s => s.Key == key)
             .ConfigureAwait(false);
@@ -2049,6 +2130,21 @@ public sealed class SyncService : ISyncService
 
         /// <summary>The names of the packages in the sync folder that were read here completely.</summary>
         public HashSet<string> ImportedFiles { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+
+        /// <summary>When the folder or the key was last set (see <see cref="RecordNewConfigurationAsync"/>); null before 2.6.</summary>
+        public DateTime? JoinedAtUtc { get; set; }
+
+        /// <summary>The highest id of each of the <see cref="DeletedKinds"/> at that time.</summary>
+        public Dictionary<string, long>? OwnIds { get; set; }
+
+        /// <summary>When the scope was last changed since then.</summary>
+        public DateTime? ScopeChangedAtUtc { get; set; }
+
+        /// <summary>The collections that were chosen before that; null when everything was synced.</summary>
+        public string? EarlierSelection { get; set; }
+
+        /// <summary>Whether the deletions in the <see cref="ImportedFiles"/> were carried out; false before 2.6.</summary>
+        public bool KnowsDeletions { get; set; }
     }
 
     private sealed class PersistedPeerState
@@ -2077,6 +2173,9 @@ public sealed class SyncService : ISyncService
             return new PersistedSyncState();
         }
     }
+
+    private Task SaveSyncStateAsync(PersistedSyncState state) =>
+        UpsertSettingAsync(SyncStateKey, JsonSerializer.Serialize(state, JsonOptions));
 
     /// <summary>
     /// Where the exports go and what is in them. After a change of the folder, the key or the scope
@@ -2137,15 +2236,16 @@ public sealed class SyncService : ISyncService
     /// <summary>
     /// Read-modify-write of the persisted sync state. Not fatal on failure: the next export
     /// re-sends from the older watermark, which last writer wins makes harmless on the
-    /// receiving side.
+    /// receiving side. Under the gate, because a new folder or key can be saved while a pass runs.
     /// </summary>
     private async Task UpdateSyncStateAsync(Action<PersistedSyncState> mutate)
     {
         try
         {
+            using var gate = _db.EnterDatabaseGate();
             var state = await LoadSyncStateAsync().ConfigureAwait(false);
             mutate(state);
-            await UpsertSettingAsync(SyncStateKey, JsonSerializer.Serialize(state, JsonOptions)).ConfigureAwait(false);
+            await SaveSyncStateAsync(state).ConfigureAwait(false);
         }
         catch (Exception ex)
         {
@@ -2200,6 +2300,7 @@ public sealed class SyncService : ISyncService
 
     private async Task PersistLogAsync(SyncLogEntity entry, CancellationToken ct)
     {
+        using var gate = _db.EnterDatabaseGate();
         var tracked = _db.SyncLogs.Add(entry);
         try
         {

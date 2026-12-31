@@ -820,7 +820,8 @@ public partial class App : Application
                 sp.GetRequiredService<Serilog.ILogger>(),
                 sp.GetRequiredService<ISyncTransport>(),
                 sp.GetRequiredService<ISyncPackageCodec>(),
-                sp.GetRequiredService<ISyncConflictResolver>()));
+                sp.GetRequiredService<ISyncConflictResolver>(),
+                sp.GetRequiredService<IDocumentService>()));
 
         // -- Analytics --------------------------------------------
         services.AddSingleton<IAnalyticsService, AnalyticsService>();

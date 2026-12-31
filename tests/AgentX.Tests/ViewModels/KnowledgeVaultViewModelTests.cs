@@ -10,6 +10,7 @@ using AgentX.Core.Services.Annotations;
 using AgentX.Core.Services.Collections;
 using AgentX.Core.Services.Indexing;
 using AgentX.Core.Services.Localization;
+using AgentX.Core.Services.Sync;
 using AgentX.Core.Services.Tagging;
 using AgentX.Core.Services.TemporalIdentity;
 using AgentX.Core.Services.TemporalIdentity.Models;
@@ -23,6 +24,7 @@ namespace AgentX.Tests.ViewModels;
 public sealed class KnowledgeVaultViewModelTests
 {
     private readonly Mock<IDocumentService> _documentService = new();
+    private readonly Mock<ISyncService> _sync = new();
     private readonly Mock<IIndexingService> _indexingService = new();
     private readonly Mock<IAiService> _aiService = new();
     private readonly Mock<IAutoTagService> _autoTagService = new();
@@ -1294,6 +1296,29 @@ public sealed class KnowledgeVaultViewModelTests
     }
 
     [Fact]
+    public async Task DeletingDocuments_SaysThatSyncDeletesThemElsewhereToo()
+    {
+        _sync.Setup(s => s.DeletionReachesOthersAsync(DeletedKinds.Document, new long[] { 2 })).ReturnsAsync(true);
+        SetupVault(CreateDocument(1, "alpha.md"), CreateDocument(2, "beta.pdf"));
+        var viewModel = CreateViewModel();
+        await viewModel.InitializeAsync();
+        viewModel.ToggleDocumentSelectionCommand.Execute(2L);
+        var notes = new List<string?>();
+        viewModel.ConfirmDeleteAsync = request =>
+        {
+            notes.Add(request.SyncNote);
+            return Task.FromResult(false);
+        };
+
+        await viewModel.DeleteDocumentCommand.ExecuteAsync(1L);
+        await viewModel.DeleteDocumentCommand.ExecuteAsync(2L);
+        await viewModel.BulkDeleteCommand.ExecuteAsync(null);
+
+        var note = ReswLocalization.For().GetString("Sync_DeletionNote");
+        notes.Should().Equal(null, note, note);
+    }
+
+    [Fact]
     public async Task BulkDeleteCommand_WithOneDocumentSelected_NamesIt()
     {
         SetupVault(CreateDocument(1, "alpha.md"), CreateDocument(2, "beta.pdf"));
@@ -1729,7 +1754,8 @@ public sealed class KnowledgeVaultViewModelTests
             _workflowLaunchService.Object,
             _operationsDrillInService.Object,
             temporalIdentity ?? Mock.Of<ITemporalIdentityService>(),
-            annotationService ?? Mock.Of<IAnnotationService>());
+            annotationService ?? Mock.Of<IAnnotationService>(),
+            _sync.Object);
 
     /// <summary>Creates the view model with <paramref name="context"/> as its UI context.</summary>
     private KnowledgeVaultViewModel CreateViewModelOn(SynchronizationContext context)

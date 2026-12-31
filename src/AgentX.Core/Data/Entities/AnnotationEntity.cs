@@ -55,6 +55,9 @@ public class AnnotationEntity
     /// <summary>Timestamp when the annotation was last modified (UTC).</summary>
     public DateTime UpdatedAt { get; set; }
 
+    /// <summary>Whether Collaborative Sync brought it here, so that it may also take it away again.</summary>
+    public bool IsFromSync { get; set; }
+
     // Navigation
     /// <summary>The document that owns this annotation.</summary>
     public DocumentEntity Document { get; set; } = null!;

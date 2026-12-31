@@ -920,7 +920,8 @@ Returns documents with optional filters. The documents are not tracked by the da
 | Member | Description |
 |--------|-------------|
 | `Task<IReadOnlyList<DocumentEntity>> GetRecentDocumentsAsync(int limit = 5, CancellationToken ct = default)` | The most recently imported documents, newest first (at least 1). |
-| `Task DeleteDocumentAsync(long documentId)` | Deletes the document with its chunks, vectors and keyword index rows, and lowers the document count of every collection it belonged to. A missing id is logged and ignored. |
+| `Task DeleteDocumentAsync(long documentId)` | Deletes the document with its chunks, vectors and keyword index rows, and lowers the document count of every collection it belonged to. The deletion is recorded for Collaborative Sync. A missing id is logged and ignored. |
+| `Task<bool> DeleteDocumentForSyncAsync(long documentId, DateTime deletedAt)` | The same for a document deleted on another computer at `deletedAt`; records no deletion of this one. False when it stays, because it was imported or annotated later. |
 | `Task<bool> SetExtractedTitleAsync(long documentId, string title, CancellationToken ct = default)` | Sets the title of a document. Returns `false` when the document does not exist. `ArgumentException` for a blank title. |
 | `Task ReindexDocumentAsync(long documentId, CancellationToken ct = default)` | Extracts the text again first. On success it removes the old chunks, vectors and keyword rows, resets the status to `"pending"` and raises `DocumentPendingIndexing`. A title the document has, and metadata that records its source address, are kept; a summary is dropped when the file changed. When the source file is missing or extraction fails, the document is marked `"failed"` and its current index data is kept. |
 | `Task<DocumentEntity?> GetDocumentByHashAsync(string contentHash)` | Finds a document by its SHA-256 content hash. |
@@ -2162,6 +2163,7 @@ A document in the Knowledge Vault.
 | `MimeType` | `string?` | `null` | MIME type. |
 | `FileSizeBytes` | `long` | `0` | Size in bytes. |
 | `ContentHash` | `string` | `""` | SHA-256 hash, used for duplicate detection. |
+| `EarlierHashes` | `string?` | `null` | Hashes it had before its file changed, separated by commas; used by sync. |
 | `ImportedAt` | `DateTime` | *(set on create)* | Import time (UTC). |
 | `FileModifiedAt` | `DateTime` | *(from file)* | Last write time of the source file. |
 | `LastIndexedAt` | `DateTime?` | `null` | Last successful indexing. |
@@ -2175,6 +2177,7 @@ A document in the Knowledge Vault.
 | `Language` | `string?` | `null` | Detected language. |
 | `ThumbnailPath` | `string?` | `null` | Reserved for a thumbnail path; the app does not write it. |
 | `MetadataJson` | `string?` | `null` | Extra metadata as JSON. |
+| `IsFromSync` | `bool` | `false` | Collaborative Sync brought it here. |
 
 **Navigation Properties:** `Chunks` (`ICollection<DocumentChunkEntity>`), `DocumentCollections`
 (`ICollection<DocumentCollectionEntity>`) and `DocumentTags` (`ICollection<DocumentTagEntity>`).
@@ -2222,6 +2225,7 @@ A collection of documents; collections can be nested.
 | `UpdatedAt` | `DateTime` | *(set on change)* | Last change. |
 | `DocumentCount` | `int` | `0` | Number of documents (kept in step by the services). |
 | `SortOrder` | `int` | `0` | Display order. |
+| `IsFromSync` | `bool` | `false` | Collaborative Sync brought it here. |
 
 **Navigation Properties:** `ParentCollection` (`CollectionEntity?`), `ChildCollections`
 (`ICollection<CollectionEntity>`) and `DocumentCollections`

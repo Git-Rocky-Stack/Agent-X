@@ -40,6 +40,7 @@ public class AgentXDbContext : DbContext
     public DbSet<InboxItemEntity> InboxItems => Set<InboxItemEntity>();
     public DbSet<WorkspaceProfileEntity> WorkspaceProfiles => Set<WorkspaceProfileEntity>();
     public DbSet<SyncLogEntity> SyncLogs => Set<SyncLogEntity>();
+    public DbSet<DeletionEntity> Deletions => Set<DeletionEntity>();
     public DbSet<PluginEntity> Plugins => Set<PluginEntity>();
     public DbSet<FeedbackEntity> Feedbacks => Set<FeedbackEntity>();
     public DbSet<OAuthCredentialEntity> OAuthCredentials => Set<OAuthCredentialEntity>();
@@ -225,6 +226,7 @@ public class AgentXDbContext : DbContext
         ConfigureInboxItem(modelBuilder);
         ConfigureWorkspaceProfile(modelBuilder);
         ConfigureSyncLog(modelBuilder);
+        ConfigureDeletion(modelBuilder);
         ConfigurePlugin(modelBuilder);
         ConfigureFeedback(modelBuilder);
         ConfigureOAuthCredential(modelBuilder);
@@ -561,6 +563,7 @@ public class AgentXDbContext : DbContext
             entity.Property(e => e.ImportedAt).IsRequired();
             entity.Property(e => e.FileModifiedAt).IsRequired();
             entity.Property(e => e.IndexingStatus).IsRequired().HasDefaultValue("pending");
+            entity.Property(e => e.IsFromSync).HasDefaultValue(false);
 
             // Indexes
             entity.HasIndex(e => e.ContentHash);
@@ -605,6 +608,7 @@ public class AgentXDbContext : DbContext
             entity.Property(e => e.Name).IsRequired();
             entity.Property(e => e.CreatedAt).IsRequired();
             entity.Property(e => e.UpdatedAt).IsRequired();
+            entity.Property(e => e.IsFromSync).HasDefaultValue(false);
 
             // Self-referencing relationship: Collection can have a parent and children
             entity.HasOne(e => e.ParentCollection)
@@ -930,6 +934,7 @@ public class AgentXDbContext : DbContext
             entity.Property(e => e.Color).IsRequired().HasDefaultValue("yellow");
             entity.Property(e => e.CreatedAt).IsRequired();
             entity.Property(e => e.UpdatedAt).IsRequired();
+            entity.Property(e => e.IsFromSync).HasDefaultValue(false);
 
             // Relationship: Annotation belongs to Document (cascade delete)
             entity.HasOne(e => e.Document)
@@ -1026,6 +1031,20 @@ public class AgentXDbContext : DbContext
             entity.HasIndex(e => e.SyncedAt);
             entity.HasIndex(e => e.Direction);
             entity.HasIndex(e => e.IsSuccess);
+        });
+    }
+
+    private static void ConfigureDeletion(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<DeletionEntity>(entity =>
+        {
+            entity.ToTable("deletions");
+            entity.HasKey(e => e.Id);
+
+            entity.Property(e => e.Kind).IsRequired();
+            entity.Property(e => e.KeyDigest).IsRequired();
+
+            entity.HasIndex(e => new { e.Kind, e.KeyDigest }).IsUnique();
         });
     }
 

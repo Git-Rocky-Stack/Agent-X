@@ -658,6 +658,15 @@ public sealed class MigrationRunner : IMigrationRunner
             await StampMigrationAsync(searchFileTypeMigration, adopted, cancellationToken);
         }
 
+        if (await TableExistsAsync("deletions", cancellationToken)
+            && await AllColumnsExistAsync("documents", ["IsFromSync", "EarlierHashes"], cancellationToken)
+            && await AllColumnsExistAsync("annotations", ["IsFromSync"], cancellationToken)
+            && await AllColumnsExistAsync("collections", ["IsFromSync"], cancellationToken)
+            && FindMigration(allMigrations, "_AddDeletions") is { } deletionsMigration)
+        {
+            await StampMigrationAsync(deletionsMigration, adopted, cancellationToken);
+        }
+
         return adopted;
     }
 
